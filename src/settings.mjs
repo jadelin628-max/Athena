@@ -332,7 +332,7 @@
       {
         key: 'importanceThreshold', label: '重点队列阈值', type: 'choice',
         options: [['5', '仅 5★'], ['4', '4★ 及以上'], ['3', '3★ 及以上'], ['0', '不启用']],
-        title: '★ 达到阈值的卡自动进入高优先级队列（最多 24 张）',
+        title: '★ 达到阈值的卡自动进入高优先级队列（不设数量上限）',
         note: '★ 由真题频次、网络中心性、相关卡数量、卡片类型与章节权重算出，点卡片上的星可看明细。改阈值后队列立即重排；切到「全局」则所有科目共用。',
         commit: function (v) {
           if (typeof activeQueueReseed === 'function') activeQueueReseed(currentSubjectId, Date.now());

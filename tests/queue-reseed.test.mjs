@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import {
   ACTIVE_KEY, SOURCE_WEIGHT, FOUNDATION_SEED_LIMIT,
   queueIds, queueAdd, queueRemove, queueSubject, activeQueueSort,
-  normSig, queueFoundationCandidates, queueReseedFoundation, queueReseedImportance, queueDropSources,
+  normSig, queueFoundationCandidates, queueReseedFoundation, queueReseedImportance, queueImportanceIds, queueDropSources,
   activeCandidateTable, activeQueueEnsure, activeQueueReseed,
   activeQueueRead, activeQueueSave, queueRelInDegree,
   prioritizeActive, mergeQueues
@@ -203,6 +203,20 @@ test('queueReseedImportance：只替换 importance、记录 seededSig、保留�
   assert.equal(st.bySubject.econ.items.length, 2, '不改入参');
 });
 
+test('queueImportanceIds：阈值内的卡全部入队，不再截断到 24 张', () => {
+  const cards = {};
+  for (let i = 0; i < 40; i++) cards['c' + i] = { k: i < 20 ? 5 : 4, s: 100 - i };
+  globalThis.window = { IMPORTANCE: { subjects: { demo: { cards } } } };
+  try {
+    assert.equal(queueImportanceIds('demo', 4).length, 40, '40 张 ≥4★ 全部入队（旧实现只留 24 张）');
+    assert.equal(queueImportanceIds('demo', 5).length, 20, '阈值 5 只取 5★');
+    assert.deepEqual(queueImportanceIds('demo', 0), [], '阈值 0 = 关闭该路径');
+    assert.deepEqual(queueImportanceIds('nope', 4), [], '无重要度表不预置');
+  } finally {
+    delete globalThis.window;
+  }
+});
+
 test('queueDropSources：只清指定来源，没有可清条目时返回原对象', () => {
   const st = { v: 1, bySubject: { econ: { items: [
     { id: 'u1', source: 'user', weight: 1, addedAt: 1, from: '' },
@@ -266,6 +280,42 @@ test('activeCandidateTable / activeQueueEnsure：无候选不预置；读不到�
     const unknown = activeQueueEnsure('no-such-subject', 5000);
     assert.equal(queueIds(unknown, 'no-such-subject').length, 0, '读不到精简表则跳过');
   });
+});
+
+test('T237：没有关系精简表的科目也能按重要度表预置队列（签名只含 imp）', () => {
+  const savedWindow = globalThis.window;
+  const savedLS = globalThis.localStorage;
+  const mem = {};
+  globalThis.window = {
+    LINK_CANDIDATES: { v: 1, scope: 'lite', subjects: {} },   // 政治没有关系精简表
+    IMPORTANCE: {
+      v: 2,
+      subjects: {
+        politics: {
+          n: 3, m: 1, g: 'acad', w: { exam: 0, net: 0.38, degree: 0.15, type: 0.15, chap: 0.32 },
+          cards: { p1: { k: 5, s: 100 }, p2: { k: 4, s: 80 }, p3: { k: 3, s: 60 } }
+        }
+      }
+    }
+  };
+  globalThis.localStorage = {
+    getItem: (k) => (k in mem ? mem[k] : null),
+    setItem: (k, v) => { mem[k] = String(v); },
+    removeItem: (k) => { delete mem[k]; }
+  };
+  try {
+    const st = activeQueueEnsure('politics', 1000);
+    assert.deepEqual(queueIds(st, 'politics'), ['p1', 'p2'], '阈值 4 取 5★+4★ 两张');
+    assert.equal(st.bySubject.politics.seeded, true);
+    assert.match(st.bySubject.politics.seededSig, /^imp:3:/, '没有关系表时签名用重要度表自身');
+
+    const snapshot = mem[ACTIVE_KEY];
+    activeQueueEnsure('politics', 2000);
+    assert.equal(mem[ACTIVE_KEY], snapshot, '签名一致不重写，不会每次进入都重排');
+  } finally {
+    if (savedWindow === undefined) delete globalThis.window; else globalThis.window = savedWindow;
+    if (savedLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = savedLS;
+  }
 });
 
 // ---------------- ⑥ 既有队列行为一字不改 ----------------

@@ -844,16 +844,53 @@
     if (!netCanvas || netCanvas._bound) return;
     netCanvas._bound = 1;
     var down = null;
+    // 多指：移动端靠双指捏合缩放。单指仍然是拖动（2D 平移 / 3D 旋转）。
+    // 之所以不用 touch 事件：pointer 事件在触屏、笔、鼠标上是同一套，且能与
+    // 现有的 pointerdown/up 点击判定共用；touch 事件会和它们重复触发。
+    var pointers = Object.create(null);
+    var pinch = null;
+    var pointerCount = function () { return Object.keys(pointers).length; };
+    var pinchReset = function () {
+      var ids = Object.keys(pointers);
+      if (ids.length < 2) { pinch = null; return; }
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      pinch = {
+        d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        zoom: netView.zoom,
+        dist: netView.dist
+      };
+    };
     netCanvas.addEventListener('pointerdown', function (ev) {
       var rect = netCanvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
-      var hit = netHitTest(x, y);
-      down = { x: x, y: y, sx: x, sy: y, id: hit ? hit.id : null, moved: false, mode: netMode };
+      pointers[ev.pointerId] = { x: x, y: y };
       netCanvas.setPointerCapture && netCanvas.setPointerCapture(ev.pointerId);
+      if (pointerCount() >= 2) {
+        // 第二根手指落下：这一轮不再当点击 / 拖动，交给捏合。
+        down = null;
+        pinchReset();
+        return;
+      }
+      var hit = netHitTest(x, y);
+      down = { x: x, y: y, sx: x, sy: y, id: hit ? hit.id : null, moved: false, mode: netMode, pid: ev.pointerId };
     });
     netCanvas.addEventListener('pointermove', function (ev) {
       var rect = netCanvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+      if (pointers[ev.pointerId]) { pointers[ev.pointerId].x = x; pointers[ev.pointerId].y = y; }
+      if (pointerCount() >= 2) {
+        var ids = Object.keys(pointers);
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        if (!pinch) pinchReset();
+        if (pinch && pinch.d > 0) {
+          var k = d / pinch.d;
+          if (netMode === '3d') netView.dist = Math.max(420, Math.min(1800, pinch.dist / k));
+          else netView.zoom = Math.max(0.35, Math.min(3.4, pinch.zoom * k));
+          netUpdateHint(null);
+        }
+        return;
+      }
       if (down) {
         var dx = x - down.x, dy = y - down.y;
         if (Math.abs(x - down.sx) + Math.abs(y - down.sy) > 4) down.moved = true;
@@ -877,6 +914,10 @@
       }
     });
     netCanvas.addEventListener('pointerup', function (ev) {
+      delete pointers[ev.pointerId];
+      if (pointerCount() < 2) pinch = null;
+      // 双指刚刚结束：这一下不当作点击，避免捏合完顺手选中一个节点。
+      if (!down || pointerCount() > 0) { down = null; return; }
       var rect = netCanvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
       if (down && !down.moved) {
@@ -893,6 +934,13 @@
     });
     netCanvas.addEventListener('pointerleave', function () {
       down = null; netHover = null; netUpdateHint(null);
+      pointers = Object.create(null); pinch = null;
+    });
+    // 触摸被系统手势/来电打断时 pointerup 不会来，必须清掉，否则下一次捏合的距离基准是旧的。
+    netCanvas.addEventListener('pointercancel', function (ev) {
+      delete pointers[ev.pointerId];
+      if (pointerCount() < 2) pinch = null;
+      down = null;
     });
     netCanvas.setAttribute('tabindex', '0');
     netCanvas.addEventListener('keydown', function (ev) {

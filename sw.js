@@ -2,7 +2,7 @@
  * Service Worker：缓存应用与 KaTeX，实现离线可用
  * 说明：仅在 http(s) 环境下生效（file:// 下浏览器不注册 SW）。
  */
-const VERSION = 'ms3-v156';
+const VERSION = 'ms3-v157';
 const APP_CACHE = VERSION + '-app';
 const KATEX_CACHE = VERSION + '-katex';
 
@@ -94,7 +94,13 @@ const APP_ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(APP_CACHE).then(function (cache) {
-      return cache.addAll(APP_ASSETS);
+      // 逐条 add，并强制 cache: 'reload' 回源。cache.addAll 用默认 cache 模式，会命中
+      // HTTP 缓存——GitHub Pages 的静态资源带 max-age，发版后可能把旧 app.js / data
+      // 预缓存进来，用户拿到的「新版本」里跑的还是旧代码。
+      // 单条失败不阻塞安装：少一个图标不该让整次 SW 更新失败。
+      return Promise.all(APP_ASSETS.map(function (url) {
+        return cache.add(new Request(url, { cache: 'reload' })).catch(function () { return null; });
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -153,12 +159,16 @@ self.addEventListener('fetch', function (e) {
   // 现在命中缓存即刻返回，网络请求只负责把新版本写回缓存、不阻塞渲染（stale-while-revalidate）。
   // 发版时 VERSION 必须 bump：activate 会清掉所有不含新版本号的缓存并重新预缓存，
   // 所以「缓存优先」不会让用户永远停在旧数据上。
+  // 匹配时忽略 query：预缓存的是规范路径（./app.js），页面请求带 ?v=117——
+  // Cache API 默认把两者当不同 key，不 ignoreSearch 就等于预缓存从未命中过。
   e.respondWith(
-    caches.match(req).then(function (cached) {
+    caches.match(req, { ignoreSearch: true }).then(function (cached) {
       const network = fetch(req).then(function (resp) {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
-          caches.open(APP_CACHE).then(function (c) { c.put(req, clone); });
+          // 回写也用规范 key：否则每发一版就在缓存里多一份只有 query 不同的副本。
+          const key = new Request(url.origin + url.pathname);
+          caches.open(APP_CACHE).then(function (c) { c.put(key, clone); });
         }
         return resp;
       }).catch(function () { return cached; });

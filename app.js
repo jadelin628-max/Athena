@@ -466,9 +466,15 @@ function queueCandidateScores(rel, cards, meta, examFreq) {
 /*
  * src/importance.mjs —— 卡片重要度（算法产物）
  *
- * 数据来自 data/importance.js（tools/build-importance.mjs 生成）：
- *   分 = 30% 真题频次 + 30% 网络中心性(PageRank) + 15% 相关卡数量 + 15% 卡片类型 + 10% 章节权重
- *   ★ 是「本科目内相对分位」：前 10% 5★、10–30% 4★、30–60% 3★、60–85% 2★、其余 1★
+ * 数据来自 data/importance.js（tools/build-importance.mjs 生成）。
+ * **权重按科目类型分**（T237）：学业·有题库沿用五维；无题库的科目没有「考频」这一维，
+ * 把权重让给章节与网络中心性，具体见 W_BY_GROUP：
+ *   学业·有题库：真题 30% + PageRank 30% + 关联数 15% + 类型 15% + 章节 10%
+ *   学业·无题库：PageRank 38% + 关联 15% + 类型 15% + 章节 32%
+ *   技能（编程）：PageRank 36% + 关联 14% + 类型 20% + 章节 30%（程序卡不打折）
+ *   语言：PageRank 30% + 关联 15% + 类型 15% + 章节 40%
+ *   兴趣：PageRank 45% + 关联 20% + 类型 15% + 章节 20%
+ * ★ 是「本科目内相对分位」：前 10% 5★、10–30% 4★、30–60% 3★、60–85% 2★、其余 1★
  *
  * 这里只做读取与解释，不重算（题库懒加载，浏览器里拿不到全量频次）。
  * 改算法后跑 `node tools/build-importance.mjs` 重新生成。
@@ -493,7 +499,11 @@ function importanceStarOf(id, sid) {
   return e ? e.k : 0;
 }
 
-function importanceWeightsOf() {
+/** 该科实际用的权重：生成器把每科的权重写在 subjects[sid].w 里（按 group 选）。
+ *  不传 sid 时退回学业·有题库的五维口径。 */
+function importanceWeightsOf(sid) {
+  var s = sid ? importanceSubject(sid) : null;
+  if (s && s.w) return s.w;
   return (IMPORTANCE_DATA && IMPORTANCE_DATA.weights) || { exam: 0.3, net: 0.3, degree: 0.15, type: 0.15, chap: 0.1 };
 }
 
@@ -502,19 +512,20 @@ function importanceDetail(id, sid) {
   var e = importanceOf(id, sid);
   var s = importanceSubject(sid);
   if (!e || !s) return null;
-  var w = importanceWeightsOf();
+  var w = importanceWeightsOf(sid);
   var scale = 100 / (s.m || 1);
+  var hasExam = w.exam > 0;
   var items = [
-    { key: 'exam', label: '真题频次', raw: e.f + ' 次', x: e.x.exam, w: w.exam, points: e.x.exam * w.exam * scale },
+    { key: 'exam', label: '真题频次', raw: hasExam ? (e.f + ' 次') : '本科目无题库，不计入', x: e.x.exam, w: w.exam, points: e.x.exam * w.exam * scale },
     { key: 'net', label: '网络中心性', raw: 'PageRank ' + e.x.net.toFixed(2), x: e.x.net, w: w.net, points: e.x.net * w.net * scale },
     { key: 'degree', label: '相关卡数量', raw: e.d + ' 张', x: e.x.degree, w: w.degree, points: e.x.degree * w.degree * scale },
     { key: 'type', label: '卡片类型', raw: IMPORTANCE_TYPE_LABEL[e.t] || '未分类', x: e.x.type, w: w.type, points: e.x.type * w.type * scale },
-    { key: 'chap', label: '章节权重', raw: '本章真题占比 ' + Math.round(e.x.chap * 100) + '%', x: e.x.chap, w: w.chap, points: e.x.chap * w.chap * scale }
+    { key: 'chap', label: '章节权重', raw: hasExam ? ('本章真题占比 ' + Math.round(e.x.chap * 100) + '%') : ('本章卡片占比 ' + Math.round(e.x.chap * 100) + '%'), x: e.x.chap, w: w.chap, points: e.x.chap * w.chap * scale }
   ];
   items.forEach(function (it) { it.points = Math.round(it.points * 10) / 10; });
   return {
     star: e.k, score: e.s, rank: e.r, total: s.n, pct: e.p, items: items,
-    formula: '总分 = Σ(归一化值 × 权重)，再按全科最高分折算到 100 分制；★ 取本科目内分位。'
+    formula: '总分 = Σ(归一化值 × 权重)，再按全科最高分折算到 100 分制；★ 取本科目内分位。权重按科目类型取值。'
   };
 }
 
@@ -525,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.1';
+  const VERSION = '2.5.2';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.2', date: '2026-12', items: ["重要度算法按科目类型分权重（T237）：学业·有题库（数学三 / 微观 / 统计）仍是「真题 30% + 网络中心性 30% + 关联数 15% + 类型 15% + 章节 10%」；学业·无题库（政治 / 行测 / 申论 / 英语 / 会计 / 金融 / 管理）没有考频这一维，改为「网络中心性 38% + 关联 15% + 类型 15% + 章节 32%」；技能（编程 7 科）把程序卡权重从 0.7 提到 1.0、章节 30%；语言（日 / 法 / 西 / 韩）章节 40%——词汇与句型是地基；兴趣（音乐 / 诗歌 / 四书 / 社会 / 五经）网络中心性 45%、章节 20%，只按「越基础越先学」排。`data/importance.js` 从 3 科扩到全部 28 科（163 KB → 507 KB），政治 / 行测 / 申论等 25 科的重点队列不再恒空——实测政治 76 张（5★ 26 + 4★ 50）、法语 27 张。另修：`importanceThreshold()` 读到空值时被 `Number(null) === 0` 当成「关闭该路径」，缺省值在部分环境失效", "重点队列去掉 24 张上限：阈值定的是「多重要才算重点」，不是「重点只留 N 张」。现在按分数降序全部入队，实测数学三 147 张、政治 76 张、法语 27 张；设置页该项文案改为「不设数量上限」", "知识网络移动端适配：双指捏合缩放（2D 改 zoom、3D 改相机距离），单指仍是拖动 / 旋转；触摸被系统手势打断时会清掉指针基准，捏合结束不会误选节点。全屏精简为「只剩画布 + 退出按钮」——标题、2D/3D/树状切换、重置视角、章节筛选、图例、统计条、节点面板全部隐藏，退出按钮浮在右上角（44×44 触控区、半透明毛玻璃底），画布真正铺满视口；顺手删掉全屏样式里重复的一整段", "Service Worker 预缓存修正：预缓存清单写的是 `./app.js`（无 query），页面请求带 `?v=`，Cache API 把两者当不同 key——预缓存实际从未命中，离线首开一直靠运行时缓存兜着。现在预缓存逐条 `cache: 'reload'` 强制回源（避免命中 HTTP 缓存把旧文件存进来），静态资源匹配加 `ignoreSearch`，回写只存规范 URL（不再每发一版就多一份只有 query 不同的副本）。实测断网重载后 28 科全部可用。CI 的 actions/checkout 与 setup-node 升到 v5，消除 Node 20 弃用告警"] },
+    { v: '2.5.2', date: '2026-12', items: ["重要度算法按科目类型分权重（T237）：学业·有题库（数学三 / 微观 / 统计）仍是「真题 30% + 网络中心性 30% + 关联数 15% + 类型 15% + 章节 10%」；学业·无题库（政治 / 行测 / 申论 / 英语 / 会计 / 金融 / 管理）没有考频这一维，改为「网络中心性 38% + 关联 15% + 类型 15% + 章节 32%」；技能（编程 7 科）把程序卡权重从 0.7 提到 1.0、章节 30%；语言（日 / 法 / 西 / 韩）章节 40%——词汇与句型是地基；兴趣（音乐 / 诗歌 / 四书 / 社会 / 五经）网络中心性 45%、章节 20%，只按「越基础越先学」排。`data/importance.js` 从 3 科扩到全部 28 科（163 KB → 507 KB），政治 / 行测 / 申论等 25 科的重点队列不再恒空——实测政治 76 张（5★ 26 + 4★ 50）、法语 27 张。另修：`importanceThreshold()` 读到空值时被 `Number(null) === 0` 当成「关闭该路径」，缺省值在部分环境失效", "重点队列去掉 24 张上限：阈值定的是「多重要才算重点」，不是「重点只留 N 张」。现在按分数降序全部入队，实测数学三 147 张、政治 76 张、法语 27 张；设置页该项文案改为「不设数量上限」", "知识网络移动端适配：双指捏合缩放（2D 改 zoom、3D 改相机距离），单指仍是拖动 / 旋转；触摸被系统手势打断时会清掉指针基准，捏合结束不会误选节点。全屏精简为「只剩画布 + 退出按钮」——标题、2D/3D/树状切换、重置视角、章节筛选、图例、统计条、节点面板全部隐藏，退出按钮浮在右上角（44×44 触控区、半透明毛玻璃底），画布真正铺满视口；顺手删掉全屏样式里重复的一整段", "Service Worker 预缓存修正：预缓存清单写的是 `./app.js`（无 query），页面请求带 `?v=`，Cache API 把两者当不同 key——预缓存实际从未命中，离线首开一直靠运行时缓存兜着。现在预缓存逐条 `cache: 'reload'` 强制回源（避免命中 HTTP 缓存把旧文件存进来），静态资源匹配加 `ignoreSearch`，回写只存规范 URL（不再每发一版就多一份只有 query 不同的副本）。实测断网重载后 28 科全部可用。CI 的 actions/checkout 与 setup-node 升到 v5，消除 Node 20 弃用告警"] },
     { v: '2.5.1', date: '2026-12', items: ["修复：移动端「强制清除缓存并更新」清完仍是旧版本——按钮本身确实注销了 Service Worker、也清空了 CacheStorage，但随后用同一个 URL reload，移动端 Safari 直接命中 index.html 的 HTTP 缓存（里面还引用着旧的 ?v=），CacheStorage 清了、HTTP 缓存没清，于是又加载回旧代码。现在改为：注销全部 registration（不再只处理当前 scope 的一个）→ 清空全部 CacheStorage → 用带一次性参数 _r 的 replace 硬跳转，URL 变了就必然绕过 HTTP 缓存拿到新 HTML；落地后把 _r 从地址栏抹掉，分享出去的链接不带时间戳。PWA 独立窗口若吞掉跳转（省电模式 / 后台冻结），3.5 秒后给「把应用从后台彻底关闭再打开」的手动指引，不再让用户对着「正在清除」干等；附 5 条源码级守卫，其中一条反证「不得再用同 URL 的 reload」"] },
     { v: '2.5.0', date: '2026-12', items: ["知识网络（新一级模块）：把卡片关系从文字列表变成可看的图——2D 力导向与 3D 两种视图、树状网络、全屏模式，节点按前置 / 理论 / 方法 / 应用 / 组成 / 对比 / 等价变换等边型连边，点节点即看正文与它连到谁；数学三试点后扩到微观 / 统计 / 政治，并做了一轮覆盖审查（孤立点、单向边、跨章误连）。关系表按 28 科重算，前置关系同时用于新卡推送顺序", "重点队列与重要度：★ 不再是手工标注——由真题频次、网络中心性、关联卡数量、卡片类型与章节权重加权算出（`data/importance.js` 覆盖数学三 / 微观 / 统计共 1258 张），达到阈值的卡自动进高优先级队列（每次最多 24 张），阈值可在设置里切 5★ / 4★ / 3★ / 关闭，并支持本课 / 全局两种作用域；科目平均掌握度改为按重要度加权（★1 = 1、★2 = 1.5、★3 = 2、★4 = 2.5、★5 = 3），高重要度卡对「这科学得怎样」更有发言权。原按入度预置的 foundation 与按考频预置的 exam 两条自动路径停用，队列只由错题 / 重要度 / 自选三类组成，旧存档里的这两类条目在重排时清出", "建构环与提取任务：初学不再按章节顺序平推——新卡按关系表里的「前置」做稳定拓扑分层，前置没学完不会先推后继，互标成环的卡收成同一层；提取任务的单一路径确立，卡片不再显示恒为同一值的「提取任务 · 独立回忆」徽标（卡面可选标签 7 键减为 6 键），旧「初学者模式」的章节过滤整条删除，建构环的起步章改由科目自己的 BEGINNER 声明，旧存档里的 beginner 配置在加载时清理", "题库—知识点多标签：tags 从「只标主考点」改为「这道题实际考察或用到的全部知识点」——主考点之外，解题步骤依赖的条件、工具、子结论一并挂到对应卡。783 道真题的标签从 2208 条增至 3895 条（每题均 2.8 → 5.0），成本最小化条件、等成本线、条件要素需求、盈亏平衡点、完全竞争 MR=P、拍卖等核心卡从「无真题」变为 3–5 道；新增 `tools/bank-link-audit.mjs`（关键词审计 + 候选补丁）、`bank-link-family.mjs`（多问派生卡随母卡继承）、`bank-link-apply.mjs`（按题重写 tags、保留跨科标签、写前备份写后复验）三件工具，补关联可重复跑", "内容与规模：28 学科 4047 卡。新增考研英语（一）116 卡（词汇 / 长难句 / 阅读 / 翻译 / 写作五章）；政治按最新大纲重排为 250 卡并补 2026 时政与冲刺背诵卡；统计、微观、数学三逐章精修——合并重复卡、删真题从未考过的超纲延伸、补先修骨架里的基础定义、清理公式卡与拆分卡的残留；题库 783 题全部为真题（卡片派生题 0 条，245 条小问级重复已压制），数学三 2010–2026 逐年卷齐备", "卡面文本层：二级标签按同一次渲染里最长的标签统一列宽，所有主题的正文从同一条竖线开始；主题之间加留白与细分隔线；编号在任意二级标签处归零，不再跨主题接着数；`$$…$$` 只有独占一行（或「定义：$$…$$」）才按块级公式渲染，同一行前后都有正文时改行内——一句话中间不再插进带底色的公式块；同行并列仍可自动拆成 ①②③，但只在三条以上、每条都是独立短句时生效，公式续写、含标签、列表行一律不拆", "修复：除数学三 / 微观 / 统计外的 25 科页面空白——无题库科目会触发题库按需加载的同步回调，形成 onDone → 渲染 → 再加载的无限递归（爆栈），同时切科时 DATA 已换、DB 还在异步加载，渲染读到空卡片记录；现在先判该科有无题库、并给渲染加 DB 归属学科的就绪闸。设置里的「全局」在换科后被清空——作用域表原先存在每个科目各自的存档里，现改为随全局偏好共享一份，旧存档继续兜底读取。另修：浏览页「无真题」角标与学习卡片同源判定、科目未加载时后台拉取后重绘"] },
     { v: '2.4.3', date: '2026-11', items: ["GitHub Pages 首屏提速：原来 31 个同步阻塞脚本把约 5.6 MB 静态资源全压在关键路径上。现在 27 个学科数据 + app.js 统一带 defer（浏览器并行下载、按文档顺序执行，学科注册仍先于 app.js），HTML 解析不再被 4.55 MB 数据卡住；三份 data/bank_*.js 共 2.06 MB 题库从首屏移除，改由 src/bank.mjs 的 bankEnsureData() 在首次进入题库视图时并行动态注入（bankLoadAttempted 只尝试一次，文件缺失时回落原空态），三份文件仍在 sw.js 预缓存清单里，离线进题库照常可用。Service Worker 静态资源从「一律网络优先」改为「缓存优先 + 后台更新」，命中缓存即刻返回、在线刷新不再 30+ 个文件逐个回源；导航仍网络优先，发版 bump ms3-vN 时 activate 清旧缓存重预缓存，不会停在旧数据上","云同步提速：写侧用 CompressionStream('gzip') 把整库压成字节再 base64（中文与日志重复度高的库实测 821 KB → 45 KB，约 94.5%），读侧按 1f 8b 魔数双读 gzip 与明文——升级前写入的明文文件照旧读得懂；CompressionStream 缺席或压缩失败自动退回明文。一轮开始先 GET athena-sync/data/ 目录拿全部 blob sha，与本机 athena_sync.lastSyncSha 比对：云端 sha 没变且本机自上次同步后无新改动就整科跳过，本机无此库且云端无文件连 404 GET 都省；目录请求失败或 404 时退回全量扫描。一轮内部由 28 个文件完全串行改为 mapLimit(..., 4) 受限并发（不同学科是不同云端文件，互不冲突；每科自己的 409 重拉合并重试与 runExclusive 总闸照旧），归档修剪只对这一轮确实写了归档的学科跑，forceUploadAll / forceDownloadAll 一并受益","兼容边界（升级窗口）：新版写的 gzip 文件，升级前的旧客户端会在 JSON.parse 处抛错、该科计入 failed；异常发生在任何写回之前，不会用本机旧数据覆盖云端（fail-safe），所有设备刷新到新版后即恢复，窗口内旧设备该科暂不同步。另：这一档「云端索引」刻意不另维护 manifest 文件——Contents 目录 API 是服务端真值，旧版设备直接写 data/ 也能被立刻发现，还省一次 PUT 与一处多设备并发冲突点","工程：tests/sync.test.mjs 末尾追加 7 条护栏（gzip 往返与压缩率、明文老格式双读、压缩缺席回退、syncPutSha、mapLimit 并发峰值/顺序/单项失败、syncNeedFetch 判据、源码级守卫），tests/bank.test.mjs 的旧「三份题库接进首屏」契约改写为 T180 口径；新增 check-loading.mjs（headless Chrome + CDP，13 项 PASS）与 probe-sync.mjs（GitHub API 桩驱动真实 runSync：稳态学科 GET/PUT 均 0、云端变更只拉 1 科、本机改动 PUT 为 gzip、索引失效退回全量）；docs/ARCHITECTURE.md 与 docs/DATA_SCHEMA.md 回写加载与同步口径并刷新 src/bank.mjs 行号锚点；npm test 453/453、npm run check / check:render / verify-refs / check-archive-ui / check-clear-all-ui 全绿；版本七处同步 2.4.3 / ms3-v130 / ?v=91"] },
@@ -1526,7 +1539,6 @@ const CAUSE_KEY = 'athena_wrong_cause_v1';
 // 重排时会把存量条目一并清出，新队列只由 wrong / importance / user 组成。
 const SOURCE_WEIGHT = { wrong: 4, importance: 3, foundation: 3, exam: 2, user: 1 };
 const DISABLED_SOURCES = ['foundation', 'exam'];
-const IMPORTANCE_QUEUE_LIMIT = 24; // 重要度路径每次最多纳入的高分卡数
 const FOUNDATION_SEED_LIMIT = 24; // 旧基础性卡路径的天花板（仅纯函数测试保留）
 
 function activeQueueSort(items) {
@@ -1606,20 +1618,24 @@ function importanceThreshold() {
   var raw = null;
   try { raw = (typeof prefGet === 'function') ? prefGet('importanceThreshold') : null; } catch (e) {}
   if (raw == null && typeof DB !== 'undefined' && DB.settings) raw = DB.settings.importanceThreshold;
+  // 注意 Number(null) === 0：不先挡掉空值，缺省会被当成「关闭该路径」，
+  // 重点队列直接空掉（node 测试环境与首次加载都可能走到这里）。
+  if (raw == null || raw === '') return 4;
   var v = Number(raw);
   if (!isFinite(v)) return 4;
   return Math.max(0, Math.min(5, Math.round(v)));
 }
 
-/** 按重要度阈值取本科目高分卡（已按分数降序，最多 IMPORTANCE_QUEUE_LIMIT 张）。 */
+/** 按重要度阈值取本科目高分卡（已按分数降序）。
+ *  不设数量上限：队列按进入路径自然扩展——阈值定的是「多重要才算重点」，
+ *  而不是「重点只留 N 张」。' */
 function queueImportanceIds(sid, threshold) {
   var I = (typeof window !== 'undefined' && window.IMPORTANCE) || null;
   var s = I && I.subjects && I.subjects[sid];
   if (!s || !s.cards || !threshold) return [];
   return Object.keys(s.cards)
     .filter(function (id) { return s.cards[id].k >= threshold; })
-    .sort(function (a, b) { return s.cards[b].s - s.cards[a].s || String(a).localeCompare(String(b)); })
-    .slice(0, IMPORTANCE_QUEUE_LIMIT);
+    .sort(function (a, b) { return s.cards[b].s - s.cards[a].s || String(a).localeCompare(String(b)); });
 }
 
 /**
@@ -1831,22 +1847,44 @@ function activeCandidateTable(sid) {
   return null;
 }
 
+/** 重要度表的签名：张数 + 最高分。表重算后（增删卡 / 改算法）签名就变。
+ *  没有关系精简表的 25 科只有这一路签名，用它判断「要不要重排」。 */
+function importanceSig(sid) {
+  try {
+    const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
+    const s = I && I.subjects && I.subjects[sid];
+    if (!s || !s.cards) return '';
+    return 'imp:' + s.n + ':' + s.m;
+  } catch (e) { return ''; }
+}
+
+/** 某科的预置签名 = 关系表签名 + 重要度表签名。
+ *  两者任一变化都要重排：标签变了会影响重要性，重要度重算了更得重排。 */
+function seedSigOf(sid, table) {
+  const rel = table && table.relSig ? normSig(table.relSig) : '';
+  const imp = importanceSig(sid);
+  if (!rel) return imp;          // 25 科没有关系精简表，只有重要度签名
+  if (!imp) return rel;          // 未加载重要度表时保持旧签名，不至于每次进入都重排
+  return rel + '|' + imp;
+}
+
 /**
  * 首次进入某科重算重点队列：只由「重要度阈值」预置（foundation / exam 已停用）。
- * 精简表 relSig 与本地 seededSig 不一致即按最新候选重算；任何一次进入都顺手清掉
- * 旧存档里的 foundation / exam 条目，避免停用后它们继续占着高优先级位置。
+ * 以前没有关系精简表的科目直接 return，导致那 25 科的重点队列永远是空的；
+ * 现在只要该科有重要度表就预置，签名用重要度表自身（T237）。
+ * 任何一次进入都顺手清掉旧存档里的 foundation / exam 条目。
  */
 function activeQueueEnsure(sid, t) {
   const raw = activeQueueRead();
   const st = queueDropSources(raw, sid, DISABLED_SOURCES);
-  const table = activeCandidateTable(sid);
-  if (!table) { if (st !== raw) activeQueueSave(st); return st; }
+  const sig = seedSigOf(sid, activeCandidateTable(sid));
+  if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
   const sub = queueSubject(st, sid);
-  if (sub.seeded && (!table.relSig || normSig(sub.seededSig) === normSig(table.relSig))) {
+  if (sub.seeded && normSig(sub.seededSig) === normSig(sig)) {
     if (st !== raw) activeQueueSave(st);
     return st;
   }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), table.relSig);
+  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
   activeQueueSave(next);
   return next;
 }
@@ -1858,9 +1896,9 @@ function activeQueueEnsure(sid, t) {
 function activeQueueReseed(sid, t) {
   const raw = activeQueueRead();
   const st = queueDropSources(raw, sid, DISABLED_SOURCES);
-  const table = activeCandidateTable(sid);
-  if (!table) { if (st !== raw) activeQueueSave(st); return st; }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), table.relSig);
+  const sig = seedSigOf(sid, activeCandidateTable(sid));
+  if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
+  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
   activeQueueSave(next);
   return next;
 }
@@ -9967,7 +10005,7 @@ function bankDetailNode(q) {
       {
         key: 'importanceThreshold', label: '重点队列阈值', type: 'choice',
         options: [['5', '仅 5★'], ['4', '4★ 及以上'], ['3', '3★ 及以上'], ['0', '不启用']],
-        title: '★ 达到阈值的卡自动进入高优先级队列（最多 24 张）',
+        title: '★ 达到阈值的卡自动进入高优先级队列（不设数量上限）',
         note: '★ 由真题频次、网络中心性、相关卡数量、卡片类型与章节权重算出，点卡片上的星可看明细。改阈值后队列立即重排；切到「全局」则所有科目共用。',
         commit: function (v) {
           if (typeof activeQueueReseed === 'function') activeQueueReseed(currentSubjectId, Date.now());
@@ -23570,16 +23608,53 @@ function bankDetailNode(q) {
     if (!netCanvas || netCanvas._bound) return;
     netCanvas._bound = 1;
     var down = null;
+    // 多指：移动端靠双指捏合缩放。单指仍然是拖动（2D 平移 / 3D 旋转）。
+    // 之所以不用 touch 事件：pointer 事件在触屏、笔、鼠标上是同一套，且能与
+    // 现有的 pointerdown/up 点击判定共用；touch 事件会和它们重复触发。
+    var pointers = Object.create(null);
+    var pinch = null;
+    var pointerCount = function () { return Object.keys(pointers).length; };
+    var pinchReset = function () {
+      var ids = Object.keys(pointers);
+      if (ids.length < 2) { pinch = null; return; }
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      pinch = {
+        d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        zoom: netView.zoom,
+        dist: netView.dist
+      };
+    };
     netCanvas.addEventListener('pointerdown', function (ev) {
       var rect = netCanvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
-      var hit = netHitTest(x, y);
-      down = { x: x, y: y, sx: x, sy: y, id: hit ? hit.id : null, moved: false, mode: netMode };
+      pointers[ev.pointerId] = { x: x, y: y };
       netCanvas.setPointerCapture && netCanvas.setPointerCapture(ev.pointerId);
+      if (pointerCount() >= 2) {
+        // 第二根手指落下：这一轮不再当点击 / 拖动，交给捏合。
+        down = null;
+        pinchReset();
+        return;
+      }
+      var hit = netHitTest(x, y);
+      down = { x: x, y: y, sx: x, sy: y, id: hit ? hit.id : null, moved: false, mode: netMode, pid: ev.pointerId };
     });
     netCanvas.addEventListener('pointermove', function (ev) {
       var rect = netCanvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+      if (pointers[ev.pointerId]) { pointers[ev.pointerId].x = x; pointers[ev.pointerId].y = y; }
+      if (pointerCount() >= 2) {
+        var ids = Object.keys(pointers);
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        if (!pinch) pinchReset();
+        if (pinch && pinch.d > 0) {
+          var k = d / pinch.d;
+          if (netMode === '3d') netView.dist = Math.max(420, Math.min(1800, pinch.dist / k));
+          else netView.zoom = Math.max(0.35, Math.min(3.4, pinch.zoom * k));
+          netUpdateHint(null);
+        }
+        return;
+      }
       if (down) {
         var dx = x - down.x, dy = y - down.y;
         if (Math.abs(x - down.sx) + Math.abs(y - down.sy) > 4) down.moved = true;
@@ -23603,6 +23678,10 @@ function bankDetailNode(q) {
       }
     });
     netCanvas.addEventListener('pointerup', function (ev) {
+      delete pointers[ev.pointerId];
+      if (pointerCount() < 2) pinch = null;
+      // 双指刚刚结束：这一下不当作点击，避免捏合完顺手选中一个节点。
+      if (!down || pointerCount() > 0) { down = null; return; }
       var rect = netCanvas.getBoundingClientRect();
       var x = ev.clientX - rect.left, y = ev.clientY - rect.top;
       if (down && !down.moved) {
@@ -23619,6 +23698,13 @@ function bankDetailNode(q) {
     });
     netCanvas.addEventListener('pointerleave', function () {
       down = null; netHover = null; netUpdateHint(null);
+      pointers = Object.create(null); pinch = null;
+    });
+    // 触摸被系统手势/来电打断时 pointerup 不会来，必须清掉，否则下一次捏合的距离基准是旧的。
+    netCanvas.addEventListener('pointercancel', function (ev) {
+      delete pointers[ev.pointerId];
+      if (pointerCount() < 2) pinch = null;
+      down = null;
     });
     netCanvas.setAttribute('tabindex', '0');
     netCanvas.addEventListener('keydown', function (ev) {

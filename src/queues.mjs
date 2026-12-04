@@ -17,7 +17,6 @@ const CAUSE_KEY = 'athena_wrong_cause_v1';
 // 重排时会把存量条目一并清出，新队列只由 wrong / importance / user 组成。
 const SOURCE_WEIGHT = { wrong: 4, importance: 3, foundation: 3, exam: 2, user: 1 };
 const DISABLED_SOURCES = ['foundation', 'exam'];
-const IMPORTANCE_QUEUE_LIMIT = 24; // 重要度路径每次最多纳入的高分卡数
 const FOUNDATION_SEED_LIMIT = 24; // 旧基础性卡路径的天花板（仅纯函数测试保留）
 
 function activeQueueSort(items) {
@@ -97,20 +96,24 @@ function importanceThreshold() {
   var raw = null;
   try { raw = (typeof prefGet === 'function') ? prefGet('importanceThreshold') : null; } catch (e) {}
   if (raw == null && typeof DB !== 'undefined' && DB.settings) raw = DB.settings.importanceThreshold;
+  // 注意 Number(null) === 0：不先挡掉空值，缺省会被当成「关闭该路径」，
+  // 重点队列直接空掉（node 测试环境与首次加载都可能走到这里）。
+  if (raw == null || raw === '') return 4;
   var v = Number(raw);
   if (!isFinite(v)) return 4;
   return Math.max(0, Math.min(5, Math.round(v)));
 }
 
-/** 按重要度阈值取本科目高分卡（已按分数降序，最多 IMPORTANCE_QUEUE_LIMIT 张）。 */
+/** 按重要度阈值取本科目高分卡（已按分数降序）。
+ *  不设数量上限：队列按进入路径自然扩展——阈值定的是「多重要才算重点」，
+ *  而不是「重点只留 N 张」。' */
 function queueImportanceIds(sid, threshold) {
   var I = (typeof window !== 'undefined' && window.IMPORTANCE) || null;
   var s = I && I.subjects && I.subjects[sid];
   if (!s || !s.cards || !threshold) return [];
   return Object.keys(s.cards)
     .filter(function (id) { return s.cards[id].k >= threshold; })
-    .sort(function (a, b) { return s.cards[b].s - s.cards[a].s || String(a).localeCompare(String(b)); })
-    .slice(0, IMPORTANCE_QUEUE_LIMIT);
+    .sort(function (a, b) { return s.cards[b].s - s.cards[a].s || String(a).localeCompare(String(b)); });
 }
 
 /**
@@ -322,22 +325,44 @@ function activeCandidateTable(sid) {
   return null;
 }
 
+/** 重要度表的签名：张数 + 最高分。表重算后（增删卡 / 改算法）签名就变。
+ *  没有关系精简表的 25 科只有这一路签名，用它判断「要不要重排」。 */
+function importanceSig(sid) {
+  try {
+    const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
+    const s = I && I.subjects && I.subjects[sid];
+    if (!s || !s.cards) return '';
+    return 'imp:' + s.n + ':' + s.m;
+  } catch (e) { return ''; }
+}
+
+/** 某科的预置签名 = 关系表签名 + 重要度表签名。
+ *  两者任一变化都要重排：标签变了会影响重要性，重要度重算了更得重排。 */
+function seedSigOf(sid, table) {
+  const rel = table && table.relSig ? normSig(table.relSig) : '';
+  const imp = importanceSig(sid);
+  if (!rel) return imp;          // 25 科没有关系精简表，只有重要度签名
+  if (!imp) return rel;          // 未加载重要度表时保持旧签名，不至于每次进入都重排
+  return rel + '|' + imp;
+}
+
 /**
  * 首次进入某科重算重点队列：只由「重要度阈值」预置（foundation / exam 已停用）。
- * 精简表 relSig 与本地 seededSig 不一致即按最新候选重算；任何一次进入都顺手清掉
- * 旧存档里的 foundation / exam 条目，避免停用后它们继续占着高优先级位置。
+ * 以前没有关系精简表的科目直接 return，导致那 25 科的重点队列永远是空的；
+ * 现在只要该科有重要度表就预置，签名用重要度表自身（T237）。
+ * 任何一次进入都顺手清掉旧存档里的 foundation / exam 条目。
  */
 function activeQueueEnsure(sid, t) {
   const raw = activeQueueRead();
   const st = queueDropSources(raw, sid, DISABLED_SOURCES);
-  const table = activeCandidateTable(sid);
-  if (!table) { if (st !== raw) activeQueueSave(st); return st; }
+  const sig = seedSigOf(sid, activeCandidateTable(sid));
+  if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
   const sub = queueSubject(st, sid);
-  if (sub.seeded && (!table.relSig || normSig(sub.seededSig) === normSig(table.relSig))) {
+  if (sub.seeded && normSig(sub.seededSig) === normSig(sig)) {
     if (st !== raw) activeQueueSave(st);
     return st;
   }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), table.relSig);
+  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
   activeQueueSave(next);
   return next;
 }
@@ -349,9 +374,9 @@ function activeQueueEnsure(sid, t) {
 function activeQueueReseed(sid, t) {
   const raw = activeQueueRead();
   const st = queueDropSources(raw, sid, DISABLED_SOURCES);
-  const table = activeCandidateTable(sid);
-  if (!table) { if (st !== raw) activeQueueSave(st); return st; }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), table.relSig);
+  const sig = seedSigOf(sid, activeCandidateTable(sid));
+  if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
+  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
   activeQueueSave(next);
   return next;
 }
@@ -418,7 +443,7 @@ export {
   activeQueueSort, queueAdd, queueRemove, queueSeed, queueIds, queueSubject,
   mergeQueues, prioritizeActive, syncActiveIntoDeck, retentionBand, normalQueueCompare, wrongCauseFor,
   queueRelInDegree,
-  normSig, queueFoundationCandidates, queueReseedFoundation, queueDropSources, queueReseedImportance,
+  normSig, queueFoundationCandidates, queueReseedFoundation, queueDropSources, queueReseedImportance, queueImportanceIds, importanceSig, seedSigOf,
   activeCandidateTable, activeQueueEnsure, activeQueueReseed,
   activeQueueRead, activeQueueSave
 };

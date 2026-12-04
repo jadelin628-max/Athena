@@ -52,6 +52,57 @@
 
 ## 当前轮次
 
+### T237 重要度分类型 ＋ 队列去上限 ＋ 网络移动端 ＋ 预缓存（2026-12-04）
+
+- 状态: **completed**
+- 依据: 用户四项要求：①其他科目的重要度判断与学业类区分，并给完善标准建议；②CI 改动与预缓存优化；③移动端知识网络手势与全屏精简；④移除高优先级队列 24 张上限。
+
+### 一、重要度按科目类型分权重
+
+- 现状：`SUBS = ['math3','stats','econ']` 硬编码 + `load()` 要求该科必须有 `bank_*.js`，25 科没有重要度表 → 重点队列恒空、星级缺省。
+- 改法：学科动态发现（扫 `data/*.js` 排除 `bank_`）+ 允许缺题库；`W_BY_GROUP` 按 `S.group` 取权重（无题库时 `exam` 显式置 0——原实现 `log1p(0+1)/log1p(0+1)=1` 会让每张卡「真题频次满分」）；`TYPE_W_BY_GROUP` 把技能/语言的程序卡从 0.7 提到 1.0 / 0.95。
+
+| group | 权重组（exam / net / degree / type / chap） |
+|---|---|
+| 学业·有题库 | 30 / 30 / 15 / 15 / 10 |
+| 学业·无题库 | 0 / 38 / 15 / 15 / 32 |
+| 技能（编程） | 0 / 36 / 14 / 20 / 30 |
+| 语言 | 0 / 30 / 15 / 15 / 40 |
+| 兴趣 | 0 / 45 / 20 / 15 / 20 |
+
+- `data/importance.js`：3 科 163 KB → **28 科 507 KB**，每科带 `g` / `w`；顶层 `v: 2` + `weightsByGroup`。
+- 队列预置：`seedSigOf()` = 关系表 `relSig` + `imp:<张数>:<最高分>`；25 科无关系表时只靠 `imp` 签名，不再因为「读不到候选表」而永不预置。
+- 顺手修：`importanceThreshold()` 在 `prefGet`/`DB` 都取不到时 `Number(null) === 0`，被当成「关闭该路径」——已显式挡掉空值。
+- 实测：政治 76 张（5★ 26 + 4★ 50）、法语 27 张、权重与明细文案正确（无题库科目显示「本科目无题库，不计入」）。
+
+### 二、重点队列去上限
+
+- `IMPORTANCE_QUEUE_LIMIT = 24` 删除，`queueImportanceIds()` 不再 slice；设置页文案改「不设数量上限」。
+- 实测：数学三 147 张、政治 76 张、法语 27 张。
+- 新增测试：40 张 ≥4★ 全部入队（旧实现只留 24）。
+
+### 三、知识网络移动端
+
+- 双指捏合：`pointers` 表 + `pinch` 基准，2D 改 `zoom`、3D 改 `dist`；单指仍是拖动 / 旋转；`pointercancel` 与 `pointerleave` 清基准，捏合结束不误选节点。
+- 全屏只留画布 + 退出按钮：标题 / 模式切换 / 重置 / 筛选条 / 图例 / 统计 / 节点面板 / hover 提示全部 `display:none`；`net-head` 绝对定位到右上角，退出按钮 44×44 半透明毛玻璃；画布 `flex:1` 铺满。
+- 删掉全屏样式里重复的一整段（两份 1.7 KB 完全相同）。
+- 实测（390×844 + touch emulation）：捏合前后节点明显放大；全屏 `title/bar/foot/legend/seg/reset` 全 hidden、`net-full-btn` shown，head 82×44 在右上。
+
+### 四、Service Worker 预缓存与 CI
+
+- 根因：预缓存写 `./app.js`（无 query），页面请求带 `?v=`，Cache API 视为不同 key → 预缓存从未命中；`cache.addAll` 还会命中 HTTP 缓存，可能把旧文件存进来。
+- 改法：install 逐条 `cache.add(new Request(url, { cache: 'reload' }))`（单条失败不阻塞）、静态资源 `caches.match(req, { ignoreSearch: true })`、回写只存规范 URL。
+- 实测：缓存 key 中带 query 的条目 **0** 个；带 `?v=` 的请求 `ignoreSearch` 命中 true；断网重载后 28 科全部可用、0 异常。
+- CI：`actions/checkout@v5`、`actions/setup-node@v5`，消除 Node 20 弃用告警。
+
+### 五、闸门与版本
+
+`npm test` **557/557**、`npm run check` 全绿、`check:render` **4047 卡 / 0 问题**；版本 **2.5.2** / `ms3-v157` / `?v=118`。
+
+### 六、待裁定
+
+- 各类型科目的「完善标准」建议见本轮回复（学业·有题库看真题覆盖 + 掌握；无题库看章节均衡 + 掌握；技能看程序卡覆盖；语言分项看词汇/句型；兴趣不设完成度）。尚未实现 UI。
+
 ### T236 修复：移动端「强制清除缓存并更新」失效（2026-12-04）
 
 - 状态: **completed**

@@ -18,10 +18,44 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SUBS = ['math3', 'stats', 'econ'];
+// 有题库的学业科目：五维全用，真题频次是主信号
 const W = { exam: 0.3, net: 0.3, degree: 0.15, type: 0.15, chap: 0.1 };
+// 没有真题的科目没有「考频」这一维，把 0.3 按科目性质重新分配：
+//   acad  学业但无题库（政治 / 行测 / 申论 / 英语 / 会计 / 金融 / 管理）：
+//         章节权重抬到 0.32——公考类最怕「只学大章、放弃数量关系」；
+//   skill 技能（编程）：靠写不靠背，被引用得多的语法 / API（net）与程序卡（type）更重；
+//   lang  语言：词汇与句型是地基，章节权重最高（文化章卡少，自然靠后）；
+//   hobby 兴趣：不追考频，只按「越基础越先学」排，网络中心性占主导。
+const W_BY_GROUP = {
+  acad: { exam: 0, net: 0.38, degree: 0.15, type: 0.15, chap: 0.32 },
+  skill: { exam: 0, net: 0.36, degree: 0.14, type: 0.2, chap: 0.3 },
+  lang: { exam: 0, net: 0.3, degree: 0.15, type: 0.15, chap: 0.4 },
+  hobby: { exam: 0, net: 0.45, degree: 0.2, type: 0.15, chap: 0.2 }
+};
 const EDGE_W = { '前置': 1, '理论': 1, '方法': 1, '应用': 1, '组成': 1, '同类': 0.6, '对比': 0.6, '等价变换': 0.8, '逆运算': 0.8, '延伸': 0.3, '上位': 0.8, '下位': 0.8 };
 const TYPE_W = { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 0.7, application: 0.9 };
+// 技能 / 语言类的「程序卡」就是核心（句型、步骤、写法），不该按学业类的 0.7 打折
+const TYPE_W_BY_GROUP = {
+  skill: { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 1, application: 0.95 },
+  lang: { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 0.95, application: 0.95 }
+};
+
+/** 全部学科：扫 data/*.js（排除 bank_），以「确实注册了 SUBJECTS[sid] 且有卡片」为准。
+ *  以前写死三科，其余 25 科（政治 / 行测 / 申论 / 语言 / 编程 / 兴趣）没有重要度表，
+ *  重点队列永远是空的。 */
+function discoverSubjects() {
+  return fs.readdirSync(path.join(ROOT, 'data'))
+    .filter(function (f) { return /^[a-z0-9]+\.js$/.test(f) && !/^bank_/.test(f); })
+    .map(function (f) { return f.replace(/\.js$/, ''); })
+    .filter(function (sid) {
+      const sb = { window: { SUBJECTS: {} } };
+      vm.createContext(sb);
+      try { vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', sid + '.js'), 'utf8'), sb, { filename: sid + '.js' }); } catch (e) { return false; }
+      const S = sb.window.SUBJECTS[sid];
+      return !!(S && Array.isArray(S.DATA) && S.DATA.length);
+    });
+}
+const SUBS = discoverSubjects();
 function inferType(card, phrase) {
   const hay = String((card && card.title) || '') + ' ' + String(phrase || '');
   if (/辨析|区别|易混|对比|不同|混淆|辨异/.test(hay)) return 'distinction';
@@ -35,10 +69,10 @@ function inferType(card, phrase) {
 function load(sid) {
   const sb = { window: { SUBJECTS: {}, BANK: {} } };
   vm.createContext(sb);
-  for (const f of [sid + '.js', 'bank_' + sid + '.js']) {
-    vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'), sb, { filename: f });
-  }
-  return { S: sb.window.SUBJECTS[sid], B: sb.window.BANK[sid] };
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', sid + '.js'), 'utf8'), sb, { filename: sid + '.js' });
+  const bf = path.join(ROOT, 'data', 'bank_' + sid + '.js');
+  if (fs.existsSync(bf)) vm.runInContext(fs.readFileSync(bf, 'utf8'), sb, { filename: 'bank_' + sid + '.js' });
+  return { S: sb.window.SUBJECTS[sid], B: sb.window.BANK[sid] || { questions: [] } };
 }
 
 function crossFreq() {
@@ -91,9 +125,13 @@ function pagerank(ids, rel, d = 0.85, iters = 100) {
 }
 
 const cross = crossFreq();
-const out = { v: 1, weights: W, subjects: {} };
+const out = { v: 2, weights: W, weightsByGroup: W_BY_GROUP, subjects: {} };
 for (const sid of SUBS) {
   const { S, B } = load(sid);
+  const group = S.group || 'acad';
+  const hasBank = (B.questions || []).length > 0;
+  const w = hasBank ? W : (W_BY_GROUP[group] || W_BY_GROUP.acad);
+  const typeW = TYPE_W_BY_GROUP[group] || TYPE_W;
   const ids = S.DATA.map((c) => c.id);
   const freq = {};
   for (const id of ids) freq[id] = 0;
@@ -123,13 +161,14 @@ for (const sid of SUBS) {
   const totalQ = Object.values(qByCat).reduce((a, b) => a + b, 0) || 1;
   const totalC = S.DATA.length || 1;
   const rows = S.DATA.map((c, i) => {
-    const exam = Math.log1p(freq[c.id] + 1) / Math.log1p(maxFreq + 1);
+    // 无题库时 freq 全 0，log1p 归一化会算出 1（每张卡都「真题频次满分」），必须显式置 0
+    const exam = hasBank ? Math.log1p(freq[c.id] + 1) / Math.log1p(maxFreq + 1) : 0;
     const degree = Math.log1p(deg[i]) / Math.log1p(maxDeg);
     const ctype = inferType(c, (S.META[c.id] || [])[1]);
-    const type = TYPE_W[ctype] == null ? 0.8 : TYPE_W[ctype];
+    const type = typeW[ctype] == null ? 0.8 : typeW[ctype];
     const qc = qByCat[c.cat] || 0;
     const chap = qc ? qc / totalQ : (cByCat[c.cat] || 0) / totalC;
-    const base = W.exam * exam + W.net * pr[i] + W.degree * degree + W.type * type + W.chap * chap;
+    const base = w.exam * exam + w.net * pr[i] + w.degree * degree + w.type * type + w.chap * chap;
     return { id: c.id, ctype: ctype, base, x: { exam, net: pr[i], degree, type, chap }, f: freq[c.id], d: deg[i] };
   });
   const maxBase = Math.max(...rows.map((r) => r.base)) || 1;
@@ -145,10 +184,10 @@ for (const sid of SUBS) {
       f: r.f, d: r.d, t: r.ctype
     };
   });
-  out.subjects[sid] = { n: ids.length, m: Math.round(maxBase * 1000) / 1000, cards };
+  out.subjects[sid] = { n: ids.length, m: Math.round(maxBase * 1000) / 1000, g: group, w: w, cards };
   const dist = {};
   Object.values(cards).forEach((c) => { dist[c.k] = (dist[c.k] || 0) + 1; });
-  console.log(sid, '卡', ids.length, '星级分布', JSON.stringify(dist));
+  console.log(sid, '(' + group + (hasBank ? '·有题库' : '·无题库') + ')', '卡', ids.length, '星级分布', JSON.stringify(dist));
 }
 
 const p = path.join(ROOT, 'data/importance.js');

@@ -3378,87 +3378,64 @@ body.immersive #immersiveExit { display: block; }
   opacity: .82; white-space: nowrap;
 }
 
-/* 知识网络全屏：原生 Fullscreen API + 伪全屏兜底共用一套排版 */
+/* 知识网络全屏：原生 Fullscreen API 与伪全屏共用一套排版。
+   全屏只留画布与退出按钮——标题、模式切换、重置、筛选条、图例、统计、节点面板
+   一律收起；退出按钮浮在右上角（触屏 44×44），不占画布高度。 */
 .network-view:fullscreen,
 body.net-fauxfull .network-view {
   width: 100vw; height: 100vh; max-width: none; min-height: 0;
-  margin: 0; padding: 14px clamp(14px, 2vw, 26px) 16px;
+  margin: 0; padding: 0;
   background: var(--bg); border-radius: 0;
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; position: relative;
 }
 .network-view:fullscreen .net-sub,
-body.net-fauxfull .network-view .net-sub { display: none; }
+body.net-fauxfull .network-view .net-sub,
 .network-view:fullscreen .net-title,
-body.net-fauxfull .network-view .net-title { font-size: 19px; }
-.network-view:fullscreen .net-head,
-body.net-fauxfull .network-view .net-head { align-items: center; }
-.network-view:fullscreen .net-stage,
-body.net-fauxfull .network-view .net-stage { min-height: 0; }
+body.net-fauxfull .network-view .net-title,
+.network-view:fullscreen .net-bar,
+body.net-fauxfull .network-view .net-bar,
+.network-view:fullscreen .net-foot,
+body.net-fauxfull .network-view .net-foot,
 .network-view:fullscreen .net-legend-wrap,
-body.net-fauxfull .network-view .net-legend-wrap { max-height: calc(100% - 24px); }
+body.net-fauxfull .network-view .net-legend-wrap,
 .network-view:fullscreen .net-panel,
-body.net-fauxfull .network-view .net-panel { max-height: min(72%, 640px); }
+body.net-fauxfull .network-view .net-panel,
+.network-view:fullscreen .net-hover,
+body.net-fauxfull .network-view .net-hover { display: none; }
+
+/* head 只剩退出按钮：绝对定位到右上，画布铺满整个视口 */
+.network-view:fullscreen .net-head,
+body.net-fauxfull .network-view .net-head {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px;
+  left: auto; z-index: 6; margin: 0; padding: 0;
+  background: transparent; border: 0; box-shadow: none;
+}
+.network-view:fullscreen .net-head > *:not(.net-actions),
+body.net-fauxfull .network-view .net-head > *:not(.net-actions),
+.network-view:fullscreen .net-actions > *:not(.net-full-btn),
+body.net-fauxfull .network-view .net-actions > *:not(.net-full-btn) { display: none; }
+.network-view:fullscreen .net-actions,
+body.net-fauxfull .network-view .net-actions { gap: 0; }
+.network-view:fullscreen .net-full-btn,
+body.net-fauxfull .network-view .net-full-btn {
+  min-height: 44px; padding: 0 16px;
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--border); border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.network-view:fullscreen .net-stage,
+body.net-fauxfull .network-view .net-stage { min-height: 0; flex: 1; border-radius: 0; border: 0; }
 
 body.net-fauxfull { overflow: hidden; }
 body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
 
-@media (max-height: 720px) {
-  .network-view:fullscreen .net-foot,
-  body.net-fauxfull .network-view .net-foot { display: none; }
-  .network-view:fullscreen .net-stage,
-  body.net-fauxfull .network-view .net-stage { min-height: 0; }
-}
-
 @media (max-width: 860px) {
-  .network-view:fullscreen,
-  body.net-fauxfull .network-view { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
-  .network-view:fullscreen .net-title,
-  body.net-fauxfull .network-view .net-title { font-size: 17px; }
-  .network-view:fullscreen .net-actions,
-  body.net-fauxfull .network-view .net-actions { gap: 6px; }
+  .network-view:fullscreen .net-head,
+  body.net-fauxfull .network-view .net-head { top: max(8px, env(safe-area-inset-top)); right: 8px; }
   body.net-fauxfull .net-panel { z-index: 130; }
 }
 
-/* 知识网络全屏：原生 Fullscreen API + 伪全屏兜底共用一套排版 */
-.network-view:fullscreen,
-body.net-fauxfull .network-view {
-  width: 100vw; height: 100vh; max-width: none; min-height: 0;
-  margin: 0; padding: 14px clamp(14px, 2vw, 26px) 16px;
-  background: var(--bg); border-radius: 0;
-  display: flex; flex-direction: column;
-}
-.network-view:fullscreen .net-sub,
-body.net-fauxfull .network-view .net-sub { display: none; }
-.network-view:fullscreen .net-title,
-body.net-fauxfull .network-view .net-title { font-size: 19px; }
-.network-view:fullscreen .net-head,
-body.net-fauxfull .network-view .net-head { align-items: center; }
-.network-view:fullscreen .net-stage,
-body.net-fauxfull .network-view .net-stage { min-height: 0; }
-.network-view:fullscreen .net-legend-wrap,
-body.net-fauxfull .network-view .net-legend-wrap { max-height: calc(100% - 24px); }
-.network-view:fullscreen .net-panel,
-body.net-fauxfull .network-view .net-panel { max-height: min(72%, 640px); }
-
-body.net-fauxfull { overflow: hidden; }
-body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
-
-@media (max-height: 720px) {
-  .network-view:fullscreen .net-foot,
-  body.net-fauxfull .network-view .net-foot { display: none; }
-  .network-view:fullscreen .net-stage,
-  body.net-fauxfull .network-view .net-stage { min-height: 0; }
-}
-
-@media (max-width: 860px) {
-  .network-view:fullscreen,
-  body.net-fauxfull .network-view { padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
-  .network-view:fullscreen .net-title,
-  body.net-fauxfull .network-view .net-title { font-size: 17px; }
-  .network-view:fullscreen .net-actions,
-  body.net-fauxfull .network-view .net-actions { gap: 6px; }
-  body.net-fauxfull .net-panel { z-index: 130; }
-}
 
 /* 关联面板内的知识点正文（T213）：沿用卡面渲染，长文可展开 */
 .net-panel { width: min(360px, calc(100% - 24px)); max-height: min(78%, 580px); }

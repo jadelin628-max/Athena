@@ -1,6 +1,7 @@
 /*
  * 公司金融 · 知识点记忆数据库
  * 依据：罗斯《公司理财》+ 431 金融学综合考试大纲（公司理财部分）
+ * 定位：金融通识；2025 起北大光华 431 只考微观 + 统计，本课不属光华 431 范围。
  * 结构与其他学科一致：id / cat / title / front / back + META / REL / PITFALL / MNEM
  * 说明：无例题学科，卡片即框架与核心考点；kind: 'qa' 驱动 UI 适配。
  */
@@ -21,6 +22,7 @@ window.SUBJECTS.corp = (function () {
   };
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
+
 
   const DATA = [
     // ==================== 估值基础与现金流 ====================
@@ -399,6 +401,12 @@ $s<1$：只调整部分缺口——因为**削减股利代价高昂**（市场�
       R`演进：股东至上 → **利益相关者主义**（员工、客户、供应链、社区、环境与股东并重）。
 ESG 双重重大性：**财务重大性**（环境风险影响现金流）与**影响重大性**（对环境社会的外部性）；评级与融资成本挂钩（绿色信贷溢价）。
 警惕：漂绿——披露多不等于做得多。`),
+    F('cs08', 'cs', '贝塔的卸载与加载（Hamada 公式）',
+      R`如何把可比公司的 β 转换为目标公司的 β？Hamada 公式怎么用？`,
+      R`**卸载（unlever）**：$\beta_U=\dfrac{\beta_L}{1+(1-t_c)B/S}$（把可比公司含杠杆 β 还原为无杠杆 β）。
+**加载（relever）**：$\beta_L=\beta_U\left[1+(1-t_c)\dfrac{B}{S}\right]$（按目标资本结构加回杠杆）。
+**用途**：可比公司资本结构不同时，先卸载再按目标结构加载，才能用于 CAPM/WACC。
+**易混**：$B/S$ 用市场价值；税盾用边际税率；$\beta_U$ 只含资产风险，不含财务风险。`),
   ];
 
   const META = {
@@ -415,6 +423,8 @@ ESG 双重重大性：**财务重大性**（环境风险影响现金流）与**�
     wc01: [4, 'CCC 计算'], wc02: [3, '营运资本策略'], wc03: [2, '现金管理与浮存'],
     ma01: [4, '协同效应分解'], ma02: [3, '支付方式与防御'], ma03: [4, '治理机制'], ma04: [3, '有效市场启示']
   };
+
+  META['cs08'] = [4, '公式·β卸载加载'];
 
   const PITFALL = {
     tv07: R`IRR 三坑：借贷方向、多重解、互斥排序冲突——考试最爱考互斥项目用增量法。`,
@@ -446,5 +456,215 @@ ESG 双重重大性：**财务重大性**（环境风险影响现金流）与**�
     ma06: R`商誉占净资产超 30% 即警戒：承诺期满后第一年是最危险的减值窗口。`
   });
 
-  return { id: 'corp', group: 'acad', name: '公司金融', short: '公司金融', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['tv', 'sec', 'cb', 'rr', 'cs', 'div', 'wc', 'ma'] };
+  const REL = {
+  "tv01": [ { to: "tv02", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv02": [ { to: "tv01", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv03", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv03": [ { to: "tv02", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv04", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv04": [ { to: "tv03", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv05", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv05": [ { to: "tv04", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv06", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv06": [ { to: "tv05", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv07", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv07": [ { to: "tv06", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv08", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv08": [ { to: "tv07", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "tv09", tag: "同类", src: "same-cat:tv:adjacent" } ],
+  "tv09": [ { to: "tv08", tag: "同类", src: "same-cat:tv:adjacent" }, { to: "op08", tag: "同类", src: "title-substr:自由现" }, { to: "fe01", tag: "同类", src: "title-substr:自由现" } ],
+  "sec01": [ { to: "sec02", tag: "同类", src: "same-cat:sec:adjacent" } ],
+  "sec02": [ { to: "sec01", tag: "同类", src: "same-cat:sec:adjacent" }, { to: "sec03", tag: "同类", src: "same-cat:sec:adjacent" } ],
+  "sec03": [ { to: "sec02", tag: "同类", src: "same-cat:sec:adjacent" }, { to: "sec04", tag: "同类", src: "same-cat:sec:adjacent" } ],
+  "sec04": [ { to: "sec03", tag: "同类", src: "same-cat:sec:adjacent" }, { to: "sec05", tag: "同类", src: "same-cat:sec:adjacent" } ],
+  "sec05": [ { to: "sec04", tag: "同类", src: "same-cat:sec:adjacent" }, { to: "sec06", tag: "同类", src: "same-cat:sec:adjacent" } ],
+  "sec06": [ { to: "sec05", tag: "同类", src: "same-cat:sec:adjacent" }, { to: "op12", tag: "同类", src: "title-substr:优先股" } ],
+  "cb01": [ { to: "cb02", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "cb02": [ { to: "cb01", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb03", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "op05", tag: "同类", src: "title-substr:资本预" } ],
+  "cb03": [ { to: "cb02", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb04", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "cb04": [ { to: "cb03", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb05", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "cb05": [ { to: "cb04", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "op05", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "op05": [ { to: "cb05", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "op06", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb02", tag: "同类", src: "title-substr:资本预" } ],
+  "op06": [ { to: "op05", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "op13", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "op13": [ { to: "op06", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "op15", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "op15": [ { to: "op13", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "fi01", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "fi01": [ { to: "op15", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "fi02", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "fi02": [ { to: "fi01", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "rr01": [ { to: "rr02", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "rr02": [ { to: "rr01", tag: "同类", src: "same-cat:rr:adjacent" }, { to: "rr03", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "rr03": [ { to: "rr02", tag: "同类", src: "same-cat:rr:adjacent" }, { to: "rr04", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "rr04": [ { to: "rr03", tag: "同类", src: "same-cat:rr:adjacent" }, { to: "rr05", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "rr05": [ { to: "rr04", tag: "同类", src: "same-cat:rr:adjacent" }, { to: "rr06", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "rr06": [ { to: "rr05", tag: "同类", src: "same-cat:rr:adjacent" }, { to: "rr07", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "rr07": [ { to: "rr06", tag: "同类", src: "same-cat:rr:adjacent" } ],
+  "cs01": [ { to: "cs02", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "cs02": [ { to: "cs01", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs03", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "cs03": [ { to: "cs02", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs04", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "cs04": [ { to: "cs03", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs05", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "cs05": [ { to: "cs04", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs06", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "cs06": [ { to: "cs05", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs07", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op02", tag: "同类", src: "title-substr:财务杠" }, { to: "op02", tag: "前置", src: "meta-in-title:财务杠杆" } ],
+  "cs07": [ { to: "cs06", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op01", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op14", tag: "同类", src: "title-substr:财务困" } ],
+  "op01": [ { to: "cs07", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op02", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op03", tag: "同类", src: "title-substr:杠杆系" } ],
+  "op02": [ { to: "op01", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op03", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs06", tag: "同类", src: "title-substr:财务杠" } ],
+  "op03": [ { to: "op02", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op04", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op01", tag: "同类", src: "title-substr:杠杆系" } ],
+  "op04": [ { to: "op03", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op07", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "op07": [ { to: "op04", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op08", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "op08": [ { to: "op07", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op09", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "tv09", tag: "同类", src: "title-substr:自由现" }, { to: "fe01", tag: "同类", src: "title-substr:自由现" } ],
+  "op09": [ { to: "op08", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op10", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "op10": [ { to: "op09", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op11", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "op11": [ { to: "op10", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op12", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "op12": [ { to: "op11", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "op14", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "sec06", tag: "同类", src: "title-substr:优先股" } ],
+  "op14": [ { to: "op12", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "ap01", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "cs07", tag: "同类", src: "title-substr:财务困" } ],
+  "ap01": [ { to: "op14", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "fe01", tag: "同类", src: "same-cat:cs:adjacent" } ],
+  "fe01": [ { to: "ap01", tag: "同类", src: "same-cat:cs:adjacent" }, { to: "tv09", tag: "同类", src: "title-substr:自由现" }, { to: "op08", tag: "同类", src: "title-substr:自由现" } ],
+  "div01": [ { to: "div02", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "div02": [ { to: "div01", tag: "同类", src: "same-cat:div:adjacent" }, { to: "div03", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "div03": [ { to: "div02", tag: "同类", src: "same-cat:div:adjacent" }, { to: "div04", tag: "同类", src: "same-cat:div:adjacent" }, { to: "di03", tag: "同类", src: "title-substr:股票回" } ],
+  "div04": [ { to: "div03", tag: "同类", src: "same-cat:div:adjacent" }, { to: "di01", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "di01": [ { to: "div04", tag: "同类", src: "same-cat:div:adjacent" }, { to: "di02", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "di02": [ { to: "di01", tag: "同类", src: "same-cat:div:adjacent" }, { to: "di03", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "di03": [ { to: "di02", tag: "同类", src: "same-cat:div:adjacent" }, { to: "di04", tag: "同类", src: "same-cat:div:adjacent" }, { to: "div03", tag: "同类", src: "title-substr:股票回" } ],
+  "di04": [ { to: "di03", tag: "同类", src: "same-cat:div:adjacent" }, { to: "di05", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "di05": [ { to: "di04", tag: "同类", src: "same-cat:div:adjacent" } ],
+  "wc01": [ { to: "wc02", tag: "同类", src: "same-cat:wc:adjacent" } ],
+  "wc02": [ { to: "wc01", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wc03", tag: "同类", src: "same-cat:wc:adjacent" } ],
+  "wc03": [ { to: "wc02", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "le01", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wo02", tag: "同类", src: "title-substr:现金管" } ],
+  "le01": [ { to: "wc03", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wo01", tag: "同类", src: "same-cat:wc:adjacent" } ],
+  "wo01": [ { to: "le01", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wo02", tag: "同类", src: "same-cat:wc:adjacent" } ],
+  "wo02": [ { to: "wo01", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wo03", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wc03", tag: "同类", src: "title-substr:现金管" } ],
+  "wo03": [ { to: "wo02", tag: "同类", src: "same-cat:wc:adjacent" }, { to: "wo04", tag: "同类", src: "same-cat:wc:adjacent" } ],
+  "wo04": [ { to: "wo03", tag: "同类", src: "same-cat:wc:adjacent" } ],
+  "ma01": [ { to: "ma02", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "ma02": [ { to: "ma01", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "ma03", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "ma03": [ { to: "ma02", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "ma04", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "ma04": [ { to: "ma03", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "eq01", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "eq01": [ { to: "ma04", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "eq02", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "eq02": [ { to: "eq01", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "eq03", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "eq03": [ { to: "eq02", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "ma05", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "ma05": [ { to: "eq03", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "ma06", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "ma06": [ { to: "ma05", tag: "同类", src: "same-cat:ma:adjacent" }, { to: "ma07", tag: "同类", src: "same-cat:ma:adjacent" } ],
+  "ma07": [ { to: "ma06", tag: "同类", src: "same-cat:ma:adjacent" } ]
+  };
+  // ===== T217 缺口卡前置边 =====
+  [
+    ['cs08', 'cs05'],
+    ['cs08', 'rr05'],
+    ['op06', 'cs08'],
+    ['ap01', 'cs08']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T217' });
+    }
+  });
+
+  // ===== T217 公司金融先修骨架：估值 → 资本预算 → 风险 → 资本结构 → 股利/营运/并购 =====
+  [
+    ['tv02', 'tv01'],
+    ['tv05', 'tv01'],
+    ['cs01', 'tv01'],
+    ['div01', 'tv01'],
+    ['tv03', 'tv02'],
+    ['tv04', 'tv03'],
+    ['tv05', 'tv02'],
+    ['tv06', 'tv05'],
+    ['tv07', 'tv05'],
+    ['tv08', 'tv05'],
+    ['tv09', 'tv05'],
+    ['sec01', 'tv02'],
+    ['sec02', 'sec01'],
+    ['sec03', 'sec01'],
+    ['sec04', 'tv04'],
+    ['sec05', 'sec04'],
+    ['sec06', 'sec04'],
+    ['cb01', 'tv09'],
+    ['cb02', 'cb01'],
+    ['cb03', 'cb01'],
+    ['cb04', 'cb01'],
+    ['cb05', 'cb01'],
+    ['op05', 'cb05'],
+    ['op06', 'tv05'],
+    ['fi01', 'tv09'],
+    ['fi02', 'fi01'],
+    ['prg01', 'tv05'],
+    ['prg01', 'cb01'],
+    ['rr02', 'rr01'],
+    ['rr03', 'rr02'],
+    ['rr04', 'rr03'],
+    ['rr05', 'rr04'],
+    ['rr06', 'rr05'],
+    ['rr07', 'rr05'],
+    ['cs01', 'tv05'],
+    ['cs02', 'cs01'],
+    ['cs03', 'cs02'],
+    ['cs04', 'cs03'],
+    ['cs05', 'rr05'],
+    ['cs05', 'sec04'],
+    ['cs06', 'cs01'],
+    ['cs07', 'cs03'],
+    ['op01', 'cb04'],
+    ['op03', 'op01'],
+    ['op03', 'op02'],
+    ['op04', 'op02'],
+    ['op07', 'cs03'],
+    ['op08', 'cs03'],
+    ['op09', 'cs01'],
+    ['op10', 'cs02'],
+    ['op11', 'cs03'],
+    ['op12', 'cs05'],
+    ['op14', 'cs07'],
+    ['ap01', 'cs05'],
+    ['fe01', 'tv09'],
+    ['prg02', 'cs05'],
+    ['div02', 'div01'],
+    ['div03', 'div01'],
+    ['div04', 'div03'],
+    ['di01', 'div01'],
+    ['di02', 'di01'],
+    ['di03', 'div03'],
+    ['di04', 'div04'],
+    ['di05', 'div03'],
+    ['wc02', 'wc01'],
+    ['wc03', 'wc01'],
+    ['wc03', 'wc02'],
+    ['le01', 'tv05'],
+    ['wo01', 'wc02'],
+    ['wo02', 'wc03'],
+    ['wo03', 'wc01'],
+    ['wo04', 'wc01'],
+    ['ma01', 'tv05'],
+    ['ma02', 'ma01'],
+    ['ma03', 'ma01'],
+    ['ma04', 'tv05'],
+    ['eq01', 'ma02'],
+    ['eq02', 'eq01'],
+    ['eq03', 'eq02'],
+    ['ma05', 'ma01'],
+    ['ma05', 'tv05'],
+    ['ma06', 'ma05'],
+    ['ma07', 'ma03'],
+    ['op13', 'sec04'],
+    ['op13', 'tv05'],
+    ['op15', 'op05'],
+    ['op15', 'tv05'],
+    ['wc01', 'tv09'],
+    ['wc02', 'cs05']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T217' });
+    }
+  });
+
+
+  // ===== T195 程序类卡片（跨题目通用动作顺序，显式标注类型） =====
+  if (!DATA.some(function (c) { return c.id === "prg01"; })) {
+    DATA.push(
+      F("prg01", "cb", "投资项目评估流程",
+        "按净现值法评估一个投资项目，一般按什么顺序做？",
+        "先估算项目各期的增量现金流（剔除融资费用，计入营运资本变动与期末残值），再按项目风险确定折现率并计算净现值。内部收益率与净现值给出相反排序时，以净现值为准；互斥项目还要对齐寿命或按共同计算期比较，最后对关键假设做敏感性检查。"),
+      F("prg02", "cs", "资本结构决策流程",
+        "公司确定目标资本结构，一般按什么顺序分析？",
+        "先估算不同负债水平下的利息税盾与财务困境成本，再结合行业杠杆水平、现金流稳定性与融资顺位，比较各方案的加权平均资本成本。存在代理冲突或信息不对称时，还要检查融资顺序对管理层激励的影响，最后用压力情景验证偿债能力。")
+    );
+    META["prg01"] = [3, "方法·项目评估"];
+    META["prg02"] = [3, "方法·资本结构"];
+  }
+  DATA.forEach(function (c) { if (/^prg\d+$/.test(c.id)) c.ctype = 'procedure'; });
+
+
+  return { id: 'corp', group: 'acad', name: '公司金融', short: '公司金融', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: REL, PITFALL: PITFALL, MNEM: {}, ORDER: ['tv', 'sec', 'cb', 'rr', 'cs', 'div', 'wc', 'ma'] };
 })();

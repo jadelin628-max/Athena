@@ -258,3 +258,18 @@ test('runCli 可注入 IO：--check 路径不写盘、缺失文件按退出码 1
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+// T235 发布卫生：npm test 的显式文件清单必须与 tests/ 目录双向一致。
+// 事故形态：删掉 tests/beginner.test.mjs 后 package.json 仍列着它——node --test
+// 对不存在的路径静默跳过，闸门照样全绿，于是一条测试被删了却没人发现。
+test('package.json 的 test 清单与 tests/ 目录双向一致（删测试不删清单即失败）', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const listed = (pkg.scripts.test.match(/tests\/[A-Za-z0-9._-]+\.test\.mjs/g) || [])
+    .map((p) => p.replace(/^tests\//, ''));
+  const onDisk = fs.readdirSync(path.join(ROOT, 'tests')).filter((f) => f.endsWith('.test.mjs'));
+
+  const missing = listed.filter((f) => !fs.existsSync(path.join(ROOT, 'tests', f)));
+  const unlisted = onDisk.filter((f) => !listed.includes(f));
+  assert.deepEqual(missing, [], '清单里列了不存在的测试文件：' + missing.join(', '));
+  assert.deepEqual(unlisted, [], '目录里有测试未进闸：' + unlisted.join(', '));
+  assert.equal(new Set(listed).size, listed.length, '清单里不应有重复项');
+});

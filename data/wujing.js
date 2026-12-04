@@ -20,6 +20,7 @@ window.SUBJECTS.wujing = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 周易 ====================
     F('yj01', 'yi', '乾卦·象传：自强不息',
@@ -315,6 +316,8 @@ window.SUBJECTS.wujing = (function () {
     sg10: R`「七月流火」的「火」是心宿二（大火星）、「流」指西沉——本义是天气转凉，勿误解为酷热。`,
     cz11: R`「欲加之罪，何患无辞」是后人通行语——《左传》原文作「欲加之罪，其无辞乎」。`
   };
+
+
 
   return { id: 'wujing', group: 'hobby', name: '五经选读', short: '五经', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['yi', 'shu', 'li', 'shi', 'cq'] };
 })();

@@ -23,6 +23,7 @@ window.SUBJECTS.java = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 基本概念（HFJ 破冰与对象之旅） ====================
     F('hf01', 'intro', 'Java 与 JVM：一次编写到处运行',
@@ -1126,5 +1127,7 @@ IDE 负责一键编译运行、补全与重构；构建工具 Maven/Gradle 管�
   ];
 
   const BEGINNER = ['intro', 'types'];
+
+
   return { BEGINNER: BEGINNER, id: 'java', name: 'Java', short: 'Java', kind: 'qa', group: 'skill', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['intro', 'types', 'oop', 'coll', 'lib', 'thr'] };
 })();

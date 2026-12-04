@@ -1,6 +1,7 @@
 /*
  * 会计学基础 · 知识点记忆数据库
  * 依据：CPA《会计》基础框架 + 会计学原理（借贷记账法 / 会计循环 / 报表编制）
+ * 定位：会计通识；不属北大光华 431 范围。
  * 结构与其他学科一致：id / cat / title / front / back + META / REL / PITFALL / MNEM
  * 说明：无例题学科；kind: 'qa' 驱动 UI 适配。
  */
@@ -23,6 +24,7 @@ window.SUBJECTS.acct = (function () {
   };
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
+
 
   const DATA = [
     // ==================== 总论与信息质量 ====================
@@ -297,5 +299,76 @@ T 型账户：借方在左、贷方在右——试算与教学的最简表达。
     ad01: R`折旧方法改变属会计估计变更（未来适用）；存货计价方法改变属政策变更（追溯）。`
   };
 
-  return { id: 'acct', name: '会计学基础', short: '会计', kind: 'qa', group: 'acad', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['gen', 'dbl', 'cyc', 'ca', 'nca', 'lia', 'eq', 'rev', 'rpt', 'adj'] };
+  const REL = {
+  "ac01": [ { to: "ac02", tag: "同类", src: "same-cat:gen:adjacent" } ],
+  "ac02": [ { to: "ac01", tag: "同类", src: "same-cat:gen:adjacent" }, { to: "ac03", tag: "同类", src: "same-cat:gen:adjacent" } ],
+  "ac03": [ { to: "ac02", tag: "同类", src: "same-cat:gen:adjacent" }, { to: "ac04", tag: "同类", src: "same-cat:gen:adjacent" } ],
+  "ac04": [ { to: "ac03", tag: "同类", src: "same-cat:gen:adjacent" } ],
+  "ac05": [ { to: "ac06", tag: "同类", src: "same-cat:dbl:adjacent" } ],
+  "ac06": [ { to: "ac05", tag: "同类", src: "same-cat:dbl:adjacent" }, { to: "ac07", tag: "同类", src: "same-cat:dbl:adjacent" } ],
+  "ac07": [ { to: "ac06", tag: "同类", src: "same-cat:dbl:adjacent" }, { to: "ac08", tag: "同类", src: "same-cat:dbl:adjacent" } ],
+  "ac08": [ { to: "ac07", tag: "同类", src: "same-cat:dbl:adjacent" }, { to: "ac09", tag: "同类", src: "same-cat:dbl:adjacent" } ],
+  "ac09": [ { to: "ac08", tag: "同类", src: "same-cat:dbl:adjacent" }, { to: "ac10", tag: "同类", src: "same-cat:dbl:adjacent" } ],
+  "ac10": [ { to: "ac09", tag: "同类", src: "same-cat:dbl:adjacent" } ],
+  "ac11": [ { to: "ac12", tag: "同类", src: "same-cat:cyc:adjacent" } ],
+  "ac12": [ { to: "ac11", tag: "同类", src: "same-cat:cyc:adjacent" }, { to: "ac13", tag: "同类", src: "same-cat:cyc:adjacent" } ],
+  "ac13": [ { to: "ac12", tag: "同类", src: "same-cat:cyc:adjacent" }, { to: "ac14", tag: "同类", src: "same-cat:cyc:adjacent" } ],
+  "ac14": [ { to: "ac13", tag: "同类", src: "same-cat:cyc:adjacent" }, { to: "ac15", tag: "同类", src: "same-cat:cyc:adjacent" } ],
+  "ac15": [ { to: "ac14", tag: "同类", src: "same-cat:cyc:adjacent" } ],
+  "ca01": [ { to: "ca02", tag: "同类", src: "same-cat:ca:adjacent" } ],
+  "ca02": [ { to: "ca01", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca03", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca04", tag: "同类", src: "title-substr:应收账" } ],
+  "ca03": [ { to: "ca02", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca04", tag: "同类", src: "same-cat:ca:adjacent" } ],
+  "ca04": [ { to: "ca03", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca05", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca02", tag: "同类", src: "title-substr:应收账" } ],
+  "ca05": [ { to: "ca04", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca06", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "nc01", tag: "同类", src: "title-substr:的确认" }, { to: "nc05", tag: "同类", src: "title-substr:的确认" } ],
+  "ca06": [ { to: "ca05", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca07", tag: "同类", src: "same-cat:ca:adjacent" } ],
+  "ca07": [ { to: "ca06", tag: "同类", src: "same-cat:ca:adjacent" }, { to: "ca08", tag: "同类", src: "same-cat:ca:adjacent" } ],
+  "ca08": [ { to: "ca07", tag: "同类", src: "same-cat:ca:adjacent" } ],
+  "nc01": [ { to: "nc02", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "ca05", tag: "同类", src: "title-substr:的确认" }, { to: "nc03", tag: "同类", src: "title-substr:固定资" }, { to: "nc04", tag: "同类", src: "title-substr:固定资" }, { to: "nc05", tag: "同类", src: "title-substr:资产的" } ],
+  "nc02": [ { to: "nc01", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc03", tag: "同类", src: "same-cat:nca:adjacent" } ],
+  "nc03": [ { to: "nc02", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc04", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc01", tag: "同类", src: "title-substr:固定资" } ],
+  "nc04": [ { to: "nc03", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc05", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc01", tag: "同类", src: "title-substr:固定资" } ],
+  "nc05": [ { to: "nc04", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc06", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "ca05", tag: "同类", src: "title-substr:的确认" }, { to: "nc01", tag: "同类", src: "title-substr:资产的" } ],
+  "nc06": [ { to: "nc05", tag: "同类", src: "same-cat:nca:adjacent" }, { to: "nc07", tag: "同类", src: "same-cat:nca:adjacent" } ],
+  "nc07": [ { to: "nc06", tag: "同类", src: "same-cat:nca:adjacent" } ],
+  "li01": [ { to: "li02", tag: "同类", src: "same-cat:lia:adjacent" } ],
+  "li02": [ { to: "li01", tag: "同类", src: "same-cat:lia:adjacent" }, { to: "li03", tag: "同类", src: "same-cat:lia:adjacent" } ],
+  "li03": [ { to: "li02", tag: "同类", src: "same-cat:lia:adjacent" }, { to: "li04", tag: "同类", src: "same-cat:lia:adjacent" } ],
+  "li04": [ { to: "li03", tag: "同类", src: "same-cat:lia:adjacent" }, { to: "li05", tag: "同类", src: "same-cat:lia:adjacent" } ],
+  "li05": [ { to: "li04", tag: "同类", src: "same-cat:lia:adjacent" } ],
+  "eq01": [ { to: "eq02", tag: "同类", src: "same-cat:eq:adjacent" } ],
+  "eq02": [ { to: "eq01", tag: "同类", src: "same-cat:eq:adjacent" }, { to: "eq03", tag: "同类", src: "same-cat:eq:adjacent" } ],
+  "eq03": [ { to: "eq02", tag: "同类", src: "same-cat:eq:adjacent" }, { to: "eq04", tag: "同类", src: "same-cat:eq:adjacent" } ],
+  "eq04": [ { to: "eq03", tag: "同类", src: "same-cat:eq:adjacent" } ],
+  "re01": [ { to: "re02", tag: "同类", src: "same-cat:rev:adjacent" } ],
+  "re02": [ { to: "re01", tag: "同类", src: "same-cat:rev:adjacent" }, { to: "re03", tag: "同类", src: "same-cat:rev:adjacent" } ],
+  "re03": [ { to: "re02", tag: "同类", src: "same-cat:rev:adjacent" }, { to: "re04", tag: "同类", src: "same-cat:rev:adjacent" } ],
+  "re04": [ { to: "re03", tag: "同类", src: "same-cat:rev:adjacent" }, { to: "re05", tag: "同类", src: "same-cat:rev:adjacent" } ],
+  "re05": [ { to: "re04", tag: "同类", src: "same-cat:rev:adjacent" } ],
+  "rp01": [ { to: "rp02", tag: "同类", src: "same-cat:rpt:adjacent" }, { to: "rp03", tag: "同类", src: "title-substr:表的编" }, { to: "ad02", tag: "同类", src: "title-substr:资产负" } ],
+  "rp02": [ { to: "rp01", tag: "同类", src: "same-cat:rpt:adjacent" }, { to: "rp03", tag: "同类", src: "same-cat:rpt:adjacent" } ],
+  "rp03": [ { to: "rp02", tag: "同类", src: "same-cat:rpt:adjacent" }, { to: "rp04", tag: "同类", src: "same-cat:rpt:adjacent" }, { to: "rp01", tag: "同类", src: "title-substr:表的编" } ],
+  "rp04": [ { to: "rp03", tag: "同类", src: "same-cat:rpt:adjacent" } ],
+  "ad01": [ { to: "ad02", tag: "同类", src: "same-cat:adj:adjacent" } ],
+  "ad02": [ { to: "ad01", tag: "同类", src: "same-cat:adj:adjacent" }, { to: "ad03", tag: "同类", src: "same-cat:adj:adjacent" }, { to: "rp01", tag: "同类", src: "title-substr:资产负" } ],
+  "ad03": [ { to: "ad02", tag: "同类", src: "same-cat:adj:adjacent" } ]
+  };
+
+
+  // ===== T195 程序类卡片（跨题目通用动作顺序，显式标注类型） =====
+  if (!DATA.some(function (c) { return c.id === "prg09"; })) {
+    DATA.push(
+      F("prg09", "cyc", "会计循环通用流程",
+        "一个会计期间的账务处理，按什么顺序完成？",
+        "先审核原始凭证并编制记账凭证，登记日记账后过入总账与明细账；期末做账项调整（应计、递延、折旧与摊销），编制调整后试算表；确认平衡后结账、结转损益并编制报表，下期按需做转回分录。"),
+      F("prg10", "adj", "错账查找与更正流程",
+        "试算表不平衡时，如何定位并更正错账？",
+        "先复核试算表合计与过账抄录，再用差额特征缩小范围：差额能被二整除查借贷方向记反，能被九整除查数字颠倒或移位。定位后按错误所处阶段选划线更正、红字冲销或补充登记，更正后重编试算表验证。")
+    );
+    META["prg09"] = [3, "方法·会计循环"];
+    META["prg10"] = [3, "方法·错账更正"];
+  }
+  DATA.forEach(function (c) { if (/^prg\d+$/.test(c.id)) c.ctype = 'procedure'; });
+
+
+  return { id: 'acct', name: '会计学基础', short: '会计', kind: 'qa', group: 'acad', CATS: CATS, DATA: DATA, META: META, REL: REL, PITFALL: PITFALL, MNEM: {}, ORDER: ['gen', 'dbl', 'cyc', 'ca', 'nca', 'lia', 'eq', 'rev', 'rpt', 'adj'] };
 })();

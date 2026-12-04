@@ -27,6 +27,7 @@ window.SUBJECTS.js = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== v 教材化重构 ·《JavaScript 高级程序设计》入门主干 ====================
     // ==================== 语言基础（第 3 章） ====================
@@ -963,5 +964,7 @@ script 放 body 末尾或加 defer——页面元素就绪后再执行，避免�
   ];
 
   const BEGINNER = ['lang', 'mem'];
+
+
   return { BEGINNER: BEGINNER, id: 'js', group: 'skill', name: 'JavaScript 知识', short: 'JavaScript', kind: 'qa', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['lang', 'mem', 'ref', 'fn', 'oop', 'dom', 'evt', 'err', 'net', 'mod'] };
 })();

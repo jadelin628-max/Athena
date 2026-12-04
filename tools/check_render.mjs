@@ -140,7 +140,10 @@ async function main() {
     if (!result) { console.error('❌ 自检超时（30s 内未出结果）'); process.exit(2); }
 
     console.log('=== 渲染不变量校验（真实 renderTex + KaTeX） ===\n');
-    console.log(`KaTeX 就绪: ${result.katexOk ? '是' : '否（降级为纯文本，结果不可信）'}`);
+    // window.__selftestResult 现在只给 { cards, fields, problems }；旧字段都不再承诺存在。
+    if ('katexOk' in result) {
+      console.log(`KaTeX 就绪: ${result.katexOk ? '是' : '否（降级为纯文本，结果不可信）'}`);
+    }
     console.log(`卡片数: ${result.cards} | 渲染字段数: ${result.fields} | 问题数: ${result.problems.length}\n`);
 
     if (result.problems.length === 0) {

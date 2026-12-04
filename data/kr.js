@@ -23,6 +23,7 @@ window.SUBJECTS.kr = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 发音与文字 ====================
     F('ys01', 'hw', '한글：创制与设计哲学',
@@ -895,5 +896,7 @@ window.SUBJECTS.kr = (function () {
   ];
 
   const BEGINNER = ['hw', 'gram'];
+
+
   return { BEGINNER: BEGINNER, id: 'kr', name: '韩语', short: '韩语', kind: 'qa', group: 'lang', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, SENTENCES: SENTENCES, ORDER: ['hw', 'gram', 'dial', 'vocab', 'cult'] };
 })();

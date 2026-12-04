@@ -15,8 +15,27 @@
         return;
       }
       if (!part) return;
-      renderProse(el, part);
+      const isAnswer = !!(el.classList && (el.classList.contains('back') || el.classList.contains('answer-body') || el.classList.contains('browse-a') || el.classList.contains('net-card-back') || el.classList.contains('map-back')));
+      renderProse(el, isAnswer ? normalizeAnswerText(part) : part);
     });
+    fitAnswerLabels(el);
+  }
+  // 二级标签列宽对齐：同一次渲染内所有「标签 + 正文」共用最宽标签的列宽。
+  // 元素可能还没挂到文档（宽度为 0），所以下一帧再量一次。
+  function fitAnswerLabels(host) {
+    if (!host || !host.querySelectorAll) return;
+    const rows = host.querySelectorAll('.ans-label-row');
+    if (!rows.length) return;
+    const apply = function () {
+      let w = 0;
+      rows.forEach(function (r) {
+        const t = r.querySelector('.ans-label-text');
+        if (t) w = Math.max(w, t.getBoundingClientRect().width);
+      });
+      if (w > 0) host.style.setProperty('--ans-label-w', Math.ceil(w + 1) + 'px');
+    };
+    apply();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(apply);
   }
   // 散文段渲染：KaTeX + 分段可视化（①分点 / 结构标签 / 空行段落）
   function makeAnsBlock(b) {
@@ -24,10 +43,54 @@
     if (b.type === 'point') {
       d.className = 'ans-point';
     } else if (b.type === 'label') {
-      d.className = 'ans-section';
-      if (b.label) d.setAttribute('data-label', b.label);
+      // T222/T223：结构标签并入普通段落，只以加粗前缀区分；标签与正文两列对齐，
+      // 正文折行回到正文首字而不是最左边。标签名一律以 b.label 为准，
+      // 兼容「**主题**：」「**主题：**」「主题：」三种写法。
+      d.className = 'ans-para ans-label-row';
+      const name = String(b.label || '').replace(/\*\*/g, '').trim();
+      if (name) d.setAttribute('data-label', name);
+      let rest = String(b.content || '');
+      if (name) {
+        const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('^\\*\\*' + esc + '\\s*[：:]\\*\\*|^\\*\\*' + esc + '\\*\\*\\s*[：:]|^' + esc + '\\s*[：:]');
+        const mm = re.exec(rest);
+        if (mm) rest = rest.slice(mm[0].length);
+      }
+      rest = rest.replace(/^\s+/, '');
+      const strong = document.createElement('strong');
+      strong.className = 'ans-label-text';
+      // 主题名里可能带公式（样本空间 $\Omega$），走富文本渲染，不能直接 textContent
+      if (name) renderInto(strong, name);
+      strong.appendChild(document.createTextNode('：'));
+      d.appendChild(strong);
+      if (rest) {
+        const body = document.createElement('div');
+        body.className = 'ans-label-body';
+        d.appendChild(body);
+        // 标签后紧跟块公式：公式仍落在正文列内（与其它标签的正文同一起点），
+        // 公式后的说明另起一段。旧实现把整块塞进 ans-label-stack，会被 2em 首行缩进顶偏。
+        if (/^\$\$/.test(rest)) {
+          const close = rest.indexOf('$$', 2);
+          if (close > 0) {
+            d.className = 'ans-para ans-label-row ans-label-block';
+            renderInto(body, rest.slice(0, close + 2));
+            const tailText = rest.slice(close + 2).trim();
+            if (tailText) {
+              const tail = document.createElement('div');
+              tail.className = 'ans-label-tail';
+              renderInto(tail, tailText);
+              body.appendChild(tail);
+            }
+            return d;
+          }
+        }
+        renderInto(body, rest);
+      }
+      return d;
     } else {
       d.className = 'ans-para';
+      // 无序列表行（- / • 开头）单独给悬挂缩进，避免折行后与圆点对齐错位
+      if (/^[ \t]*[-•·]\s/m.test(b.content)) d.className += ' ans-list';
     }
     renderInto(d, b.content);
     return d;
@@ -77,10 +140,24 @@
   function nextSpecial(str, from) {
     for (let j = from; j < str.length; j++) {
       const c = str[j];
-      if (c === '$' || c === '\\' || c === '*') return j;
+      if (c === '$' || c === '\\' || c === '*' || c === '=' || c === '_') return j;
     }
     return -1;
   }
+  // 句中的 $$…$$：同一行前后都有正文时按行内公式渲染，
+  // 避免在一句话中间插入带底色的整块公式把句子割裂。
+  // 只有独占一行（或「定义：$$…$$」这种引导语结尾）才算块级公式。
+  function ansBlockMathAt(str, start, end) {
+    const lineStart = str.lastIndexOf('\n', start - 1) + 1;
+    const before = str.slice(lineStart, start).trim();
+    const after = str.slice(end + 2);
+    const nl = after.indexOf('\n');
+    const tail = (nl < 0 ? after : after.slice(0, nl)).trim();
+    if (tail) return false;
+    if (!before) return true;
+    return /[：:]$/.test(before);
+  }
+
   // 把字符串渲染进 el：字符级扫描器（非单条正则）——
   //   $$..$$/$..$ 走 KaTeX；\textbf/\underline/\textit/\textrm/\textsf/\mathbf/\mathrm/\text{...}
   //   与 markdown **...** 转 HTML（应用字体）；\cmd{...} 用括号配对读取，内部可再含 $..$ 数学与嵌套花括号（递归）。
@@ -93,20 +170,24 @@
       // 1) 行间公式 $$...$$
       if (ch === '$' && str[i + 1] === '$') {
         const end = str.indexOf('$$', i + 2);
-        if (end === -1) { el.appendChild(document.createTextNode(str.slice(i))); break; }
+        // T190 第 2 条：落单的定界符按字面输出并继续扫描。
+        // 旧实现「把剩余整段当纯文本 break」，会让这之后完好的公式一起变成裸 LaTeX。
+        if (end === -1) { el.appendChild(document.createTextNode('$')); i++; continue; }
         const body = str.slice(i + 2, end);
-        const d = document.createElement('div');
-        d.className = 'kx-block';
-        try { window.katex.render(body, d, { displayMode: true, throwOnError: false }); }
-        catch (e) { d.textContent = body; }
-        el.appendChild(d);
+        const block = ansBlockMathAt(str, i, end);
+        const box = document.createElement(block ? 'div' : 'span');
+        box.className = block ? 'kx-block' : 'kx-inline';
+        try { window.katex.render(body, box, { displayMode: block, throwOnError: false }); }
+        catch (e) { box.textContent = body; }
+        el.appendChild(box);
         i = end + 2;
         continue;
       }
       // 2) 行内公式 $...$
       if (ch === '$') {
         const end = str.indexOf('$', i + 1);
-        if (end === -1) { el.appendChild(document.createTextNode(str.slice(i))); break; }
+        // 同上：单个落单的 $ 只吞掉自己，后面成对公式照常交给 KaTeX。
+        if (end === -1) { el.appendChild(document.createTextNode('$')); i++; continue; }
         const body = str.slice(i + 1, end);
         const sp = document.createElement('span');
         sp.className = 'kx-inline';
@@ -119,11 +200,43 @@
       // 3) markdown 加粗 **...**
       if (ch === '*' && str[i + 1] === '*') {
         const end = str.indexOf('**', i + 2);
-        if (end === -1) { el.appendChild(document.createTextNode(str.slice(i))); break; }
+        // 未闭合的加粗标记同理，不能把后面整段 LaTeX 一起降级成纯文本。
+        if (end === -1) { el.appendChild(document.createTextNode('*')); i++; continue; }
         const b = document.createElement('b');
         renderInto(b, str.slice(i + 2, end));
         el.appendChild(b);
         i = end + 2;
+        continue;
+      }
+      // 3b) 高亮 ==...==（Linear 式标记笔：底色不抢文字）
+      if (ch === '=' && str[i + 1] === '=') {
+        const end = str.indexOf('==', i + 2);
+        if (end === -1) { el.appendChild(document.createTextNode('=')); i++; continue; }
+        const mk = document.createElement('mark');
+        mk.className = 'hl';
+        renderInto(mk, str.slice(i + 2, end));
+        el.appendChild(mk);
+        i = end + 2;
+        continue;
+      }
+      // 3c) 下划线 __...__
+      if (ch === '_' && str[i + 1] === '_') {
+        const end = str.indexOf('__', i + 2);
+        if (end === -1) { el.appendChild(document.createTextNode('_')); i++; continue; }
+        const u = document.createElement('u');
+        renderInto(u, str.slice(i + 2, end));
+        el.appendChild(u);
+        i = end + 2;
+        continue;
+      }
+      // 3d) 斜体 *...*（单个星号；** 已在上面按加粗处理）
+      if (ch === '*' && str[i + 1] !== '*') {
+        const end = str.indexOf('*', i + 1);
+        if (end === -1) { el.appendChild(document.createTextNode('*')); i++; continue; }
+        const it = document.createElement('i');
+        renderInto(it, str.slice(i + 1, end));
+        el.appendChild(it);
+        i = end + 1;
         continue;
       }
       // 4) 文本模式命令 \cmd{...}（括号配对，支持嵌套）

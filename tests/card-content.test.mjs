@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(ROOT, p), 'utf8');
 
 const SUBJECT_FILES = readdirSync(path.join(ROOT, 'data'))
-  .filter((f) => /^[a-z0-9]+\.js$/.test(f) && !f.startsWith('bank_'));
+  .filter((f) => /^[a-z0-9]+\.js$/.test(f) && !f.startsWith('bank_') && f !== 'importance.js');
 const sandbox = { window: {}, String, Math, console, Number, Object, Array };
 vm.createContext(sandbox);
 for (const f of SUBJECT_FILES) vm.runInContext(read('data/' + f), sandbox, { filename: f });

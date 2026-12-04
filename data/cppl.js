@@ -27,6 +27,7 @@ window.SUBJECTS.cppl = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== Getting Started 入门起步 ====================
     F('pr01', 'start', '第一个程序',
@@ -1729,5 +1730,7 @@ int main()
   ];
 
   const BEGINNER = ['start', 'types'];
+
+
   return { BEGINNER: BEGINNER, id: 'cppl', name: 'C++', short: 'C++', kind: 'qa', group: 'skill', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['start', 'types', 'seq', 'expr', 'cls', 'mem', 'stl', 'modern'] };
 })();

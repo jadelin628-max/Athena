@@ -19,6 +19,7 @@ arch: '概念与架构',
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 概念与架构 ====================
     F('ar01', 'arch', 'AI 产品形态地图',
@@ -299,5 +300,7 @@ arch: '概念与架构',
   ];
 
   const BEGINNER = ['princ', 'prompt'];
+
+
   return { BEGINNER: BEGINNER, id: 'ai', name: 'AI 基础', short: 'AI', kind: 'qa', group: 'skill', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['arch', 'princ', 'prompt', 'tools', 'front'] };
 })();

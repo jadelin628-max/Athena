@@ -21,7 +21,7 @@ Object.assign(globalThis, {
 globalThis.DB = { cards: {}, wrongs: {}, log: { revlogs: [] } };
 globalThis.card = (id) => globalThis.DB.cards[id] || null;
 globalThis.saveDB = () => {};
-const { initWrongAsLapsed, applyRatingToWrongCard, demoteLinked } = await import('../src/wrong.mjs');
+const { initWrongAsLapsed, applyRatingToWrongCard, demoteLinked, wrongPhaseView, wrongCauseOf } = await import('../src/wrong.mjs');
 // 来源标记（linkedMastery）由 store.mjs 的错题卡工厂/净化器承载，直接加载同一份源码验证保真性
 //（store.mjs 顶层只有声明与常量，导入无副作用）
 const { defaultWrongCard, sanitizeWrongCard } = await import('../src/store.mjs');
@@ -501,4 +501,44 @@ test('t28 「手动录入」在重做/浏览两视图里都是 .learn-top 首个
     assert.equal(second.tag, 'span', fnName + ' 计数字符串必须排在「手动录入」之后');
     assert.ok(/^共 \d+ 道$/.test(second.textContent), fnName + ' 第二个子元素应是计数文本，实际：' + second.textContent);
   }
+});
+
+// ==================== T187 两阶段错题 + T190 第 7 条修正护栏 ====================
+test('T187/T190：二元判定 → 重做 → 独立自选补卡 → 三档错因，顺序不可跳过', () => {
+  const off = { controls: false, binary: false, retry: null, picks: false, rating: false, summary: false };
+  assert.deepEqual(wrongPhaseView(0, false), Object.assign({}, off,
+    { answer: false, rel: false, controls: true }),
+    '阶段 0：只见题面，答案区一次给全、不分步');
+  assert.deepEqual(wrongPhaseView(1, false), Object.assign({}, off,
+    { answer: true, rel: true, binary: true }),
+    '阶段 1：答案已展开，只做客观二元判定，不出现评分栏');
+  assert.deepEqual(wrongPhaseView(2, false), Object.assign({}, off,
+    { answer: false, rel: false, retry: 'wconfirm' }),
+    '阶段 2：遮住答案重新提取，仍不能评分');
+  assert.deepEqual(wrongPhaseView(3, false), Object.assign({}, off,
+    { answer: true, rel: true, picks: true }),
+    '阶段 3：T190 自选知识点是独立一步，此时还没有评分栏');
+  assert.deepEqual(wrongPhaseView(4, false), Object.assign({}, off,
+    { answer: true, rel: true, rating: true, summary: true }),
+    '阶段 4：确认补卡后才出现三档错因评分与已选卡回显');
+  assert.deepEqual(wrongPhaseView(1, true), Object.assign({}, off,
+    { answer: true, rel: true }),
+    '回看已重做题：全展开、无评分、无候选');
+  assert.deepEqual(wrongPhaseView(9, false), wrongPhaseView(4, false), '越界阶段收敛到 4');
+  // 评分档只剩三档：第一阶段「做对了」已包含正确档
+  const src = readFileSync(new URL('../src/wrong.mjs', import.meta.url), 'utf8');
+  assert.ok(!src.includes("mk('会做对'"), '重做后不得再有「会做对」档');
+  assert.ok(/mk\('不会'|mk\('思路错'|mk\('算错'/, '三档错因齐全');
+  assert.ok(src.includes('wrong-pick-stage') && src.includes('wpicknext'), '自选环节有独立容器与确认动作');
+});
+
+test('T195 错因档位映射稳定，逐步揭示已删除', () => {
+  assert.equal(wrongCauseOf(0), 'no_recognition');
+  assert.equal(wrongCauseOf(1), 'condition_miss');
+  assert.equal(wrongCauseOf(2), 'calc_error');
+  assert.equal(wrongCauseOf(3), null, '做对没有错因');
+  const src = readFileSync(new URL('../src/wrong.mjs', import.meta.url), 'utf8');
+  assert.ok(!src.includes('splitWrongSteps') && !src.includes('whint')
+    && !src.includes('wrong-step-row'), '错题页不再有逐步揭示');
+  assert.ok(!('steps' in wrongPhaseView(0, false)), '阶段视图不再返回 steps 字段');
 });

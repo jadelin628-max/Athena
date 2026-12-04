@@ -1,6 +1,7 @@
 /*
  * 财务报表分析 · 知识点记忆数据库
  * 依据：通用财务报表分析框架（CPA 财管 + CFA 财报分析 + 信贷视角）
+ * 定位：财报通识；不属北大光华 431 范围。
  * 结构与其他学科一致：id / cat / title / front / back + META / REL / PITFALL / MNEM
  * 说明：无例题学科；kind: 'qa' 驱动 UI 适配。
  */
@@ -19,6 +20,7 @@ window.SUBJECTS.fsa = (function () {
   };
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
+
 
   const DATA = [
     // ==================== 三大报表结构 ====================
@@ -352,5 +354,85 @@ P/E 与 P/B 联动：P/E = P/B ÷ ROE——高 ROE 支撑高估值（与杜邦�
     ea02: R`稀释 EPS 只纳入稀释性工具：反稀释（增量 EPS 更高）的忽略。`
   });
 
-  return { id: 'fsa', group: 'acad', name: '财务报表分析', short: '财报分析', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['stmt', 'ratio', 'dupont', 'cash', 'quality', 'val'] };
+  const REL = {
+  "st01": [ { to: "st02", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "ev01", tag: "同类", src: "title-substr:资产负" } ],
+  "st02": [ { to: "st01", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "st03", tag: "同类", src: "same-cat:stmt:adjacent" } ],
+  "st03": [ { to: "st02", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "st04", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "cf01", tag: "同类", src: "title-substr:现金流" } ],
+  "st04": [ { to: "st03", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "st05", tag: "同类", src: "same-cat:stmt:adjacent" } ],
+  "st05": [ { to: "st04", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "st06", tag: "同类", src: "same-cat:stmt:adjacent" } ],
+  "st06": [ { to: "st05", tag: "同类", src: "same-cat:stmt:adjacent" }, { to: "st07", tag: "同类", src: "same-cat:stmt:adjacent" } ],
+  "st07": [ { to: "st06", tag: "同类", src: "same-cat:stmt:adjacent" } ],
+  "ra01": [ { to: "ra02", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra03", tag: "同类", src: "title-substr:能力比" }, { to: "ra04", tag: "同类", src: "title-substr:能力比" } ],
+  "ra02": [ { to: "ra01", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra03", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra04", tag: "同类", src: "title-substr:能力比" } ],
+  "ra03": [ { to: "ra02", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra04", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra01", tag: "同类", src: "title-substr:能力比" } ],
+  "ra04": [ { to: "ra03", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra05", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra01", tag: "同类", src: "title-substr:能力比" }, { to: "ra02", tag: "同类", src: "title-substr:能力比" } ],
+  "ra05": [ { to: "ra04", tag: "同类", src: "same-cat:ratio:adjacent" }, { to: "ra06", tag: "同类", src: "same-cat:ratio:adjacent" } ],
+  "ra06": [ { to: "ra05", tag: "同类", src: "same-cat:ratio:adjacent" } ],
+  "du01": [ { to: "du02", tag: "同类", src: "same-cat:dupont:adjacent" }, { to: "du04", tag: "同类", src: "title-substr:ROE" } ],
+  "du02": [ { to: "du01", tag: "同类", src: "same-cat:dupont:adjacent" }, { to: "du03", tag: "同类", src: "same-cat:dupont:adjacent" } ],
+  "du03": [ { to: "du02", tag: "同类", src: "same-cat:dupont:adjacent" }, { to: "du04", tag: "同类", src: "same-cat:dupont:adjacent" } ],
+  "du04": [ { to: "du03", tag: "同类", src: "same-cat:dupont:adjacent" }, { to: "du01", tag: "同类", src: "title-substr:ROE" } ],
+  "ca01": [ { to: "ca02", tag: "同类", src: "same-cat:cash:adjacent" } ],
+  "ca02": [ { to: "ca01", tag: "同类", src: "same-cat:cash:adjacent" }, { to: "ca03", tag: "同类", src: "same-cat:cash:adjacent" } ],
+  "ca03": [ { to: "ca02", tag: "同类", src: "same-cat:cash:adjacent" }, { to: "ca04", tag: "同类", src: "same-cat:cash:adjacent" } ],
+  "ca04": [ { to: "ca03", tag: "同类", src: "same-cat:cash:adjacent" }, { to: "ca05", tag: "同类", src: "same-cat:cash:adjacent" } ],
+  "ca05": [ { to: "ca04", tag: "同类", src: "same-cat:cash:adjacent" } ],
+  "qu01": [ { to: "qu02", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "qu02": [ { to: "qu01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "qu03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "rv01", tag: "同类", src: "title-substr:收入确" } ],
+  "qu03": [ { to: "qu02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "qu04", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "qu04": [ { to: "qu03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "qu05", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "qu05": [ { to: "qu04", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "iv01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "iv01": [ { to: "qu05", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "iv02", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "iv02": [ { to: "iv01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "iv03", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "iv03": [ { to: "iv02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "de01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "de01": [ { to: "iv03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "de02", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "de02": [ { to: "de01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "de03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ev02", tag: "同类", src: "title-substr:政策变" } ],
+  "de03": [ { to: "de02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ia01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ia01": [ { to: "de03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ia02", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ia02": [ { to: "ia01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "tx01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "tx01": [ { to: "ia02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ls01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ls01": [ { to: "tx01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "rv01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "rv01": [ { to: "ls01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "rv02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "qu02", tag: "同类", src: "title-substr:收入确" } ],
+  "rv02": [ { to: "rv01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "rv03", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "rv03": [ { to: "rv02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ea01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ea01": [ { to: "rv03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ea02", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ea02": [ { to: "ea01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "cp01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "cp01": [ { to: "ea02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "cp02", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "cp02": [ { to: "cp01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "cp03", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "cp03": [ { to: "cp02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "cp04", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "cp04": [ { to: "cp03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "cp05", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "cp05": [ { to: "cp04", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ev01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ev01": [ { to: "cp05", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ev02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "st01", tag: "同类", src: "title-substr:资产负" } ],
+  "ev02": [ { to: "ev01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ev03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "de02", tag: "同类", src: "title-substr:政策变" } ],
+  "ev03": [ { to: "ev02", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ev04", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ev04": [ { to: "ev03", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "cf01", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "cf01": [ { to: "ev04", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "qu06", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "st03", tag: "同类", src: "title-substr:现金流" }, { to: "st03", tag: "前置", src: "meta-in-title:现金流量表" } ],
+  "qu06": [ { to: "cf01", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "qu07", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "qu07": [ { to: "qu06", tag: "同类", src: "same-cat:quality:adjacent" }, { to: "ev05", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "ev05": [ { to: "qu07", tag: "同类", src: "same-cat:quality:adjacent" } ],
+  "va01": [ { to: "va02", tag: "同类", src: "same-cat:val:adjacent" } ],
+  "va02": [ { to: "va01", tag: "同类", src: "same-cat:val:adjacent" }, { to: "va03", tag: "同类", src: "same-cat:val:adjacent" } ],
+  "va03": [ { to: "va02", tag: "同类", src: "same-cat:val:adjacent" }, { to: "va04", tag: "同类", src: "same-cat:val:adjacent" } ],
+  "va04": [ { to: "va03", tag: "同类", src: "same-cat:val:adjacent" }, { to: "va05", tag: "同类", src: "same-cat:val:adjacent" } ],
+  "va05": [ { to: "va04", tag: "同类", src: "same-cat:val:adjacent" } ]
+  };
+
+
+  // ===== T195 程序类卡片（跨题目通用动作顺序，显式标注类型） =====
+  if (!DATA.some(function (c) { return c.id === "prg07"; })) {
+    DATA.push(
+      F("prg07", "dupont", "财务报表分析通用流程",
+        "对一家公司做财务报表分析，一般按什么顺序做？",
+        "先明确分析目的（估值、信用或经营诊断）并统一可比口径，再做共同比与趋势分析定位异常项目。接着分别检查盈利质量、资产质量与现金流质量，用杜邦分解或现金流分解做归因，最后对会计政策、合并范围与一次性项目做敏感性检查。"),
+      F("prg08", "quality", "盈余质量识别流程",
+        "系统识别一家公司的盈余质量风险，一般按什么顺序做？",
+        "先比较净利润与经营现金流的长期背离，再看应计项目规模、收入确认时点与一次性损益占比；然后检查关联交易、资本化政策与减值计提是否异常。最后用可比公司与跨期一致性交叉验证，不凭单项指标下结论。")
+    );
+    META["prg07"] = [3, "方法·报表分析"];
+    META["prg08"] = [3, "方法·盈余质量"];
+  }
+  DATA.forEach(function (c) { if (/^prg\d+$/.test(c.id)) c.ctype = 'procedure'; });
+
+
+  return { id: 'fsa', group: 'acad', name: '财务报表分析', short: '财报分析', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: REL, PITFALL: PITFALL, MNEM: {}, ORDER: ['stmt', 'ratio', 'dupont', 'cash', 'quality', 'val'] };
 })();

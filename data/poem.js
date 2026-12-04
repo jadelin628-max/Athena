@@ -19,6 +19,7 @@ window.SUBJECTS.poem = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 先秦汉魏六朝 ====================
     F('pn01', 'pre', '《关雎》（节选）· 《诗经》',
@@ -808,6 +809,8 @@ window.SUBJECTS.poem = (function () {
     pn182: R`「兴，百姓苦；亡，百姓苦」是全曲主旨句——两句都要默写，顿号分句勿丢。`,
     pn196: R`「万马齐喑究可哀」的「喑」读 yīn（哑）——勿写成「暗」。`
   };
+
+
 
   return { id: 'poem', group: 'hobby', name: '古诗词背诵', short: '古诗词', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['pre', 'tang', 'song', 'late'] };
 })();

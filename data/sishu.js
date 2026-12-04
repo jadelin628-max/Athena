@@ -19,6 +19,7 @@ window.SUBJECTS.sishu = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 大学 ====================
     F('dx01', 'dx', '《大学》· 第一章（上）：三纲领',
@@ -511,6 +512,8 @@ window.SUBJECTS.sishu = (function () {
     mz32: R`「嫂溺援之以手」的「权」是变通之义——「男女授受不亲」与「援之以手」是经与权的关系。`,
     mz44: R`「万物皆备于我」并非唯我论——落点在「反身而诚」：向内求诚则乐莫大焉。`
   };
+
+
 
   return { id: 'sishu', group: 'hobby', name: '四书背诵', short: '四书', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['dx', 'zy', 'ly', 'mz'] };
 })();

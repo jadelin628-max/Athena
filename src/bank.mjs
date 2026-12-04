@@ -93,23 +93,34 @@ function bankTypeFrequency(subjectId) {
   return rows;
 }
 
+// 知识点标签拆科：`<subjectId>:<cardId>` 为跨科标签（如数三概率真题挂 `stats:pb06`），
+// 无前缀即本科目。数学三只承担高数与线代，概率统计卡统一在统计科，所以跨科写法是常规形态。
+function bankTagParts(subjectId, tagId) {
+  var s = String(tagId == null ? '' : tagId);
+  var i = s.indexOf(':');
+  if (i > 0) return { subject: s.slice(0, i), id: s.slice(i + 1) };
+  return { subject: subjectId, id: s };
+}
+
 // 知识点标签 → 所属 cat 名（复用 data/<subj>.js 的 CATS）
 function bankTagCat(subjectId, tagId) {
-  var subj = bankSubjectData(subjectId);
+  var parts = bankTagParts(subjectId, tagId);
+  var subj = bankSubjectData(parts.subject);
   if (!subj) return '';
   var list = subj.DATA || subj.data || [];
   for (var i = 0; i < list.length; i++) {
-    if (list[i].id === tagId) return (subj.CATS && subj.CATS[list[i].cat]) || list[i].cat || '';
+    if (list[i].id === parts.id) return (subj.CATS && subj.CATS[list[i].cat]) || list[i].cat || '';
   }
   return '';
 }
 
 // 知识点标签 → 卡片标题（题库详情里给标签加 tooltip）
 function bankTagTitle(subjectId, tagId) {
-  var subj = bankSubjectData(subjectId);
+  var parts = bankTagParts(subjectId, tagId);
+  var subj = bankSubjectData(parts.subject);
   if (!subj) return '';
   var list = subj.DATA || subj.data || [];
-  for (var i = 0; i < list.length; i++) if (list[i].id === tagId) return list[i].title || '';
+  for (var i = 0; i < list.length; i++) if (list[i].id === parts.id) return list[i].title || '';
   return '';
 }
 
@@ -142,9 +153,6 @@ function bankNormalizeTypeFilter(subjectId) {
 // t17 起已无「题型出现频率」维度（typeStar），故不再参与匹配。
 function bankMatch(q, f) {
   if (f.subject && f.subject !== 'all' && q.subject !== f.subject) return false;
-  // 年份筛选只对真题生效：卡片派生题不属于任何一份真题卷，选中某年时不应混进来
-  // （否则该年列表 = 23/22 道真题 + N 条例题，与年份选项上的题数也不一致）。
-  if (f.year && f.year !== 'all' && q.origin === 'card') return false;
   if (!bankYearSelected(q, f.year)) return false; // t14：f.year 缺省（历史调用方）时不参与匹配
   if (!bankTypeSelected(q, f.type)) return false;
   if (f.tag && f.tag !== 'all' && (q.tags || []).indexOf(f.tag) < 0) return false;
@@ -195,23 +203,54 @@ function bankFilteredQuestions() {
     if (all[i].subject !== sid) continue;
     if (bankMatch(all[i], f)) out.push(all[i]);
   }
-  out.sort(function (a, b) {
-    // 年份维度只认真题 ⇒ 列表也把真题整体排在卡片例题之前，避免「2026 年例题」因为年份更新而顶在 2025 真题前面
-    var ac = a.origin === 'card' ? 1 : 0;
-    var bc = b.origin === 'card' ? 1 : 0;
-    if (ac !== bc) return ac - bc;
-    if (a.year !== b.year) return b.year - a.year;
-    // 题号按**数值**排序：「二(9)」必须排在「二(10)」之前，字符串比较会把 10 排到 9 前、
-    // 「一(1)」排到「三(15)」之后。取不到序号的（'未编号'）排在同年末尾。
-    var na = bankNoOrder(a);
-    var nb = bankNoOrder(b);
-    if (na !== nb) return na - nb;
-    var ta = bankNoText(a);
-    var tb = bankNoText(b);
-    if (ta !== tb) return ta < tb ? -1 : 1;
-    return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
-  });
+  out.sort(bankSortCompare);
   return out;
+}
+
+// 列表排序：题号 / 年份 / 难度，各支持正序、倒序（会话状态 bankSort / bankSortDir）。
+// 次级键固定为「年份降序 → 题号数值升序 → id」，保证同键内顺序稳定、不会每次重排都跳动。
+// 题号按**数值**排序：「二(9)」必须排在「二(10)」之前，字符串比较会把 10 排到 9 前。
+function bankSortCompare(a, b) {
+  var dir = bankSortDir === 'asc' ? 1 : -1;
+  var primary = 0;
+  if (bankSort === 'no') {
+    primary = bankNoOrder(a) - bankNoOrder(b);
+    if (primary === 0) {
+      var ta = bankNoText(a), tb = bankNoText(b);
+      primary = ta === tb ? 0 : (ta < tb ? -1 : 1);
+    }
+  } else if (bankSort === 'star') {
+    primary = bankStarLevel(a.star) - bankStarLevel(b.star);
+  } else {
+    primary = (Number(a.year) || 0) - (Number(b.year) || 0);
+  }
+  if (primary !== 0) return primary * dir;
+  if (a.year !== b.year) return (Number(b.year) || 0) - (Number(a.year) || 0);
+  var na = bankNoOrder(a) - bankNoOrder(b);
+  if (na !== 0) return na;
+  return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+}
+
+// 排序控件：三个键 + 方向。放在工具条右侧，与「重置筛选」并列。
+function bankSortBar() {
+  var bar = el('div', 'bank-sort');
+  bar.setAttribute('data-bank-sort', bankSort + ':' + bankSortDir);
+  bar.appendChild(el('span', 'bank-sort-label', '排序'));
+  [['year', '年份'], ['no', '题号'], ['star', '难度']].forEach(function (it) {
+    var b = el('button', 'bank-sort-key' + (bankSort === it[0] ? ' is-on' : ''), it[1]);
+    b.setAttribute('type', 'button');
+    b.setAttribute('data-action', 'bankSort');
+    b.setAttribute('data-arg', it[0]);
+    b.setAttribute('aria-pressed', bankSort === it[0] ? 'true' : 'false');
+    bar.appendChild(b);
+  });
+  var d = el('button', 'bank-sort-dir', bankSortDir === 'asc' ? '↑ 正序' : '↓ 倒序');
+  d.setAttribute('type', 'button');
+  d.setAttribute('data-action', 'bankSort');
+  d.setAttribute('data-arg', 'dir');
+  d.setAttribute('title', '切换正序 / 倒序');
+  bar.appendChild(d);
+  return bar;
 }
 
 // 当前会话筛选条件对象（与 src/learn.mjs 里声明的会话状态一一对应）
@@ -407,10 +446,9 @@ function bankYearRows(subjectId) {
   var bag = {}, out = [];
   for (var i = 0; i < list.length; i++) {
     var q = list[i];
-    // 年份维度只认真题（origin: 'year'）：卡片派生题的 year 是其例题 src 里的出处年份，
+    // 年份维度只认真题：
     // 若混进来，同年会显示「23 道真题 + N 条例题」，看起来像重复、也让逐年题数偏离考纲标准
     // （数学三 2010–2020 每年 23 题、2021 起每年 22 题）。卡片例题仍在「全部年份」与题型/知识点维度可见。
-    if (q.origin === 'card') continue;
     var year = q.year == null ? '' : String(q.year);
     if (!year) continue;
     var school = bankSchoolLabel(q);
@@ -482,6 +520,17 @@ function bankSubjectData(subjectId) {
 function bankSameQuestion(a, b) {
   return String(a === null || a === undefined ? '' : a).trim() ===
          String(b === null || b === undefined ? '' : b).trim();
+}
+
+// 题库笔记：按题目 id 存在 DB.bankNotes（导入/导出/同步与错题笔记同一套净化）
+function bankNoteGet(id) {
+  return (typeof DB !== 'undefined' && DB && DB.bankNotes && typeof DB.bankNotes[id] === 'string') ? DB.bankNotes[id] : '';
+}
+function bankNoteSet(id, value) {
+  if (typeof DB === 'undefined' || !DB) return;
+  if (!DB.bankNotes || typeof DB.bankNotes !== 'object') DB.bankNotes = {};
+  DB.bankNotes[id] = String(value == null ? '' : value);
+  if (typeof saveDB === 'function') saveDB();
 }
 
 // 在错题本里按题干查找已有条目（与 wrong.mjs:363-364 同一数据源 DB.wrongs 与同一比较）。
@@ -686,6 +735,93 @@ function bankEnsureData(onDone) {
   return true;
 }
 
+// 单科题库按需加载：卡片详情要按标签索引题目，但首屏不加载 2 MB 题库。
+// 只加载当前学科的一个文件；失败也只尝试一次，由调用方显示空态。
+var bankSubjectAttempted = {};
+/** 该科是否有题库文件（只有这三科有 bank_*.js）；无题库的科目不要调 bankEnsureSubject，否则 onDone 会被同步触发。 */
+function bankSubjectLoadable(subjectId) { return BANK_SUBJECT_ORDER.indexOf(subjectId) >= 0; }
+
+function bankEnsureSubject(subjectId, onDone) {
+  if (typeof document === 'undefined') return false;
+  if (BANK_SUBJECT_ORDER.indexOf(subjectId) < 0) { if (onDone) onDone(); return false; }
+  if (bankData(subjectId)) { if (onDone) onDone(); return false; }
+  if (bankSubjectAttempted[subjectId]) return false;
+  bankSubjectAttempted[subjectId] = true;
+  var s = document.createElement('script');
+  s.src = 'data/bank_' + subjectId + '.js';
+  s.async = true;
+  s.onload = s.onerror = function () { if (onDone) onDone(); };
+  document.head.appendChild(s);
+  return true;
+}
+
+// 卡片 → 题库引用索引：按卡 id 归并所有 tags（跨科 stats:<id> 也归到该 id）。
+// 题库懒加载，未加载返回 null；加载后按 bank 对象缓存，题库重载自动重建。
+var bankRefCache = {};
+function bankRefIndex(sid) {
+  var bank = bankData(sid);
+  if (!bank) return null;
+  var hit = bankRefCache[sid];
+  if (hit && hit.bank === bank) return hit.set;
+  var set = {};
+  var qs = bank.questions || [];
+  for (var i = 0; i < qs.length; i++) {
+    var tags = qs[i].tags || [];
+    for (var j = 0; j < tags.length; j++) {
+      var str = String(tags[j]);
+      var id = str.indexOf(':') > 0 ? str.slice(str.indexOf(':') + 1) : str;
+      if (id) set[id] = (set[id] || 0) + 1;
+    }
+  }
+  bankRefCache[sid] = { bank: bank, set: set };
+  return set;
+}
+
+/**
+ * 该卡是否有题库真题引用：true / false；题库尚未加载返回 null（UI 不显示角标）。
+ * 统计科的跨科引用在数三题库里，缺 bank_math3 时返回 null 并触发按需加载。
+ */
+function bankHasCardRef(id, sid) {
+  var set = bankRefIndex(sid);
+  if (!set) return null;
+  if (set[id]) return true;
+  if (sid === 'stats') {
+    var m3 = bankRefIndex('math3');
+    if (!m3) {
+      if (typeof bankEnsureSubject === 'function') {
+        bankEnsureSubject('math3', function () { if (typeof renderApp === 'function') renderApp(); });
+      }
+      return null;
+    }
+    return !!m3[id];
+  }
+  return false;
+}
+
+// 诊断入口：题库引用查询（供界面探针 / 控制台核对角标判定）
+if (typeof window !== 'undefined') window.AthenaBank = { hasCardRef: bankHasCardRef, refIndex: bankRefIndex };
+
+// 诊断入口：题库引用查询（供界面探针 / 控制台核对角标判定）
+if (typeof window !== 'undefined') window.AthenaBank = { hasCardRef: bankHasCardRef, refIndex: bankRefIndex };
+
+// 卡片 → 题库题目索引（按标签）。未加载返回 null，已加载无题返回 []。
+function bankQuestionsForCard(cardId, subjectId) {
+  if (!cardId || !subjectId) return [];
+  var bank = bankData(subjectId);
+  if (!bank) return null;
+  var out = [];
+  for (var i = 0; i < bank.questions.length; i++) {
+    var q = bank.questions[i];
+    if ((q.tags || []).indexOf(cardId) >= 0) out.push(q);
+  }
+  out.sort(function (a, b) {
+    var ya = Number(a.year) || 0, yb = Number(b.year) || 0;
+    if (ya !== yb) return yb - ya;
+    return bankNoOrder(a) - bankNoOrder(b);
+  });
+  return out;
+}
+
 function renderBank() {
   if (typeof document === 'undefined') return null;
   var app = document.getElementById('app');
@@ -735,6 +871,7 @@ function bankListPage() {
   scope.setAttribute('data-bank-scope', sid);
   scope.setAttribute('data-bank-scope-total', String(bankSubjectTotal(totals, sid)));
   toolbar.appendChild(scope);
+  toolbar.appendChild(bankSortBar());
   var reset = el('button', 'bank-reset', '重置筛选');
   reset.setAttribute('type', 'button');
   reset.setAttribute('data-action', 'bankReset');
@@ -915,7 +1052,7 @@ function bankItemNode(q) {
   // 来源只留徽标：「院校 · 年度 · 题号」（院校取 q.school，数据侧尚未补时回退科目名）
   // 徽标文案一律经 texEl → renderTex（科目名/题型名可能是含 $ 的知识点名），不再用纯文本 el
   // t32：卡片派生题可能缺 year/school（无四位年份的例题一律不入库；此处只做防御，缺则跳过该徽标，不渲染 undefined）
-  var schoolLabel = bankSchoolLabel(q);
+  var schoolLabel = bankYearSourceLabel(q.year, q.school || '') || bankSchoolLabel(q);
   if (schoolLabel) top.appendChild(texEl('span', 'bank-badge bank-badge-school', schoolLabel));
   var yearNo = [q.year, bankNoText(q)].filter(function (v) { return v != null && v !== ''; }).join(' · ');
   if (yearNo) top.appendChild(texEl('span', 'bank-badge bank-badge-year', yearNo));
@@ -934,8 +1071,11 @@ function bankItemNode(q) {
   var tags = el('div', 'bank-tag-row');
   var list = q.tags || [];
   for (var i = 0; i < Math.min(4, list.length); i++) {
-    var tag = texEl('span', 'bank-tag', bankTagTitle(q.subject, list[i]) || list[i]);
-    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · ' + list[i]);
+    var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, list[i]) || list[i]);
+    tag.setAttribute('type', 'button');
+    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · ' + list[i] + ' · 打开学习卡');
+    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('data-arg', list[i]);
     tags.appendChild(tag);
   }
   if (list.length > 4) tags.appendChild(texEl('span', 'bank-tag bank-tag-more', '+' + (list.length - 4)));
@@ -983,7 +1123,7 @@ function bankDetailNode(q) {
   var top = el('div', 'bank-item-top');
   // 来源只留徽标：「院校 · 年度 · 题号」（院校取 q.school，数据侧尚未补时回退科目名）
   // 徽标文案一律经 texEl → renderTex（与列表页同款）；t32 起 year/school 缺失时跳过该徽标（不渲染 undefined/空行）
-  var schoolLabel = bankSchoolLabel(q);
+  var schoolLabel = bankYearSourceLabel(q.year, q.school || '') || bankSchoolLabel(q);
   if (schoolLabel) top.appendChild(texEl('span', 'bank-badge bank-badge-school', schoolLabel));
   var yearNo = [q.year, bankNoText(q)].filter(function (v) { return v != null && v !== ''; }).join(' · ');
   if (yearNo) top.appendChild(texEl('span', 'bank-badge bank-badge-year', yearNo));
@@ -1026,12 +1166,6 @@ function bankDetailNode(q) {
     body.appendChild(texEl('div', 'bank-alt-answer', q.altAnswer));
   }
 
-  // 陷阱/提示（t32）：卡片派生题可能无 PITFALL/MNEM 条目（禁止编造，字段省略）→ 缺则整段省略（标题与正文一起不渲染）
-  if (q.traps) {
-    body.appendChild(el('div', 'bank-sec-title', '陷阱'));
-    body.appendChild(texEl('div', 'bank-traps', q.traps));
-  }
-
   if (q.hint) {
     body.appendChild(el('div', 'bank-sec-title', '提示'));
     body.appendChild(texEl('div', 'bank-hint', q.hint));
@@ -1040,14 +1174,27 @@ function bankDetailNode(q) {
   var tagBox = el('div', 'bank-tag-row bank-tag-row-detail');
   var tags = q.tags || [];
   for (var j = 0; j < tags.length; j++) {
-    var tag = texEl('span', 'bank-tag', bankTagTitle(q.subject, tags[j]) || tags[j]);
-    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · ' + tags[j]);
+    var tagParts = bankTagParts(q.subject, tags[j]);
+    var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, tags[j]) || tagParts.id);
+    tag.setAttribute('type', 'button');
+    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · ' + tagParts.id + ' · 打开学习卡');
+    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('data-arg', tags[j]);
     tagBox.appendChild(tag);
   }
   body.appendChild(tagBox);
 
   // 来源区已移除（t17）：来源只留在顶部徽标（院校 · 年度 · 题号）里。
   // 数据里的 q.src（文件/页码/题号/note）保留不动，供数据侧审计（t19）与 2.2.0 全量入库使用。
+
+  var noteBox = el('div', 'notes-box');
+  noteBox.appendChild(el('div', 'mini-label', '我的笔记（思路 / 补充 / 易错点）'));
+  var note = el('textarea', 'card-notes');
+  note.placeholder = '记录这道题的思路、易错点或补充…';
+  note.value = bankNoteGet(q.id);
+  note.addEventListener('input', function () { bankNoteSet(q.id, note.value); });
+  noteBox.appendChild(note);
+  body.appendChild(noteBox);
 
   var actions = el('div', 'bank-detail-actions');
   var st = bankWrongState(q);

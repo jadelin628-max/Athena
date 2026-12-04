@@ -5,10 +5,11 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.4.3';
+  const VERSION = '2.5.0';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.0', date: '2026-12', items: ["知识网络（新一级模块）：把卡片关系从文字列表变成可看的图——2D 力导向与 3D 两种视图、树状网络、全屏模式，节点按前置 / 理论 / 方法 / 应用 / 组成 / 对比 / 等价变换等边型连边，点节点即看正文与它连到谁；数学三试点后扩到微观 / 统计 / 政治，并做了一轮覆盖审查（孤立点、单向边、跨章误连）。关系表按 28 科重算，前置关系同时用于新卡推送顺序", "重点队列与重要度：★ 不再是手工标注——由真题频次、网络中心性、关联卡数量、卡片类型与章节权重加权算出（`data/importance.js` 覆盖数学三 / 微观 / 统计共 1258 张），达到阈值的卡自动进高优先级队列（每次最多 24 张），阈值可在设置里切 5★ / 4★ / 3★ / 关闭，并支持本课 / 全局两种作用域；科目平均掌握度改为按重要度加权（★1 = 1、★2 = 1.5、★3 = 2、★4 = 2.5、★5 = 3），高重要度卡对「这科学得怎样」更有发言权。原按入度预置的 foundation 与按考频预置的 exam 两条自动路径停用，队列只由错题 / 重要度 / 自选三类组成，旧存档里的这两类条目在重排时清出", "建构环与提取任务：初学不再按章节顺序平推——新卡按关系表里的「前置」做稳定拓扑分层，前置没学完不会先推后继，互标成环的卡收成同一层；提取任务的单一路径确立，卡片不再显示恒为同一值的「提取任务 · 独立回忆」徽标（卡面可选标签 7 键减为 6 键），旧「初学者模式」的章节过滤整条删除，建构环的起步章改由科目自己的 BEGINNER 声明，旧存档里的 beginner 配置在加载时清理", "题库—知识点多标签：tags 从「只标主考点」改为「这道题实际考察或用到的全部知识点」——主考点之外，解题步骤依赖的条件、工具、子结论一并挂到对应卡。783 道真题的标签从 2208 条增至 3895 条（每题均 2.8 → 5.0），成本最小化条件、等成本线、条件要素需求、盈亏平衡点、完全竞争 MR=P、拍卖等核心卡从「无真题」变为 3–5 道；新增 `tools/bank-link-audit.mjs`（关键词审计 + 候选补丁）、`bank-link-family.mjs`（多问派生卡随母卡继承）、`bank-link-apply.mjs`（按题重写 tags、保留跨科标签、写前备份写后复验）三件工具，补关联可重复跑", "内容与规模：28 学科 4047 卡。新增考研英语（一）116 卡（词汇 / 长难句 / 阅读 / 翻译 / 写作五章）；政治按最新大纲重排为 250 卡并补 2026 时政与冲刺背诵卡；统计、微观、数学三逐章精修——合并重复卡、删真题从未考过的超纲延伸、补先修骨架里的基础定义、清理公式卡与拆分卡的残留；题库 783 题全部为真题（卡片派生题 0 条，245 条小问级重复已压制），数学三 2010–2026 逐年卷齐备", "卡面文本层：二级标签按同一次渲染里最长的标签统一列宽，所有主题的正文从同一条竖线开始；主题之间加留白与细分隔线；编号在任意二级标签处归零，不再跨主题接着数；`$$…$$` 只有独占一行（或「定义：$$…$$」）才按块级公式渲染，同一行前后都有正文时改行内——一句话中间不再插进带底色的公式块；同行并列仍可自动拆成 ①②③，但只在三条以上、每条都是独立短句时生效，公式续写、含标签、列表行一律不拆", "修复：除数学三 / 微观 / 统计外的 25 科页面空白——无题库科目会触发题库按需加载的同步回调，形成 onDone → 渲染 → 再加载的无限递归（爆栈），同时切科时 DATA 已换、DB 还在异步加载，渲染读到空卡片记录；现在先判该科有无题库、并给渲染加 DB 归属学科的就绪闸。设置里的「全局」在换科后被清空——作用域表原先存在每个科目各自的存档里，现改为随全局偏好共享一份，旧存档继续兜底读取。另修：浏览页「无真题」角标与学习卡片同源判定、科目未加载时后台拉取后重绘"] },
     { v: '2.4.3', date: '2026-11', items: ["GitHub Pages 首屏提速：原来 31 个同步阻塞脚本把约 5.6 MB 静态资源全压在关键路径上。现在 27 个学科数据 + app.js 统一带 defer（浏览器并行下载、按文档顺序执行，学科注册仍先于 app.js），HTML 解析不再被 4.55 MB 数据卡住；三份 data/bank_*.js 共 2.06 MB 题库从首屏移除，改由 src/bank.mjs 的 bankEnsureData() 在首次进入题库视图时并行动态注入（bankLoadAttempted 只尝试一次，文件缺失时回落原空态），三份文件仍在 sw.js 预缓存清单里，离线进题库照常可用。Service Worker 静态资源从「一律网络优先」改为「缓存优先 + 后台更新」，命中缓存即刻返回、在线刷新不再 30+ 个文件逐个回源；导航仍网络优先，发版 bump ms3-vN 时 activate 清旧缓存重预缓存，不会停在旧数据上","云同步提速：写侧用 CompressionStream('gzip') 把整库压成字节再 base64（中文与日志重复度高的库实测 821 KB → 45 KB，约 94.5%），读侧按 1f 8b 魔数双读 gzip 与明文——升级前写入的明文文件照旧读得懂；CompressionStream 缺席或压缩失败自动退回明文。一轮开始先 GET athena-sync/data/ 目录拿全部 blob sha，与本机 athena_sync.lastSyncSha 比对：云端 sha 没变且本机自上次同步后无新改动就整科跳过，本机无此库且云端无文件连 404 GET 都省；目录请求失败或 404 时退回全量扫描。一轮内部由 28 个文件完全串行改为 mapLimit(..., 4) 受限并发（不同学科是不同云端文件，互不冲突；每科自己的 409 重拉合并重试与 runExclusive 总闸照旧），归档修剪只对这一轮确实写了归档的学科跑，forceUploadAll / forceDownloadAll 一并受益","兼容边界（升级窗口）：新版写的 gzip 文件，升级前的旧客户端会在 JSON.parse 处抛错、该科计入 failed；异常发生在任何写回之前，不会用本机旧数据覆盖云端（fail-safe），所有设备刷新到新版后即恢复，窗口内旧设备该科暂不同步。另：这一档「云端索引」刻意不另维护 manifest 文件——Contents 目录 API 是服务端真值，旧版设备直接写 data/ 也能被立刻发现，还省一次 PUT 与一处多设备并发冲突点","工程：tests/sync.test.mjs 末尾追加 7 条护栏（gzip 往返与压缩率、明文老格式双读、压缩缺席回退、syncPutSha、mapLimit 并发峰值/顺序/单项失败、syncNeedFetch 判据、源码级守卫），tests/bank.test.mjs 的旧「三份题库接进首屏」契约改写为 T180 口径；新增 check-loading.mjs（headless Chrome + CDP，13 项 PASS）与 probe-sync.mjs（GitHub API 桩驱动真实 runSync：稳态学科 GET/PUT 均 0、云端变更只拉 1 科、本机改动 PUT 为 gzip、索引失效退回全量）；docs/ARCHITECTURE.md 与 docs/DATA_SCHEMA.md 回写加载与同步口径并刷新 src/bank.mjs 行号锚点；npm test 453/453、npm run check / check:render / verify-refs / check-archive-ui / check-clear-all-ui 全绿；版本七处同步 2.4.3 / ms3-v130 / ?v=91"] },
     { v: '2.4.2', date: '2026-11', items: ["专注链清空补边界（按反馈）：计划任务违约时，链上「未编入」的任务单元（没有编进计划、但仍挂在这条链上）也要一起清掉。原先只按计划编制子树里的已编入单元反推归属链，若做完任务没手动编入，范围就是空的——结算只归档计划节点、一条链都不清，未编入单元全留在现场。现在这种情形按裁定回退到「当前座位链」整条清空，只清这一条，其他普通链与预约链都不动；当前座位是预约链时则一条链都不清","新功能：专注链链 chips 下新增「清空所有链」手动按钮，带确认提示窗（列出将清空的链数与任务单元数，并说明预约链不受影响、操作不可撤销），取消即不落盘。确认后把全部普通链整条清空并写入归档；预约链永不参与。归档记录 reason 为 manual_clear_all，链上全部单元（含未编入）都在 chainUnits 留档、卡片展开逐条可见；状态页「已归档 · 逾期未转正」提示不会因手动清空而弹出","工程：新增 3 条守卫用例（含反证，锁定「按钮带确认」「清空函数跳预约链」「快照先于清链」），原有 95 条一条未改；`docs/ACT.md` §13.7 / §13.8 回写 T179 口径并按 diff 刷新 104 处 `src/focus.mjs:行号` 锚点，`docs/ARCHITECTURE.md` 归档页签条目与版本七处同步；全量闸门通过；版本七处同步 2.4.2 / ms3-v129 / ?v=90"] },
     { v: '2.4.1', date: '2026-11', items: ["专注链 · 计划任务违约改口径（按用户裁定）：过截止日仍未转正时，不再只清掉计划任务自己，而是把该计划挂靠的那条普通链**整条清空**——链上全部已编入单元（含不属于本计划的任务）一并移出，链计数归零、当前任务中止、标记已清空；其他普通链不受影响，预约链一个字节都不动。此前「扣掉被移出单元数、减到 0 才清链」的做法在链上还有别的任务时只清了计划任务，正是本次要修的问题", "归档同步扩到全链：归档记录新增 chainUnits（被清空链上的全部单元），归档卡片展开后另列「整链清空时一并移出的其他单元」，连带清掉的任务不再丢证据；读盘清洗白名单放行该字段，归档元信息把链标记改为「整条已清空」。旧的 state.plans 口径同样改为整链清空，但该历史口径没有编制节点，沿用既有边界不写归档", "工程：新增 2 条守卫用例（含三条反证，锁定「扣数口径」「只清计数不移出单元」「快照顺序」都不许回潮）；`docs/ACT.md` §13.7 / §13.8 回写 T178 口径，并按 diff 重算 227 处行号锚点；npm test 443/443、npm run check、check_render、verify-refs 全绿；版本七处同步 2.4.1 / ms3-v128 / ?v=89"] },
@@ -145,6 +146,7 @@
   // ---------------- 学科管理（多学科数据注册表） ----------------
   const SUBJECT_KEY = 'formula_app_subject';
   let currentSubjectId = null;
+  let dbSubjectId = ''; // DB 当前对应的学科（加载完成才等于 currentSubjectId，切科渲染闸门用）
   let CATS = null, DATA = null, META = null;
   let EXAMPLES = {}, REL = {}, PITFALL = {}, MNEM = {};
   let BASE_SUBJ = null; // 当前学科静态数据基准（DATA/META/EXAMPLE 在其上应用用户覆盖）
@@ -193,8 +195,31 @@
   // 块类型：point=①/（n）分点 · label=结构标签起块 · para=空行段落/句段 · text=其余散文
   // 优先级：①分点 ≻ 结构标签 ≻ 空行分段 ≻ 大段散文句末多句细切；~~~ 代码块在 renderTex 层已整块 <pre>。
 
-  // 结构标签（长名在前）：行首或句末后「要点：/陷阱：/规则：/活用限制：/例句…」等
-  const ANS_LABELS = ['活用限制', '例句拆解', '常见错误', '要点', '陷阱', '规则', '例句', '注意', '提示', '说明', '总结', '口诀', '步骤', '定义', '用法', '活用', '词义'];
+  // 结构标签：语言类（词义/例句…）+ 学科类（定义/条件/易混…）。
+  // 多字词必须排在单字词前（正则择一匹配，'适用条件' 先于 '适用'）。
+  const ANS_LABELS = [
+    '正文三段', '第一段', '第二段', '第三段', '称呼', '结尾', '落款', '标题',
+    '活用限制', '例句拆解', '常见错误', '适用条件', '关键结论', '总体思路', '核心工具', '必要条件',
+    '要点', '陷阱', '规则', '例句', '注意', '提示', '说明', '总结', '口诀', '步骤', '定义', '用法', '活用', '词义',
+    '易混', '易错', '用途', '应用', '性质', '原理', '求法', '模型', '推论', '结论', '设定', '含义',
+    '特例', '条件', '适用', '判别', '对比', '区别', '前提', '边界', '来源', '推导', '判定', '方法', '记忆',
+    '推广', '补充', '作用', '机制', '理由', '思路',
+    '方法论', '本质要求', '总目标', '总基调', '基本特征', '失败原因',
+    '关系', '意义', '要求', '内涵', '本质', '核心', '实质', '依据', '联系', '特点', '表现', '措施', '原因', '地位',
+    // T223 二级主题词表：按语料实际出现的高频主题补齐，避免「实践：/典型场景：/局限：」
+    // 这类补充内容落成无排版段落。多字词仍排在单字词之前。
+    '分析角度', '通用框架', '分析要点', '判断口诀', '典型场景', '典型问法', '常见三种', '解的性质',
+    '选择依据', '单交叉条件', '核心条件', '正则条件', '总体思路', '核心工具', '通用原则',
+    '含义', '应用', '原理', '用途', '注释', '步骤', '适用', '风险', '结论', '推论', '条件', '性质', '原则',
+    '结构', '流程', '逻辑', '方法', '价值', '定位', '工具', '模型', '实操', '统计量', '拒绝域', '影响', '识别',
+    '常用', '边界', '区别', '常见', '求法', '联系', '作用', '共性', '关键', '规律', '变体', '局限', '缺陷',
+    '策略', '共同点', '启示', '假设', '权衡', '治理', '来源', '判据', '综合', '转折', '改进', '目标', '思想',
+    '特例', '几何', '等价', '判别', '前提', '争议', '记法', '目的', '对策', '现状', '好处', '典型', '惯例',
+    '优点', '选择', '纪律', '直觉', '思路', '计算', '特征', '福利', '收益', '利润', '让步', '递进', '同类',
+    '补充', '反例', '扩展', '构造', '优势', '后果', '动作', '对比', '反求', '通解', '保号性', '边际', '理由',
+    '含参', '推导', '定理', '可积', '线性', '绝对性', '顺序', '兑现', '进阶', '底线', '加分', '分寸', '检验',
+    '残差', '做法', '方差', '无偏', '环节', '实践', '拓展', '延伸', '备注', '说明', '文献', '历史'
+  ];
   const ANS_LABEL_RE = new RegExp('^(?:\\*\\*|\\\\textbf\\{)?(' + ANS_LABELS.join('|') + ')(?:\\*\\*|\\})?[ \\t]*[：:]');
 
   function ansTrimEdge(s) {
@@ -284,11 +309,40 @@
   }
 
   // 在 pos 处尝试匹配结构标签（含 ** / \textbf{} 包装）；命中返回 { length, name }
-  function ansMatchLabelAt(str, pos) {
+  // 句末/换行之后（不接受字符串开头）：用于「主题：」的宽松判定
+  function ansLabelAfterSentence(str, start) {
+    let j = start - 1;
+    while (j >= 0 && (str[j] === ' ' || str[j] === '\t' || str[j] === '\u3000')) j--;
+    if (j < 0) return false;
+    const p = str[j];
+    return p === '\n' || p === '\r' || p === '。' || p === '！' || p === '？' || p === '；';
+  }
+
+  function ansMatchLabelAt(str, pos, allowGeneric) {
+    // 任意加粗主题（**主题**：…）都按标签行处理，保证正文折行对齐主题后的正文首字；
+    // 整句加粗（**关键结论：…**）不以「**主题**：」形式出现，不会命中。
+    if (str.slice(pos, pos + 2) === '**') {
+      const bm = /^\*\*([^*\n]{1,16})\*\*\s*[：:]/.exec(str.slice(pos, pos + 64));
+      // 主题名里带公式/命令的（**样本空间 $\Omega$**：）不当标签，否则 $ 与 \ 会原样漏到界面上
+      if (bm && ansLabelBoundary(str, pos)) return { length: bm[0].length, name: bm[1] };
+      // **主题：**正文 —— 冒号写在加粗内部，同样按标签行处理，否则折行会退到最左边
+      const bm2 = /^\*\*([^*\n：:]{1,16})[：:]\*\*/.exec(str.slice(pos, pos + 64));
+      if (bm2 && ansLabelBoundary(str, pos)) return { length: bm2[0].length, name: bm2[1] };
+    }
     const m = ANS_LABEL_RE.exec(str.slice(pos, pos + 48));
-    if (!m || m.index !== 0) return null;
-    if (!ansLabelBoundary(str, pos)) return null;
-    return { length: m[0].length, name: m[1] };
+    if (m && m.index === 0 && ansLabelBoundary(str, pos)) {
+      const raw0 = m[0];
+      if (!(raw0.indexOf('**') === 0 && raw0.slice(2).indexOf('**') < 0)) {
+        return { length: raw0.length, name: m[1] };
+      }
+    }
+    // T223：句末之后再出现「短主题：」也按标签行处理（如「…勿混。对偶律：…」）。
+    // 只在句末/换行之后生效，行首不套用，避免把「这是命名规则：」这类整句误判成标签。
+    if (allowGeneric && ansLabelAfterSentence(str, pos)) {
+      const gm = /^([\u4e00-\u9fa5A-Za-z][^\n：:，。；、！？$*_\\()（）0-9①-⑳]{0,5})[：:]/.exec(str.slice(pos, pos + 20));
+      if (gm) return { length: gm[0].length, name: gm[1] };
+    }
+    return null;
   }
 
   // 空行（\n\n / \r\n\r\n / 中间可有空白行）分隔符长度；非空行返回 0
@@ -351,7 +405,7 @@
       if (content) blocks.push({ type: blockType, content: content, label: blockLabel });
     }
     while (pos < text.length) {
-      const lab = ansMatchLabelAt(text, pos);
+      const lab = ansMatchLabelAt(text, pos, true);
       if (lab) {
         flush(pos);
         blockStart = pos;
@@ -383,6 +437,114 @@
     return out;
   }
 
+  // ===== T222 卡面文本规范（展示层） =====
+  // 1) 删除易混/易错段；2) 去掉要点/陷阱/常见陷阱标签但保留正文；
+  // 3) 所有行首列表标记统一成 ①②③（含 - / 1. / （1）），配合 .ans-point 悬挂缩进。
+  const T222_DROP_LABELS = ['易混', '易错'];
+  const T222_STRIP_LABELS = ['要点', '陷阱', '常见陷阱'];
+  const T222_CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  const T222_LABEL_RE = /^\s*(?:\*\*)?([\u4e00-\u9fa5A-Za-z]{1,8})(?:\*\*)?\s*[：:]/;
+
+  function ansCutSection(text, names) {
+    const re = new RegExp('(^|\\n)\\s*(?:\\*\\*)?(?:' + names + ')(?:\\*\\*)?\\s*[：:][\\s\\S]*?(?=\\n\\s*(?:\\*\\*)?[\\u4e00-\\u9fa5A-Za-z]{1,8}(?:\\*\\*)?\\s*[：:]|\\n\\s*\\n|$)', 'g');
+    return text.replace(re, '$1');
+  }
+
+  function ansCutSection(text, names) {
+    const re = new RegExp('(^|\\n)\\s*(?:\\*\\*)?(?:' + names + ')(?:\\*\\*)?\\s*[：:][\\s\\S]*?(?=\\n\\s*(?:\\*\\*)?[\\u4e00-\\u9fa5A-Za-z]{1,8}(?:\\*\\*)?\\s*[：:]|\\n\\s*\\n|$)', 'g');
+    return text.replace(re, '$1');
+  }
+
+  function ansStripRetiredModules(str) {
+    let s = String(str).replace(/\r\n/g, '\n');
+    // 1) 易混/易错、陷阱/常见陷阱：整段删除（正文只留知识点本身）
+    s = ansCutSection(s, '易混|易错');
+    s = ansCutSection(s, '陷阱|常见陷阱');
+    // 2) 句中尾巴：易混/易错删到句末；陷阱/要点只去标签
+    s = s.replace(/([。；])\s*(?:\*\*)?(?:易混|易错)(?:\*\*)?\s*[：:][^。\n]*[。]?/g, '$1');
+    s = s.replace(/([。；])\s*(?:\*\*)?(?:陷阱|常见陷阱|要点)(?:\*\*)?\s*[：:]\s*/g, '$1');
+    // 3) 要点：仅当去掉后正文过短（要点本身就是主体）才保留正文，否则整段删除
+    const base = ansCutSection(s, '要点');
+    const keepPoints = base.replace(/\s/g, '').length < 80;
+    if (!keepPoints) return base.trim();
+    return s.replace(/(^|\n)\s*(?:\*\*)?要点(?:\*\*)?\s*[：:]\s*/g, '$1').trim();
+  }
+
+  function ansNormalizeListMarkers(str) {
+    const parts = String(str).split(/(~~~[\s\S]*?~~~)/);
+    return parts.map(function (part, idx) {
+      if (idx % 2 === 1) return part;
+      return normalizeMarkerBlock(part);
+    }).join('');
+  }
+
+  // 一个文本块内的编号：二级标签 = 新主题，编号在标签处归零（不再跨主题接着数）。
+  // 同行并列（T223）只在整行确实是一组独立短句时才拆；公式续写行不拆。
+  function normalizeMarkerBlock(text) {
+    const counter = { v: 0 };
+    return String(text).split('\n').map(function (line) {
+      if (!line.trim()) { counter.v = 0; return line; }
+      const cuts = [];
+      const ranges = ansProtectedRanges(line);
+      for (let i = 0; i < line.length; i++) {
+        if (ansIsProtected(ranges, i)) continue;
+        const lb = ansMatchLabelAt(line, i, true);
+        if (lb) { cuts.push(i); i += lb.length - 1; }
+      }
+      if (!cuts.length) return normalizeMarkerLine(line, counter, false);
+      const segs = [];
+      let start = 0;
+      cuts.forEach(function (at) {
+        segs.push(line.slice(start, at));
+        start = at;
+      });
+      segs.push(line.slice(start));
+      return segs.map(function (seg, k) {
+        if (!seg) return seg;
+        if (k > 0) counter.v = 0;
+        return normalizeMarkerLine(seg, counter, true);
+      }).join('');
+    }).join('\n');
+  }
+
+  function normalizeMarkerLine(line, counter, hasLabel) {
+    if (!line.trim()) { counter.v = 0; return line; }
+    let m = /^(\s*)([①-⑳])/.exec(line);
+    if (m) { counter.v = T222_CIRCLED.indexOf(m[2]) + 1; return line; }
+    m = /^(\s*)(?:（(\d+)）|\((\d+)\)|(\d+)[.、])\s*/.exec(line);
+    if (m) {
+      counter.v += 1;
+      return m[1] + (T222_CIRCLED[counter.v - 1] || (counter.v + '.')) + ' ' + line.slice(m[0].length);
+    }
+    m = /^(\s*)[-•·]\s+/.exec(line);
+    if (m) {
+      counter.v += 1;
+      return m[1] + (T222_CIRCLED[counter.v - 1] || (counter.v + '.')) + ' ' + line.slice(m[0].length);
+    }
+    if (T222_LABEL_RE.test(line)) counter.v = 0;
+    // 同一行并列知识分行：三条以上、每条都像独立短句才拆。
+    // 公式续写（以 = < > 等开头）、含二级标签或本身是列表行的，一律不动——
+    // 否则会把「$f>…$ 递增；$=…$ 不变」这类共享主语的句子切碎。
+    if (!hasLabel && !/^\s*(?:\*\*|\\textbf|[-•·]|[①-⑳]|（\d+）|\d+[.、])/.test(line) && line.indexOf('$$') < 0 && !/[①-⑳]/.test(line)) {
+      const segs = line.split('；').map(function (x) { return x.trim(); }).filter(Boolean);
+      const opLead = /^(?:\$)?\s*[=<>≤≥+\-×÷±≈≠]/;
+      if (segs.length >= 3 && segs.length <= 8 && segs.every(function (x) { return x.length >= 6 && !opLead.test(x); }) && line.length >= 48) {
+        counter.v = 0;
+        return segs.map(function (seg) {
+          counter.v += 1;
+          const mark = T222_CIRCLED[counter.v - 1] || (counter.v + '.');
+          const tail = /[。！？]$/.test(seg) ? '' : '；';
+          return mark + ' ' + seg + tail;
+        }).join('\n');
+      }
+    }
+    return line;
+  }
+
+  function normalizeAnswerText(str) {
+    return ansNormalizeListMarkers(ansStripRetiredModules(str));
+  }
+
   // 答案分段总入口：①/（n）分点优先，其余按标签/空行/长句再分
   function splitAnswerBlocks(str) {
     str = String(str);
@@ -410,7 +572,34 @@
     for (let i = 0; i < pointCuts.length; i++) {
       const end = i + 1 < pointCuts.length ? pointCuts[i + 1] : str.length;
       const content = ansTrimEdge(str.slice(pointCuts[i], end));
-      if (content) out.push({ type: 'point', content: content });
+      if (!content) continue;
+      // T223：分点块尾部若接「主题：…」（如「…勿混。应用：…」），把主题拆成独立标签块，
+      // 否则补充内容会粘在最后一个分点里、既无排版也无层级。
+      const parts = splitPointTail(content);
+      for (let k = 0; k < parts.length; k++) out.push(parts[k]);
+    }
+    return out;
+  }
+
+  // 把「① …正文…。主题：补充…」拆成 [point, label, label…]
+  function splitPointTail(content) {
+    const ranges = ansProtectedRanges(content);
+    const cuts = [];
+    for (let i = 1; i < content.length; i++) {
+      // 先认标签再判保护区：**不变性**：这类加粗主题本身就在保护区内，
+      // 旧顺序会把它跳过，导致「④ …」后面的新主题粘在分点里。
+      const lb = ansMatchLabelAt(content, i, true);
+      if (lb) { cuts.push({ at: i, len: lb.length, name: lb.name }); i += lb.length - 1; continue; }
+      if (ansIsProtected(ranges, i)) continue;
+    }
+    if (!cuts.length) return [{ type: 'point', content: content }];
+    const out = [];
+    const head = ansTrimEdge(content.slice(0, cuts[0].at));
+    if (head) out.push({ type: 'point', content: head });
+    for (let i = 0; i < cuts.length; i++) {
+      const end = i + 1 < cuts.length ? cuts[i + 1].at : content.length;
+      const body = ansTrimEdge(content.slice(cuts[i].at, end));
+      if (body) out.push({ type: 'label', label: cuts[i].name, content: body });
     }
     return out;
   }

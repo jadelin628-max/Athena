@@ -2,6 +2,7 @@
   // 证据分级：数据用语义键（hi/mid/warn），显示文案在这里统一映射（2.1.7 起不用彩色 emoji）
   const KB_GRADE_LABEL = { hi: '高', mid: '中', warn: '争议' };
   const KB_CATS = [
+    { id: 'release', title: '本版更新依据' },
     { id: 'learn', title: '学习科学' },
     { id: 'cog', title: '认知与行为' },
     { id: 'act', title: '行动方法' },
@@ -12,6 +13,79 @@
   // 条目约定：summary 一句话；points 短要点（少长科普）；
   // evidence 必含 研究者+年份+期刊或来源 与证据分级（g: hi/mid/warn，显示文案见 KB_GRADE_LABEL）；features 链到功能名。
   const KB_ENTRIES = [
+    // ---- 本版更新依据：T189 六项改动所依赖的结论（每条都写明出处） ----
+    {
+      id: 'low-cue', cat: 'release', title: '低线索优先：开放式回忆',
+      summary: '题面给的线索越多，这一次提取对长期保持的贡献越小。',
+      points: [
+        '一上来摆出四个选项，练的是「认得出来」而不是「想得起来」；看着会，合上就忘。',
+        '本版：不给线索、开放式主动回忆；正面问句 → 独立回忆 → 翻面一次看全答案 → 反馈重做。',
+        '闭环仍是先独立回忆 → 翻面一次看全答案核对 → 按能否独立想起评分。'
+      ],
+      evidence: [
+        { g: 'hi', ref: 'Carpenter & DeLosh 2006 · Memory & Cognition 34(2) 268–276（线索越贫乏，最终保持越好）' },
+        { g: 'hi', ref: 'Kang, McDermott & Roediger 2007 · European Journal of Cognitive Psychology 19(4–5) 528–558（有反馈时简答优于选择）' },
+        { g: 'hi', ref: 'Roediger & Karpicke 2006 · Psychological Science（测试效应）' }
+      ],
+      features: [{ label: '知识卡', nav: 'learn' }, { label: '浏览', nav: 'browse' }]
+    },
+    {
+      id: 'module-rep', cat: 'release', title: '专家按深层原理与适用条件组织知识',
+      summary: '专家按「适用条件 / 触发信号 / 边界」组织知识，新手按题面长什么样组织。',
+      points: [
+        '卡片只讲这个知识点本身：正面一句问话，背面把结论、成立条件、失效边界和通用动作顺序讲清楚。',
+        '本版：题目相关内容留在题库与错题本，不复制进卡片；卡片正文由人工按考纲撰写，不设分类槽位。',
+        '天生没有某一类内容的知识点允许留空；不为了填满模板而硬凑例子、关联或选择题。'
+      ],
+      evidence: [
+        { g: 'hi', ref: 'Chi, Feltovich & Glaser 1981 · Cognitive Science 5(2) 121–152（专家按深层原理及适用条件分类）' },
+        { g: 'mid', ref: 'Sweller 1988 · Cognitive Science 12(2) 257–285（认知负荷与图式）' }
+      ],
+      features: [{ label: '浏览', nav: 'browse' }, { label: '知识卡', nav: 'learn' }]
+    },
+    {
+      id: 'fade-path', cat: 'release', title: '支架要渐隐，两条路径不共用一把尺',
+      summary: '对新手有效的详细支架，对已有基础的人会变成冗余负担。',
+      points: [
+        '初学建构：工作样例 → 自我解释 → 补全 → 辨别 → 独立回想，支架逐段撤走，连续独立成功才毕业。',
+        '提取练习：不给线索、开放式主动回忆，正面问句独立回忆后翻面一次看全答案，反馈重做。',
+        '两套路径各记各的进度；建构期不打分、不换算掌握度，避免用「提取正确率」假装量出了「图式尚未搭好」。'
+      ],
+      evidence: [
+        { g: 'hi', ref: 'Kalyuga, Ayres, Chandler & Sweller 2003 · Educational Psychologist 38(1) 23–31（知识反转效应）' },
+        { g: 'mid', ref: 'Wood, Bruner & Ross 1976 · Journal of Child Psychology and Psychiatry（脚手架与渐隐）' },
+        { g: 'mid', ref: 'Bjork & Bjork 2011 · Making things hard on yourself, but in a good way（当下表现 ≠ 长期学习）' }
+      ],
+      features: [{ label: '知识卡', nav: 'learn' }, { label: '统计', nav: 'statistics' }]
+    },
+    {
+      id: 'lean-ui', cat: 'release', title: '卡面上无关的数据也会挤掉注意力',
+      summary: '有趣但与当前任务无关的信息，会让人记不住要点、也不会迁移。',
+      points: [
+        '章节、任务、队列、掌握度、星级、间隔挤在同一行，每一项都在分走工作记忆。',
+        '本版：数据与操作分栏，操作改用同一套线稿图标；显示哪些数据由用户自己勾，可一键精简。',
+        '关掉的只是显示；队列顺序、评分档与复习安排完全不受影响。'
+      ],
+      evidence: [
+        { g: 'hi', ref: 'Harp & Mayer 1998 · Journal of Educational Psychology 90(3) 414–434（诱人细节损害要点回忆与迁移）' },
+        { g: 'mid', ref: 'Sweller 1988 · Cognitive Science（外在认知负荷）' }
+      ],
+      features: [{ label: '知识卡', nav: 'learn' }]
+    },
+    {
+      id: 'error-cause', cat: 'release', title: '错在哪里，比错了更重要',
+      summary: '先独立尝试、再看答案自判、最后按错因补练，才不会把「看懂答案」当成「会做」。',
+      points: [
+        '看完答案立刻评分，容易把「认得正确答案」误记成掌握；因此要先遮住答案重做一次。',
+        '错因分档只用于决定补哪类知识点卡进重点队列：不会补条件、思路错练辨别、算错不重复占队列。',
+        '补哪张卡由学习者自己挑；勾中的卡进重点队列，切回学习页时排在最前。'
+      ],
+      evidence: [
+        { g: 'mid', ref: 'Dunlosky et al. 2013 · Psychological Science in the Public Interest（效用评级与反馈）' },
+        { g: 'hi', ref: 'Carpenter & DeLosh 2006 · Memory & Cognition（线索越多，提取加工越浅）' }
+      ],
+      features: [{ label: '错题本', nav: 'wrongBrowse' }, { label: '知识卡', nav: 'learn' }]
+    },
     // ---- 学习科学 ----
     {
       id: 'retrieval', cat: 'learn', title: '检索练习',
@@ -356,7 +430,7 @@
       ],
       evidence: [
         { g: 'hi', ref: 'Deci, Koestner & Ryan 1999 · Psychological Bulletin' },
-        { g: 'warn', ref: '产品红线（V2_PLAN）：不做物质兑换/连击惩罚' }
+        { g: 'warn', ref: '产品红线（ACT）：不做物质兑换/连击惩罚' }
       ],
       features: [{ label: '习惯树', nav: 'actHabit' }]
     },
@@ -492,7 +566,12 @@
         '习惯树 ↔ 习惯回路 + 66 天 + 组容错（RSIP）。',
         '专注链 ↔ 工作量证明 + 判例（CTDP）。',
         '如果-那么 / WOOP / 环境审计 ↔ 执行意图 / 心理对照 / 提示控制。',
-        '不做兑换奖励 ↔ 过度辩护 + 变率强化红线。'
+        '不做兑换奖励 ↔ 过度辩护 + 变率强化红线。',
+        '不给线索、开放式主动回忆 ↔ 低线索优先（Carpenter & DeLosh 2006；Kang et al. 2007）。',
+        '卡片只讲知识点本身、不混入某一道题 ↔ 专家按深层原理与适用条件组织知识（Chi et al. 1981）。',
+        '建构与提取分流、支架渐隐 ↔ 知识反转效应（Kalyuga et al. 2003）。',
+        '卡面标签可定制、界面精简 ↔ 诱人细节与外在负荷（Harp & Mayer 1998）。',
+        '两次判断与错因定向补卡 ↔ 反馈与元认知校准（Dunlosky et al. 2013）。'
       ],
       evidence: [
         { g: 'hi', ref: '映射关系；各条出处见对应条目' }
@@ -521,7 +600,7 @@
     const wrap = el('div', 'principles-wrap kb-wrap');
 
     wrap.appendChild(el('h2', null, '知识库 · 原理与依据'));
-    wrap.appendChild(el('p', 'muted', '可检索条目库：每条写明研究者/年份/期刊或来源，并标证据分级（高 / 中 / 争议·社区方法）。界面不堆长科普，细节只在这里。'));
+    wrap.appendChild(el('p', 'muted', '可检索条目库：每条写明研究者/年份/期刊或来源，并标证据分级（高 / 中 / 争议·社区方法）。界面不堆长科普，细节只在这里。最上方「本版更新依据」收录这一版界面与提问方式改动背后的结论。'));
 
     const search = el('input', 'search kb-search');
     search.type = 'search';
@@ -620,7 +699,7 @@
           legend.appendChild(p);
         });
         card.appendChild(legend);
-        card.appendChild(el('p', 'muted', '当前整体平均掌握度 ' + s.avg + '%（实时统计）。'));
+        card.appendChild(el('p', 'muted', '当前整体平均掌握度 ' + s.avg + '%（实时统计，按卡片重要度加权）。'));
       }
 
       if (e.features && e.features.length) {
@@ -638,7 +717,7 @@
       }
 
       if (e.id === 'rsip' || e.id === 'ctdp') {
-        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/V2_PLAN.md 与 docs/ACT.md 为准。'));
+        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/ACT.md 与 docs/ACT.md 为准。'));
       }
 
       detail.appendChild(card);
@@ -815,23 +894,16 @@
     const cont = el('div', 'map-card-content');
     cont.appendChild(el('div', 'mini-label', '提示'));
     const fq = el('div', 'map-front'); renderTex(fq, f.front); cont.appendChild(fq);
-    cont.appendChild(el('div', 'mini-label', '答案'));
-    const fa = el('div', 'map-back'); renderTex(fa, f.back); cont.appendChild(fa);
+    // 导图层同样一次呈现完整答案正文。
+    cont.appendChild(el('div', 'mini-label', '知识内容'));
+    cont.appendChild(structModulesView(f, ''));
     panel.appendChild(cont);
-    panel.appendChild(el('p', 'muted', (subjKind() === 'qa' ? '考查方式：' : '常考题型：') + metaOf(f.id)[1]));
     const mn = mnemOf(f.id);
     if (mn) {
       const mb = el('div', 'mnem-box');
       mb.appendChild(el('span', 'mnem-label', '助记：'));
       mb.appendChild(texEl('span', null, mn));
       panel.appendChild(mb);
-    }
-    const pf = pitfallOf(f.id);
-    if (pf) {
-      const pfb = el('div', 'pitfall-box');
-      pfb.appendChild(el('span', 'pitfall-label', '常见陷阱：'));
-      pfb.appendChild(texEl('span', null, pf));
-      panel.appendChild(pfb);
     }
     const rels = relOf(f.id);
     if (rels.length) {
@@ -849,21 +921,6 @@
     } else {
       panel.appendChild(el('p', 'muted', '暂无关联标签。'));
     }
-    const exs = examplesOf(f.id);
-    exs.forEach(function (ex, i) {
-      const eb = el('div', 'example-box');
-      const label = exs.length > 1 ? ((ex.src ? '真题' : '例题') + ' ' + (i + 1)) : (ex.src ? '真题' : '经典例题');
-      eb.appendChild(el('div', 'example-label', label));
-      const q = el('div', 'example-q'); renderTex(q, ex.q); eb.appendChild(q);
-      eb.appendChild(el('div', 'mini-label', '解析'));
-      const a = el('div', 'example-a'); renderTex(a, ex.a); eb.appendChild(a);
-      if (ex.a2) {
-        eb.appendChild(el('div', 'mini-label', '巧解'));
-        const a2 = el('div', 'example-a'); renderTex(a2, ex.a2); eb.appendChild(a2);
-      }
-      if (ex.src) eb.appendChild(el('div', 'example-src', '来源：' + ex.src));
-      panel.appendChild(eb);
-    });
     return panel;
   }
 

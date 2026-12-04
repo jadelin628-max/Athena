@@ -169,7 +169,11 @@ test('接线：三处队列编排都读 queueOrder，设置页有对应选项', 
   // buildSession 拼队列 / surfaceDue 判吸回 / reorderQueue 切设置后重排 —— 三处都必须走同一个解析器
   const hits = src.match(/queueOrderOf\(prefGet\('queueOrder'\)\)/g) || [];
   assert.ok(hits.length >= 3, 'queueOrder 解析点不足 3 处：' + hits.length);
-  assert.match(src, /deck = queueOrderOf\(prefGet\('queueOrder'\)\) === 'new' \? segNew\.concat\(segReview\) : segReview\.concat\(segNew\);/);
+  assert.match(src, /const normal = queueOrderOf\(prefGet\('queueOrder'\)\) === 'new' \? segNew\.concat\(segReview\) : segReview\.concat\(segNew\);/);
+  // R4：普通队列先算好，再由激活队列无条件排在前面
+  assert.match(src, /deck = mergeQueues\(activeIdsForUI, normal\);/);
+  assert.match(src, /function interleaveByRetention\(ids\)/);
+  assert.match(src, /normalQueueCompare\(a, b, ctx\)/);
   assert.match(src, /function reorderQueue\(\)/);
   const settingsSrc = fs.readFileSync(path.join(root, 'src/settings.mjs'), 'utf8');
   assert.match(settingsSrc, /key: 'queueOrder'/);

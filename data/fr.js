@@ -23,6 +23,7 @@ window.SUBJECTS.fr = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 语音 ====================
     F('mj01', 'phon', '字母表与拼读总原则',
@@ -889,5 +890,7 @@ Un peu chaque jour. —— 每天一点。
   ];
 
   const BEGINNER = ['phon', 'noun'];
+
+
   return { BEGINNER: BEGINNER, id: 'fr', name: '法语', short: '法语', kind: 'qa', group: 'lang', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, SENTENCES: SENTENCES, ORDER: ['phon', 'noun', 'verb', 'sent', 'words', 'culture'] };
 })();

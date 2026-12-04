@@ -289,7 +289,7 @@ test('真实数据回归：无 前置 的学科逐字恒等（fr / cppl）', () 
   }
 });
 
-test('性能：整科新卡池（econ 333 卡 / 231 前置边）分层排序够快', () => {
+test('性能：整科新卡池（econ 337 卡 / 231 前置边）分层排序够快', () => {
   const subj = loadSubject('econ');
   const ids = Array.from(subj.DATA, (c) => c.id); // 跨 realm 归一成本 realm 数组，deepEqual 才认
   const rel = subj.REL || {};
@@ -326,10 +326,10 @@ test('接线：buildSession 用 prereqOrder 排序，且块内不留 export（br
     'queueOrder 两段拼接不得被改动');
   assert.match(body, /segNew = learningDue\.concat\(newToStudy\)/, '新学会话仍 = 步进卡 + 新卡');
   // 每日上限截断的「引入」那一批也必须先过分层：否则随机引入会绕过前置序（首日前置还没进来、后继先被推上来）
-  assert.match(body, /prereqOrder\(shuffle\(all\.filter/, '引入（每日上限截断）那一批要先过前置分层');
+  assert.match(body, /prereqOrder\((?:shuffle|importanceFirst)\(all\.filter/, '引入（每日上限截断）那一批要先过前置分层');
   assert.match(body, /prereqLearned\)\.slice\(0, room\)/, '层前缀截断之后才决定今日引入哪些新卡');
   assert.ok(
-    body.indexOf('const prereqRel =') < body.indexOf('prereqOrder(shuffle('),
+    body.indexOf('const prereqRel =') < body.indexOf('prereqOrder(importanceFirst(all.filter'),
     'prereqRel / prereqLearned 必须在引入之前定义'
   );
 });

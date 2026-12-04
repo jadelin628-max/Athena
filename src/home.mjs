@@ -120,15 +120,21 @@
     return pool;
   }
 
-  // 爱好每日小知识池：各爱好科的「常见陷阱」条目（本身就是一条条浓缩知识点）
+  // 爱好每日小知识池：直接取爱好科知识卡的标题 + 正文首句，点击进入具体卡片。
   function factPool() {
     const pool = [];
+    function plain(s) {
+      return String(s || '').replace(/\$[^$]*\$/g, '').replace(/\*\*/g, '').replace(/[`>#]/g, '').replace(/\s+/g, ' ').trim();
+    }
     Object.keys(subjectList()).forEach(function (sid) {
       const mod = subjectList()[sid];
-      if (!mod || mod.group !== 'hobby' || !mod.PITFALL) return;
-      Object.keys(mod.PITFALL).forEach(function (cid) {
-        const v = String(mod.PITFALL[cid]).trim();
-        if (v.length > 6) pool.push({ sid: sid, name: mod.short, id: cid, text: v });
+      if (!mod || mod.group !== 'hobby' || !Array.isArray(mod.DATA)) return;
+      mod.DATA.forEach(function (c) {
+        if (!c || c.archived || !c.title || !c.back) return;
+        const body = plain(c.back);
+        const first = body.split(/[。；！？]/)[0].slice(0, 72).trim();
+        if (first.length < 8) return;
+        pool.push({ sid: sid, name: mod.short, id: c.id, text: c.title + '：' + first });
       });
     });
     return pool;
@@ -181,6 +187,8 @@
     search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 L20.5 20.5"/>',
     pencil: '<path d="M4 20 L5.2 15.4 L16 4.6 A2.1 2.1 0 0 1 19 7.6 L8.2 18.4 Z"/><path d="M14.5 6.1 L17.5 9.1"/>',
     chart: '<path d="M5 20 V11 M12 20 V4.5 M19 20 V14"/><path d="M3 20.5 H21"/>',
+    graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17.5" r="2.4"/><path d="M7.8 8.8 L10.7 15.4 M16.3 7.5 L13.4 15.5 M8.2 6.8 L15.8 6.2"/>',
+    graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17.5" r="2.4"/><path d="M7.8 8.8 L10.7 15.4 M16.3 7.5 L13.4 15.5 M8.2 6.8 L15.8 6.2"/>',
     cap: '<path d="M2.5 9.5 L12 4.5 L21.5 9.5 L12 14.5 Z"/><path d="M6.5 11.8 V16.2 C6.5 17.8 17.5 17.8 17.5 16.2 V11.8"/><path d="M21.5 9.5 V14.5"/>',
     sliders: '<path d="M4 7 H20 M4 12 H20 M4 17 H20"/><circle cx="9.5" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="10.5" cy="17" r="2.1"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.6 a2.4 2.4 0 1 1 3.9 1.9 c-.9.7-1.5 1.2-1.5 2.3"/><path d="M12 16.6 v.5"/>',
@@ -194,6 +202,8 @@
     speak: '<path d="M4 9.5 H7.5 L12 6.2 V17.8 L7.5 14.5 H4 Z"/><path d="M15.2 9.8 a3.4 3.4 0 0 1 0 4.4"/><path d="M17.8 7.6 a6.6 6.6 0 0 1 0 8.8"/>',
     check: '<path d="M4.5 12.6 L9.6 17.6 L19.5 6.4"/>',
     cross: '<path d="M6.2 6.2 L17.8 17.8"/><path d="M17.8 6.2 L6.2 17.8"/>',
+    // T189 第 3 条：重点队列开关改成线稿星标（激活时填充），与整应用的线性图标同一套笔触。
+    star: '<path d="M12 3.6 L14.75 9.15 L20.8 10.03 L16.4 14.36 L17.44 20.4 L12 17.52 L6.56 20.4 L7.6 14.36 L3.2 10.03 L9.25 9.15 Z"/>',
     // 2.1.8：归档（专注链下级功能）—— 带盖的档案箱 + 抽手
     archive: '<rect x="3.5" y="5" width="17" height="4.2" rx="1.2"/><path d="M5.5 9.2 V18.6 A1.6 1.6 0 0 0 7.1 20.2 H16.9 A1.6 1.6 0 0 0 18.5 18.6 V9.2"/><path d="M10 13.2 H14"/>'
   };
@@ -221,7 +231,7 @@
     return Math.round(100 * Math.max(0, Math.min(1, Math.log(1 + cardObj.stab) / Math.log(1 + sN))));
   }
 
-  // ---------------- Today 右栏：习惯/专注摘要（V2_PLAN §4） ----------------
+  // ---------------- Today 右栏：习惯/专注摘要（ACT §4） ----------------
   // 运行时从 habit/focus 取数；模块未挂载时优雅降级。
   function homeActionSummary() {
     const out = {
@@ -435,7 +445,7 @@
       wrap.appendChild(m);
     }
 
-    // Today 双栏：左今日复习 · 右习惯/专注摘要（V2_PLAN §4）
+    // Today 双栏：左今日复习 · 右习惯/专注摘要（ACT §4）
     const cols = el('div', 'home-cols');
     cols.appendChild(homeDueReviewPanel(rows));
     cols.appendChild(homeActionPanel(sum));

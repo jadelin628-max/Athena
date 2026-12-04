@@ -125,7 +125,7 @@
       out[key] = merged;
     });
 
-    ['custom', 'cardOverrides', 'customRel'].forEach(function (key) {
+    ['custom', 'cardOverrides', 'customRel', 'bankNotes'].forEach(function (key) {
       out[key] = Object.assign({}, remote[key] || {}, local[key] || {});
     });
 

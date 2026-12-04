@@ -1,6 +1,7 @@
 /*
  * 货币金融学 · 知识点记忆数据库
  * 依据：米什金《货币金融学》+ 蒋先玲《货币金融学》+ 431 金融学综合（宏观金融部分）
+ * 定位：金融通识；2025 起北大光华 431 只考微观 + 统计，本课不属光华 431 范围。
  * 结构与其他学科一致：id / cat / title / front / back + META / REL / PITFALL / MNEM
  * 说明：无例题学科；kind: 'qa' 驱动 UI 适配。
  */
@@ -21,6 +22,7 @@ window.SUBJECTS.mon = (function () {
   };
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
+
 
   const DATA = [
     // ==================== 货币与货币制度 ====================
@@ -319,6 +321,12 @@ IMF 立场的演变：从一律反对到承认——资本流动**过度波动**
       R`① **名义工资粘性**：正通胀让"实际减薪"可以通过名义工资不涨实现——零通胀下劳动市场无法出清（向下调整只能靠失业）；② **零利率下限安全垫**：2% 目标使实际利率有 2 个点的下调空间应对衰退；③ 度量偏差：CPI 高估真实生活成本 1% 左右，2% ≈ 实际零通胀；
 ④ **债务润滑**：温和通胀稀释债务实际负担。
 反方观点（现代货币理论之外）：2% 长期累积也侵蚀储蓄——目标值本身是分布假设的产物。`),
+    F('fx10', 'fx', '汇率决定的资产市场说与超调模型',
+      R`汇率决定的资产市场说与 Dornbusch 超调模型的核心结论是什么？`,
+      R`**资产市场说**：汇率是两国货币资产的相对价格，由利差、预期与风险溢价决定；短期由金融资产供求主导，长期回归购买力平价。
+**超调（Dornbusch）**：商品价格短期黏性、资产市场瞬时调整；货币扩张后，短期汇率贬值幅度**超过**长期均衡（超调），随后随物价上升回升。
+**要点**：利差→资本流动→汇率；预期自我实现；短期汇率波动大于基本面。
+**易混**：超调不是“汇率永远偏离”，而是短期过度反应后向长期均衡收敛；与利率平价不矛盾。`),
   ];
 
   const META = {
@@ -331,6 +339,8 @@ IMF 立场的演变：从一律反对到承认——资本流动**过度波动**
     fx01: [3, '汇率标价'], fx02: [4, '两种平价'], fx03: [5, '三元悖论'], fx04: [3, '国际收支'],
     re01: [4, '金融脆弱性'], re02: [4, '巴塞尔 III'], re03: [3, '危机演化'], re04: [3, '宏观审慎']
   };
+
+  META['fx10'] = [4, '理论·资产市场说与超调'];
 
   const PITFALL = {
     ba03: R`央行只能直接控制基础货币 B，乘数 m 受银行与公众行为影响——"完全控制货币供给"是错误表述。`,
@@ -357,5 +367,178 @@ IMF 立场的演变：从一律反对到承认——资本流动**过度波动**
     in06: R`2% 目标的三大理由：工资粘性、零利率安全垫、统计偏差——不是"鼓励通胀"。`
   });
 
-  return { id: 'mon', group: 'acad', name: '货币金融学', short: '货币金融', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['money', 'rate', 'bank', 'cb', 'islm', 'infl', 'fx', 'reg'] };
+  const REL = {
+  "mo01": [ { to: "mo02", tag: "同类", src: "same-cat:money:adjacent" } ],
+  "mo02": [ { to: "mo01", tag: "同类", src: "same-cat:money:adjacent" }, { to: "mo03", tag: "同类", src: "same-cat:money:adjacent" } ],
+  "mo03": [ { to: "mo02", tag: "同类", src: "same-cat:money:adjacent" }, { to: "mo04", tag: "同类", src: "same-cat:money:adjacent" } ],
+  "mo04": [ { to: "mo03", tag: "同类", src: "same-cat:money:adjacent" }, { to: "mo05", tag: "同类", src: "same-cat:money:adjacent" } ],
+  "mo05": [ { to: "mo04", tag: "同类", src: "same-cat:money:adjacent" } ],
+  "ra01": [ { to: "ra02", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "ra02": [ { to: "ra01", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "ra03", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "ra03": [ { to: "ra02", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "ra04", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "ra04": [ { to: "ra03", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "ra05", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "ra05": [ { to: "ra04", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "ra06", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "ra06": [ { to: "ra05", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "md01", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "md01": [ { to: "ra06", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "md02", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "md02": [ { to: "md01", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "md03", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "md03": [ { to: "md02", tag: "同类", src: "same-cat:rate:adjacent" }, { to: "md04", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "md04": [ { to: "md03", tag: "同类", src: "same-cat:rate:adjacent" } ],
+  "ba01": [ { to: "ba02", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "ce01", tag: "同类", src: "title-substr:资产负" } ],
+  "ba02": [ { to: "ba01", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "ba03", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "ba03": [ { to: "ba02", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "ba04", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "ba04": [ { to: "ba03", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "ba05", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "ba05": [ { to: "ba04", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "bn01", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "bn01": [ { to: "ba05", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "bn02", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "bn02": [ { to: "bn01", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "bn03", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "bn03": [ { to: "bn02", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "bn04", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "bn04": [ { to: "bn03", tag: "同类", src: "same-cat:bank:adjacent" }, { to: "bn05", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "bn05": [ { to: "bn04", tag: "同类", src: "same-cat:bank:adjacent" } ],
+  "cb01": [ { to: "cb02", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce01", tag: "同类", src: "title-substr:中央银" } ],
+  "cb02": [ { to: "cb01", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb03", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb04", tag: "同类", src: "title-substr:货币政" }, { to: "cb05", tag: "同类", src: "title-substr:货币政" }, { to: "ce04", tag: "同类", src: "title-substr:货币政" }, { to: "ce05", tag: "同类", src: "title-substr:货币政" } ],
+  "cb03": [ { to: "cb02", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb04", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb05", tag: "同类", src: "title-substr:货币政" }, { to: "ce04", tag: "同类", src: "title-substr:货币政" }, { to: "ce05", tag: "同类", src: "title-substr:货币政" } ],
+  "cb04": [ { to: "cb03", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb05", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb02", tag: "同类", src: "title-substr:货币政" }, { to: "ce04", tag: "同类", src: "title-substr:货币政" }, { to: "ce05", tag: "同类", src: "title-substr:货币政" } ],
+  "cb05": [ { to: "cb04", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb06", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb02", tag: "同类", src: "title-substr:货币政" }, { to: "cb03", tag: "同类", src: "title-substr:货币政" }, { to: "ce04", tag: "同类", src: "title-substr:货币政" }, { to: "ce05", tag: "同类", src: "title-substr:货币政" }, { to: "ce05", tag: "同类", src: "meta-in-title:结构性工具" } ],
+  "cb06": [ { to: "cb05", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce01", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "ce01": [ { to: "cb06", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce02", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ba01", tag: "同类", src: "title-substr:资产负" }, { to: "cb01", tag: "同类", src: "title-substr:中央银" } ],
+  "ce02": [ { to: "ce01", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce03", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "ce03": [ { to: "ce02", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce04", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "ce04": [ { to: "ce03", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce05", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb02", tag: "同类", src: "title-substr:货币政" }, { to: "cb03", tag: "同类", src: "title-substr:货币政" }, { to: "cb04", tag: "同类", src: "title-substr:货币政" }, { to: "cb05", tag: "同类", src: "title-substr:货币政" } ],
+  "ce05": [ { to: "ce04", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce06", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "cb02", tag: "同类", src: "title-substr:货币政" }, { to: "cb03", tag: "同类", src: "title-substr:货币政" }, { to: "cb04", tag: "同类", src: "title-substr:货币政" }, { to: "cb05", tag: "同类", src: "title-substr:货币政" } ],
+  "ce06": [ { to: "ce05", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "ce07", tag: "同类", src: "same-cat:cb:adjacent" }, { to: "re04", tag: "同类", src: "title-substr:宏观审" }, { to: "re04", tag: "前置", src: "meta-in-title:宏观审慎" } ],
+  "ce07": [ { to: "ce06", tag: "同类", src: "same-cat:cb:adjacent" } ],
+  "is01": [ { to: "is02", tag: "同类", src: "same-cat:islm:adjacent" } ],
+  "is02": [ { to: "is01", tag: "同类", src: "same-cat:islm:adjacent" }, { to: "is03", tag: "同类", src: "same-cat:islm:adjacent" } ],
+  "is03": [ { to: "is02", tag: "同类", src: "same-cat:islm:adjacent" } ],
+  "in01": [ { to: "in02", tag: "同类", src: "same-cat:infl:adjacent" } ],
+  "in02": [ { to: "in01", tag: "同类", src: "same-cat:infl:adjacent" }, { to: "in03", tag: "同类", src: "same-cat:infl:adjacent" } ],
+  "in03": [ { to: "in02", tag: "同类", src: "same-cat:infl:adjacent" }, { to: "in04", tag: "同类", src: "same-cat:infl:adjacent" } ],
+  "in04": [ { to: "in03", tag: "同类", src: "same-cat:infl:adjacent" }, { to: "in05", tag: "同类", src: "same-cat:infl:adjacent" } ],
+  "in05": [ { to: "in04", tag: "同类", src: "same-cat:infl:adjacent" }, { to: "in06", tag: "同类", src: "same-cat:infl:adjacent" } ],
+  "in06": [ { to: "in05", tag: "同类", src: "same-cat:infl:adjacent" } ],
+  "fx01": [ { to: "fx02", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx02": [ { to: "fx01", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx03", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx03": [ { to: "fx02", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx04", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx04": [ { to: "fx03", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx05", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx05": [ { to: "fx04", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx06", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx06": [ { to: "fx05", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx07", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx07": [ { to: "fx06", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx08", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx08": [ { to: "fx07", tag: "同类", src: "same-cat:fx:adjacent" }, { to: "fx09", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "fx09": [ { to: "fx08", tag: "同类", src: "same-cat:fx:adjacent" } ],
+  "re01": [ { to: "re02", tag: "同类", src: "same-cat:reg:adjacent" } ],
+  "re02": [ { to: "re01", tag: "同类", src: "same-cat:reg:adjacent" }, { to: "re03", tag: "同类", src: "same-cat:reg:adjacent" } ],
+  "re03": [ { to: "re02", tag: "同类", src: "same-cat:reg:adjacent" }, { to: "re04", tag: "同类", src: "same-cat:reg:adjacent" } ],
+  "re04": [ { to: "re03", tag: "同类", src: "same-cat:reg:adjacent" }, { to: "re05", tag: "同类", src: "same-cat:reg:adjacent" }, { to: "ce06", tag: "同类", src: "title-substr:宏观审" } ],
+  "re05": [ { to: "re04", tag: "同类", src: "same-cat:reg:adjacent" }, { to: "re06", tag: "同类", src: "same-cat:reg:adjacent" } ],
+  "re06": [ { to: "re05", tag: "同类", src: "same-cat:reg:adjacent" }, { to: "re07", tag: "同类", src: "same-cat:reg:adjacent" } ],
+  "re07": [ { to: "re06", tag: "同类", src: "same-cat:reg:adjacent" } ]
+  };
+  // ===== T217 缺口卡前置边 =====
+  [
+    ['fx10', 'fx02'],
+    ['fx10', 'cb03'],
+    ['fx07', 'fx10']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T217' });
+    }
+  });
+
+  // ===== T217 货币金融先修骨架：货币 → 利率 → 银行/央行 → IS-LM/通胀 → 汇率/监管 =====
+  [
+    ['mo02', 'mo01'],
+    ['mo03', 'mo02'],
+    ['mo04', 'mo01'],
+    ['mo05', 'mo02'],
+    ['ra01', 'mo01'],
+    ['ra02', 'ra01'],
+    ['ra03', 'ra02'],
+    ['ra04', 'ra02'],
+    ['ra05', 'ra01'],
+    ['ra06', 'ra01'],
+    ['md01', 'ra05'],
+    ['md02', 'md01'],
+    ['md03', 'ra06'],
+    ['md04', 'md02'],
+    ['prg06', 'ra04'],
+    ['ba01', 'mo04'],
+    ['ba02', 'ba01'],
+    ['ba03', 'ba02'],
+    ['ba04', 'ba01'],
+    ['ba05', 'ba01'],
+    ['bn01', 'ba04'],
+    ['bn02', 'ba04'],
+    ['bn03', 'ba03'],
+    ['bn04', 'ba04'],
+    ['bn05', 'ba05'],
+    ['cb01', 'mo01'],
+    ['cb02', 'cb01'],
+    ['cb03', 'cb02'],
+    ['cb04', 'cb01'],
+    ['cb05', 'cb02'],
+    ['cb06', 'cb01'],
+    ['ce01', 'cb01'],
+    ['ce02', 'cb02'],
+    ['ce03', 'cb02'],
+    ['ce04', 'ce03'],
+    ['ce05', 'cb05'],
+    ['ce06', 're04'],
+    ['ce07', 'cb03'],
+    ['prg05', 'cb03'],
+    ['is01', 'mo01'],
+    ['is02', 'md01'],
+    ['is03', 'is01'],
+    ['is03', 'is02'],
+    ['is03', 'cb03'],
+    ['in01', 'mo04'],
+    ['in02', 'in01'],
+    ['in03', 'in01'],
+    ['in04', 'in02'],
+    ['in05', 'cb04'],
+    ['in06', 'in05'],
+    ['fx01', 'mo01'],
+    ['fx02', 'fx01'],
+    ['fx03', 'fx02'],
+    ['fx04', 'fx01'],
+    ['fx05', 'fx03'],
+    ['fx06', 'fx01'],
+    ['fx07', 'fx03'],
+    ['fx08', 'fx04'],
+    ['fx09', 'fx04'],
+    ['re01', 'ba04'],
+    ['re02', 're01'],
+    ['re03', 're01'],
+    ['re04', 're02'],
+    ['re05', 'mo05'],
+    ['re06', 're01'],
+    ['re07', 're04'],
+    ['ra04', 'ba01'],
+    ['cb05', 're04'],
+    ['fx03', 'cb04'],
+    ['re03', 'fx07']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T217' });
+    }
+  });
+
+
+  // ===== T195 程序类卡片（跨题目通用动作顺序，显式标注类型） =====
+  if (!DATA.some(function (c) { return c.id === "prg05"; })) {
+    DATA.push(
+      F("prg05", "cb", "货币政策传导分析流程",
+        "分析一项货币政策如何影响实体经济，一般按什么顺序做？",
+        "先判断工具类型（价格型或数量型）与操作目标，再沿利率、信贷、资产价格、汇率与预期五条渠道逐层追踪，检查金融市场变化如何传到企业与居民支出。最后结合传导时滞、金融摩擦与利率下限判断政策力度，区分名义变化与实际效果。"),
+      F("prg06", "rate", "利率期限结构分析流程",
+        "分析一组利率的期限结构，一般按什么顺序做？",
+        "先把不同期限的利率对齐到同一计息与复利口径，由零息债券价格推出即期利率曲线，再据此计算隐含远期利率。最后用预期假说、流动性溢价与市场分割等解释曲线形状，并把名义利率拆成实际利率与通胀预期分别讨论。")
+    );
+    META["prg05"] = [3, "方法·政策传导"];
+    META["prg06"] = [3, "方法·期限结构"];
+  }
+  DATA.forEach(function (c) { if (/^prg\d+$/.test(c.id)) c.ctype = 'procedure'; });
+
+
+  return { id: 'mon', group: 'acad', name: '货币金融学', short: '货币金融', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: REL, PITFALL: PITFALL, MNEM: {}, ORDER: ['money', 'rate', 'bank', 'cb', 'islm', 'infl', 'fx', 'reg'] };
 })();

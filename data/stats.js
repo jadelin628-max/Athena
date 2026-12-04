@@ -1,5 +1,5 @@
 /*
- * 统计学 · 关键公式数据库（考研专业课水平：概率论 + 数理统计）
+ * 统计学 · 知识点数据库（北大光华 431：概率论基础 + 数理统计 + 计量经济）
  * 结构与其他学科一致：id / cat / title / front / back + META[星级, 常考题型]
  */
 window.SUBJECTS = window.SUBJECTS || {};
@@ -7,6 +7,7 @@ window.SUBJECTS.stats = (function () {
   const R = String.raw;
 
   const CATS = {
+    describe: '描述统计',
     prob_basic: '随机事件与概率',
     dist: '随机变量及分布',
     multidim: '多维随机变量',
@@ -20,30 +21,28 @@ window.SUBJECTS.stats = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ============ 随机事件与概率 ============
     F('pb01', 'prob_basic', '样本空间与随机事件',
       R`什么是样本空间与随机事件？事件间有哪些关系与运算？`,
-      R`样本空间 $\Omega$：一次试验中\textbf{所有可能结果}的集合（每个结果称一个样本点 $\omega$）；随机事件是 $\Omega$ 的\textbf{子集}，试验结果属于该子集时称事件发生。
+      R`**样本空间 $\Omega$：** 一次试验中\textbf{所有可能结果}的集合（每个结果称一个样本点 $\omega$）；随机事件是 $\Omega$ 的\textbf{子集}，试验结果属于该子集时称事件发生。
 - 基本事件：单个样本点；必然事件：$\Omega$；不可能事件：$\varnothing$。
 - 运算：交 $AB$、并 $A\cup B$、差 $A-B$、对立 $\bar A$。
 - 关系：$A\subset B$；$AB=\varnothing$ 称 $A,B$ \textbf{互斥}；若还有 $A\cup B=\Omega$ 则称\textbf{对立}。
-- 对偶律：$\overline{A\cup B}=\bar A\bar B$、$\overline{AB}=\bar A\cup\bar B$。
-易混：对立必互斥，互斥未必对立。`),
+- 对偶律：$\overline{A\cup B}=\bar A\bar B$、$\overline{AB}=\bar A\cup\bar B$。`),
     F('pb01-2', 'prob_basic', '事件运算与对偶律的用法',
       R`事件运算与对偶律怎么用？「互斥」与「对立」怎么区分？`,
-      R`\textbf{运算语义}：交 $AB$＝同时发生；并 $A\cup B$＝至少一个发生；差 $A-B$＝$A$ 发生而 $B$ 不发生（$=A\bar B$）；对立 $\bar A$＝$A$ 不发生。
+      R`**\textbf{运算语义}：** 交 $AB$＝同时发生；并 $A\cup B$＝至少一个发生；差 $A-B$＝$A$ 发生而 $B$ 不发生（$=A\bar B$）；对立 $\bar A$＝$A$ 不发生。
 \textbf{对偶律（德摩根）}：$\overline{A\cup B}=\bar A\bar B$、$\overline{AB}=\bar A\cup\bar B$——「至少一个发生」的对立是「都不发生」，把并的对立转成对立的交；多个事件同样成立。
 \textbf{互斥 vs 对立}：$AB=\varnothing$ 只说明「不能同时发生」；对立还要求 $A\cup B=\Omega$（合起来覆盖全部结果），即 $B=\bar A$。
 \textbf{用法}：求「至少一个发生」的概率常用对偶律转成「都不发生」再算；判断互斥/对立要先看事件能否同时发生、再看并是否为 $\Omega$。`),
-    F('pb02', 'prob_basic', '古典概型',
-      R`古典概型的概率计算公式`,
-      R`$$P(A)=\frac{m}{n}$$（$m$ 为 $A$ 包含的基本事件数，$n$ 为基本事件总数）
-\underline{适用条件}：① 样本空间由\textbf{有限}个等可能结果组成；② 每个基本事件发生的可能性相同。\underline{易混}：\textbf{不是}“等可能”时不能套用——应改用全概率或加权；$\frac{m}{n}$ 若无法直接数出，可用\textbf{排列组合}先数 $m$、$n$（注意“有序/无序”“放回/不放回”）。\underline{应用}：抽球/排队/取数、$n$ 个排列中含某特征的概率。`),
+        F('pb02', 'prob_basic', '古典概型',
+      R`古典概型的概率公式与适用条件`,
+      R`$$P(A)=\frac{m}{n}$$（$m$ 为 $A$ 包含的基本事件数，$n$ 为基本事件总数；要求样本空间**有限**且各基本事件**等可能**）`),
     F('pb03', 'prob_basic', '加法公式',
       R`写出概率的加法公式`,
-      R`$$P(A\cup B)=P(A)+P(B)-P(AB)$$
-\underline{适用}：任意两个事件（\textbf{不必互斥}）。\underline{易混}：\textbf{仅当 $A,B$ 互斥}（$AB=\varnothing$）时才退化为 $P(A)+P(B)$；若 $A,B$ 有交集而省略 $-P(AB)$ 会\textbf{重复计数}。三事件：$P(A\cup B\cup C)=P(A)+P(B)+P(C)-P(AB)-P(AC)-P(BC)+P(ABC)$（+交互项，符号交替）。\underline{应用}：“至少一个发生”类问题，或先取对立事件 $1-P(\bar A\bar B)$ 简化。`),
+      R`$$P(A\cup B)=P(A)+P(B)-P(AB)$$$$AB=\varnothing\ \Longrightarrow\ P(A\cup B)=P(A)+P(B)$$`),
     F('pb04', 'prob_basic', '条件概率',
       R`条件概率的定义`,
       R`$$P(B\,|\,A)=\frac{P(AB)}{P(A)}\quad(P(A)>0)$$`),
@@ -58,15 +57,10 @@ window.SUBJECTS.stats = (function () {
       R`$$P(A_{i}\,|\,B)=\frac{P(A_{i})P(B\,|\,A_{i})}{\sum_{j=1}^{n}P(A_{j})P(B\,|\,A_{j})}$$`),
     F('pb08', 'prob_basic', '事件的独立性',
       R`事件独立的定义`,
-      R`$$P(AB)=P(A)P(B)$$（一个事件发生不影响另一个的概率）
-- 推论：若 $A,B$ 独立，则 $A$ 与 $\bar B$、$\bar A$ 与 $B$、$\bar A$ 与 $\bar B$ 也都独立。
-- 三个事件的独立性见「相互独立与两两独立」卡——两两独立不蕴含相互独立。`),
+      R`$$P(AB)=P(A)P(B)$$`),
     F('pb09', 'prob_basic', '对立事件',
       R`对立事件的概率`,
       R`$$P(\bar{A})=1-P(A)$$`),
-    F('pb10', 'prob_basic', '互斥事件',
-      R`互斥（互不相容）事件的加法`,
-      R`若 $AB=\varnothing$，则$$P(A\cup B)=P(A)+P(B)$$`),
     F('pb11', 'prob_basic', '概率的公理化性质',
       R`概率的三条公理`,
       R`非负性 $P(A)\ge0$；规范性 $P(\Omega)=1$；可列可加性。`),
@@ -74,17 +68,20 @@ window.SUBJECTS.stats = (function () {
     // ============ 随机变量及分布 ============
     F('rv01', 'dist', '分布函数',
       R`分布函数的定义`,
-      R`$$F(x)=P(X\le x)$$
-\underline{性质}：单调不减、左连续（$F(x-)=F(x)$）\textbf{右连续}、$F(-\infty)=0$、$F(+\infty)=1$、$0\le F(x)\le1$。\underline{用途}：由 $F$ 可求概率 $P(a<X\le b)=F(b)-F(a)$；$F$ 在 $x$ 处跳跃量 $F(x)-F(x-)=P(X=x)$（离散密度即“概率质量”）；连续型 $F'(x)=f(x)$。\underline{易混}：连续型 $P(X=x)=0$，但密度 $f(x)$ 可 $>1$；分布函数与密度是一对一变换关系，二者不独立。\underline{应用}：由 $X$ 分布函数 $F$ 求 $Y=g(X)$ 分布时常用 $F_Y(y)=P(g(X)\le y)$（分布函数法之入口）。`),
-    F('rv02', 'dist', '分布函数性质',
-      R`分布函数的性质`,
-      R`单调不减、$F(-\infty)=0$、$F(+\infty)=1$、右连续。`),
+      R`$$F(x)=P(X\le x)$$`),
+        F('rv02', 'dist', '分布函数性质',
+      R`分布函数有哪些性质？由它能得到什么？`,
+      R`① **单调不减**、**右连续**（$F(x+)=F(x)$）、$F(-\infty)=0$、$F(+\infty)=1$、$0\le F(x)\le1$。
+② 由 $F$ 求概率：$P(a<X\le b)=F(b)-F(a)$；跳跃量 $F(x)-F(x-)=P(X=x)$。
+③ 连续型 $F'(x)=f(x)$（几乎处处）；反之 $F(x)=\int_{-\infty}^{x}f(t)\,dt$。
+④ 求 $Y=g(X)$ 的分布：$F_{Y}(y)=P(g(X)\le y)$——分布函数法的入口。`),
     F('rv03', 'dist', '离散型分布律',
       R`离散型随机变量的分布律及其性质`,
       R`若 $X$ 取离散值 $x_{1},x_{2},\dots$，则分布律为$$P(X=x_{k})=p_{k},\qquad k=1,2,\dots$$
-\underline{性质}：① $p_{k}\ge0$；② $\sum_{k}p_{k}=1$（归一性）；③ 分布函数 $F(x)=\sum_{x_{k}\le x}p_{k}$ 是右连续的分段常值（阶梯）函数，在 $x_{k}$ 处跳变 $p_{k}$。
-\underline{常见分布律}：$0\text{-}1$：$P(X=1)=p$；二项 $B(n,p)$：$C_{n}^{k}p^{k}(1-p)^{n-k}$；泊松 $P(\lambda)$：$\dfrac{\lambda^{k}}{k!}e^{-\lambda}$；几何 $G(p)$：$(1-p)^{k-1}p$。
-易混：分布律是“逐点概率”，只对\textbf{离散}变量定义；连续型变量用\textbf{密度} $f(x)$（逐点概率为 0），二者不可混用。`),
+\underline{性质}：① $p_{k}\ge0$；
+② $\sum_{k}p_{k}=1$（归一性）；
+③ 分布函数 $F(x)=\sum_{x_{k}\le x}p_{k}$ 是右连续的分段常值（阶梯）函数，在 $x_{k}$ 处跳变 $p_{k}$。
+\underline{常见分布律}：$0\text{-}1$：$P(X=1)=p$；二项 $B(n,p)$：$C_{n}^{k}p^{k}(1-p)^{n-k}$；泊松 $P(\lambda)$：$\dfrac{\lambda^{k}}{k!}e^{-\lambda}$；几何 $G(p)$：$(1-p)^{k-1}p$。`),
     F('rv04', 'dist', '连续型密度函数',
       R`连续型随机变量的密度函数`,
       R`$$P(a<X\le b)=\int_{a}^{b}f(x)\,dx,\qquad \int_{-\infty}^{+\infty}f(x)\,dx=1$$`),
@@ -99,9 +96,7 @@ window.SUBJECTS.stats = (function () {
       R`$$P(X=k)=\frac{\lambda^{k}}{k!}e^{-\lambda},\quad E=\lambda,\ D=\lambda$$`),
     F('rv08', 'dist', '几何分布',
       R`几何分布 $X\sim G(p)$ 的分布律与数字特征`,
-      R`$$P(X=k)=(1-p)^{k-1}p,\quad E=\frac{1}{p},\ D=\frac{1-p}{p^{2}}$$
-- \textbf{无记忆性}：$P(X>s+t\mid X>s)=P(X>t)$——已失败 $s$ 次，再等 $t$ 次才成功的概率与从头等待相同（离散版；连续版是指数分布的无记忆性）。
-- 与负二项分布的关系：负二项是「第 $r$ 次成功所需的试验数」，$r=1$ 时即几何分布。`),
+      R`$$P(X=k)=(1-p)^{k-1}p,\quad E(X)=\frac{1}{p},\ D(X)=\frac{1-p}{p^{2}}$$`),
     F('rv09', 'dist', '均匀分布',
       R`均匀分布 $U(a,b)$ 的密度与数字特征`,
       R`$$f(x)=\frac{1}{b-a}\ (a<x<b),\quad E=\frac{a+b}{2},\ D=\frac{(b-a)^{2}}{12}$$`),
@@ -122,7 +117,7 @@ window.SUBJECTS.stats = (function () {
       R`若 $Y=g(X)$，则$$P(Y=y)=\sum_{g(x)=y}P(X=x)$$`),
     F('rv15', 'dist', '连续型函数分布',
       R`连续型随机变量函数的分布`,
-      R`用分布函数法：$F_{Y}(y)=P(g(X)\le y)$，再求导得密度 $f_{Y}(y)$。`),
+      R`**用分布函数法：** $F_{Y}(y)=P(g(X)\le y)$，再求导得密度 $f_{Y}(y)$。`),
     F('rv16', 'dist', '正态分布线性性质',
       R`正态分布的线性变换`,
       R`若 $X\sim N(\mu,\sigma^{2})$，则$$aX+b\sim N(a\mu+b,\ a^{2}\sigma^{2})$$`),
@@ -130,10 +125,7 @@ window.SUBJECTS.stats = (function () {
     // ============ 多维随机变量 ============
     F('mv01', 'multidim', '联合分布函数',
       R`二维分布函数的定义与性质`,
-      R`$$F(x,y)=P(X\le x,\ Y\le y)$$
-- 性质：对每个变量单调不减、右连续；$F(-\infty,y)=F(x,-\infty)=0$、$F(+\infty,+\infty)=1$。
-- \textbf{矩形概率公式}：$P(a<X\le b,\ c<Y\le d)=F(b,d)-F(a,d)-F(b,c)+F(a,c)$——四个顶点函数值交替加减。
-- 离散型更常用\textbf{联合分布律} $P(X=x_i,\ Y=y_j)$ 的表格形式：边缘分布律按行/列求和，条件分布律用联合除以边缘。`),
+      R`$$F(x,y)=P(X\le x,\ Y\le y)$$`),
     F('mv02', 'multidim', '边缘分布',
       R`二维连续型随机变量的边缘密度`,
       R`$$f_{X}(x)=\int_{-\infty}^{+\infty}f(x,y)\,dy,\qquad f_{Y}(y)=\int_{-\infty}^{+\infty}f(x,y)\,dx$$`),
@@ -145,7 +137,7 @@ window.SUBJECTS.stats = (function () {
       R`$X,Y$ 独立 $\iff F(x,y)=F_{X}(x)F_{Y}(y)\iff f(x,y)=f_{X}(x)f_{Y}(y)$。`),
     F('mv05', 'multidim', '二维正态分布',
       R`二维正态分布及其独立条件`,
-      R`$$(X,Y)\sim N(\mu_{1},\mu_{2},\sigma_{1}^{2},\sigma_{2}^{2},\rho)$$独立当且仅当 $\rho=0$。`),
+      R`$$(X,Y)\sim N(\mu_{1},\mu_{2},\sigma_{1}^{2},\sigma_{2}^{2},\rho)$$`),
     F('mv06', 'multidim', '卷积公式',
       R`独立连续变量和的密度（卷积公式）`,
       R`$$f_{X+Y}(z)=\int_{-\infty}^{+\infty}f_{X}(x)f_{Y}(z-x)\,dx$$`),
@@ -174,7 +166,7 @@ window.SUBJECTS.stats = (function () {
       R`$$D(X)=E(X^{2})-[E(X)]^{2}$$`),
     F('nc05', 'numchar', '方差的性质',
       R`写出方差的性质`,
-      R`$$D(aX+b)=a^{2}D(X)$$$$D(X\pm Y)=D(X)+D(Y)\pm 2\,\mathrm{Cov}(X,Y)$$（独立时 $\mathrm{Cov}=0$）`),
+      R`$$D(aX+b)=a^{2}D(X)$$$$D(X\pm Y)=D(X)+D(Y)\pm 2\,\mathrm{Cov}(X,Y)$$`),
     F('nc06', 'numchar', '协方差',
       R`协方差的定义与计算公式`,
       R`$$\mathrm{Cov}(X,Y)=E(XY)-E(X)E(Y)$$`),
@@ -207,7 +199,10 @@ $$\frac1n\sum_{i=1}^{n}X_i-\frac1n\sum_{i=1}^{n}E(X_i)\ \xrightarrow{\ P\ }\ 0;$
 **易混**：与辛钦大数定律分辨——切比雪夫型不要求同分布但要有限方差一致有界，辛钦型要求 i.i.d. 但**不要求**方差存在；结论都是依概率收敛。`),
     F('ll01-2', 'limit', '大数定律家族辨析与常见考法',
       R`马尔可夫、辛钦、伯努利、强大数定律与切比雪夫型怎么区分？常见考法是什么？`,
-      R`**条件由弱到强**：① **马尔可夫**：只要 $\frac{1}{n^{2}}D\big(\sum_i X_i\big)\to0$；② **切比雪夫型**：两两不相关 + 方差一致有界；③ **辛钦**：i.i.d. 且 $E|X_1|<\infty$（**不要求方差存在**）；④ **伯努利**：频率依概率收敛到概率。把结论加强为「几乎必然收敛」的是**强大数定律**。
+      R`**条件由弱到强**：① **马尔可夫**：只要 $\frac{1}{n^{2}}D\big(\sum_i X_i\big)\to0$；
+② **切比雪夫型**：两两不相关 + 方差一致有界；
+③ **辛钦**：i.i.d. 且 $E|X_1|<\infty$（**不要求方差存在**）；
+④ **伯努利**：频率依概率收敛到概率。把结论加强为「几乎必然收敛」的是**强大数定律**。
 **常见考法**：
 - 给出相关结构（如 $\rho_{ij}$ 只与 $|i-j|$ 有关）判断是否满足某定律；
 - $P(X_n=\pm n^{\delta})=\frac12$ 型例求 $\delta$ 范围：$D(X_n)=n^{2\delta}$，需 $\frac{1}{n^{2}}\sum_i i^{2\delta}$ 收敛，即 $2\delta-1<0\Rightarrow\delta<\frac12$。
@@ -217,7 +212,7 @@ $$\frac1n\sum_{i=1}^{n}X_i-\frac1n\sum_{i=1}^{n}E(X_i)\ \xrightarrow{\ P\ }\ 0;$
       R`若 $X_{1},\dots,X_{n}$ 独立同分布且 $E(X_{i})=\mu$，则$$\frac{1}{n}\sum_{i=1}^{n}X_{i}\ \overset{P}{\longrightarrow}\ \mu$$`),
     F('ll03', 'limit', '伯努利大数定律',
       R`伯努利大数定律`,
-      R`频率依概率收敛于概率：$$\frac{n_{A}}{n}\ \overset{P}{\longrightarrow}\ p$$`),
+      R`**频率依概率收敛于概率：** $$\frac{n_{A}}{n}\ \overset{P}{\longrightarrow}\ p$$`),
     F('ll04', 'limit', '独立同分布中心极限定理',
       R`叙述独立同分布中心极限定理`,
       R`若 $X_{1},\dots,X_{n}$ 独立同分布，$E(X_{i})=\mu,\ D(X_{i})=\sigma^{2}$，则$$\frac{\sum_{i=1}^{n}X_{i}-n\mu}{\sqrt{n}\,\sigma}\ \overset{d}{\longrightarrow}\ N(0,1)$$`),
@@ -230,13 +225,18 @@ $$\frac1n\sum_{i=1}^{n}X_i-\frac1n\sum_{i=1}^{n}E(X_i)\ \xrightarrow{\ P\ }\ 0;$
 **中心极限定理（CLT）**：$EX_i=\mu$、$DX_i=\sigma^{2}\in(0,\infty)$ 时
 $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
 刻画**分布形状与波动尺度**（$\bar X$ 的波动量级 $\sigma/\sqrt n$，而 LLN 只说它趋于 0）。
-**对照要点**：① LLN 看 $\bar X-\mu$，CLT 看 $\sqrt n(\bar X-\mu)$（不趋于 0 而趋于分布）；② 依概率收敛 vs 依分布收敛；③ CLT 需**有限方差**，LLN 的辛钦形式不需要；④ CLT 成立时 LLN 自动成立。`),
+**对照要点**：① LLN 看 $\bar X-\mu$，CLT 看 $\sqrt n(\bar X-\mu)$（不趋于 0 而趋于分布）；
+② 依概率收敛 vs 依分布收敛；
+③ CLT 需**有限方差**，LLN 的辛钦形式不需要；
+④ CLT 成立时 LLN 自动成立。`),
     // ---- ll06-2 LLN 与 CLT 的用法与误读 ----
     F('ll06-2', 'limit', 'LLN 与 CLT 的用法与误读',
       R`大数定律与中心极限定理各用在什么场合？常见误读有哪些？`,
       R`**用法**：LLN 用于说明估计量**相合**、频率稳定等定性结论；CLT 用于**近似计算**大样本概率（离散情形加连续性校正 $\pm\frac12$）与构造近似区间。
 **波动尺度**：LLN 说 $\bar X$ 向常数收敛（波动尺度 $O(1)$），CLT 说 $\sqrt n$ 标准化后服从正态（尺度 $\sqrt n$）。
-**误读**：①「$n$ 大 ⇒ 原数据服从正态」——错，是标准化的均值渐近正态；② CLT 要求有限方差，$\sigma^{2}=\infty$ 时不能套用；③ 依分布收敛到常数蕴含依概率收敛，但反之不成立。`),
+**误读**：①「$n$ 大 ⇒ 原数据服从正态」——错，是标准化的均值渐近正态；
+② CLT 要求有限方差，$\sigma^{2}=\infty$ 时不能套用；
+③ 依分布收敛到常数蕴含依概率收敛，但反之不成立。`),
     F('ll07', 'limit', '切比雪夫不等式的形式与条件',
       R`切比雪夫不等式的形式、使用条件与等号成立情形分别是什么？`,
       R`**形式**（$\varepsilon>0$）：$$P\big(|X-E(X)|\ge\varepsilon\big)\ \le\ \frac{D(X)}{\varepsilon^{2}},\qquad\text{等价}\quad P\big(|X-E(X)|<\varepsilon\big)\ \ge\ 1-\frac{D(X)}{\varepsilon^{2}}.$$
@@ -246,9 +246,9 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
 **应用**：证 $\bar X$ 依概率收敛于 $\mu$；估频率偏离界 $P\big(\big|\tfrac{X}{n}-p\big|\ge\varepsilon\big)\le\frac{p(1-p)}{n\varepsilon^{2}}$。`),
     F('ll07-2', 'limit', '切比雪夫不等式的高频用法',
       R`切比雪夫不等式有哪些高频用法？为什么说它给出的界很松？`,
-      R`**① 上界估计**：$P(|X-\mu|\ge k\sigma)\le 1/k^{2}$；正态实际值 $k=3$ 时为 0.0027，远小于界 0.111——界很松，只适合粗估。
-**② 求样本量**：$P(|\bar X-\mu|\ge\varepsilon)\le\frac{\sigma^{2}}{n\varepsilon^{2}}\le\alpha\Rightarrow n\ge\frac{\sigma^{2}}{\alpha\varepsilon^{2}}$（分布未知时定样本量的通用办法）。
-**③ 证明切比雪夫大数定律**：对 $\bar X$ 施用，条件为两两不相关 + 方差一致有界。
+      R`① 上界估计：$P(|X-\mu|\ge k\sigma)\le 1/k^{2}$；正态实际值 $k=3$ 时为 0.0027，远小于界 0.111——界很松，只适合粗估。
+② 求样本量：$P(|\bar X-\mu|\ge\varepsilon)\le\frac{\sigma^{2}}{n\varepsilon^{2}}\le\alpha\Rightarrow n\ge\frac{\sigma^{2}}{\alpha\varepsilon^{2}}$（分布未知时定样本量的通用办法）。
+③ 证明切比雪夫大数定律：对 $\bar X$ 施用，条件为两两不相关 + 方差一致有界。
 **④ 与已知分布的真实概率对比**，判断某个上界估计是否可用。
 **易混**：它是马尔可夫不等式对 $(X-EX)^{2}$ 的推论；等号在两点分布处取得，所以是**可达到的**上界，但一般分布下仍很松；用时不要忘记 $\varepsilon$ 须与 $EX$ 对称。`),
     // ============ 抽样分布 ============
@@ -277,7 +277,9 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`$F$ 分布的定义与性质`,
       R`若 $U\sim\chi^{2}(m)$、$V\sim\chi^{2}(n)$ 且相互\textbf{独立}，则$$F=\frac{U/m}{V/n}\sim F(m,n)$$
 其中第一自由度 $m$ 对应分子、第二自由度 $n$ 对应分母（\textbf{顺序不可颠倒}）。
-\underline{性质}：① $F>0$；② $\dfrac1F\sim F(n,m)$（倒数互换自由度），故 $F_{1-\alpha}(m,n)=\dfrac{1}{F_{\alpha}(n,m)}$；③ 若 $T\sim t(n)$，则 $T^{2}\sim F(1,n)$。
+\underline{性质}：① $F>0$；
+② $\dfrac1F\sim F(n,m)$（倒数互换自由度），故 $F_{1-\alpha}(m,n)=\dfrac{1}{F_{\alpha}(n,m)}$；
+③ 若 $T\sim t(n)$，则 $T^{2}\sim F(1,n)$。
 \underline{应用}：两正态总体方差比 $F=\dfrac{S_{1}^{2}/\sigma_{1}^{2}}{S_{2}^{2}/\sigma_{2}^{2}}$；单因素方差分析 $F=\dfrac{SSA/(k-1)}{SSE/(n-k)}\sim F(k-1,\ n-k)$。`),
     F('sm09', 'sampling', '上侧分位数',
       R`上侧分位数的定义`,
@@ -298,13 +300,16 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`$$\hat{\theta}_{n}\ \overset{P}{\longrightarrow}\ \theta$$`),
     F('est05', 'estimation', '矩估计',
       R`叙述矩估计的基本思想`,
-      R`令样本矩等于总体矩，建立方程解得参数的估计量。\underline{步骤}：设有 $k$ 个未知参数，取总体 $E(X)$、$E(X^2)$、…、$E(X^k)$，令其分别等于样本原点矩 $A_1=\bar X$、$A_2=\frac1n\sum X_i^2$、…，解出 $\hat\theta$。\underline{特点}：计算简单、通常\textbf{相合}；但可能\textbf{无解/多解/不唯一}，且不一定有效。\underline{易混}：矩估计与最大似然结果\textbf{常不相同}（如二阶矩估计用 $A_2$ 时样本方差用 $\frac1n\sum(X_i-\bar X)^2$ 而非 $S^2=\frac{1}{n-1}\sum$）；低阶矩信息少，高阶矩含更多分布信息但噪声大。\underline{应用}：先求 $E(X)$、$E(X^2)$（或利用方差等式）建立若干方程，再联立解参。`),
+      R`**令样本矩等于总体矩，建立方程解得参数的估计量。**\underline{步骤}：设有 $k$ 个未知参数，取总体 $E(X)$、$E(X^2)$、…、$E(X^k)$，令其分别等于样本原点矩 $A_1=\bar X$、$A_2=\frac1n\sum X_i^2$、…，解出 $\hat\theta$。\underline{特点}：计算简单、通常\textbf{相合}；但可能\textbf{无解/多解/不唯一}，且不一定有效。\underline{易混}：矩估计与最大似然结果\textbf{常不相同}（如二阶矩估计用 $A_2$ 时样本方差用 $\frac1n\sum(X_i-\bar X)^2$ 而非 $S^2=\frac{1}{n-1}\sum$）；低阶矩信息少，高阶矩含更多分布信息但噪声大。\underline{应用}：先求 $E(X)$、$E(X^2)$（或利用方差等式）建立若干方程，再联立解参。`),
     F('est06', 'estimation', '最大似然估计',
       R`叙述最大似然估计的基本思想与求解步骤`,
       R`**思想**：把样本联合密度（或分布律）看成参数 $\theta$ 的函数——似然函数 $L(\theta)=\prod f(x_i;\theta)$，取使已观测样本出现概率最大的 $\theta$。
-**步骤**：① 写 $L(\theta)$；② 取对数 $\ell=\ln L$；③ 解得分方程 $\partial\ell/\partial\theta=0$（多参数联立）；④ 验证是最大值并检查边界。
+**步骤**：① 写 $L(\theta)$；
+② 取对数 $\ell=\ln L$；
+③ 解得分方程 $\partial\ell/\partial\theta=0$（多参数联立）；
+④ 验证是最大值并检查边界。
 **不变性**：若 $\eta=g(\theta)$，则 $\hat\eta=g(\hat\theta)$。
-**易错**：支撑含 $\theta$（如 $U(0,\theta)$）时不能求导，须直接最大化；多峰时需比较各驻点。`),
+**易错**：支撑含 $\theta$（如 $U(0,\theta)$）时==不能求导==，须直接最大化；多峰时需比较各驻点。`),
     F('est07', 'estimation', '置信区间',
       R`置信区间与置信水平`,
       R`$$P(\theta_{1}<\theta<\theta_{2})=1-\alpha$$（$1-\alpha$ 为置信水平）`),
@@ -339,13 +344,15 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`$H_{0}$ 原假设（待检验的假设），$H_{1}$ 备择假设。`),
     F('test03', 'testing', '两类错误',
       R`假设检验的两类错误`,
-      R`第一类（弃真）：$P(\text{拒 }H_{0}\,|\,H_{0}\text{ 真})=\alpha$；第二类（取伪）：$\beta$。`),
+      R`**第一类（弃真）：** $P(\text{拒 }H_{0}\,|\,H_{0}\text{ 真})=\alpha$；第二类（取伪）：$\beta$。`),
     F('test04', 'testing', '显著性水平',
       R`显著性水平 $\alpha$ 的含义与取值`,
       R`显著性水平 $\alpha$ 是\textbf{允许犯第一类错误（弃真）的概率上限}，即 $P(\text{拒绝 }H_{0}\,|\,H_{0}\text{ 真})\le\alpha$。常取 $0.05$，也可取 $0.01$ 或 $0.10$。
 - 检验规则：当 $p$ 值 $<\alpha$，或检验统计量落入拒绝域，则\textbf{拒绝} $H_{0}$（结果“显著”）；否则“不显著”。
 - $\alpha$ 越小越保守（不易拒绝 $H_{0}$），但同时\textbf{增大}第二类错误 $\beta$、降低功效 $1-\beta$——两者此消彼长。
-易混：① $\alpha$ 是犯第一类错误的“上限”，\textbf{不是}实际犯错概率，也\textbf{不等于} $p$ 值；② $\alpha$ 与置信水平 $1-\alpha$ 互为余数；③“显著”不等于“差异大或重要”，只说明差异不太可能由随机误差造成。`),
+① $\alpha$ 是犯第一类错误的“上限”，\textbf{不是}实际犯错概率，也\textbf{不等于} $p$ 值；
+② $\alpha$ 与置信水平 $1-\alpha$ 互为余数；
+③“显著”不等于“差异大或重要”，只说明差异不太可能由随机误差造成。`),
     F('test05', 'testing', '单侧与双侧检验',
       R`单侧检验与双侧检验`,
       R`双侧 $H_{1}:\mu\ne\mu_{0}$；单侧 $H_{1}:\mu>\mu_{0}$ 或 $H_{1}:\mu<\mu_{0}$。`),
@@ -371,12 +378,14 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
     // ============ 方差分析与回归 ============
     F('reg01', 'regress', '单因素方差分析',
       R`单因素方差分析的目的与基本假定`,
-      R`目的：检验多个正态总体均值是否相等：$H_{0}:\mu_{1}=\mu_{2}=\cdots=\mu_{k}$。
-\textbf{三个基本假定}：① 各水平下观测相互独立；② 各总体服从正态分布；③ 各总体方差相等（方差齐性）。
+      R`**目的：检验多个正态总体均值是否相等：** $H_{0}:\mu_{1}=\mu_{2}=\cdots=\mu_{k}$。
+\textbf{三个基本假定}：① 各水平下观测相互独立；
+② 各总体服从正态分布；
+③ 各总体方差相等（方差齐性）。
 逻辑：若 $H_0$ 真，组间波动与组内波动都只反映随机误差，$F=\dfrac{SSA/(k-1)}{SSE/(n-k)}$ 接近 1；$H_0$ 假时组间波动含处理效应，$F$ 显著大于 1。假定不满足时考虑非参数方法或数据变换。`),
     F('reg02', 'regress', '平方和分解',
       R`方差分析的平方和分解`,
-      R`$$SST=SSA+SSE$$（总平方和 = 组间 + 组内）`),
+      R`$$SST=SSA+SSE$$`),
     F('reg03', 'regress', R`$F$ 统计量`,
       R`方差分析的 F 统计量`,
       R`$$F=\frac{SSA/(k-1)}{SSE/(n-k)}\sim F(k-1,\ n-k)$$`),
@@ -389,26 +398,36 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
 **一元**：$\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^{2}}$，$\hat\beta_0=\bar y-\hat\beta_1\bar x$。
 **性质**：残差和为零、残差与 $X$ 各列正交、$\hat Y$ 是 $Y$ 在 $X$ 列空间的投影。
 **无偏**：$E(\hat\beta\mid X)=\beta$（需 $E(\varepsilon\mid X)=0$）；$\operatorname{Var}(\hat\beta\mid X)=\sigma^{2}(X'X)^{-1}$。`),
-    F('reg06', 'regress', '判定系数',
-      R`判定系数 $R^{2}$`,
-      R`$$R^{2}=\frac{SSR}{SST}=1-\frac{SSE}{SST}$$（回归可解释的变异占总变异的比例）
-\underline{取值}：$0\le R^{2}\le1$，越接近 1 拟合越好。\underline{适用}：一元/多元回归皆可，但只度量\textbf{线性}拟合，\textbf{不}能说明因果关系。\underline{易混}：① 增加自变量 $R^2$ \textbf{单调不减}，跨模型比较须用\textbf{调整} $\bar R^2=1-(1-R^2)\frac{n-1}{n-p-1}$（$p$ 为自变量个数）——它\textbf{可能为负}、比 $R^2$ 更严格、\textbf{未必}随变量增多而增大；② 一元回归 $R^2=r^2$；③ 无截距回归的 $R^2$ 口径不同。\underline{应用}：判断线性解释力；整体显著性看 $F$ 检验、单个变量看 $t$ 检验，勿单凭 $R^2$ 判优劣。`),
-
-    // ============ 补充：分布（茆诗松） ============
+        F('reg06', 'regress', '判定系数 $R^{2}$',
+      R`判定系数 $R^2$ 的含义与局限？`,
+      R`**定义**：$$R^{2}=\frac{SSR}{SST}=1-\frac{SSE}{SST}$$ 回归可解释的变异占总变异的比例，$0\le R^{2}\le1$。
+**调整 $R^{2}$**：$$\bar R^{2}=1-(1-R^{2})\frac{n-1}{n-p-1}$$（$p$ 为自变量个数）——惩罚变量个数，可能为负；跨模型比较用它。
+**易混**：① $R^{2}$ 随自变量增多**单调不减**，不能凭它选模型；② 一元回归 $R^{2}=r^{2}$；③ 只度量**线性**拟合，高 $R^{2}$ 不代表因果或设定正确；④ 无截距回归的 $R^{2}$ 口径不同。
+**检验**：整体显著性看 $$F=\frac{R^{2}/p}{(1-R^{2})/(n-p-1)}$$，单个系数看 $t$ 检验。`),
     F('rv17', 'dist', '超几何分布',
       R`超几何分布的分布律与期望`,
-      R`$$P(X=k)=\frac{C_{M}^{k}\,C_{N-M}^{n-k}}{C_{N}^{n}},\qquad E(X)=n\frac{M}{N}$$`),
+      R`$$P(X=k)=\frac{C_{M}^{k}\,C_{N-M}^{n-k}}{C_{N}^{n}},\qquad E(X)=n\frac{M}{N}$$
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('rv18', 'dist', '负二项分布',
       R`负二项（帕斯卡）分布的分布律`,
-      R`$$P(X=k)=C_{k-1}^{r-1}\,p^{r}(1-p)^{k-r}\quad(k=r,r+1,\dots)$$`),
+      R`$$P(X=k)=C_{k-1}^{r-1}\,p^{r}(1-p)^{k-r}\quad(k=r,r+1,\dots)$$
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('rv19', 'dist', '伽马分布',
-      R`伽马分布的密度与数字特征`,
-      R`$$f(x)=\frac{\lambda^{\alpha}}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}\ (x>0),\quad E=\frac{\alpha}{\lambda},\ D=\frac{\alpha}{\lambda^{2}}$$`),
+      R`伽马分布 $\mathrm{Ga}(\alpha,\lambda)$ 的密度、期望方差与常用特例是什么？`,
+      R`密度：$$f(x)=\frac{\lambda^{\alpha}}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x},\quad x>0,\ \alpha>0,\ \lambda>0,$$
+其中 $\Gamma(\alpha)=\int_0^{+\infty}t^{\alpha-1}e^{-t}\,dt$，且 $\Gamma(n)=(n-1)!$。
+$E(X)=\dfrac{\alpha}{\lambda}$，$D(X)=\dfrac{\alpha}{\lambda^{2}}$。
+特例：$\alpha=1$ 时 $\mathrm{Ga}(1,\lambda)=\mathrm{Exp}(\lambda)$；$\chi^{2}(n)=\mathrm{Ga}\!\left(\dfrac n2,\dfrac12\right)$。
+可加性：$X\sim\mathrm{Ga}(\alpha_1,\lambda)$、$Y\sim\mathrm{Ga}(\alpha_2,\lambda)$ 独立 $\Rightarrow X+Y\sim\mathrm{Ga}(\alpha_1+\alpha_2,\lambda)$。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('rv20', 'dist', '泊松定理',
       R`二项分布的泊松近似（泊松定理）`,
       R`当 $n\to\infty$ 且 $np=\lambda$ 时，$$C_{n}^{k}p^{k}(1-p)^{n-k}\to\frac{\lambda^{k}}{k!}e^{-\lambda}$$`),
 
     // ============ 补充：多维随机变量 ============
+    F('rv21', 'dist', '几何分布的无记忆性',
+      R`几何分布的无记忆性如何表述？`,
+      R`$$P(X>s+t\mid X>s)=P(X>t)$$（$X\sim G(p)$）——已失败 $s$ 次，再等 $t$ 次才成功的概率与从头等待相同。离散几何是连续指数分布无记忆性的离散对应；含义是「每次试验独立、过去不影响未来」。`),
     F('mv10', 'multidim', '连续型条件密度',
       R`连续型条件密度的公式`,
       R`$$f(y\,|\,x)=\frac{f(x,y)}{f_{X}(x)}$$`),
@@ -417,6 +436,15 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`$$P(X+Y=k)=\sum_{i}P(X=i)\,P(Y=k-i)$$`),
 
     // ============ 补充：数字特征 ============
+    F('mv14', 'multidim', '联合分布函数的性质',
+      R`联合分布函数有哪些性质？矩形概率如何计算？`,
+      R`① 对每个变量**单调不减**、**右连续**；$F(-\infty,y)=F(x,-\infty)=0$，$F(+\infty,+\infty)=1$。
+② **矩形概率公式**：$$P(a<X\le b,\ c<Y\le d)=F(b,d)-F(a,d)-F(b,c)+F(a,c)$$（四个顶点交替加减）。
+③ 离散型更常用联合分布律表格：边缘分布律按行/列求和，条件分布律用联合除以边缘。`),
+    F('mv13', 'multidim', '二维正态：独立与线性组合',
+      R`二维正态下「不相关」与「独立」是什么关系？线性组合服从什么分布？`,
+      R`对二维正态，**不相关 ⇔ 独立**（$\rho=0$ 即独立）——这是一般随机变量不具备的性质。
+线性组合仍正态：$$aX+bY\sim N\left(a\mu_{1}+b\mu_{2},\ a^{2}\sigma_{1}^{2}+b^{2}\sigma_{2}^{2}+2ab\rho\sigma_{1}\sigma_{2}\right)$$。边缘分布仍正态：$X\sim N(\mu_{1},\sigma_{1}^{2})$、$Y\sim N(\mu_{2},\sigma_{2}^{2})$，$\rho$ 只影响相依结构。`),
     F('nc14', 'numchar', '马尔可夫不等式',
       R`马尔可夫不等式`,
       R`若 $X\ge0$，则对任意 $\varepsilon>0$，$$P(X\ge\varepsilon)\le\frac{E(X)}{\varepsilon}$$`),
@@ -441,7 +469,7 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`统计量 $T$ 若包含样本中关于参数 $\theta$ 的全部信息（条件分布与 $\theta$ 无关），则为充分统计量。`),
     F('est15', 'estimation', '因子分解定理',
       R`因子分解定理（求充分统计量）`,
-      R`$$f(x;\theta)=g(T(x),\theta)\cdot h(x)$$（样本联合分布可分解为只含 $T$ 与 $\theta$ 的部分和只含样本的部分）`),
+      R`$$f(x;\theta)=g(T(x),\theta)\cdot h(x)$$`),
     F('est16', 'estimation', '枢轴量法',
       R`枢轴量法的步骤`,
       R`构造分布与参数无关的枢轴量（如 $\frac{\bar X-\mu}{\sigma/\sqrt n}$），由分位数反解出参数的置信区间。`),
@@ -456,10 +484,17 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`$$\left(\frac{S_{1}^{2}/S_{2}^{2}}{F_{\alpha/2}(n_{1}-1,n_{2}-1)},\ \frac{S_{1}^{2}}{S_{2}^{2}}\cdot F_{\alpha/2}(n_{2}-1,n_{1}-1)\right)$$`),
     F('est20', 'estimation', '费希尔信息量',
       R`费希尔信息量的定义`,
-      R`$$I(\theta)=E\left[\left(\frac{\partial}{\partial\theta}\ln f(X;\theta)\right)^{2}\right]$$`),
-    F('est21', 'estimation', '克拉默-拉奥下界',
+      R`$$I(\theta)=E\left[\left(\frac{\partial}{\partial\theta}\ln f(X;\theta)\right)^{2}\right]$$
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
+    F('est21', 'estimation', 'C-R 不等式：内容与条件',
       R`克拉默-拉奥不等式（无偏估计方差下界）`,
-      R`$$D(\hat{\theta})\ge\frac{1}{nI(\theta)}$$`),
+      R`**正则条件**：参数支撑与 $\theta$ 无关、求导与积分可交换、Fisher 信息 $I(\theta)\in(0,\infty)$。
+**无偏情形**：对 $\theta$ 的无偏估计 $\hat\theta$，
+$$D(\hat\theta)\ \ge\ \frac{1}{nI(\theta)},\qquad I(\theta)=E\left[\left(\frac{\partial}{\partial\theta}\ln f(X;\theta)\right)^{2}\right]=-E\left[\frac{\partial^{2}}{\partial\theta^{2}}\ln f(X;\theta)\right].$$
+**有偏推广**：$D(\hat\theta)\ge\dfrac{[1+b'(\theta)]^{2}}{nI(\theta)}$，其中 $b(\theta)=E\hat\theta-\theta$ 为偏差（无偏时退回上式）。
+**用途**：给无偏估计的方差定下界、判断估计量是否「够好」，或据达界条件识别与构造 UMVUE。
+**易混**：C-R 给的是**下界**，不保证存在达界的无偏估计；信息量务必用**样本**信息 $nI(\theta)$ 而不是单样本 $I(\theta)$。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
 
     // ============ 补充：假设检验 ============
     F('test12', 'testing', R`两均值差 $t$ 检验`,
@@ -501,15 +536,8 @@ $$\frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1),$$
       R`计算样本相关系数 $r=\dfrac{\sum(x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum(x_i-\bar x)^2\sum(y_i-\bar y)^2}}$，检验 $H_0:\rho=0$ 对 $H_1:\rho\ne0$，统计量$$t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}\sim t(n-2)$$当 $|t|>t_{\alpha/2}(n-2)$ 时拒绝 $H_0$，认为两变量显著相关。`),
     F('sx02', 'dist', '贝塔分布',
       R`贝塔分布 $\mathrm{Beta}(\alpha,\beta)$ 的密度与数字特征`,
-      R`$$f(x)=\frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}\quad(0<x<1),\qquad B(\alpha,\beta)=\frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}$$$$E=\frac{\alpha}{\alpha+\beta},\qquad D=\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$$性质：若 $U\sim\chi^2(a)$、$V\sim\chi^2(b)$ 独立，则 $\dfrac{U}{U+V}\sim\mathrm{Beta}\left(\dfrac a2,\dfrac b2\right)$。`),
-    F('sx03', 'estimation', 'C-R 不等式',
-      R`C-R（克拉默-拉奥）不等式的内容与使用条件是什么？有偏时怎么推广？`,
-      R`**正则条件**：参数支撑与 $\theta$ 无关、求导与积分可交换、Fisher 信息 $I(\theta)\in(0,\infty)$。
-**无偏情形**：对 $\theta$ 的无偏估计 $\hat\theta$，
-$$D(\hat\theta)\ \ge\ \frac{1}{nI(\theta)},\qquad I(\theta)=E\Big[\Big(\frac{\partial}{\partial\theta}\ln f(X;\theta)\Big)^{2}\Big]=-E\Big[\frac{\partial^{2}}{\partial\theta^{2}}\ln f(X;\theta)\Big].$$
-**有偏推广**：$D(\hat\theta)\ge\frac{[1+b'(\theta)]^{2}}{nI(\theta)}$，其中 $b(\theta)=E\hat\theta-\theta$ 为偏差（无偏时退回上式）。
-**用途**：给无偏估计的方差定下界，判断某个估计量是否「够好」，或据达界条件识别与构造 UMVUE。
-**易混**：C-R 给的是**下界**，不保证存在达界的无偏估计；信息量务必用**样本**信息 $nI(\theta)$ 而不是单样本 $I(\theta)$。`),
+      R`$$f(x)=\frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}\quad(0<x<1),\qquad B(\alpha,\beta)=\frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}$$$$E(X)=\frac{\alpha}{\alpha+\beta},\qquad D(X)=\frac{\alpha\beta}{(\alpha+\beta)^{2}(\alpha+\beta+1)}$$
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('sx03-2', 'estimation', 'C-R 达界与有效估计',
       R`无偏估计何时达到 C-R 下界？正则条件省掉会怎样？`,
       R`**有效估计**：无偏估计 $\hat\theta$ 的方差达到 C-R 下界 $\frac{1}{nI(\theta)}$ 时称为该参数的**有效估计**，此时它必是 UMVUE。
@@ -520,9 +548,8 @@ $$\frac{\partial}{\partial\theta}\ln L(\theta;x)=a(\theta)\,\big[\hat\theta-\the
 **易混**：达界是识别工具而非「任何无偏估计都能达界」的保证；与「渐近有效」（只要求大样本渐近方差达界）是两回事。`),
     F('sx04', 'estimation', '先验分布与后验分布',
       R`写出贝叶斯方法中后验分布与先验分布、似然函数的关系`,
-      R`$$\pi(\theta\,|\,x)=\frac{\pi(\theta)\,L(\theta;x)}{\int\pi(\theta)\,L(\theta;x)\,d\theta}\ \propto\ \pi(\theta)\,L(\theta;x)$$后验 $\propto$ 先验 $\times$ 似然。常用共轭先验：正态-正态、Beta-二项、Gamma-泊松。
-- \textbf{贝叶斯估计}：平方损失下取后验均值 $\hat\theta=E(\theta\,|\,x)$（共轭场合有显式解，如 Beta-二项下是「成功次数 + 先验」的加权平均）；绝对值损失取后验中位数。
-- 频率派与贝叶斯派的分野：频率派视 $\theta$ 为未知常数（用置信区间表述不确定性），贝叶斯派视 $\theta$ 为随机变量（用先验吸收既有知识）。`),
+      R`$$\pi(\theta\mid x)=\frac{\pi(\theta)\,L(\theta;x)}{\int \pi(\theta)\,L(\theta;x)\,d\theta}\ \propto\ \pi(\theta)\,L(\theta;x)$$
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('sy01', 'estimation', '泊松分布的置信区间',
       R`泊松总体参数 $\lambda$ 的置信区间怎么构造？`,
       R`$\lambda$ 的 MLE 为 $\bar X$，且 $E(\bar X)=\lambda$、$D(\bar X)=\lambda/n$。由中心极限定理 $\sqrt n(\bar X-\lambda)/\sqrt{\lambda}\overset{d}{\to}N(0,1)$，用 $\bar X$ 估计方差得近似区间$$\bar X\pm z_{\alpha/2}\sqrt{\frac{\bar X}{n}}$$`),
@@ -534,10 +561,10 @@ $$\frac{\partial}{\partial\theta}\ln L(\theta;x)=a(\theta)\,\big[\hat\theta-\the
       R`$\beta$ 是 $y$ 对 $x$ 的弹性：$x$ 每变动 $1\%$，$y$ 平均变动 $\beta\%$。令 $\tilde y=\ln y,\ \tilde x=\ln x$，OLS 估计$$\hat\beta=\frac{\sum(\tilde x_i-\bar{\tilde x})(\tilde y_i-\bar{\tilde y})}{\sum(\tilde x_i-\bar{\tilde x})^2}$$当 $E(\varepsilon\,|\,\ln x)=0$（严格外生）时 $\hat\beta$ 无偏。`),
     F('sy04', 'sampling', '经验分布函数',
       R`经验分布函数的定义与用途`,
-      R`$$F_n(x)=\frac{1}{n}\sum_{i=1}^{n}I\{X_i\le x\}$$它是总体分布函数 $F(x)$ 的一致估计（格里文科定理）。样本取某值的频率即为其经验概率。`),
+      R`$$F_n(x)=\frac{1}{n}\sum_{i=1}^{n}I\{X_i\le x\}$$`),
     F('sy05', 'numchar', '泊松分布的 Stein 等式',
       R`泊松分布的 Stein 等式 $E[X\,g(X)]=\lambda\,E[g(X+1)]$ 为什么成立？`,
-      R`$$E[Xg(X)]=\sum_{k=1}^{\infty}k\,g(k)\frac{\lambda^k}{k!}e^{-\lambda}=\lambda\sum_{j=0}^{\infty}g(j+1)\frac{\lambda^j}{j!}e^{-\lambda}=\lambda E[g(X+1)]$$由此 $E[X^3]=\lambda^3+3\lambda^2+\lambda$，$E[X^4]=\lambda^4+6\lambda^3+7\lambda^2+\lambda$。`),
+      R`$$E[Xg(X)]=\lambda\,E[g(X+1)]$$`),
     F('sy06', 'dist', '泊松分布的可加性',
       R`独立泊松随机变量之和的分布；$2X_1$ 是否仍为泊松？`,
       R`若 $X_1\sim P(\mu_1),\,X_2\sim P(\mu_2)$ 独立，则$$X_1+X_2\sim P(\mu_1+\mu_2)$$但 $2X_1$ 不是泊松分布：它只在偶数点取值（$P(2X_1=1)=0$），而泊松分布在每个非负整数上概率均大于 0。`),
@@ -562,7 +589,7 @@ $$\Lambda=\frac{\sup_{\theta\in\Theta_{0}}L(\theta)}{\sup_{\theta\in\Theta}L(\th
 \underline{易混}：$\Lambda$ 是「$H_{0}$ 下似然最大值与全空间似然最大值之比」，恒 $\le1$。`),
     F('xr02-2', 'testing', '似然比检验的渐近分布与最优性',
       R`似然比统计量的渐近分布是什么？它与 Neyman-Pearson 引理什么关系？`,
-      R`\underline{渐近分布}：在正则条件下，$n$ 充分大时
+      R`**\underline{渐近分布}：** 在正则条件下，$n$ 充分大时
 $$-2\ln\Lambda\ \overset{d}{\longrightarrow}\ \chi^{2}(r),\qquad r=\dim\Theta-\dim\Theta_{0},$$
 $r$ 是 $H_{0}$ 下被约束掉的自由参数个数；做近似分布时用 $-2\ln\Lambda$ 而非 $\Lambda$ 本身。
 \underline{最优性}：似然比检验是 Neyman-Pearson 引理在复合假设下的推广——简单对简单时即为最优势（MP）检验；复合情况常据此构造一致最优（UMP）检验。
@@ -585,31 +612,72 @@ $r$ 是 $H_{0}$ 下被约束掉的自由参数个数；做近似分布时用 $-2
 \underline{要点}：方差未知但不等时 $t$ 型需 Welch 修正（自由度不再是 $n_{1}+n_{2}-2$）；区间估计与检验用同一枢轴量，只差反解与代入 $H_{0}$。`),
     F('ts01', 'prob_basic', '概率计算与分布识别流程',
       R`拿到一道概率题，你按什么流程识别分布并计算？`,
-      R`① 识别随机试验与变量类型（离散型看分布律、连续型看密度）；② 判定事件结构：独立 / 互斥 / 条件；③ 选公式：古典概型、加（乘）法、全概率 / 贝叶斯、分布律或密度积分；④ 若为已知分布，直接套用其数字特征与标准化；⑤ 检验结果（概率在 $[0,1]$、密度积分归 $1$）。`),
+      R`① 识别随机试验与变量类型（离散型看分布律、连续型看密度）；
+② 判定事件结构：独立 / 互斥 / 条件；
+③ 选公式：古典概型、加（乘）法、全概率 / 贝叶斯、分布律或密度积分；
+④ 若为已知分布，直接套用其数字特征与标准化；
+⑤ 检验结果（概率在 $[0,1]$、密度积分归 $1$）。`),
     F('ts02', 'numchar', '数字特征计算流程',
       R`求期望、方差、协方差、相关系数的标准流程？`,
-      R`① 先写清分布 / 密度（含定义域）；② 期望：定义式 $\sum x_k p_k$ 或 $\int x f(x)\,dx$，善用线性性 $E(aX+b)$；③ 方差：优先 $D(X)=E(X^2)-[E(X)]^2$，或 $D(aX+b)=a^2D(X)$；④ 协方差：$\mathrm{Cov}=E(XY)-E(X)E(Y)$，可用双线性；⑤ 相关系数：$\rho=\mathrm{Cov}/\sqrt{D(X)D(Y)}$；⑥ 复合函数用 $E[g(X)]$ 定义式或矩母函数。`),
+      R`① 先写清分布 / 密度（含定义域）；
+② 期望：定义式 $\sum x_k p_k$ 或 $\int x f(x)\,dx$，善用线性性 $E(aX+b)$；
+③ 方差：优先 $D(X)=E(X^2)-[E(X)]^2$，或 $D(aX+b)=a^2D(X)$；
+④ 协方差：$\mathrm{Cov}=E(XY)-E(X)E(Y)$，可用双线性；
+⑤ 相关系数：$\rho=\mathrm{Cov}/\sqrt{D(X)D(Y)}$；
+⑥ 复合函数用 $E[g(X)]$ 定义式或矩母函数。`),
     F('ts03', 'estimation', '参数估计（矩估计 / MLE）流程',
       R`求矩估计与最大似然估计的完整步骤？`,
-      R`矩估计：① 求总体原点矩 $E(X^k)$（含参数）；② 令样本矩 $\dfrac1n\sum X_i^k$ 等于总体矩；③ 解方程得 $\hat\theta$（注意可能多解、无解）。MLE：① 写似然 $L(\theta)=\prod f(x_i;\theta)$；② 取对数 $\ln L$；③ 对 $\theta$ 求导令 $0$；④ 验证为极大且检查定义域端点 / 边界解（勿漏 $\hat\theta$ 的支撑集约束）；⑤ 说明唯一性。`),
+      R`矩估计：① 求总体原点矩 $E(X^k)$（含参数）；
+② 令样本矩 $\dfrac1n\sum X_i^k$ 等于总体矩；
+③ 解方程得 $\hat\theta$（注意可能多解、无解）。MLE：① 写似然 $L(\theta)=\prod f(x_i;\theta)$；
+② 取对数 $\ln L$；
+③ 对 $\theta$ 求导令 $0$；
+④ 验证为极大且检查定义域端点 / 边界解（勿漏 $\hat\theta$ 的支撑集约束）；
+⑤ 说明唯一性。`),
     F('ts04', 'testing', '假设检验完整流程',
       R`一道假设检验题的标准解题步骤？`,
-      R`① 提出 $H_0$ 与 $H_1$（区分单双侧，把“欲证”放备择）；② 选检验统计量：均值 $\sigma^2$ 已知用 $Z$、未知用 $t$、方差用 $\chi^2$、方差比用 $F$；③ 定显著性水平 $\alpha$ 与拒绝域 / 临界值；④ 由样本算统计量（或 $p$ 值）；⑤ 比较下结论：拒绝 $H_0$（显著）或未拒绝（不显著），用统计语言表述。`),
+      R`① 提出 $H_0$ 与 $H_1$（区分单双侧，把“欲证”放备择）；
+② 选检验统计量：均值 $\sigma^2$ 已知用 $Z$、未知用 $t$、方差用 $\chi^2$、方差比用 $F$；
+③ 定显著性水平 $\alpha$ 与拒绝域 / 临界值；
+④ 由样本算统计量（或 $p$ 值）；
+⑤ 比较下结论：拒绝 $H_0$（显著）或未拒绝（不显著），用统计语言表述。`),
     F('ts05', 'estimation', '区间估计（枢轴量法）流程',
       R`求参数置信区间的步骤？`,
-      R`① 确定待估参数与置信水平 $1-\alpha$；② 构造枢轴量 $G$（含参数但分布已知且与参数无关）；③ 由分位数写出 $P(a\le G\le b)=1-\alpha$；④ 反解不等式得参数范围 $(\theta_L,\ \theta_U)$；⑤ 代入样本值写区间端点。常见枢轴量：$\dfrac{\bar X-\mu}{\sigma/\sqrt n}\sim N(0,1)$、$\dfrac{\bar X-\mu}{S/\sqrt n}\sim t(n-1)$、$\dfrac{(n-1)S^2}{\sigma^2}\sim\chi^2(n-1)$。`),
+      R`① 确定待估参数与置信水平 $1-\alpha$；
+② 构造枢轴量 $G$（含参数但分布已知且与参数无关）；
+③ 由分位数写出 $P(a\le G\le b)=1-\alpha$；
+④ 反解不等式得参数范围 $(\theta_L,\ \theta_U)$；
+⑤ 代入样本值写区间端点。常见枢轴量：$\dfrac{\bar X-\mu}{\sigma/\sqrt n}\sim N(0,1)$、$\dfrac{\bar X-\mu}{S/\sqrt n}\sim t(n-1)$、$\dfrac{(n-1)S^2}{\sigma^2}\sim\chi^2(n-1)$。`),
     F('ts06', 'regress', '回归与方差分析流程',
       R`方差分析与回归分析的标准流程？`,
-      R`方差分析：① 提 $H_0$：各水平均值相等；② 平方和分解 $SST=SSA+SSE$；③ 算 $F=\dfrac{SSA/(k-1)}{SSE/(n-k)}$；④ 与 $F_\alpha(k-1,n-k)$ 比较下结论。回归：① 建模 $y=\alpha+\beta x+\varepsilon$；② OLS 估 $\hat\beta=\dfrac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$、$\hat\alpha=\bar y-\hat\beta\bar x$；③ 显著性检验（系数 $t$ 检验、方程整体 $F$ 检验）；④ 拟合优度 $R^2$ 与预测区间。`),
+      R`**方差分析：① 提 $H_0$：** 各水平均值相等；
+② 平方和分解 $SST=SSA+SSE$；
+③ 算 $F=\dfrac{SSA/(k-1)}{SSE/(n-k)}$；
+④ 与 $F_\alpha(k-1,n-k)$ 比较下结论。回归：① 建模 $y=\alpha+\beta x+\varepsilon$；
+② OLS 估 $\hat\beta=\dfrac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$、$\hat\alpha=\bar y-\hat\beta\bar x$；
+③ 显著性检验（系数 $t$ 检验、方程整体 $F$ 检验）；
+④ 拟合优度 $R^2$ 与预测区间。`),
     F('ts07', 'dist', '常用分布识别与计算流程',
       R`拿到分布题，如何识别常用分布并套用其性质？`,
-      R`① 离散型：$0\text{-}1$ 分布、二项 $B(n,p)$（$n$ 重伯努利）、泊松 $P(\lambda)$、几何 $G(p)$，先写出分布律。② 连续型：均匀 $U(a,b)$、指数 $E(\lambda)$、正态 $N(\mu,\sigma^2)$，先写出密度与定义域。③ 套用数字特征：二项 $E=np,\ D=npq$；泊松 $E=D=\lambda$；均匀 $E=\frac{a+b}2,\ D=\frac{(b-a)^2}{12}$；指数 $E=\frac1\lambda,\ D=\frac1{\lambda^2}$；正态 $E=\mu,\ D=\sigma^2$。④ 标准化：$X\sim N(\mu,\sigma^2)\Rightarrow\frac{X-\mu}{\sigma}\sim N(0,1)$。⑤ 特殊性质：指数无记忆性；正态线性变换仍正态；泊松可加性。`),
+      R`① 离散型：$0\text{-}1$ 分布、二项 $B(n,p)$（$n$ 重伯努利）、泊松 $P(\lambda)$、几何 $G(p)$，先写出分布律。
+② 连续型：均匀 $U(a,b)$、指数 $E(\lambda)$、正态 $N(\mu,\sigma^2)$，先写出密度与定义域。
+③ 套用数字特征：二项 $E=np,\ D=npq$；泊松 $E=D=\lambda$；均匀 $E=\frac{a+b}2,\ D=\frac{(b-a)^2}{12}$；指数 $E=\frac1\lambda,\ D=\frac1{\lambda^2}$；正态 $E=\mu,\ D=\sigma^2$。
+④ 标准化：$X\sim N(\mu,\sigma^2)\Rightarrow\frac{X-\mu}{\sigma}\sim N(0,1)$。
+⑤ 特殊性质：指数无记忆性；正态线性变换仍正态；泊松可加性。`),
     F('ts08', 'multidim', '二维变量（边缘/条件/独立）流程',
       R`求二维随机变量的边缘、条件分布与独立性判定的流程？`,
-      R`① 求边缘：离散型行（列）相加，$P(X=x_i)=\sum_j p_{ij}$；连续型对另一变量积分，$f_X(x)=\int f(x,y)\,dy$。② 条件分布：$f(y|x)=\frac{f(x,y)}{f_X(x)}$（或 $P(Y=y_j|X=x_i)=\frac{p_{ij}}{p_{i\cdot}}$）。③ 独立性判定：$f(x,y)=f_X(x)f_Y(y)$ 对一切 $(x,y)$ 成立（或 $F(x,y)=F_X(x)F_Y(y)$）。④ 联合分布函数 $F(x,y)=\int_{-\infty}^{x}\int_{-\infty}^{y}f(u,v)\,du\,dv$。⑤ 由边缘求联合：需额外条件（独立或给定相关结构），否则不唯一。`),
+      R`① 求边缘：离散型行（列）相加，$P(X=x_i)=\sum_j p_{ij}$；连续型对另一变量积分，$f_X(x)=\int f(x,y)\,dy$。
+② 条件分布：$f(y|x)=\frac{f(x,y)}{f_X(x)}$（或 $P(Y=y_j|X=x_i)=\frac{p_{ij}}{p_{i\cdot}}$）。
+③ 独立性判定：$f(x,y)=f_X(x)f_Y(y)$ 对一切 $(x,y)$ 成立（或 $F(x,y)=F_X(x)F_Y(y)$）。
+④ 联合分布函数 $F(x,y)=\int_{-\infty}^{x}\int_{-\infty}^{y}f(u,v)\,du\,dv$。
+⑤ 由边缘求联合：需额外条件（独立或给定相关结构），否则不唯一。`),
     F('ts09', 'limit', '大数定律/中心极限定理应用流程',
       R`用大数定律与中心极限定理做近似计算的流程？`,
-      R`① 切比雪夫不等式：$P(|X-\mu|\ge\varepsilon)\le\frac{\sigma^2}{\varepsilon^2}$（只需方差存在，用于粗估）。② 大数定律：$\bar X\xrightarrow{P}\mu$，样本均值稳定于期望。③ 中心极限定理：$X_i$ iid 且方差有限，$n$ 大时 $\frac{\sum X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1)$，即 $\sum X_i\approx N(n\mu,n\sigma^2)$、$\bar X\approx N(\mu,\frac{\sigma^2}{n})$。④ 应用：标准化后查标准正态表求概率。⑤ 二项分布 $B(n,p)$ 用棣莫弗-拉普拉斯：$\frac{X-np}{\sqrt{npq}}\approx N(0,1)$（$n$ 大）。`),
+      R`① 切比雪夫不等式：$P(|X-\mu|\ge\varepsilon)\le\frac{\sigma^2}{\varepsilon^2}$（只需方差存在，用于粗估）。
+② 大数定律：$\bar X\xrightarrow{P}\mu$，样本均值稳定于期望。
+③ 中心极限定理：$X_i$ iid 且方差有限，$n$ 大时 $\frac{\sum X_i-n\mu}{\sqrt n\,\sigma}\xrightarrow{d}N(0,1)$，即 $\sum X_i\approx N(n\mu,n\sigma^2)$、$\bar X\approx N(\mu,\frac{\sigma^2}{n})$。
+④ 应用：标准化后查标准正态表求概率。
+⑤ 二项分布 $B(n,p)$ 用棣莫弗-拉普拉斯：$\frac{X-np}{\sqrt{npq}}\approx N(0,1)$（$n$ 大）。`),
 
     // ============ 补充：真题补卡（xt 前缀·次序统计量/完备统计/UMVUE/特征函数/泊松过程/大数定律/多种现实计量/非参数/分布拟合） ============
     F('xt01', 'multidim', '次序统计量的分布与联合分布',
@@ -631,7 +699,9 @@ $$E(X_{(k)})=\frac{k}{n+1},\qquad \mathrm{Var}(X_{(k)})=\frac{k(n-k+1)}{(n+1)^{2
 **因子分解定理**：$T$ 充分 $\iff$ 联合密度可分解
 $$f(x;\theta)=g\big(T(x),\theta\big)\cdot h(x)$$
 （$g$ 只含 $T$ 与 $\theta$，$h$ 不含 $\theta$）。这是判定充分性的**唯一判据**。
-**判定步骤**：① 写联合密度 $\prod_i f(x_i;\theta)$；② 把含 $\theta$ 的因子整理成「$T(x)$ 与 $\theta$」的乘积 $g$；③ 其余与 $\theta$ 无关者归入 $h$。
+**判定步骤**：① 写联合密度 $\prod_i f(x_i;\theta)$；
+② 把含 $\theta$ 的因子整理成「$T(x)$ 与 $\theta$」的乘积 $g$；
+③ 其余与 $\theta$ 无关者归入 $h$。
 **例**：$f(x;\theta)=\theta(1-\theta)^{x}$（$x=0,1,2,\dots$），联合密度 $=\theta^{n}(1-\theta)^{\sum x_i}\cdot1$ $\Rightarrow$ $T=\sum_i X_i$ 是 $\theta$ 的充分统计量。`),
     F('xt04-2', 'estimation', '充分统计量的不唯一与完全性',
       R`充分统计量唯一吗？什么是最小充分统计量？充分与完全有何区别？`,
@@ -651,25 +721,32 @@ $$f(x;\theta)=g\big(T(x),\theta\big)\cdot h(x)$$
 （等价地：对任一基于 $T$ 的无偏估计，取其在 $T$ 下的\textbf{条件期望}得到 UMVUE。）
 \underline{方法二（C-R 下界）}：在正则条件下，若 $\hat\theta$ 无偏且 $\mathrm{Var}(\hat\theta)=\dfrac{1}{nI(\theta)}$ 达到 C-R 下界，则它必为 UMVUE。
 \underline{方法三（充分性判别）}：$T$ 是 $\theta$ 的 UMVUE $\iff$ 对任意零的无偏估计 $U$，$\mathrm{Cov}(T,U)=0$。
-典型：$B(1,p)$ 中 $p(1-p)$ 的 UMVUE 为 $\dfrac{n}{n-1}\bar X(1-\bar X)$；$P(\lambda)$ 中 $\lambda^3$ 的 UMVUE 为 $\dfrac{T(T-1)(T-2)}{n^{3}}$（$T=\sum X_i$）。`),
+典型：$B(1,p)$ 中 $p(1-p)$ 的 UMVUE 为 $\dfrac{n}{n-1}\bar X(1-\bar X)$；$P(\lambda)$ 中 $\lambda^3$ 的 UMVUE 为 $\dfrac{T(T-1)(T-2)}{n^{3}}$（$T=\sum X_i$）。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('xt07', 'numchar', '特征函数与矩母函数的一致性',
       R`特征函数与矩母函数的性质如何对照？`,
       R`**存在性**：$\varphi_X(t)=E(e^{itX})$ 对任意随机变量**恒存在**；$M_X(t)=E(e^{tX})$ 只在 $t$ 的某邻域内可能不存在，故普适工具是特征函数。
-**性质对照**：① $\varphi(0)=1$、$|\varphi(t)|\le1$、$\varphi(-t)=\overline{\varphi(t)}$；$M(0)=1$，$M$ 存在则 $M(t)>0$。② 求矩 $E(X^{k})=i^{-k}\varphi^{(k)}(0)=M^{(k)}(0)$。③ 唯一性：$\varphi$ 或 0 邻域存在的 $M$ 唯一决定分布。④ 可加：$X,Y$ 独立 $\Rightarrow \varphi_{X+Y}=\varphi_X\varphi_Y$、$M_{X+Y}=M_XM_Y$。
+**性质对照**：① $\varphi(0)=1$、$|\varphi(t)|\le1$、$\varphi(-t)=\overline{\varphi(t)}$；$M(0)=1$，$M$ 存在则 $M(t)>0$。
+② 求矩 $E(X^{k})=i^{-k}\varphi^{(k)}(0)=M^{(k)}(0)$。
+③ 唯一性：$\varphi$ 或 0 邻域存在的 $M$ 唯一决定分布。
+④ 可加：$X,Y$ 独立 $\Rightarrow \varphi_{X+Y}=\varphi_X\varphi_Y$、$M_{X+Y}=M_XM_Y$。
 **应用**：求独立和的分布、证可加性，用 $\varphi^{(k)}(0)=i^kEX^k$ 算矩。
 **易混**：$\varphi_{X+Y}=\varphi_X\varphi_Y$ **推不出**独立（反例 $X=Y\sim \mathrm{Cauchy}$），判独立须用**联合**特征函数。`),
     F('xt08', 'dist', '泊松过程',
       R`什么是强度为 $\lambda$ 的泊松过程？求 $E[N(s)\,|\,N(t)]$ 与 $N(t)\,|\,N(s)=n$ 的条件分布`,
       R`计数过程 $\{N(t),t\ge0\}$ 为强度 $\lambda$ 的泊松过程：
-① $N(0)=0$；② \textbf{独立增量}；③ 任一增量 $N(s)-N(t)\sim P(\lambda(s-t))$（$0\le t<s$）。
+① $N(0)=0$；
+② \textbf{独立增量}；
+③ 任一增量 $N(s)-N(t)\sim P(\lambda(s-t))$（$0\le t<s$）。
 由独立增量与增量分布：
 $$E[N(s)\,|\,N(t)]=N(t)+\lambda(s-t)$$
 当 $0<t<s$ 且给定 $N(s)=n$ 时，$N(t)\,|\,N(s)=n$ 服从\textbf{二项分布}
 $$N(t)\,|\,N(s)=n\ \sim\ B\!\left(n,\ \frac{t}{s}\right)$$
-（$[0,s]$ 内各到达时刻独立均匀分布在 $[0,s]$ 上，落入 $[0,t]$ 的概率为 $\dfrac{t}{s}$。）`),
+（$[0,s]$ 内各到达时刻独立均匀分布在 $[0,s]$ 上，落入 $[0,t]$ 的概率为 $\dfrac{t}{s}$。）
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('xt08-2', 'dist', '泊松过程的合成与到达间隔',
       R`两个泊松过程相加是什么过程？到达间隔与到达时刻服从什么分布？`,
-      R`\underline{合成}：两\textbf{独立}泊松过程之和仍为泊松过程，强度相加（$\lambda_1+\lambda_2$）——但把一个泊松过程按概率 $p$ 随机稀疏，得到的仍是泊松过程，强度为 $\lambda p$（稀疏性/随机选择）。
+      R`**\underline{合成}：** 两\textbf{独立}泊松过程之和仍为泊松过程，强度相加（$\lambda_1+\lambda_2$）——但把一个泊松过程按概率 $p$ 随机稀疏，得到的仍是泊松过程，强度为 $\lambda p$（稀疏性/随机选择）。
 \underline{到达间隔}：相邻到达间隔 $T_i$ 独立同分布 $\sim Exp(\lambda)$；第 $n$ 个到达时刻 $\tau_n=\sum_{i=1}^{n}T_i\sim\Gamma(n,\lambda)$。
 \underline{含义}：由无记忆性，当前时刻之后「重新开始计时」，这与指数间隔互为因果。
 \underline{易混}：独立增量是「不重叠区间」独立，不是「任意两区间」独立；泊松过程是计数过程，均值函数 $\Lambda(t)=\lambda t$ 线性增长。`),
@@ -689,9 +766,11 @@ $$N(t)\,|\,N(s)=n\ \sim\ B\!\left(n,\ \frac{t}{s}\right)$$
 **易混**：共线性不破坏无偏性，只放大方差；$VIF$ 大不等于必须删变量，要看经济含义。`),
     F('xt12', 'regress', '异方差与 White 检验',
       R`线性回归中什么是异方差？简述 White（怀特）检验的步骤与用途`,
-      R`异方差指扰动项方差非常数：$E(\varepsilon_i^{2})=\sigma_i^{2}\ne\cdots$，违背同方差假设（$E(\varepsilon^{2})=\sigma^{2}$）与无自相关（$\mathrm{Cov}(\varepsilon_i,\varepsilon_j)=0$）。
+      R`**异方差指扰动项方差非常数：** $E(\varepsilon_i^{2})=\sigma_i^{2}\ne\cdots$，违背同方差假设（$E(\varepsilon^{2})=\sigma^{2}$）与无自相关（$\mathrm{Cov}(\varepsilon_i,\varepsilon_j)=0$）。
 \underline{后果}：OLS 仍\textbf{无偏、一致}，但 $\hat\beta$ 的方差估计有偏，$t/F$ 检验失效。
-\underline{White 检验}（检验 $H_0$：同方差）：① OLS 回归得残差 $\hat e_i$；② 以 $\hat e_i^{2}$ 对一切解释变量及其平方、交叉项作辅助回归；③ 用辅助回归判定系数 $R^{2}$ 构造 $W=nR^{2}\sim\chi^{2}(p)$（$p$ 为辅助回归自变量个数），$W>\chi^{2}_{\alpha}(p)$ 则拒绝同方差。
+\underline{White 检验}（检验 $H_0$：同方差）：① OLS 回归得残差 $\hat e_i$；
+② 以 $\hat e_i^{2}$ 对一切解释变量及其平方、交叉项作辅助回归；
+③ 用辅助回归判定系数 $R^{2}$ 构造 $W=nR^{2}\sim\chi^{2}(p)$（$p$ 为辅助回归自变量个数），$W>\chi^{2}_{\alpha}(p)$ 则拒绝同方差。
 \underline{处理}：方差形式已知用加权最小二乘（WLS/GLS）；未知用 White 一致稳健标准误（或可行 GLS）。特例：线性概率模型 $y\in\{0,1\}$ 必有异方差。`),
     F('xt13', 'testing', '非参数检验与 Wilcoxon 秩和检验',
       R`什么是非参数检验？Wilcoxon 秩和检验的统计量怎么写？`,
@@ -699,7 +778,7 @@ $$N(t)\,|\,N(s)=n\ \sim\ B\!\left(n,\ \frac{t}{s}\right)$$
 **Wilcoxon 秩和**（$H_0:F_X=F_Y$）：合并两样本升序赋秩（相等取平均秩），第一组秩和 $W_X=\sum R(X_i)$；原假设下
 $$E(W_X)=\frac{n_1(n_1+n_2+1)}{2},\quad \mathrm{Var}(W_X)=\frac{n_1n_2(n_1+n_2+1)}{12},$$
 大样本用 $Z=\frac{W_X-E(W_X)}{\sqrt{\mathrm{Var}(W_X)}}$ 近似 $N(0,1)$。
-**拒绝域**：双侧 $|Z|>z_{1-\alpha/2}$，单侧按方向取分位数。
+**拒绝域**：双侧 $|Z|>z_{\alpha/2}$，单侧按方向取分位数。
 **易混**：秩和检验比较分布位置而非均值；正态且方差齐时 $t$ 检验功效更高。`),
     F('xt14', 'testing', '分布拟合检验：$K$-$S$ 与 $chi^{2}$',
       R`分布拟合检验的 $\chi^{2}$ 统计量怎么写？与 $K$-$S$ 检验如何取舍？`,
@@ -709,9 +788,9 @@ $r$ 为估计的参数个数（不是 $k-1$）；要求每格期望频数不小�
 **$K$-$S$**：$D_n=\sup_x|F_n(x)-F_0(x)|$，$F_0$ 参数已知时直接用；参数需估计时用 Lilliefors 修正。
 **取舍**：$K$-$S$ 不分组、对小样本更灵敏；$\chi^{2}$ 更通用但依赖分组。
 **易混**：自由度漏减 $r$；把 $K$-$S$ 直接用在参数估计后的 $F_0$ 上。`),
-    F('xt15', 'testing', '列联表独立性检验（$r\times c$）',
+    F('xt15', 'testing', '列联表独立性检验（$r\\times c$）',
       R`$r\times c$ 列联表独立性检验的原理与统计量怎么写？`,
-      R`\underline{设定}：两个分类变量 $X,Y$ 分别取 $m,n$ 种值，观测频数 $N_{ij}$（$i=1..m,j=1..n$），行合计 $N_{i\cdot}$、列合计 $N_{\cdot j}$、总 $N$。$H_0$：$X$ 与 $Y$ 独立。
+      R`**\underline{设定}：** 两个分类变量 $X,Y$ 分别取 $m,n$ 种值，观测频数 $N_{ij}$（$i=1..m,j=1..n$），行合计 $N_{i\cdot}$、列合计 $N_{\cdot j}$、总 $N$。$H_0$：$X$ 与 $Y$ 独立。
 \underline{原理}：独立时应有 $\dfrac{N_{ij}}{N}\approx\dfrac{N_{i\cdot}}{N}\cdot\dfrac{N_{\cdot j}}{N}$，即期望频数
 $$\hat e_{ij}=\dfrac{N_{i\cdot}N_{\cdot j}}{N},\qquad \chi^{2}=\sum_{i=1}^{m}\sum_{j=1}^{n}\frac{(N_{ij}-\hat e_{ij})^{2}}{\hat e_{ij}}\sim\chi^{2}((m-1)(n-1)).$$
 $\chi^{2}>\chi^{2}_{\alpha}((m-1)(n-1))$ 则拒绝 $H_0$，认为 $X,Y$ 不独立。`),
@@ -720,31 +799,41 @@ $\chi^{2}>\chi^{2}_{\alpha}((m-1)(n-1))$ 则拒绝 $H_0$，认为 $X,Y$ 不独�
       R`\underline{$2\times2$ 特例}：自由度 $=(2-1)(2-1)=1$；可用\textbf{连续性校正}（Yates）
 $$\chi^{2}=\sum_{i,j}\dfrac{(|N_{ij}-\hat e_{ij}|-\tfrac12)^{2}}{\hat e_{ij}},$$
 因为 $\chi^{2}$ 是连续分布而频数离散，校正后更接近名义水平。
-\underline{关联强度}：$\varphi=\sqrt{\chi^{2}/N}$（$2\times2$ 时与 $\phi$ 系数一致），$r\times c$ 表用 Cramér's $V=\sqrt{\chi^{2}/(N\min(m-1,n-1))}$。
+\underline{关联强度}：$\varphi=\sqrt{\chi^{2}/N}$（$2\times2$ 时与 $\phi$ 系数一致），$r\\times c$ 表用 Cramér's $V=\sqrt{\chi^{2}/(N\min(m-1,n-1))}$。
 \underline{适用条件}：一般要求所有 $\hat e_{ij}\ge5$；出现小期望频数时合并类，$2\times2$ 且样本量小则改用 \textbf{Fisher 精确检验}（不依赖渐近分布）。
 \underline{易混}：拒绝独立性只说明「有相关」，不说明因果或相关方向；自由度 $(m-1)(n-1)$ 不是 $mn-1$。`),
+    F('xt16', 'testing', '卡方同质性检验',
+      R`卡方同质性检验与独立性检验有什么区别？`,
+      R`**同质性检验**：有 $r$ 个总体，各自独立抽样（样本量 $n_i$ 事先固定），按同一个分类变量分成 $c$ 类，检验各总体的分布是否相同。
+**独立性检验**：只从一个总体抽样，同时记录两个分类变量，检验两者是否独立。
+**统计量同形**：$$\chi^{2}=\sum_{i=1}^{r}\sum_{j=1}^{c}\frac{(O_{ij}-E_{ij})^{2}}{E_{ij}},\qquad E_{ij}=\frac{R_iC_j}{N},\qquad df=(r-1)(c-1).$$
+**区别在抽样设计**：同质性是「行固定、列随机」，独立性是「总数固定、行列都随机」；统计量与拒绝域相同，结论表述不同——「各总体分布相同」与「两变量相互独立」。
+**后续**：同质性检验拒绝后，可做卡方分割或两两比较，并用 Bonferroni 控制族错误率。`),
     // ============ 套路卡（ys） ============
     F('ys01', 'dist', '求随机变量函数的分布：一维套路',
       R`求一维随机变量函数的分布，总体思路与关键步骤是什么？`,
-      R`\underline{一维}：
+      R`**\underline{一维}：** 
 \textbf{① 分布函数法}（通用）：先求 $F_Y(y)=P(g(X)\le y)=P\big(X\in g^{-1}(-\infty,y]\big)$，再对 $y$ 求导得 $f_Y(y)=F'_Y(y)$。
 \textbf{② 公式法}（$y=g(x)$ 单调可导）：$f_Y(y)=f_X\big(g^{-1}(y)\big)\big|(g^{-1}(y))'\big|$；线性 $Y=aX+b$ 直接 $f_Y(y)=\frac1{|a|}f_X\big(\frac{y-b}{a}\big)$。
-\underline{关键}：① 先定 $y$ 的\textbf{取值支撑集}（分段写）；② 把 $P(g(X)\le y)$ 化成关于 $X$ 的事件；③ 求导勿漏链式法则；④ 非线性变换按奇偶/分段处理。`),
+\underline{关键}：① 先定 $y$ 的\textbf{取值支撑集}（分段写）；
+② 把 $P(g(X)\le y)$ 化成关于 $X$ 的事件；
+③ 求导勿漏链式法则；
+④ 非线性变换按奇偶/分段处理。`),
     F('ys01-2', 'multidim', '求随机变量函数的分布：多维套路',
       R`求二维函数 $Z=g(X,Y)$ 的分布有哪三条路？各用在什么场合？`,
-      R`\underline{多维}：\textbf{① 分布函数法}：$F_Z(z)=P(g(X,Y)\le z)$，再对 $z$ 求导（通用，适合 $g$ 含 $\max/\min$ 等不可逆情形）。
+      R`**\underline{多维}：** \textbf{① 分布函数法}：$F_Z(z)=P(g(X,Y)\le z)$，再对 $z$ 求导（通用，适合 $g$ 含 $\max/\min$ 等不可逆情形）。
 \textbf{② 卷积}（独立和）：$f_{X+Y}(z)=\int f_X(x)f_Y(z-x)\,dx$，积分范围由 $z$ 与支撑集共同确定。
 \textbf{③ 雅可比}（可逆变换 $(X,Y)\to(U,V)$）：$f_{U,V}=f_{X,Y}(x,y)\,|J|$；只求 $Z=g(X,Y)$ 时可引入辅助变量凑可逆变换，最后对辅助变量积分。
 \underline{关键}：新变量的支撑集必须重新映射、分段写；卷积与雅可比都要先画/定支撑区域，再积。`),
     F('ys02', 'estimation', '矩估计 vs 极大似然：选型套路',
       R`给定参数估计问题，如何选择矩估计还是极大似然估计？`,
-      R`\textbf{① 看题问}：「用样本矩替换总体矩」$\Rightarrow$ 矩估计；「求 MLE / 最大似然估计」$\Rightarrow$ 极大似然。
+      R`**\textbf{① 看题问}：** 「用样本矩替换总体矩」$\Rightarrow$ 矩估计；「求 MLE / 最大似然估计」$\Rightarrow$ 极大似然。
 \textbf{② 看分布}：参数少、$E(X),E(X^2)$ 易算 $\Rightarrow$ 矩估计快捷（指数、泊松）；总体为\textbf{指数族}或要求「相合且有效（达 C-R 下界）」$\Rightarrow$ 极大似然。
 \underline{矩估计}：列 $E(X)=\bar X$、$E(X^2)=A_2$ 等方程解出 $\hat\theta$。优：简单、一定\textbf{相合}；缺：可能\textbf{无解/多解/不唯一}、不一定有效。
 \underline{易混}：矩估计的「相合」不保证无偏，也不保证唯一。`),
     F('ys02-2', 'estimation', '极大似然估计的写法与优劣',
       R`极大似然估计的标准步骤是什么？有什么优缺点与常见陷阱？`,
-      R`\underline{步骤}：写 $L(\theta)=\prod_i f(x_i;\theta)$，取对数 $\ell=\ln L$，解得分方程 $\dfrac{\partial\ell}{\partial\theta}=0$，再验证是极大值。
+      R`**\underline{步骤}：** 写 $L(\theta)=\prod_i f(x_i;\theta)$，取对数 $\ell=\ln L$，解得分方程 $\dfrac{\partial\ell}{\partial\theta}=0$，再验证是极大值。
 \underline{边界/支撑集陷阱}：当支撑含参数时导数法失效，MLE 取在边界——如 $U(0,\theta)$ 的 MLE 是 $X_{(n)}$；此时不能直接求导，需在 $\theta\ge X_{(n)}$ 上比较似然。
 \underline{优点}：相合、渐近正态、渐近达 C-R 下界（渐近有效）；\underline{缺点}：计算繁、依赖分布假设、小样本可能有偏。
 \underline{易混}：两者常不同；有充分完备统计量时 MLE 是充分统计量的函数，且常为 UMVUE；不开正则条件时 MLE 未必渐近正态。`),
@@ -761,7 +850,7 @@ $$\chi^{2}=\sum_{i,j}\dfrac{(|N_{ij}-\hat e_{ij}|-\tfrac12)^{2}}{\hat e_{ij}},$$
 \underline{易混}：单侧 $p$ 值通常是双侧之半；\textbf{配对样本}用差值 $d_i=X_i-Y_i$ 做 $t$ 检验，勿与两独立样本混用。`),
     F('ys05', 'regress', '一元回归建模与诊断套路',
       R`一元线性回归建模与诊断的完整流程是什么？`,
-      R`\textbf{① 建模}：$Y=\beta_0+\beta_1X+\varepsilon$，$E(\varepsilon)=0,\ \mathrm{Var}(\varepsilon)=\sigma^2,\ \mathrm{Cov}(\varepsilon_i,\varepsilon_j)=0$；OLS：$\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$，$\hat\beta_0=\bar y-\hat\beta_1\bar x$。
+      R`**\textbf{① 建模}：** $Y=\beta_0+\beta_1X+\varepsilon$，$E(\varepsilon)=0,\ \mathrm{Var}(\varepsilon)=\sigma^2,\ \mathrm{Cov}(\varepsilon_i,\varepsilon_j)=0$；OLS：$\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}$，$\hat\beta_0=\bar y-\hat\beta_1\bar x$。
 \textbf{② 显著性检验}：系数 $t=\frac{\hat\beta_1}{\hat\sigma/\sqrt{S_{xx}}}$（$H_0:\beta_1=0$）；整体 $F=\frac{\mathrm{SSR}/1}{\mathrm{SSE}/(n-2)}$；\textbf{一元时 $t^2=F$（等价）}。
 \textbf{③ 拟合优度}：$R^2=\mathrm{SSR}/\mathrm{SST}=1-\mathrm{SSE}/\mathrm{SST}$。
 \textbf{④ 诊断}：残差图 $\Rightarrow$ 异方差/非线性；DW 检验 $\Rightarrow$ 自相关；相关系数/VIF $\Rightarrow$ 共线性；White 检验 $\Rightarrow$ 异方差。
@@ -772,7 +861,8 @@ $$\chi^{2}=\sum_{i,j}\dfrac{(|N_{ij}-\hat e_{ij}|-\tfrac12)^{2}}{\hat e_{ij}},$$
       R`几何概型的适用条件与概率计算公式`,
       R`当试验结果与\textbf{可测区域（长度/面积/体积）}一一对应、样本点在 $\Omega$ 上\textbf{均匀}（等可能）分布时，
 $$P(A)=\frac{m(A)}{m(\Omega)}=\frac{\text{$A$ 的长度(面积/体积)}}{\text{$\Omega$ 的长度(面积/体积)}}$$
-\underline{适用条件}：① 样本点\textbf{连续}且\textbf{均匀分布}（等可能）；② 结果集为\textbf{有界可测区域}。\underline{常见}：会面问题、投针（Buffon）、线段分段、随机取点。
+\underline{适用条件}：① 样本点\textbf{连续}且\textbf{均匀分布}（等可能）；
+② 结果集为\textbf{有界可测区域}。\underline{常见}：会面问题、投针（Buffon）、线段分段、随机取点。
 \underline{易混}：古典概型用\textbf{计数}（可数、等可能），几何概型用\textbf{测度}（连续、均匀）；若取点\textbf{非均匀}（如密度 $f$ 非常数），不能简单用面积比，需按 $P(A)=\int_A f\,d\mu$。`),
     F('jj02', 'multidim', '二维随机变量的变换（雅可比法）',
       R`二维随机向量 $(X,Y)$ 经可逆变换到 $(U,V)$，如何求其联合密度？`,
@@ -783,7 +873,7 @@ $$J=\dfrac{\partial(x,y)}{\partial(u,v)}=\begin{vmatrix}\dfrac{\partial x}{\part
 \underline{易混}：$J$ 是「$x,y$ 对 $u,v$ 的偏导」，与 $\dfrac{\partial(u,v)}{\partial(x,y)}$ 互为倒数，勿写反。`),
     F('jj02-2', 'multidim', '雅可比法的四个关键与辅助变量技巧',
       R`用雅可比法时哪四点最容易错？只求 $Z=g(X,Y)$ 时怎么办？`,
-      R`\underline{四个关键}：
+      R`**\underline{四个关键}：** 
 ① 必须取 $|J|$（雅可比绝对值），行列式可能为负；
 ② 逆变换须\textbf{唯一}，多值时对多个原像分支\textbf{求和}；
 ③ 新变量的\textbf{支撑集}由原支撑集映射得到，须\textbf{分段}写出；
@@ -806,7 +896,7 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
 **边界**：异方差或自相关时 OLS 仍无偏但不再有效，应改用 GLS/WLS 或稳健标准误。`),
     F('jj08', 'regress', '异方差的诊断与后果',
       R`如何诊断异方差？存在异方差时 OLS 会受到什么影响？`,
-      R`\underline{诊断}：
+      R`**\underline{诊断}：** 
 \textbf{a) 残差图}：绘 $e_i$ 对 $\hat y_i$（或 $x_i$）的散点，若呈「漏斗形/喇叭形」发散则疑异方差。
 \textbf{b) White 检验}：辅助回归 $e_i^2$ 对 $x,x^2$ 及交叉项，统计量 $W=nR^2\sim\chi^2(p)$（$p$ 为辅助回归中除常数外的回归元个数），显著则拒绝「同方差」。
 \textbf{c) 其他}：Goldfeld-Quandt 检验、BP 检验。
@@ -826,19 +916,21 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
     F('jj10', 'regress', '内生性与工具变量条件',
       R`什么是内生性？工具变量要满足哪两个条件？2SLS 怎么用？`,
       R`**内生性**：$\mathrm{Cov}(x,\varepsilon)\ne0$，破坏外生条件，OLS 有偏且不一致；来源有遗漏变量、联立方程、测量误差、反向因果。
-**IV 两条件**：① 相关性 $\mathrm{Cov}(Z,x)\ne0$；② 外生性 $\mathrm{Cov}(Z,\varepsilon)=0$，且 $Z$ 只通过 $x$ 影响 $y$。
+**IV 两条件**：① 相关性 $\mathrm{Cov}(Z,x)\ne0$；
+② 外生性 $\mathrm{Cov}(Z,\varepsilon)=0$，且 $Z$ 只通过 $x$ 影响 $y$。
 **2SLS**：第一阶段用 $Z$ 回归 $x$ 得 $\hat x$，第二阶段用 $\hat x$ 代回原方程做 OLS；工具多于内生变量时取最佳工具组合。
 **易混**：弱工具造成大偏差；外生性不成立则工具无效；工具变量不是随便找一个与 $x$ 相关的变量。`),
     F('jj11', 'regress', '虚拟变量与交互项',
       R`如何在回归中使用虚拟变量（定性变量）与交互项，并解释系数？`,
-      R`\underline{虚拟变量}：把定性变量转成 0/1。若分 $k$ 类，只设 $k-1$ 个虚拟变量（\textbf{基准类取 0}），以免完全共线。系数 $\beta_D$ 表示“该类别相对基准类，均值差 $\beta_D$”。\underline{交互项}：$X\cdot D$体现不同组\textbf{斜率差异}；$X_1\cdot X_2$ 体现\textbf{交叉影响}。
+      R`**\underline{虚拟变量}：** 把定性变量转成 0/1。若分 $k$ 类，只设 $k-1$ 个虚拟变量（\textbf{基准类取 0}），以免完全共线。系数 $\beta_D$ 表示“该类别相对基准类，均值差 $\beta_D$”。\underline{交互项}：$X\cdot D$体现不同组\textbf{斜率差异}；$X_1\cdot X_2$ 体现\textbf{交叉影响}。
 \underline{模型}：$Y=\beta_0+\beta_1X+\beta_2D+\beta_3(X\cdot D)+\varepsilon$。
-① $D=0$（基准）：$Y=\beta_0+\beta_1X$；② $D=1$：$Y=(\beta_0+\beta_2)+(\beta_1+\beta_3)X$。
+① $D=0$（基准）：$Y=\beta_0+\beta_1X$；
+② $D=1$：$Y=(\beta_0+\beta_2)+(\beta_1+\beta_3)X$。
 故 $\beta_2$=两组\textbf{截距}之差，$\beta_3$=两组\textbf{斜率}之差。
 \underline{注意}：加入交互后 $\beta_1$ 是\textbf{基准组}（$D=0$）的斜率，\textbf{不是}全体平均效果；交互项显著才说明组间斜率/影响不同。`),
     F('jj12', 'regress', '模型设定与变量选择的必要性',
       R`建立多元回归模型时为什么要进行变量选择？选错变量有什么后果？`,
-      R`\underline{必要性}：需在「解释力」与「简洁」之间权衡——
+      R`**\underline{必要性}：** 需在「解释力」与「简洁」之间权衡——
 - 加入\textbf{多余变量}：损失自由度、增大估计方差、可能造成共线性，且 $R^2$ 必然虚高（$R^2$ 对变量个数单调不减）。
 - \textbf{遗漏重要变量}：产生\textbf{遗漏变量偏差}，估计有偏且不一致；偏差方向取决于遗漏变量与已含变量的相关性。
 \underline{权衡口径}：调正 $\bar R^2$ 对变量个数作惩罚；AIC/BIC 在拟合与复杂度间折中；检验单个系数显著性用 $t$、联合显著性用 $F$。
@@ -852,21 +944,21 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
 **风险**：数据驱动易过拟合，反复选择使 $p$ 值被低估；应以理论与经济含义为先。`),
     F('test17', 'testing', '两类错误与样本量的确定',
       R`简述假设检验的两类错误及其概率关系；若要同时控制显著性水平 $\alpha$ 并把犯 Ⅱ 类错误的概率压到 $\beta$，应如何确定样本量？`,
-      R`\textbf{两类错误}：Ⅰ 类错误——$H_0$ 为真却拒绝，$P(\text{Ⅰ 类})=\alpha$（显著性水平）；Ⅱ 类错误——$H_0$ 不真却不拒绝，$P(\text{Ⅱ 类})=\beta$（$1-\beta$ 称检验功效）。
+      R`**\textbf{两类错误}：** Ⅰ 类错误——$H_0$ 为真却拒绝，$P(\text{Ⅰ 类})=\alpha$（显著性水平）；Ⅱ 类错误——$H_0$ 不真却不拒绝，$P(\text{Ⅱ 类})=\beta$（$1-\beta$ 称检验功效）。
 \underline{关系}：$n$ 固定时 $\alpha$ 与 $\beta$ 此消彼长（$\alpha$ 越小临界值越靠外，越难拒绝、$\beta$ 越大）；同时压低两者的唯一途径是\underline{增大样本量} $n$。
-\underline{样本量公式}（正态总体、单侧检验、可检测差异 $\delta$）：$$n=\left[\dfrac{(z_\alpha+z_\beta)\,\sigma}{\delta}\right]^{2}\quad(\text{双侧用 } z_{\alpha/2})$$ 例：$\alpha=0.05$、$\beta=0.10$、$\sigma=1$、$\delta=0.5$ 时 $n=\left[\dfrac{1.645+1.282}{0.5}\right]^2\approx34.3$，故 $n\ge35$。
+\underline{样本量公式}（正态总体、单侧检验、可检测差异 $\delta$）：$$n=\left[\dfrac{(z_\alpha+z_\beta)\,\sigma}{\delta}\right]^{2}\quad(\text{双侧用 } z_{\alpha/2})$$ 
 \textbf{易混}：$p$ 值是在给定数据下犯 Ⅰ 类错误的条件度量，与 $\beta$ 无关；功效分析要在收集数据前做。`),
     // ============ 补充：茆诗松教材补全（v1.35.0） ============
     F('pb13', 'prob_basic', '相互独立与两两独立',
       R`相互独立与两两独立的区别`,
-      R`\textbf{两两独立}：$P(AB)=P(A)P(B)$、$P(AC)=P(A)P(C)$、$P(BC)=P(B)P(C)$ 三式成立。
+      R`**\textbf{两两独立}：** $P(AB)=P(A)P(B)$、$P(AC)=P(A)P(C)$、$P(BC)=P(B)P(C)$ 三式成立。
 \textbf{相互独立}：以上三式\textbf{再加} $P(ABC)=P(A)P(B)P(C)$，共四式。
 相互独立 $\Rightarrow$ 两两独立，\textbf{反之不成立}。经典反例：掷两枚均匀硬币，$A$=第一枚正面、$B$=第二枚正面、$C$=两枚结果相同——两两独立，但 $P(ABC)=\frac14\ne\frac18=\frac12\cdot\frac12\cdot\frac12$。
 - 两两独立时 $P(ABC)$ 可能大于、小于或等于 $P(A)P(B)P(C)$——必须单独验证。
 - 实际推断常默认「相互独立」：题目说「独立重复」即指相互独立。`),
     F('ll08', 'limit', '依概率收敛与按分布收敛',
       R`依概率收敛与按分布收敛的定义及关系`,
-      R`\textbf{依概率收敛}：$\forall\varepsilon>0$，$P(|X_n-X|\ge\varepsilon)\to 0\ (n\to\infty)$，记 $X_n\overset{P}{\longrightarrow}X$——$X_n$ 大幅偏离 $X$ 的可能性随 $n$ 消失。
+      R`**\textbf{依概率收敛}：** $\forall\varepsilon>0$，$P(|X_n-X|\ge\varepsilon)\to 0\ (n\to\infty)$，记 $X_n\overset{P}{\longrightarrow}X$——$X_n$ 大幅偏离 $X$ 的可能性随 $n$ 消失。
 \textbf{按分布收敛}（弱收敛）：$X_n$ 的分布函数在 $X$ 的每个连续点处收敛于 $F(x)$，记 $X_n\overset{d}{\longrightarrow}X$——只看分布形状。
 - 关系：依概率收敛 $\Rightarrow$ 按分布收敛，反之\textbf{不成立}（$X$ 与 $-X$ 同分布即可作反例）。
 - 两大极限定理的严格语言：大数定律 = $\bar X_n\overset{P}{\to}\mu$（依概率）；中心极限定理 = 标准化和 $\overset{d}{\to}N(0,1)$（按分布）。
@@ -894,13 +986,16 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
 - 与 $\bar X$、$S$ 相比：计算快、稳健，但统计效率低（同等 $n$ 下信息利用不足）。`),
     F('sm14', 'sampling', '频数频率表与直方图',
       R`如何由样本数据作频率直方图？`,
-      R`步骤：① 由 $x_{(1)},x_{(n)}$ 确定数据范围；② 等宽分组（组数经验取 $k\approx\sqrt n$ 或斯特古斯公式）；③ 数各组的频数 $n_i$，算频率 $f_i=n_i/n$ 与「频率/组距」；④ 以组距为宽、「频率/组距」为高画矩形。
+      R`步骤：① 由 $x_{(1)},x_{(n)}$ 确定数据范围；
+② 等宽分组（组数经验取 $k\approx\sqrt n$ 或斯特古斯公式）；
+③ 数各组的频数 $n_i$，算频率 $f_i=n_i/n$ 与「频率/组距」；
+④ 以组距为宽、「频率/组距」为高画矩形。
 - \textbf{纵轴必须是频率/组距}：这样各矩形面积 = 组内频率，全部矩形面积之和为 1——直方图整体近似\textbf{密度曲线} $f(x)$（面积法估计分布）。
 - 纵轴若用频率，图形形状相同但面积不归一，不能当作密度估计。
 - 茎叶图：把每个数据拆成「茎（高位）+ 叶（末位）」按行排列——等价于保留原始数字的直方图，样本量小时信息不丢失。`),
     F('nc18', 'numchar', '偏度与峰度',
       R`偏度系数与峰度系数的定义与解读`,
-      R`\textbf{偏度}（三阶标准化矩）：$$\mathrm{Sk}=\frac{E[(X-\mu)^3]}{\sigma^3}$$ 衡量\textbf{不对称性}：右偏（右尾长、峰在左）为正；左偏为负；对称分布为 0（正态 $\mathrm{Sk}=0$）。
+      R`**\textbf{偏度}（三阶标准化矩）：** $$\mathrm{Sk}=\frac{E[(X-\mu)^3]}{\sigma^3}$$ 衡量\textbf{不对称性}：右偏（右尾长、峰在左）为正；左偏为负；对称分布为 0（正态 $\mathrm{Sk}=0$）。
 \textbf{峰度}（四阶标准化矩减 3）：$$\mathrm{Kur}=\frac{E[(X-\mu)^4]}{\sigma^4}-3$$ 衡量\textbf{尾部厚度}（以正态为 0 基准）：$\mathrm{Kur}>0$ 尖峰厚尾（如 $t$ 分布、拉普拉斯分布）；$\mathrm{Kur}<0$ 平峰薄尾（如均匀分布）。
 - 快速判断偏态方向：均值与中位数比较——右偏时 $\bar X>Me$（长尾把均值拉向右侧）。
 - 样本偏度/样本峰度（用三、四阶样本中心矩代入）是正态性初判的常用统计量。
@@ -912,15 +1007,7 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
 - 二维正态的五个参数 $(\mu_1,\mu_2;\sigma_1^2,\sigma_2^2;\rho)$ 中 $\mathrm{Cov}(X,Y)=\rho\,\sigma_1\sigma_2$——由均值向量 + 协方差矩阵完全刻画。
 - $n$ 维正态的重要性质：各分量相互独立 $\Leftrightarrow$ $\Sigma$ 为对角阵（两两不相关即独立）——只对正态成立。
 - 线性变换：$Y=AX$（$A$ 常数矩阵）时 $\mathrm{Cov}(Y)=A\Sigma A^\top$。`),
-    F('nc20', 'numchar', '全方差公式',
-      R`全方差公式（方差分解）`,
-      R`$$\mathrm{Var}(X)=E\big[\mathrm{Var}(X\mid Y)\big]+\mathrm{Var}\big[E(X\mid Y)\big]$$
-方差 = 「组内方差的平均」 + 「组间方差」。
-- 记忆锚：与全概率公式的期望版 $E(X)=E\big[E(X\mid Y)\big]$ 配对——「条件期望的期望」与「条件方差的期望 + 条件期望的方差」。
-- 证明思路：把 $\mathrm{Var}(X)=E(X^2)-[E(X)]^2$ 按条件分布分层展开。
-- 应用：分层/聚类数据的方差分解（总波动有多少来自组间差异）；刻画「对 $Y$ 的了解程度如何削减 $X$ 的不确定性」。
-- 独立时 $\mathrm{Var}(X\mid Y)=\mathrm{Var}(X)$、$E(X\mid Y)$ 为常数——两项退化为 $\mathrm{Var}(X)+0$，自洽。`),
-    F('est23', 'estimation', '极大似然估计的不变性原则',
+        F('est23', 'estimation', '极大似然估计的不变性原则',
       R`极大似然估计的不变性原则`,
       R`若 $\hat\theta$ 是 $\theta$ 的 MLE，则 $g(\theta)$ 的 MLE 就是 $g(\hat\theta)$（$g$ 为任意函数；多对一对应时取使 $L$ 达到最大的那个像点）。
 - 免去对 $g(\theta)$ 重新构造似然与求导的麻烦——「先估参数，再代函数」。
@@ -928,7 +1015,7 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
 - 注意：不变性保证 MLE，\textbf{不}保证无偏——$g(\hat\theta)$ 的期望一般不等于 $g(\theta)$。`),
     F('est24', 'estimation', '单侧置信限',
       R`单侧置信下限与单侧置信上限`,
-      R`实际问题常只需「不低于 / 不高于」一端：
+      R`**实际问题常只需「不低于 / 不高于」一端：** 
 ① \textbf{单侧置信下限} $\underline\theta$：$P(\theta\ge\underline\theta)=1-\alpha$——如灯泡寿命、合格率的下限；
 ② \textbf{单侧置信上限} $\bar\theta$：$P(\theta\le\bar\theta)=1-\alpha$——如废品率、有害物含量的上限。
 构造：与双侧区间用\textbf{同一个枢轴量}，区别只在把 $\alpha/2$ 换成 $\alpha$。正态 $\sigma^2$ 已知时，$\mu$ 的 $1-\alpha$ 单侧置信下限为 $\bar x-z_{\alpha}\dfrac{\sigma}{\sqrt n}$（双侧区间用 $z_{\alpha/2}$）。
@@ -938,11 +1025,11 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
       R`ANOVA 的 $F$ 显著只说明均值不全相等，不指明哪一对不同，需逐对比较，即多重比较。
 **家族错误率**：做 $m$ 次独立检验，至少一次误拒的概率为 $1-(1-\alpha)^{m}$，随 $m$ 膨胀；控制的是整族而非单次错误率。
 **Bonferroni**：每次用 $\alpha/m$ 作阈值，保证家族错误率不超过 $\alpha$，但保守。
-**其他**：LSD 用共同组内方差 $S_w^{2}$ 定临界差，不校正家族错误率；Tukey、Scheffé 分别控制所有两两比较与任意线性组合的错误率。
-**选型**：事先指定的少数比较可用 LSD；数据驱动的大量比较须用 Tukey/Scheffé/Bonferroni。`),
+**LSD**：用共同组内方差 $S_w^{2}$ 定临界差，不校正家族错误率，只适合事先指定的少数比较。
+Tukey 与 Scheffé 的公式、适用条件见「Tukey HSD 与 Scheffé 的公式与选型」卡。`),
     F('reg14', 'regress', '一元非线性回归',
       R`常见可线性化的一元非线性回归曲线`,
-      R`散点呈曲线形态时：选曲线类型 $\to$ \textbf{变量替换}化为线性 $\to$ 最小二乘 $\to$ 反解回原变量。常见曲线：
+      R`**散点呈曲线形态时：** 选曲线类型 $\to$ \textbf{变量替换}化为线性 $\to$ 最小二乘 $\to$ 反解回原变量。常见曲线：
 ① 双曲线 $\dfrac1y=a+\dfrac bx$（令 $y'=\dfrac1y,\ x'=\dfrac1x$）；
 ② 对数曲线 $y=a+b\ln x$（令 $x'=\ln x$）；
 ③ 指数曲线 $y=ae^{bx}$（两边取对数：$\ln y=\ln a+bx$）；
@@ -955,7 +1042,9 @@ $$\bar D\pm t_{\alpha/2}(n-1)\frac{S_D}{\sqrt n}$$
     // ---- pb14 事件域（σ-域）与概率空间 ----
     F('pb14', 'prob_basic', '事件域（σ-域）与概率空间',
       R`事件域（$\sigma$-域）的定义与推论是什么？概率空间由哪三部分组成？`,
-      R`**事件域**：$\Omega$ 上的集族 $\mathcal{F}$ 满足 ① $\Omega\in\mathcal{F}$；② $A\in\mathcal{F}\Rightarrow\bar A\in\mathcal{F}$；③ 可列并封闭 $A_1,A_2,\dots\in\mathcal{F}\Rightarrow\bigcup A_n\in\mathcal{F}$。
+      R`**事件域**：$\Omega$ 上的集族 $\mathcal{F}$ 满足 ① $\Omega\in\mathcal{F}$；
+② $A\in\mathcal{F}\Rightarrow\bar A\in\mathcal{F}$；
+③ 可列并封闭 $A_1,A_2,\dots\in\mathcal{F}\Rightarrow\bigcup A_n\in\mathcal{F}$。
 **推论**：对可列交、差、有限并/交封闭，$\varnothing\in\mathcal{F}$。
 **概率空间**：$(\Omega,\mathcal{F},P)$ 配套，只有 $A\in\mathcal{F}$ 才谈 $P(A)$；概率有连续性 $A_n\uparrow A\Rightarrow P(A_n)\uparrow P(A)$。
 **为什么**：公理化把事件限定为可测集，避免不可测集使概率无从定义；第③条必须是可列并，不能放宽为任意并。`),
@@ -991,7 +1080,7 @@ $$Q(\theta\mid\theta^{(t)})=E_{\theta^{(t)}}[\ell_c(\theta)\mid Y];$$
     F('reg15', 'regress', '方差齐性检验：Hartley $F_{max}$ 法',
       R`Hartley $F_{\max}$ 方差齐性检验怎么做？与 Bartlett 检验如何取舍？`,
       R`**设定**：$s$ 个水平、每水平 $r$ 次重复，组内方差 $s_i^{2}$、自由度 $f=r-1$，检验 $H_0:\sigma_1^{2}=\cdots=\sigma_s^{2}$。
-**统计量**：$F_{\max}=\frac{\max_i s_i^{2}}{\min_i s_i^{2}}$，超过 $F_{\max,1-\alpha}(s,f)$ 拒绝；分布只依赖 $(s,f)$，需查表，要求各组样本量相同。
+**统计量**：$F_{\max}=\frac{\max_i s_i^{2}}{\min_i s_i^{2}}$，超过 $F_{\max,\alpha}(s,f)$ 拒绝；分布只依赖 $(s,f)$，需查表，要求各组样本量相同。
 **Bartlett 检验**：用各组方差的对数加权构造 $\chi^{2}$ 统计量，可用于不平衡数据，但对非正态同样敏感。
 **取舍**：$F_{\max}$ 简单，$s\le5$ 且样本量相近时稳妥；一般情形优先 Bartlett；两者都怕非正态，拒绝时改用 Welch 或秩检验。
 **易混**：它只比最大最小两个方差，不是两方差比的 $F$ 检验。`),
@@ -1017,7 +1106,9 @@ $$D(N)=\sum_{i}P(A_i)\big(1-P(A_i)\big)+2\sum_{i<j}\big[P(A_iA_j)-P(A_i)P(A_j)\b
       R`什么是辅助统计量？Basu 定理的条件、结论与边界是什么？`,
       R`**辅助统计量**：$A(X)$ 的分布不依赖 $\theta$，不含参数信息，与充分统计量恰好互补。
 **Basu 定理**：若 $T$ 是 $\theta$ 的完全充分统计量、$A$ 是辅助统计量，则 $T$ 与 $A$ 相互独立（需正则/可测条件）。
-**用法**：① 确认 $T$ 充分且完全；② 证 $A$ 的分布与 $\theta$ 无关；③ 直接得独立，不必算联合密度。
+**用法**：① 确认 $T$ 充分且完全；
+② 证 $A$ 的分布与 $\theta$ 无关；
+③ 直接得独立，不必算联合密度。
 **经典例**：正态中 $\bar X$ 与 $S^{2}$ 独立；$U(0,\theta)$ 中 $X_{(n)}$ 与 $X_{(1)}/X_{(n)}$ 独立。
 **边界**：缺完全性结论不成立（$U(0,\theta)$ 的 $X_{(1)}$ 与 $X_{(n)}$ 并不独立）；辅助统计量不必充分，充分统计量也不必辅助。`),
         
@@ -1074,13 +1165,17 @@ $$\hat\beta=\frac{\sum_{i=1}^{n}X_iY_i}{\sum_{i=1}^{n}X_i^{2}},\qquad D(\hat\bet
     F('xr04-2', 'testing', '一致最优势检验（UMP）',
       R`一致最优势检验的定义是什么？什么条件下存在？`,
       R`**定义**：对复合假设，若同一检验在 $H_1$ 的**每个** $\theta$ 上功效都不小于任意同水平检验，则称**一致最优势检验（UMP）**。
-**存在性**：① 单参**指数族** + 单侧假设（$H_0:\theta\le\theta_0$ 对 $H_1:\theta>\theta_0$）在**单调似然比（MLR）**下存在 UMP，拒绝域形如 $\{T(x)\ge c\}$（$T=\sum t(x_i)$ 充分统计量）；② 双边假设一般**不存在** UMP（$H_1$ 两侧要求相反的拒绝方向），改用**无偏检验（UMPU）**或似然比检验；③ 非指数族/多参问题常无 UMP。
+**存在性**：① 单参**指数族** + 单侧假设（$H_0:\theta\le\theta_0$ 对 $H_1:\theta>\theta_0$）在**单调似然比（MLR）**下存在 UMP，拒绝域形如 $\{T(x)\ge c\}$（$T=\sum t(x_i)$ 充分统计量）；
+② 双边假设一般**不存在** UMP（$H_1$ 两侧要求相反的拒绝方向），改用**无偏检验（UMPU）**或似然比检验；
+③ 非指数族/多参问题常无 UMP。
 **易混**：MLR 只是 UMP 存在的充分条件；UMP 要求对一切 $\theta_1\in\Theta_1$ 逐点最优，别与「局部最优」混同。`),
     // ---- xr05 广义似然比统计量与构造步骤 ----
     F('xr05', 'testing', '广义似然比统计量与构造步骤',
       R`广义似然比统计量怎么定义？构造拒绝域的三步是什么？`,
       R`**定义**：$\lambda(x)=\frac{\sup_{\theta\in\Theta_0}L(\theta;x)}{\sup_{\theta\in\Theta}L(\theta;x)}\in[0,1]$，拒绝域取 $\{\lambda\le\lambda_0\}$，等价用 $-2\ln\lambda$。
-**三步**：① 求全空间 MLE $\hat\theta$ 与 $H_0$ 下的 MLE $\hat\theta_0$；② 代入化简为某统计量的单调函数；③ 用精确分布或渐近 $\chi^{2}$ 定临界值。
+**三步**：① 求全空间 MLE $\hat\theta$ 与 $H_0$ 下的 MLE $\hat\theta_0$；
+② 代入化简为某统计量的单调函数；
+③ 用精确分布或渐近 $\chi^{2}$ 定临界值。
 **Wilks**：正则条件下 $-2\ln\lambda\xrightarrow{d}\chi^{2}(r)$，$r$ 为约束个数；小样本用精确分布。
 **易混**：$\lambda$ 取上确界而非某固定点的似然；含冗余参数时渐近式要修正自由度。`),
     // ---- ll11 Slutsky 定理与收敛的四则运算 ----
@@ -1130,7 +1225,7 @@ $$P\Big(\bigcap_{n}\bigcup_{k\ge n}\big\{|X_k-X|\ge\varepsilon\big\}\Big)=0\iff 
 **受约束估计**：在约束下最小化 $SSE$（Lagrange 乘子法或代入消元）得 $\hat\beta_R$ 与 $SSE_R$；无约束 OLS 给 $SSE_U$，恒有 $SSE_R\ge SSE_U$。
 **检验统计量**：$$F=\frac{(SSE_R-SSE_U)/q}{SSE_U/(n-k-1)}\ \sim\ F(q,\ n-k-1).$$
 **自由度口径（易错）**：分子自由度＝**约束个数** $q=k_U-k_R$，分母自由度＝残差自由度 $n-(k+1)$。
-**判读**：$F\ge F_{1-\alpha}$ 拒绝 $H_0$；$q=1$ 时 $F=t^{2}$。`),
+**判读**：$F\ge F_{\alpha}$ 拒绝 $H_0$；$q=1$ 时 $F=t^{2}$。`),
         
     
     F('est06-b', 'estimation', '边界型 MLE：参数出现在支撑里',
@@ -1163,7 +1258,8 @@ $$P\Big(\bigcap_{n}\bigcup_{k\ge n}\big\{|X_k-X|\ge\varepsilon\big\}\Big)=0\iff 
 **转移矩阵**：$P=(p_{ij})$ 行和为 $1$；$n$ 步转移概率是 $P^{n}$ 的 $(i,j)$ 元。
 **分布**：初始分布 $\pi_0$，则 $\pi_n=\pi_0P^{n}$。
 **首达时间**：$T=\min\{n\ge1:X_n=j\}$，$E(T\mid X_0=i)=1+\sum_{k\ne j}p_{ik}E(T\mid X_0=k)$，解线性方程组。
-**易错**：$P$ 与 $P^{n}$ 都按“行是出发状态”排列；吸收态 $p_{jj}=1$。`),
+**易错**：$P$ 与 $P^{n}$ 都按“行是出发状态”排列；吸收态 $p_{jj}=1$。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
     F('nc22', 'numchar', '报童模型：随机需求的期望利润最大化',
       R`报童（随机需求、单周期订货）模型怎么求最优订货量？`,
       R`**设定**：订货 $y$，需求 $D$ 的分布函数 $F$，单位进价 $c$、售价 $p$、残值 $s$（$p>c>s$）。
@@ -1189,7 +1285,7 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
       R`用蒙特卡洛方法算积分 $\theta=\int f(x)\,dx$ 的原理与误差是什么？`,
       R`**原理**：把积分写成期望 $\theta=\int_0^1 f(u)du=E[f(U)]$，$U\sim U(0,1)$；取 $n$ 个独立 $U_i$，$\hat\theta=\frac1n\sum f(U_i)$。
 **性质**：$E\hat\theta=\theta$（无偏）；$\operatorname{Var}(\hat\theta)=\frac1n\operatorname{Var}(f(U))$；由大数定律 $\hat\theta\to\theta$ a.s.。
-**误差**：由 CLT，$\hat\theta\approx N\big(\theta,\frac{\hat\sigma^{2}}{n}\big)$，近似 $1-\alpha$ 区间 $\hat\theta\pm z_{1-\alpha/2}\frac{\hat\sigma}{\sqrt n}$。
+**误差**：由 CLT，$\hat\theta\approx N\big(\theta,\frac{\hat\sigma^{2}}{n}\big)$，近似 $1-\alpha$ 区间 $\hat\theta\pm z_{\alpha/2}\frac{\hat\sigma}{\sqrt n}$。
 **改进**：分层、对偶变量、重要性抽样都能降方差；误差是 $O(n^{-1/2})$，与维数无关。`),
     F('nc24', 'numchar', '重要性抽样：无偏估计与方差',
       R`重要性抽样的估计量为什么无偏？方差与提议分布怎么选？`,
@@ -1211,15 +1307,37 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
 **等号**：当且仅当 $U$ 几乎必然是 $T$ 的函数。
 **用法**：先找一个粗糙无偏估计（如示性函数），对充分统计量条件化，得到只依赖 $T$ 的改进估计。
 **与 Lehmann–Scheffé 配合**：$T$ 充分完备时，$E(U\mid T)$ 是唯一 UMVUE。
-**易错**：条件化只降方差、不改无偏；$T$ 不必完备，完备性用来保证唯一。`),
-    F('test18', 'testing', '概念速查：MVUE / 两类错误 / 非参数 / 复相关',
-      R`MVUE、两类错误、非参数检验、复相关系数平方分别是什么？`,
-      R`**MVUE**：方差一致最小的无偏估计（最小方差无偏估计），由充分完备统计量 + Lehmann–Scheffé 求得。
-**两类错误**：第一类“弃真”$P(\text{拒绝}\mid H_0\text{真})=\alpha$；第二类“取伪”$P(\text{接受}\mid H_1\text{真})=\beta$；功效 $=1-\beta$。
-**非参数检验**：不假定总体分布族，用秩、符号等构造统计量（如 Wilcoxon 秩和、符号检验），稳健但功效略低。
-**复相关系数平方**：$R^{2}=\frac{ESS}{TSS}=1-\frac{RSS}{TSS}$，度量回归对 $Y$ 的解释比例，也等于 $Y$ 与 $\hat Y$ 相关系数的平方。
-**易混**：$\alpha$ 由研究者设定，$\beta$ 随 $n$、效应、$\alpha$ 变化；$R^{2}$ 高不代表因果。`),
+**易错**：条件化只降方差、不改无偏；$T$ 不必完备，完备性用来保证唯一。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
+    F('rv22', 'dist', '随机变量的定义',
+      R`什么是随机变量？它与样本空间、分布函数是什么关系？`,
+      R`**定义**：随机变量 $X$ 是定义在样本空间 $\Omega$ 上的实值函数 $X=X(\omega)$，且对任意实数 $x$，$\{\omega:X(\omega)\le x\}$ 是事件。
+**离散型**：取值可列；**连续型**：存在密度 $f$，使 $P(X\in B)=\int_B f(x)\,dx$。
+**分布函数**：$F(x)=P(X\le x)$ 完整刻画 $X$ 的分布。
+**易混**：随机变量是函数，不是数；要区分 $X(\omega)$ 的取值与 $X$ 的分布。`),
+
+    F('mv15', 'multidim', '二维随机变量的定义',
+      R`什么是二维随机变量？联合分布函数如何定义？`,
+      R`**定义**：$(X,Y)$ 是定义在 $\Omega$ 上、取值于 $\mathbb{R}^{2}$ 的向量函数，且对任意 $x,y$，$\{X\le x,\ Y\le y\}$ 是事件。
+**联合分布函数**：$F(x,y)=P(X\le x,\ Y\le y)$。
+**边缘**：$F_X(x)=F(x,+\infty)$，$F_Y(y)=F(+\infty,y)$。
+**易混**：联合分布决定边缘分布；边缘分布一般不能决定联合分布（除非独立）。`),
+
+    F('sm15', 'sampling', '统计量与样本矩',
+      R`什么是统计量？样本原点矩、样本中心矩如何定义？`,
+      R`**统计量**：不含任何未知参数的样本函数 $T(X_1,\dots,X_n)$。
+**样本原点矩**：$A_k=\dfrac{1}{n}\sum_{i=1}^{n}X_i^{k}$；**样本中心矩**：$B_k=\dfrac{1}{n}\sum_{i=1}^{n}(X_i-\bar X)^{k}$。
+**常用**：$\bar X=A_1$；样本方差 $S^{2}=\dfrac{1}{n-1}\sum_{i=1}^{n}(X_i-\bar X)^{2}$。
+**易混**：统计量不能含未知参数；$S^{2}$ 分母取 $n-1$ 才无偏。`),
+
+    F('test19', 'testing', '检验统计量',
+      R`什么是检验统计量？它与拒绝域、$p$ 值是什么关系？`,
+      R`**定义**：用于检验原假设、只依赖样本且在原假设下有已知分布的统计量。
+**拒绝域**：使 $H_0$ 被拒绝的检验统计量取值集合。
+**$p$ 值**：在原假设下，检验统计量取到当前值或更极端值的概率。
+**易混**：检验统计量与估计量不同，前者要构造已知分布；$p$ 值不是“原假设为真的概率”。`),
   ];
+
 
   const META = {
     pb01: [4, '概率基本概念'],
@@ -1344,7 +1462,7 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     pb13: [4, '相互独立与两两独立'],
     ll08: [4, '依概率收敛'], ll09: [3, '李雅普诺夫CLT'],
     sm12: [5, '两正态总体抽样分布'], sm13: [3, '中位数与极差'], sm14: [3, '直方图'],
-    nc18: [3, '偏度与峰度'], nc19: [4, '协方差矩阵'], nc20: [4, '全方差公式'],
+    nc18: [3, '偏度与峰度'], nc19: [4, '协方差矩阵'],
     est23: [3, 'MLE不变性'], est24: [3, '单侧置信限'],
     reg13: [3, '多重比较'], reg14: [3, '非线性回归'],
     reg07: [4, '回归系数显著性检验'],
@@ -1387,6 +1505,7 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     xt13: [4, '非参数检验（秩和）'],
     xt14: [4, '分布拟合检验（K-S/χ²）'],
     xt15: [4, '列联表独立性检验'],
+    xt16: [4, '卡方同质性检验'],
     ys01: [5, '解题方法论'], ys02: [5, '解题方法论'], ys03: [5, '解题方法论'], ys04: [5, '解题方法论'], ys05: [5, '解题方法论'],
     jj01: [4, '几何概型计算'], jj02: [4, '二维变换'], jj03: [4, '成对样本区间估计'],
     jj06: [4, '高斯-马尔可夫定理'], jj08: [4, '异方差与 GLS'], jj09: [4, '自相关与 DW'],
@@ -1440,9 +1559,20 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     'xt10-b': [4, 'Var(β̂) 推导'],
     'reg05-b': [4, '正规方程与投影'],
     'est06-b': [4, '边界型 MLE'],
+    rv21: [4, '几何分布无记忆性'],
+    mv13: [4, '二维正态独立与不相关'],
+    mv14: [4, '联合分布函数性质'],
   };
 
   // ============ 经典例题 ============
+  // T216：按骨架缺口补充卡的星级/题型
+  Object.assign(META, {
+    rv22: [4, '概念·随机变量定义'],
+    mv15: [4, '概念·二维随机变量'],
+    sm15: [4, '概念·统计量与样本矩'],
+    test19: [4, '概念·检验统计量']
+  });
+
   const EXAMPLE = {
     "pb01": {"q":"考虑一个包含三个孩子的家庭。假设每个孩子的性别取值服从参数为 $p=\\frac12$ 的伯努利分布（生男、生女的概率均为 $\\frac12$），且各次生育相互独立。求：(1) 该家庭中最多有 1 个女孩的概率；(2) 三个孩子既有男孩又有女孩的概率","a":"样本空间 $\\Omega=\\{BBB,\\ BBG,\\ BGB,\\ GBB,\\ BGG,\\ GBG,\\ GGB,\\ GGG\\}$，$|\\Omega|=2^{3}=8$（古典概型，每个基本事件概率 $\\frac18$）。\n(1) 设 $X$ 为女孩个数，事件 $\\{X\\le1\\}=\\{X=0\\}\\cup\\{X=1\\}$ 是两个互斥事件之并，由加法公式\n$$P(X\\le1)=P(X=0)+P(X=1)=\\frac18+\\frac38=\\frac12$$\n(2) “既有男孩又有女孩”的对立事件是“全是男孩或全是女孩”：\n$$P(B)=1-P(B^{c})=1-\\frac28=\\frac34$$","src":"2026 复旦大学 432 统计学真题"},
     "pb02": {"q":"从 $1,2,\\dots,10$ 中不放回地随机取 3 个数字。求：(1) 最小数字是 5 的概率；(2) 最大数字是 5 的概率","a":"样本点总数 $C_{10}^{3}=120$。\n(1) 最小为 5：必取 5，另两个取自 $\\{6,7,8,9,10\\}$，$P=\\dfrac{C_{5}^{2}}{C_{10}^{3}}=\\dfrac{10}{120}=\\dfrac{1}{12}$。\n(2) 最大为 5：必取 5，另两个取自 $\\{1,2,3,4\\}$，$P=\\dfrac{C_{4}^{2}}{C_{10}^{3}}=\\dfrac{6}{120}=\\dfrac{1}{20}$。","src":"2018 复旦大学 432 统计学真题"},
@@ -1453,7 +1583,6 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     "pb07": {"q":"接上题，从全厂产品中任取 1 件已知是次品，求它来自甲车间的概率","a":"由贝叶斯公式：\n$$P(\\text{甲}\\,|\\,\\text{次})=\\frac{P(\\text{甲})P(\\text{次}\\,|\\,\\text{甲})}{P(\\text{次})}=\\frac{0.45\\times0.04}{0.035}\\approx0.5143$$","src":"考研数学真题（贝叶斯公式）"},
     "pb08": {"q":"三个人独立地同时破译同一密码，三人能破译的概率分别为 $\\frac15,\\ \\frac13,\\ \\frac14$。求此密码能够被破译的概率","a":"密码被破译 = 至少一人破译。利用独立性取对立事件：\n$$P(\\text{被破译})=1-P(\\text{三人均未破译})=1-\\left(1-\\frac15\\right)\\left(1-\\frac13\\right)\\left(1-\\frac14\\right)=1-\\frac45\\cdot\\frac23\\cdot\\frac34=1-\\frac25=\\frac35$$","src":"2016 复旦大学 432 统计学真题","a2":"巧解（容斥/加法公式）：设 $A,B,C$ 为三人各自破译成功，所求\n$$P(A\\cup B\\cup C)=P(A)+P(B)+P(C)-P(AB)-P(AC)-P(BC)+P(ABC)$$\n由独立性 $=\\dfrac15+\\dfrac13+\\dfrac14-\\dfrac1{15}-\\dfrac1{20}-\\dfrac1{12}+\\dfrac1{60}=\\dfrac35$。"},
     "pb09": {"q":"设 $P(A)=0.3$，且 $A,B$ 互不相容，$P(B)=0.4$，求 $P(B\\,|\\,\\bar{A})$","a":"由 $A,B$ 互不相容，$AB=\\varnothing$，故 $B\\bar{A}=B$。利用对立事件 $\\bar{A}$：\n$$P(B\\,|\\,\\bar{A})=\\frac{P(B\\bar{A})}{P(\\bar{A})}=\\frac{P(B)}{1-P(A)}=\\frac{0.4}{0.7}=\\frac47$$","src":"2022 南开大学 432 统计学真题"},
-    "pb10": {"q":"$A,B,C$ 都是事件，下列关于事件运算的表达式，正确的是（  ）\\\\\nA. $(A-B)-C=A-(B-C)$　B. 若 $AC=\\varnothing,\\ B\\subset A$，则 $BC=\\varnothing$\\\\\nC. $(A\\cup B)-B=A$　D. $(A-B)+B=A$","a":"选 B。因 $B\\subset A$ 且 $AC=\\varnothing$，故 $BC\\subset AC=\\varnothing$，即 $BC=\\varnothing$（互斥关系的传递性）。\n反例排除：C 中 $(A\\cup B)-B=A-B\\ne A$；D 中 $(A-B)+B=A\\cup B\\ne A$；A 一般不成立。","src":"2023 上海财经大学 432 统计学真题"},
     "pb11": {"q":"在自然数集 $\\mathbb{N}$ 上定义概率测度：$P(\\{n\\})=\\dfrac{6}{\\pi^{2}n^{2}}$。\\\\\n(1) 对 $p\\in\\mathbb{N}^{+}$，定义 $p\\mathbb{N}^{+}=\\{pk:k\\in\\mathbb{N}^{+}\\}$，求 $P(p\\mathbb{N}^{+})$；\\\\\n(2) 若 $p,q$ 为不相等的质数，证明事件 $p\\mathbb{N}^{+}$ 与 $q\\mathbb{N}^{+}$ 相互独立","a":"(1) 由可列可加性（概率公理）：\n$$P(p\\mathbb{N}^{+})=\\sum_{k=1}^{\\infty}\\frac{6}{\\pi^{2}(pk)^{2}}=\\frac{6}{\\pi^{2}p^{2}}\\sum_{k=1}^{\\infty}\\frac{1}{k^{2}}=\\frac{6}{\\pi^{2}p^{2}}\\cdot\\frac{\\pi^{2}}{6}=\\frac{1}{p^{2}}$$\n(2) $p,q$ 为不同质数时 $p\\mathbb{N}^{+}\\cap q\\mathbb{N}^{+}=pq\\mathbb{N}^{+}$，故\n$$P(p\\mathbb{N}^{+}\\cap q\\mathbb{N}^{+})=P(pq\\mathbb{N}^{+})=\\frac{1}{p^{2}q^{2}}=P(p\\mathbb{N}^{+})\\,P(q\\mathbb{N}^{+})$$\n即两事件相互独立。","src":"2026 复旦大学 432 统计学真题"},
     "rv01": {"q":"设 $\\xi\\sim N(0,1)$，$\\eta\\sim b(1,\\frac12)$，且 $\\xi,\\eta$ 相互独立，$Z=\\xi+\\eta$。(1) 判别 $Z$ 是否为连续型随机变量并证明；(2) 求 $Z$ 的分布函数 $F_Z(z)$","a":"(1) 对任意 $z_0$，$P(Z=z_0)=\\frac12P(\\xi=z_0)+\\frac12P(\\xi=z_0-1)=0$，故 $Z$ 为连续型随机变量（绝对连续测度与任意概率测度的卷积仍绝对连续）。\n(2) 由全概率公式：\n$$F_Z(z)=P(Z\\le z)=\\frac12P(\\xi\\le z)+\\frac12P(\\xi+1\\le z)=\\frac12\\Phi(z)+\\frac12\\Phi(z-1)$$\n其中 $\\Phi$ 为标准正态分布函数。","src":"2026 复旦大学 432 统计学真题"},
     "rv02": {"q":"以下哪条不是概率的公理化定义中概率函数的性质？\\\\\nA. 有限可加性　B. 次可加性　C. 单调性　D. 右连续性","a":"选 D。概率函数的性质有次可加性、单调性、有限可加性、连续性（上/下连续）等；右连续性是\\textbf{分布函数}的性质（单调不减、$F(-\\infty)=0$、$F(+\\infty)=1$、右连续），并非概率函数独有的性质。","src":"2018 中山大学 432 统计学真题"},
@@ -1495,7 +1624,7 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     "nc07": {"q":"设随机变量 $X$ 与 $Y$ 的相关系数为 $0.5$，且 $E(X)=E(Y)=0$，$E(X^{2})=E(Y^{2})=2$。求 $E[(X+Y)^{2}]$","a":"由 $E(X)=E(Y)=0$，$D(X)=E(X^{2})=2$，$D(Y)=2$。$\\mathrm{Cov}(X,Y)=\\rho\\sqrt{D(X)D(Y)}=0.5\\times2=1$，且 $E(XY)=\\mathrm{Cov}(X,Y)+E(X)E(Y)=1$。\n$$E[(X+Y)^{2}]=E(X^{2})+E(Y^{2})+2E(XY)=2+2+2=6$$","src":"考研数学真题（相关系数）"},
     "nc08": {"q":"设随机变量 $X$ 的概率密度为 $f(x)=6x(1-x),\\ 0<x<1$，则 $X$ 的三阶中心矩 $E(X-EX)^{3}=$（  ）\\\\\nA. $-\\frac1{32}$　B. 0　C. $\\frac1{10}$　D. $\\frac12$","a":"$E(X)=\\int_0^1 6x^{2}(1-x)\\,dx=6\\left(\\frac13-\\frac14\\right)=\\frac12$，且密度 $f(x)$ 关于 $x=\\frac12$ 对称。\n三阶中心矩 $\\mu_3=E[(X-\\frac12)^{3}]$，而 $(x-\\frac12)^{3}$ 为关于 $x=\\frac12$ 的奇函数，故\n$$E(X-EX)^{3}=0$$\n选 B。","src":"2024 考研数学三真题"},
     "nc10": [{"q":"设 $(X_1,\\dots,X_n)$ 服从 $n$ 维正态分布。证明：各分量相互独立的充要条件是它们两两互不相关","a":"独立 $\\Rightarrow$ 不相关显然。反之，若两两不相关，则协方差矩阵 $\\Sigma$ 为对角阵，其逆 $\\Sigma^{-1}$ 亦为对角阵，联合密度 $f(\\mathbf{x})$ 的二次型中不含交叉项，可分解为各边缘正态密度之积，故各分量相互独立。","src":"2013 年人大 805 统计学真题"},{"q":"对于两个都只取两个值的随机变量 $X,Y$，证明：$X$ 与 $Y$ 相互独立当且仅当它们不相关","a":"独立 $\\Rightarrow$ 不相关显然。反之，设 $X\\in\\{x_1,x_2\\}$、$Y\\in\\{y_1,y_2\\}$，记示性函数 $I_X=\\dfrac{X-x_1}{x_2-x_1}$、$I_Y=\\dfrac{Y-y_1}{y_2-y_1}$。$X,Y$ 都是其示性变量的线性函数，故 $\\mathrm{Cov}(X,Y)=0\\Rightarrow\\mathrm{Cov}(I_X,I_Y)=0\\Rightarrow P(X=x_2,Y=y_2)=P(X=x_2)P(Y=y_2)$；其余三种组合同理成立，故 $X,Y$ 独立。","src":"2016 复旦大学 432 统计学真题"}],
-    "nc11": {"q":"设 $X,Y$ 为两个相关的随机变量且二阶矩存在。验证条件方差分解公式 $\\mathrm{Var}(Y)=E[\\mathrm{Var}(Y\\,|\\,X)]+\\mathrm{Var}[E(Y\\,|\\,X)]$，并说明其含义","a":"由全期望公式 $E(Y)=E[E(Y|X)]$、$E(Y^{2})=E[E(Y^{2}|X)]$：\n$$E[\\mathrm{Var}(Y|X)]=E\\{E(Y^{2}|X)-[E(Y|X)]^{2}\\}=E(Y^{2})-E\\{[E(Y|X)]^{2}\\}$$\n$$\\mathrm{Var}[E(Y|X)]=E\\{[E(Y|X)]^{2}\\}-[E(Y)]^{2}$$\n两式相加得 $\\mathrm{Var}(Y)=E(Y^{2})-[E(Y)]^{2}$。含义：总方差 = 组内（条件）方差的期望 + 组间（条件期望的）方差。","src":"2013 年人大 805 统计学真题"},
+    "nc11": {"q":"设 $X,Y$ 为两个相关的随机变量且二阶矩存在。验证条件方差分解公式 $\\mathrm{Var}(Y)=E[\\mathrm{Var}(Y\\,|\\,X)]+\\mathrm{Var}[E(Y\\,|\\,X)]$，并说明其含义","a":"由全期望公式 $E(Y)=E[E(Y|X)]$、$E(Y^{2})=E[E(Y^{2}|X)]$：\n$$E[\\mathrm{Var}(Y|X)]=E\\{E(Y^{2}|X)-[E(Y|X)]^{2}\\}=E(Y^{2})-E\\{[E(Y|X)]^{2}\\}$$\n$$\\mathrm{Var}[E(Y|X)]=E\\{[E(Y|X)]^{2}\\}-[E(Y)]^{2}$$\n两式相加得 $\\mathrm{Var}(Y)=E(Y^{2})-[E(Y)]^{2}$。\n含义：总方差 = 组内（条件）方差的期望 + 组间（条件期望的）方差。","src":"2013 年人大 805 统计学真题"},
     "nc12": {"q":"设 $X\\sim N(-1,1)$，$Y\\sim N(1,2)$，若 $X$ 与 $X+2Y$ 不相关，则 $X$ 与 $X-Y$ 的相关系数为（  ）\\\\\nA. $\\frac13$　B. $\\frac12$　C. $\\frac23$　D. $\\frac34$","a":"由协方差的线性性（双线性）：\n$$\\mathrm{Cov}(X,X+2Y)=D(X)+2\\mathrm{Cov}(X,Y)=0\\ \\Rightarrow\\ \\mathrm{Cov}(X,Y)=-\\frac12$$\n$$\\mathrm{Cov}(X,X-Y)=D(X)-\\mathrm{Cov}(X,Y)=1+\\frac12=\\frac32$$\n$$D(X-Y)=D(X)+D(Y)-2\\mathrm{Cov}(X,Y)=1+2+1=4$$\n$$\\rho(X,X-Y)=\\frac{3/2}{\\sqrt{1\\times4}}=\\frac34$$\n选 D。","src":"2025 考研数学三真题"},
     "nc13": {"q":"求二项分布、$(a,b)$ 上均匀分布、伽马分布的期望和方差","a":"二项分布 $B(n,p)$：$E=np$，$D=np(1-p)$；\n均匀分布 $U(a,b)$：$E=\\dfrac{a+b}{2}$，$D=\\dfrac{(b-a)^{2}}{12}$；\n伽马分布 $Ga(\\alpha,\\lambda)$（密度 $f(x)=\\frac{\\lambda^{\\alpha}}{\\Gamma(\\alpha)}x^{\\alpha-1}e^{-\\lambda x}$）：$E=\\dfrac{\\alpha}{\\lambda}$，$D=\\dfrac{\\alpha}{\\lambda^{2}}$。","src":"2018 复旦大学 432 统计学真题"},
     "nc14": {"q":"设 $Y$ 是非负随机变量，且 $0<Var(Y)<\\infty$，证明：$P(Y>0)\\ge\\dfrac{(EY)^{2}}{E(Y^{2})}$","a":"对 $Y\\cdot I\\{Y>0\\}$ 用柯西-施瓦茨不等式：\n$$EY=E[Y\\cdot I\\{Y>0\\}]\\le\\sqrt{E(Y^{2})}\\cdot\\sqrt{E[I\\{Y>0\\}^{2}]}=\\sqrt{E(Y^{2})\\,P(Y>0)}$$\n两边平方即得\n$$P(Y>0)\\ge\\frac{(EY)^{2}}{E(Y^{2})}$$\n（恰为马尔可夫型（帕莱-齐格蒙德）不等式的变形。）","src":"2023 复旦大学 432 统计学真题"},
@@ -1567,7 +1696,6 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     "reg10": {"q":"设 $(X_i,Y_i)^{T}$ i.i.d. 服从二元正态 $N_2(\\mu,\\Sigma)$，$i=1,\\dots,n$，$\\Sigma=\\begin{pmatrix}\\sigma_1^{2}&\\rho\\sigma_1\\sigma_2\\\\\\rho\\sigma_1\\sigma_2&\\sigma_2^{2}\\end{pmatrix}$。(1) 考虑检验问题 $H_0:\\rho=0$，给出其似然比检验并指出检验统计量 $T$；(2) 基于 $T$ 构造水平为 $\\alpha$ 的拒绝域","a":"$H_0:\\rho=0$ 即两变量独立。二元正态的极大似然估计给出 $\\hat\\rho=r$（样本相关系数），似然比检验等价于对 $r$ 检验。在 $H_0$ 下\n$$T=\\frac{r\\sqrt{n-2}}{\\sqrt{1-r^{2}}}\\sim t(n-2)$$\n(2) $T$ 是 $r$ 的单调递增函数，故拒绝域为 $|T|>t_{\\alpha/2}(n-2)$（等价于 $|r|>r_{\\alpha}$；亦可用 Fisher 变换 $z=\\frac12\\ln\\frac{1+r}{1-r}\\approx N(0,\\frac{1}{n-3})$ 作近似正态检验）。","src":"2024 北京大学数院 431 金融学综合真题","subOf":{"id":"st-2024-21","item":"整题（2024 年 八：设 （ ）独立同分布于二维正态 ，其中 ， \\Sig…）"}},
     "sx01": {"q":"收集同一公司两个市场 A、B 的日回报率，$(x_1,\\dots,x_n)$ 为 A 市场回报率，$(y_1,\\dots,y_n)$ 为 B 市场回报率。如何检验 A 与 B 的股票日回报是否相关？","a":"计算样本相关系数 $r=\\dfrac{\\sum(x_i-\\bar x)(y_i-\\bar y)}{\\sqrt{\\sum(x_i-\\bar x)^2\\sum(y_i-\\bar y)^2}}$，检验 $H_0:\\rho=0$ 对 $H_1:\\rho\\ne0$。在 $H_0$ 下$$t=\\frac{r\\sqrt{n-2}}{\\sqrt{1-r^2}}\\sim t(n-2)$$若 $|t|>t_{\\alpha/2}(n-2)$ 则拒绝 $H_0$，认为两市场日回报显著相关。（也可用 Fisher $z$ 变换 $z=\\frac12\\ln\\frac{1+r}{1-r}$ 构造近似正态检验。）","src":"2016 北京大学光华 431 统计真题","subOf":{"id":"st-2016-1","item":"整题（2016 年 一、：收集同一个公司两个市场的日回报率，其中 为 A 市场…）"}},
     "sx02": {"q":"两只股票收益率 $\\varepsilon\\sim N(\\mu_1,\\sigma^2)$、$\\theta\\sim N(\\mu_2,\\sigma^2)$ 独立且方差相等，样本为 $(\\varepsilon_1,\\dots,\\varepsilon_n)$、$(\\theta_1,\\dots,\\theta_m)$。求 $\\dfrac{\\sum_{i=1}^{n}(\\varepsilon_i-\\bar\\varepsilon)^2}{\\sum_{i=1}^{n}(\\varepsilon_i-\\bar\\varepsilon)^2+\\sum_{j=1}^{m}(\\theta_j-\\bar\\theta)^2}$ 的概率分布。","a":"令 $U=\\dfrac{\\sum_{i}(\\varepsilon_i-\\bar\\varepsilon)^2}{\\sigma^2}\\sim\\chi^2(n-1)$，$V=\\dfrac{\\sum_{j}(\\theta_j-\\bar\\theta)^2}{\\sigma^2}\\sim\\chi^2(m-1)$，且 $U,V$ 独立。故$$\\frac{\\sum_i(\\varepsilon_i-\\bar\\varepsilon)^2}{\\sum_i(\\varepsilon_i-\\bar\\varepsilon)^2+\\sum_j(\\theta_j-\\bar\\theta)^2}=\\frac{U}{U+V}\\sim\\mathrm{Beta}\\left(\\frac{n-1}{2},\\ \\frac{m-1}{2}\\right)$$","src":"2016 北京大学光华 431 统计真题","subOf":{"id":"st-2016-4","item":"整题（2016 年 四、：设 与 分别是来自两个**相互独立**的正态总体 与…）"}},
-    "sx03": {"q":"(1) 叙述充分统计量的定义；(2) 设 $X_1,\\dots,X_n$ 为来自 $f(x;\\theta)=\\theta(1-\\theta)^x\\ (x=0,1,\\dots)$ 的 i.i.d. 样本，判断 $T=\\sum_{k=1}^{n}X_k$ 是否为充分统计量。","a":"(1) 若给定 $T$ 后样本的条件分布与 $\\theta$ 无关，则 $T$ 为充分统计量。(2) 联合分布$$f(x_1,\\dots,x_n;\\theta)=\\theta^n(1-\\theta)^{\\sum x_i}=\\underbrace{\\theta^n(1-\\theta)^T}_{g(T,\\theta)}\\cdot\\underbrace{1}_{h(x)}$$由因子分解定理，$T=\\sum_{k=1}^n X_k$ 是 $\\theta$ 的充分统计量。","src":"2023 复旦大学 432 统计学真题"},
     "sx04": {"q":"设总体 $X\\sim U(\\theta,\\theta+1)$，$\\theta$ 的先验分布为 $U(5,8)$，现有观测值 $6.1,6.5,6.7,6.9$。求 $\\theta$ 的后验分布。","a":"似然：需 $\\theta\\le x_i\\le\\theta+1$（$i=1,\\dots,4$），即 $\\theta\\le\\min x_i=6.1$ 且 $\\theta\\ge\\max x_i-1=6.9-1=5.9$，故 $\\theta\\in[5.9,6.1]$ 时似然为常数、否则为 0。先验 $U(5,8)$ 密度为 $\\frac13$。后验$$\\pi(\\theta\\,|\\,x)\\propto \\pi(\\theta)\\,L(\\theta;x)\\propto I_{[5.9,6.1]}(\\theta)$$故 $\\theta\\,|\\,x\\sim U(5.9,\\ 6.1)$。","src":"2023 复旦大学 432 统计学真题"},
     "sy01": {"q":"设 $X\\sim P(\\lambda)$，$x_1,\\dots,x_n$ 为简单随机样本，求 $\\lambda$ 的 95% 置信水平下的置信区间","a":"由中心极限定理 $\\dfrac{\\bar X-\\lambda}{\\sqrt{\\lambda/n}}\\ \\dot\\sim\\ N(0,1)$，用 $\\bar X$ 估计方差，$\\lambda$ 的近似 95% 置信区间为$$\\bar X\\pm 1.96\\sqrt{\\frac{\\bar X}{n}}$$","src":"2014 北大光华 431 统计真题","subOf":{"id":"st-2018-10","item":"整题（2018 年 六：总体 ， 为简单随机样本， （1）（5 分）求 的一…）"}},
     "sy02": {"q":"一家连锁店向其 100 名信用卡顾客分发赠券，结果 13 人使用。(1) 求赠券使用率的 90% 置信区间；(2) 若使用率超过 10% 认为促销成功，在 $\\alpha=0.05$ 下是否应全国推广？（$z_{0.05}=1.645$）","a":"$\\hat p=\\frac{13}{100}=0.13$。\n(1) $0.13\\pm1.645\\sqrt{\\frac{0.13\\times0.87}{100}}=0.13\\pm0.055\\approx(0.075,\\ 0.185)$。\n(2) $H_0:p\\le0.10$ 对 $H_1:p>0.10$，$Z=\\frac{0.13-0.10}{\\sqrt{0.10\\times0.90/100}}=\\frac{0.03}{0.03}=1<z_{0.05}=1.645$，不拒绝 $H_0$，暂无充分证据认为使用率超过 10%，不宜贸然全国推广。","src":"2019 北大光华 431 统计真题"},
@@ -1613,7 +1741,6 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     "ll13": [{"q":"设 $R_1,\\dots,R_n$ 是 i.i.d. 收益率，$ER_1=\\mu$，$\\operatorname{Var}(R_1)=\\sigma^{2}<\\infty$，$1+R_t>0$。(1) 在什么条件下 $\\big(\\prod_{t=1}^{n}(1+R_t)\\big)^{1/n}$ 几乎必然收敛？(2) 收敛时比较极限与 $\\mu$ 的大小。","a":"(1) 取对数：$\\frac1n\\sum\\ln(1+R_t)$。因 $1+R_t>0$ 且 $E|\\ln(1+R_1)|<\\infty$（由二阶矩有限保证），由辛钦大数定律它 a.s. 收敛到 $E\\ln(1+R_1)$。\n再由 $e^{x}$ 连续，$\\big(\\prod(1+R_t)\\big)^{1/n}\\to\\exp\\{E\\ln(1+R_1)\\}$ a.s.。\n(2) 由 Jensen 不等式 $E\\ln(1+R_1)\\le\\ln(1+ER_1)=\\ln(1+\\mu)$，故极限 $\\le 1+\\mu$——波动带来“波动拖累”。","src":"2022 北京大学数院 431 统计真题","subOf":{"id":"st-2022-29","item":"整题（2022 年 八：设 是 i.i.d. 随机变量（收益率）， ， ，且…）"}}],
     "xr04-2": [{"q":"设 $X$ 的密度为 $f(x;\\lambda)=\\lambda m(\\lambda x)^{m-1}e^{-(\\lambda x)^{m}}$，$x>0$，$m>0$ 已知。求 $H_0:\\lambda=\\lambda_0$ 对 $H_1:\\lambda>\\lambda_0$ 的一致最优势检验，并指出统计量的分布。","a":"令 $Y=X^{m}$，则 $f_Y(y)=\\lambda^{m}e^{-\\lambda^{m}y}$，即 $Y\\sim Exp(\\lambda^{m})$，$\\theta=\\lambda^{m}$ 越大分布越随机大。\n这是单参数指数族且 $T=\\sum Y_i=\\sum X_i^{m}$ 关于 $\\theta$ 单调增，故由 Karlin–Rubin，UMP 检验拒绝域为 $T$ 大：$\\{\\sum X_i^{m}>c\\}$。\n在 $H_0$ 下 $2\\lambda_0^{m}\\sum X_i^{m}\\sim\\chi^{2}(2n)$，取 $c=\\chi^{2}_{1-\\alpha}(2n)/(2\\lambda_0^{m})$。","src":"2023 北京大学数院 431 统计真题","subOf":{"id":"st-2023-15","item":"整题（2023 年 八：设随机变量 的分布是 f(x;\\lambda)=\\l…）"}}],
     "xr04": [{"q":"叙述并证明 Neyman–Pearson 基本引理（简单原假设对简单备择假设的最优势检验）。","a":"设样本密度在 $H_0$ 下为 $f_0$、$H_1$ 下为 $f_1$。引理：对给定水平 $\\alpha$，拒绝域 $W=\\{f_1/f_0>c\\}$（离散时边界随机化）是水平 $\\alpha$ 的最优势检验。\n证明：设 $\\varphi^{*}$ 为任一水平 $\\alpha$ 的检验，$\\varphi$ 为上述检验，取 $c$ 使 $E_0\\varphi=\\alpha$。在 $W$ 上 $\\varphi-\\varphi^{*}\\ge0$ 且 $f_1-cf_0>0$，在 $W^{c}$ 上 $\\varphi-\\varphi^{*}\\le0$ 且 $f_1-cf_0\\le0$，故 $(\\varphi-\\varphi^{*})(f_1-cf_0)\\ge0$ 处处成立。\n积分得 $\\int(\\varphi-\\varphi^{*})f_1\\ge c\\int(\\varphi-\\varphi^{*})f_0=c(\\alpha-\\alpha)\\ge0$，即 $\\varphi$ 的功效不小于任何水平 $\\alpha$ 检验。","src":"2016 北京大学数院 431 统计真题","subOf":{"id":"st-2016-11","item":"整题（2016 年 七：（14 分）叙述并证明 Neyman-Pearson…）"}}],
-    "test18": [{"q":"解释下列概念：MVUE、假设检验的两类错误、非参数检验、复相关系数的平方。","a":"MVUE：方差一致最小的无偏估计量；常用充分完备统计量 + Lehmann–Scheffé 构造。\n两类错误：第一类“弃真”（$H_0$ 真却拒绝，概率 $\\alpha$），第二类“取伪”（$H_0$ 假却接受，概率 $\\beta$）；功效 $1-\\beta$。\n非参数检验：不指定总体分布族，用秩/符号等构造统计量，如 Wilcoxon 秩和、符号检验。\n复相关系数平方：$R^{2}=ESS/TSS=1-RSS/TSS$，回归解释的变异比例，等于 $Y$ 与 $\\hat Y$ 相关系数平方。","src":"2020 北京大学数院 431 统计真题"}],
     "est36": [{"q":"设 $X_1,\\dots,X_n$ 来自 $B(1,p)$。用 Rao–Blackwell 定理求 $p(1-p)$ 的改进无偏估计，并说明它是否为 UMVUE。","a":"$T=\\sum X_i$ 充分完备。粗糙无偏估计 $U=I[X_1=1,X_2=0]$，$EU=p(1-p)$。\nRao–Blackwell：$U^{*}=E(U\\mid T=t)=P(X_1=1,X_2=0\\mid T=t)=\\frac{\\binom{n-2}{t-1}}{\\binom{n}{t}}=\\frac{t(n-t)}{n(n-1)}$。\n$U^{*}$ 无偏且方差不超过 $U$；因 $T$ 完备，由 Lehmann–Scheffé 它还是 UMVUE。","src":"2016 北京大学数院 431 统计真题"}],
     "nc24": [{"q":"设 $Z_1,\\dots,Z_n$ iid 密度 $g$，$\\hat\\mu=\\frac1n\\sum\\frac{f(Z_i)}{g(Z_i)}$ 估计 $\\mu=\\int f$。证明 $\\hat\\mu\\to\\mu$ a.s.；并求 $\\operatorname{Var}(\\hat\\mu)=1$ 时 $\\hat\\mu$ 的渐近分布与所需 $n$。","a":"令 $W_i=f(Z_i)/g(Z_i)$，则 $EW_i=\\int\\frac{f}{g}g=\\mu$，由强大数定律 $\\hat\\mu=\\bar W\\to\\mu$ a.s.。\n$\\operatorname{Var}(\\hat\\mu)=\\frac1n\\operatorname{Var}(W)$；若 $\\operatorname{Var}(W)=1$，CLT 给 $\\sqrt n(\\hat\\mu-\\mu)\\Rightarrow N(0,1)$。\n要使 $|\\hat\\mu-\\mu|\\le\\varepsilon$ 约 $95\\%$ 把握，需 $1.96/\\sqrt n\\le\\varepsilon$，即 $n\\ge(1.96/\\varepsilon)^{2}$。","src":"2024 北京大学数院 431 统计真题"}],
     "nc23": [{"q":"设 $U_1,\\dots,U_n$ iid $U(0,1)$，用 $\\hat\\theta=\\frac1n\\sum_{i=1}^{n}f(U_i)$ 估计 $\\theta=\\int_0^1 f(x)dx$。证明 $\\hat\\theta$ 无偏、强相合，并构造 $\\theta$ 的 $95\\%$ 近似置信区间。","a":"无偏：$E\\hat\\theta=\\frac1n\\sum Ef(U_i)=\\int_0^1 f(x)dx=\\theta$。\n强相合：$f(U_i)$ iid 且期望存在，由辛钦大数定律 $\\hat\\theta\\to E f(U)=\\theta$ a.s.。\n区间：$\\operatorname{Var}(\\hat\\theta)=\\frac1n\\operatorname{Var}(f(U))$，用样本方差 $s_f^{2}$ 估计，CLT 给 $\\hat\\theta\\pm1.96\\frac{s_f}{\\sqrt n}$。","src":"2020 北京大学数院 431 统计真题"}],
@@ -1621,223 +1748,617 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     "est33": [{"q":"线性模型 $Y_{ij}=\\alpha_i+\\beta x_{ij}+e_{ij}$，$i=1,\\dots,m$，$j=1,\\dots,n$，$Ee_{ij}=0$、$\\operatorname{Var}(e_{ij})=\\sigma^{2}$，求 $(\\alpha_1,\\dots,\\alpha_m,\\beta)$ 的 LSE。","a":"把 $\\alpha_i$ 视为参数，设计阵含 $m$ 个个体虚拟变量加 $x$。正规方程给出组内变换：\n$\\hat\\beta=\\frac{\\sum_i\\sum_j(x_{ij}-\\bar x_i)(y_{ij}-\\bar y_i)}{\\sum_i\\sum_j(x_{ij}-\\bar x_i)^{2}}$，$\\hat\\alpha_i=\\bar y_i-\\hat\\beta\\bar x_i$。\n直观：$\\beta$ 只用个体内部的时间变化识别，个体固定差异被 $\\alpha_i$ 吸收。","src":"2023 北京大学数院 431 统计真题","subOf":{"id":"st-2023-16","item":"整题（2023 年 九：有线性模型 Y_{ij}=\\alpha_i+\\bet…）"}}],
     "nc22": [{"q":"每吨大米销售成功利润 $6$ 元，失败损失 $a$ 元；只有一个顾客时需求 $X_1\\sim U(0,1)$，应进货几吨？若有两个独立同分布顾客，求总需求的分布。","a":"报童模型：临界分位数 $F(y^{*})=\\frac{6}{6+a}$，$X_1\\sim U(0,1)$ 故 $y^{*}=\\frac{6}{6+a}$。\n两个顾客 $X_1,X_2$ iid $U(0,1)$：$F_{X_1+X_2}(t)=\\frac{t^{2}}{2}$（$0\\le t\\le1$），$=1-\\frac{(2-t)^{2}}{2}$（$1<t\\le2$），密度为三角分布 $\\min(t,2-t)$。\n联合密度 $f(x_1,x_2)=1$（$0<x_1,x_2<1$，独立）。","src":"2017 北京大学数院 431 统计真题"}],
     "mv12": [{"q":"债券评级在 A、B、D 三状态间转移，转移矩阵 $P=\\begin{pmatrix}0.8&0.1&0.1\\\\0.9&0.05&0.05\\\\0&0&1\\end{pmatrix}$。已知第 1、2 次评级为 A、第 4、5 次为 B，求第 3 次评级的分布；又 $T$ 为首达 D 的时刻，求 $E(T\\mid$ 第一次为 $B)$。","a":"第 3 次分布夹在已知的第 2 次 A 与第 4 次 B 之间，用桥式条件：$P(X_3=j\\mid X_2=A,X_4=B)\\propto p_{Aj}p_{jB}$。\n$p_{A\\cdot}=(0.8,0.1,0.1)$，$p_{\\cdot B}=(0.1,0.05,0)$，乘积 $(0.08,0.005,0)$，归一化得 $(0.941,0.059,0)$。\n首达：从 B 出发解 $h_i=1+\\sum_{k\\ne D}p_{ik}h_k$：$h_A=1+0.8h_A+0.1h_B$、$h_B=1+0.9h_A+0.05h_B$，解得 $h_A=10.5$、$h_B=11$（$h_D=0$）。","src":"2017 北京大学数院 431 统计真题","subOf":{"id":"st-2017-10","item":"整题（2017 年 五：表示债券评级从 转到 的概率，已知 \\begin{p…）"}}],
+    "pb01-2": {"q":"$A,B,C$ 都是事件，下列关于事件运算的表达式，正确的是（  ）\\\\\nA. $(A-B)-C=A-(B-C)$　B. 若 $AC=\\varnothing,\\ B\\subset A$，则 $BC=\\varnothing$\\\\\nC. $(A\\cup B)-B=A$　D. $(A-B)+B=A$","a":"选 B。因 $B\\subset A$ 且 $AC=\\varnothing$，故 $BC\\subset AC=\\varnothing$，即 $BC=\\varnothing$（互斥关系的传递性）。\n反例排除：C 中 $(A\\cup B)-B=A-B\\ne A$；D 中 $(A-B)+B=A\\cup B\\ne A$；A 一般不成立。","src":"2023 上海财经大学 432 统计学真题"},
+    "xt04-2": {"q":"(1) 叙述充分统计量的定义；(2) 设 $X_1,\\dots,X_n$ 为来自 $f(x;\\theta)=\\theta(1-\\theta)^x\\ (x=0,1,\\dots)$ 的 i.i.d. 样本，判断 $T=\\sum_{k=1}^{n}X_k$ 是否为充分统计量。","a":"(1) 若给定 $T$ 后样本的条件分布与 $\\theta$ 无关，则 $T$ 为充分统计量。(2) 联合分布$$f(x_1,\\dots,x_n;\\theta)=\\theta^n(1-\\theta)^{\\sum x_i}=\\underbrace{\\theta^n(1-\\theta)^T}_{g(T,\\theta)}\\cdot\\underbrace{1}_{h(x)}$$由因子分解定理，$T=\\sum_{k=1}^n X_k$ 是 $\\theta$ 的充分统计量。","src":"2023 复旦大学 432 统计学真题"},
   };
 
   // ============ 知识点关系标签 ============
   const REL = {
-  pb13: [ { to: 'pb08', tag: '前置' }, { to: 'pb10', tag: '相关' } ],
-  ll08: [ { to: 'll07', tag: '前置' }, { to: 'll01', tag: '应用' }, { to: 'll04', tag: '相关' } ],
-  ll09: [ { to: 'll04', tag: '同类' }, { to: 'll05', tag: '同类' } ],
-  sm12: [ { to: 'sm07', tag: '前置' }, { to: 'sm08', tag: '前置' }, { to: 'test11', tag: '应用' }, { to: 'test12', tag: '应用' }, { to: 'test13', tag: '应用' } ],
-  sm13: [ { to: 'xt01', tag: '前置' }, { to: 'sm02', tag: '相关' } ],
-  sm14: [ { to: 'rv04', tag: '相关' }, { to: 'sm01', tag: '前置' } ],
-  nc18: [ { to: 'nc08', tag: '前置' }, { to: 'test16', tag: '相关' } ],
-  nc19: [ { to: 'nc06', tag: '前置' }, { to: 'mv05', tag: '应用' } ],
-  nc20: [ { to: 'nc11', tag: '前置' }, { to: 'nc03', tag: '前置' } ],
-  est23: [ { to: 'est06', tag: '前置' }, { to: 'est02', tag: '相关' } ],
-  est24: [ { to: 'est16', tag: '前置' }, { to: 'est08', tag: '相关' }, { to: 'test05', tag: '相关' } ],
-  reg13: [ { to: 'reg03', tag: '前置' }, { to: 'reg01', tag: '前置' } ],
-  reg14: [ { to: 'reg04', tag: '前置' }, { to: 'sy03', tag: '相关' } ],
-  pb01: [ { to: 'pb02', tag: '前置' }, { to: 'pb11', tag: '相关' }, { to: 'pb11', tag: '同类' } ],
-  pb02: [ { to: 'pb01', tag: '前置' }, { to: 'pb03', tag: '相关' }, { to: 'rv17', tag: '相关' }, { to: 'jj01', tag: '同类' } ],
-  pb03: [ { to: 'pb10', tag: '特例' }, { to: 'pb04', tag: '相关' }, { to: 'pb05', tag: '相关' }, { to: 'pb04', tag: '同类' } ],
-  pb04: [ { to: 'pb05', tag: '前置' }, { to: 'pb06', tag: '前置' }, { to: 'pb08', tag: '相关' }, { to: 'pb05', tag: '同类' } ],
-  pb05: [ { to: 'pb04', tag: '前置' }, { to: 'pb06', tag: '前置' } ],
-  pb06: [ { to: 'pb07', tag: '前置' }, { to: 'pb04', tag: '前置' }, { to: 'pb07', tag: '同类' } ],
-  pb07: [ { to: 'pb06', tag: '前置' }, { to: 'pb04', tag: '前置' } ],
-  pb08: [ { to: 'pb05', tag: '特例' }, { to: 'mv04', tag: '相关' }, { to: 'pb04', tag: '相关' }, { to: 'pb09', tag: '同类' } ],
-  pb09: [ { to: 'pb03', tag: '相关' }, { to: 'pb10', tag: '相关' }, { to: 'pb10', tag: '同类' } ],
-  pb10: [ { to: 'pb03', tag: '特例' }, { to: 'pb09', tag: '相关' } ],
-  pb11: [ { to: 'pb01', tag: '相关' }, { to: 'pb03', tag: '相关' } ],
-  rv01: [ { to: 'rv02', tag: '相关' }, { to: 'rv03', tag: '相关' }, { to: 'rv02', tag: '同类' } ],
-  rv02: [ { to: 'rv01', tag: '前置' }, { to: 'rv04', tag: '相关' } ],
-  rv03: [ { to: 'rv01', tag: '相关' }, { to: 'nc01', tag: '相关' }, { to: 'rv04', tag: '同类' } ],
-  rv04: [ { to: 'rv01', tag: '相关' }, { to: 'nc01', tag: '相关' } ],
-  rv05: [ { to: 'rv06', tag: '特例' }, { to: 'nc13', tag: '相关' }, { to: 'rv06', tag: '同类' } ],
-  rv06: [ { to: 'rv05', tag: '推广' }, { to: 'rv20', tag: '相关' }, { to: 'll05', tag: '相关' }, { to: 'rv07', tag: '同类' } ],
-  rv07: [ { to: 'rv20', tag: '相关' }, { to: 'rv06', tag: '相关' }, { to: 'll07', tag: '应用' }, { to: 'rv08', tag: '同类' } ],
-  rv08: [ { to: 'rv18', tag: '特例' }, { to: 'nc13', tag: '相关' } ],
-  rv09: [ { to: 'nc13', tag: '相关' }, { to: 'rv10', tag: '相关' }, { to: 'rv15', tag: '应用' }, { to: 'rv10', tag: '同类' } ],
-  rv10: [ { to: 'rv19', tag: '特例' }, { to: 'nc13', tag: '相关' }, { to: 'rv11', tag: '同类' } ],
-  rv11: [ { to: 'rv13', tag: '特例' }, { to: 'rv12', tag: '前置' }, { to: 'sm04', tag: '结论' }, { to: 'mv05', tag: '相关' }, { to: 'rv12', tag: '同类' } ],
-  rv12: [ { to: 'rv11', tag: '前置' }, { to: 'sm04', tag: '相关' }, { to: 'rv16', tag: '相关' }, { to: 'rv13', tag: '同类' } ],
-  rv13: [ { to: 'rv11', tag: '特例' }, { to: 'sm05', tag: '前置' } ],
-  rv14: [ { to: 'rv15', tag: '相关' }, { to: 'rv03', tag: '前置' }, { to: 'rv15', tag: '同类' } ],
-  rv15: [ { to: 'rv14', tag: '相关' }, { to: 'mv06', tag: '相关' }, { to: 'mv07', tag: '相关' }, { to: 'ys01', tag: '同类' } ],
-  rv16: [ { to: 'rv11', tag: '前置' }, { to: 'nc02', tag: '相关' }, { to: 'rv17', tag: '同类' } ],
-  rv17: [ { to: 'rv06', tag: '相关' }, { to: 'nc13', tag: '相关' }, { to: 'rv18', tag: '同类' } ],
-  rv18: [ { to: 'rv08', tag: '推广' }, { to: 'nc13', tag: '相关' }, { to: 'rv19', tag: '同类' } ],
-  rv19: [ { to: 'rv10', tag: '推广' }, { to: 'rv17', tag: '相关' } ],
-  rv20: [ { to: 'rv07', tag: '相关' }, { to: 'rv06', tag: '相关' }, { to: 'sx02', tag: '同类' } ],
-  mv01: [ { to: 'mv02', tag: '前置' }, { to: 'rv01', tag: '相关' }, { to: 'mv02', tag: '同类' } ],
-  mv02: [ { to: 'mv01', tag: '前置' }, { to: 'mv03', tag: '前置' }, { to: 'mv03', tag: '同类' } ],
-  mv03: [ { to: 'mv01', tag: '前置' }, { to: 'mv10', tag: '相关' }, { to: 'mv04', tag: '同类' } ],
-  mv04: [ { to: 'mv01', tag: '前置' }, { to: 'pb08', tag: '相关' } ],
-  mv05: [ { to: 'mv04', tag: '相关' }, { to: 'rv11', tag: '相关' }, { to: 'mv08', tag: '同类' } ],
-  mv06: [ { to: 'mv11', tag: '相关' }, { to: 'rv15', tag: '相关' }, { to: 'mv11', tag: '同类' } ],
-  mv07: [ { to: 'mv01', tag: '前置' }, { to: 'rv15', tag: '方法' }, { to: 'xt01', tag: '同类' } ],
-  mv08: [ { to: 'mv01', tag: '前置' }, { to: 'mv09', tag: '相关' } ],
-  mv09: [ { to: 'mv01', tag: '前置' }, { to: 'nc01', tag: '相关' } ],
-  mv10: [ { to: 'mv03', tag: '相关' }, { to: 'mv02', tag: '前置' } ],
-  mv11: [ { to: 'mv06', tag: '相关' }, { to: 'mv01', tag: '前置' } ],
-  nc01: [ { to: 'nc02', tag: '前置' }, { to: 'nc03', tag: '前置' }, { to: 'nc03', tag: '同类' } ],
-  nc02: [ { to: 'nc01', tag: '前置' }, { to: 'nc05', tag: '相关' }, { to: 'nc12', tag: '相关' }, { to: 'nc05', tag: '同类' } ],
-  nc03: [ { to: 'nc04', tag: '相关' }, { to: 'nc01', tag: '前置' }, { to: 'll07', tag: '应用' } ],
-  nc04: [ { to: 'nc03', tag: '相关' }, { to: 'nc05', tag: '相关' }, { to: 'nc01', tag: '前置' } ],
-  nc05: [ { to: 'nc03', tag: '前置' }, { to: 'nc06', tag: '相关' }, { to: 'nc07', tag: '相关' }, { to: 'nc12', tag: '同类' } ],
-  nc06: [ { to: 'nc07', tag: '前置' }, { to: 'nc12', tag: '相关' }, { to: 'nc07', tag: '同类' } ],
-  nc07: [ { to: 'nc06', tag: '前置' }, { to: 'nc10', tag: '相关' }, { to: 'reg10', tag: '应用' }, { to: 'nc10', tag: '同类' } ],
-  nc08: [ { to: 'nc01', tag: '相关' }, { to: 'nc03', tag: '相关' }, { to: 'nc13', tag: '同类' } ],
-  nc10: [ { to: 'nc07', tag: '相关' }, { to: 'mv04', tag: '相关' }, { to: 'mv05', tag: '相关' } ],
-  nc11: [ { to: 'mv03', tag: '相关' }, { to: 'nc01', tag: '相关' }, { to: 'nc15', tag: '同类' } ],
-  nc12: [ { to: 'nc06', tag: '相关' }, { to: 'nc05', tag: '相关' } ],
-  nc13: [ { to: 'nc01', tag: '前置' }, { to: 'nc03', tag: '前置' } ],
-  nc14: [ { to: 'll07', tag: '相关' }, { to: 'nc01', tag: '前置' } ],
-  nc15: [ { to: 'nc16', tag: '同类' }, { to: 'nc08', tag: '相关' } ],
-  nc16: [ { to: 'nc15', tag: '同类' }, { to: 'nc08', tag: '相关' } ],
-  ll01: [ { to: 'll02', tag: '同类' }, { to: 'll03', tag: '同类' } ],
-  ll02: [ { to: 'll01', tag: '同类' }, { to: 'll04', tag: '相关' }, { to: 'll03', tag: '同类' } ],
-  ll03: [ { to: 'll01', tag: '同类' }, { to: 'll05', tag: '相关' } ],
-  ll04: [ { to: 'll05', tag: '相关' }, { to: 'rv11', tag: '相关' }, { to: 'sm04', tag: '相关' }, { to: 'll05', tag: '同类' } ],
-  ll05: [ { to: 'll04', tag: '相关' }, { to: 'rv06', tag: '前置' }, { to: 'rv20', tag: '相关' } ],
-  ll06: [ { to: 'll02', tag: '相关' }, { to: 'll04', tag: '相关' }, { to: 'll07', tag: '同类' } ],
-  ll07: [ { to: 'll01', tag: '相关' } ],
-  sm01: [ { to: 'sm02', tag: '前置' }, { to: 'sm03', tag: '前置' }, { to: 'sm02', tag: '同类' } ],
-  sm02: [ { to: 'sm01', tag: '前置' }, { to: 'sm11', tag: '相关' }, { to: 'sm03', tag: '同类' } ],
-  sm03: [ { to: 'sm01', tag: '前置' }, { to: 'sm06', tag: '相关' } ],
-  sm04: [ { to: 'rv11', tag: '前置' }, { to: 'sm02', tag: '前置' }, { to: 'll04', tag: '相关' }, { to: 'sm11', tag: '同类' } ],
-  sm05: [ { to: 'sm06', tag: '前置' }, { to: 'sm10', tag: '相关' }, { to: 'sm06', tag: '同类' } ],
-  sm06: [ { to: 'sm05', tag: '前置' }, { to: 'sm03', tag: '前置' }, { to: 'est10', tag: '应用' }, { to: 'sm07', tag: '同类' } ],
-  sm07: [ { to: 'sm05', tag: '前置' }, { to: 'sm08', tag: '相关' }, { to: 'est09', tag: '应用' }, { to: 'test07', tag: '应用' }, { to: 'sm08', tag: '同类' } ],
-  sm08: [ { to: 'sm05', tag: '前置' }, { to: 'sm07', tag: '相关' }, { to: 'reg03', tag: '应用' }, { to: 'test13', tag: '应用' } ],
-  sm09: [ { to: 'sm04', tag: '相关' }, { to: 'est08', tag: '相关' }, { to: 'test06', tag: '应用' }, { to: 'sm10', tag: '同类' } ],
-  sm10: [ { to: 'sm05', tag: '前置' }, { to: 'sm07', tag: '前置' } ],
-  sm11: [ { to: 'sm02', tag: '相关' }, { to: 'nc01', tag: '前置' } ],
-  est01: [ { to: 'est02', tag: '前置' }, { to: 'est05', tag: '相关' }, { to: 'est13', tag: '同类' } ],
-  est02: [ { to: 'est01', tag: '前置' }, { to: 'est13', tag: '相关' } ],
-  est04: [ { to: 'est02', tag: '相关' }, { to: 'est13', tag: '相关' } ],
-  est05: [ { to: 'est01', tag: '相关' }, { to: 'est06', tag: '同类' } ],
-  est06: [ { to: 'est05', tag: '同类' }, { to: 'est12', tag: '前置' }, { to: 'ys02', tag: '同类' } ],
-  est07: [ { to: 'est08', tag: '前置' }, { to: 'est16', tag: '方法' }, { to: 'est08', tag: '同类' } ],
-  est08: [ { to: 'est07', tag: '前置' }, { to: 'sm04', tag: '前置' }, { to: 'test06', tag: '相关' }, { to: 'est09', tag: '同类' } ],
-  est09: [ { to: 'est08', tag: '相关' }, { to: 'sm07', tag: '前置' }, { to: 'test07', tag: '相关' }, { to: 'est10', tag: '同类' } ],
-  est10: [ { to: 'est08', tag: '相关' }, { to: 'sm06', tag: '前置' }, { to: 'test08', tag: '相关' } ],
-  est11: [ { to: 'sm04', tag: '相关' }, { to: 'sm06', tag: '相关' } ],
-  est12: [ { to: 'est06', tag: '前置' }, { to: 'est14', tag: '相关' } ],
-  est13: [ { to: 'est02', tag: '前置' } ],
-  est14: [ { to: 'est15', tag: '相关' }, { to: 'est01', tag: '相关' }, { to: 'est15', tag: '同类' } ],
-  est15: [ { to: 'est14', tag: '相关' }, { to: 'est12', tag: '相关' }, { to: 'xt04', tag: '同类' } ],
-  est16: [ { to: 'est07', tag: '方法' }, { to: 'est08', tag: '应用' }, { to: 'ts05', tag: '同类' } ],
-  est17: [ { to: 'est08', tag: '推广' }, { to: 'test11', tag: '相关' }, { to: 'est18', tag: '同类' } ],
-  est18: [ { to: 'est17', tag: '相关' }, { to: 'sm07', tag: '前置' }, { to: 'est19', tag: '同类' } ],
-  est19: [ { to: 'est10', tag: '相关' }, { to: 'sm08', tag: '前置' } ],
-  est20: [ { to: 'est21', tag: '前置' }, { to: 'est12', tag: '相关' }, { to: 'est21', tag: '同类' } ],
-  est21: [ { to: 'est20', tag: '前置' }, { to: 'est02', tag: '相关' } ],
-  test01: [ { to: 'test02', tag: '前置' }, { to: 'test03', tag: '相关' }, { to: 'test02', tag: '同类' } ],
-  test02: [ { to: 'test01', tag: '前置' }, { to: 'test05', tag: '相关' } ],
-  test03: [ { to: 'test04', tag: '相关' }, { to: 'test15', tag: '相关' }, { to: 'test04', tag: '同类' } ],
-  test04: [ { to: 'test03', tag: '相关' }, { to: 'test09', tag: '相关' } ],
-  test05: [ { to: 'test02', tag: '相关' }, { to: 'test10', tag: '相关' }, { to: 'test06', tag: '同类' } ],
-  test06: [ { to: 'test07', tag: '同类' }, { to: 'sm04', tag: '前置' }, { to: 'est08', tag: '相关' } ],
-  test07: [ { to: 'test06', tag: '同类' }, { to: 'sm07', tag: '前置' }, { to: 'est09', tag: '相关' }, { to: 'test08', tag: '同类' } ],
-  test08: [ { to: 'test06', tag: '相关' }, { to: 'sm06', tag: '前置' }, { to: 'est10', tag: '相关' } ],
-  test09: [ { to: 'test04', tag: '相关' }, { to: 'test01', tag: '相关' }, { to: 'test10', tag: '同类' } ],
-  test10: [ { to: 'test05', tag: '相关' }, { to: 'test09', tag: '相关' } ],
-  test11: [ { to: 'test12', tag: '同类' }, { to: 'est17', tag: '相关' } ],
-  test12: [ { to: 'test11', tag: '同类' }, { to: 'test07', tag: '前置' }, { to: 'test13', tag: '同类' } ],
-  test13: [ { to: 'test08', tag: '相关' }, { to: 'sm08', tag: '前置' } ],
-  test14: [ { to: 'test08', tag: '相关' }, { to: 'sm05', tag: '前置' }, { to: 'xt14', tag: '同类' } ],
-  test15: [ { to: 'test03', tag: '相关' }, { to: 'test04', tag: '相关' }, { to: 'test16', tag: '同类' } ],
-  test16: [ { to: 'test16', tag: '同类' }, { to: 'test08', tag: '相关' }, { to: 'sm05', tag: '相关' } ],
-  reg01: [ { to: 'reg02', tag: '前置' }, { to: 'reg03', tag: '前置' }, { to: 'reg02', tag: '同类' } ],
-  reg02: [ { to: 'reg01', tag: '前置' }, { to: 'reg03', tag: '前置' }, { to: 'reg03', tag: '同类' } ],
-  reg03: [ { to: 'reg02', tag: '前置' }, { to: 'sm08', tag: '前置' } ],
-  reg04: [ { to: 'reg05', tag: '前置' }, { to: 'reg07', tag: '前置' }, { to: 'reg05', tag: '同类' } ],
-  reg05: [ { to: 'reg04', tag: '前置' }, { to: 'reg06', tag: '相关' }, { to: 'reg07', tag: '前置' } ],
-  reg06: [ { to: 'reg02', tag: '相关' }, { to: 'reg05', tag: '相关' }, { to: 'reg07', tag: '同类' } ],
-  reg07: [ { to: 'reg04', tag: '前置' }, { to: 'sm07', tag: '前置' }, { to: 'reg08', tag: '同类' } ],
-  reg08: [ { to: 'reg03', tag: '相关' }, { to: 'reg06', tag: '相关' }, { to: 'reg09', tag: '同类' } ],
-  reg09: [ { to: 'reg05', tag: '前置' }, { to: 'reg07', tag: '相关' }, { to: 'reg10', tag: '同类' } ],
-  reg10: [ { to: 'nc07', tag: '相关' }, { to: 'reg07', tag: '相关' }, { to: 'reg08', tag: '相关' } ],
-  sx01: [ { to: 'reg10', tag: '同类' }, { to: 'nc07', tag: '前置' } ],
-  sx02: [ { to: 'rv19', tag: '相关' }, { to: 'sm05', tag: '相关' } ],
-  sx03: [ { to: 'sx03-2', tag: '同类' }, { to: 'xt04', tag: '相关' }, { to: 'est14', tag: '相关' }, { to: 'est15', tag: '相关' }, { to: 'est21', tag: '相关' } ],
-  sx04: [ { to: 'pb07', tag: '相关' }, { to: 'est12', tag: '相关' } ],
-  sy01: [ { to: 'est08', tag: '相关' }, { to: 'rv07', tag: '前置' }, { to: 'll04', tag: '前置' } ],
-  sy02: [ { to: 'll05', tag: '前置' }, { to: 'est08', tag: '相关' }, { to: 'test06', tag: '应用' } ],
-  sy03: [ { to: 'reg05', tag: '前置' }, { to: 'reg04', tag: '相关' } ],
-  sy04: [ { to: 'sm01', tag: '前置' }, { to: 'll03', tag: '相关' } ],
-  sy05: [ { to: 'rv07', tag: '前置' }, { to: 'nc08', tag: '相关' } ],
-  sy06: [ { to: 'rv07', tag: '前置' }, { to: 'mv11', tag: '相关' } ],
-  sy07: [ { to: 'est08', tag: '前置' }, { to: 'est09', tag: '相关' } ],
-  ts01: [ { to: 'pb02', tag: '方法' }, { to: 'pb06', tag: '方法' }, { to: 'rv01', tag: '方法' } ],
-  ts02: [ { to: 'nc01', tag: '方法' }, { to: 'nc04', tag: '方法' }, { to: 'nc06', tag: '方法' } ],
-  ts03: [ { to: 'est05', tag: '方法' }, { to: 'est06', tag: '方法' }, { to: 'est12', tag: '前置' } ],
-  ts04: [ { to: 'test01', tag: '方法' }, { to: 'test06', tag: '方法' }, { to: 'test07', tag: '方法' } ],
-  ts05: [ { to: 'est07', tag: '方法' }, { to: 'est16', tag: '方法' }, { to: 'est08', tag: '应用' }, { to: 'ys03', tag: '同类' } ],
-  ts06: [ { to: 'reg01', tag: '方法' }, { to: 'reg03', tag: '方法' }, { to: 'reg05', tag: '方法' } ],
-  ts07: [ { to: 'rv06', tag: '方法' }, { to: 'rv07', tag: '方法' }, { to: 'rv10', tag: '方法' }, { to: 'rv12', tag: '方法' } ],
-  ts08: [ { to: 'mv02', tag: '方法' }, { to: 'mv03', tag: '方法' }, { to: 'mv04', tag: '方法' }, { to: 'mv01', tag: '前置' } ],
-  ts09: [ { to: 'll01', tag: '方法' }, { to: 'll04', tag: '方法' }, { to: 'll05', tag: '方法' }, { to: 'll07', tag: '前置' } ],
-  xr01: [ { to: 'rv10', tag: '前置' }, { to: 'nc13', tag: '相关' }, { to: 'rv19', tag: '相关' } ],
-  xr02: [ { to: 'est12', tag: '前置' }, { to: 'est06', tag: '相关' }, { to: 'test15', tag: '相关' } ],
-  xr03: [ { to: 'est08', tag: '方法' }, { to: 'est09', tag: '方法' }, { to: 'est10', tag: '方法' }, { to: 'test06', tag: '方法' }, { to: 'test07', tag: '方法' }, { to: 'test13', tag: '方法' } ],
-  xt01: [ { to: 'xt02', tag: '相关' }, { to: 'mv07', tag: '方法' }, { to: 'xt01', tag: '相关' }, { to: 'xt02', tag: '同类' } ],
-  xt02: [ { to: 'xt01', tag: '相关' }, { to: 'sx02', tag: '相关' }, { to: 'mv07', tag: '方法' }, { to: 'xt01', tag: '同类' } ],
-  xt04: [ { to: 'est14', tag: '同类' }, { to: 'est15', tag: '方法' }, { to: 'xt05', tag: '前置' }, { to: 'xt05', tag: '同类' } ],
-  xt05: [ { to: 'xt06', tag: '前置' }, { to: 'est14', tag: '相关' }, { to: 'est21', tag: '相关' } ],
-  xt06: [ { to: 'xt05', tag: '前置' }, { to: 'est21', tag: '相关' }, { to: 'sx03', tag: '相关' } ],
-  xt07: [ { to: 'nc15', tag: '同类' }, { to: 'nc16', tag: '同类' }, { to: 'll04', tag: '应用' } ],
-  xt08: [ { to: 'rv07', tag: '前置' }, { to: 'rv19', tag: '相关' }, { to: 'mv11', tag: '相关' } ],
-  xt10: [ { to: 'reg05', tag: '推广' }, { to: 'reg06', tag: '相关' }, { to: 'reg08', tag: '相关' }, { to: 'jj06', tag: '同类' } ],
-  xt11: [ { to: 'reg04', tag: '相关' }, { to: 'xt12', tag: '相关' }, { to: 'sy03', tag: '相关' }, { to: 'xt12', tag: '同类' } ],
-  xt12: [ { to: 'reg04', tag: '相关' }, { to: 'xt11', tag: '相关' }, { to: 'reg07', tag: '应用' }, { to: 'jj08', tag: '同类' } ],
-  xt13: [ { to: 'test12', tag: '同类' }, { to: 'test07', tag: '相关' }, { to: 'test16', tag: '相关' }, { to: 'xt13', tag: '同类' } ],
-  xt14: [ { to: 'test14', tag: '同类' }, { to: 'sy04', tag: '前置' }, { to: 'sm09', tag: '应用' } ],
-  xt15: [ { to: 'test14', tag: '同类' }, { to: 'sm05', tag: '前置' }, { to: 'mv04', tag: '相关' } ],
-  ys01: [ { to: 'rv15', tag: '方法' }, { to: 'mv06', tag: '方法' }, { to: 'jj02', tag: '方法' }, { to: 'mv07', tag: '相关' } ],
-  ys02: [ { to: 'est05', tag: '方法' }, { to: 'est06', tag: '方法' }, { to: 'est12', tag: '前置' }, { to: 'est21', tag: '相关' } ],
-  ys03: [ { to: 'est08', tag: '方法' }, { to: 'est09', tag: '方法' }, { to: 'est10', tag: '方法' }, { to: 'est16', tag: '方法' } ],
-  ys04: [ { to: 'test06', tag: '方法' }, { to: 'test07', tag: '方法' }, { to: 'test08', tag: '方法' }, { to: 'test12', tag: '方法' } ],
-  ys05: [ { to: 'reg05', tag: '方法' }, { to: 'reg07', tag: '方法' }, { to: 'reg08', tag: '方法' }, { to: 'xt12', tag: '方法' } ],
-  jj01: [ { to: 'pb02', tag: '同类' }, { to: 'pb01', tag: '前置' }, { to: 'rv09', tag: '相关' } ],
-  jj02: [ { to: 'mv06', tag: '方法' }, { to: 'mv01', tag: '前置' }, { to: 'mv04', tag: '相关' } ],
-  jj03: [ { to: 'test12', tag: '相关' }, { to: 'est18', tag: '相关' }, { to: 'xt13', tag: '相关' } ],
-  jj06: [ { to: 'reg05', tag: '前置' }, { to: 'reg04', tag: '前置' }, { to: 'reg07', tag: '相关' }, { to: 'xt10', tag: '相关' } ],
-  jj08: [ { to: 'xt12', tag: '同类' }, { to: 'reg05', tag: '前置' }, { to: 'jj09', tag: '相关' }, { to: 'jj09', tag: '同类' } ],
-  jj09: [ { to: 'xt11', tag: '相关' }, { to: 'reg04', tag: '前置' }, { to: 'jj08', tag: '相关' } ],
-  jj10: [ { to: 'jj06', tag: '相关' }, { to: 'reg04', tag: '前置' }, { to: 'reg05', tag: '相关' }, { to: 'jj11', tag: '同类' } ],
-  jj11: [ { to: 'reg05', tag: '前置' }, { to: 'reg04', tag: '相关' }, { to: 'jj12', tag: '同类' } ],
-  jj12: [ { to: 'reg08', tag: '相关' }, { to: 'reg04', tag: '相关' } ],
-    'sx03-2': [ { to: 'sx03', tag: '同类' }, { to: 'xt04', tag: '相关' } ],
-    'xt04-2': [ { to: 'xt04', tag: '同类' }, { to: 'xt05', tag: '延伸' } ],
-    'll07-2': [ { to: 'll07', tag: '同类' }, { to: 'll01', tag: '应用' } ],
-    'll01-2': [ { to: 'll01', tag: '同类' }, { to: 'll02', tag: '对比' }, { to: 'll03', tag: '对比' } ],
-    'xr03-2': [ { to: 'xr03', tag: '同类' }, { to: 'test07', tag: '方法' }, { to: 'reg15', tag: '相关' } ],
-    'ys01-2': [ { to: 'ys01', tag: '同类' }, { to: 'jj02', tag: '方法' }, { to: 'mv06', tag: '方法' } ],
-    'pb01-2': [ { to: 'pb01', tag: '同类' }, { to: 'pb02', tag: '延伸' } ],
-    'xr02-2': [ { to: 'xr02', tag: '同类' }, { to: 'est06', tag: '前置' }, { to: 'test15', tag: '相关' } ],
-    'xt08-2': [ { to: 'xt08', tag: '同类' }, { to: 'xr01', tag: '前置' }, { to: 'rv19', tag: '相关' } ],
-    'xt15-2': [ { to: 'xt15', tag: '同类' }, { to: 'test14', tag: '同类' }, { to: 'mv04', tag: '相关' } ],
-    'jj02-2': [ { to: 'jj02', tag: '同类' }, { to: 'ys01-2', tag: '同类' }, { to: 'mv06', tag: '方法' } ],
-    'jj12-2': [ { to: 'jj12', tag: '同类' }, { to: 'reg08', tag: '相关' } ],
-    'jj08-2': [ { to: 'jj08', tag: '同类' }, { to: 'reg05', tag: '相关' }, { to: 'xt13', tag: '前置' } ],
-    'ys02-2': [ { to: 'ys02', tag: '同类' }, { to: 'est05', tag: '方法' }, { to: 'est21', tag: '相关' } ],
-  test18: [ { to: 'test03', tag: '两类错误' }, { to: 'xt13', tag: '非参数' }, { to: 'nc07', tag: '复相关' } ],
-  est36: [ { to: 'xt06', tag: 'UMVUE' }, { to: 'est14', tag: '充分统计量' } ],
-  est35: [ { to: 'est06', tag: '不变性' }, { to: 'll12', tag: 'Delta 法' } ],
-  nc24: [ { to: 'nc23', tag: '蒙特卡洛' }, { to: 'll02', tag: '强相合' } ],
-  nc23: [ { to: 'll02', tag: '大数定律' }, { to: 'nc01', tag: '期望' } ],
-  est34: [ { to: 'est06', tag: 'MLE' }, { to: 'xr02', tag: '似然比' } ],
-  est33: [ { to: 'xt10', tag: '多元回归' }, { to: 'jj17', tag: '约束检验' } ],
-  nc22: [ { to: 'nc01', tag: '期望最大化' }, { to: 'rv15', tag: '需求分布' } ],
-  mv12: [ { to: 'rv07', tag: '计数过程' }, { to: 'mv01', tag: '条件分布' } ],
-  'jj06-b': [ { to: 'jj06', tag: '定理母卡' }, { to: 'xt10', tag: '方差公式' } ],
-  'xt10-b': [ { to: 'xt10', tag: '抽样分布' }, { to: 'jj06', tag: '无偏性' } ],
-  'reg05-b': [ { to: 'reg05', tag: '方法母卡' }, { to: 'jj16', tag: '投影解释' } ],
-  'est06-b': [ { to: 'est06', tag: '方法母卡' }, { to: 'xt01', tag: '次序统计量' } ],
+  "pb13": [{ to: "pb08", tag: "前置" } ],
+  "ll08": [{ to: "ll07", tag: "前置" }, { to: "ll01", tag: "应用" }, { to: "ll13", tag: "对比" }, { to: "ll04", tag: "前置" } ],
+  "ll09": [ { to: "ll04", tag: "同类" }, { to: "ll05", tag: "同类" }, { to: "ll04", tag: "前置" } ],
+  "sm12": [ { to: "sm07", tag: "前置" }, { to: "sm08", tag: "前置" }, { to: "test11", tag: "应用" }, { to: "test12", tag: "应用" }, { to: "test13", tag: "应用" } ],
+  "sm13": [{ to: "xt01", tag: "前置" }, { to: "sm01", tag: "前置" } ],
+  "sm14": [{ to: "sm01", tag: "前置" } ],
+  "nc18": [{ to: "nc08", tag: "前置" } ],
+  "nc19": [ { to: "nc06", tag: "前置" }, { to: "mv05", tag: "应用" } ],
+  "est23": [{ to: "est06", tag: "前置" } ],
+  "est24": [{ to: "est16", tag: "前置" } ],
+  "reg13": [ { to: "reg03", tag: "前置" }, { to: "reg01", tag: "前置" } ],
+  "reg14": [{ to: "reg04", tag: "前置" }, { to: "reg05", tag: "前置" } ],
+  "pb01": [{ to: "pb02", tag: "延伸" }, { to: "pb11", tag: "同类" }, { to: "pb01-2", tag: "同类", src: "mirror" } ],
+  "pb02": [{ to: "jj01", tag: "同类" }, { to: "pb01", tag: "前置" } ],
+  "pb03": [{ to: "pb10", tag: "下位", note: "特例" }, { to: "pb04", tag: "同类" }, { to: "pb01", tag: "前置" } ],
+  "pb04": [{ to: "pb05", tag: "延伸" }, { to: "pb06", tag: "延伸" }, { to: "pb05", tag: "同类" }, { to: "pb03", tag: "同类", src: "mirror" } ],
+  "pb05": [ { to: "pb06", tag: "延伸" }, { to: "pb04", tag: "同类", src: "mirror" }, { to: "pb04", tag: "前置" } ],
+  "pb06": [ { to: "pb07", tag: "延伸" }, { to: "pb07", tag: "同类" }, { to: "pb04", tag: "前置" }, { to: "pb05", tag: "前置" } ],
+  "pb07": [{ to: "pb06", tag: "同类", src: "mirror" }, { to: "pb06", tag: "前置" } ],
+  "pb08": [{ to: "pb05", tag: "下位", note: "特例" }, { to: "pb09", tag: "同类" }, { to: "pb01", tag: "前置" } ],
+  "pb09": [{ to: "pb10", tag: "同类" }, { to: "pb08", tag: "同类", src: "mirror" }, { to: "pb01", tag: "前置" } ],
+  "pb10": [{ to: "pb03", tag: "下位", note: "特例" }, { to: "pb09", tag: "同类", src: "mirror" } ],
+  "pb11": [{ to: "pb01", tag: "同类", src: "mirror" }, { to: "pb01", tag: "前置" } ],
+  "rv01": [{ to: "rv02", tag: "同类" } ],
+  "rv02": [{ to: "rv01", tag: "前置" }, { to: "rv01", tag: "同类", src: "mirror" } ],
+  "rv03": [{ to: "rv04", tag: "同类" }, { to: "rv01", tag: "前置" } ],
+  "rv04": [{ to: "rv03", tag: "同类", src: "mirror" }, { to: "rv01", tag: "前置" } ],
+  "rv05": [{ to: "rv06", tag: "下位", note: "特例" }, { to: "rv06", tag: "同类", note: "特例" }, { to: "rv03", tag: "前置" } ],
+  "rv06": [{ to: "rv05", tag: "延伸", note: "推广" }, { to: "rv07", tag: "同类" }, { to: "rv05", tag: "同类", src: "mirror", note: "推广" }, { to: "rv03", tag: "前置" } ],
+  "rv07": [{ to: "ll07", tag: "应用" }, { to: "rv08", tag: "同类" }, { to: "rv06", tag: "同类", src: "mirror" }, { to: "rv03", tag: "前置" } ],
+  "rv08": [{ to: "rv18", tag: "下位", note: "特例" }, { to: "rv07", tag: "同类", src: "mirror" }, { to: "rv03", tag: "前置" } ],
+  "rv09": [{ to: "rv15", tag: "应用" }, { to: "rv10", tag: "同类" }, { to: "rv04", tag: "前置" } ],
+  "rv10": [{ to: "rv19", tag: "下位", note: "特例" }, { to: "rv11", tag: "同类" }, { to: "rv09", tag: "同类", src: "mirror" }, { to: "rv04", tag: "前置" } ],
+  "rv11": [{ to: "rv13", tag: "下位", note: "特例" }, { to: "rv12", tag: "延伸" }, { to: "sm04", tag: "理论", note: "结论" }, { to: "rv12", tag: "同类" }, { to: "rv10", tag: "同类", src: "mirror" }, { to: "rv04", tag: "前置" } ],
+  "rv12": [{ to: "rv13", tag: "同类" }, { to: "rv11", tag: "同类", src: "mirror" }, { to: "rv11", tag: "前置" } ],
+  "rv13": [ { to: "rv11", tag: "前置" }, { to: "rv12", tag: "同类", src: "mirror" } ],
+  "rv14": [{ to: "rv03", tag: "前置" }, { to: "rv15", tag: "同类" } ],
+  "rv15": [{ to: "ys01", tag: "同类" }, { to: "rv14", tag: "同类", src: "mirror" }, { to: "nc22", tag: "同类", src: "mirror" }, { to: "rv04", tag: "前置" } ],
+  "rv16": [{ to: "rv11", tag: "前置" }, { to: "rv17", tag: "同类" } ],
+  "rv17": [{ to: "rv18", tag: "同类" }, { to: "rv16", tag: "同类", src: "mirror" }, { to: "rv03", tag: "前置" } ],
+  "rv18": [{ to: "rv08", tag: "延伸", note: "推广" }, { to: "rv19", tag: "同类" }, { to: "rv17", tag: "同类", src: "mirror" }, { to: "rv03", tag: "前置" } ],
+  "rv19": [{ to: "rv10", tag: "延伸", note: "推广" }, { to: "rv18", tag: "同类", src: "mirror" }, { to: "rv04", tag: "前置" } ],
+  "rv20": [{ to: "sx02", tag: "同类" }, { to: "rv06", tag: "前置" }, { to: "rv07", tag: "前置" } ],
+  "mv01": [{ to: "mv02", tag: "延伸" }, { to: "mv02", tag: "同类" } ],
+  "mv02": [ { to: "mv03", tag: "延伸" }, { to: "mv03", tag: "同类" }, { to: "mv01", tag: "同类", src: "mirror" }, { to: "mv01", tag: "前置" } ],
+  "mv03": [{ to: "mv04", tag: "同类" }, { to: "mv02", tag: "前置", src: "mirror" }, { to: "mv02", tag: "同类", src: "mirror" } ],
+  "mv04": [{ to: "mv01", tag: "前置" }, { to: "mv03", tag: "同类", src: "mirror" } ],
+  "mv05": [{ to: "mv08", tag: "同类" }, { to: "mv01", tag: "前置" }, { to: "rv11", tag: "前置" } ],
+  "mv06": [{ to: "mv11", tag: "同类" }, { to: "mv01", tag: "前置" }, { to: "mv11", tag: "前置" } ],
+  "mv07": [ { to: "mv01", tag: "前置" }, { to: "rv15", tag: "方法" }, { to: "xt01", tag: "同类" } ],
+  "mv08": [{ to: "mv01", tag: "前置" }, { to: "mv05", tag: "同类", src: "mirror" } ],
+  "mv09": [{ to: "mv01", tag: "前置" } ],
+  "mv10": [{ to: "mv02", tag: "前置" }, { to: "mv03", tag: "前置" } ],
+  "mv11": [{ to: "mv01", tag: "前置" }, { to: "mv06", tag: "同类", src: "mirror" } ],
+  "nc01": [ { to: "nc02", tag: "延伸" }, { to: "nc03", tag: "延伸" }, { to: "nc03", tag: "同类" }, { to: "nc23", tag: "同类", src: "mirror" } ],
+  "nc02": [{ to: "nc05", tag: "同类" }, { to: "nc01", tag: "前置" } ],
+  "nc03": [{ to: "ll07", tag: "应用" }, { to: "nc01", tag: "同类", src: "mirror" }, { to: "nc01", tag: "前置" } ],
+  "nc04": [{ to: "nc01", tag: "前置" }, { to: "nc03", tag: "前置" } ],
+  "nc05": [{ to: "nc03", tag: "前置" }, { to: "nc12", tag: "同类" }, { to: "nc02", tag: "同类", src: "mirror" } ],
+  "nc06": [{ to: "nc07", tag: "延伸" }, { to: "nc07", tag: "同类" }, { to: "nc02", tag: "前置" } ],
+  "nc07": [{ to: "reg10", tag: "应用" }, { to: "nc10", tag: "同类" }, { to: "nc06", tag: "同类", src: "mirror" }, { to: "nc06", tag: "前置" } ],
+  "nc08": [{ to: "nc13", tag: "同类" }, { to: "nc01", tag: "前置" } ],
+  "nc10": [{ to: "nc07", tag: "同类", src: "mirror" }, { to: "nc06", tag: "前置" } ],
+  "nc11": [{ to: "nc15", tag: "同类" }, { to: "nc01", tag: "前置" } ],
+  "nc12": [{ to: "nc05", tag: "同类", src: "mirror" }, { to: "nc06", tag: "前置" } ],
+  "nc13": [ { to: "nc01", tag: "前置" }, { to: "nc03", tag: "前置" }, { to: "nc08", tag: "同类", src: "mirror" } ],
+  "nc14": [{ to: "nc01", tag: "前置" } ],
+  "nc15": [{ to: "nc16", tag: "同类" }, { to: "nc11", tag: "同类", src: "mirror" }, { to: "xt07", tag: "同类", src: "mirror" }, { to: "nc01", tag: "前置" } ],
+  "nc16": [{ to: "nc15", tag: "同类" }, { to: "xt07", tag: "同类", src: "mirror" }, { to: "nc01", tag: "前置" } ],
+  "ll01": [ { to: "ll02", tag: "同类" }, { to: "ll03", tag: "同类" }, { to: "ll01-2", tag: "同类", src: "mirror" }, { to: "ll07", tag: "前置" } ],
+  "ll02": [{ to: "ll01", tag: "同类" }, { to: "ll03", tag: "同类" }, { to: "ll01-2", tag: "对比", src: "mirror" } ],
+  "ll03": [{ to: "ll01", tag: "同类" }, { to: "ll02", tag: "同类", src: "mirror" }, { to: "ll01-2", tag: "对比", src: "mirror" }, { to: "ll01", tag: "前置" } ],
+  "ll04": [{ to: "ll05", tag: "同类" }, { to: "ll09", tag: "同类", src: "mirror" }, { to: "nc15", tag: "前置" } ],
+  "ll05": [{ to: "rv06", tag: "前置" }, { to: "ll09", tag: "同类", src: "mirror" }, { to: "ll04", tag: "同类", src: "mirror" }, { to: "ll04", tag: "前置" } ],
+  "ll06": [{ to: "ll07", tag: "同类" }, { to: "ll06-2", tag: "同类" }, { to: "ll01", tag: "前置" }, { to: "ll04", tag: "前置" } ],
+  "ll07": [{ to: "ll06", tag: "同类", src: "mirror" }, { to: "ll07-2", tag: "同类", src: "mirror" }, { to: "nc03", tag: "前置" } ],
+  "sm01": [ { to: "sm02", tag: "延伸" }, { to: "sm03", tag: "延伸" }, { to: "sm02", tag: "同类" }, { to: "rv01", tag: "前置" } ],
+  "sm02": [{ to: "sm03", tag: "同类" }, { to: "sm01", tag: "同类", src: "mirror" }, { to: "sm01", tag: "前置" } ],
+  "sm03": [{ to: "sm02", tag: "同类", src: "mirror" }, { to: "sm01", tag: "前置" } ],
+  "sm04": [{ to: "rv11", tag: "前置" }, { to: "sm02", tag: "前置" }, { to: "sm11", tag: "同类" } ],
+  "sm05": [{ to: "sm06", tag: "延伸" }, { to: "sm06", tag: "同类" }, { to: "rv11", tag: "前置" } ],
+  "sm06": [ { to: "sm03", tag: "前置" }, { to: "est10", tag: "应用" }, { to: "sm07", tag: "同类" }, { to: "sm05", tag: "同类", src: "mirror" }, { to: "sm05", tag: "前置" } ],
+  "sm07": [{ to: "sm05", tag: "前置" }, { to: "est09", tag: "应用" }, { to: "test07", tag: "应用" }, { to: "sm08", tag: "同类" }, { to: "sm06", tag: "同类", src: "mirror" }, { to: "rv13", tag: "前置" } ],
+  "sm08": [{ to: "sm05", tag: "前置" }, { to: "reg03", tag: "应用" }, { to: "test13", tag: "应用" }, { to: "sm07", tag: "同类", src: "mirror" } ],
+  "sm09": [{ to: "test06", tag: "应用" }, { to: "sm10", tag: "同类" }, { to: "rv01", tag: "前置" } ],
+  "sm10": [ { to: "sm05", tag: "前置" }, { to: "sm07", tag: "前置" }, { to: "sm09", tag: "同类", src: "mirror" }, { to: "sm08", tag: "前置" } ],
+  "sm11": [{ to: "nc01", tag: "前置" }, { to: "sm04", tag: "同类", src: "mirror" }, { to: "sm02", tag: "前置" } ],
+  "est01": [{ to: "est02", tag: "延伸" }, { to: "est13", tag: "同类" }, { to: "sm01", tag: "前置" } ],
+  "est02": [{ to: "est01", tag: "前置" } ],
+  "est04": [{ to: "est01", tag: "前置" } ],
+  "est05": [{ to: "est06", tag: "同类" }, { to: "est01", tag: "前置" }, { to: "sm02", tag: "前置" }, { to: "sm03", tag: "前置" } ],
+  "est06": [ { to: "est05", tag: "同类" }, { to: "ys02", tag: "同类" }, { to: "est12", tag: "前置" } ],
+  "est07": [ { to: "est08", tag: "延伸" }, { to: "est16", tag: "方法" }, { to: "est08", tag: "同类" }, { to: "est01", tag: "前置" }, { to: "est16", tag: "前置" } ],
+  "est08": [{ to: "sm04", tag: "前置" }, { to: "est09", tag: "同类" }, { to: "est07", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" } ],
+  "est09": [{ to: "sm07", tag: "前置" }, { to: "est10", tag: "同类" }, { to: "est08", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" } ],
+  "est10": [{ to: "sm06", tag: "前置" }, { to: "est09", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" } ],
+  "est11": [{ to: "sm03", tag: "前置" }, { to: "sm02", tag: "前置" } ],
+  "est12": [{ to: "est06", tag: "延伸" }, { to: "sm01", tag: "前置" } ],
+  "est13": [ { to: "est02", tag: "前置" }, { to: "est01", tag: "同类", src: "mirror" } ],
+  "est14": [{ to: "est15", tag: "同类" }, { to: "xt04", tag: "同类", src: "mirror" }, { to: "sm01", tag: "前置" }, { to: "est12", tag: "前置" } ],
+  "est15": [{ to: "xt04", tag: "同类" }, { to: "est14", tag: "同类", src: "mirror" }, { to: "est14", tag: "前置" } ],
+  "est16": [ { to: "est07", tag: "方法" }, { to: "est08", tag: "应用" }, { to: "ts05", tag: "同类" }, { to: "sm01", tag: "前置" }, { to: "rv11", tag: "前置" } ],
+  "est17": [{ to: "est08", tag: "延伸", note: "推广" }, { to: "est18", tag: "同类" }, { to: "sm04", tag: "前置" }, { to: "est07", tag: "前置" } ],
+  "est18": [{ to: "sm07", tag: "前置" }, { to: "est19", tag: "同类" }, { to: "est17", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" } ],
+  "est19": [{ to: "sm08", tag: "前置" }, { to: "est18", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" } ],
+  "est20": [{ to: "est21", tag: "延伸" }, { to: "est21", tag: "同类" }, { to: "est12", tag: "前置" } ],
+  "est21": [{ to: "est20", tag: "同类", src: "mirror" }, { to: "est20", tag: "前置" } ],
+  "test01": [{ to: "test02", tag: "延伸" }, { to: "test02", tag: "同类" } ],
+  "test02": [{ to: "test01", tag: "同类", src: "mirror" }, { to: "test01", tag: "前置" } ],
+  "test03": [{ to: "test04", tag: "同类" }, { to: "test01", tag: "前置" }, { to: "test02", tag: "前置" } ],
+  "test04": [{ to: "test03", tag: "同类", src: "mirror" }, { to: "test03", tag: "前置" } ],
+  "test05": [{ to: "test06", tag: "同类" }, { to: "test02", tag: "前置" }, { to: "test04", tag: "前置" } ],
+  "test06": [{ to: "test07", tag: "同类" }, { to: "sm04", tag: "前置" }, { to: "test05", tag: "同类", src: "mirror" }, { to: "test10", tag: "前置" } ],
+  "test07": [{ to: "test06", tag: "同类" }, { to: "sm07", tag: "前置" }, { to: "test08", tag: "同类" }, { to: "test10", tag: "前置" } ],
+  "test08": [{ to: "sm06", tag: "前置" }, { to: "test07", tag: "同类", src: "mirror" }, { to: "test10", tag: "前置" } ],
+  "test09": [{ to: "test10", tag: "同类" }, { to: "test04", tag: "前置" }, { to: "test05", tag: "前置" } ],
+  "test10": [{ to: "test09", tag: "同类", src: "mirror" }, { to: "test02", tag: "前置" }, { to: "test04", tag: "前置" } ],
+  "test11": [{ to: "test12", tag: "同类" }, { to: "test07", tag: "前置" } ],
+  "test12": [ { to: "test11", tag: "同类" }, { to: "test07", tag: "前置" }, { to: "test13", tag: "同类" }, { to: "xt13", tag: "同类", src: "mirror" } ],
+  "test13": [{ to: "sm08", tag: "前置" }, { to: "test12", tag: "同类", src: "mirror" }, { to: "test10", tag: "前置" } ],
+  "test14": [{ to: "sm05", tag: "前置" }, { to: "xt14", tag: "同类" }, { to: "xt15", tag: "同类", src: "mirror" }, { to: "xt15-2", tag: "同类", src: "mirror" }, { to: "test10", tag: "前置" }, { to: "xt16", tag: "同类" } ],
+  "test15": [{ to: "test16", tag: "同类" }, { to: "test03", tag: "前置" }, { to: "test10", tag: "前置" } ],
+  "test16": [{ to: "test15", tag: "同类", src: "mirror" }, { to: "sm01", tag: "前置" } ],
+  "reg01": [ { to: "reg02", tag: "延伸" }, { to: "reg03", tag: "延伸" }, { to: "reg02", tag: "同类" }, { to: "test01", tag: "前置" } ],
+  "reg02": [ { to: "reg03", tag: "延伸" }, { to: "reg03", tag: "同类" }, { to: "reg01", tag: "同类", src: "mirror" }, { to: "reg01", tag: "前置" } ],
+  "reg03": [ { to: "sm08", tag: "前置" }, { to: "reg02", tag: "同类", src: "mirror" }, { to: "reg02", tag: "前置" } ],
+  "reg04": [{ to: "reg05", tag: "延伸" }, { to: "reg07", tag: "延伸" }, { to: "reg05", tag: "同类" }, { to: "sm01", tag: "前置" } ],
+  "reg05": [{ to: "reg07", tag: "延伸" }, { to: "reg04", tag: "同类", src: "mirror" }, { to: "reg04", tag: "前置" } ],
+  "reg06": [{ to: "reg07", tag: "同类" }, { to: "jj14", tag: "同类" }, { to: "reg02", tag: "前置" }, { to: "reg05", tag: "前置" } ],
+  "reg07": [ { to: "sm07", tag: "前置" }, { to: "reg08", tag: "同类" }, { to: "reg06", tag: "同类", src: "mirror" }, { to: "reg04", tag: "前置" }, { to: "reg05", tag: "前置" } ],
+  "reg08": [{ to: "reg09", tag: "同类" }, { to: "reg07", tag: "同类", src: "mirror" }, { to: "reg03", tag: "前置" }, { to: "reg05", tag: "前置" } ],
+  "reg09": [{ to: "reg05", tag: "前置" }, { to: "reg10", tag: "同类" }, { to: "reg08", tag: "同类", src: "mirror" }, { to: "sm07", tag: "前置" } ],
+  "reg10": [{ to: "reg09", tag: "同类", src: "mirror" }, { to: "sx01", tag: "同类", src: "mirror" }, { to: "nc07", tag: "前置" } ],
+  "sx01": [ { to: "reg10", tag: "同类" }, { to: "nc07", tag: "前置" } ],
+  "sx02": [{ to: "rv20", tag: "同类", src: "mirror" }, { to: "rv04", tag: "前置" } ],
+  "sx03": [{ to: "sx03-2", tag: "同类" } ],
+  "sx04": [{ to: "pb07", tag: "前置" } ],
+  "sy01": [{ to: "rv07", tag: "前置" }, { to: "ll04", tag: "前置" } ],
+  "sy02": [{ to: "ll05", tag: "前置" }, { to: "test06", tag: "应用" } ],
+  "sy03": [{ to: "reg05", tag: "前置" } ],
+  "sy04": [{ to: "sm01", tag: "前置" } ],
+  "sy05": [{ to: "rv07", tag: "前置" } ],
+  "sy06": [{ to: "rv07", tag: "前置" } ],
+  "sy07": [{ to: "est08", tag: "前置" } ],
+  "ts01": [ { to: "pb02", tag: "方法" }, { to: "pb06", tag: "方法" }, { to: "rv01", tag: "方法" }, { to: "pb01", tag: "前置" }, { to: "pb04", tag: "前置" }, { to: "pb08", tag: "前置" } ],
+  "ts02": [ { to: "nc01", tag: "方法" }, { to: "nc04", tag: "方法" }, { to: "nc06", tag: "方法" }, { to: "nc01", tag: "前置" }, { to: "nc03", tag: "前置" }, { to: "nc06", tag: "前置" } ],
+  "ts03": [ { to: "est05", tag: "方法" }, { to: "est06", tag: "方法" }, { to: "est12", tag: "前置" } ],
+  "ts04": [ { to: "test01", tag: "方法" }, { to: "test06", tag: "方法" }, { to: "test07", tag: "方法" }, { to: "test01", tag: "前置" }, { to: "test10", tag: "前置" } ],
+  "ts05": [ { to: "est07", tag: "方法" }, { to: "est16", tag: "方法" }, { to: "est08", tag: "应用" }, { to: "ys03", tag: "同类" }, { to: "est16", tag: "同类", src: "mirror" }, { to: "est16", tag: "前置" }, { to: "est07", tag: "前置" } ],
+  "ts06": [ { to: "reg01", tag: "方法" }, { to: "reg03", tag: "方法" }, { to: "reg05", tag: "方法" }, { to: "reg01", tag: "前置" }, { to: "reg05", tag: "前置" } ],
+  "ts07": [ { to: "rv06", tag: "方法" }, { to: "rv07", tag: "方法" }, { to: "rv10", tag: "方法" }, { to: "rv12", tag: "方法" }, { to: "rv03", tag: "前置" }, { to: "rv04", tag: "前置" } ],
+  "ts08": [ { to: "mv02", tag: "方法" }, { to: "mv03", tag: "方法" }, { to: "mv04", tag: "方法" }, { to: "mv01", tag: "前置" }, { to: "mv02", tag: "前置" }, { to: "mv03", tag: "前置" }, { to: "mv04", tag: "前置" } ],
+  "ts09": [ { to: "ll01", tag: "方法" }, { to: "ll04", tag: "方法" }, { to: "ll05", tag: "方法" }, { to: "ll07", tag: "前置" }, { to: "ll04", tag: "前置" } ],
+  "xr01": [{ to: "rv10", tag: "前置" } ],
+  "xr02": [{ to: "est12", tag: "前置" }, { to: "xr02-2", tag: "同类", src: "mirror" }, { to: "test10", tag: "前置" } ],
+  "xr03": [ { to: "est08", tag: "方法" }, { to: "est09", tag: "方法" }, { to: "est10", tag: "方法" }, { to: "test06", tag: "方法" }, { to: "test07", tag: "方法" }, { to: "test13", tag: "方法" }, { to: "xr03-2", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" }, { to: "test01", tag: "前置" } ],
+  "xt01": [{ to: "mv07", tag: "方法" }, { to: "xt02", tag: "同类" }, { to: "mv07", tag: "同类", src: "mirror" }, { to: "mv01", tag: "前置" } ],
+  "xt02": [{ to: "mv07", tag: "方法" }, { to: "xt01", tag: "同类" }, { to: "xt01", tag: "前置" }, { to: "sx02", tag: "前置" } ],
+  "xt04": [ { to: "est14", tag: "同类" }, { to: "est15", tag: "方法" }, { to: "xt05", tag: "延伸" }, { to: "xt05", tag: "同类" }, { to: "est15", tag: "同类", src: "mirror" }, { to: "xt04-2", tag: "同类", src: "mirror" }, { to: "est14", tag: "前置" }, { to: "est15", tag: "前置" } ],
+  "xt05": [{ to: "xt06", tag: "延伸" }, { to: "xt04", tag: "前置", src: "mirror" }, { to: "xt04", tag: "同类", src: "mirror" } ],
+  "xt06": [{ to: "xt05", tag: "前置" } ],
+  "xt07": [ { to: "nc15", tag: "同类" }, { to: "nc16", tag: "同类" }, { to: "ll04", tag: "应用" }, { to: "nc15", tag: "前置" }, { to: "nc16", tag: "前置" } ],
+  "xt08": [{ to: "rv07", tag: "前置" }, { to: "xt08-2", tag: "同类", src: "mirror" } ],
+  "xt10": [{ to: "reg05", tag: "延伸", note: "推广" }, { to: "jj06", tag: "同类" }, { to: "reg05", tag: "前置" } ],
+  "xt11": [{ to: "xt12", tag: "同类" }, { to: "xt10", tag: "前置" } ],
+  "xt12": [{ to: "reg07", tag: "应用" }, { to: "jj08", tag: "同类" }, { to: "xt11", tag: "同类", src: "mirror" }, { to: "xt10", tag: "前置" }, { to: "jj08", tag: "前置" } ],
+  "xt13": [{ to: "test12", tag: "同类" }, { to: "test18", tag: "同类", src: "mirror" }, { to: "test01", tag: "前置" } ],
+  "xt14": [ { to: "test14", tag: "同类" }, { to: "sy04", tag: "前置" }, { to: "sm09", tag: "应用" } ],
+  "xt15": [{ to: "test14", tag: "同类" }, { to: "sm05", tag: "前置" }, { to: "xt15-2", tag: "同类", src: "mirror" }, { to: "test14", tag: "前置" }, { to: "xt16", tag: "同类" } ],
+  "xt16": [{ to: "xt15", tag: "同类" }, { to: "test14", tag: "同类" }],
+  "ys01": [{ to: "rv15", tag: "方法" }, { to: "mv06", tag: "方法" }, { to: "jj02", tag: "方法" }, { to: "rv15", tag: "同类", src: "mirror" }, { to: "ys01-2", tag: "同类", src: "mirror" }, { to: "rv14", tag: "前置" }, { to: "rv15", tag: "前置" } ],
+  "ys02": [{ to: "est05", tag: "方法" }, { to: "est06", tag: "方法" }, { to: "est12", tag: "前置" }, { to: "est06", tag: "同类", src: "mirror" }, { to: "ys02-2", tag: "同类", src: "mirror" }, { to: "est05", tag: "前置" }, { to: "est06", tag: "前置" } ],
+  "ys03": [ { to: "est08", tag: "方法" }, { to: "est09", tag: "方法" }, { to: "est10", tag: "方法" }, { to: "est16", tag: "方法" }, { to: "ts05", tag: "同类", src: "mirror" }, { to: "est07", tag: "前置" }, { to: "sm07", tag: "前置" }, { to: "sm08", tag: "前置" } ],
+  "ys04": [ { to: "test06", tag: "方法" }, { to: "test07", tag: "方法" }, { to: "test08", tag: "方法" }, { to: "test12", tag: "方法" }, { to: "test05", tag: "前置" }, { to: "test10", tag: "前置" } ],
+  "ys05": [ { to: "reg05", tag: "方法" }, { to: "reg07", tag: "方法" }, { to: "reg08", tag: "方法" }, { to: "xt12", tag: "方法" }, { to: "reg05", tag: "前置" }, { to: "reg06", tag: "前置" }, { to: "reg07", tag: "前置" } ],
+  "jj01": [{ to: "pb02", tag: "同类" }, { to: "pb01", tag: "前置" } ],
+  "jj02": [{ to: "mv06", tag: "方法" }, { to: "mv01", tag: "前置" }, { to: "jj02-2", tag: "同类", src: "mirror" } ],
+  "jj03": [{ to: "est09", tag: "前置" } ],
+  "jj06": [{ to: "reg05", tag: "前置" }, { to: "reg04", tag: "前置" }, { to: "xt10", tag: "同类", src: "mirror" } ],
+  "jj08": [{ to: "xt12", tag: "同类" }, { to: "reg05", tag: "前置" }, { to: "jj09", tag: "同类" }, { to: "jj08-2", tag: "同类", src: "mirror" } ],
+  "jj09": [{ to: "reg04", tag: "前置" }, { to: "jj08", tag: "同类", src: "mirror" }, { to: "reg05", tag: "前置" } ],
+  "jj10": [{ to: "reg04", tag: "前置" }, { to: "jj11", tag: "同类" } ],
+  "jj11": [{ to: "reg05", tag: "前置" }, { to: "jj12", tag: "同类" }, { to: "jj10", tag: "同类", src: "mirror" } ],
+  "jj12": [{ to: "jj11", tag: "同类", src: "mirror" }, { to: "jj12-2", tag: "同类", src: "mirror" }, { to: "reg04", tag: "前置" } ],
+  "sx03-2": [{ to: "sx03", tag: "同类" }, { to: "est21", tag: "前置" } ],
+  "xt04-2": [ { to: "xt04", tag: "同类" }, { to: "xt05", tag: "延伸" }, { to: "xt04", tag: "前置" } ],
+  "ll07-2": [ { to: "ll07", tag: "同类" }, { to: "ll01", tag: "应用" }, { to: "ll07", tag: "前置" } ],
+  "ll01-2": [ { to: "ll01", tag: "同类" }, { to: "ll02", tag: "对比" }, { to: "ll03", tag: "对比" }, { to: "ll01", tag: "前置" }, { to: "ll02", tag: "前置" }, { to: "ll03", tag: "前置" } ],
+  "xr03-2": [{ to: "xr03", tag: "同类" }, { to: "test07", tag: "方法" }, { to: "xr03", tag: "前置" } ],
+  "ys01-2": [ { to: "ys01", tag: "同类" }, { to: "jj02", tag: "方法" }, { to: "mv06", tag: "方法" }, { to: "jj02-2", tag: "同类", src: "mirror" }, { to: "mv01", tag: "前置" } ],
+  "pb01-2": [ { to: "pb01", tag: "同类" }, { to: "pb02", tag: "延伸" }, { to: "pb01", tag: "前置" } ],
+  "xr02-2": [{ to: "xr02", tag: "同类" }, { to: "est06", tag: "前置" }, { to: "xr02", tag: "前置" } ],
+  "xt08-2": [{ to: "xt08", tag: "同类" }, { to: "xr01", tag: "前置" }, { to: "xt08", tag: "前置" } ],
+  "xt15-2": [{ to: "xt15", tag: "同类" }, { to: "test14", tag: "同类" }, { to: "xt15", tag: "前置" } ],
+  "jj02-2": [ { to: "jj02", tag: "同类" }, { to: "ys01-2", tag: "同类" }, { to: "mv06", tag: "方法" }, { to: "jj02", tag: "前置" } ],
+  "jj12-2": [{ to: "jj12", tag: "同类" }, { to: "jj12", tag: "前置" } ],
+  "jj08-2": [{ to: "jj08", tag: "同类" }, { to: "jj08", tag: "前置" } ],
+  "ys02-2": [{ to: "ys02", tag: "同类" }, { to: "est05", tag: "方法" }, { to: "est06", tag: "前置" } ],
+  "test18": [ { to: "test03", tag: "理论", note: "两类错误" }, { to: "xt13", tag: "同类", note: "非参数" }, { to: "nc07", tag: "理论", note: "复相关" } ],
+  "est36": [ { to: "xt06", tag: "理论", note: "UMVUE" }, { to: "est14", tag: "理论", note: "充分统计量" }, { to: "est14", tag: "前置" }, { to: "est02", tag: "前置" } ],
+  "est35": [ { to: "est06", tag: "理论", note: "不变性" }, { to: "ll12", tag: "方法", note: "Delta 法" }, { to: "est06", tag: "前置" } ],
+  "nc24": [ { to: "nc23", tag: "方法", note: "蒙特卡洛" }, { to: "ll02", tag: "理论", note: "强相合" }, { to: "nc23", tag: "前置" } ],
+  "nc23": [ { to: "ll02", tag: "理论", note: "大数定律" }, { to: "nc01", tag: "同类", note: "期望" }, { to: "nc01", tag: "前置" }, { to: "nc03", tag: "前置" } ],
+  "est34": [ { to: "est06", tag: "方法", note: "MLE" }, { to: "xr02", tag: "理论", note: "似然比" }, { to: "est06", tag: "前置" } ],
+  "est33": [ { to: "xt10", tag: "理论", note: "多元回归" }, { to: "jj17", tag: "理论", note: "约束检验" } ],
+  "nc22": [ { to: "nc01", tag: "方法", note: "期望最大化" }, { to: "rv15", tag: "同类", note: "需求分布" }, { to: "nc01", tag: "前置" } ],
+  "mv12": [{ to: "rv07", tag: "理论", note: "计数过程" }, { to: "mv01", tag: "理论", note: "条件分布" } ],
+  "jj06-b": [ { to: "jj06", tag: "理论", note: "定理母卡" }, { to: "xt10", tag: "方法", note: "方差公式" }, { to: "jj06", tag: "前置" } ],
+  "xt10-b": [ { to: "xt10", tag: "理论", note: "抽样分布" }, { to: "jj06", tag: "理论", note: "无偏性" }, { to: "xt10", tag: "前置" } ],
+  "reg05-b": [ { to: "reg05", tag: "方法", note: "方法母卡" }, { to: "jj16", tag: "方法", note: "投影解释" }, { to: "reg05", tag: "前置" } ],
+  "est06-b": [ { to: "est06", tag: "方法", note: "方法母卡" }, { to: "xt01", tag: "理论", note: "次序统计量" }, { to: "est06", tag: "前置" } ],
+  "est29": [ { to: "xt05", tag: "前置" }, { to: "est14", tag: "前置" } ],
+  "ss12": [ { to: "xt13", tag: "同类" }, { to: "test01", tag: "前置" } ],
+  "de04": [{ to: "de01", tag: "前置" }, { to: "de02", tag: "同类" }, { to: "sm03", tag: "方法" }, { to: "test12", tag: "前置" } ],
+  "pb14": [ { to: "pb11", tag: "前置" } ],
+  "pb16": [ { to: "pb01-2", tag: "前置" } ],
+  "pb18-2": [ { to: "nc01", tag: "前置" } ],
+  "rv21": [ { to: "rv08", tag: "前置" } ],
+  "mv13": [ { to: "mv05", tag: "前置" }, { to: "mv04", tag: "前置" } ],
+  "mv14": [ { to: "mv01", tag: "前置" } ],
+  "ss10": [ { to: "xt01", tag: "前置" } ],
+  "ss01": [ { to: "nc11", tag: "前置" } ],
+  "nc21": [ { to: "nc15", tag: "前置" } ],
+  "ss07": [ { to: "nc11", tag: "前置" }, { to: "rv11", tag: "前置" } ],
+  "ll06-2": [ { to: "ll06", tag: "前置" } ],
+  "ll11": [ { to: "ll08", tag: "前置" } ],
+  "ll12": [ { to: "ll04", tag: "前置" }, { to: "ll11", tag: "前置" } ],
+  "ll13": [ { to: "ll08", tag: "前置" } ],
+  "ll13-2": [ { to: "ll13", tag: "前置" }, { to: "ll01", tag: "前置" } ],
+  "est30": [ { to: "sx04", tag: "前置" }, { to: "rv06", tag: "前置" } ],
+  "est31": [ { to: "est30", tag: "前置" }, { to: "est01", tag: "前置" } ],
+  "est32": [ { to: "est06", tag: "前置" } ],
+  "est25": [ { to: "est06", tag: "前置" } ],
+  "est27": [ { to: "est15", tag: "前置" } ],
+  "test17": [ { to: "test03", tag: "前置" } ],
+  "xr04": [ { to: "xr02-2", tag: "前置" } ],
+  "xr04-2": [ { to: "xr04", tag: "前置" } ],
+  "xr05": [ { to: "xr02", tag: "前置" } ],
+  "ss05": [ { to: "sy04", tag: "前置" }, { to: "test01", tag: "前置" } ],
+  "ss11": [ { to: "reg13", tag: "前置" } ],
+  "reg15": [ { to: "reg01", tag: "前置" }, { to: "sm08", tag: "前置" } ],
+  "jj14": [ { to: "reg05", tag: "前置" } ],
+  "jj14-2": [ { to: "jj14", tag: "前置" } ],
+  "jj16": [ { to: "reg05", tag: "前置" } ],
+  "jj17": [ { to: "reg05", tag: "前置" }, { to: "reg03", tag: "前置" } ],
+  "ss02": [ { to: "reg05", tag: "前置" }, { to: "jj16", tag: "前置" } ],
+  "ss03": [ { to: "est06", tag: "前置" } ],
+  "ss04": [ { to: "jj09", tag: "前置" } ],
+  "ss06": [ { to: "reg04", tag: "前置" }, { to: "xt10", tag: "前置" } ],
+  "ss08": [ { to: "reg05", tag: "前置" } ],
   };
 
+  // ===== T216 统计科先修骨架：按「定义 → 公式/定理 → 应用」补前置边 =====
+  [
+    ['pb01-2', 'pb01'],
+    ['pb03', 'pb01'],
+    ['pb09', 'pb01'],
+    ['pb11', 'pb01'],
+    ['pb02', 'pb01'],
+    ['jj01', 'pb01'],
+    ['pb05', 'pb04'],
+    ['pb06', 'pb04'],
+    ['pb06', 'pb05'],
+    ['pb07', 'pb06'],
+    ['pb13', 'pb08'],
+    ['pb14', 'pb11'],
+    ['pb16', 'pb01-2'],
+    ['ts01', 'pb01'],
+    ['ts01', 'pb04'],
+    ['ts01', 'pb08'],
+    ['pb08', 'pb01'],
+    ['sx04', 'pb07'],
+    ['xt04-2', 'xt04'],
+    ['mv12', 'mv01'],
+    ['pb18-2', 'nc01'],
+    ['rv02', 'rv01'],
+    ['rv03', 'rv01'],
+    ['rv04', 'rv01'],
+    ['rv05', 'rv03'],
+    ['rv06', 'rv03'],
+    ['rv07', 'rv03'],
+    ['rv08', 'rv03'],
+    ['rv17', 'rv03'],
+    ['rv18', 'rv03'],
+    ['rv09', 'rv04'],
+    ['rv10', 'rv04'],
+    ['rv11', 'rv04'],
+    ['rv19', 'rv04'],
+    ['sx02', 'rv04'],
+    ['rv12', 'rv11'],
+    ['rv16', 'rv11'],
+    ['rv14', 'rv03'],
+    ['rv15', 'rv04'],
+    ['ys01', 'rv14'],
+    ['ys01', 'rv15'],
+    ['rv20', 'rv06'],
+    ['rv20', 'rv07'],
+    ['rv21', 'rv08'],
+    ['sy06', 'rv07'],
+    ['xr01', 'rv10'],
+    ['xt08', 'rv07'],
+    ['xt08-2', 'xt08'],
+    ['xt08-2', 'xr01'],
+    ['ts07', 'rv03'],
+    ['ts07', 'rv04'],
+    ['mv02', 'mv01'],
+    ['mv03', 'mv02'],
+    ['mv04', 'mv01'],
+    ['mv07', 'mv01'],
+    ['mv08', 'mv01'],
+    ['mv09', 'mv01'],
+    ['mv11', 'mv01'],
+    ['mv10', 'mv03'],
+    ['mv05', 'mv01'],
+    ['mv05', 'rv11'],
+    ['mv13', 'mv05'],
+    ['mv13', 'mv04'],
+    ['mv06', 'mv01'],
+    ['mv06', 'mv11'],
+    ['mv14', 'mv01'],
+    ['xt01', 'mv01'],
+    ['xt02', 'xt01'],
+    ['xt02', 'sx02'],
+    ['ys01-2', 'mv01'],
+    ['jj02', 'mv01'],
+    ['jj02-2', 'jj02'],
+    ['ss10', 'xt01'],
+    ['ts08', 'mv01'],
+    ['ts08', 'mv02'],
+    ['ts08', 'mv03'],
+    ['ts08', 'mv04'],
+    ['nc02', 'nc01'],
+    ['nc03', 'nc01'],
+    ['nc04', 'nc01'],
+    ['nc04', 'nc03'],
+    ['nc05', 'nc03'],
+    ['nc13', 'nc01'],
+    ['nc13', 'nc03'],
+    ['nc06', 'nc02'],
+    ['nc07', 'nc06'],
+    ['nc12', 'nc06'],
+    ['nc19', 'nc06'],
+    ['nc08', 'nc01'],
+    ['nc18', 'nc08'],
+    ['nc10', 'nc06'],
+    ['nc11', 'nc01'],
+    ['ss01', 'nc11'],
+    ['nc15', 'nc01'],
+    ['nc16', 'nc01'],
+    ['xt07', 'nc15'],
+    ['xt07', 'nc16'],
+    ['nc21', 'nc15'],
+    ['nc14', 'nc01'],
+    ['nc14', 'nc03'],
+    ['ts02', 'nc01'],
+    ['ts02', 'nc03'],
+    ['ts02', 'nc06'],
+    ['nc22', 'nc01'],
+    ['nc23', 'nc01'],
+    ['nc23', 'nc03'],
+    ['nc24', 'nc23'],
+    ['ss07', 'nc11'],
+    ['ss07', 'rv11'],
+    ['ll07', 'nc03'],
+    ['ll07-2', 'll07'],
+    ['ll01', 'll07'],
+    ['ll02', 'll07'],
+    ['ll03', 'll01'],
+    ['ll04', 'nc15'],
+    ['ll05', 'll04'],
+    ['ll05', 'rv06'],
+    ['ll01-2', 'll01'],
+    ['ll01-2', 'll02'],
+    ['ll01-2', 'll03'],
+    ['ll06', 'll01'],
+    ['ll06', 'll04'],
+    ['ll06-2', 'll06'],
+    ['ll08', 'll04'],
+    ['ll09', 'll04'],
+    ['ll11', 'll08'],
+    ['ll12', 'll04'],
+    ['ll12', 'll11'],
+    ['ll13', 'll08'],
+    ['ll13-2', 'll13'],
+    ['ll13-2', 'll01'],
+    ['ts09', 'll07'],
+    ['ts09', 'll04'],
+    ['sm01', 'rv01'],
+    ['sm02', 'sm01'],
+    ['sm03', 'sm01'],
+    ['sm04', 'sm02'],
+    ['sm04', 'rv11'],
+    ['sm05', 'rv11'],
+    ['sm06', 'sm03'],
+    ['sm06', 'sm05'],
+    ['sm07', 'sm05'],
+    ['sm07', 'rv13'],
+    ['sm08', 'sm05'],
+    ['sm10', 'sm05'],
+    ['sm10', 'sm07'],
+    ['sm10', 'sm08'],
+    ['sm12', 'sm07'],
+    ['sm12', 'sm08'],
+    ['sm09', 'rv01'],
+    ['sm11', 'nc01'],
+    ['sm11', 'sm02'],
+    ['sy04', 'sm01'],
+    ['sm14', 'sm01'],
+    ['sm13', 'xt01'],
+    ['sm13', 'sm01'],
+    ['est01', 'sm01'],
+    ['est02', 'est01'],
+    ['est04', 'est01'],
+    ['est05', 'est01'],
+    ['est05', 'sm02'],
+    ['est05', 'sm03'],
+    ['est12', 'sm01'],
+    ['est06', 'est12'],
+    ['est23', 'est06'],
+    ['est14', 'sm01'],
+    ['est14', 'est12'],
+    ['est15', 'est14'],
+    ['xt04', 'est14'],
+    ['xt04', 'est15'],
+    ['xt05', 'xt04'],
+    ['est29', 'xt05'],
+    ['est29', 'est14'],
+    ['est16', 'sm01'],
+    ['est16', 'rv11'],
+    ['est07', 'est01'],
+    ['est07', 'est16'],
+    ['est08', 'sm04'],
+    ['est08', 'est07'],
+    ['est09', 'sm07'],
+    ['est09', 'est07'],
+    ['est10', 'sm06'],
+    ['est10', 'est07'],
+    ['est17', 'sm04'],
+    ['est17', 'est07'],
+    ['est18', 'sm07'],
+    ['est18', 'est07'],
+    ['est19', 'sm08'],
+    ['est19', 'est07'],
+    ['est24', 'est16'],
+    ['est11', 'sm03'],
+    ['est11', 'sm02'],
+    ['est20', 'est12'],
+    ['est21', 'est20'],
+    ['sx03-2', 'est21'],
+    ['est30', 'sx04'],
+    ['est30', 'rv06'],
+    ['est31', 'est30'],
+    ['est31', 'est01'],
+    ['est32', 'est06'],
+    ['est34', 'est06'],
+    ['est35', 'est06'],
+    ['est36', 'est14'],
+    ['est36', 'est02'],
+    ['est25', 'est06'],
+    ['est27', 'est15'],
+    ['est06-b', 'est06'],
+    ['xr03', 'est07'],
+    ['xr03', 'test01'],
+    ['xr03-2', 'xr03'],
+    ['ts05', 'est16'],
+    ['ts05', 'est07'],
+    ['ys02', 'est05'],
+    ['ys02', 'est06'],
+    ['ys02-2', 'est06'],
+    ['ys03', 'est07'],
+    ['ys03', 'sm07'],
+    ['ys03', 'sm08'],
+    ['jj03', 'est09'],
+    ['test01', 'est01'],
+    ['test02', 'test01'],
+    ['test03', 'test01'],
+    ['test03', 'test02'],
+    ['test04', 'test03'],
+    ['test05', 'test02'],
+    ['test05', 'test04'],
+    ['test09', 'test04'],
+    ['test09', 'test05'],
+    ['test10', 'test02'],
+    ['test10', 'test04'],
+    ['test15', 'test03'],
+    ['test15', 'test10'],
+    ['test17', 'test03'],
+    ['test06', 'sm04'],
+    ['test06', 'test10'],
+    ['test07', 'sm07'],
+    ['test07', 'test10'],
+    ['test08', 'sm06'],
+    ['test08', 'test10'],
+    ['test11', 'test07'],
+    ['test12', 'test07'],
+    ['test13', 'sm08'],
+    ['test13', 'test10'],
+    ['test14', 'sm05'],
+    ['test14', 'test10'],
+    ['xt15', 'sm05'],
+    ['xt15', 'test14'],
+    ['xr02', 'est12'],
+    ['xr02', 'test10'],
+    ['xr02-2', 'xr02'],
+    ['xr04', 'xr02-2'],
+    ['xr04-2', 'xr04'],
+    ['xr05', 'xr02'],
+    ['ts04', 'test01'],
+    ['ts04', 'test10'],
+    ['ys04', 'test05'],
+    ['ys04', 'test10'],
+    ['xt13', 'test01'],
+    ['ss05', 'sy04'],
+    ['ss05', 'test01'],
+    ['ss12', 'test01'],
+    ['xt15-2', 'xt15'],
+    ['test16', 'sm01'],
+    ['reg01', 'test01'],
+    ['reg04', 'test01'],
+    ['reg04', 'sm01'],
+    ['reg05', 'reg04'],
+    ['reg02', 'reg01'],
+    ['reg03', 'reg02'],
+    ['reg03', 'sm08'],
+    ['reg06', 'reg02'],
+    ['reg06', 'reg05'],
+    ['reg07', 'reg05'],
+    ['reg07', 'sm07'],
+    ['reg08', 'reg03'],
+    ['reg08', 'reg05'],
+    ['reg09', 'reg05'],
+    ['reg09', 'sm07'],
+    ['reg10', 'nc07'],
+    ['reg13', 'reg03'],
+    ['reg13', 'reg01'],
+    ['ss11', 'reg13'],
+    ['reg14', 'reg05'],
+    ['sy03', 'reg05'],
+    ['jj06', 'reg05'],
+    ['jj06', 'reg04'],
+    ['jj08', 'reg05'],
+    ['jj08-2', 'jj08'],
+    ['jj09', 'reg05'],
+    ['jj10', 'reg04'],
+    ['jj11', 'reg05'],
+    ['jj12', 'reg04'],
+    ['jj12-2', 'jj12'],
+    ['reg15', 'reg01'],
+    ['reg15', 'sm08'],
+    ['jj14', 'reg05'],
+    ['jj14-2', 'jj14'],
+    ['jj16', 'reg05'],
+    ['jj17', 'reg05'],
+    ['jj17', 'reg03'],
+    ['reg05-b', 'reg05'],
+    ['xt10', 'reg05'],
+    ['xt10-b', 'xt10'],
+    ['jj06-b', 'jj06'],
+    ['ss02', 'reg05'],
+    ['ss02', 'jj16'],
+    ['ss03', 'est06'],
+    ['ss04', 'jj09'],
+    ['ss06', 'reg04'],
+    ['ss06', 'xt10'],
+    ['ss08', 'reg05'],
+    ['xt11', 'xt10'],
+    ['xt12', 'xt10'],
+    ['xt12', 'jj08'],
+    ['ys05', 'reg05'],
+    ['ys05', 'reg06'],
+    ['ys05', 'reg07'],
+    ['ts06', 'reg01'],
+    ['ts06', 'reg05']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T216' });
+    }
+  });
+  // T216：按骨架缺口补充的前置边
+  [
+    ['rv01', 'rv22'],
+    ['rv03', 'rv22'],
+    ['rv04', 'rv22'],
+    ['rv15', 'rv22'],
+    ['mv15', 'rv22'],
+    ['mv01', 'mv15'],
+    ['mv04', 'mv15'],
+    ['mv05', 'mv15'],
+    ['sm15', 'sm01'],
+    ['est01', 'sm15'],
+    ['est05', 'sm15'],
+    ['sm02', 'sm15'],
+    ['sm03', 'sm15'],
+    ['test19', 'test02'],
+    ['test19', 'test10'],
+    ['test06', 'test19'],
+    ['test07', 'test19'],
+    ['test08', 'test19']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T216' });
+    }
+  });
   const PITFALL = {
     pb03: R`求 $P(A\cup B)$ 当 $A,B$ 不相交时才省略 $-P(AB)$；有交集时必须减去交叉项，避免重复计数。`,
     pb04: R`条件概率分母是“条件事件”的概率：$P(B|A)$ 分母为 $P(A)$，勿把 $P(AB)$ 与 $P(B|A)$ 混淆。`,
@@ -1877,7 +2398,7 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     jj09: R`DW 近似 $\approx2(1-\hat\rho)$，只检验\textbf{一阶}自相关；模型含\textbf{滞后因变量}时 DW 失效。$d$ 靠近 0（正相关）或 4（负相关）才说明显著自相关，$d\approx2$ 无自相关。`,
     jj10: R`工具变量须\textbf{同时}满足“相关性 $\mathrm{Cov}(Z,x)\ne0$”与“外生性 $\mathrm{Cov}(Z,\varepsilon)=0$”；**弱工具变量**会造成严重偏差；工具变量个数须 $\ge$ 内生变量个数才可识别。`,
     pb13: R`两两独立（三式）不蕴含相互独立（四式）——差 $P(ABC)=P(A)P(B)P(C)$ 一式；三事件只验证两两独立是不够的。`,
-    nc20: R`全方差公式两项勿交换：$E[\mathrm{Var}(X\mid Y)]$（组内）在前、$\mathrm{Var}[E(X\mid Y)]$（组间）在后——写反了量纲虽对但数值错。`,
+    ss01: R`全方差公式两项勿交换：$E[\mathrm{Var}(X\mid Y)]$（组内）在前、$\mathrm{Var}[E(X\mid Y)]$（组间）在后——写反了量纲虽对但数值错。`,
     nc18: R`峰度「减 3」才以正态为 0 基准——不同软件/教材定义可能不减 3（正态报 3），跨工具比较先对齐定义。`,
     sm12: R`方差比 $F$ 的自由度顺序：$S_1^2/\sigma_1^2$ 在分子则自由度 $(m-1,\ n-1)$——分子自由度在前；F 分布取倒数时自由度也要倒置。`,
     est24: R`同一置信水平：单侧限用 $z_\alpha$、双侧区间用 $z_{\alpha/2}$——临界值分位不同，勿混用。`,
@@ -1912,5 +2433,1222 @@ $$\hat\beta=\frac{\sum_i\sum_j(x_{ij}-\bar x_i)(y_{ij}-\bar y_i)}{\sum_i\sum_j(x
     jj08: R`WLS 权重 = 「方差之倒数」$\frac{1}{w_i}$；异方差不坏无偏性、只坏有效性（与标准误），故用 GLS/稳健标准误。`,
   };
 
-  return { id: 'stats', group: 'acad', name: '统计学', short: '统计', CATS: CATS, DATA: DATA, META: META, EXAMPLE: EXAMPLE, REL: REL, PITFALL: PITFALL, MNEM: MNEM, ORDER: ['prob_basic', 'dist', 'multidim', 'numchar', 'limit', 'sampling', 'estimation', 'testing', 'regress'] };
+
+
+
+
+
+  // ===== T199 光华 431 统计范围补齐 =====
+  DATA.push(
+    F('ss01', 'numchar', '全期望公式与全方差公式',
+      R`全期望公式与全方差公式是什么？各用于什么场景？`,
+      R`全期望公式：$$E(X)=E\big[E(X\,|\,Y)\big].$$
+全方差公式：$$D(X)=E\big[D(X\,|\,Y)\big]+D\big[E(X\,|\,Y)\big],$$
+即「组内方差的条件期望」加「组间方差」（条件期望本身的方差）。
+`),
+    F('ss02', 'regress', 'FWL 定理',
+      R`FWL（Frisch-Waugh-Lovell）定理的内容与用途是什么？`,
+      R`把 $Y$ 与 $X_1$ 分别对 $X_2$ 回归，取残差 $\tilde Y=M_2Y$、$\tilde X_1=M_2X_1$（$M_2=I-X_2(X_2'X_2)^{-1}X_2'$），再对
+$$\tilde Y=\beta_1\tilde X_1+u$$
+回归，得到的 $\hat\beta_1$ 与完整多元回归 $Y=X_1\beta_1+X_2\beta_2+\varepsilon$ 中的 $\hat\beta_1$ \textbf{完全相同}。
+含义：$\beta_1$ 度量的是「剔除 $X_2$ 影响后」$X_1$ 对 $Y$ 的偏效应。用途：理解控制变量、遗漏变量偏误的方向、面板固定效应的组内变换、双残差回归的等价性。`),
+    F('ss03', 'regress', '二值选择模型：Logit 与 Probit',
+      R`Logit 与 Probit 模型的形式、区别与边际效应是什么？`,
+      R`潜变量模型：$y^*=X\beta+\varepsilon$，$y=1\{y^*>0\}$，则
+$$P(y=1\,|\,X)=F(X\beta),$$
+Logit 取 $F=\Lambda(z)=\dfrac{e^z}{1+e^z}$（逻辑分布），Probit 取 $F=\Phi(z)$（标准正态）。
+区别：两者预测概率通常接近，Logit 系数可转成优势比 $e^{\beta_j}$，Probit 更便于与正态潜变量理论衔接；系数本身都不是边际效应。
+边际效应：$\dfrac{\partial P}{\partial x_j}=f(X\beta)\beta_j$，随 $X$ 变化，通常报样本均值处的边际效应。估计用最大似然。`),
+    F('ss04', 'regress', '单位根与协整',
+      R`什么是单位根？什么是协整？各用什么检验？`,
+      R`**\textbf{单位根}：** AR(1) 模型 $y_t=\rho y_{t-1}+\varepsilon_t$ 中 $\rho=1$，序列非平稳，冲击具有永久效应。DF 检验回归 $\Delta y_t=\alpha+\beta t+\gamma y_{t-1}+\cdots$，原假设 $H_0:\gamma=0$（有单位根）；ADF 通过加入滞后差分项处理自相关。非平稳序列直接回归易出现\textbf{伪回归}。
+\textbf{协整}：若 $y_{1t},y_{2t}$ 都是 $I(1)$，但存在线性组合 $y_{1t}-\beta y_{2t}\sim I(0)$，则二者协整，存在长期均衡关系。Engle-Granger 两步法：先 OLS 估计协整方程，再对残差做单位根检验；或用误差修正模型（ECM）刻画短期调整。`),
+    F('ss05', 'testing', 'Kolmogorov-Smirnov 检验',
+      R`K-S 检验的用途、统计量与使用条件是什么？`,
+      R`用途：检验样本是否来自某个\textbf{完全指定}的连续分布 $F_0$。
+统计量：$$D_n=\sup_{x}\big|F_n(x)-F_0(x)\big|,$$
+其中 $F_n$ 为经验分布函数。$D_n$ 过大则拒绝 $H_0$；临界值查 Kolmogorov 分布表（大样本）。
+条件与边界：要求 $F_0$ 的参数已知且分布连续；若参数由样本估计，临界值需用 Lilliefors 修正，否则偏保守。
+与 $\chi^2$ 拟合优度相比：K-S 直接用个体数据、对位置与形状差异更敏感，但主要用于连续分布；$\chi^2$ 可用于离散/分组数据。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
+    F('ss06', 'regress', '固定效应与随机效应',
+      R`面板数据中固定效应模型与随机效应模型的区别是什么？如何选择？`,
+      R`模型：$y_{it}=\alpha_i+X_{it}\beta+\varepsilon_{it}$。
+\textbf{固定效应（FE）}：$\alpha_i$ 与 $X_{it}$ 可以任意相关；用组内变换（减去个体均值）消去 $\alpha_i$，得到一致估计。代价：无法识别不随时间变化的变量，损失部分自由度。
+\textbf{随机效应（RE）}：假设 $\alpha_i$ 与 $X_{it}$ 不相关，把 $\alpha_i$ 视为随机误差成分，用 GLS/可行 GLS 估计；若假设成立，比 FE 更有效。
+选择：Hausman 检验，$H_0$ 为 RE 一致且有效；拒绝则用 FE。核心问题是 $\alpha_i$ 与解释变量是否相关，而不是样本大小。`),
+  );
+  ['ss01','ss02','ss03','ss04','ss05','ss06'].forEach(function (id) {
+    const c = DATA.find(function (x) { return x.id === id; });
+    META[id] = [4, '考点·' + (c ? c.title : id)];
+  });
+
+  // ===== T199 新增卡的关联边（同类/对比双向，前置与延伸互逆）=====
+  const T199_REL = [
+    ['ss01','nc11','前置'],
+    ['ss02','jj16','相关'],
+    ['ss03','reg01','相关'],
+    ['ss04','jj09','相关'],
+    ['ss05','test14','同类'],
+    ['ss06','est33','延伸'],
+  ];
+  const T199_REV = { '同类':'同类', '对比':'对比', '前置':'延伸', '延伸':'前置', '方法':'应用', '应用':'方法' };
+  function t199Link(from, to, tag) {
+    if (!from || !to || from === to) return;
+    if (!REL[from]) REL[from] = [];
+    if (!REL[from].some(function (r) { return r && r.to === to; }))
+      REL[from].push({ to: to, tag: tag, src: 't199' });
+  }
+  T199_REL.forEach(function (p) {
+    t199Link(p[0], p[1], p[2]);
+    t199Link(p[1], p[0], T199_REV[p[2]] || p[2]);
+  });
+
+  // ===== T199 光华真题细项：截断正态、多项式回归 =====
+  DATA.push(
+    F('ss07', 'numchar', '截断正态的条件期望',
+      R`正态变量在截断条件下（如 $X>a$）的期望是什么？`,
+      R`设 $X\sim N(\mu,\sigma^2)$，记 $\alpha=\dfrac{a-\mu}{\sigma}$，$\varphi$、$\Phi$ 为标准正态的密度与分布函数。
+上截断（$X>a$）：
+$$E(X\,|\,X>a)=\mu+\sigma\,\frac{\varphi(\alpha)}{1-\Phi(\alpha)}.$$
+下截断（$X<a$）：
+$$E(X\,|\,X<a)=\mu-\sigma\,\frac{\varphi(\alpha)}{\Phi(\alpha)}.$$
+其中 $\dfrac{\varphi(\alpha)}{1-\Phi(\alpha)}$ 称为逆米尔斯比。用途：截断样本的均值修正、样本选择模型、条件期望题。`),
+    F('ss08', 'regress', '多项式回归',
+      R`多项式回归如何设定、估计与选择阶数？`,
+      R`模型：$$y=\beta_0+\beta_1x+\beta_2x^2+\cdots+\beta_kx^k+\varepsilon.$$
+它仍是\textbf{线性回归}（对参数线性）：把 $x,x^2,\dots,x^k$ 当作 $k$ 个解释变量，用 OLS 估计；正态误差下等价于 MLE。
+注意：高阶项之间高度相关，容易\textbf{多重共线}、系数不稳定；可先对 $x$ 中心化（用 $x-\bar x$）降低共线。
+阶数选择：看最高次项是否显著、调整 $R^2$、AIC/BIC，或交叉验证；阶数过高会过拟合，且不宜外推。多项式回归不是分段回归，也不改变误差项假设。`),
+  );
+  ['ss07','ss08'].forEach(function (id) {
+    const c = DATA.find(function (x) { return x.id === id; });
+    META[id] = [4, '考点·' + (c ? c.title : id)];
+  });
+  t199Link('ss07', 'nc11', '延伸');
+  t199Link('ss08', 'reg14', '延伸');
+
+  // ===== T199 茆诗松/专题讲义补卡：伽马分布、增补变量法、多重比较、游程检验 =====
+  DATA.push(
+    F('ss10', 'multidim', '增补变量法',
+      R`求两个随机变量函数的分布时，增补变量法怎么用？`,
+      R`设 $U=g(X,Y)$，引入辅助变量 $V=h(X,Y)$（常取 $V=X$ 或 $V=Y$），使 $(U,V)$ 与 $(X,Y)$ 一一对应。
+先由反函数 $x=x(u,v)$、$y=y(u,v)$ 与雅可比 $J=\dfrac{\partial(x,y)}{\partial(u,v)}$ 得
+$$f_{U,V}(u,v)=f_{X,Y}\big(x(u,v),y(u,v)\big)\,|J|,$$
+再对 $v$ 积分：
+$$f_U(u)=\int_{-\infty}^{+\infty}f_{U,V}(u,v)\,dv.$$
+适用于 $g$ 不单调、卷积公式不便直接使用的情形；关键是选 $V$ 使反解容易、积分可行。`),
+    F('ss11', 'regress', 'Tukey HSD 与 Scheffé 的公式与选型',
+      R`Tukey HSD 与 Scheffé 的公式与选型是什么？`,
+      R`**Tukey HSD**（两两比较，要求各水平样本量相等）：$$q=\frac{\bar y_{\max}-\bar y_{\min}}{\sqrt{MSE/n}},$$
+与 $q_\alpha(k,N-k)$ 比较；等价地，差值 $\bar y_i-\bar y_j$ 的置信区间为
+$$(\bar y_i-\bar y_j)\pm\frac{q_\alpha(k,N-k)}{\sqrt2}\sqrt{\frac{MSE}{n}}.$$
+**Scheffé**（任意线性对比 $\sum c_i\bar y_i$）：$$F=\frac{\left(\sum c_i\bar y_i\right)^2/(k-1)}{MSE\sum c_i^2/n_i},$$
+与 $F_\alpha(k-1,N-k)$ 比较；更保守，适合数据驱动的事后对比。Bonferroni 则把每次检验的水平取 $\alpha/m$。
+选型：所有两两比较（等样本量）用 Tukey；任意线性对比、样本量不等用 Scheffé；数据驱动的大量比较优先这两者。`),
+    F('ss12', 'testing', '游程检验',
+      R`游程检验用于什么？统计量怎么算？`,
+      R`用途：检验序列的**随机性**，或检验两个总体是否同分布。
+把两类观测按出现顺序排列，连续同类构成的段数称为**游程数** $R$。
+在 $n_1,n_2$ 给定的原假设下：
+$$E(R)=\frac{2n_1n_2}{n_1+n_2}+1,\qquad
+D(R)=\frac{2n_1n_2(2n_1n_2-n_1-n_2)}{(n_1+n_2)^2(n_1+n_2-1)}.$$
+$R$ 过大（周期性交替）或过小（前段集中）都拒绝随机性；大样本用正态近似，小样本查游程临界值表（附表 12）。`),
+  );
+  META['ss10'] = [4, '方法·增补变量法'];
+  META['ss11'] = [4, '方法·Tukey HSD 与 Scheffé'];
+  META['ss12'] = [3, '考点·游程检验'];
+  t199Link('ss10', 'xt01', '前置');
+  t199Link('reg13', 'ss11', '延伸');
+  t199Link('ss11', 'reg13', '前置');
+  t199Link('ss12', 'test18', '同类');
+  t199Link('xt01', 'ss10', '方法');
+  t199Link('xt13', 'ss12', '同类');
+  t199Link('reg06', 'ss13', '延伸');
+
+  // ===== T199 孤立卡归网：按同主题/前后置补边 =====
+  [
+    ['ll06-2','ll06','同类'], ['test17','test03','延伸'], ['pb14','pb01','延伸'],
+    ['pb16','pb01','延伸'], ['nc21','nc15','延伸'], ['est25','est12','延伸'],
+    ['pb18-2','nc01','延伸'], ['est27','est14','延伸'], ['jj14','reg06','同类'],
+    ['jj14-2','jj14','延伸'], ['est30','sx04','延伸'], ['est31','sx04','延伸'],
+    ['xr04','xr02-2','前置'], ['xr04-2','xr04','延伸'], ['xr05','xr02','延伸'],
+    ['ll11','ll08','延伸'], ['ll13','ll08','对比'], ['ll13-2','ll13','延伸'],
+    ['est32','est12','延伸']
+  ].forEach(function (p) { t199Link(p[0], p[1], p[2]); });
+
+
+  // ===== T199 拆分「概念速查」混装卡：复相关系数平方独立成卡 =====
+  DATA.push(
+    F('reg16', 'regress', R`矩阵形式的 OLS 与矩阵求导`,
+      R`多元回归的矩阵形式如何表示？OLS 估计量与协方差矩阵如何用矩阵写出？`,
+      R`模型 $Y=X\beta+\varepsilon$，$X$ 为 $n\times k$，$E[\varepsilon\mid X]=0$，$Var(\varepsilon\mid X)=\sigma^{2}I$。
+OLS：$$\hat\beta=(X'X)^{-1}X'Y.$$
+拟合值 $\hat Y=PY$、残差 $e=MY$，其中 $P=X(X'X)^{-1}X'$、$M=I-P$ 都是对称幂等矩阵。
+方差：$$Var(\hat\beta\mid X)=\sigma^{2}(X'X)^{-1},\qquad \hat\sigma^{2}=\frac{e'e}{n-k}.$$
+矩阵求导两条常用规则：$\dfrac{\partial(a'x)}{\partial x}=a$，$\dfrac{\partial(x'Ax)}{\partial x}=(A+A')x$。`),
+    F('reg17', 'regress', R`两阶段最小二乘（2SLS）`,
+      R`两阶段最小二乘的步骤与适用条件是什么？`,
+      R`**适用**：解释变量内生（与扰动项相关），但存在与内生变量相关、与扰动项不相关的工具变量 $Z$。
+**步骤**：第一阶段把内生变量对全部外生变量与工具变量回归，得拟合值 $\hat X=Z(Z'Z)^{-1}Z'X$；第二阶段用 $\hat X$ 替代 $X$ 做 OLS：
+$$\hat\beta_{2SLS}=(\hat X'\hat X)^{-1}\hat X'Y.$$
+**条件**：相关性要求第一阶段工具变量显著（弱工具会使估计有偏、推断失真）；外生性要求工具变量不进入结构方程，主要靠理论论证；过度识别时可做 $J$ 检验。`),
+    F('ss14', 'regress', R`AR(1) 的平稳性与自相关`,
+      R`AR(1) 模型平稳的条件与自相关函数是什么？`,
+      R`$$y_t=c+\phi y_{t-1}+\varepsilon_t,\qquad |\phi|<1.$$
+平稳时均值 $\mu=\dfrac{c}{1-\phi}$，方差 $\gamma_0=\dfrac{\sigma^{2}}{1-\phi^{2}}$，自相关函数
+$$\rho_k=\phi^{k}\quad(k\ge 0),$$
+呈指数衰减；$\phi>0$ 时正相关衰减，$\phi<0$ 时正负交替。冲击的半衰期为 $\ln 0.5/\ln|\phi|$。
+$\phi=1$ 为单位根，$|\phi|\ge 1$ 均非平稳（$\phi=-1$ 为确定性交替）；单位根检验与协整见另卡。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`)
+  );
+  META['reg16'] = [5, '考点·矩阵 OLS 与矩阵求导'];
+  META['reg17'] = [4, '考点·两阶段最小二乘'];
+  META['ss14'] = [3, '考点·AR(1) 平稳性'];
+  t199Link('reg16', 'reg05', '前置');
+  t199Link('reg05', 'reg16', '延伸');
+  t199Link('reg16', 'xt10', '延伸');
+  t199Link('reg17', 'jj10', '前置');
+  t199Link('jj10', 'reg17', '延伸');
+  t199Link('reg17', 'reg05', '前置');
+  t199Link('reg05', 'reg17', '延伸');
+  t199Link('ss14', 'jj09', '前置');
+  t199Link('jj09', 'ss14', '延伸');
+  t199Link('ss14', 'ss04', '延伸');
+
+  // ===== T219 逐卡对照光华 431 考纲：正文修订（覆盖上方同 id 定义） =====
+  (function () {
+    const U = {
+      est02: {
+        front: R`什么是无偏估计？无偏性与一致性、有效性有什么区别？`,
+        back: R`**定义**：若 $E(\hat\theta)=\theta$ 对一切 $\theta$ 成立，则 $\hat\theta$ 是 $\theta$ 的无偏估计；偏差为 $E(\hat\theta)-\theta$。
+**样本方差**：$S^{2}=\frac{1}{n-1}\sum(X_i-\bar X)^{2}$ 是 $\sigma^{2}$ 的无偏估计；分母取 $n$ 的版本有偏，期望偏低 $\sigma^{2}/n$。
+**区别**：无偏性看期望，有效性看方差，一致性看 $n\to\infty$ 时依概率收敛；无偏不一定一致，一致也不一定无偏（可渐近无偏）。`
+      },
+      test03: {
+        front: R`假设检验中的两类错误是什么？如何控制？`,
+        back: R`**第一类错误（弃真）**：$H_0$ 为真却拒绝，概率为显著性水平 $\alpha$。
+**第二类错误（取伪）**：$H_0$ 为假却接受，概率为 $\beta$；$1-\beta$ 为检验功效。
+**关系**：样本量固定时，减小 $\alpha$ 通常使 $\beta$ 增大；要同时减小两类错误，只能增大样本量或提高效应量。
+**控制**：先固定 $\alpha$（常用 0.05 或 0.01），再在备择假设下计算功效，按目标功效反推样本量。`
+      },
+      test06: {
+        front: R`Z 检验的适用条件、统计量与拒绝域是什么？`,
+        back: R`**条件**：总体正态且 $\sigma^{2}$ 已知，或大样本（用样本标准差 $S$ 代替 $\sigma$）。
+**统计量**：$$Z=\frac{\bar X-\mu_0}{\sigma/\sqrt n}\sim N(0,1).$$
+**拒绝域**：双侧 $|Z|>z_{\alpha/2}$；右侧 $Z>z_{\alpha}$；左侧 $Z<-z_{\alpha}$。
+**边界**：小样本且 $\sigma$ 未知时改用 $t$ 检验；总体非正态时依赖大样本近似。`
+      },
+      test07: {
+        front: R`t 检验的适用条件、统计量与拒绝域是什么？`,
+        back: R`**条件**：总体正态、$\sigma^{2}$ 未知，用样本方差 $S^{2}$ 代替。
+**统计量**：$$t=\frac{\bar X-\mu_0}{S/\sqrt n}\sim t(n-1).$$
+**拒绝域**：双侧 $|t|>t_{\alpha/2}(n-1)$；单侧按方向取上侧或下侧分位数。
+**配对样本**：先作差 $d_i=x_i-y_i$，再对 $\bar d$ 做单样本 $t$ 检验，自由度为 $n-1$。`
+      },
+      reg04: {
+        front: R`一元线性回归模型的基本假定有哪些？`,
+        back: R`$$y_i=\alpha+\beta x_i+\varepsilon_i.$$
+**经典假定**：① 线性于参数；② 误差零均值 $E(\varepsilon_i\mid x_i)=0$；③ 同方差 $Var(\varepsilon_i\mid x_i)=\sigma^{2}$；④ 无自相关 $Cov(\varepsilon_i,\varepsilon_j)=0$；⑤ 误差与解释变量不相关（外生）；⑥ 正态性（小样本精确检验用）。
+**作用**：前五条保证 OLS 无偏与 Gauss–Markov；正态性只影响精确的 $t/F$ 分布，不影响无偏性。`
+      },
+      reg07: {
+        front: R`回归系数 $\beta$ 的显著性检验如何做？`,
+        back: R`**假设**：$H_0:\beta=0$ 对 $H_1:\beta\ne0$（或单侧）。
+**统计量**：$$t=\frac{\hat\beta}{s(\hat\beta)}\sim t(n-2),$$
+其中 $s(\hat\beta)$ 为 $\hat\beta$ 的标准误；一元时 $s^{2}(\hat\beta)=\hat\sigma^{2}/\sum(x_i-\bar x)^{2}$。
+**拒绝域**：$|t|>t_{\alpha/2}(n-2)$；也可用 $F=t^{2}$ 与 $F(1,n-2)$ 对照。
+**与区间估计**：$\hat\beta\pm t_{\alpha/2}s(\hat\beta)$ 不含 0，等价于拒绝 $H_0$。`
+      },
+      test14: {
+        front: R`拟合优度检验的统计量与自由度如何确定？`,
+        back: R`**用途**：检验总体是否服从某指定分布（多项分布或离散分布）。
+**统计量**：$$\chi^{2}=\sum_{i=1}^{k}\frac{(O_i-E_i)^{2}}{E_i}\sim\chi^{2}(k-1-r),$$
+其中 $O_i$ 为观测频数、$E_i=n p_i$ 为期望频数、$r$ 为用样本估计的参数个数。
+**要求**：各 $E_i$ 不小于 5，否则合并相邻组；拒绝域为 $\chi^{2}>\chi^{2}_{\alpha}$。`
+      },
+      test15: {
+        front: R`检验功效是什么？受哪些因素影响？`,
+        back: R`**功效**：$1-\beta=P(\text{拒绝 }H_0\mid H_1\text{ 为真})$。
+**影响因素**：效应量 $|\mu_1-\mu_0|$ 越大、$\sigma$ 越小、样本量 $n$ 越大、显著性水平 $\alpha$ 越大，功效越高。
+**用途**：样本量设计时先给定 $\alpha$ 与目标功效（常用 0.8），再反推所需样本量。`
+      }
+    };
+    Object.keys(U).forEach(function (id) {
+      const c = DATA.find(function (x) { return x.id === id; });
+      if (c) Object.assign(c, U[id]);
+    });
+  })();
+
+  // ===== T219 描述统计补卡 + 时间序列定阶 =====
+  DATA.push(
+    F('de01', 'describe', R`集中趋势：均值、中位数与众数`,
+      R`描述数据集中趋势的指标有哪些？各自适用什么数据？`,
+      R`**均值**：$\bar x=\frac1n\sum x_i$，利用全部信息，受极端值影响大，适用于近似对称的定量数据。
+**中位数**：排序后中间位置的数（偶数个取中间两数平均），稳健，适用于偏态或有离群值的数据。
+**众数**：出现次数最多的值，适用于分类或离散数据，可能不唯一。
+**关系**：对称分布均值约等于中位数；右偏时均值大于中位数，左偏时均值小于中位数。`),
+    F('de02', 'describe', R`离散程度：极差、四分位距、方差与变异系数`,
+      R`描述数据离散程度的指标有哪些？变异系数解决什么问题？`,
+      R`**极差**：$R=\max-\min$，只利用两端，受离群值影响大。
+**四分位距**：$IQR=Q_3-Q_1$，稳健，常与箱线图配合。
+**方差与标准差**：$s^{2}=\frac{1}{n-1}\sum(x_i-\bar x)^{2}$，利用全部信息；标准差与原始数据同单位。
+**变异系数**：$CV=s/\bar x$，无量纲，用于比较均值差异较大的两组数据的相对离散程度。`),
+    F('de03', 'describe', R`四分位数与箱线图`,
+      R`四分位数如何计算？箱线图如何识别离群值？`,
+      R`**四分位数**：排序后 $Q_1,Q_2,Q_3$ 分别位于 25%、50%、75% 位置；不同教材的插值规则略有差异，考试按题目要求。
+**箱线图**：箱体从 $Q_1$ 到 $Q_3$，中线为 $Q_2$，须线伸到 $1.5IQR$ 内的最远观测值。
+**离群值**：小于 $Q_1-1.5IQR$ 或大于 $Q_3+1.5IQR$ 的点；更极端的离群值可用 $3IQR$ 判断。`),
+    F('de04', 'describe', R`合并样本的均值与标准差`,
+      R`两组样本合并后，均值与标准差怎么算？`,
+      R`**合并均值**：设两组样本量为 $n_1,n_2$、均值为 $\bar x_1,\bar x_2$，则
+$$\bar x=\frac{n_1\bar x_1+n_2\bar x_2}{n_1+n_2}.$$
+**合并方差**：先算两组平方和 $SS_1=(n_1-1)s_1^{2}$、$SS_2=(n_2-1)s_2^{2}$，再补上组均值与合并均值的偏离：
+$$SS=SS_1+SS_2+n_1(\bar x_1-\bar x)^{2}+n_2(\bar x_2-\bar x)^{2},$$
+样本方差 $s^{2}=SS/(n_1+n_2-1)$；若只做描述统计、把两组当总体，分母取 $n_1+n_2$。
+**注意**：两组标准差不能直接取平均；只有两组均值相同，合并方差才等于两组方差的加权平均。
+**用途**：题目分别给出两段时期的均值、标准差与样本量，要求合并后的统计量时按上式算。`),
+    F('ss15', 'regress', R`ARMA 模型的 ACF/PACF 定阶`,
+      R`AR、MA、ARMA 模型如何用自相关与偏自相关函数定阶？`,
+      R`**AR(p)**：自相关函数拖尾，偏自相关函数 $p$ 阶截尾。
+**MA(q)**：自相关函数 $q$ 阶截尾，偏自相关函数拖尾。
+**ARMA(p,q)**：两者均拖尾，需按信息准则（AIC/BIC）或残差诊断定阶。
+**平稳性**：AR 部分特征根在单位圆内；MA 部分恒平稳；差分后平稳记为 ARIMA。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`)
+  );
+  META['de01'] = [4, '描述统计·集中趋势'];
+  META['de02'] = [4, '描述统计·离散程度'];
+  META['de03'] = [3, '描述统计·箱线图'];
+  META['de04'] = [4, '公式·合并样本'];
+  META['ss15'] = [3, '时间序列·ARMA 定阶'];
+  META['est02'] = [5, '考点·无偏性'];
+  META['test03'] = [5, '考点·两类错误'];
+  META['test06'] = [4, '考点·Z 检验'];
+  META['test07'] = [4, '考点·t 检验'];
+  META['reg04'] = [4, '考点·回归模型假定'];
+  META['reg07'] = [4, '考点·系数显著性'];
+  META['test14'] = [4, '考点·拟合优度'];
+  META['test15'] = [3, '考点·检验功效'];
+  t199Link('de02', 'de01', '前置');
+  t199Link('de01', 'de02', '延伸');
+  t199Link('de03', 'de02', '前置');
+  t199Link('de02', 'de03', '延伸');
+  t199Link('de03', 'sm14', '前置');
+  t199Link('sm14', 'de03', '延伸');
+  t199Link('ss15', 'ss14', '前置');
+  t199Link('ss14', 'ss15', '延伸');
+  t199Link('ss15', 'ss04', '延伸');
+  // ===== T220 条件期望补齐：离散/连续、性质、条件方差、最佳预测、流程 =====
+  (function () {
+    const U = {
+      nc11: {
+        title: R`连续型条件期望`,
+        front: R`连续型随机变量的条件期望如何定义？`,
+        back: R`$$E(Y\mid X=x)=\int_{-\infty}^{+\infty}y\,f(y\mid x)\,dy,$$
+其中 $f(y\mid x)=\dfrac{f(x,y)}{f_X(x)}$ 为条件密度（要求 $f_X(x)>0$）。
+**离散型对照**：把积分换成对条件分布律求和，即 $E(Y\mid X=x_i)=\sum_j y_j P(Y=y_j\mid X=x_i)$。
+**注意**：条件期望是 $x$ 的函数；$E(Y\mid X)$ 作为随机变量，取值随 $X$ 变化。`
+      },
+      ss01: {
+        front: R`全期望公式与全方差公式是什么？各用于什么场景？`,
+        back: R`**全期望**：$$E(Y)=E\big[E(Y\mid X)\big].$$
+离散时按 $X$ 的取值分层加权，连续时对 $x$ 积分；它把“先条件化、再平均”变成可算的两步。
+**全方差**：$$D(Y)=E\big[D(Y\mid X)\big]+D\big[E(Y\mid X)\big],$$
+第一项是组内方差的条件期望，第二项是组间方差（条件期望本身的波动）。
+**条件**：各条件期望存在；离散时要求 $P(X=x)>0$。常用于分层抽样、混合分布与递推求期望。`
+      }
+    };
+    Object.keys(U).forEach(function (id) {
+      const c = DATA.find(function (x) { return x.id === id; });
+      if (c) Object.assign(c, U[id]);
+    });
+  })();
+
+  DATA.push(
+    F('nc25', 'numchar', R`离散型条件期望`,
+      R`离散型随机变量的条件期望如何定义与计算？`,
+      R`设 $P(X=x_i)>0$，在 $X=x_i$ 下 $Y$ 的条件分布为
+$$P(Y=y_j\mid X=x_i)=\frac{P(X=x_i,Y=y_j)}{P(X=x_i)},$$
+则条件期望
+$$E(Y\mid X=x_i)=\sum_j y_j\,P(Y=y_j\mid X=x_i).$$
+对 $Y$ 的函数 $g(Y)$，把 $y_j$ 换成 $g(y_j)$ 再求和；$P(X=x_i)=0$ 时该条件期望无定义。`),
+    F('nc26', 'numchar', R`条件期望的性质`,
+      R`条件期望有哪些常用性质？`,
+      R`- 线性：$E(aY+bZ\mid X)=aE(Y\mid X)+bE(Z\mid X)$；
+- 取出已知：$E(g(X)Y\mid X)=g(X)E(Y\mid X)$；
+- 塔性质：$E[E(Y\mid X)]=E(Y)$；若 $Z$ 是 $X$ 的函数，则 $E[E(Y\mid X)\mid Z]=E(Y\mid Z)$；
+- 独立：$X$ 与 $Y$ 独立时 $E(Y\mid X)=E(Y)$；
+- 保号与绝对值：$Y\ge0\Rightarrow E(Y\mid X)\ge0$，且 $|E(Y\mid X)|\le E(|Y|\mid X)$。`),
+    F('nc27', 'numchar', R`条件方差`,
+      R`条件方差如何定义？全方差公式如何分解？`,
+      R`$$D(Y\mid X=x)=E(Y^{2}\mid X=x)-[E(Y\mid X=x)]^{2}.$$
+全方差公式：
+$$D(Y)=E[D(Y\mid X)]+D[E(Y\mid X)],$$
+第一项为组内方差的条件期望，第二项为组间方差（条件期望的波动）。$D(Y\mid X)$ 本身也是随机变量。`),
+    F('nc28', 'numchar', R`条件期望作为最佳预测`,
+      R`为什么条件期望是最小均方误差预测？`,
+      R`对任意函数 $g(X)$，
+$$E[(Y-g(X))^{2}]=E[(Y-E(Y\mid X))^{2}]+E[(E(Y\mid X)-g(X))^{2}]\ge E[(Y-E(Y\mid X))^{2}].$$
+故 $g(X)=E(Y\mid X)$ 时均方误差最小；条件期望是 $Y$ 在 $X$ 信息集上的正交投影，残差 $Y-E(Y\mid X)$ 与 $X$ 的任何函数不相关。`),
+    F('mv16', 'multidim', R`条件分布函数`,
+      R`条件分布函数如何统一表示离散与连续情形？`,
+      R`$$F(y\mid x)=P(Y\le y\mid X=x).$$
+离散：$F(y\mid x)=\sum_{y_j\le y}P(Y=y_j\mid X=x)$；
+连续：$F(y\mid x)=\int_{-\infty}^{y}f(t\mid x)\,dt$。
+条件分布函数对 $y$ 仍满足分布函数的性质；由它可统一求条件期望 $E(Y\mid X=x)=\int y\,dF(y\mid x)$（离散求和、连续积分）。`),
+    F('ts10', 'numchar', R`条件期望计算流程`,
+      R`求条件期望与条件方差的通用流程是什么？`,
+      R`1. 先判 $X$ 是离散还是连续，写出条件分布律或条件密度；
+2. 离散：$E(Y\mid X=x_i)=\sum_j y_j p_{ij}/p_{i\cdot}$；连续：$\int y f(y\mid x)\,dy$；
+3. 求 $E(Y)$ 用全期望 $E(Y)=E[E(Y\mid X)]$，按 $X$ 分层加权；
+4. 求 $D(Y)$ 用全方差 $D(Y)=E[D(Y\mid X)]+D[E(Y\mid X)]$；
+5. 只求数字特征时优先用对称性、独立性与已知分布，避免硬算积分。`)
+  );
+  META['nc25'] = [5, '考点·离散条件期望'];
+  META['nc26'] = [5, '考点·条件期望性质'];
+  META['nc27'] = [4, '考点·条件方差'];
+  META['nc28'] = [4, '考点·最佳预测'];
+  META['mv16'] = [3, '概念·条件分布函数'];
+  META['ts10'] = [5, '方法·条件期望流程'];
+  META['nc11'] = [5, '考点·连续条件期望'];
+  META['ss01'] = [5, '考点·全期望与全方差'];
+  t199Link('nc25', 'mv03', '前置');
+  t199Link('nc25', 'nc01', '前置');
+  t199Link('nc11', 'mv10', '前置');
+  t199Link('nc26', 'nc25', '前置');
+  t199Link('nc27', 'nc26', '前置');
+  t199Link('nc27', 'nc04', '前置');
+  t199Link('nc28', 'nc26', '前置');
+  t199Link('mv16', 'mv03', '前置');
+  t199Link('mv16', 'mv10', '前置');
+  t199Link('ts10', 'nc25', '前置');
+  t199Link('ts10', 'nc11', '前置');
+  t199Link('ts10', 'ss01', '前置');
+  t199Link('nc26', 'ss01', '前置');
+  ['nc25','nc26','nc27','nc28','mv16'].forEach(function (id) { const c = DATA.find(function (x) { return x.id === id; }); if (c) c.ctype = 'concept'; });
+  const ts10c = DATA.find(function (x) { return x.id === 'ts10'; }); if (ts10c) ts10c.ctype = 'procedure';
+
+  // 归档卡不参与展示：清掉指向归档卡的关联边，避免详情页跳到已隐藏的卡
+  Object.keys(REL).forEach(function (from) {
+    if (!REL[from]) return;
+    REL[from] = REL[from].filter(function (r) {
+      var t = DATA.find(function (x) { return x.id === r.to; });
+      return !(t && t.archived);
+    });
+  });
+  // ===== T221 统计：补条件-全概率的连续版本、正态近似修正、检验对偶、共轭先验、双因素与残差诊断、三条流程 =====
+  DATA.push(
+    F('pb19', 'prob_basic', R`连续型全概率公式与混合情形`,
+      R`全概率公式在 $X$ 为连续型时怎么写？离散与连续混合时呢？`,
+      R`**连续型**：若 $X$ 有密度 $f_X$，事件可写成 $\{Y\in B\}$，则
+$$P(Y\in B)=\int_{-\infty}^{+\infty}P(Y\in B\mid X=x)f_X(x)\,dx,$$
+等价地 $f_Y(y)=\int_{-\infty}^{+\infty}f_{Y\mid X}(y\mid x)f_X(x)\,dx$。
+**离散型对照**：$P(Y\in B)=\sum_iP(Y\in B\mid X=x_i)P(X=x_i)$。
+**混合情形**：$X$ 离散、$Y$ 连续时按 $X$ 的取值分层，每层用条件密度；如 $Y\mid X=x_i\sim N(\mu_i,\sigma_i^2)$，则 $f_Y(y)=\sum_i p_i\varphi_i(y)$ 为混合正态。
+**用途**：分层抽样、随机参数模型、可靠性中的混合寿命。
+**易错**：连续型不能写成 $\sum_iP(\cdot\mid X=x_i)P(X=x_i)$，因为单点概率为 $0$；条件密度要求 $f_X(x)>0$。`),
+    F('ll14', 'limit', R`二项分布的正态近似与连续性修正`,
+      R`二项分布何时可用正态近似？连续性修正怎么加？`,
+      R`**适用条件**：$X\sim B(n,p)$，当 $np\ge5$ 且 $n(1-p)\ge5$ 时，
+$$\frac{X-np}{\sqrt{np(1-p)}}\approx N(0,1).$$
+**连续性修正**：把离散点 $k$ 看成区间 $[k-0.5,k+0.5]$：
+$$P(X\le k)\approx\Phi\left(\frac{k+0.5-np}{\sqrt{np(1-p)}}\right),$$
+$$P(X\ge k)\approx1-\Phi\left(\frac{k-0.5-np}{\sqrt{np(1-p)}}\right),$$
+$$P(a\le X\le b)\approx\Phi\left(\frac{b+0.5-np}{\sqrt{np(1-p)}}\right)-\Phi\left(\frac{a-0.5-np}{\sqrt{np(1-p)}}\right).$$
+**为什么**：不加修正会把阶梯形分布当成连续分布，边界概率系统性偏大或偏小。
+**边界**：$p$ 接近 $0$ 或 $1$ 时改用泊松近似 $\lambda=np$；连续性修正只对离散分布，不对连续分布使用。`),
+    F('test20', 'testing', R`置信区间与假设检验的对偶`,
+      R`置信区间与假设检验有什么对偶关系？如何互推？`,
+      R`**对偶命题**：对 $H_0:\theta=\theta_0$ 的双侧检验（显著性水平 $\alpha$），不拒绝 $\theta_0$ 当且仅当 $\theta_0$ 落在参数 $\theta$ 的 $1-\alpha$ 置信区间内。
+**由检验反推区间**：若接受域为 $\{\theta_0:|T(\theta_0)|\le c\}$，把 $\theta_0$ 换成 $\theta$ 解不等式，即得置信区间。
+**由区间判检验**：算出 CI 后看 $\theta_0$ 是否在区间内，等价于看 $p$ 值是否大于 $\alpha$。
+**单侧对应**：单侧检验对应单侧置信限（下限或上限），不是双侧区间；把单侧检验的接受域解出来即得单侧限。
+**用途**：真题常要求“由区间判断显著性”（如配对 $t$ 检验），比另算 $p$ 值快。
+**易错**：区间包含 $\theta_0$ 是“不拒绝”，不是“接受”；多重比较时逐一对每个 $\theta_0$ 用同一 $\alpha$ 会放大第一类错误。`),
+    F('est37', 'estimation', R`共轭先验：正态-正态与伽马-泊松`,
+      R`正态均值、泊松强度的共轭先验分别是什么？后验如何更新？`,
+      R`**正态-正态**：$X_i\sim N(\mu,\sigma^2)$，$\sigma^2$ 已知，先验 $\mu\sim N(\mu_0,\tau^2)$，则
+$$\mu\mid x\sim N\left(\frac{\frac{n\bar x}{\sigma^2}+\frac{\mu_0}{\tau^2}}{\frac n{\sigma^2}+\frac1{\tau^2}},\ \left(\frac n{\sigma^2}+\frac1{\tau^2}\right)^{-1}\right).$$
+后验均值是样本均值与先验均值按**精度**（方差的倒数）加权，不是简单平均。
+**伽马-泊松**：$X_i\sim P(\lambda)$，先验 $\lambda\sim\Gamma(\alpha,\beta)$（率参数），则
+$$\lambda\mid x\sim\Gamma\left(\alpha+\sum_{i=1}^n x_i,\ \beta+n\right).$$
+**Beta-二项**：$X\sim B(n,p)$，$p\sim\mathrm{Beta}(a,b)$，则 $p\mid x\sim\mathrm{Beta}(a+x,b+n-x)$。
+**要点**：共轭先验使后验同族；后验参数等于先验参数加数据充分统计量；正态均值用精度加权。
+**易错**：伽马分布的形状、率参数化要与教材统一；后验方差小于先验与似然的方差。`),
+    F('reg18', 'regress', R`残差诊断与异常值`,
+      R`回归残差图能诊断哪些问题？异常值、杠杆值与 Cook 距离怎么用？`,
+      R`**残差**：$e_i=y_i-\hat y_i$；标准化残差 $r_i=\dfrac{e_i}{s\sqrt{1-h_{ii}}}$，$h_{ii}$ 为杠杆值。
+**残差图**：$e_i$ 对 $\hat y_i$ 或 $x_i$ 作图——漏斗形说明异方差；曲线说明设定偏误（漏非线性项）；周期性说明自相关；个别远离点说明异常值。
+**杠杆值**：$0\le h_{ii}\le1$，$\sum_i h_{ii}=p$；$h_{ii}>\dfrac{2p}{n}$ 视为高杠杆。
+**Cook 距离**：$$D_i=\frac{e_i^2}{p s^2}\cdot\frac{h_{ii}}{(1-h_{ii})^2},$$
+$D_i>1$（或 $>4/n$）提示强影响点。
+**处理**：先核查数据错误；异方差用稳健标准误或 WLS；设定偏误补变量、加非线性项；异常值报告敏感性，不盲目删除。
+**易错**：异常值是大残差，高杠杆是 $x$ 极端，强影响点两者兼有；删点前后要报告系数变化。`),
+    F('reg19', 'regress', R`双因素方差分析与交互作用`,
+      R`双因素方差分析的模型、自由度与 $F$ 检验如何写？交互作用显著说明什么？`,
+      R`**模型**：$y_{ijk}=\mu+\alpha_i+\beta_j+(\alpha\beta)_{ij}+\varepsilon_{ijk}$，$i=1,\dots,r$，$j=1,\dots,m$，$k=1,\dots,l$。
+**平方和**：$SST=SSA+SSB+SSAB+SSE$。
+**自由度**：$df_A=r-1$，$df_B=m-1$，$df_{AB}=(r-1)(m-1)$，$df_E=rm(l-1)$，$df_T=n-1$（$n=rml$）。
+**均方与 $F$**：$MS=SS/df$；$F_A=MSA/MSE$，$F_B=MSB/MSE$，$F_{AB}=MSAB/MSE$。
+**交互作用**：$F_{AB}$ 显著说明一个因素的效果依赖另一个因素的水平，此时不能只解释主效应，应做简单效应分析或画交互图。
+**无重复**（$l=1$）：$df_E=0$，无法估计交互项，只能假定无交互。
+**易错**：自由度要与总样本数配平；交互项平方和不能并进残差；主效应显著但交互也显著时，主效应解释要谨慎。`),
+    F('ts11', 'regress', R`时间序列建模流程`,
+      R`给一组时间序列，从平稳性检验到预测的标准流程是什么？`,
+      R`① 画图与平稳性：时序图、ACF；ADF 单位根检验。非平稳先差分（$d$ 阶）或取对数，得 ARIMA$(p,d,q)$。
+② 定阶：AR$(p)$ 的 PACF 在 $p$ 阶截尾、ACF 拖尾；MA$(q)$ 的 ACF 在 $q$ 阶截尾、PACF 拖尾；ARMA 两者都拖尾，用 AIC/BIC 比较。
+③ 估计：OLS 或极大似然估计 ARMA 系数，检验系数显著性。
+④ 诊断：残差白噪声检验（Ljung-Box），ACF/PACF 无显著尖峰；否则回到 ②。
+⑤ 预测：用估计方程递推，给出点预测与预测区间；平稳序列的长期预测收敛到均值。
+**易错**：先定阶后检验平稳性会得到伪回归；单位根检验式要含常数、趋势；AIC/BIC 只能在同阶差分、同样样本上比较。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
+    F('ts12', 'estimation', R`充分统计量与 UMVUE 求解流程`,
+      R`求充分统计量、判断完备性、构造 UMVUE 的标准流程是什么？`,
+      R`① 写联合分布：$f(x;\theta)=\prod_{i=1}^n f(x_i;\theta)$，整理成 $g(T(x);\theta)h(x)$。
+② 因子分解：能分解则 $T$ 充分；指数族 $\exp\{\sum_i\eta_i(\theta)T_i(x)-A(\theta)\}h(x)$ 的自然统计量充分。
+③ 判完备：若 $E_\theta[g(T)]=0$ 对一切 $\theta$ 推出 $g=0$（几乎处处），则 $T$ 完备；指数族在参数空间有内点时为完备充分。
+④ 构造无偏估计：找 $T$ 的函数 $h(T)$ 使 $E[h(T)]=\theta$（或 $g(\theta)$），由 Lehmann-Scheffé 定理，它就是 UMVUE。
+⑤ 改进已有估计：用 Rao-Blackwell 取 $E(\hat\theta\mid T)$，保持无偏且方差下降。
+⑥ 验证：与 C-R 下界比较，达界即有效；未达界也可能仍是 UMVUE。
+**易错**：充分统计量不唯一（一一变换仍充分）；完备性依赖参数空间；条件期望要能算出。`),
+    F('ts13', 'estimation', R`贝叶斯推断流程`,
+      R`贝叶斯点估计与可信区间的标准计算流程是什么？`,
+      R`① 定先验：按参数范围选共轭先验（Beta-二项、正态-正态、伽马-泊松），写出 $\pi(\theta)$。
+② 写似然：$L(\theta)=f(x\mid\theta)=\prod_i f(x_i\mid\theta)$。
+③ 求后验：$\pi(\theta\mid x)\propto L(\theta)\pi(\theta)$，配成已知分布或数值归一化。
+④ 点估计：后验均值（平方损失）、后验中位数（绝对损失）、后验众数（0-1 损失）；同时报告后验标准差。
+⑤ 区间：等尾可信区间取 $\alpha/2$ 与 $1-\alpha/2$ 分位数；HPD 区间取后验密度最高的区域。
+⑥ 预测：后验预测 $f(y\mid x)=\int f(y\mid\theta)\pi(\theta\mid x)\,d\theta$。
+**易错**：可信区间是参数的后验概率区间，不是频率派置信区间；先验影响小样本后验；后验众数不等于后验均值。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`)
+  );
+  META['pb19'] = [5, '考点·连续型全概率'];
+  META['ll14'] = [4, '考点·正态近似修正'];
+  META['test20'] = [5, '考点·区间与检验对偶'];
+  META['est37'] = [4, '考点·共轭先验'];
+  META['reg18'] = [4, '方法·残差诊断'];
+  META['reg19'] = [4, '考点·双因素方差'];
+  META['ts11'] = [5, '流程·时间序列建模'];
+  META['ts12'] = [5, '流程·充分统计量与 UMVUE'];
+  META['ts13'] = [4, '流程·贝叶斯推断'];
+  t199Link('pb19', 'pb06', '前置');
+  t199Link('pb06', 'pb19', '延伸');
+  t199Link('pb19', 'mv10', '前置');
+  t199Link('ll14', 'll05', '前置');
+  t199Link('ll05', 'll14', '延伸');
+  t199Link('ll14', 'rv12', '前置');
+  t199Link('test20', 'est07', '前置');
+  t199Link('est07', 'test20', '延伸');
+  t199Link('test20', 'test05', '前置');
+  t199Link('est37', 'est30', '前置');
+  t199Link('est30', 'est37', '延伸');
+  t199Link('est37', 'sx04', '前置');
+  t199Link('reg19', 'reg01', '前置');
+  t199Link('reg01', 'reg19', '延伸');
+  t199Link('reg19', 'reg02', '前置');
+  t199Link('reg18', 'reg05', '前置');
+  t199Link('reg05', 'reg18', '延伸');
+  t199Link('reg18', 'jj08', '前置');
+  t199Link('ts11', 'ss15', '前置');
+  t199Link('ss15', 'ts11', '延伸');
+  t199Link('ts11', 'ss04', '前置');
+  t199Link('ts12', 'xt04', '前置');
+  t199Link('xt04', 'ts12', '延伸');
+  t199Link('ts12', 'xt06', '前置');
+  t199Link('ts13', 'sx04', '前置');
+  t199Link('sx04', 'ts13', '延伸');
+  t199Link('ts13', 'est31', '前置');
+  ['ts11','ts12','ts13'].forEach(function (id) { const c = DATA.find(function (x) { return x.id === id; }); if (c) c.ctype = 'procedure'; });
+
+  // ===== T221 补缺：两总体比例差的检验与区间（单样本比例卡 sy02 的对偶缺口） =====
+  DATA.push(
+    F('test21', 'testing', R`两总体比例差的检验与区间`,
+      R`比较两个总体的比例 $p_1,p_2$，检验与区间怎么做？`,
+      R`**检验** $H_0:p_1=p_2$：用合并比例
+$$\hat p=\frac{x_1+x_2}{n_1+n_2},\qquad Z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)\left(\frac1{n_1}+\frac1{n_2}\right)}}\approx N(0,1).$$
+**区间**（不假设相等，标准误不合并）：
+$$(\hat p_1-\hat p_2)\pm z_{\alpha/2}\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_2(1-\hat p_2)}{n_2}}.$$
+**条件**：各组 $n_i\hat p_i\ge5$ 且 $n_i(1-\hat p_i)\ge5$；不满足时改用精确检验。
+**与单样本对照**：单样本用 $\sqrt{p_0(1-p_0)/n}$，双样本检验用合并比例、区间用各自比例——检验与区间的标准误口径不同，别混用。
+**易错**：检验用合并、区间不合并；比例是计数除以样本量，不是百分比；双侧与单侧的拒绝域按方向取分位数。`)
+  );
+  META['test21'] = [4, '考点·两比例差'];
+  t199Link('test21', 'sy02', '前置');
+  t199Link('sy02', 'test21', '延伸');
+  t199Link('test21', 'test06', '前置');
+  (function () { const c = DATA.find(function (x) { return x.id === 'test21'; }); if (c) c.ctype = 'concept'; })();
+
+  // 描述统计接入主图：残差诊断依赖离散程度度量
+  t199Link('reg18', 'de02', '前置');
+  t199Link('de02', 'reg18', '延伸');
+  // ===== T222 统计多问卡拆分（第一批 24 张） =====
+  (function () {
+    function t222Link(a, b) {
+      if (!a || !b || a === b) return;
+      if (!REL[a]) REL[a] = [];
+      if (!REL[a].some(function (r) { return r && r.to === b && r.tag === '前置'; })) REL[a].push({ to: b, tag: '前置', src: 't222-split' });
+      if (!REL[b]) REL[b] = [];
+      if (!REL[b].some(function (r) { return r && r.to === a && r.tag === '延伸'; })) REL[b].push({ to: a, tag: '延伸', src: 't222-split' });
+    }
+    function put(id, cat, title, front, back, note) {
+      DATA.push({ id: id, cat: cat, title: title, front: front, back: back, ctype: 'concept' });
+      var st = (META[id.split('-q')[0]] && META[id.split('-q')[0]][0]) || 3;
+      META[id] = [st, note || '拆分·' + title];
+    }
+
+    // est02 无偏估计的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'est02'; }); if (c) Object.assign(c, { title: R`无偏估计的定义`, front: R`什么是无偏估计？`, back: R`若 $E(\hat\theta)=\theta$ 对一切 $\theta$ 成立，则 $\hat\theta$ 是 $\theta$ 的无偏估计；偏差为 $E(\hat\theta)-\theta$。
+样本方差 $S^{2}=\frac1{n-1}\sum(X_i-\bar X)^{2}$ 是 $\sigma^{2}$ 的无偏估计；分母取 $n$ 的版本期望偏低 $\sigma^{2}/n$。` }); })();
+    put('est02-q2', 'estimation', R`无偏、有效与一致的区别`, R`无偏性与一致性、有效性有什么区别？`, R`无偏性看期望，有效性看方差，一致性看 $n\to\infty$ 时依概率收敛。
+无偏不一定一致，一致也不一定无偏（可渐近无偏）。`, R`拆分·无偏、有效与一致的区别`);
+    t222Link('est02', 'est02-q2');
+
+    // ll01 切比雪夫大数定律的条件与结论
+    (function () { var c = DATA.find(function (x) { return x.id === 'll01'; }); if (c) Object.assign(c, { title: R`切比雪夫大数定律的条件与结论`, front: R`切比雪夫大数定律的条件与结论式是什么？`, back: R`设 $\{X_n\}$ 两两不相关且方差一致有界（$D(X_n)\le C$），则
+$$\frac1n\sum_{i=1}^{n}X_i-\frac1n\sum_{i=1}^{n}E(X_i)\xrightarrow{P}0.$$
+特别地，$X_i$ 独立同分布时 $\bar X\xrightarrow{P}\mu$。` }); })();
+    put('ll01-q2', 'limit', R`切比雪夫大数定律的证明骨架`, R`切比雪夫大数定律的证明骨架是什么？`, R`$$D(\bar X)=\frac1{n^{2}}\sum_iD(X_i)\le\frac C n\to0,$$
+再由切比雪夫不等式
+$$P(|\bar X-E\bar X|\ge\varepsilon)\le\frac{D(\bar X)}{\varepsilon^{2}}\to0.$$`, R`拆分·切比雪夫大数定律的证明骨架`);
+    t222Link('ll01', 'll01-q2');
+
+    // ll01-2 大数定律家族的区分
+    (function () { var c = DATA.find(function (x) { return x.id === 'll01-2'; }); if (c) Object.assign(c, { title: R`大数定律家族的区分`, front: R`马尔可夫、辛钦、伯努利、强大数定律与切比雪夫型怎么区分？`, back: R`条件由弱到强：
+① **马尔可夫**：只要 $\frac1{n^{2}}D(\sum_iX_i)\to0$；
+② **切比雪夫型**：两两不相关 + 方差一致有界；
+③ **辛钦**：i.i.d. 且 $E|X_1|<\infty$（不要求方差存在）；
+④ **伯努利**：频率依概率收敛到概率。
+把结论加强为几乎必然收敛的是**强大数定律**；依概率收敛与几乎必然收敛不同。` }); })();
+    put('ll01-2-q2', 'limit', R`大数定律的常见考法`, R`大数定律的常见考法是什么？`, R`① 给出相关结构（如 $\rho_{ij}$ 只与 $|i-j|$ 有关）判断满足哪条定律；
+② $P(X_n=\pm n^{\delta})=\frac12$ 型：$D(X_n)=n^{2\delta}$，需 $\frac1{n^{2}}\sum_i i^{2\delta}$ 收敛，即 $2\delta-1<0\Rightarrow\delta<\frac12$。`, R`拆分·大数定律的常见考法`);
+    t222Link('ll01-2', 'll01-2-q2');
+
+    // ll06-2 LLN 与 CLT 的用法
+    (function () { var c = DATA.find(function (x) { return x.id === 'll06-2'; }); if (c) Object.assign(c, { title: R`LLN 与 CLT 的用法`, front: R`大数定律与中心极限定理各用在什么场合？`, back: R`LLN 用于说明估计量相合、频率稳定等定性结论；CLT 用于近似计算大样本概率与构造近似区间（离散情形加连续性校正 $\pm\frac12$）。
+LLN 说 $\bar X$ 向常数收敛，波动尺度 $O(1)$；CLT 说 $\sqrt n$ 标准化后渐近正态，尺度 $\sqrt n$。` }); })();
+    put('ll06-2-q2', 'limit', R`LLN 与 CLT 的常见误读`, R`大数定律与中心极限定理的常见误读有哪些？`, R`① 「$n$ 大 ⇒ 原数据服从正态」——错，是标准化的均值渐近正态；
+② CLT 要求有限方差，$\sigma^{2}=\infty$ 时不能套用；
+③ 依分布收敛到常数蕴含依概率收敛，但反之不成立。`, R`拆分·LLN 与 CLT 的常见误读`);
+    t222Link('ll06-2', 'll06-2-q2');
+
+    // ll07-2 切比雪夫不等式的高频用法
+    (function () { var c = DATA.find(function (x) { return x.id === 'll07-2'; }); if (c) Object.assign(c, { title: R`切比雪夫不等式的高频用法`, front: R`切比雪夫不等式有哪些高频用法？`, back: R`① 上界估计：$P(|X-\mu|\ge k\sigma)\le1/k^{2}$；
+② 求样本量：$P(|\bar X-\mu|\ge\varepsilon)\le\frac{\sigma^{2}}{n\varepsilon^{2}}\le\alpha\Rightarrow n\ge\frac{\sigma^{2}}{\alpha\varepsilon^{2}}$；
+③ 证明切比雪夫大数定律；
+④ 与已知分布的真实概率对比，判断上界是否可用。` }); })();
+    put('ll07-2-q2', 'limit', R`切比雪夫不等式的界为什么松`, R`为什么说切比雪夫不等式给出的界很松？`, R`它只利用均值与方差，不利用分布形状；正态 $k=3$ 时真实尾概率约 $0.0027$，而界为 $1/9\approx0.111$。
+等号在两点分布处取得，所以界可达到，但一般分布下仍偏松，只适合粗估。`, R`拆分·切比雪夫不等式的界为什么松`);
+    t222Link('ll07-2', 'll07-2-q2');
+
+    // mv13 二维正态的不相关与独立
+    (function () { var c = DATA.find(function (x) { return x.id === 'mv13'; }); if (c) Object.assign(c, { title: R`二维正态的不相关与独立`, front: R`二维正态下「不相关」与「独立」是什么关系？`, back: R`对二维正态，**不相关 ⇔ 独立**（$\rho=0$ 即独立）——这是一般随机变量不具备的性质。` }); })();
+    put('mv13-q2', 'multidim', R`二维正态的线性组合`, R`二维正态的线性组合服从什么分布？`, R`仍为正态：
+$$aX+bY\sim N\left(a\mu_1+b\mu_2,\ a^{2}\sigma_1^{2}+b^{2}\sigma_2^{2}+2ab\rho\sigma_1\sigma_2\right).$$
+边缘分布仍正态：$X\sim N(\mu_1,\sigma_1^{2})$、$Y\sim N(\mu_2,\sigma_2^{2})$，$\rho$ 只影响相依结构。`, R`拆分·二维正态的线性组合`);
+    t222Link('mv13', 'mv13-q2');
+
+    // mv14 联合分布函数的性质
+    (function () { var c = DATA.find(function (x) { return x.id === 'mv14'; }); if (c) Object.assign(c, { title: R`联合分布函数的性质`, front: R`联合分布函数有哪些性质？`, back: R`对每个变量单调不减、右连续；$F(-\infty,y)=F(x,-\infty)=0$，$F(+\infty,+\infty)=1$。` }); })();
+    put('mv14-q2', 'multidim', R`联合分布函数的矩形概率`, R`如何用联合分布函数计算矩形概率？`, R`$$P(a<X\le b,\ c<Y\le d)=F(b,d)-F(a,d)-F(b,c)+F(a,c),$$
+四个顶点交替加减。
+离散型更常用联合分布律表格：边缘分布律按行/列求和，条件分布律用联合除以边缘。`, R`拆分·联合分布函数的矩形概率`);
+    t222Link('mv14', 'mv14-q2');
+
+    // pb01 样本空间与随机事件
+    (function () { var c = DATA.find(function (x) { return x.id === 'pb01'; }); if (c) Object.assign(c, { title: R`样本空间与随机事件`, front: R`什么是样本空间与随机事件？`, back: R`**样本空间 $\Omega$**：一次试验中所有可能结果的集合，每个结果称样本点 $\omega$；随机事件是 $\Omega$ 的子集，试验结果属于该子集时称事件发生。` }); })();
+    put('pb01-q2', 'prob_basic', R`事件的关系与运算`, R`事件间有哪些关系与运算？`, R`① 基本事件：单个样本点；必然事件 $\Omega$；不可能事件 $\varnothing$；
+② 运算：交 $AB$、并 $A\cup B$、差 $A-B$、对立 $\bar A$；
+③ 关系：$A\subset B$；$AB=\varnothing$ 称互斥；若还有 $A\cup B=\Omega$ 则称对立；
+④ 对偶律：$\overline{A\cup B}=\bar A\bar B$、$\overline{AB}=\bar A\cup\bar B$。`, R`拆分·事件的关系与运算`);
+    t222Link('pb01', 'pb01-q2');
+
+    // pb01-2 事件运算与对偶律
+    (function () { var c = DATA.find(function (x) { return x.id === 'pb01-2'; }); if (c) Object.assign(c, { title: R`事件运算与对偶律`, front: R`事件运算与对偶律怎么用？`, back: R`交 $AB$＝同时发生；并 $A\cup B$＝至少一个发生；差 $A-B=A\bar B$；对立 $\bar A$＝$A$ 不发生。
+对偶律：$\overline{A\cup B}=\bar A\bar B$、$\overline{AB}=\bar A\cup\bar B$——「至少一个发生」的对立是「都不发生」。
+求「至少一个发生」的概率常用对偶律转成「都不发生」再算。` }); })();
+    put('pb01-2-q2', 'prob_basic', R`互斥与对立的区分`, R`「互斥」与「对立」怎么区分？`, R`$AB=\varnothing$ 只说明不能同时发生；对立还要求 $A\cup B=\Omega$（合起来覆盖全部结果），即 $B=\bar A$。
+判断时先看能否同时发生，再看并是否为 $\Omega$。`, R`拆分·互斥与对立的区分`);
+    t222Link('pb01-2', 'pb01-2-q2');
+
+    // reg05 最小二乘估计的求解
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg05'; }); if (c) Object.assign(c, { title: R`最小二乘估计的求解`, front: R`最小二乘估计（LSE）怎么求？`, back: R`最小化 $RSS(\beta)=\|Y-X\beta\|^{2}$，正规方程 $X'X\beta=X'Y$，故
+$$\hat\beta=(X'X)^{-1}X'Y$$
+（$X$ 列满秩）。
+一元：$\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^{2}}$，$\hat\beta_0=\bar y-\hat\beta_1\bar x$。` }); })();
+    put('reg05-q2', 'regress', R`最小二乘估计的性质`, R`最小二乘估计有哪些基本性质？`, R`残差和为零、残差与 $X$ 各列正交、$\hat Y$ 是 $Y$ 在 $X$ 列空间的投影。
+无偏：$E(\hat\beta\mid X)=\beta$（需 $E(\varepsilon\mid X)=0$）；$\operatorname{Var}(\hat\beta\mid X)=\sigma^{2}(X'X)^{-1}$。`, R`拆分·最小二乘估计的性质`);
+    t222Link('reg05', 'reg05-q2');
+
+    // rv02 分布函数的性质
+    (function () { var c = DATA.find(function (x) { return x.id === 'rv02'; }); if (c) Object.assign(c, { title: R`分布函数的性质`, front: R`分布函数有哪些性质？`, back: R`① 单调不减、右连续（$F(x+)=F(x)$）；$F(-\infty)=0$、$F(+\infty)=1$、$0\le F(x)\le1$。` }); })();
+    put('rv02-q2', 'dist', R`由分布函数求概率`, R`由分布函数能得到哪些概率？`, R`$$P(a<X\le b)=F(b)-F(a);$$
+跳跃量 $F(x)-F(x-)=P(X=x)$。
+连续型 $F'(x)=f(x)$（几乎处处），反之 $F(x)=\int_{-\infty}^{x}f(t)\,dt$；求 $Y=g(X)$ 的分布用 $F_Y(y)=P(g(X)\le y)$。`, R`拆分·由分布函数求概率`);
+    t222Link('rv02', 'rv02-q2');
+
+    // sx03-2 C-R 下界的达界条件
+    (function () { var c = DATA.find(function (x) { return x.id === 'sx03-2'; }); if (c) Object.assign(c, { title: R`C-R 下界的达界条件`, front: R`无偏估计何时达到 C-R 下界？`, back: R`无偏估计 $\hat\theta$ 的方差达到 $\frac1{nI(\theta)}$ 时称为**有效估计**，此时它必是 UMVUE。
+达界的充要条件：得分函数可写成
+$$\frac{\partial}{\partial\theta}\ln L(\theta;x)=a(\theta)[\hat\theta-\theta],$$
+即似然对 $\theta$ 的依赖只通过 $\hat\theta$ 体现；指数族是典型场景。` }); })();
+    put('sx03-2-q2', 'estimation', R`C-R 正则条件的作用`, R`C-R 的正则条件能省掉吗？`, R`不能。$U(0,\theta)$ 的支撑含 $\theta$，C-R 不适用、无有效估计，需改用充分完全统计量 + Rao-Blackwell / Lehmann-Scheffé 求 UMVUE。
+达界是识别工具，不保证任何无偏估计都能达界；与「渐近有效」也不同。`, R`拆分·C-R 正则条件的作用`);
+    t222Link('sx03-2', 'sx03-2-q2');
+
+    // test03 两类错误的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'test03'; }); if (c) Object.assign(c, { title: R`两类错误的定义`, front: R`假设检验中的两类错误是什么？`, back: R`**第一类错误（弃真）**：$H_0$ 为真却拒绝，概率为显著性水平 $\alpha$。
+**第二类错误（取伪）**：$H_0$ 为假却接受，概率为 $\beta$；$1-\beta$ 为检验功效。` }); })();
+    put('test03-q2', 'testing', R`两类错误的控制`, R`两类错误如何控制？`, R`样本量固定时，减小 $\alpha$ 通常使 $\beta$ 增大；要同时减小两类错误，只能增大样本量或提高效应量。
+做法：先固定 $\alpha$（常用 0.05 或 0.01），再在备择假设下计算功效，按目标功效反推样本量。`, R`拆分·两类错误的控制`);
+    t222Link('test03', 'test03-q2');
+
+    // test15 检验功效的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'test15'; }); if (c) Object.assign(c, { title: R`检验功效的定义`, front: R`检验功效是什么？`, back: R`$$1-\beta=P(\text{拒绝 }H_0\mid H_1\text{ 为真}).$$` }); })();
+    put('test15-q2', 'testing', R`检验功效的影响因素`, R`检验功效受哪些因素影响？`, R`效应量 $|\mu_1-\mu_0|$ 越大、$\sigma$ 越小、样本量 $n$ 越大、显著性水平 $\alpha$ 越大，功效越高。
+样本量设计时先给定 $\alpha$ 与目标功效（常用 0.8），再反推所需样本量。`, R`拆分·检验功效的影响因素`);
+    t222Link('test15', 'test15-q2');
+
+    // xr02 似然比检验的定义与统计量
+    (function () { var c = DATA.find(function (x) { return x.id === 'xr02'; }); if (c) Object.assign(c, { title: R`似然比检验的定义与统计量`, front: R`似然比检验的定义与统计量是什么？`, back: R`设 $H_0:\theta\in\Theta_0$ 对 $H_1:\theta\in\Theta_1$，似然比统计量
+$$\Lambda=\frac{\sup_{\theta\in\Theta_0}L(\theta)}{\sup_{\theta\in\Theta}L(\theta)}=\frac{L(\hat\theta_0)}{L(\hat\theta)}\in[0,1],$$
+其中 $\hat\theta$ 为全空间 MLE，$\hat\theta_0$ 为 $H_0$ 约束下的 MLE。` }); })();
+    put('xr02-q2', 'testing', R`似然比检验的拒绝域`, R`似然比检验的拒绝域怎么定？`, R`$\Lambda$ 越小样本越不利于 $H_0$，拒绝域为
+$$\Lambda<c,$$
+$c$ 由显著性水平 $\alpha$ 定。无需构造特定枢轴量，适用于一般复合假设。`, R`拆分·似然比检验的拒绝域`);
+    t222Link('xr02', 'xr02-q2');
+
+    // xr02-2 似然比统计量的渐近分布
+    (function () { var c = DATA.find(function (x) { return x.id === 'xr02-2'; }); if (c) Object.assign(c, { title: R`似然比统计量的渐近分布`, front: R`似然比统计量的渐近分布是什么？`, back: R`正则条件下，$n$ 充分大时
+$$-2\ln\Lambda\xrightarrow{d}\chi^{2}(r),\qquad r=\dim\Theta-\dim\Theta_0,$$
+$r$ 是 $H_0$ 下被约束掉的自由参数个数；近似时用 $-2\ln\Lambda$ 而非 $\Lambda$ 本身。` }); })();
+    put('xr02-2-q2', 'testing', R`似然比检验与 Neyman-Pearson 的关系`, R`似然比检验与 Neyman-Pearson 引理是什么关系？`, R`似然比检验是 Neyman-Pearson 引理在复合假设下的推广：简单对简单时即为最优势（MP）检验；复合情况常据此构造一致最优（UMP）检验。
+小样本用精确分布或模拟定 $c$；大样本查 $\chi^{2}(r)$ 上侧分位数。$r$ 由参数空间维数之差给出，不是样本量。`, R`拆分·似然比检验与 Neyman-Pearson 的关系`);
+    t222Link('xr02-2', 'xr02-2-q2');
+
+    // xt04 因子分解定理
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt04'; }); if (c) Object.assign(c, { title: R`因子分解定理`, front: R`如何用因子分解定理判断统计量是否充分？`, back: R`$T$ 充分 $\iff$ 联合密度可分解
+$$f(x;\theta)=g(T(x),\theta)h(x),$$
+$g$ 只含 $T$ 与 $\theta$，$h$ 不含 $\theta$。这是判定充分性的唯一判据。` }); })();
+    put('xt04-q2', 'estimation', R`因子分解的判定步骤`, R`用因子分解定理判定充分的步骤是什么？`, R`① 写联合密度 $\prod_i f(x_i;\theta)$；
+② 把含 $\theta$ 的因子整理成「$T(x)$ 与 $\theta$」的乘积 $g$；
+③ 其余与 $\theta$ 无关者归入 $h$。
+例：$f(x;\theta)=\theta(1-\theta)^{x}$，联合密度 $=\theta^{n}(1-\theta)^{\sum x_i}$，故 $T=\sum_iX_i$ 充分。`, R`拆分·因子分解的判定步骤`);
+    t222Link('xt04', 'xt04-q2');
+
+    // xt04-2 充分统计量的不唯一与最小充分
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt04-2'; }); if (c) Object.assign(c, { title: R`充分统计量的不唯一与最小充分`, front: R`最小充分统计量的定义与判定是什么？`, back: R`不唯一：充分统计量的单值函数仍充分（如 $T=\sum_iX_i$ 与 $\bar X$ 都充分）。
+其中「压到最简」的是**最小充分统计量**，由因子分解得到的 $T$ 再取单值函数即得；须按函数关系判断，不能只比维数。` }); })();
+    put('xt04-2-q2', 'estimation', R`充分与完全的区别`, R`充分统计量与完全统计量有什么区别？`, R`充分 $\ne$ 完全。完全性是与 $E_\theta[g(T)]=0\ \forall\theta$ 有关的更强条件。
+指数族 $f(x;\theta)=h(x)c(\theta)\exp\{\pi(\theta)t(x)\}$ 的 $T=\sum_i t(x_i)$ 充分；指数族还给出完全充分统计量，用于保证 UMVUE 唯一性（Lehmann-Scheffé）与 Basu 定理。`, R`拆分·充分与完全的区别`);
+    t222Link('xt04-2', 'xt04-2-q2');
+
+    // xt05 完备统计量的定义与判定
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt05'; }); if (c) Object.assign(c, { title: R`完备统计量的定义与判定`, front: R`完备统计量的定义与指数族判定是什么？`, back: R`$T$ 完备：由 $E_\theta[g(T)]=0$ 对一切 $\theta$ 成立，能推出 $g(T)\equiv0$（a.s.）。
+单参指数族 $f(x;\theta)=h(x)e^{c(\theta)T(x)+d(\theta)}$，若 $c(\theta)$ 的值域为开区间，则 $T=\sum T(x_i)$ 充分且完备。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('xt05-q2', 'estimation', R`完备统计量与 UMVUE`, R`完备统计量如何与充分统计量配合得到 UMVUE？`, R`若 $T$ 充分且完备，Lehmann-Scheffé 定理：设 $\hat\theta$ 是 $g(\theta)$ 的无偏估计且是 $T$ 的函数，则 $\hat\theta$ 是 $g(\theta)$ 的唯一 UMVUE。
+常见：$P(\lambda)$ 的 $\sum X_i$、$B(n,p)$ 的 $\sum X_i$、$Exp(\lambda)$ 的 $\bar X$、$U(0,\theta)$ 的 $X_{(n)}$ 均充分完备。`, R`拆分·完备统计量与 UMVUE`);
+    t222Link('xt05', 'xt05-q2');
+
+    // xt08-2 泊松过程的合成与稀疏
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt08-2'; }); if (c) Object.assign(c, { title: R`泊松过程的合成与稀疏`, front: R`两个泊松过程相加是什么过程？`, back: R`两个独立泊松过程之和仍为泊松过程，强度相加 $\lambda_1+\lambda_2$。
+把一个泊松过程按概率 $p$ 随机稀疏，得到的仍是泊松过程，强度为 $\lambda p$（稀疏性）。` }); })();
+    put('xt08-2-q2', 'dist', R`泊松过程的到达间隔与时刻`, R`泊松过程的到达间隔与到达时刻服从什么分布？`, R`相邻到达间隔 $T_i$ 独立同分布 $\sim Exp(\lambda)$；第 $n$ 个到达时刻
+$$\tau_n=\sum_{i=1}^{n}T_i\sim\Gamma(n,\lambda).$$
+由无记忆性，当前时刻之后「重新开始计时」，与指数间隔互为因果。`, R`拆分·泊松过程的到达间隔与时刻`);
+    t222Link('xt08-2', 'xt08-2-q2');
+
+    // xt11 多重共线性的定义与后果
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt11'; }); if (c) Object.assign(c, { title: R`多重共线性的定义与后果`, front: R`多重共线性的定义与后果是什么？`, back: R`自变量间存在（近似）线性关系，使 $X^{T}X$ 接近奇异。
+OLS 仍无偏，但 $\hat\beta$ 方差放大、估计不稳定、符号可能反常，$t$ 检验失效。` }); })();
+    put('xt11-q2', 'regress', R`多重共线性的诊断与处理`, R`多重共线性如何诊断与处理？`, R`诊断：两两相关系数高；$VIF_j=\frac1{1-R_j^{2}}>10$；整体 $F$ 显著而各 $t$ 均不显著。
+处理：删/并高相关变量、主成分回归、岭回归、增加样本量。共线性不破坏无偏性，只放大方差。`, R`拆分·多重共线性的诊断与处理`);
+    t222Link('xt11', 'xt11-q2');
+
+    // xt13 非参数检验的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt13'; }); if (c) Object.assign(c, { title: R`非参数检验的定义`, front: R`什么是非参数检验？`, back: R`不依赖总体分布具体形式的推断，用秩、符号等序信息，对分布形态稳健。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('xt13-q2', 'testing', R`Wilcoxon 秩和检验的统计量`, R`Wilcoxon 秩和检验的统计量怎么写？`, R`$H_0:F_X=F_Y$。合并两样本升序赋秩（相等取平均秩），第一组秩和 $W_X=\sum R(X_i)$；原假设下
+$$E(W_X)=\frac{n_1(n_1+n_2+1)}2,\quad \operatorname{Var}(W_X)=\frac{n_1n_2(n_1+n_2+1)}{12}.$$
+大样本用 $Z=\frac{W_X-E(W_X)}{\sqrt{\operatorname{Var}(W_X)}}$ 近似 $N(0,1)$；双侧 $|Z|>z_{\alpha/2}$。`, R`拆分·Wilcoxon 秩和检验的统计量`);
+    t222Link('xt13', 'xt13-q2');
+
+    // xt14 卡方拟合优度统计量
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt14'; }); if (c) Object.assign(c, { title: R`卡方拟合优度统计量`, front: R`分布拟合检验的 $\chi^{2}$ 统计量怎么写？`, back: R`分 $k$ 组，$n_i$ 为观测频数、$np_i$ 为期望频数，
+$$\chi^{2}=\sum_{i=1}^{k}\frac{(n_i-np_i)^{2}}{np_i}\sim\chi^{2}(k-1-r),$$
+$r$ 为估计的参数个数；要求每格期望频数不小于 5，适合大样本与离散数据。` }); })();
+    put('xt14-q2', 'testing', R`卡方与 K-S 检验的取舍`, R`$\chi^{2}$ 与 $K$-$S$ 拟合检验如何取舍？`, R`$K$-$S$：$D_n=\sup_x|F_n(x)-F_0(x)|$，$F_0$ 参数已知时直接用；参数需估计时用 Lilliefors 修正。
+取舍：$K$-$S$ 不分组、对小样本更灵敏；$\chi^{2}$ 更通用但依赖分组。自由度别漏减 $r$。`, R`拆分·卡方与 K-S 检验的取舍`);
+    t222Link('xt14', 'xt14-q2');
+
+    // xt15-2 2×2 列联表的特殊性
+    (function () { var c = DATA.find(function (x) { return x.id === 'xt15-2'; }); if (c) Object.assign(c, { title: R`2×2 列联表的特殊性`, front: R`$2	imes2$ 列联表有什么特殊性？`, back: R`自由度 $=(2-1)(2-1)=1$；可用 Yates 连续性校正：
+$$\chi^{2}=\sum_{i,j}\frac{(|N_{ij}-\hat e_{ij}|-\frac12)^{2}}{\hat e_{ij}},$$
+因为 $\chi^{2}$ 连续而频数离散，校正后更接近名义水平。` }); })();
+    put('xt15-2-q2', 'testing', R`Fisher 精确检验与关联强度`, R`Yates 校正与 Fisher 精确检验分别什么时候用？`, R`一般要求所有 $\hat e_{ij}\ge5$；出现小期望频数时合并类，$2\times2$ 且样本量小则改用 **Fisher 精确检验**。
+关联强度：$\varphi=\sqrt{\chi^{2}/N}$（$2\times2$ 与 $\phi$ 系数一致）；$r\\times c$ 表用 Cramér's $V=\sqrt{\chi^{2}/(N\min(m-1,n-1))}$。拒绝独立性只说明有相关，不说明因果。`, R`拆分·Fisher 精确检验与关联强度`);
+    t222Link('xt15-2', 'xt15-2-q2');
+  })();
+
+  // ===== T222 统计多问卡拆分（第一批 24 张） =====
+  (function () {
+    function t222Link(a, b) {
+      if (!a || !b || a === b) return;
+      if (!REL[a]) REL[a] = [];
+      if (!REL[a].some(function (r) { return r && r.to === b && r.tag === '前置'; })) REL[a].push({ to: b, tag: '前置', src: 't222-split' });
+      if (!REL[b]) REL[b] = [];
+      if (!REL[b].some(function (r) { return r && r.to === a && r.tag === '延伸'; })) REL[b].push({ to: a, tag: '延伸', src: 't222-split' });
+    }
+    function put(id, cat, title, front, back, note) {
+      DATA.push({ id: id, cat: cat, title: title, front: front, back: back, ctype: 'concept' });
+      var st = (META[id.split('-q')[0]] && META[id.split('-q')[0]][0]) || 3;
+      META[id] = [st, note || '拆分·' + title];
+    }
+
+    // est25 EM 算法的 E 步与 M 步
+    (function () { var c = DATA.find(function (x) { return x.id === 'est25'; }); if (c) Object.assign(c, { title: R`EM 算法的 E 步与 M 步`, front: R`EM 算法的 E 步与 M 步各做什么？`, back: R`E 步：在给定 $Y$ 与当前 $\theta^{(t)}$ 下求完全数据对数似然 $\ell_c(\theta)=\ln f(Y,Z;\theta)$ 的条件期望
+$$Q(\theta\mid\theta^{(t)})=E_{\theta^{(t)}}[\ell_c(\theta)\mid Y].$$
+M 步：$\theta^{(t+1)}=\arg\max_\theta Q(\theta\mid\theta^{(t)})$，两步交替至 $Q$ 或观测似然变化小于阈值。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('est25-q2', 'estimation', R`EM 算法为什么收敛`, R`EM 算法为什么迭代能收敛？`, R`每轮观测似然不下降：$L(\theta^{(t+1)})\ge L(\theta^{(t)})$，故收敛；但只保证局部最优或鞍点，初值敏感，宜多组初值取最优。
+$Q$ 用当前参数的条件分布求期望，不是观测似然，也不是对 $\theta$ 积分。`, R`拆分·EM 算法为什么收敛`);
+    t222Link('est25', 'est25-q2');
+
+    // est27 指数族的标准形式
+    (function () { var c = DATA.find(function (x) { return x.id === 'est27'; }); if (c) Object.assign(c, { title: R`指数族的标准形式`, front: R`指数族的标准形式是什么？`, back: R`$$f(x;\theta)=h(x)c(\theta)\exp\left\{\sum_{i=1}^{k}\pi_i(\theta)t_i(x)\right\},$$
+$t_i(x)$ 为自然充分统计量，$\pi_i(\theta)$ 为自然参数。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('est27-q2', 'estimation', R`指数族的充分统计量与常见分布`, R`指数族的充分统计量、常见分布归属与好处是什么？`, R`因子分解给出 $T=\sum_j t(X_j)$ 充分；自然参数区域内部时 $T$ 完全充分，是 Lehmann–Scheffé 求 UMVUE 的入口。
+常见归属：正态（$\sigma^2$ 已知）、泊松、二项、负二项、指数、伽马、贝塔；$\sigma^2$ 未知的正态族不属。
+好处：充分统计量维数固定；期望、方差可由 $\psi(\theta)=\ln c(\theta)$ 的导数得到；共轭先验易找。`, R`拆分·指数族的充分统计量与常见分布`);
+    t222Link('est27', 'est27-q2');
+
+    // est29 辅助统计量的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'est29'; }); if (c) Object.assign(c, { title: R`辅助统计量的定义`, front: R`什么是辅助统计量？`, back: R`$A(X)$ 的分布不依赖 $\theta$，不含参数信息，与充分统计量恰好互补。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('est29-q2', 'estimation', R`Basu 定理的条件、结论与边界`, R`Basu 定理的条件、结论与边界是什么？`, R`若 $T$ 是 $\theta$ 的完全充分统计量、$A$ 是辅助统计量，则 $T$ 与 $A$ 相互独立（需正则/可测条件）。
+用法：确认 $T$ 充分且完全；证 $A$ 的分布与 $\theta$ 无关；直接得独立。
+经典例：正态中 $\bar X$ 与 $S^2$ 独立；$U(0,\theta)$ 中 $X_{(n)}$ 与 $X_{(1)}/X_{(n)}$ 独立。
+缺完全性结论不成立；辅助统计量不必充分，充分统计量也不必辅助。`, R`拆分·Basu 定理的条件、结论与边界`);
+    t222Link('est29', 'est29-q2');
+
+    // est30 共轭先验的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'est30'; }); if (c) Object.assign(c, { title: R`共轭先验的定义`, front: R`什么是共轭先验？`, back: R`先验与后验同族，则先验为该似然的共轭先验；后验核＝先验核×似然核。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('est30-q2', 'estimation', R`三种共轭先验的后验`, R`Beta–二项、Gamma–泊松、正态–正态的后验各怎么写？`, R`Beta–二项：$\theta\sim Be(a,b)$、$X\mid\theta\sim B(n,\theta)$，成功 $x$ 次 $\Rightarrow\theta\mid x\sim Be(a+x,b+n-x)$，$E(\theta\mid x)=\frac{a+x}{a+b+n}$。
+Gamma–泊松：$\lambda\sim Ga(\alpha,\beta)$、$X_i\sim P(\lambda)$ $\Rightarrow\lambda\mid x\sim Ga(\alpha+\sum x_i,\beta+n)$。
+正态–正态：均值 $\mu\sim N(\mu_0,\tau^2)$、方差已知时后验仍正态，精度（方差倒数）相加。`, R`拆分·三种共轭先验的后验`);
+    t222Link('est30', 'est30-q2');
+
+    // est31 贝叶斯点估计的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'est31'; }); if (c) Object.assign(c, { title: R`贝叶斯点估计的定义`, front: R`贝叶斯点估计怎么定义？`, back: R`$\theta$ 视为随机变量，先验 $\pi(\theta)$ 加样本得后验 $\pi(\theta\mid x)\propto\pi(\theta)L(\theta;x)$。
+点估计＝最小后验期望损失：平方损失取后验均值，绝对损失取后验中位数，0-1 损失取后验众数（MAP）。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('est31-q2', 'estimation', R`后验均值、中位数与众数的区别`, R`后验均值、中位数、最大后验有何区别？`, R`后验均值对应平方损失；后验中位数对应绝对损失；后验众数（MAP）对应 0-1 损失，比 MLE 多一个先验项。
+后验区间取分位数 $[\theta_{\alpha/2},\theta_{1-\alpha/2}]$，读作「$\theta$ 落入其中的后验概率为 $1-\alpha$」；与频率派置信区间的覆盖率含义不同。`, R`拆分·后验均值、中位数与众数的区别`);
+    t222Link('est31', 'est31-q2');
+
+    // jj02-2 雅可比法的四个关键
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj02-2'; }); if (c) Object.assign(c, { title: R`雅可比法的四个关键`, front: R`用雅可比法时哪四点最容易错？`, back: R`① 必须取 $|J|$（雅可比绝对值），行列式可能为负；
+② 逆变换须唯一，多值时对多个原像分支求和；
+③ 新变量的支撑集由原支撑集映射得到，须分段写出；
+④ 密度必须写成 $x=h_1(u,v),y=h_2(u,v)$ 的形式再代入，不能留原变量。` }); })();
+    put('jj02-2-q2', 'multidim', R`只求 $Z=g(X,Y)$ 时的辅助变量技巧`, R`只求 $Z=g(X,Y)$ 时怎么办？`, R`引入一个便于计算的辅助变量 $W$（如 $W=X$）凑成可逆变换，先求 $f_{Z,W}$，再对 $w$ 积分得 $f_Z(z)$。
+注意 $J=\frac{\partial(u,v)}{\partial(x,y)}$ 时公式里要乘它的倒数。`, R`拆分·只求 $Z=g(X,Y)$ 时的辅助变量技巧`);
+    t222Link('jj02-2', 'jj02-2-q2');
+
+    // jj08 异方差的诊断
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj08'; }); if (c) Object.assign(c, { title: R`异方差的诊断`, front: R`如何诊断异方差？`, back: R`① 残差图：$e_i$ 对 $\hat y_i$（或 $x_i$）散点，若呈漏斗形/喇叭形发散则疑异方差；
+② White 检验：辅助回归 $e_i^2$ 对 $x,x^2$ 及交叉项，$W=nR^2\sim\chi^2(p)$，显著则拒绝同方差；
+③ 其他：Goldfeld-Quandt 检验、BP 检验。` }); })();
+    put('jj08-q2', 'regress', R`异方差对 OLS 的影响`, R`存在异方差时 OLS 会受到什么影响？`, R`OLS 仍无偏且一致，但标准误估计有偏、$t$/$F$ 检验失效，估计不再有效。
+异方差不破坏无偏性与一致性，只破坏有效性与标准误的正确性。`, R`拆分·异方差对 OLS 的影响`);
+    t222Link('jj08', 'jj08-q2');
+
+    // jj08-2 异方差的 WLS/GLS 修正
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj08-2'; }); if (c) Object.assign(c, { title: R`异方差的 WLS/GLS 修正`, front: R`存在异方差时 WLS/GLS 怎么修正？`, back: R`若 $\operatorname{Var}(\varepsilon_i)=\sigma^{2}w_i$ 已知，两端除以 $\sqrt{w_i}$ 再 OLS，等价于最小化 $\sum_i(y_i-\beta_0-\beta_1x_i)^{2}/w_i$；$w_i$ 正确时 WLS 是 BLUE。
+权重是 $1/w_i$（方差倒数），不是 $w_i$。` }); })();
+    put('jj08-2-q2', 'regress', R`稳健标准误解决什么`, R`稳健标准误解决什么问题？`, R`方差未知时用 White 稳健标准误修正 $t$/$F$，不改系数；或先估 $w_i$ 再做 FGLS。
+稳健标准误不消除异方差，也不改变点估计，只让推断在异方差下近似可靠。`, R`拆分·稳健标准误解决什么`);
+    t222Link('jj08-2', 'jj08-2-q2');
+
+    // jj09 自相关的定义与后果
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj09'; }); if (c) Object.assign(c, { title: R`自相关的定义与后果`, front: R`自相关的定义与后果是什么？`, back: R`$\operatorname{Cov}(\varepsilon_i,\varepsilon_j)\ne0$（$i\ne j$），多见于时间序列，常设 AR(1)：$\varepsilon_i=\rho\varepsilon_{i-1}+u_i$。
+后果：OLS 仍无偏但不有效、标准误失准、$t$/$F$ 失效。` }); })();
+    put('jj09-q2', 'regress', R`DW 统计量的计算与局限`, R`DW 统计量怎么算、怎么判、有什么局限？`, R`$$d=\frac{\sum_{i=2}^{n}(e_i-e_{i-1})^{2}}{\sum e_i^{2}}\approx2(1-\hat\rho),\quad d\in[0,4].$$
+$d\approx2$ 无自相关，$d<d_L$ 正自相关，$d>4-d_L$ 负自相关。
+局限：只查一阶；模型含滞后因变量时失效。修正用广义差分、Cochrane–Orcutt、Newey–West 稳健标准误。`, R`拆分·DW 统计量的计算与局限`);
+    t222Link('jj09', 'jj09-q2');
+
+    // jj10 内生性的含义与来源
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj10'; }); if (c) Object.assign(c, { title: R`内生性的含义与来源`, front: R`内生性的含义与来源是什么？`, back: R`$\operatorname{Cov}(x,\varepsilon)\ne0$，破坏外生条件，OLS 有偏且不一致。
+来源：遗漏变量、联立方程、测量误差、反向因果。` }); })();
+    put('jj10-q2', 'regress', R`工具变量的两个条件与 2SLS`, R`工具变量与 2SLS 的条件是什么？`, R`① 相关性 $\operatorname{Cov}(Z,x)\ne0$；
+② 外生性 $\operatorname{Cov}(Z,\varepsilon)=0$，且 $Z$ 只通过 $x$ 影响 $y$。
+2SLS：第一阶段用 $Z$ 回归 $x$ 得 $\hat x$，第二阶段用 $\hat x$ 代回原方程做 OLS；工具多于内生变量时取最佳工具组合。
+弱工具造成大偏差；外生性不成立则工具无效。`, R`拆分·工具变量的两个条件与 2SLS`);
+    t222Link('jj10', 'jj10-q2');
+
+    // jj12 为什么需要变量选择
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj12'; }); if (c) Object.assign(c, { title: R`为什么需要变量选择`, front: R`建立多元回归模型时为什么要进行变量选择？`, back: R`需在解释力与简洁之间权衡：加入多余变量损失自由度、增大估计方差、可能造成共线性，且 $R^2$ 必然虚高；遗漏重要变量产生遗漏变量偏差，估计有偏且不一致。` }); })();
+    put('jj12-q2', 'regress', R`选错变量的后果`, R`选错变量有什么后果？`, R`多加无关变量：损失效率、方差变大、共线性，$R^2$ 单调不减造成虚高。
+遗漏重要变量：遗漏变量偏差，方向取决于遗漏变量与已含变量的相关性。
+用调整 $R^2$、AIC/BIC、$t$/$F$ 检验权衡，不能只看 $R^2$。`, R`拆分·选错变量的后果`);
+    t222Link('jj12', 'jj12-q2');
+
+    // jj12-2 向前、向后与逐步选择
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj12-2'; }); if (c) Object.assign(c, { title: R`向前、向后与逐步选择`, front: R`向前、向后、逐步选择各怎么做？`, back: R`向前：从常数项起逐个加入最显著变量，直到无可加。
+向后：从全模型起逐个剔除最不显著变量，直到剩余都显著。
+逐步：前进与后退结合，每加入一个再检验并剔除变得不显著的。` }); })();
+    put('jj12-2-q2', 'regress', R`变量选择的判据与风险`, R`变量选择的判据与风险是什么？`, R`判据：调整 $R^2$、AIC/BIC（越小越好）、$F$ 检验/$p$ 值、VIF。
+风险：数据驱动易过拟合，反复选择使 $p$ 值被低估；应以理论与经济含义为先。`, R`拆分·变量选择的判据与风险`);
+    t222Link('jj12-2', 'jj12-2-q2');
+
+    // jj14-2 何时可以去掉截距项
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj14-2'; }); if (c) Object.assign(c, { title: R`何时可以去掉截距项`, front: R`什么条件下才该去掉回归的截距项？`, back: R`只有当理论上确信 $X,Y$ 完全正比例（$X=0$ 必有 $E(Y\mid X=0)=0$）时才去掉。` }); })();
+    put('jj14-2-q2', 'regress', R`去掉截距项的后果`, R`去掉截距项有什么后果？`, R`否则截距处的系统性偏置会被强行塞进斜率，$\hat\beta$ 有偏且不一致（除非 $\bar Y=0$ 或真实截距为 0）。
+去截距后 $R^2$ 的定义与含截距情形不可比（可能为负）；残差自由度是 $n-1$ 而非 $n-2$。不能因为 $R^2$ 更高就随手删截距。`, R`拆分·去掉截距项的后果`);
+    t222Link('jj14-2', 'jj14-2-q2');
+
+    // jj16 OLS 的投影解释
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj16'; }); if (c) Object.assign(c, { title: R`OLS 的投影解释`, front: R`OLS 的投影（几何）解释是什么？`, back: R`$P_X=X(X'X)^{-1}X'$ 是向 $\operatorname{span}(X)$ 的正交投影阵（$P_X^2=P_X$、$P_X'=P_X$），则 $\hat Y=P_XY$、$e=(I-P_X)Y$、$X'e=0$——OLS 是把 $Y$ 垂直投影到 $X$ 张成的子空间。` }); })();
+    put('jj16-q2', 'regress', R`遗漏变量偏误的方向`, R`遗漏变量偏误的方向怎么判断？`, R`真实模型含 $X_1,X_2$ 却只回归 $X_1$ 时，偏误符号＝（$X_2$ 对 $Y$ 的净效应符号）×（$X_1,X_2$ 的相关符号）；$X_2$ 与 $X_1$ 正交时无偏误。
+多放无关变量只损失效率仍无偏；漏掉相关变量才产生偏误。`, R`拆分·遗漏变量偏误的方向`);
+    t222Link('jj16', 'jj16-q2');
+
+    // ll12 一阶 Δ 方法的结论
+    (function () { var c = DATA.find(function (x) { return x.id === 'll12'; }); if (c) Object.assign(c, { title: R`一阶 Δ 方法的结论`, front: R`一阶 Δ 方法给出什么结论？`, back: R`设 $\sqrt n(X_n-\theta)\xrightarrow{d}N(0,\sigma^2)$，$g$ 在 $\theta$ 可导且 $g'(\theta)\ne0$，则
+$$\sqrt n(g(X_n)-g(\theta))\xrightarrow{d}N(0,[g'(\theta)]^2\sigma^2).$$` }); })();
+    put('ll12-q2', 'limit', R`变换后的渐近方差怎么算`, R`变换后的渐近方差怎么算？`, R`渐近方差＝导数平方×原渐近方差：$g(X_n)\approx N\left(g(\theta),\frac{[g'(\theta)]^2\sigma^2}{n}\right)$。
+例：$\ln\hat\theta$ 的标准误约 $D(\hat\theta)/\hat\theta$；$g'(\theta)=0$ 时一阶退化，需二阶展开或方差稳定变换。`, R`拆分·变换后的渐近方差怎么算`);
+    t222Link('ll12', 'll12-q2');
+
+    // pb14 事件域的定义与推论
+    (function () { var c = DATA.find(function (x) { return x.id === 'pb14'; }); if (c) Object.assign(c, { title: R`事件域的定义与推论`, front: R`事件域（$\sigma$-域）的定义与推论是什么？`, back: R`$\Omega$ 上的集族 $\mathcal F$ 满足：① $\Omega\in\mathcal F$；② $A\in\mathcal F\Rightarrow\bar A\in\mathcal F$；③ 可列并封闭。
+推论：对可列交、差、有限并/交封闭，$\varnothing\in\mathcal F$。` }); })();
+    put('pb14-q2', 'prob_basic', R`概率空间的三部分`, R`概率空间由哪三部分组成？`, R`$(\Omega,\mathcal F,P)$ 配套：样本空间、事件域、概率测度；只有 $A\in\mathcal F$ 才谈 $P(A)$。
+概率有连续性：$A_n\uparrow A\Rightarrow P(A_n)\uparrow P(A)$。
+公理化把事件限定为可测集，避免不可测集使概率无从定义；第③条必须是可列并，不能放宽为任意并。`, R`拆分·概率空间的三部分`);
+    t222Link('pb14', 'pb14-q2');
+
+    // pb16 事件列的上极限与下极限
+    (function () { var c = DATA.find(function (x) { return x.id === 'pb16'; }); if (c) Object.assign(c, { title: R`事件列的上极限与下极限`, front: R`事件列的上/下极限怎么定义？`, back: R`上极限 $\varlimsup A_n=\{\omega:/omega$ 属于无穷多个 $A_n\}$，记 $A_n\ \mathrm{i.o.}$；下极限 $\varliminf A_n=\{\omega:/omega$ 至多不属于有限个 $A_n\}$。
+集合写法：$\varlimsup A_n=\bigcap_n\bigcup_{k\ge n}A_k$，$\varliminf A_n=\bigcup_n\bigcap_{k\ge n}A_k$；恒有 $\varliminf A_n\subset\varlimsup A_n$。` }); })();
+    put('pb16-q2', 'prob_basic', R`上下极限与概率连续性、Borel–Cantelli`, R`事件列上下极限与概率连续性、Borel–Cantelli 有何联系？`, R`单调列：$A_n\uparrow$ 时极限为 $\bigcup A_n$，$A_n\downarrow$ 时为 $\bigcap A_n$；概率连续即 $P(\lim A_n)=\lim P(A_n)$。
+Borel–Cantelli：$\sum P(A_n)<\infty$ 时 $P(A_n\ \mathrm{i.o.})=0$；独立且 $\sum P(A_n)=\infty$ 时该概率为 1。
+上极限是「无穷多次」、下极限是「最终恒发生」，交并顺序别写反。`, R`拆分·上下极限与概率连续性、Borel–Cantelli`);
+    t222Link('pb16', 'pb16-q2');
+
+    // reg13 方差分析后为什么要多重比较
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg13'; }); if (c) Object.assign(c, { title: R`方差分析后为什么要多重比较`, front: R`方差分析显著后为什么要做多重比较？`, back: R`ANOVA 的 $F$ 显著只说明均值不全相等，不指明哪一对不同，需逐对比较，即多重比较。` }); })();
+    put('reg13-q2', 'regress', R`家族错误率与 Bonferroni 校正`, R`家族错误率与 Bonferroni 校正是什么？`, R`做 $m$ 次独立检验，至少一次误拒的概率为 $1-(1-\alpha)^{m}$，随 $m$ 膨胀；控制的是整族而非单次错误率。
+Bonferroni：每次用 $\alpha/m$ 作阈值，保证家族错误率不超过 $\alpha$，但保守。
+LSD 用共同组内方差定临界差，不校正家族错误率，只适合事先指定的少数比较。`, R`拆分·家族错误率与 Bonferroni 校正`);
+    t222Link('reg13', 'reg13-q2');
+
+    // reg15 Hartley Fmax 方差齐性检验
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg15'; }); if (c) Object.assign(c, { title: R`Hartley Fmax 方差齐性检验`, front: R`Hartley $F_{\max}$ 方差齐性检验怎么做？`, back: R`$s$ 个水平、每水平 $r$ 次重复，组内方差 $s_i^{2}$、自由度 $f=r-1$，检验 $H_0:\sigma_1^{2}=\cdots=\sigma_s^{2}$。
+$$F_{\max}=\frac{\max_i s_i^{2}}{\min_i s_i^{2}},$$
+超过 $F_{\max,\alpha}(s,f)$ 拒绝；分布只依赖 $(s,f)$，需查表，要求各组样本量相同。` }); })();
+    put('reg15-q2', 'regress', R`Fmax 与 Bartlett 的取舍`, R`$F_{\max}$ 与 Bartlett 检验如何取舍？`, R`Bartlett 用各组方差的对数加权构造 $\chi^{2}$ 统计量，可用于不平衡数据，但对非正态同样敏感。
+$F_{\max}$ 简单，$s\le5$ 且样本量相近时稳妥；一般情形优先 Bartlett；两者都怕非正态，拒绝时改用 Welch 或秩检验。
+$F_{\max}$ 只比最大最小两个方差，不是两方差比的 $F$ 检验。`, R`拆分·Fmax 与 Bartlett 的取舍`);
+    t222Link('reg15', 'reg15-q2');
+
+    // xr04 Neyman-Pearson 引理
+    (function () { var c = DATA.find(function (x) { return x.id === 'xr04'; }); if (c) Object.assign(c, { title: R`Neyman-Pearson 引理`, front: R`Neyman-Pearson 引理怎么构造最优势检验？`, back: R`简单假设 $H_0:\theta=\theta_0$ 对 $H_1:\theta=\theta_1$，似然比 $\Lambda(x)=f(x;\theta_1)/f(x;\theta_0)$。
+给定水平 $\alpha$，最优势检验的拒绝域形如 $\{\Lambda(x)\ge k\}$，$k$ 由 $P_{\theta_0}(\Lambda\ge k)\le\alpha$ 定。
+操作：写出 $\Lambda$，化简为熟悉统计量的单调函数（如 $\bar X$、$\sum X_i$、$X_{(n)}$），最后定临界值。` }); })();
+    put('xr04-q2', 'testing', R`离散分布如何控制水平`, R`离散分布怎么处理水平？`, R`在 $\Lambda=k$ 处以概率 $\gamma$ 拒绝，使 $E_{\theta_0}\phi^*=\alpha$：
+$$\phi^*=1\ (\Lambda>k),\quad \gamma\ (\Lambda=k),\quad 0\ (\Lambda<k).$$
+这叫随机化检验；NP 引理只保证简单对简单的最优势检验。`, R`拆分·离散分布如何控制水平`);
+    t222Link('xr04', 'xr04-q2');
+
+    // xr04-2 一致最优势检验的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'xr04-2'; }); if (c) Object.assign(c, { title: R`一致最优势检验的定义`, front: R`一致最优势检验的定义是什么？`, back: R`对复合假设，若同一检验在 $H_1$ 的每个 $\theta$ 上功效都不小于任意同水平检验，则称一致最优势检验（UMP）。` }); })();
+    put('xr04-2-q2', 'testing', R`UMP 存在的条件`, R`什么条件下存在 UMP？`, R`① 单参指数族 + 单侧假设，在单调似然比（MLR）下存在 UMP，拒绝域形如 $\{T(x)\ge c\}$；
+② 双边假设一般不存在 UMP（两侧要求相反拒绝方向），改用无偏检验（UMPU）或似然比检验；
+③ 非指数族/多参问题常无 UMP。
+MLR 只是充分条件；UMP 要求对一切 $\theta_1\in\Theta_1$ 逐点最优。`, R`拆分·UMP 存在的条件`);
+    t222Link('xr04-2', 'xr04-2-q2');
+
+    // xr05 广义似然比统计量的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'xr05'; }); if (c) Object.assign(c, { title: R`广义似然比统计量的定义`, front: R`广义似然比统计量怎么定义？`, back: R`$$\lambda(x)=\frac{\sup_{\theta\in\Theta_0}L(\theta;x)}{\sup_{\theta\in\Theta}L(\theta;x)}\in[0,1],$$
+拒绝域取 $\{\lambda\le\lambda_0\}$，等价用 $-2\ln\lambda$。` }); })();
+    put('xr05-q2', 'testing', R`广义似然比检验的三步`, R`构造拒绝域的三步是什么？`, R`① 求全空间 MLE $\hat\theta$ 与 $H_0$ 下的 MLE $\hat\theta_0$；
+② 代入化简为某统计量的单调函数；
+③ 用精确分布或渐近 $\chi^2$ 定临界值。
+Wilks：正则条件下 $-2\ln\lambda\xrightarrow{d}\chi^2(r)$，$r$ 为约束个数；小样本用精确分布。`, R`拆分·广义似然比检验的三步`);
+    t222Link('xr05', 'xr05-q2');
+
+    // ys01-2 二维函数分布的三条路
+    (function () { var c = DATA.find(function (x) { return x.id === 'ys01-2'; }); if (c) Object.assign(c, { title: R`二维函数分布的三条路`, front: R`求二维函数 $Z=g(X,Y)$ 的分布有哪三条路？`, back: R`① **分布函数法**：$F_Z(z)=P(g(X,Y)\le z)$，再对 $z$ 求导；通用，适合 $g$ 含 $\max/\min$ 等不可逆情形。
+② **卷积**（独立和）：$f_{X+Y}(z)=\int f_X(x)f_Y(z-x)\,dx$，积分范围由 $z$ 与支撑集共同确定。
+③ **雅可比**（可逆变换）：$f_{U,V}=f_{X,Y}(x,y)|J|$；只求 $Z=g(X,Y)$ 时可引入辅助变量凑可逆变换，最后对辅助变量积分。` }); })();
+    put('ys01-2-q2', 'multidim', R`三条路各用在什么场合`, R`三条路各用在什么场合？`, R`分布函数法最通用，遇到 $\max/\min$、分段或不可逆函数优先；卷积只用于独立和的密度；雅可比用于可逆变换或能补辅助变量凑成可逆的情形。
+共同要点：新变量支撑集必须重新映射、分段写，先定支撑区域再积。`, R`拆分·三条路各用在什么场合`);
+    t222Link('ys01-2', 'ys01-2-q2');
+
+    // ys02-2 极大似然估计的标准步骤
+    (function () { var c = DATA.find(function (x) { return x.id === 'ys02-2'; }); if (c) Object.assign(c, { title: R`极大似然估计的标准步骤`, front: R`极大似然估计的标准步骤是什么？`, back: R`写 $L(\theta)=\prod_i f(x_i;\theta)$，取对数 $\ell=\ln L$，解得分方程 $\frac{\partial\ell}{\partial\theta}=0$，再验证是极大值。
+支撑含参数时导数法失效，MLE 取在边界：如 $U(0,\theta)$ 的 MLE 是 $X_{(n)}$，需在 $\theta\ge X_{(n)}$ 上比较似然。` }); })();
+    put('ys02-2-q2', 'estimation', R`极大似然估计的优缺点`, R`极大似然估计有什么优缺点与常见陷阱？`, R`优点：相合、渐近正态、渐近达 C-R 下界（渐近有效）。
+缺点：计算繁、依赖分布假设、小样本可能有偏；不开正则条件时未必渐近正态。
+有充分完备统计量时 MLE 是充分统计量的函数，且常为 UMVUE。`, R`拆分·极大似然估计的优缺点`);
+    t222Link('ys02-2', 'ys02-2-q2');
+  })();
+
+  // ===== T222 统计多问卡拆分（第一批 24 张） =====
+  (function () {
+    function t222Link(a, b) {
+      if (!a || !b || a === b) return;
+      if (!REL[a]) REL[a] = [];
+      if (!REL[a].some(function (r) { return r && r.to === b && r.tag === '前置'; })) REL[a].push({ to: b, tag: '前置', src: 't222-split' });
+      if (!REL[b]) REL[b] = [];
+      if (!REL[b].some(function (r) { return r && r.to === a && r.tag === '延伸'; })) REL[b].push({ to: a, tag: '延伸', src: 't222-split' });
+    }
+    function put(id, cat, title, front, back, note) {
+      DATA.push({ id: id, cat: cat, title: title, front: front, back: back, ctype: 'concept' });
+      var st = (META[id.split('-q')[0]] && META[id.split('-q')[0]][0]) || 3;
+      META[id] = [st, note || '拆分·' + title];
+    }
+
+    // de01 集中趋势的指标
+    (function () { var c = DATA.find(function (x) { return x.id === 'de01'; }); if (c) Object.assign(c, { title: R`集中趋势的指标`, front: R`描述数据集中趋势的指标有哪些？`, back: R`均值、中位数、众数。` }); })();
+    put('de01-q2', 'describe', R`集中趋势指标的适用数据`, R`均值、中位数、众数各自适用什么数据？`, R`均值 $\bar x=\frac1n\sum x_i$ 利用全部信息，受极端值影响大，适用于近似对称的定量数据。
+中位数排序后取中间位置，稳健，适用于偏态或有离群值的数据。
+众数出现次数最多，适用于分类或离散数据，可能不唯一。
+对称分布均值约等于中位数；右偏时均值大于中位数，左偏时均值小于中位数。`, R`拆分·集中趋势指标的适用数据`);
+    t222Link('de01', 'de01-q2');
+
+    // de02 离散程度的指标
+    (function () { var c = DATA.find(function (x) { return x.id === 'de02'; }); if (c) Object.assign(c, { title: R`离散程度的指标`, front: R`描述数据离散程度的指标有哪些？`, back: R`极差、四分位距、方差与标准差、变异系数。` }); })();
+    put('de02-q2', 'describe', R`变异系数解决什么问题`, R`变异系数解决什么问题？`, R`极差 $R=\max-\min$ 只利用两端，受离群值影响大；$IQR=Q_3-Q_1$ 稳健，常与箱线图配合。
+方差 $s^2=\frac1{n-1}\sum(x_i-\bar x)^2$ 利用全部信息；标准差与原始数据同单位。
+变异系数 $CV=s/\bar x$ 无量纲，用于比较均值差异较大的两组数据的相对离散程度。`, R`拆分·变异系数解决什么问题`);
+    t222Link('de02', 'de02-q2');
+
+    // de03 四分位数的计算
+    (function () { var c = DATA.find(function (x) { return x.id === 'de03'; }); if (c) Object.assign(c, { title: R`四分位数的计算`, front: R`四分位数如何计算？`, back: R`排序后 $Q_1,Q_2,Q_3$ 分别位于 25%、50%、75% 位置；不同教材的插值规则略有差异，考试按题目要求。` }); })();
+    put('de03-q2', 'describe', R`箱线图如何识别离群值`, R`箱线图如何识别离群值？`, R`箱体从 $Q_1$ 到 $Q_3$，中线为 $Q_2$，须线伸到 $1.5IQR$ 内的最远观测值。
+小于 $Q_1-1.5IQR$ 或大于 $Q_3+1.5IQR$ 的点为离群值；更极端的可用 $3IQR$ 判断。`, R`拆分·箱线图如何识别离群值`);
+    t222Link('de03', 'de03-q2');
+
+    // est34 Logistic 回归的对数似然
+    (function () { var c = DATA.find(function (x) { return x.id === 'est34'; }); if (c) Object.assign(c, { title: R`Logistic 回归的对数似然`, front: R`Logistic 回归的似然函数怎么写？`, back: R`模型：$\operatorname{logit}p_i=\ln\frac{p_i}{1-p_i}=x_i'\beta$，$p_i=\frac{e^{x_i'\beta}}{1+e^{x_i'\beta}}$，$Y_i\sim B(1,p_i)$。
+对数似然：
+$$\ell(\beta)=\sum_i[y_i\ln p_i+(1-y_i)\ln(1-p_i)]=\sum_i[y_ix_i'\beta-\ln(1+e^{x_i'\beta})].$$
+得分 $\nabla\ell=\sum_i(y_i-p_i)x_i=X'(y-p)$。` }); })();
+    put('est34-q2', 'estimation', R`Logistic 回归 MLE 为什么唯一`, R`Logistic 回归的 MLE 为什么唯一？`, R`Hessian $=-\sum_i p_i(1-p_i)x_ix_i'=-X'WX$ 负半定，故 $\ell$ 凹；$X$ 列满秩时严格凹，MLE 唯一。
+MLE 无闭式，用 Newton/IRLS 迭代。`, R`拆分·Logistic 回归 MLE 为什么唯一`);
+    t222Link('est34', 'est34-q2');
+
+    // est37 正态-正态共轭先验
+    (function () { var c = DATA.find(function (x) { return x.id === 'est37'; }); if (c) Object.assign(c, { title: R`正态-正态共轭先验`, front: R`正态均值的共轭先验与后验是什么？`, back: R`$X_i\sim N(\mu,\sigma^2)$，$\sigma^2$ 已知，先验 $\mu\sim N(\mu_0,\tau^2)$，则
+$$\mu\mid x\sim N\left(\frac{\frac{n\bar x}{\sigma^2}+\frac{\mu_0}{\tau^2}}{\frac n{\sigma^2}+\frac1{\tau^2}},\left(\frac n{\sigma^2}+\frac1{\tau^2}\right)^{-1}\right).$$
+后验均值是样本均值与先验均值按精度（方差倒数）加权。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('est37-q2', 'estimation', R`伽马-泊松共轭先验`, R`泊松强度的共轭先验与后验是什么？`, R`$X_i\sim P(\lambda)$，先验 $\lambda\sim\Gamma(\alpha,\beta)$（率参数），则
+$$\lambda\mid x\sim\Gamma\left(\alpha+\sum_{i=1}^{n}x_i,\ \beta+n\right).$$
+Beta-二项：$p\sim\operatorname{Beta}(a,b)$，$p\mid x\sim\operatorname{Beta}(a+x,b+n-x)$。
+共轭先验使后验同族；后验参数等于先验参数加数据充分统计量；后验方差小于先验与似然方差。`, R`拆分·伽马-泊松共轭先验`);
+    t222Link('est37', 'est37-q2');
+
+    // jj17 线性约束回归的检验
+    (function () { var c = DATA.find(function (x) { return x.id === 'jj17'; }); if (c) Object.assign(c, { title: R`线性约束回归的检验`, front: R`线性约束回归怎么检验？`, back: R`一般线性约束 $H_0:R\beta=r$，$R$ 为 $q\times(k+1)$、$\operatorname{rank}(R)=q$；$q$ 为约束个数，$k$ 为解释变量个数。
+受约束估计：在约束下最小化 $SSE$ 得 $\hat\beta_R$ 与 $SSE_R$；无约束 OLS 给 $SSE_U$，恒有 $SSE_R\ge SSE_U$。` }); })();
+    put('jj17-q2', 'regress', R`线性约束 F 统计量的自由度`, R`线性约束 $F$ 统计量的分子分母自由度怎么算？`, R`$$F=\frac{(SSE_R-SSE_U)/q}{SSE_U/(n-k-1)}\sim F(q,n-k-1).$$
+分子自由度＝约束个数 $q=k_U-k_R$，分母自由度＝残差自由度 $n-(k+1)$。
+$F\ge F_\alpha$ 拒绝 $H_0$；$q=1$ 时 $F=t^2$。`, R`拆分·线性约束 F 统计量的自由度`);
+    t222Link('jj17', 'jj17-q2');
+
+    // ll13 几乎必然收敛的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'll13'; }); if (c) Object.assign(c, { title: R`几乎必然收敛的定义`, front: R`几乎必然收敛怎么定义？`, back: R`$$X_n\xrightarrow{a.s.}X\iff P\left(\lim_{n\to\infty}X_n=X\right)=1,$$
+等价于对任意 $\varepsilon>0$，$P(|X_n-X|\ge\varepsilon\ \mathrm{i.o.})=0$，即 $|X_n-X|\ge\varepsilon$ 只发生有限次。` }); })();
+    put('ll13-q2', 'limit', R`几乎必然收敛的判定与收敛关系`, R`几乎必然收敛的判定与收敛关系是什么？`, R`判定（Borel-Cantelli）：若对每个 $\varepsilon>0$ 有 $\sum_nP(|X_n-X|\ge\varepsilon)<\infty$，则 $X_n\xrightarrow{a.s.}X$（最常用的充分条件）。
+关系：$a.s.\Rightarrow\xrightarrow{P}$，反之不成立；$L^p$ 收敛与 $a.s.$ 收敛互不包含；$\sum_nE|X_n-X|^p<\infty$ 可配合马尔可夫不等式推出 $a.s.$ 收敛。`, R`拆分·几乎必然收敛的判定与收敛关系`);
+    t222Link('ll13', 'll13-q2');
+
+    // ll14 二项分布的正态近似条件
+    (function () { var c = DATA.find(function (x) { return x.id === 'll14'; }); if (c) Object.assign(c, { title: R`二项分布的正态近似条件`, front: R`二项分布何时可用正态近似？`, back: R`$X\sim B(n,p)$，当 $np\ge5$ 且 $n(1-p)\ge5$ 时，
+$$\frac{X-np}{\sqrt{np(1-p)}}\approx N(0,1).$$` }); })();
+    put('ll14-q2', 'limit', R`连续性修正怎么加`, R`连续性修正怎么加？`, R`把离散点 $k$ 看成区间 $[k-0.5,k+0.5]$：
+$$P(X\le k)\approx\Phi\left(\frac{k+0.5-np}{\sqrt{np(1-p)}}\right),$$
+$$P(X\ge k)\approx1-\Phi\left(\frac{k-0.5-np}{\sqrt{np(1-p)}}\right),$$
+$$P(a\le X\le b)\approx\Phi\left(\frac{b+0.5-np}{\sqrt{\cdot}}\right)-\Phi\left(\frac{a-0.5-np}{\sqrt{\cdot}}\right).$$
+$p$ 接近 0 或 1 时改用泊松近似；修正只对离散分布使用。`, R`拆分·连续性修正怎么加`);
+    t222Link('ll14', 'll14-q2');
+
+    // mv15 二维随机变量的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'mv15'; }); if (c) Object.assign(c, { title: R`二维随机变量的定义`, front: R`什么是二维随机变量？`, back: R`$(X,Y)$ 是定义在 $\Omega$ 上、取值于 $\mathbb R^2$ 的向量函数，且对任意 $x,y$，$\{X\le x,\ Y\le y\}$ 是事件。` }); })();
+    put('mv15-q2', 'multidim', R`联合分布函数的定义与边缘`, R`联合分布函数的定义与边缘分布怎么求？`, R`$$F(x,y)=P(X\le x,\ Y\le y).$$
+边缘：$F_X(x)=F(x,+\infty)$，$F_Y(y)=F(+\infty,y)$。
+联合分布决定边缘分布；边缘分布一般不能决定联合分布（除非独立）。`, R`拆分·联合分布函数的定义与边缘`);
+    t222Link('mv15', 'mv15-q2');
+
+    // nc24 重要性抽样估计量为什么无偏
+    (function () { var c = DATA.find(function (x) { return x.id === 'nc24'; }); if (c) Object.assign(c, { title: R`重要性抽样估计量为什么无偏`, front: R`重要性抽样的估计量为什么无偏？`, back: R`目标 $\mu=E[f(Z)]=\int\frac{f(z)}{g(z)}g(z)\,dz$。取 $Z_i\sim g$（$g>0$ 于 $f$ 的支撑），
+$$\hat\mu=\frac1n\sum_i\frac{f(Z_i)}{g(Z_i)}.$$
+$$E\hat\mu=\int\frac{f(z)}{g(z)}g(z)\,dz=\mu,$$
+由大数定律强相合。` }); })();
+    put('nc24-q2', 'numchar', R`重要性抽样的方差与提议分布`, R`重要性抽样的方差与提议分布怎么选？`, R`$$\operatorname{Var}(\hat\mu)=\frac1n\left(E\frac{f^2(Z)}{g^2(Z)}-\mu^2\right),$$
+需 $E[f^2/g^2]<\infty$。
+最优 $g\propto|f|$ 时方差为零（不可实现）；实践中选与 $f$ 形状接近、尾部更厚的 $g$。`, R`拆分·重要性抽样的方差与提议分布`);
+    t222Link('nc24', 'nc24-q2');
+
+    // nc27 条件方差的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'nc27'; }); if (c) Object.assign(c, { title: R`条件方差的定义`, front: R`条件方差如何定义？`, back: R`$$D(Y\mid X=x)=E(Y^2\mid X=x)-[E(Y\mid X=x)]^2.$$` }); })();
+    put('nc27-q2', 'numchar', R`全方差公式的分解`, R`全方差公式如何分解？`, R`$$D(Y)=E[D(Y\mid X)]+D[E(Y\mid X)],$$
+第一项为组内方差的条件期望，第二项为组间方差（条件期望的波动）。$D(Y\mid X)$ 本身也是随机变量。`, R`拆分·全方差公式的分解`);
+    t222Link('nc27', 'nc27-q2');
+
+    // pb19 连续型全概率公式
+    (function () { var c = DATA.find(function (x) { return x.id === 'pb19'; }); if (c) Object.assign(c, { title: R`连续型全概率公式`, front: R`全概率公式在 $X$ 为连续型时怎么写？`, back: R`若 $X$ 有密度 $f_X$，则
+$$P(Y\in B)=\int_{-\infty}^{+\infty}P(Y\in B\mid X=x)f_X(x)\,dx,$$
+等价地 $f_Y(y)=\int f_{Y\mid X}(y\mid x)f_X(x)\,dx$。` }); })();
+    put('pb19-q2', 'prob_basic', R`离散与连续混合的全概率`, R`离散与连续混合时全概率公式怎么写？`, R`离散型：$P(Y\in B)=\sum_iP(Y\in B\mid X=x_i)P(X=x_i)$。
+混合：$X$ 离散、$Y$ 连续时按 $X$ 的取值分层，每层用条件密度；如 $Y\mid X=x_i\sim N(\mu_i,\sigma_i^2)$，则 $f_Y(y)=\sum_i p_i\varphi_i(y)$。
+连续型不能写成 $\sum_iP(\cdot\mid X=x_i)P(X=x_i)$；条件密度要求 $f_X(x)>0$。`, R`拆分·离散与连续混合的全概率`);
+    t222Link('pb19', 'pb19-q2');
+
+    // reg05-b 为什么 LSE 满足正规方程
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg05-b'; }); if (c) Object.assign(c, { title: R`为什么 LSE 满足正规方程`, front: R`为什么 LSE 满足正规方程？`, back: R`目标函数 $RSS=(Y-X\beta)'(Y-X\beta)$，对 $\beta$ 求导 $-2X'(Y-X\beta)=0$，得正规方程
+$$X'X\beta=X'Y.$$` }); })();
+    put('reg05-b-q2', 'regress', R`正规方程的投影解释`, R`正规方程的投影（几何）解释怎么证明？`, R`$X\hat\beta$ 是 $Y$ 在 $\operatorname{span}(X)$ 上的正交投影，残差 $e=Y-X\hat\beta$ 与 $\operatorname{span}(X)$ 正交，即 $X'e=0$。
+算子：$\hat Y=PY$，$P=X(X'X)^{-1}X'$ 对称幂等；$e=(I-P)Y$。
+推论：$\operatorname{span}(X)$ 中任一点到 $Y$ 的距离以 $X\hat\beta$ 最小；增加解释变量 $RSS$ 不增。`, R`拆分·正规方程的投影解释`);
+    t222Link('reg05-b', 'reg05-b-q2');
+
+    // reg16 多元回归的矩阵形式
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg16'; }); if (c) Object.assign(c, { title: R`多元回归的矩阵形式`, front: R`多元回归的矩阵形式如何表示？`, back: R`模型 $Y=X\beta+\varepsilon$，$X$ 为 $n\times k$，$E[\varepsilon\mid X]=0$，$\operatorname{Var}(\varepsilon\mid X)=\sigma^2I$。
+OLS：
+$$\hat\beta=(X'X)^{-1}X'Y.$$
+拟合值 $\hat Y=PY$、残差 $e=MY$，$P=X(X'X)^{-1}X'$、$M=I-P$ 都是对称幂等矩阵。` }); })();
+    put('reg16-q2', 'regress', R`OLS 的协方差矩阵与矩阵求导`, R`OLS 协方差矩阵与常用矩阵求导规则是什么？`, R`$$\operatorname{Var}(\hat\beta\mid X)=\sigma^2(X'X)^{-1},\qquad \hat\sigma^2=\frac{e'e}{n-k}.$$
+矩阵求导两条常用规则：$\frac{\partial(a'x)}{\partial x}=a$，$\frac{\partial(x'Ax)}{\partial x}=(A+A')x$。`, R`拆分·OLS 的协方差矩阵与矩阵求导`);
+    t222Link('reg16', 'reg16-q2');
+
+    // reg18 残差图能诊断哪些问题
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg18'; }); if (c) Object.assign(c, { title: R`残差图能诊断哪些问题`, front: R`回归残差图能诊断哪些问题？`, back: R`残差 $e_i=y_i-\hat y_i$；标准化残差 $r_i=\frac{e_i}{s\sqrt{1-h_{ii}}}$。
+残差图：$e_i$ 对 $\hat y_i$ 或 $x_i$ 作图——漏斗形说明异方差；曲线说明设定偏误；周期性说明自相关；个别远离点说明异常值。` }); })();
+    put('reg18-q2', 'regress', R`异常值、杠杆值与 Cook 距离怎么用`, R`异常值、杠杆值与 Cook 距离怎么用？`, R`杠杆值 $0\le h_{ii}\le1$，$\sum_i h_{ii}=p$；$h_{ii}>2p/n$ 视为高杠杆。
+Cook 距离
+$$D_i=\frac{e_i^2}{p s^2}\cdot\frac{h_{ii}}{(1-h_{ii})^2},$$
+$D_i>1$（或 $>4/n$）提示强影响点。
+异常值是大残差，高杠杆是 $x$ 极端，强影响点两者兼有；删点前后要报告系数变化。`, R`拆分·异常值、杠杆值与 Cook 距离怎么用`);
+    t222Link('reg18', 'reg18-q2');
+
+    // reg19 双因素方差分析的模型与自由度
+    (function () { var c = DATA.find(function (x) { return x.id === 'reg19'; }); if (c) Object.assign(c, { title: R`双因素方差分析的模型与自由度`, front: R`双因素方差分析的模型、自由度与 $F$ 检验如何写？`, back: R`模型 $y_{ijk}=\mu+\alpha_i+\beta_j+(\alpha\beta)_{ij}+\varepsilon_{ijk}$，$i=1..r,j=1..m,k=1..l$。
+平方和 $SST=SSA+SSB+SSAB+SSE$。
+自由度 $df_A=r-1$、$df_B=m-1$、$df_{AB}=(r-1)(m-1)$、$df_E=rm(l-1)$、$df_T=n-1$。
+$MS=SS/df$；$F_A=MSA/MSE$、$F_B=MSB/MSE$、$F_{AB}=MSAB/MSE$。` }); })();
+    put('reg19-q2', 'regress', R`交互作用显著说明什么`, R`交互作用显著说明什么？`, R`$F_{AB}$ 显著说明一个因素的效果依赖另一个因素的水平，此时不能只解释主效应，应做简单效应分析或画交互图。
+无重复（$l=1$）时 $df_E=0$，无法估计交互项，只能假定无交互。`, R`拆分·交互作用显著说明什么`);
+    t222Link('reg19', 'reg19-q2');
+
+    // rv22 随机变量的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'rv22'; }); if (c) Object.assign(c, { title: R`随机变量的定义`, front: R`什么是随机变量？`, back: R`随机变量 $X$ 是定义在样本空间 $\Omega$ 上的实值函数 $X=X(\omega)$，且对任意实数 $x$，$\{\omega:X(\omega)\le x\}$ 是事件。
+离散型取值可列；连续型存在密度 $f$，使 $P(X\in B)=\int_Bf(x)\,dx$。` }); })();
+    put('rv22-q2', 'dist', R`随机变量与分布函数的关系`, R`随机变量与样本空间、分布函数是什么关系？`, R`分布函数 $F(x)=P(X\le x)$ 完整刻画 $X$ 的分布。
+随机变量是函数，不是数；要区分 $X(\omega)$ 的取值与 $X$ 的分布。`, R`拆分·随机变量与分布函数的关系`);
+    t222Link('rv22', 'rv22-q2');
+
+    // sm15 统计量的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'sm15'; }); if (c) Object.assign(c, { title: R`统计量的定义`, front: R`什么是统计量？`, back: R`不含任何未知参数的样本函数 $T(X_1,\dots,X_n)$。` }); })();
+    put('sm15-q2', 'sampling', R`样本原点矩与中心矩`, R`样本原点矩、样本中心矩如何定义？`, R`$$A_k=\frac1n\sum_{i=1}^{n}X_i^{k},\qquad B_k=\frac1n\sum_{i=1}^{n}(X_i-\bar X)^{k}.$$
+常用：$\bar X=A_1$；样本方差 $S^2=\frac1{n-1}\sum(X_i-\bar X)^2$。
+统计量不能含未知参数；$S^2$ 分母取 $n-1$ 才无偏。`, R`拆分·样本原点矩与中心矩`);
+    t222Link('sm15', 'sm15-q2');
+
+    // ss01 全期望公式
+    (function () { var c = DATA.find(function (x) { return x.id === 'ss01'; }); if (c) Object.assign(c, { title: R`全期望公式`, front: R`全期望公式是什么？`, back: R`$$E(Y)=E[E(Y\mid X)].$$
+离散时按 $X$ 的取值分层加权，连续时对 $x$ 积分；把“先条件化、再平均”变成可算的两步。` }); })();
+    put('ss01-q2', 'numchar', R`全方差公式`, R`全方差公式及其应用场景是什么？`, R`$$D(Y)=E[D(Y\mid X)]+D[E(Y\mid X)],$$
+第一项是组内方差的条件期望，第二项是组间方差（条件期望本身的波动）。
+条件：各条件期望存在；离散时要求 $P(X=x)>0$。常用于分层抽样、混合分布与递推求期望。`, R`拆分·全方差公式`);
+    t222Link('ss01', 'ss01-q2');
+
+    // ss04 单位根与 DF 检验
+    (function () { var c = DATA.find(function (x) { return x.id === 'ss04'; }); if (c) Object.assign(c, { title: R`单位根与 DF 检验`, front: R`单位根的定义与检验是什么？`, back: R`AR(1) 模型 $y_t=\rho y_{t-1}+\varepsilon_t$ 中 $\rho=1$，序列非平稳，冲击具有永久效应。
+DF 检验回归 $\Delta y_t=\alpha+\beta t+\gamma y_{t-1}+\cdots$，原假设 $H_0:\gamma=0$（有单位根）；ADF 通过加入滞后差分项处理自相关。非平稳序列直接回归易出现伪回归。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('ss04-q2', 'regress', R`协整与 Engle-Granger 两步法`, R`协整的定义与检验是什么？`, R`若 $y_{1t},y_{2t}$ 都是 $I(1)$，但存在线性组合 $y_{1t}-\beta y_{2t}\sim I(0)$，则二者协整，存在长期均衡关系。
+Engle-Granger 两步法：先 OLS 估计协整方程，再对残差做单位根检验；或用误差修正模型（ECM）刻画短期调整。`, R`拆分·协整与 Engle-Granger 两步法`);
+    t222Link('ss04', 'ss04-q2');
+
+    // ss06 固定效应与随机效应的区别
+    (function () { var c = DATA.find(function (x) { return x.id === 'ss06'; }); if (c) Object.assign(c, { title: R`固定效应与随机效应的区别`, front: R`面板数据中固定效应模型与随机效应模型的区别是什么？`, back: R`固定效应（FE）：$\alpha_i$ 与 $X_{it}$ 可以任意相关；用组内变换消去 $\alpha_i$，得到一致估计；代价是无法识别不随时间变化的变量，损失部分自由度。
+随机效应（RE）：假设 $\alpha_i$ 与 $X_{it}$ 不相关，把 $\alpha_i$ 视为随机误差成分，用 GLS/可行 GLS 估计；若假设成立，比 FE 更有效。` }); })();
+    put('ss06-q2', 'regress', R`固定效应与随机效应如何选择`, R`固定效应与随机效应模型如何选择？`, R`用 Hausman 检验，$H_0$ 为 RE 一致且有效；拒绝则用 FE。
+核心问题是 $\alpha_i$ 与解释变量是否相关，而不是样本大小。`, R`拆分·固定效应与随机效应如何选择`);
+    t222Link('ss06', 'ss06-q2');
+
+    // ss12 游程检验的用途
+    (function () { var c = DATA.find(function (x) { return x.id === 'ss12'; }); if (c) Object.assign(c, { title: R`游程检验的用途`, front: R`游程检验用于什么？`, back: R`检验序列的随机性，或检验两个总体是否同分布。
+把两类观测按出现顺序排列，连续同类构成的段数称为游程数 $R$。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。` }); })();
+    put('ss12-q2', 'testing', R`游程检验的统计量`, R`游程检验的统计量怎么算？`, R`在 $n_1,n_2$ 给定的原假设下：
+$$E(R)=\frac{2n_1n_2}{n_1+n_2}+1,\qquad D(R)=\frac{2n_1n_2(2n_1n_2-n_1-n_2)}{(n_1+n_2)^2(n_1+n_2-1)}.$$
+$R$ 过大（周期性交替）或过小（前段集中）都拒绝随机性；大样本用正态近似，小样本查游程临界值表。`, R`拆分·游程检验的统计量`);
+    t222Link('ss12', 'ss12-q2');
+
+    // test19 检验统计量的定义
+    (function () { var c = DATA.find(function (x) { return x.id === 'test19'; }); if (c) Object.assign(c, { title: R`检验统计量的定义`, front: R`什么是检验统计量？`, back: R`用于检验原假设、只依赖样本且在原假设下有已知分布的统计量。` }); })();
+    put('test19-q2', 'testing', R`检验统计量与拒绝域、p 值的关系`, R`检验统计量与拒绝域、$p$ 值是什么关系？`, R`拒绝域：使 $H_0$ 被拒绝的检验统计量取值集合。
+$p$ 值：在原假设下，检验统计量取到当前值或更极端值的概率。
+检验统计量与估计量不同，前者要构造已知分布；$p$ 值不是“原假设为真的概率”。`, R`拆分·检验统计量与拒绝域、p 值的关系`);
+    t222Link('test19', 'test19-q2');
+
+    // test20 置信区间与检验的对偶关系
+    (function () { var c = DATA.find(function (x) { return x.id === 'test20'; }); if (c) Object.assign(c, { title: R`置信区间与检验的对偶关系`, front: R`置信区间与假设检验有什么对偶关系？`, back: R`对 $H_0:\theta=\theta_0$ 的双侧检验（水平 $\alpha$），不拒绝 $\theta_0$ 当且仅当 $\theta_0$ 落在参数 $\theta$ 的 $1-\alpha$ 置信区间内。
+若接受域为 $\{\theta_0:|T(\theta_0)|\le c\}$，把 $\theta_0$ 换成 $\theta$ 解不等式即得置信区间。` }); })();
+    put('test20-q2', 'testing', R`由置信区间判断显著性`, R`如何由置信区间判断显著性？`, R`算出 CI 后看 $\theta_0$ 是否在区间内，等价于看 $p$ 值是否大于 $\alpha$。
+单侧检验对应单侧置信限，不是双侧区间。
+区间包含 $\theta_0$ 是“不拒绝”，不是“接受”；多重比较时逐一对每个 $\theta_0$ 用同一 $\alpha$ 会放大第一类错误。`, R`拆分·由置信区间判断显著性`);
+    t222Link('test20', 'test20-q2');
+  })();
+
+  // ===== T224 题库缺口补卡：随机游走与赌徒破产（2021 真题考过，原库无卡） =====
+  DATA.push(
+    F('pb20', 'prob_basic', R`随机游走与反射原理`,
+      R`对称随机游走中，从 $0$ 出发首次到达 $a$ 或 $-b$ 的概率如何求？`,
+      R`设 $S_n=\sum_{i=1}^{n}X_i$，$X_i=\pm1$ 等概率。记 $\tau=\min\{n:S_n=a\ \text{或}\ S_n=-b\}$。
+**吸收概率**（用可选停时/鞅）：$E(S_\tau)=0$，故
+$$a\,P(S_\tau=a)-b\,P(S_\tau=-b)=0\ \Rightarrow\ P(S_\tau=a)=\frac{b}{a+b}.$$
+**反射原理**：从 $0$ 出发、在时刻 $n$ 之前曾到达 $a$ 的路径数，等于从 $2a$ 出发到达 $S_n$ 的路径数；由此可得首达时间的分布
+$$P(\tau_a=n)=\frac{a}{n}P(S_n=a).$$
+**要点**：先写出停时处的方程（鞅或全期望），再解线性方程组；不要直接套二项分布。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`),
+    F('pb21', 'prob_basic', R`赌徒破产问题`,
+      R`甲、乙赌博，甲每局赢 1 元的概率为 $p$，输 1 元的概率为 $q=1-p$；甲本金 $k$ 元，乙 $N-k$ 元，输光即停。甲最终赢光乙的概率与平均局数是多少？`,
+      R`**破产概率**：设 $u_i$ 为甲本金 $i$ 时最终赢光的概率，则
+$$u_i=pu_{i+1}+qu_{i-1},\qquad u_0=0,\ u_N=1.$$
+解得
+$$u_k=\begin{cases}\dfrac{1-(q/p)^k}{1-(q/p)^N},&p\ne\frac12,\\[4pt]\dfrac{k}{N},&p=\frac12.\end{cases}$$
+**平均局数**：$p=\frac12$ 时 $E(\tau)=k(N-k)$；一般情形由同一差分方程的解给出。
+**要点**：这是「两端吸收的随机游走」，与对称随机游走是同一模型；$p\le q$ 时长期破产概率趋于 1。
+**考纲**：北大 431 统计历年真题未考，属 432/进阶备查，浏览即可。`)
+  );
+  META['pb20'] = [4, '考点·随机游走'];
+  META['pb21'] = [4, '考点·赌徒破产'];
+  t199Link('pb20', 'pb02', '前置');
+  t199Link('pb02', 'pb20', '延伸');
+  t199Link('pb21', 'pb20', '前置');
+  t199Link('pb20', 'pb21', '延伸');
+  t199Link('pb21', 'rv02', '前置');
+
+  // ===== T221 归档卡处置：重复 / 无效卡彻底移除（元数据与关联边同步清理） =====
+  (function () {
+    var dead = { pb10: 1, sx03: 1, test18: 1, ss13: 1 };
+    for (var i = DATA.length - 1; i >= 0; i--) if (dead[DATA[i].id]) DATA.splice(i, 1);
+    Object.keys(dead).forEach(function (id) { delete META[id]; });
+    Object.keys(REL).forEach(function (k) {
+      if (dead[k]) { delete REL[k]; return; }
+      REL[k] = (REL[k] || []).filter(function (e) { return e && !dead[e.to]; });
+    });
+  })();
+
+
+  return { id: 'stats', group: 'acad', name: '统计学', short: '统计', CATS: CATS, DATA: DATA, META: META, EXAMPLE: EXAMPLE, REL: REL, PITFALL: PITFALL, MNEM: MNEM, ORDER: ['describe', 'prob_basic', 'dist', 'multidim', 'numchar', 'limit', 'sampling', 'estimation', 'testing', 'regress'] };
 })();

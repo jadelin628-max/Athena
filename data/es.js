@@ -23,6 +23,7 @@ window.SUBJECTS.es = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 语音（现代西班牙语·语音导论） ====================
     F('xd01', 'phon', '字母表与正字法总览',
@@ -831,6 +832,8 @@ Poco a poco se llega lejos. —— 慢慢来，能走很远。（西语谚语）
   ];
 
   const BEGINNER = ['phon', 'noun'];
+
+
   return { BEGINNER: BEGINNER, id: 'es', name: '西班牙语', short: '西语', kind: 'qa', group: 'lang', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, SENTENCES: SENTENCES, ORDER: ['phon', 'noun', 'verb', 'sent', 'words', 'culture'] };
 })();
 

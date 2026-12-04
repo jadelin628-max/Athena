@@ -215,10 +215,12 @@
     brand.classList.add('settings-brand-illus');
     wrap.appendChild(brand);
 
-    // 分栏（会话内切换）：学习偏好 / 行动 / 数据与同步 / 关于
+    // 分栏（会话内切换）：学习偏好 / 界面与外观 / 行动 / 数据与同步 / 关于
+    // T190 第 6 条：所有「看起来怎么样」的设置集中到「界面与外观」，与学习偏好并列；
+    // 这一页不分科目、不设本课/全局作用域，一律全局生效。
     let settingsTab = renderSettings._tab || 'study';
     const tabs = el('div', 'chips');
-    [['study', '学习偏好'], ['act', '行动'], ['data', '数据与同步'], ['about', '关于']].forEach(function (t) {
+    [['study', '学习偏好'], ['appearance', '界面与外观'], ['act', '行动'], ['data', '数据与同步'], ['about', '关于']].forEach(function (t) {
       const b = el('button', 'chip' + (settingsTab === t[0] ? ' active' : ''), t[1]);
       b.addEventListener('click', function () { renderSettings._tab = t[0]; renderApp(); });
       tabs.appendChild(b);
@@ -260,65 +262,51 @@
     // ═══ 本课设置（仅当前科目）═══
     secTitle('本课设置 · 仅「' + ((subjectList()[currentSubjectId] && subjectList()[currentSubjectId].name) || currentSubjectId) + '」', '只影响当前科目的学习队列与卡面；切换科目后各科各自独立。');
 
-    // 初学者模式：章节选择因科而异，天然单科
-    const subj = subjectList()[currentSubjectId];
-    if (subj) {
-      const resolved = resolveBeginner(DB.settings && DB.settings.beginner, subj, currentSubjectId);
-      const begCfg = { on: resolved.on, cats: resolved.cats.slice() };
-      const allCats = beginnerCatKeys(subj);
-      const recCats = beginnerRecCats(subj);
-      const sBeg = el('div', 'setting-row');
-      sBeg.appendChild(el('span', null, '初学者模式'));
-      const begCb = el('input', 'chk');
-      begCb.type = 'checkbox';
-      begCb.checked = !!begCfg.on;
-      begCb.title = '开启后，新卡只从下方勾选的章节引入（章节因科而异，仅本课）';
-      const begWrap = el('div', 'beg-cats');
-      function renderBegCats() {
-        begWrap.innerHTML = '';
-        if (!begCb.checked) return;
-        const cats = (Array.isArray(begCfg.cats) && begCfg.cats.length) ? begCfg.cats : recCats;
-        allCats.forEach(function (k) {
-          const chip = el('button', 'chip' + (cats.indexOf(k) !== -1 ? ' active' : ''), (subj.CATS && subj.CATS[k]) || k);
-          chip.type = 'button';
-          chip.addEventListener('click', function () {
-            const cur = (Array.isArray(begCfg.cats) && begCfg.cats.length) ? begCfg.cats.slice() : cats.slice();
-            const i = cur.indexOf(k);
-            if (i !== -1) { if (cur.length > 1) cur.splice(i, 1); else return; }
-            else cur.push(k);
-            begCfg.cats = cur;
-            DB.settings.beginner = { on: true, cats: cur, sid: currentSubjectId };
-            saveDB();
-            renderBegCats();
-            rebuildQueue();
-          });
-          begWrap.appendChild(chip);
-        });
-        begWrap.appendChild(el('span', 'muted', '推荐起步：' + recCats.map(function (k) { return (subj.CATS && subj.CATS[k]) || k; }).join(' → ')));
-      }
-      begCb.addEventListener('change', function () {
-        if (begCb.checked) {
-          begCfg.on = true;
-          if (!Array.isArray(begCfg.cats) || !begCfg.cats.length) begCfg.cats = recCats.slice();
-          DB.settings.beginner = { on: true, cats: begCfg.cats, sid: currentSubjectId };
-          toast('初学者模式已开启：新卡只从「' + begCfg.cats.map(function (k) { return (subj.CATS && subj.CATS[k]) || k; }).join('、') + '」引入');
-        } else {
-          DB.settings.beginner = { on: false, cats: (Array.isArray(begCfg.cats) && begCfg.cats.length) ? begCfg.cats.slice() : recCats.slice(), sid: currentSubjectId };
-          toast('初学者模式已关闭：全部章节的新卡恢复引入');
-        }
-        saveDB();
-        renderBegCats();
-        rebuildQueue();
+    // R6 / §11.7：科目级「学习路径」开关。建构与提取是两套并列会话，
+    // 只写独立本地键 athena_construct_v1，不进 DB / 云同步载荷；可随时切回、原进度不丢。
+    {
+      const sid = currentSubjectId;
+      const pathBox = el('div', 'path-config');
+      pathBox.setAttribute('id', 'learning-path-config');
+      const cst = constructRead();
+      const isConstruct = modeOf(cst, sid) === 'construct';
+      const prog = progressOf(cst, sid);
+      const row = el('div', 'setting-row');
+      row.appendChild(el('span', null, '学习路径'));
+      const seg = el('div', 'construct-mode-seg');
+      [['初学建构', 'construct'], ['提取练习', 'retrieval']].forEach(function (pair) {
+        const active = (pair[1] === 'construct') === isConstruct;
+        const b = el('button', 'chip' + (active ? ' active' : ''), pair[0]);
+        b.type = 'button';
+        b.setAttribute('data-action', 'cmode');
+        b.setAttribute('data-arg', pair[1]);
+        seg.appendChild(b);
       });
-      const begLabel = el('label', 'setting-check', '');
-      begLabel.appendChild(begCb);
-      begLabel.appendChild(el('span', null, '新卡只从选定章节引入（仅本课；其余章节之后解锁）'));
-      sBeg.appendChild(begLabel);
-      wrap.appendChild(sBeg);
-      renderBegCats();
-      wrap.appendChild(begWrap);
-      wrap.appendChild(el('p', 'muted', '初学者模式按「章节」控制新卡引入，章节清单因科而异——因此固定为本课设置，不提供全局。'));
+      row.appendChild(seg);
+      pathBox.appendChild(row);
+      pathBox.appendChild(el('p', 'muted', isConstruct
+        ? '本科现在走「初学建构」：起步章按读懂 → 解释 → 补全 → 辨别 → 独立回想推进，不打分、不显示掌握度、不计入今日复习数。建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）。'
+        : '本科现在走「提取练习」（到期复习 + 重点队列）。切到「初学建构」会另开一套会话，原有队列与学习进度保持不动；科目之间互不影响。'));
+      if (isConstruct) {
+        const extra = el('div', 'construct-settings-extra');
+        if (graduateEligible(cst, sid)) {
+          const g = el('button', 'btn primary', '完成建构，转入提取练习');
+          g.setAttribute('data-action', 'cgraduate');
+          extra.appendChild(g);
+        } else {
+          extra.appendChild(el('span', 'muted',
+            '毕业条件：起步章全部走完五个阶段、每张卡连续 ' + INDEPENDENT_TARGET +
+            ' 次不靠提示独立成功；达标后由你显式确认才切换，随时可以切回。建构成功不换算成掌握度。'));
+        }
+        const reset = el('button', 'btn small', '重置建构进度');
+        reset.setAttribute('data-action', 'creset');
+        extra.appendChild(reset);
+        pathBox.appendChild(extra);
+      }
+      wrap.appendChild(pathBox);
     }
+
+    // T190 第 6 条：卡面标签定制已搬到「界面与外观」栏，与统计条标签、主题一起管理。
 
     // —— 可重叠项：按当前作用域分入本课 / 全局模块 ——
     const overlapItems = [
@@ -339,6 +327,19 @@
         commit: function (v) {
           reorderQueue();
           toast(v === 'new' ? '已切换：先新学（未学队列已重排，进度保留）' : '已切换：先复习（未学队列已重排，进度保留）');
+        }
+      },
+      {
+        key: 'importanceThreshold', label: '重点队列阈值', type: 'choice',
+        options: [['5', '仅 5★'], ['4', '4★ 及以上'], ['3', '3★ 及以上'], ['0', '不启用']],
+        title: '★ 达到阈值的卡自动进入高优先级队列（最多 24 张）',
+        note: '★ 由真题频次、网络中心性、相关卡数量、卡片类型与章节权重算出，点卡片上的星可看明细。改阈值后队列立即重排；切到「全局」则所有科目共用。',
+        commit: function (v) {
+          if (typeof activeQueueReseed === 'function') activeQueueReseed(currentSubjectId, Date.now());
+          if (typeof rebuildQueue === 'function') rebuildQueue();
+          toast(Number(v) === 0 ? '已关闭重要度路径' : '重点队列阈值已设为 ' + v + '★');
+          renderApp();
+          renderApp();
         }
       },
       {
@@ -464,8 +465,121 @@
     if (!globItems.length) {
       wrap.appendChild(el('p', 'muted', '（当前没有全局生效的可调项——点上方任一项旁的「全局」即可移入本区）'));
     }
-    wrap.appendChild(el('p', 'muted', '「行动」模块设置见「行动」栏；云同步见「数据与同步」栏——它们本身就是全局配置。'));
+    wrap.appendChild(el('p', 'muted', '「行动」模块设置见「行动」栏；界面与外观见「界面与外观」栏；云同步见「数据与同步」栏。'));
 
+    }
+
+    // ═══ T190 第 6 条：界面与外观（独立全局页，与学习偏好并列） ═══
+    if (settingsTab === 'appearance') {
+      wrap.appendChild(el('h3', null, '界面与外观'));
+      wrap.appendChild(el('p', 'muted',
+        '这一页只管「看起来怎么样」：主题、沉浸模式、卡面上方的标签、以及更上方那条数据条。' +
+        '所有设置默认全局生效，不按科目分别保存，也不参与云同步；改动只影响显示，不影响队列、评分和复习安排。'));
+      // —— 主题 / 沉浸模式：把原来只挂在顶栏的两个按钮也收进来 ——
+      const lookBox = el('div', 'appearance-box');
+      lookBox.setAttribute('id', 'appearance-look-config');
+      lookBox.appendChild(el('h3', null, '主题与显示模式'));
+      const themeRow = el('div', 'setting-row');
+      themeRow.appendChild(el('span', null, '配色主题'));
+      const themeSeg = el('div', 'chips');
+      [['light', '浅色'], ['dark', '深色']].forEach(function (pair) {
+        const cur = (document.documentElement.getAttribute('data-theme') === 'dark') ? 'dark' : 'light';
+        const b = el('button', 'chip' + (cur === pair[0] ? ' active' : ''), pair[1]);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          try { localStorage.setItem(THEME_KEY, pair[0]); } catch (e) {}
+          saveAppearance({ theme: pair[0] });
+          if (typeof applyTheme === 'function') applyTheme();
+          renderApp();
+          toast(pair[0] === 'dark' ? '已切换到深色主题' : '已切换到浅色主题');
+        });
+        themeSeg.appendChild(b);
+      });
+      themeRow.appendChild(themeSeg);
+      lookBox.appendChild(themeRow);
+
+      const immRow = el('div', 'setting-row');
+      immRow.appendChild(el('span', null, '沉浸模式'));
+      const immCb = el('input', 'chk');
+      immCb.type = 'checkbox';
+      immCb.checked = loadAppearance().immersive;
+      const immLab = el('label', 'setting-check', '');
+      immLab.appendChild(immCb);
+      immLab.appendChild(el('span', null, '隐藏顶部导航与统计条，只留卡片（Esc 退出）'));
+      immCb.addEventListener('change', function () {
+        document.body.classList.toggle('immersive', immCb.checked);
+        saveAppearance({ immersive: immCb.checked });
+      });
+      immRow.appendChild(immLab);
+      lookBox.appendChild(immRow);
+      wrap.appendChild(lookBox);
+
+      // 通用：一组可勾选的数据标签 + 两个预设，写入同一份全局外观偏好。
+      const sameKeys = function (a, b) {
+        return a.length === b.length && b.every(function (k) { return a.indexOf(k) >= 0; });
+      };
+      const tagSection = function (opt) {
+        const box = el('div', 'badge-config appearance-box');
+        box.setAttribute('id', opt.id);
+        box.appendChild(el('h3', null, opt.title));
+        box.appendChild(el('p', 'muted', opt.note));
+        const current = opt.current();
+        const commit = function (keys, label) {
+          saveAppearance(opt.patch(keys));
+          if (label) toast(opt.title + '：' + label);
+          renderApp();
+        };
+        const presets = el('div', 'chips');
+        [
+          { label: '精简', keys: opt.minimal },
+          { label: '全部显示', keys: opt.all }
+        ].forEach(function (p) {
+          const b = el('button', 'chip' + (sameKeys(current, p.keys) ? ' active' : ''), p.label);
+          b.type = 'button';
+          b.addEventListener('click', function () { commit(p.keys.slice(), p.label); });
+          presets.appendChild(b);
+        });
+        box.appendChild(presets);
+        const chips = el('div', 'chips badge-config-chips');
+        opt.defs.forEach(function (d) {
+          const on = current.indexOf(d.key) >= 0;
+          const b = el('button', 'chip' + (on ? ' active' : ''), d.label);
+          b.type = 'button';
+          b.title = d.tip;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            const next = current.slice();
+            const i = next.indexOf(d.key);
+            if (i >= 0) next.splice(i, 1); else next.push(d.key);
+            commit(next, '');
+          });
+          chips.appendChild(b);
+        });
+        box.appendChild(chips);
+        box.appendChild(el('p', 'muted', '共 ' + current.length + '/' + opt.defs.length + ' 项显示中。'));
+        wrap.appendChild(box);
+      };
+
+      // —— 卡面上方的数据标签 ——
+      tagSection({
+        id: 'card-badge-config', title: '卡面数据标签',
+        note: '学习页卡片上方那一行的徽标。勾哪些就显示哪些；右上角的滑块图标可以直接回到这里。',
+        defs: CARD_BADGE_DEFS, current: cardBadgesShown,
+        minimal: CARD_BADGE_MINIMAL, all: CARD_BADGE_DEFAULT,
+        patch: function (keys) { return { cardBadges: sanitizeCardBadges(keys) }; }
+      });
+
+      // —— 更上方「今天已学习 x 张」那条统计条 ——
+      tagSection({
+        id: 'stats-tag-config', title: '顶部数据条标签',
+        note: '学习页与错题页上方那条统计条里的每一项也都能单独开关，并新增了重点队列、掌握度、倒计时、错题等更多可选数据。',
+        defs: STATS_TAG_DEFS, current: statsTagsShown,
+        minimal: STATS_TAG_MINIMAL, all: STATS_TAG_KEYS,
+        patch: function (keys) { return { statsTags: sanitizeStatsTags(keys) }; }
+      });
+
+      wrap.appendChild(el('p', 'muted',
+        '「裸回忆」「学习顺序」「每日新卡上限」这些会改变学习过程的项目仍在「学习偏好」栏；本栏只改外观。'));
     }
 
     if (settingsTab === 'act') {

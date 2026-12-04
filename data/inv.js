@@ -1,6 +1,7 @@
 /*
  * 投资学 · 知识点记忆数据库
  * 依据：博迪《投资学》+ CFA 一级核心 + 431 金融学综合（投资学部分）
+ * 定位：金融通识；2025 起北大光华 431 只考微观 + 统计，本课不属光华 431 范围。
  * 结构与其他学科一致：id / cat / title / front / back + META / REL / PITFALL / MNEM
  * 说明：无例题学科；kind: 'qa' 驱动 UI 适配。
  */
@@ -20,6 +21,7 @@ window.SUBJECTS.inv = (function () {
   };
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
+
 
   const DATA = [
     // ==================== 金融工具与市场 ====================
@@ -353,6 +355,13 @@ OAS：把嵌入期权的影响剥离后，债券相对基准曲线的利差—�
       R`把组合相对基准的超额收益分解为：① **配置效应**：行业/资产权重偏离基准的贡献（超配了涨得好的行业）；② **选股效应**：行业内选股优于行业平均的贡献；③ 交互项。
 价值：回答"赚钱是因为赌对了方向还是选对了标的"——改进的依据。
 扩展：多因子归因（把收益分解到市场/规模/价值/动量等因子的暴露）。`),
+    F('dr09', 'dr', '利率互换与货币互换',
+      R`利率互换与货币互换的本质是什么？比较优势与定价逻辑如何理解？`,
+      R`**利率互换**：双方约定在未来一系列日期交换利息现金流（固定↔浮动），本金通常不交换；可视为一连串 FRA 的组合。
+**货币互换**：交换不同币种的本金与利息，期初/期末按约定汇率换回本金。
+**动因**：比较优势（一方固定利率融资有优势、另一方浮动利率有优势）＋互换分配节省。
+**定价**：互换价值＝固定端现值－浮动端现值（或相反）；初始价值为零，隐含远期利率。
+**易混**：互换是场外衍生品，有交易对手信用风险；利率互换不交换本金，货币互换涉及本金。`),
   ];
 
   const META = {
@@ -364,6 +373,8 @@ OAS：把嵌入期权的影响剥离后，债券相对基准曲线的利差—�
     dr01: [4, '持有成本定价'], dr02: [3, '套保与基差'], dr03: [5, '期权损益'], dr04: [5, '看涨看跌平价'], dr05: [4, 'BS 与希腊字母'], dr06: [3, '期权策略'],
     pe01: [5, '三大绩效指标'], pe02: [3, 'M² 与信息比率'], pe03: [3, '选股与择时'], pe04: [3, '资产配置']
   };
+
+  META['dr09'] = [4, '工具·利率与货币互换'];
 
   const PITFALL = {
     pt03: R`切点组合与偏好无关，偏好只决定 y（无风险/风险比例）——把两步混在一起是最常见错误。`,
@@ -392,5 +403,191 @@ OAS：把嵌入期权的影响剥离后，债券相对基准曲线的利差—�
     al04: R`商品长期收益 ≠ 现货涨幅：contango 结构下滚动收益持续为负。`
   });
 
-  return { id: 'inv', group: 'acad', name: '投资学', short: '投资学', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['mk', 'pt', 'cm', 'em', 'fi', 'dr', 'pe'] };
+  const REL = {
+  "mk01": [ { to: "mk02", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk02": [ { to: "mk01", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk03", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk03": [ { to: "mk02", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk04", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk04": [ { to: "mk03", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk05", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk05": [ { to: "mk04", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk06", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk06": [ { to: "mk05", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk07", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk07": [ { to: "mk06", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk08", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk08": [ { to: "mk07", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk09", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk09": [ { to: "mk08", tag: "同类", src: "same-cat:mk:adjacent" }, { to: "mk10", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "mk10": [ { to: "mk09", tag: "同类", src: "same-cat:mk:adjacent" } ],
+  "pt01": [ { to: "pt02", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "pt02": [ { to: "pt01", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt03", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt08", tag: "同类", src: "title-substr:分散化" } ],
+  "pt03": [ { to: "pt02", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt04", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "pt04": [ { to: "pt03", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt05", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "pt05": [ { to: "pt04", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt06", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "pt06": [ { to: "pt05", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt07", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt07", tag: "前置", src: "meta-in-title:下行风险" } ],
+  "pt07": [ { to: "pt06", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt08", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "pt08": [ { to: "pt07", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt09", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt02", tag: "同类", src: "title-substr:分散化" } ],
+  "pt09": [ { to: "pt08", tag: "同类", src: "same-cat:pt:adjacent" }, { to: "pt10", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "pt10": [ { to: "pt09", tag: "同类", src: "same-cat:pt:adjacent" } ],
+  "cm01": [ { to: "cm02", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm02": [ { to: "cm01", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm03", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm03": [ { to: "cm02", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm04", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm04": [ { to: "cm03", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm05", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm05": [ { to: "cm04", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm06", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm06": [ { to: "cm05", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm07", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "dr05", tag: "同类", src: "title-substr:Bla" } ],
+  "cm07": [ { to: "cm06", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm08", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm08": [ { to: "cm07", tag: "同类", src: "same-cat:cm:adjacent" }, { to: "cm09", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "cm09": [ { to: "cm08", tag: "同类", src: "same-cat:cm:adjacent" } ],
+  "em01": [ { to: "em02", tag: "同类", src: "same-cat:em:adjacent" }, { to: "em03", tag: "同类", src: "title-substr:有效市" } ],
+  "em02": [ { to: "em01", tag: "同类", src: "same-cat:em:adjacent" }, { to: "em03", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "em03": [ { to: "em02", tag: "同类", src: "same-cat:em:adjacent" }, { to: "em04", tag: "同类", src: "same-cat:em:adjacent" }, { to: "em01", tag: "同类", src: "title-substr:有效市" } ],
+  "em04": [ { to: "em03", tag: "同类", src: "same-cat:em:adjacent" }, { to: "eq01", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "eq01": [ { to: "em04", tag: "同类", src: "same-cat:em:adjacent" }, { to: "eq02", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "eq02": [ { to: "eq01", tag: "同类", src: "same-cat:em:adjacent" }, { to: "eq03", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "eq03": [ { to: "eq02", tag: "同类", src: "same-cat:em:adjacent" }, { to: "eq04", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "eq04": [ { to: "eq03", tag: "同类", src: "same-cat:em:adjacent" }, { to: "eq05", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "eq05": [ { to: "eq04", tag: "同类", src: "same-cat:em:adjacent" }, { to: "eq06", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "eq06": [ { to: "eq05", tag: "同类", src: "same-cat:em:adjacent" } ],
+  "fi01": [ { to: "fi02", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi02": [ { to: "fi01", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi03", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi03": [ { to: "fi02", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi04", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi04": [ { to: "fi03", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi05", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi05": [ { to: "fi04", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi06", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi06": [ { to: "fi05", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi07", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi07": [ { to: "fi06", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi08", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "dr08", tag: "同类", src: "title-substr:期利率" } ],
+  "fi08": [ { to: "fi07", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi09", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi09": [ { to: "fi08", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi10", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi10": [ { to: "fi09", tag: "同类", src: "same-cat:fi:adjacent" }, { to: "fi11", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "fi11": [ { to: "fi10", tag: "同类", src: "same-cat:fi:adjacent" } ],
+  "dr01": [ { to: "dr02", tag: "同类", src: "same-cat:dr:adjacent" } ],
+  "dr02": [ { to: "dr01", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "dr03", tag: "同类", src: "same-cat:dr:adjacent" } ],
+  "dr03": [ { to: "dr02", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "dr04", tag: "同类", src: "same-cat:dr:adjacent" } ],
+  "dr04": [ { to: "dr03", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "dr05", tag: "同类", src: "same-cat:dr:adjacent" } ],
+  "dr05": [ { to: "dr04", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "dr06", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "cm06", tag: "同类", src: "title-substr:Bla" } ],
+  "dr06": [ { to: "dr05", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "dr07", tag: "同类", src: "same-cat:dr:adjacent" } ],
+  "dr07": [ { to: "dr06", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "dr08", tag: "同类", src: "same-cat:dr:adjacent" } ],
+  "dr08": [ { to: "dr07", tag: "同类", src: "same-cat:dr:adjacent" }, { to: "fi07", tag: "同类", src: "title-substr:期利率" } ],
+  "pe01": [ { to: "pe02", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "pe02": [ { to: "pe01", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "pe03", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "pe03": [ { to: "pe02", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "pe04", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "pe04": [ { to: "pe03", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "al01", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "al01": [ { to: "pe04", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "al02", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "al02": [ { to: "al01", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "al03", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "al03": [ { to: "al02", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "al04", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "al04": [ { to: "al03", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "pe05", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "pe05": [ { to: "al04", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "pe06", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "pe06": [ { to: "pe05", tag: "同类", src: "same-cat:pe:adjacent" }, { to: "pe07", tag: "同类", src: "same-cat:pe:adjacent" } ],
+  "pe07": [ { to: "pe06", tag: "同类", src: "same-cat:pe:adjacent" } ]
+  };
+  // ===== T217 缺口卡前置边 =====
+  [
+    ['dr09', 'dr08'],
+    ['dr09', 'fi07'],
+    ['fi09', 'dr09']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T217' });
+    }
+  });
+
+  // ===== T217 投资学先修骨架：市场工具 → 组合 → CAPM → 有效市场/估值 → 固收/衍生 → 绩效 =====
+  [
+    ['mk02', 'mk01'],
+    ['mk03', 'mk01'],
+    ['mk04', 'mk01'],
+    ['mk05', 'mk07'],
+    ['mk06', 'mk01'],
+    ['mk07', 'mk08'],
+    ['mk08', 'mk01'],
+    ['mk09', 'mk06'],
+    ['mk10', 'mk07'],
+    ['mk10', 'mk08'],
+    ['pt01', 'mk01'],
+    ['pt02', 'pt01'],
+    ['pt03', 'pt02'],
+    ['pt04', 'pt03'],
+    ['pt05', 'pt03'],
+    ['pt06', 'pt01'],
+    ['pt08', 'pt02'],
+    ['pt09', 'pt03'],
+    ['pt10', 'pt04'],
+    ['prg03', 'pt01'],
+    ['prg03', 'pt03'],
+    ['cm01', 'pt02'],
+    ['cm02', 'cm01'],
+    ['cm02', 'pt03'],
+    ['cm03', 'cm02'],
+    ['cm04', 'cm01'],
+    ['cm05', 'cm03'],
+    ['cm06', 'cm02'],
+    ['cm07', 'cm06'],
+    ['cm08', 'cm07'],
+    ['cm09', 'cm05'],
+    ['prg04', 'cm03'],
+    ['em01', 'cm02'],
+    ['em02', 'em01'],
+    ['em03', 'em01'],
+    ['em04', 'em01'],
+    ['eq01', 'cm02'],
+    ['eq02', 'eq01'],
+    ['eq03', 'eq01'],
+    ['eq04', 'eq01'],
+    ['eq05', 'eq01'],
+    ['eq06', 'cm02'],
+    ['fi01', 'mk02'],
+    ['fi02', 'fi01'],
+    ['fi03', 'fi02'],
+    ['fi04', 'fi02'],
+    ['fi04', 'fi03'],
+    ['fi05', 'fi01'],
+    ['fi06', 'fi01'],
+    ['fi06', 'dr03'],
+    ['fi07', 'fi01'],
+    ['fi08', 'fi01'],
+    ['fi09', 'fi06'],
+    ['fi10', 'fi01'],
+    ['fi11', 'fi05'],
+    ['dr01', 'mk02'],
+    ['dr02', 'dr01'],
+    ['dr03', 'mk03'],
+    ['dr04', 'dr03'],
+    ['dr05', 'dr03'],
+    ['dr05', 'dr04'],
+    ['dr06', 'dr03'],
+    ['dr07', 'dr03'],
+    ['dr08', 'dr01'],
+    ['pe01', 'pt04'],
+    ['pe02', 'pe01'],
+    ['pe03', 'pe01'],
+    ['pe03', 'cm06'],
+    ['pe04', 'pt03'],
+    ['al01', 'pe01'],
+    ['al02', 'al01'],
+    ['al03', 'mk04'],
+    ['al04', 'dr01'],
+    ['pe05', 'pe01'],
+    ['pe06', 'cm05'],
+    ['pe07', 'pe04'],
+    ['pt07', 'pt01']
+  ].forEach(function (p) {
+    if (!REL[p[0]]) REL[p[0]] = [];
+    if (!REL[p[0]].some(function (r) { return r && r.to === p[1] && r.tag === '前置'; })) {
+      REL[p[0]].push({ to: p[1], tag: '前置', src: 'T217' });
+    }
+  });
+
+
+  // ===== T195 程序类卡片（跨题目通用动作顺序，显式标注类型） =====
+  if (!DATA.some(function (c) { return c.id === "prg03"; })) {
+    DATA.push(
+      F("prg03", "pt", "组合构建通用流程",
+        "均值—方差框架下构建投资组合，一般按什么顺序做？",
+        "先确定可投资资产集与约束（预算、权重上下限、是否允许卖空），估计各资产的预期收益、方差与协方差，再求解有效前沿。最后按投资者的风险偏好在有效前沿上选组合；存在无风险资产时，把配置拆成切线组合与无风险头寸两步。"),
+      F("prg04", "cm", "因子模型检验流程",
+        "检验一个因子模型能否解释截面收益，一般按什么顺序做？",
+        "先构造因子序列并按特征分组构造检验组合，做时间序列回归得到因子暴露与截距；再检验各组合截距是否联合为零，并用截面回归看暴露能否解释收益差异。控制了已知特征后仍显著，才认为因子具有增量解释力。")
+    );
+    META["prg03"] = [3, "方法·组合构建"];
+    META["prg04"] = [3, "方法·因子检验"];
+  }
+  DATA.forEach(function (c) { if (/^prg\d+$/.test(c.id)) c.ctype = 'procedure'; });
+
+
+  return { id: 'inv', group: 'acad', name: '投资学', short: '投资学', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: REL, PITFALL: PITFALL, MNEM: {}, ORDER: ['mk', 'pt', 'cm', 'em', 'fi', 'dr', 'pe'] };
 })();

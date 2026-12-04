@@ -18,10 +18,15 @@ export const OUT = path.join(ROOT, 'app.js');
 // （var/let/const 初始化、模块级副作用）。新模块必须登记进这里，否则永远进不了 app.js。
 export const ORDER = [
   'config.mjs',
+  'relations.mjs',
+  'importance.mjs',
   'app.mjs',
   'fsrs-core.mjs',
   'sched.mjs',
   'interleave.mjs',
+  'question.mjs',
+  'queues.mjs',
+  'construct.mjs',
   'store.mjs',
   'render.mjs',
   'learn.mjs',
@@ -38,6 +43,7 @@ export const ORDER = [
   'habit.mjs',
   'focus.mjs',
   'mile.mjs',
+  'network.mjs',
   'actions.mjs'
 ];
 
@@ -48,7 +54,11 @@ export const ORDER = [
 // tests/build.test.mjs 会对 ORDER 里每个模块做扫描，含顶层 export 却不在 STRIP 里 → 测试失败。
 export const STRIP = new Set([
   'fsrs-core.mjs',
+  'relations.mjs',
   'interleave.mjs',
+  'question.mjs',
+  'queues.mjs',
+  'construct.mjs',
   'sched.mjs',
   'store.mjs',
   'wrong.mjs',

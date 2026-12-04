@@ -1,5 +1,10 @@
+    // 切科加载中：DATA 已是新科、DB 还是旧科，渲染会读不到卡片记录；等加载回调再渲染。
+    if (typeof dbReadyForCurrent === 'function' && !dbReadyForCurrent()) return;
     const app = document.getElementById('app');
     app.innerHTML = '';
+    // 知识网络：占满主区宽度（图谱需要横向空间）；离开时退出全屏
+    document.body.classList.toggle('view-network', currentView === 'network');
+    if (currentView !== 'network' && typeof netExitFull === 'function') netExitFull();
     if (currentView === 'home') renderHome();
     else if (currentView === 'learn') renderLearn();
     else if (currentView === 'browse') renderBrowse();
@@ -13,6 +18,7 @@
     else if (currentView === 'principle') renderPrinciples();
     else if (currentView === 'settings') renderSettings();
     else if (currentView === 'mile') renderMile();
+    else if (currentView === 'network') renderNetwork();
     else if (currentView === 'actPlan' || currentView === 'actHabit' || currentView === 'actFocus' || currentView === 'actHelp') renderAct();
     // 高亮一级 tab + 渲染二级导航
     document.querySelectorAll('.module-tab').forEach(function (b) {
@@ -30,19 +36,132 @@
     snapshotMastery();
   }
 
-  function statsBar() {
+  // T190 第 6 条：更上方那条「今天已学习 x 张」也是可勾选的数据标签。
+  // 学习页与错题页共用同一份清单与同一份全局偏好（statsTagOn），选项比旧版多一倍。
+  function statsTagText(key) {
     const s = stats();
-    const incNew = incompleteNewCount();
-    const today = todayStr();
-    const firstToday = DATA.filter(function (f) { return card(f.id).firstLearn === today; }).length;
+    const t = todayStr();
+    const counts = (DB.log && DB.log.counts && DB.log.counts[t]) || {};
+    const wrongAll = Object.keys((DB && DB.wrongs) || {});
+    const now = Date.now();
+    const map = {
+      todayReviewed: '今天已学习 ' + todayReviewed() + ' 张',
+      todayNew: '今日新学 ' + DATA.filter(function (f) { return card(f.id).firstLearn === t; }).length + ' 张',
+      todayMin: '今日已学 ' + todayStudyMin() + ' 分钟',
+      due: '待复习 ' + s.due + ' 张',
+      incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
+      total: '总计 ' + s.total,
+      active: '重点队列 ' + activeIdsForUI.length + ' 张',
+      avg: '平均掌握 ' + s.avg + '%',
+      graduated: '已稳固 ' + graduatedCount() + ' 张',
+      freshNew: '未学新卡 ' + s.fresh + ' 张',
+      goal: '距目标 ' + (countdownDays() == null ? '未设置' : countdownDays() + ' 天'),
+      lapses: '累计遗忘 ' + totalLapses() + ' 次',
+      todayWrong: '今日重做错题 ' + (counts.w || 0) + ' 道',
+      wrongDue: '到期错题 ' + wrongAll.filter(function (id) {
+        const w = DB.wrongs[id]; return w.state === 'review' && w.due <= now;
+      }).length + ' 道',
+      wrongAvg: '错题平均掌握 ' + (wrongAll.length
+        ? Math.round(wrongAll.reduce(function (a, id) { return a + wrongMastery(id).pct; }, 0) / wrongAll.length)
+        : 0) + '%',
+      wrongTotal: '错题总计 ' + wrongAll.length + ' 道'
+    };
+    return map[key] || '';
+  }
+
+  function statsBar() {
     const bar = el('div', 'stats-bar');
-    bar.appendChild(el('span', 'stat', '今天已学习 ' + todayReviewed() + ' 张'));
-    bar.appendChild(el('span', 'stat', '今日新学 ' + firstToday + ' 张'));
-    bar.appendChild(el('span', 'stat', '今日已学 ' + todayStudyMin() + ' 分钟'));
-    bar.appendChild(el('span', 'stat', '待复习 ' + s.due + ' 张'));
-    bar.appendChild(el('span', 'stat', '未学完新卡 ' + incNew + ' 张'));
-    bar.appendChild(el('span', 'stat', '总计 ' + s.total));
+    statsTagsShown().forEach(function (key) {
+      const text = statsTagText(key);
+      if (text) bar.appendChild(el('span', 'stat', text));
+    });
+    // 数据条自己也是「界面与外观」的一部分：留一个齿轮直达对应设置。
+    const cfg = el('button', 'icon-btn stats-bar-config');
+    cfg.setAttribute('data-action', 'statstagcfg');
+    cfg.setAttribute('title', '自定义这条数据条显示哪些数据');
+    cfg.setAttribute('aria-label', '自定义顶部数据标签');
+    cfg.appendChild(icon('sliders'));
+    bar.appendChild(cfg);
     return bar;
+  }
+
+  // ---------------- T181 试点：本地提取信号 ----------------
+  // C9 裁定「新增状态首版只落本地」：云同步载荷是整份 DB，写进 DB.cards / DB.wrongs
+  // 会被同步；prefSet 落在全局偏好里同样会同步。故用独立 localStorage 键，只做观测。
+  // 这些信号（评分 / 用时）只影响呈现与后续入队参考，
+  // 绝不进入 FSRS 输入、不新增评分档、不改 21 权重。
+  const PILOT_SIGNAL_KEY = 'athena_pilot_signals_v1';
+  const PILOT_SIGNAL_MAX = 500;
+  // R4：本次会话的激活队列成员（用于界面标记来源与「移出重点」）。
+  let activeIdsForUI = [];
+  // T189 第 6 条：错题页等其它入口会直接写本地重点队列，学习页此前只在 buildSession()
+  // 里读一次，切回来既不刷新徽标也不把新卡插进待学区 —— 入队看起来「没实装」。
+  // 这里用一份签名记住上次同步过的成员，每次进入学习页都重读本地状态；
+  // 只有「新增且尚未在 deck 里」的卡才增量插入，不重建队列、不打断当前卡与已学进度。
+  let activeQueueSeen = null;
+  function activeQueueSig(ids) { return (ids || []).join('|'); }
+  function syncActiveQueueForUI() {
+    const all = DATA.map(function (f) { return f.id; });
+    const st = activeQueueEnsure(currentSubjectId, Date.now());
+    const ids = queueIds(st, currentSubjectId, all);
+    activeIdsForUI = ids;
+    const out = syncActiveIntoDeck(deck, pos, frontier, ids, activeQueueSeen);
+    activeQueueSeen = out.sig;
+    if (!out.changed) return false;
+    deck = out.deck;
+    saveSession();
+    return true;
+  }
+  function isActiveCard(id) { return activeIdsForUI.indexOf(id) >= 0; }
+  // T190 第 5 条：把「优先」显示成可见的名次，而不只是一句含糊的「已排到前面」。
+  function activeRank(id) { return activeIdsForUI.indexOf(id) + 1; }
+  function activateCard(id) {
+    const st = queueAdd(activeQueueRead(), currentSubjectId, {
+      id: id, source: 'user', weight: SOURCE_WEIGHT.user, addedAt: Date.now()
+    });
+    activeQueueSave(st);
+    activeIdsForUI = queueIds(st, currentSubjectId, DATA.map(function (f) { return f.id; }));
+    activeQueueSeen = activeQueueSig(activeIdsForUI);
+    renderApp();
+  }
+  function deactivateCard(id) {
+    activeQueueSave(queueRemove(activeQueueRead(), currentSubjectId, id));
+    activeIdsForUI = activeIdsForUI.filter(function (x) { return x !== id; });
+    activeQueueSeen = activeQueueSig(activeIdsForUI);
+    renderApp();
+  }
+  function pilotSignalsRead() {
+    try {
+      const raw = localStorage.getItem(PILOT_SIGNAL_KEY);
+      const o = raw ? JSON.parse(raw) : null;
+      return (o && Array.isArray(o.list)) ? o.list : [];
+    } catch (e) { return []; }
+  }
+  function pilotSignalSave(sig) {
+    try {
+      const list = pilotSignalsRead();
+      list.push(sig);
+      const trimmed = list.length > PILOT_SIGNAL_MAX ? list.slice(-PILOT_SIGNAL_MAX) : list;
+      localStorage.setItem(PILOT_SIGNAL_KEY, JSON.stringify({ v: 1, list: trimmed }));
+    } catch (e) { /* 隐私模式 / 配额满：信号是可选观测，绝不阻断评分 */ }
+  }
+  // 当前卡片的一次提取上下文（切卡重置）。reveal 是 DOM 操作不重绘，重绘时 id 相同故保留。
+  let cardShownAt = 0;
+  // 一次提取的任务上下文仍按卡缓存，切卡才重置。
+  let sessionTask = null;
+  let taskCardId = null;
+  function pilotResetFor(id) {
+    if (taskCardId === id) return;
+    taskCardId = id;
+    cardShownAt = Date.now();
+    sessionTask = null;
+  }
+  // 单一路径：所有卡统一经 buildQuestion()，差异只在正文本身。
+  function currentTask(id, f) {
+    if (!sessionTask || sessionTask.id !== id) {
+      sessionTask = { id: id, view: selectView(f, viewStateRead(), wrongCauseFor(id), Date.now()) };
+    }
+    return buildQuestion(Object.assign({ catLabel: CATS[f.cat] }, f), sessionTask.view, {});
   }
 
   // ---------------- 学习视图 · 交错练习 ----------------
@@ -52,17 +171,43 @@
     const f = DATA.find(function (x) { return x.id === id; });
     return f ? f.cat : '?';
   }
-  function interleaveByIds(ids) { return interleaveRelated(ids, REL, catOfId); }
+  // 卡片整体类型（概念 / 公式 / 定理 / 辨析 / 做题程序 / 应用）：显式标注优先，
+  // 否则由标题与检索短语判定。它只用于同类易混判定与反预热分组，不生成卡片内容。
+  function cardTypeFor(id) {
+    const f = DATA.find(function (x) { return x.id === id; }) || { id: id };
+    const phrase = (metaOf(id) && metaOf(id)[1]) || '';
+    return (typeof cardTypeOf === 'function') ? cardTypeOf(f, phrase) : 'concept';
+  }
+  // T181 反预热：分组键从「只看章节」扩到「章节 + 卡片类型 + 检索模板前缀」。
+  // 同一模板（如「求极限：…」）连排时，上一张的措辞会预热下一张，提取被绕过；
+  // 簇内相邻是辨析交错的既定行为，不在这一层打散。纯函数在 src/interleave.mjs。
+  function pilotPreheatKey(id) {
+    const phrase = (metaOf(id) && metaOf(id)[1]) || '';
+    const prefix = String(phrase).split(/[：:]/)[0].trim() || '综合';
+    return catOfId(id) + '|' + cardTypeFor(id) + '|' + prefix;
+  }
+  function interleaveByIds(ids) {
+    return interleaveRelated(ids, REL, catOfId, pilotPreheatKey, cardTypeFor);
+  }
   // 到期复习：先按重要度(星)分层，层内再做辨析聚类，兼顾「重要优先」与「相关卡较近」
-  function interleaveByImportance(ids) {
+  // R4 / §11.5：普通队列排序 = 到期优先 → 预测保留度升序 → 同章/同模板交错打散 → 同级先易后难。
+  // 「先易后难」是同级 tiebreaker（星标低者先），不是主序；主序仍是到期日与保留度。
+  function interleaveByRetention(ids) {
     const tiers = {};
     ids.forEach(function (id) {
-      const star = (metaOf(id) && metaOf(id)[0]) || 0;
-      (tiers[star] = tiers[star] || []).push(id);
+      const band = retentionBand(mastery(id).pct);
+      (tiers[band] = tiers[band] || []).push(id);
     });
-    return Object.keys(tiers)
-      .sort(function (a, b) { return Number(b) - Number(a); })
-      .reduce(function (acc, k) { return acc.concat(interleaveByIds(tiers[k])); }, []);
+    const ctx = {
+      dueOf: function (id) { return card(id).due; },
+      masteryOf: function (id) { return mastery(id).pct; },
+      starOf: function (id) { return (metaOf(id) && metaOf(id)[0]) || 0; }
+    };
+    return Object.keys(tiers).sort(function (a, b) { return Number(a) - Number(b); })
+      .reduce(function (acc, k) {
+        const arr = tiers[k].slice().sort(function (a, b) { return normalQueueCompare(a, b, ctx); });
+        return acc.concat(interleaveByIds(arr));
+      }, []);
   }
 
   // 新卡摄入：一次性引入全部未学新卡（时间预算为软上限，超出仅提示、不封顶引入）
@@ -158,6 +303,14 @@
   //   · 每张卡恰属一个分量、每个分量都有层号 ⇒ 输出长度恒等于去重后的输入长度，绝不死锁；
   //   · 零前置边时原样返回（无该 tag 的学科逐字不变）。
 
+  // 前置判定统一走 src/relations.mjs 的中央元数据表（isPrereqTag → prereq 字段），
+  // 不再各自硬编码 '前置' 字面量。方向语义保持不变：REL[A] 里的 { to:B, tag:'前置' }
+  // 表示 B 是 A 的前置。node 单测把本 TESTABLE 块单独塞进 vm 时中央表未拼接，
+  // 用同构兼容兜底（tests/relations.test.mjs 断言 isPrereqTag('前置') 与兜底一致）。
+  function isPrereqTagSafe(tag) {
+    return (typeof isPrereqTag === 'function') ? isPrereqTag(tag) : (tag === '前置');
+  }
+
   // REL 取值：relOf 可以是 { id: edges[] } 表，也可以是 id => edges[] 函数；缺失或非法一律当空
   function prereqRelOf(id, relOf) {
     let edges = null;
@@ -169,14 +322,14 @@
     return Array.isArray(edges) ? edges : [];
   }
 
-  // A 的显式前置：tag === '前置' 的 to 列表（去重保序；跳过自引用/非字符串；缺失或非法返 []）
+  // A 的显式前置：中央表 prereq 关系（前置）的 to 列表（去重保序；跳过自引用/非字符串；缺失或非法返 []）
   function prereqOf(id, relOf) {
     const edges = prereqRelOf(id, relOf);
     const out = [];
     const seen = {};
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
-      if (!e || typeof e !== 'object' || e.tag !== '前置') continue;
+      if (!e || typeof e !== 'object' || !isPrereqTagSafe(e.tag)) continue;
       const to = e.to;
       if (typeof to !== 'string' || !to || to === id || seen[to]) continue;
       seen[to] = true;
@@ -305,25 +458,26 @@
     // 此前只限制「今日引入动作」，历史上累积引入、一直未学到的新卡会全部塞进队列——上限形同虚设。
     const doneToday = DB.log.counts[t].n || 0;
     const room = Math.max(0, cap - doneToday);
-    // 初学者模式：开启时只在选定章节内引入新卡（章节可在设置页调整）。
-    // resolveBeginner 先把 cats 对齐当前科 CATS（跨科/旧 catKey 自愈），避免全挡/全放。
-    const beg = resolveBeginner(DB.settings && DB.settings.beginner, BASE_SUBJ, currentSubjectId);
-    const begOn = !!(beg.on && Array.isArray(beg.cats) && beg.cats.length);
-    const begSet = {};
-    if (begOn) beg.cats.forEach(function (k) { begSet[k] = true; });
+    // 重要度优先：前置边在新骨架里变稀疏（经济只剩 26 个分量），同层顺序不能靠随机，
+    // 统一按重要度降序、同分随机；prereqOrder 是稳定拓扑，前置仍先于后继。
+    function importanceFirst(ids) {
+      const rnd = {};
+      ids.forEach(function (id) { rnd[id] = Math.random(); });
+      return ids.slice().sort(function (a, b) {
+        const ea = (typeof importanceOf === 'function') ? importanceOf(a, currentSubjectId) : null;
+        const eb = (typeof importanceOf === 'function') ? importanceOf(b, currentSubjectId) : null;
+        return ((eb ? eb.s : 0) - (ea ? ea.s : 0)) || (rnd[a] - rnd[b]);
+      });
+    }
     // 前置关系（REL 里 tag === '前置'）：新卡「先推前置」的排序依据，引入与排队共用
     const prereqRel = function (id) { return REL[id] || []; };
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
     // 引入「未引入的新卡」（数量受 room 限制；skipPending=true 供「再来一批」直通——自行带量，不再自动引入）
     // 引入前先按前置分层取「层前缀」：每日上限截断出的这一批天然前置封闭，
     // 不会出现「前置还没引入、后继先被推上来」的情况（无 前置 tag 的学科原样返回，行为不变）。
-    const pending = skipPending ? [] : prereqOrder(shuffle(all.filter(function (id) {
+    const pending = skipPending ? [] : prereqOrder(importanceFirst(all.filter(function (id) {
       const c = card(id);
       if (!c || c.state !== 'new' || st.ids.indexOf(id) !== -1) return false;
-      if (begOn) {
-        const f = DATA.find(function (x) { return x.id === id; });
-        if (!f || !begSet[f.cat]) return false;
-      }
       return true;
     })), prereqRel, prereqLearned).slice(0, room);
     if (pending.length) {
@@ -336,13 +490,9 @@
       const c = card(id);
       return c.state === 'review' && c.due <= now;
     });
-    due.sort(function (a, b) {
-      const sa = metaOf(a)[0] || 0, sb = metaOf(b)[0] || 0;
-      if (sb !== sa) return sb - sa;
-      return card(a).due - card(b).due;
-    });
-    // 到期复习：先按重要度/到期排序，再按重要度分层做辨析交错（相关卡较近、同章不连续）
-    const dueOrdered = interleaveByImportance(due);
+    due.sort(function (a, b) { return card(a).due - card(b).due; });
+    // 到期复习：按「到期 / 保留度分档 / 同级先易后难」排好，再做辨析交错（同章不连排）
+    const dueOrdered = interleaveByRetention(due);
     // 学习阶段（时间步进到点）的卡：辨析交错（相关卡较近）。
     // 按会话分两组：learning 属新学会话、relearning 属复习会话（见上方 queue order helpers）。
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
@@ -350,14 +500,21 @@
     // 已引入但仍未学的新卡：受每日上限约束（再来一批的 pendingBoost 额外放量），先乱序再辨析交错；判空防御同上
     // 推送顺序：REL 里的「前置」卡先推出。候选池先分层取前 room + boost 张（前缀天然「前置封闭」），
     // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
-    const newPool = shuffle(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
+    const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
     const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, room + (skipPending ? (pendingBoost || 0) : 0));
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
     const segReview = dueOrdered.concat(relearningDue);
     // 队列 = 按「先复习 / 先新学」拼接两个会话（默认先复习，与历史行为一致）
-    deck = queueOrderOf(prefGet('queueOrder')) === 'new' ? segNew.concat(segReview) : segReview.concat(segNew);
+    const normal = queueOrderOf(prefGet('queueOrder')) === 'new' ? segNew.concat(segReview) : segReview.concat(segNew);
+    // R4：激活队列无条件高优先级。首次进入该学科时按 A3/A4 预置基础性卡；
+    // 其余来源（错题自选 A1、用户自选 A2）由 activateCard() 写入本地状态。
+    // 没有激活队列数据时 mergeQueues 原样返回普通队列，不产生两套调度。
+    const aqState = activeQueueEnsure(currentSubjectId, now);
+    activeIdsForUI = queueIds(aqState, currentSubjectId, all);
+    activeQueueSeen = activeQueueSig(activeIdsForUI); // 建会话时已合并，同步器不必再插一遍
+    deck = mergeQueues(activeIdsForUI, normal);
     pos = 0;
     frontier = 0;
     pendingAdvance = false;
@@ -374,13 +531,8 @@
     if (!DB.log.counts) DB.log.counts = {};
     const t = todayStr();
     if (!DB.log.counts[t]) DB.log.counts[t] = {};
-    const beg = resolveBeginner(DB.settings && DB.settings.beginner, BASE_SUBJ, currentSubjectId);
-    const begOn = !!(beg.on && Array.isArray(beg.cats) && beg.cats.length);
-    const begSet = {};
-    if (begOn) beg.cats.forEach(function (k) { begSet[k] = true; });
     const rest = shuffle(DATA.filter(function (f) {
       if (card(f.id).state !== 'new' || st.ids.indexOf(f.id) !== -1) return false;
-      if (begOn && !begSet[f.cat]) return false;
       return true;
     }).map(function (f) { return f.id; })).slice(0, cap);
     if (!rest.length) { toast('新卡已全部引入'); return; }
@@ -393,7 +545,7 @@
     toast('已引入 ' + rest.length + ' 张新卡，继续');
   }
 
-  // 重排队列：设置变更（每日上限/初学者模式）或用户主动重排时调用——
+  // 重排队列：设置变更（每日上限等）或用户主动重排时调用——
   // 重建会话（已引入记录 st.ids 保留，正在学习管线中的卡与到期复习会重新入队）
   function rebuildQueue() {
     buildSession();
@@ -408,7 +560,8 @@
     const stateOfCard = function (id) { const c = card(id); return c ? c.state : 'new'; };
     const curId = (pos >= 0 && pos < deck.length) ? deck[pos] : null;
     const head = deck.slice(0, frontier);
-    deck = head.concat(queueGroupBySession(deck.slice(frontier), order, stateOfCard));
+    // T190 第 5 条：切换「先复习 / 先新学」只重排普通会话，重点队列仍无条件在前。
+    deck = head.concat(prioritizeActive(queueGroupBySession(deck.slice(frontier), order, stateOfCard), activeIdsForUI, 0));
     if (curId != null) {
       const idx = deck.indexOf(curId);
       pos = idx >= 0 ? idx : Math.min(frontier, deck.length);
@@ -422,9 +575,10 @@
 
   function surfaceDue() {
     const now = Date.now();
+    const deckBefore = (deck || []).join('|');
     const isDue = function (id) {
       const c = card(id);
-      return (c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due <= now;
+      return !!c && (c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due <= now;
     };
     // 当前活动会话：决定「后一个会话的到期卡是否插队」（先复习时 = 复习，先新学时 = 新学）
     const order = queueOrderOf(prefGet('queueOrder'));
@@ -468,7 +622,13 @@
     const restTail = tail.filter(function (id) { return !surfaced[id]; });
     // 队首区：步进卡优先（见 queueSortFront），其余按到期升序
     const frontOrdered = queueSortFront(front, stateOfCard, function (id) { return card(id).due; });
-    deck = keepHead.concat(frontOrdered, queueMergeDeferred(restTail, deferred, order, stateOfCard));
+    // T190 第 5 条：到期吸附 / 会话重排之后重新压实重点队列。否则 buildSession
+    // 里排在最前的重点卡会在第一次渲染就被前插的到期复习卡挤到后面，优先级名存实亡。
+    const pending = prioritizeActive(
+      frontOrdered.concat(queueMergeDeferred(restTail, deferred, order, stateOfCard)),
+      activeIdsForUI, 0
+    );
+    deck = keepHead.concat(pending);
     frontier = keepHead.length;
     // 恢复 pos：原卡仍在「已学区」（未到期）则保持回看；否则跳到第一张待学卡
     if (curId != null) {
@@ -479,6 +639,9 @@
     }
     if (pos < 0) pos = 0;
     if (pos > deck.length) pos = deck.length;
+    // T190 第 5 条：重排结果要落盘。此前 surfaceDue 只改内存，本地会话里存的
+    // 仍是旧顺序，跨页 / 刷新后重点队列的优先级会「看得到但存不住」。
+    if (deck.join('|') !== deckBefore) saveSession();
     // 步进卡到点自动归位：挂在当前卡片上等「下一次评分」太晚（用户可能正停在复习卡上），
     // 所以按最近一张未到点步进卡的 due 设一个一次性定时器，到点重渲染让 surfaceDue 把它拉回队首。
     scheduleStepRefresh(now);
@@ -505,7 +668,334 @@
       if (currentView === 'learn' && !document.querySelector('.map-modal')) renderApp();
     }, wait);
   }
+  // ---------------- R6 / §11.7：初学建构会话（与提取会话并列，不在现有队列上加 flag） ----------------
+  // 建构会话自带 seed / queue / 每卡阶段状态，全部落在独立本地键；切回提取时
+  // deck / pos / frontier / 已学进度原样不动，不调用 surfaceDue() 也不重建队列。
+  // 界面不出现四档评分、掌握度%、星标；不调用 applyRating / markReviewed / bumpCount，
+  // 因此建构过程天然不计入「今日复习数」，也不写 DB / 云同步载荷 / FSRS 输入。
+  let cChoice = -1;
+  let cReveal = false;
+  let cSelfText = '';
+  let cCardId = null;
+  let cCue = false; // T189 第 2 条：补全 / 辨别阶段的候选线索默认不出现，点过「需要候选」才展开
+  function cResetFor(id) {
+    if (cCardId === id) return;
+    cCardId = id;
+    cChoice = -1; cReveal = false; cSelfText = ''; cCue = false;
+  }
+  // 建构路径的起步章：该科 BEGINNER 声明的章，缺省取 ORDER 前两章。
+  // 这只是建构环自己的范围边界，不再是可配置的「初学者模式」。
+  function constructStartCats(subj) {
+    const all = (Array.isArray(subj.ORDER) && subj.ORDER.length) ? subj.ORDER.slice() : Object.keys(subj.CATS || {});
+    const valid = {};
+    all.forEach(function (k) { valid[k] = true; });
+    const rec = (Array.isArray(subj.BEGINNER)) ? subj.BEGINNER.filter(function (k) { return valid[k]; }) : [];
+    return rec.length ? rec : all.slice(0, 2);
+  }
+  // 前置集 = 该科起步章，按 REL「前置」拓扑排序。
+  // 只把起步章纳入建构路径，是全量卡片层不被削弱、也不让初学者一次面对整科的边界。
+  function constructSeedIds() {
+    const subj = BASE_SUBJ || {};
+    const rec = constructStartCats(subj);
+    const set = {};
+    rec.forEach(function (k) { set[k] = true; });
+    const ids = DATA.filter(function (f) { return set[f.cat]; }).map(function (f) { return f.id; });
+    return prereqOrder(ids, function (id) { return REL[id] || []; }, function () { return false; });
+  }
+  function constructCurrent() {
+    const sid = currentSubjectId;
+    const st = constructEnsure(sid, constructSeedIds(), Date.now());
+    const sub = subjectState(st, sid);
+    const id = sub.queue[0];
+    const f = id ? DATA.find(function (x) { return x.id === id; }) : null;
+    const peers = f ? DATA.filter(function (x) { return x.cat === f.cat && x.id !== f.id; }).slice(0, 8) : [];
+    const rec = f ? cardRec(st, sid, id) : null;
+    // 独立提取阶段的答案仍由提问引擎生成，与提取会话共用同一条提问路径。
+    let reveal = '';
+    if (f) {
+      const rq = buildQuestion(Object.assign({ catLabel: CATS[f.cat] }, f), 'recall', { peers: peers });
+      reveal = rq.reveal;
+    }
+    const step = f ? constructStep(f, f, peers, rec.phase, { reveal: reveal }) : null;
+    return { st: st, sid: sid, sub: sub, id: id, f: f, rec: rec, step: step, peers: peers };
+  }
+  function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
+  /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
+  function constructJudge(ok) {
+    const cur = constructCurrent();
+    if (!cur.f) return;
+    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now());
+    st = advanceSession(st, cur.sid);
+    constructSave(st);
+    constructClearTransient();
+    renderApp();
+  }
+  function constructDiagnose(knows) {
+    const cur = constructCurrent();
+    if (!cur.f) return;
+    // 诊断不调用 advanceSession：自评「还说不清」的卡立刻进入工作样例；
+    // 自评「能说清」的卡由 diagnoseCard 轮到队尾，让不会的先练。
+    const st = diagnoseCard(cur.st, cur.sid, cur.id, !!knows, Date.now());
+    constructSave(st);
+    constructClearTransient();
+    renderApp();
+  }
+  function constructChoose(i) { cChoice = Number(i); renderApp(); }
+  function constructReveal() { cReveal = true; renderApp(); }
+  function constructCue() { cCue = true; renderApp(); }
+  function constructStepContinue() {
+    const cur = constructCurrent();
+    if (!cur.f || !cur.step || cChoice < 0) return;
+    constructJudge(cChoice === cur.step.correct);
+  }
+  function constructSetMode(mode) {
+    const sid = currentSubjectId;
+    let st = constructRead();
+    if (mode === 'construct') st = constructEnsure(sid, constructSeedIds(), Date.now());
+    st = setMode(st, sid, mode, Date.now());
+    constructSave(st);
+    cCardId = null;
+    renderApp();
+    toast(mode === 'construct'
+      ? '已切到「初学建构」路径：不打分、按阶段一步步建起来'
+      : '已切回提取练习：原有队列与学习进度保持不动');
+  }
+  function constructGraduate() {
+    const sid = currentSubjectId;
+    let st = constructRead();
+    if (!graduateEligible(st, sid)) {
+      toast('还没达到毕业条件：起步章要全部走完五个阶段，并连续独立成功');
+      return;
+    }
+    st = graduate(st, sid, Date.now());
+    constructSave(st);
+    cCardId = null;
+    renderApp();
+    toast('建构完成：已转入提取练习，这些卡按新卡从零排期，不换算掌握度');
+  }
+  function constructResetProgress() {
+    const sid = currentSubjectId;
+    let st = resetSession(constructRead(), sid);
+    st = ensureSession(st, sid, constructSeedIds(), Date.now());
+    constructSave(st);
+    cCardId = null;
+    renderApp();
+    toast('建构进度已重置，从头开始');
+  }
+
+  function renderConstructStage(cardEl, cur) {
+    const step = cur.step;
+    if (!step) return;
+    const controls = el('div', 'construct-controls');
+    const mk = function (label, action, arg, cls) {
+      const b = el('button', cls || 'btn small', label);
+      b.setAttribute('data-action', action);
+      if (arg != null) b.setAttribute('data-arg', String(arg));
+      controls.appendChild(b);
+      return b;
+    };
+    if (step.kind === 'diagnose') {
+      cardEl.appendChild(el('div', 'construct-reason', step.reason));
+      mk('还说不清，从工作样例开始', 'cdiag', 'no', 'btn primary');
+      mk('能说清，也按步骤核对', 'cdiag', 'yes');
+    } else if (step.kind === 'worked') {
+      const box = el('div', 'construct-steps');
+      step.steps.forEach(function (row, i) {
+        const r = el('div', 'construct-step-row');
+        r.appendChild(el('span', 'construct-step-idx', String(i + 1)));
+        const body = el('div', 'construct-step-body');
+        body.appendChild(el('span', 'construct-step-label', row.label));
+        const txt = el('div', 'construct-step-text');
+        renderTex(txt, row.text);
+        body.appendChild(txt);
+        body.appendChild(el('div', 'construct-step-why', '为什么：' + row.reason));
+        r.appendChild(body);
+        box.appendChild(r);
+      });
+      cardEl.appendChild(box);
+      cardEl.appendChild(el('div', 'construct-reason', step.reason));
+      mk('看完了，试着自己解释', 'cadvance', null, 'btn primary');
+    } else if (step.kind === 'explain') {
+      const ta = el('textarea', 'construct-self-input');
+      ta.placeholder = '先写一句话说明理由，再对照参考解释…';
+      ta.value = cSelfText;
+      const refBtn = el('button', 'btn primary', '对照参考解释');
+      refBtn.setAttribute('data-action', 'creveal');
+      refBtn.disabled = cSelfText.trim().length < 4;
+      ta.addEventListener('input', function () {
+        cSelfText = ta.value;
+        refBtn.disabled = cSelfText.trim().length < 4;
+      });
+      cardEl.appendChild(ta);
+      if (cReveal) {
+        cardEl.appendChild(el('div', 'construct-reference', step.reference));
+        mk('我写到了', 'cjudge', 'yes');
+        mk('没写到，回到样例', 'cjudge', 'no');
+      } else {
+        controls.appendChild(refBtn);
+      }
+    } else if (step.kind === 'independent') {
+      if (cReveal) {
+        const box = el('div', 'construct-answer');
+        renderTex(box, step.reveal);
+        cardEl.appendChild(box);
+        cardEl.appendChild(el('div', 'construct-reason', step.reason));
+        mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
+        mk('没想起来，退回补全练习', 'cjudge', 'no');
+      } else {
+        cardEl.appendChild(el('div', 'construct-reason', step.reason));
+        mk('显示答案核对', 'creveal', null, 'btn primary');
+      }
+    } else if (step.choices) {
+      if (step.kind === 'complete') {
+        const box = el('div', 'construct-steps');
+        step.steps.forEach(function (row, i) {
+          const r = el('div', 'construct-step-row' + (i === step.maskAt ? ' masked' : ''));
+          r.appendChild(el('span', 'construct-step-idx', String(i + 1)));
+          const body = el('div', 'construct-step-body');
+          body.appendChild(el('span', 'construct-step-label', row.label));
+          const txt = el('div', 'construct-step-text');
+          if (i === step.maskAt) txt.textContent = '＿＿＿＿（这一步先由你补上）';
+          else renderTex(txt, row.text);
+          body.appendChild(txt);
+          if (i !== step.maskAt) body.appendChild(el('div', 'construct-step-why', '为什么：' + row.reason));
+          r.appendChild(body);
+          box.appendChild(r);
+        });
+        cardEl.appendChild(box);
+      }
+      // T189 第 2 条：即使是建构阶段的补全 / 辨别，也先要求独立回想；
+      // 候选项是「点过提示才出现」的高线索辅助，不是题面一开始就摆好的选择题。
+      if (!cCue) {
+        cardEl.appendChild(el('div', 'construct-reason',
+          '先在心里把这' + (step.kind === 'complete' ? '一步' : '一对知识点') +
+          '独立说出来；想不起再点「需要候选」，那一次按带支架计。'));
+        mk('需要候选', 'ccue', null, 'btn small');
+      }
+      const ch = el('div', 'construct-choices' + (cCue ? '' : ' hidden'));
+      step.choices.forEach(function (text, i) {
+        const cls = 'btn construct-choice' +
+          (cChoice === i ? (i === step.correct ? ' is-correct' : ' is-wrong') : '') +
+          (cChoice >= 0 && i === step.correct ? ' is-correct' : '');
+        const b = el('button', cls, '');
+        b.appendChild(el('span', 'construct-choice-key', step.choices.length === 2 ? (i === 0 ? 'A' : 'B') : String.fromCharCode(65 + i)));
+        const t = el('span');
+        renderTex(t, text);
+        b.appendChild(t);
+        if (cChoice < 0) { b.setAttribute('data-action', 'cchoice'); b.setAttribute('data-arg', String(i)); }
+        else b.disabled = true;
+        ch.appendChild(b);
+      });
+      cardEl.appendChild(ch);
+      if (cChoice >= 0) {
+        cardEl.appendChild(el('div', 'construct-feedback' + (cChoice === step.correct ? ' ok' : ' no'),
+          (cChoice === step.correct ? '补对了 —— ' : '再看一遍这一步 —— ') + step.reason));
+        mk('继续', 'cstep', null, 'btn primary');
+      } else {
+        cardEl.appendChild(el('div', 'construct-reason', '只补 / 只辨这一步，先选一项再继续。'));
+      }
+    } else {
+      // 干扰项或可比邻居不足：如实退化为「先看参考 → 自评」，不硬凑选项、不编造知识点。
+      if (cReveal) {
+        if (step.kind === 'complete' && step.steps[step.maskAt]) {
+          const box = el('div', 'construct-answer');
+          renderTex(box, step.steps[step.maskAt].text);
+          cardEl.appendChild(box);
+        }
+        cardEl.appendChild(el('div', 'construct-reference', step.reason));
+        mk('我做到了', 'cjudge', 'yes', 'btn primary');
+        mk('还没做到', 'cjudge', 'no');
+      } else {
+        cardEl.appendChild(el('div', 'construct-reason', step.reason));
+        mk('显示这一步并自检', 'creveal', null, 'btn primary');
+      }
+    }
+    cardEl.appendChild(controls);
+  }
+
+  function renderConstruct() {
+    const app = document.getElementById('app');
+    const cur = constructCurrent();
+    const prog = progressOf(cur.st, cur.sid);
+    const subjName = (subjectList()[cur.sid] && subjectList()[cur.sid].name) || cur.sid;
+
+    const tb = el('div', 'learn-top construct-top');
+    tb.appendChild(el('span', 'badge construct-path-badge', '建构路径 · ' + subjName));
+    tb.appendChild(el('span', 'badge construct-progress-badge',
+      '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%） · 第 ' + prog.pass + ' 轮'));
+    const toRetrieval = el('button', 'btn small construct-switch-btn', '切到提取练习');
+    toRetrieval.setAttribute('data-action', 'cmode');
+    toRetrieval.setAttribute('data-arg', 'retrieval');
+    toRetrieval.title = '两套会话并列；切过去后原提取队列与进度保持不动';
+    tb.appendChild(toRetrieval);
+    app.appendChild(tb);
+    const bar = el('div', 'construct-progress');
+    const fill = el('div', 'construct-progress-fill');
+    fill.style.width = prog.pct + '%';
+    bar.appendChild(fill);
+    app.appendChild(bar);
+    app.appendChild(el('p', 'muted construct-note',
+      '初学阶段只练起步章：读懂 → 解释 → 补全 → 辨别 → 独立回想。这里不打分、不显示掌握度，也不计入今日复习数。'));
+
+    if (!cur.f) {
+      const done = el('div', 'center-card');
+      if (graduateEligible(cur.st, cur.sid)) {
+        done.appendChild(el('h2', null, '建构完成'));
+        done.appendChild(illus('learn-done'));
+        done.appendChild(el('p', 'muted',
+          '起步章的每张卡都走完五个阶段，并在辨别 / 独立提取上连续 ' + INDEPENDENT_TARGET +
+          ' 次不靠提示想起来了。转入提取练习后，这些卡仍按「新卡」从零开始排期，不把建构进度换算成掌握度。'));
+        const g = el('button', 'btn primary', '完成建构，转入提取练习');
+        g.setAttribute('data-action', 'cgraduate');
+        done.appendChild(g);
+      } else {
+        done.appendChild(el('h2', null, '建构中'));
+        done.appendChild(illus('empty-learn'));
+        done.appendChild(el('p', 'muted', '起步章尚未全部建构完成，或本科还没有可用的起步卡。'));
+        const again = el('button', 'btn', '重新走一遍建构');
+        again.setAttribute('data-action', 'creset');
+        done.appendChild(again);
+      }
+      app.appendChild(done);
+      return;
+    }
+
+    cResetFor(cur.id);
+    const f = cur.f;
+    const wrap = el('div', 'learn-wrap construct-wrap');
+    const top = el('div', 'learn-top');
+    top.appendChild(el('span', 'badge cat-badge', CATS[f.cat]));
+    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + cur.rec.phase + '/5 · ' + cur.step.label));
+    if (cur.rec.constructing) top.appendChild(el('span', 'badge constructing-badge', '建构中 · 不计掌握度'));
+    if (cur.rec.diagnosed) top.appendChild(el('span', 'badge construct-diag-badge',
+      '自评：' + (cur.rec.diagnosed === 'yes' ? '能说清' : '还说不清')));
+    if (cur.rec.streak > 0) top.appendChild(el('span', 'badge construct-streak-badge',
+      '连续独立 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
+    wrap.appendChild(top);
+
+    const meta = el('div', 'construct-meta');
+    meta.appendChild(el('span', 'construct-card-title', String(f.title || '').replace(/[`$]/g, '').trim()));
+    meta.appendChild(el('span', 'muted', '建构阶段 · 不评分 / 不记掌握度'));
+    wrap.appendChild(meta);
+
+    const cardEl = el('div', 'card construct-card');
+    const frontBox = el('div', 'front');
+    renderTex(frontBox, cur.step.prompt);
+    cardEl.appendChild(frontBox);
+    renderConstructStage(cardEl, cur);
+    wrap.appendChild(cardEl);
+    app.appendChild(wrap);
+  }
+
   function renderLearn() {
+    // §11.7：建构与提取是两套并列会话。建构模式不触碰提取会话的 surfaceDue / 队列状态。
+    if (constructModeFor(currentSubjectId) === 'construct') {
+      renderConstruct();
+      return;
+    }
+    // T189 第 6 条：进入提取会话前重读本地重点队列。错题页 / 浏览页也可能写入队列，
+    // 这些写入不会走 buildSession()，必须在这里把新卡补进待学区、并刷新剩余张数徽标。
+    syncActiveQueueForUI();
     const app = document.getElementById('app');
     surfaceDue();
     const tb = el('div', 'learn-top');
@@ -514,7 +1004,7 @@
     add.appendChild(document.createTextNode(' 录入知识点'));
     add.addEventListener('click', openCardInput);
     tb.appendChild(add);
-    // 重排队列：按当前设置（每日上限/初学者模式）重新生成学习顺序
+    // 重排队列：按当前设置（每日上限）重新生成学习顺序
     const requeue = el('button', 'btn small', '↻ 重排队列');
     requeue.title = '按当前设置重新生成学习队列（已引入的卡与到期复习保留）';
     requeue.addEventListener('click', rebuildQueue);
@@ -574,6 +1064,38 @@
     renderLearnCard(deck[pos]);
   }
 
+  // —— 重要度评分明细（点击 ★ 打开）——
+  function openImportanceInfo(id) {
+    const sid = (typeof currentSubjectId !== 'undefined') ? currentSubjectId : '';
+    const d = (typeof importanceDetail === 'function') ? importanceDetail(id, sid) : null;
+    if (!d) { toast('该卡暂无重要度数据'); return; }
+    const old = document.querySelector('.importance-modal');
+    if (old) old.remove();
+    const modal = el('div', 'map-modal importance-modal');
+    const backdrop = el('div', 'map-modal-backdrop');
+    backdrop.addEventListener('click', function () { modal.remove(); });
+    modal.appendChild(backdrop);
+    const box = el('div', 'map-modal-card');
+    box.appendChild(el('h3', null, '重要度 ' + starText(d.star) + '  ' + d.star + '★'));
+    box.appendChild(el('p', 'muted', d.score.toFixed(1) + ' 分 · 本科目第 ' + d.rank + ' / ' + d.total + '（前 ' + (d.pct * 100).toFixed(1) + '%）'));
+    const list = el('div', 'importance-parts');
+    d.items.forEach(function (it) {
+      const row = el('div', 'importance-row');
+      row.appendChild(el('span', 'importance-label', it.label));
+      row.appendChild(el('span', 'importance-raw', it.raw));
+      row.appendChild(el('span', 'importance-math', it.x.toFixed(2) + ' × ' + Math.round(it.w * 100) + '% = ' + it.points.toFixed(1)));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    box.appendChild(el('p', 'muted', d.formula));
+    const close = el('button', 'map-btn', '知道了');
+    close.type = 'button';
+    close.addEventListener('click', function () { modal.remove(); });
+    box.appendChild(close);
+    modal.appendChild(box);
+    document.body.appendChild(modal);
+  }
+
   // —— 手动录入知识点（自建卡）——
   function openCardInput() {
     const modal = el('div', 'map-modal');
@@ -603,15 +1125,21 @@
     cardBox.appendChild(wrongField('提示（正面）', front));
 
     const back = el('textarea', 'wrong-input');
-    back.placeholder = '答案（必填，可含公式 $..$）…';
-    cardBox.appendChild(wrongField('答案', back));
+    back.placeholder = '答案正文（必填，可含公式 $..$）…';
+    cardBox.appendChild(wrongField('答案（背面）', back));
 
     // 关联知识点（自建卡 REL，带标签，用于交错聚类）
     const relList = [];
     const relBox = el('div', 'wrong-field');
     relBox.appendChild(el('span', 'mini-label', '关联知识点（可选，用于交错聚类）'));
     const relTag = el('select', 'wrong-input');
-    ['同类', '对比', '类比', '相关', '前置', '方法', '应用'].forEach(function (t) {
+    // 可关联 tag 由 src/relations.mjs 的中央元数据表提供（relTagOptions 已排除
+    // deprecated 的弱边「相关」），不再各自硬编码名单。node 独立加载本函数时
+    // 中央表未拼接，退回直接取表键（仅 UI 渲染，不影响既有算法）。
+    const tagOptions = (typeof relTagOptions === 'function')
+      ? relTagOptions()
+      : (typeof REL_TAG_META !== 'undefined' ? Object.keys(REL_TAG_META) : []);
+    tagOptions.forEach(function (t) {
       const opt = document.createElement('option');
       opt.value = t;
       opt.textContent = t;
@@ -676,48 +1204,12 @@
     return chip;
   }
 
-  // —— 编辑卡片（覆盖层：题目/答案/标签/例题/隐藏）——
-  function renderExampleEditor(e) {
-    const eb = el('div', 'example-editor');
-    const q = el('textarea', 'wrong-input');
-    q.placeholder = '题目';
-    q.value = e.q || '';
-    const a = el('textarea', 'wrong-input');
-    a.placeholder = '解析';
-    a.value = e.a || '';
-    const a2 = el('textarea', 'wrong-input');
-    a2.placeholder = '巧解（可选）';
-    a2.value = e.a2 || '';
-    const src = el('input', 'wrong-input');
-    src.type = 'text';
-    src.placeholder = '来源（可选）';
-    src.value = e.src || '';
-    const del = el('button', 'btn small danger', '删除此例题');
-    del.addEventListener('click', function () { eb.remove(); });
-    eb.appendChild(el('div', 'mini-label', '题目')); eb.appendChild(q);
-    eb.appendChild(el('div', 'mini-label', '解析')); eb.appendChild(a);
-    eb.appendChild(el('div', 'mini-label', '巧解')); eb.appendChild(a2);
-    eb.appendChild(el('div', 'mini-label', '来源')); eb.appendChild(src);
-    eb.appendChild(del);
-    return eb;
-  }
-
-  function collectExamples(exWrap) {
-    const out = [];
-    exWrap.querySelectorAll('.example-editor').forEach(function (eb) {
-      const fields = eb.querySelectorAll('.wrong-input');
-      const q = fields[0].value.trim(), a = fields[1].value.trim(), a2 = fields[2].value.trim(), src = fields[3].value.trim();
-      if (q) out.push({ q: q, a: a, a2: a2, src: src });
-    });
-    return out;
-  }
-
+  // —— 编辑卡片（覆盖层：标题/答案/分类/重要度/隐藏；例题只从题库索引，不在卡片里存文本）——
   function openCardEdit(id) {
     const f = DATA.find(function (x) { return x.id === id; });
     if (!f) return;
     const ov = (DB.cardOverrides && DB.cardOverrides[id]) || {};
     const meta = metaOf(id);
-    const exs = examplesOf(id).map(function (e) { return { q: e.q || '', a: e.a || '', a2: e.a2 || '', src: e.src || '' }; });
 
     const modal = el('div', 'map-modal');
     const backdrop = el('div', 'map-modal-backdrop');
@@ -737,7 +1229,7 @@
 
     const back = el('textarea', 'wrong-input');
     back.value = f.back;
-    box.appendChild(wrongField('答案', back));
+    box.appendChild(wrongField('答案（背面）', back));
 
     const catSel = el('select', 'wrong-input');
     Object.keys(CATS).forEach(function (k) {
@@ -759,21 +1251,6 @@
     });
     box.appendChild(wrongField('重要度', starSel));
 
-    const examType = el('input', 'wrong-input');
-    examType.type = 'text';
-    examType.value = meta[1] || '';
-    box.appendChild(wrongField('常考题型', examType));
-
-    const exWrap = el('div', 'wrong-field');
-    exWrap.appendChild(el('span', 'mini-label', '例题（可增删改，题目留空则不保存该例题）'));
-    exs.forEach(function (e) { exWrap.appendChild(renderExampleEditor(e)); });
-    const addEx = el('button', 'btn small');
-    addEx.appendChild(icon('plus'));
-    addEx.appendChild(document.createTextNode(' 添加例题'));
-    addEx.addEventListener('click', function () { exWrap.insertBefore(renderExampleEditor({ q: '', a: '', a2: '', src: '' }), addEx); });
-    exWrap.appendChild(addEx);
-    box.appendChild(exWrap);
-
     const hiddenCb = el('input', 'chk');
     hiddenCb.type = 'checkbox';
     hiddenCb.checked = !!ov.hidden;
@@ -787,8 +1264,8 @@
     save.addEventListener('click', function () {
       saveCardOverride(id, {
         title: title.value, front: front.value, back: back.value,
-        cat: catSel.value, star: Number(starSel.value), examType: examType.value,
-        examples: collectExamples(exWrap), hidden: hiddenCb.checked
+        cat: catSel.value, star: Number(starSel.value),
+        hidden: hiddenCb.checked
       });
       closeEditModal();
     });
@@ -817,35 +1294,58 @@
     if (m) m.remove();
   }
 
-  // 例题 + 相关知识点（答案区附加内容，hiddenClass 为空字符串时可见）
+  // 答案区一次呈现完整答案正文：不分模块、不分级，公式 / 代码块 / 分段沿用统一渲染管线。
+  function structModulesView(cardOrQ, hiddenClass) {
+    const c = cardOrQ || {};
+    return texEl('div', 'answer-body' + (hiddenClass || ''), String(c.reveal || c.back || ''));
+  }
+
+  // 相关题目（题库按标签索引）+ 相关知识点：答案区附加内容。
+  // 例题正文不再渲染：题面与解析只留在题库，卡片只给可跳转的索引。
   function buildExtras(id, hiddenClass) {
-    const exs = examplesOf(id);
     const rels = relOf(id);
-    if (exs.length === 0 && rels.length === 0) return null;
-    const box = el('div', 'extras' + hiddenClass);
-    exs.forEach(function (ex, i) {
-      const eb = el('div', 'example-box');
-      const label = exs.length > 1 ? ((ex.src ? '真题' : '例题') + ' ' + (i + 1)) : (ex.src ? '真题' : '经典例题');
-      eb.appendChild(el('div', 'example-label', label));
-      const q = el('div', 'example-q');
-      renderTex(q, ex.q);
-      eb.appendChild(q);
-      eb.appendChild(el('div', 'mini-label', '解析'));
-      const a = el('div', 'example-a');
-      renderTex(a, ex.a);
-      eb.appendChild(a);
-      if (ex.a2) {
-        eb.appendChild(el('div', 'mini-label', '巧解'));
-        const a2 = el('div', 'example-a');
-        renderTex(a2, ex.a2);
-        eb.appendChild(a2);
+    const sid = (typeof currentSubjectId !== 'undefined') ? currentSubjectId : '';
+    const hasBank = !!(sid && typeof BANK_SUBJECT_META !== 'undefined' && BANK_SUBJECT_META[sid]);
+    let bankLoaded = false;
+    let related = null;
+    if (hasBank) {
+      bankLoaded = !!bankData(sid);
+      if (!bankLoaded) {
+        if (typeof bankEnsureSubject === 'function') {
+          bankEnsureSubject(sid, function () { renderApp(); });
+        }
+      } else {
+        related = bankQuestionsForCard(id, sid) || [];
       }
-      if (ex.src) eb.appendChild(el('div', 'example-src', '来源：' + ex.src));
-      const mark = el('button', 'btn small', '标记为错题');
-      mark.addEventListener('click', function () { markAsWrong(ex, id); });
-      eb.appendChild(mark);
-      box.appendChild(eb);
-    });
+    }
+    if (!hasBank && rels.length === 0) return null;
+    const box = el('div', 'extras' + hiddenClass);
+    if (hasBank) {
+      const qb = el('div', 'bank-links');
+      qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
+      if (!bankLoaded) {
+        qb.appendChild(el('div', 'muted', '题库加载中…'));
+      } else if (!related.length) {
+        qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
+      } else {
+        const list = el('div', 'bank-link-list');
+        related.slice(0, 6).forEach(function (q) {
+          const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
+          const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
+          const chip = el('button', 'chip bank-link-chip', label);
+          chip.setAttribute('data-action', 'bankJump');
+          chip.setAttribute('data-arg', q.id);
+          list.appendChild(chip);
+        });
+        qb.appendChild(list);
+        if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
+        const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
+        all.setAttribute('data-action', 'bankTagJump');
+        all.setAttribute('data-arg', id);
+        qb.appendChild(all);
+      }
+      box.appendChild(qb);
+    }
     if (rels.length) {
       const rb = el('div', 'rel-box');
       rb.appendChild(el('div', 'mini-label', '相关知识点'));
@@ -862,19 +1362,51 @@
     return box;
   }
 
+  // 卡片跳转。`<subjectId>:<cardId>` 形式的参数先切科目再定位卡片——题库里跨科挂的知识点
+  // （例如数三概率真题指向统计科卡片）点进来要落到正确科目的浏览页，而不是在当前科找不到卡。
   function jumpToCard(id) {
+    let target = String(id == null ? '' : id);
+    const colon = target.indexOf(':');
+    if (colon > 0) {
+      const sid = target.slice(0, colon);
+      const list = subjectList();
+      if (list[sid]) {
+        if (sid !== currentSubjectId) setSubject(sid);
+        target = target.slice(colon + 1);
+      }
+    }
     currentView = 'browse';
     browseCat = 'all';
     browseQuery = '';
     browseMastery = 'all'; browseStars = 'all';
     browseExpanded = {};
-    browseExpanded[id] = true;
+    browseExpanded[target] = true;
     renderApp();
     setTimeout(function () {
-      const node = document.querySelector('[data-card="' + id + '"]');
+      const node = document.querySelector('[data-card="' + target + '"]');
       if (node) node.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 60);
   }
+
+  // T189 第 3 / 5 条与 T190 第 6 条：卡面滑块、统计页路径入口都直达设置里的对应区块。
+  // 只切视图、不重建会话，改完回到学习页时当前卡与队列进度原样保留。
+  function openSettingsSection(anchor, tab) {
+    currentModule = 'cards';
+    currentView = 'settings';
+    // 外观类锚点进「界面与外观」，其余（学习路径等）仍进「学习偏好」。
+    if (typeof renderSettings === 'function') {
+      renderSettings._tab = (tab || (anchor === 'card-badge-config' || anchor === 'stats-tag-config'
+        ? 'appearance' : 'study'));
+    }
+    renderApp();
+    setTimeout(function () {
+      const node = document.getElementById(anchor);
+      if (node) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 40);
+  }
+  function openBadgeSettings() { openSettingsSection('card-badge-config'); }
+  function openPathSettings() { openSettingsSection('learning-path-config'); }
+  function openStatsTagSettings() { openSettingsSection('stats-tag-config'); }
 
   // 语言科卡面朗读（Web Speech，零依赖）：按学科映射语音 locale，语速放缓便于跟读
   function speakCardText(text) {
@@ -889,82 +1421,133 @@
   }
 
   function renderLearnCard(id) {
+    pilotResetFor(id);
+    // 「无真题」角标需要题库：只有该科有 bank 文件时才按需拉取，加载完成后重渲染。
+    // 无题库的科目不能调 bankEnsureSubject（它会同步回调 onDone，导致 renderApp 递归）。
+    if (typeof bankSubjectLoadable === 'function' && bankSubjectLoadable(currentSubjectId)
+      && typeof bankEnsureSubject === 'function' && !bankData(currentSubjectId)) {
+      bankEnsureSubject(currentSubjectId, function () { renderApp(); });
+    }
     const app = document.getElementById('app');
     const f = DATA.find(function (x) { return x.id === id; });
     const reviewed = pos < frontier;
+    const q = currentTask(id, f);
     const wrap = el('div', 'learn-wrap');
 
+    // ===== T189 第 3 条：卡面上方拆成「数据标签」与「图标操作」两栏 =====
+    // 左边只放用户勾选的数据，右边一律线稿图标；文字退到 title / aria-label / 屏幕阅读器。
+    // 不再把章节、任务类型、重点队列和三个文字按钮全挤在同一行。
     const top = el('div', 'learn-top');
-    const catBadge = el('span', 'badge cat-badge', CATS[f.cat]);
-    if (bareRecallOn() && !reviewed) catBadge.classList.add('hidden');
-    top.appendChild(catBadge);
-    // 今日新学标签：仅当该卡今日首次评分进入复习规划（新卡首学；复习中重学不刷新标记）
+    const badges = el('div', 'learn-badges');
     const fc = card(id);
-    if (fc.firstLearn === todayStr()) top.appendChild(el('span', 'badge first-learn-badge', '今日新学'));
-    if (BASE_SUBJ && BASE_SUBJ.group === 'lang' && 'speechSynthesis' in window) {
-      const speakBtn = el('button', 'btn small learn-speak');
-      speakBtn.appendChild(icon('speak'));
-      speakBtn.appendChild(document.createTextNode(' 朗读'));
-      speakBtn.addEventListener('click', function () { speakCardText(reviewed ? f.back : f.front); });
-      top.appendChild(speakBtn);
+    if (badgeOn('cat')) {
+      const catBadge = el('span', 'badge cat-badge', CATS[f.cat]);
+      if (bareRecallOn() && !reviewed) catBadge.classList.add('hidden');
+      badges.appendChild(catBadge);
     }
-    // 直接编辑当前卡（桌面/移动通用；沉浸模式下随 learn-top 一并隐藏）
-    const editBtn = el('button', 'btn small learn-edit');
+    // R4 / T189 第 6 条：只要重点队列里还有卡就显示，不再绑死在「当前卡属于队列」上。
+    // 错题页勾选的卡会被排到下一张，若徽标只看当前卡，切回学习页就像「入队没生效」。
+    // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
+    if (badgeOn('queue') && activeIdsForUI.length) {
+      badges.appendChild(el('span', 'badge active-queue-badge', isActiveCard(id)
+        ? '重点队列 · 第 ' + activeRank(id) + '/' + activeIdsForUI.length + ' 张 · 最高优先'
+        : '重点队列 · 剩余 ' + activeIdsForUI.length + ' 张，已排到前面'));
+    }
+    // 今日新学标签：仅当该卡今日首次评分进入复习规划（新卡首学；复习中重学不刷新标记）
+    if (badgeOn('first') && fc.firstLearn === todayStr()) {
+      badges.appendChild(el('span', 'badge first-learn-badge', '今日新学'));
+    }
+    top.appendChild(badges);
+
+    const acts = el('div', 'learn-actions');
+    if (!reviewed) {
+      const aqOn = isActiveCard(id);
+      const aqText = aqOn ? '移出重点' : '加入重点';
+      const aqBtn = el('button', 'icon-btn queue-toggle-btn' + (aqOn ? ' is-on' : ''));
+      aqBtn.setAttribute('data-action', aqOn ? 'deactivate' : 'activate');
+      aqBtn.setAttribute('title', aqOn ? '从高优先级队列移出' : '把这张卡加入高优先级队列');
+      aqBtn.setAttribute('aria-label', aqText);
+      aqBtn.appendChild(icon('star'));
+      aqBtn.appendChild(el('span', 'sr-only', aqText));
+      acts.appendChild(aqBtn);
+    }
+    if (BASE_SUBJ && BASE_SUBJ.group === 'lang' && 'speechSynthesis' in window) {
+      const speakBtn = el('button', 'icon-btn learn-speak');
+      speakBtn.setAttribute('title', '朗读卡面');
+      speakBtn.setAttribute('aria-label', '朗读卡面');
+      speakBtn.appendChild(icon('speak'));
+      speakBtn.appendChild(el('span', 'sr-only', '朗读'));
+      speakBtn.addEventListener('click', function () { speakCardText(reviewed ? f.back : f.front); });
+      acts.appendChild(speakBtn);
+    }
+    const editBtn = el('button', 'icon-btn learn-edit');
+    editBtn.setAttribute('title', '编辑这张知识点卡');
+    editBtn.setAttribute('aria-label', '编辑这张卡');
     editBtn.appendChild(icon('pencil'));
-    editBtn.appendChild(document.createTextNode(' 编辑'));
+    editBtn.appendChild(el('span', 'sr-only', '编辑'));
     editBtn.addEventListener('click', function () { openCardEdit(id); });
-    top.appendChild(editBtn);
+    acts.appendChild(editBtn);
+
+    const cfgBtn = el('button', 'icon-btn badge-config-btn');
+    cfgBtn.setAttribute('data-action', 'badgecfg');
+    cfgBtn.setAttribute('title', '自定义卡面上方显示哪些数据');
+    cfgBtn.setAttribute('aria-label', '自定义卡面数据标签');
+    cfgBtn.appendChild(icon('sliders'));
+    cfgBtn.appendChild(el('span', 'sr-only', '数据标签'));
+    acts.appendChild(cfgBtn);
+    top.appendChild(acts);
     wrap.appendChild(top);
 
+    // 数据行同样受同一份勾选控制：不想看掌握度 / 星级 / 间隔，就能整块收掉。
     const m = mastery(id);
     const st = card(id);
     const meta = el('div', 'learn-meta');
-    meta.appendChild(el('span', 'mastery-badge', m.label + ' ' + m.pct + '%'));
-    meta.appendChild(el('span', 'star-badge', starText(metaOf(id)[0])));
-    const bar = el('div', 'mastery-bar');
-    const fill = el('div', 'mastery-fill');
-    fill.style.width = m.pct + '%';
-    bar.appendChild(fill);
-    meta.appendChild(bar);
-    meta.appendChild(el('span', 'muted',
-      st.state === 'new' ? '尚未学习' : ((st.state === 'learning' || st.state === 'relearning') ? '学习中' : ('间隔 ' + st.ivl + ' 天' + (st.lapses > 0 ? ' · 遗忘 ' + st.lapses + ' 次' : '') + ' · ' + memoryStrengthText(st)))));
-    wrap.appendChild(meta);
+    if (badgeOn('mastery')) {
+      meta.appendChild(el('span', 'mastery-badge', m.label + ' ' + m.pct + '%'));
+      const bar = el('div', 'mastery-bar');
+      const fill = el('div', 'mastery-fill');
+      fill.style.width = m.pct + '%';
+      bar.appendChild(fill);
+      meta.appendChild(bar);
+    }
+    // 无真题角标：题库已加载且确实无引用时才显示；补题后自动消失（不写进卡片正文）
+    const refState = (typeof bankHasCardRef === 'function') ? bankHasCardRef(id, currentSubjectId) : null;
+    if (refState === false) meta.appendChild(el('span', 'no-bank-badge', '无真题'));
+    if (badgeOn('star')) {
+      const imp = (typeof importanceOf === 'function') ? importanceOf(id, currentSubjectId) : null;
+      if (imp) {
+        const sb = el('button', 'star-badge importance-badge', starText(imp.k));
+        sb.type = 'button';
+        sb.setAttribute('data-action', 'importance');
+        sb.setAttribute('data-arg', id);
+        sb.title = '重要度 ' + imp.k + '★（' + imp.s.toFixed(1) + ' 分）· 点击查看评分构成';
+        meta.appendChild(sb);
+      } else {
+        meta.appendChild(el('span', 'star-badge', starText(metaOf(id)[0])));
+      }
+    }
+    if (badgeOn('sched')) {
+      meta.appendChild(el('span', 'muted',
+        st.state === 'new' ? '尚未学习' : ((st.state === 'learning' || st.state === 'relearning') ? '学习中' : ('间隔 ' + st.ivl + ' 天' + (st.lapses > 0 ? ' · 遗忘 ' + st.lapses + ' 次' : '') + ' · ' + memoryStrengthText(st)))));
+    }
+    if (meta.childNodes.length) wrap.appendChild(meta);
 
     const cardEl = el('div', 'card');
+    // 正面一律是开放式主动回忆题面（front），随时可以点开答案核对。
     const frontBox = el('div', 'front');
     if (!reviewed) { frontBox.setAttribute('data-action', 'reveal'); frontBox.setAttribute('title', '点击显示答案'); }
-    renderTex(frontBox, f.front);
+    renderTex(frontBox, q.prompt);
     cardEl.appendChild(frontBox);
 
+    // 背面一次呈现完整答案正文（back），翻面即全给，不分级、不给候选项。
     const backBox = el('div', 'back' + (reviewed ? '' : ' hidden'));
-    renderTex(backBox, f.back);
+    backBox.appendChild(structModulesView(q, ''));
     cardEl.appendChild(backBox);
-
-    const useBox = el('div', 'use-box' + (reviewed ? '' : ' hidden'));
-    useBox.appendChild(el('span', 'use-label', subjKind() === 'qa' ? '考查方式：' : '常考题型：'));
-    useBox.appendChild(el('span', null, metaOf(id)[1]));
-    cardEl.appendChild(useBox);
-
-    const mn = mnemOf(id);
-    if (mn) {
-      const mb = el('div', 'mnem-box' + (reviewed ? '' : ' hidden'));
-      mb.appendChild(el('span', 'mnem-label', '助记：'));
-      mb.appendChild(texEl('span', null, mn));
-      cardEl.appendChild(mb);
-    }
-
-    const pf = pitfallOf(id);
-    if (pf) {
-      const pfb = el('div', 'pitfall-box' + (reviewed ? '' : ' hidden'));
-      pfb.appendChild(el('span', 'pitfall-label', '常见陷阱：'));
-      pfb.appendChild(texEl('span', null, pf));
-      cardEl.appendChild(pfb);
-    }
 
     const hint = el('div', 'hint muted' + (reviewed ? '' : ' hidden'),
       reviewed
         ? (pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。')
-        : '回想后再点击「显示答案」核对，主动回忆效果最佳。');
+        : '先独立回忆，再点「显示答案」一次看全答案；按能否独立想起评分。');
     cardEl.appendChild(hint);
 
     // 笔记模块置于真题/相关知识点模块之前
@@ -1031,7 +1614,7 @@
       mk('困难', '有印象但吃力', 1);
       mk('良好', '能想起，正常间隔', 2);
       mk('简单', '很轻松，拉长间隔', 3);
-      const kbd = el('div', 'keyboard-hint muted', '1 再来一次 · 2 困难 · 3 良好 · 4 简单 · Space/Enter 显示答案 · ←→ 切卡');
+      const kbd = el('div', 'keyboard-hint muted', '1 再来一次 · 2 困难 · 3 良好 · 4 简单 · Space/Enter/H 显示答案 · ←→ 切卡');
       rating.appendChild(kbd);
       wrap.appendChild(rating);
     }
@@ -1042,7 +1625,6 @@
   function revealCurrent() {
     const app = document.getElementById('app');
     app.querySelector('.back').classList.remove('hidden');
-    app.querySelector('.use-box').classList.remove('hidden');
     if (bareRecallOn()) {
       const cb = app.querySelector('.cat-badge');
       if (cb) cb.classList.remove('hidden');
@@ -1052,10 +1634,6 @@
     app.querySelector('.hint').classList.remove('hidden');
     const nb = app.querySelector('.notes-box');
     if (nb) nb.classList.remove('hidden');
-    const pb = app.querySelector('.pitfall-box');
-    if (pb) pb.classList.remove('hidden');
-    const mb = app.querySelector('.mnem-box');
-    if (mb) mb.classList.remove('hidden');
     const mem = app.querySelector('.memory-box');
     if (mem) mem.classList.remove('hidden');
     app.querySelector('.controls').classList.add('hidden');
@@ -1067,6 +1645,11 @@
   function doRate(r) {
     if (frontier >= deck.length) return;
     const id = deck[frontier];
+    // T181：记录一次提取的过程信号（独立本地键；不进 DB、不进云同步载荷、不进 FSRS 输入）
+    pilotSignalSave(pilotSignal(id, r, Date.now() - (cardShownAt || Date.now()), Date.now()));
+    // L2：把本次提取结果写入本地轻量状态；时间轴仍由 L1 FSRS 独占。
+    wrongCauseClear(id);
+    recordViewResult(id, sessionTask ? sessionTask.view : 'recall', r, Date.now());
     const wasNew = card(id).state === 'new'; // 评分前状态：新卡首学 vs 复习
     const stateBefore = card(id).state;      // 评分前状态（评分日志用）
     const beforeM = mastery(id).pct; // 评分前掌握度（存储强度到目标比例）
@@ -1083,6 +1666,12 @@
     const afterM = mastery(id).pct;
     lastMasteryDelta = afterM - beforeM;
     markReviewed(id);
+    // R4：这张卡学完即出激活队列（只改本地状态，不动 DB / 云同步 / FSRS）
+    if (isActiveCard(id)) {
+      activeQueueSave(queueRemove(activeQueueRead(), currentSubjectId, id));
+      activeIdsForUI = activeIdsForUI.filter(function (x) { return x !== id; });
+      activeQueueSeen = activeQueueSig(activeIdsForUI); // 出队是主动移除，不应被同步器当成「新增」
+    }
     bumpCount(wasNew ? 'n' : 'r');
     if (r === 0) bumpCount('a'); // 遗忘率分子：评「再来一次」的次数
     // 记录掌握度历史快照（每次评分后的掌握度，供「掌握度趋势图」）

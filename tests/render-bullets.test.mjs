@@ -17,11 +17,12 @@ const block = src.slice(a + BEGIN.length, b);
 const EXPORTS = [
   'ANS_LABELS', 'ANS_POINT_LEAD',
   'ansTrimEdge', 'ansProtectedRanges', 'ansIsProtected', 'ansPointBoundary',
-  'ansMatchLabelAt', 'ansBlankLineLen', 'splitLongProse', 'refineProse', 'splitAnswerBlocks'
+  'ansMatchLabelAt', 'ansBlankLineLen', 'splitLongProse', 'refineProse', 'splitAnswerBlocks', 'normalizeAnswerText'
 ];
 const sandbox = {};
 vm.runInNewContext(block + '\n' + EXPORTS.map((n) => `this.${n} = ${n};`).join('\n'), sandbox);
 const splitAnswerBlocks = (s) => Array.from(sandbox.splitAnswerBlocks(s));
+const normalizeAnswerText = (s) => sandbox.normalizeAnswerText(s);
 const ansPointBoundary = sandbox.ansPointBoundary;
 const ANS_POINT_LEAD = sandbox.ANS_POINT_LEAD;
 
@@ -70,7 +71,7 @@ test('③ 句中①不切：引用式标号（由①②③ / 第③条 / 条件�
   assert.deepEqual(types(splitAnswerBlocks('第③条是可列并而非任意并。')), ['para']);
   assert.deepEqual(types(splitAnswerBlocks('条件②③失效时 OLS 不再一致。')), ['para']);
   // 句中空白后的引用（由上面 ③ 的均值）也是同一句，不切
-  assert.deepEqual(types(splitAnswerBlocks('**大样本拒绝域**：由上面 ③ 的均值与方差标准化。')), ['para']);
+  assert.deepEqual(types(splitAnswerBlocks('**大样本拒绝域**：由上面 ③ 的均值与方差标准化。')), ['label']);
 });
 
 test('④ 行首①切：换行（可缩进）后的圈码标号分点成块', () => {
@@ -179,4 +180,46 @@ test('块契约：type 只取 point/label/para，point 内容以标号开头，�
   // 空串/纯空白返回空数组
   assert.deepEqual(splitAnswerBlocks(''), []);
   assert.deepEqual(splitAnswerBlocks('   \n  '), []);
+});
+
+test('⑤ 标签加粗必须成对：**关键结论：…** 整句加粗不当作结构标签', () => {
+  // 整句加粗时标签只是句首，吃掉开头 ** 会让收尾 ** 落单（渲染成字面星号）
+  const t = '**关键结论：$N$ 越大总供给越小**（搭便车更严重）。';
+  const blocks = splitAnswerBlocks(t);
+  assert.deepEqual(types(blocks), ['para']);
+  assert.equal(blocks[0].content, t);
+  // 成对加粗的标签仍然成块
+  const lab = splitAnswerBlocks('**定义**：设 $x>0$，则 $\\ln x$ 有意义。');
+  assert.deepEqual(types(lab), ['label']);
+  // 学科标签（易混/条件/适用条件）已进词表
+  ['易混', '条件', '适用条件', '含义', '对比'].forEach((name) => {
+    const bs = splitAnswerBlocks('前句。' + name + '：后句内容。');
+    assert.deepEqual(types(bs), ['para', 'label'], name + ' 应识别为结构标签');
+  });
+});
+
+test('T222 文本层规范：删易混/易错、去要点标签、统一 ①②③ 列表', () => {
+  assert.equal(normalizeAnswerText('要点：甲。'), '甲。');
+  assert.equal(normalizeAnswerText('易混：乙。'), '');
+  assert.equal(normalizeAnswerText('- 甲；\n- 乙。'), '① 甲；\n② 乙。');
+  assert.equal(normalizeAnswerText('1. 甲；\n2. 乙。'), '① 甲；\n② 乙。');
+  assert.equal(normalizeAnswerText('（1）甲；\n（2）乙。'), '① 甲；\n② 乙。');
+  assert.equal(normalizeAnswerText('句子。\n易错：不要这样。'), '句子。');
+});
+
+test('T222 任意加粗主题都按标签行起块（折行对齐正文首字）', () => {
+  const bs = splitAnswerBlocks('**自定义主题**：第一条说明；第二条说明。');
+  assert.deepEqual(types(bs), ['label']);
+  assert.equal(bs[0].label, '自定义主题');
+});
+
+test('T223 同行并列知识自动分行：三条以上用；并列时拆成 ①②③', () => {
+  const out = normalizeAnswerText('$MP>AP$ 时 AP 上升；$MP<AP$ 时 AP 下降；$MP=AP$ 时 AP 最大。');
+  assert.deepEqual(out.split('\n'), [
+    '① $MP>AP$ 时 AP 上升；',
+    '② $MP<AP$ 时 AP 下降；',
+    '③ $MP=AP$ 时 AP 最大。'
+  ]);
+  // 只有两条并列时不拆，避免把正常复句切碎
+  assert.equal(normalizeAnswerText('甲成立；乙也成立。').split('\n').length, 1);
 });

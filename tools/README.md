@@ -10,11 +10,11 @@
 | `build.mjs` | 零依赖构建：按固定顺序拼接 `src/*.mjs` → 根目录 `app.js`；`--check` 只校验同步、不写盘 | `node tools/build.mjs` / `npm run build:check` |
 | `build-tauri.mjs` | 把运行时文件同步到 `dist/`，供 Tauri 桌面版打包（`npm run build` 已串接） | `node tools/build-tauri.mjs` |
 | `changelog.mjs` | 由 `src/app.mjs` 的 `CHANGELOG` 数组生成根目录 `CHANGELOG.md`；`--check` 校验一致性 | `node tools/changelog.mjs` |
-| `bank-cv.mjs` | 卡片 `EXAMPLE` → 题库派生块的**哨兵原位替换**生成通道（T141 取代 t32/t49/t62 三段一次性生成器）；改 `EXAMPLE` 后必跑，见 `docs/CARD-STANDARD.md` §4 | `node tools/bank-cv.mjs --subject <sid> --write --allow-workspace-write` |
 | `athena-cli.mjs` | 终端数据编辑 CLI（阶段 A：Git 即数据库） | `node tools/athena-cli.mjs` |
+| `audit-network.mjs` | 知识网络覆盖审查：从「前置」根出发看能否推导全科，输出连通分量、链覆盖、分章入口可达与缺口；`--json` 出机器可读报告 | `node tools/audit-network.mjs math3` |
 | `refs-extract.mjs` / `refs-vision.py` | 参考资料取证流水线：扫描版 PDF → 可检索文本 + 质量报告 / 读图裁定裁片（离线取证用，不参与日常闸门） | 见各脚本头部注释 |
 
-（历史一次性脚本 `check_math3.py` 已删除——被 `check_data.mjs` 取代，且写死了本机旧路径；`backup/scratch/bank-cv{,2,3}/build-*.mjs` 已由 `bank-cv.mjs` 取代，仅留档、不可重跑。）
+（历史一次性脚本 `check_math3.py` 已删除；`bank-cv.mjs` 与 `backup/scratch/bank-cv{,2,3}/` 的派生题生成器随 T201 删除派生路径一并停用，仅作历史留档。）
 
 ## 何时跑
 

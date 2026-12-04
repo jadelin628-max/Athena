@@ -1,5 +1,6 @@
   // ---------------- 错题模块 ----------------
-  // 错题卡独立于知识卡：动手重做 → 看解析 → 按解题结果评分（不会/思路错/算错/会做对）。
+  // 错题卡独立于知识卡：动手重做 → 看解析 → 二元判定 →（判错才）重做并自选补卡 → 评错因。
+  // T190 第 7 条：第一阶段的「做对了」按正确档结束；之后的评分只有不会 / 思路错 / 算错三档。
   // 调度原则（用户确认 2026-09-09）：以 FSRS-6 为基础做探索性调整，与知识卡共享同一内核——
   //   ① 添加错题即视为「当天已遗忘」：按 FSRS 首评「忘记」初始化（D0(1)/S0(1)，lapses=1），
   //      直接进入复习队列、次日重现；无学习/重学步进、无毕业事件、无难题分类（旧设计残留已删）。
@@ -110,20 +111,131 @@
   let wrongPos = 0;
   let wrongExpanded = {};
   let wrongJumpId = null;
+  // 两阶段错题流程：
+  //   0 独立尝试（只见题面） / 1 看完完整答案做二元判定 /
+  //   2 判定做错、遮住答案重做 / 3 **自选要补的知识点卡（独立一步）** /
+  //   4 核对完成后评错因档位（只有不会 / 思路错 / 算错三档）。
+  // 做对在阶段 1 直接按正确档结束，不重做也不再评第二档；
+  // 因此进入阶段 2 已经确定「做错过」，阶段 4 不该再出现「做对了」。
+  let wrongPhase = 0;
+  let wrongPhaseWid = null;
+  let wrongPicked = {};
+  let wrongRequeued = {};
+  let wrongShownAt = 0;
+  function wrongPhaseReset(wid) {
+    if (wrongPhaseWid === wid) return;
+    wrongPhaseWid = wid;
+    wrongPhase = 0;
+    wrongPicked = {};
+    wrongShownAt = Date.now();
+  }
+  function wrongPhaseView(phase, reviewed) {
+    if (reviewed) {
+      return { answer: true, rel: true, controls: false, binary: false,
+        retry: null, picks: false, rating: false, summary: false };
+    }
+    const p = Math.max(0, Math.min(phase | 0, 4));
+    return {
+      answer: p === 1 || p === 3 || p === 4,
+      rel: p === 1 || p === 3 || p === 4,
+      controls: p === 0,
+      binary: p === 1,
+      retry: p === 2 ? 'wconfirm' : null,
+      picks: p === 3,          // 自选补卡是独立、必定出现的一步
+      rating: p === 4,
+      summary: p === 4         // 评分时把已勾选的卡回显出来，避免「选了没看见」
+    };
+  }
+  function wrongCauseOf(r) {
+    if (r === 0) return 'no_recognition';
+    if (r === 1) return 'condition_miss';
+    if (r === 2) return 'calc_error';
+    return null;
+  }
+  function revealWrong() { wrongPhase = 1; renderApp(); }
+  function wrongVerdictOk() { doWrongRate(3, []); }
+  function wrongRetry() { wrongPhase = 2; renderApp(); }
+  function wrongConfirm() { wrongPhase = 3; renderApp(); }
+  function wrongPickDone() { wrongPhase = 4; renderApp(); }
+  /** 勾选卡片时就地改样式，不整页重绘：重绘会清掉搜索框里的字和滚动位置。 */
+  function wrongPick(id, node) {
+    wrongPicked[id] = !wrongPicked[id];
+    if (node) {
+      node.classList.toggle('picked', !!wrongPicked[id]);
+      node.setAttribute('aria-pressed', wrongPicked[id] ? 'true' : 'false');
+    }
+    const n = Object.keys(wrongPicked).filter(function (k) { return wrongPicked[k]; }).length;
+    const counter = document.getElementById('wrong-picked-count');
+    if (counter) counter.textContent = String(n);
+  }
+  /**
+   * 建议补的卡：原关联 + 候选表建议 + 关系邻居 + 同章卡 + 本科高重要度卡。
+   * T190 第 7 条：旧实现在「错题没有关联知识点」时返回空数组，整个自选环节
+   * 就直接不渲染 —— 用户看到的就是「根本没有这个环节」。这里保证永远给得出候选，
+   * 另有搜索框可自选本科任意一张卡，不把用户框死在建议清单里。
+   */
+  function wrongLinkSuggestions(w) {
+    const ids = [];
+    const push = function (id) {
+      if (!id || ids.indexOf(id) >= 0 || !DATA.some(function (f) { return f.id === id; })) return;
+      ids.push(id);
+    };
+    const linked = (w && w.linked) || [];
+    linked.forEach(push);
+    const lc = linkCandidatesOf(currentSubjectId);
+    linked.forEach(function (id) {
+      const arr = lc && lc.suggestions && lc.suggestions[id];
+      if (arr) arr.forEach(function (x) { push(x[0]); });
+      (REL[id] || []).forEach(function (r) {
+        if (!r || !r.to) return;
+        // 建议清单口径由 src/relations.mjs 的 relSuggestRegex()（suggest 字段）生成，
+        // 不再各自硬编码 tag 名单。浏览器里中央表与本模块同处 app.js 的同一 IIFE；
+        // 本函数不在 TESTABLE 导出、node 单测不触达，中央表未拼接时退回「不补建议」。
+        const re = (typeof relSuggestRegex === 'function') ? relSuggestRegex() : null;
+        if (re && re.test(String(r.tag || ''))) push(r.to);
+      });
+    });
+    if (ids.length < 8) {
+      const cats = {};
+      linked.forEach(function (id) { const f = DATA.find(function (x) { return x.id === id; }); if (f) cats[f.cat] = true; });
+      DATA.filter(function (f) { return cats[f.cat]; }).slice(0, 8).forEach(function (f) { push(f.id); });
+    }
+    if (ids.length < 8) {
+      DATA.slice().sort(function (a, b) {
+        return (metaOf(b.id)[0] || 0) - (metaOf(a.id)[0] || 0);
+      }).slice(0, 12).forEach(function (f) { push(f.id); });
+    }
+    return ids.slice(0, 8);
+  }
 
-  // 错题重做页统计条：待重做 / 今日已重做 / 平均掌握
+  // 错题重做页统计条：T190 第 6 条，与学习页共用同一份可勾选数据标签。
+  // 只显示与错题有关的那些项；用户没勾就一项都不显示，齿轮仍可直达设置。
   function wrongStatsBar() {
-    const now = Date.now();
-    const all = Object.keys(DB.wrongs || {});
-    const dueN = all.filter(function (wid) { const w = DB.wrongs[wid]; return w.state === 'review' && w.due <= now; }).length;
-    const t = todayStr();
-    const doneToday = (DB.log && DB.log.counts && DB.log.counts[t] && DB.log.counts[t].w) || 0;
-    const mSum = all.reduce(function (a, wid) { return a + wrongMastery(wid).pct; }, 0);
     const bar = el('div', 'stats-bar');
-    bar.appendChild(el('span', 'stat', '待重做 ' + dueN + ' 张'));
-    bar.appendChild(el('span', 'stat', '今日已重做 ' + doneToday + ' 张'));
-    bar.appendChild(el('span', 'stat', '平均掌握 ' + (all.length ? Math.round(mSum / all.length) : 0) + '%'));
-    bar.appendChild(el('span', 'stat', '总计 ' + all.length));
+    const keys = ['wrongDue', 'todayWrong', 'wrongAvg', 'wrongTotal'].filter(statsTagOn);
+    keys.forEach(function (key) {
+      const text = statsTagText(key);
+      if (text) bar.appendChild(el('span', 'stat', text));
+    });
+    // 兼容旧版口径：未勾选错题专属项时，仍给出最基本的四项，避免数据条空白。
+    if (!keys.length) {
+      const now = Date.now();
+      const all = Object.keys(DB.wrongs || {});
+      const dueN = all.filter(function (wid) { const w = DB.wrongs[wid]; return w.state === 'review' && w.due <= now; }).length;
+      const t = todayStr();
+      const doneToday = (DB.log && DB.log.counts && DB.log.counts[t] && DB.log.counts[t].w) || 0;
+      const mSum = all.reduce(function (a, wid) { return a + wrongMastery(wid).pct; }, 0);
+      bar.appendChild(el('span', 'stat', '待重做 ' + dueN + ' 张'));
+      bar.appendChild(el('span', 'stat', '今日已重做 ' + doneToday + ' 张'));
+      bar.appendChild(el('span', 'stat', '平均掌握 ' + (all.length ? Math.round(mSum / all.length) : 0) + '%'));
+      bar.appendChild(el('span', 'stat', '总计 ' + all.length));
+    }
+    const cfg = el('button', 'icon-btn stats-bar-config');
+    cfg.setAttribute('data-action', 'statstagcfg');
+    cfg.setAttribute('title', '自定义这条数据条显示哪些数据');
+    cfg.setAttribute('aria-label', '自定义顶部数据标签');
+    cfg.appendChild(icon('sliders'));
+    bar.appendChild(cfg);
     return bar;
   }
 
@@ -210,10 +322,29 @@
     return box;
   }
 
+  // 错题笔记：随错题卡一起存 DB.wrongs[wid].notes，导入/导出/同步走 sanitizeWrongCard
+  function wrongNotesBox(wid, hiddenClass) {
+    const w = DB.wrongs[wid];
+    const box = el('div', 'notes-box' + (hiddenClass || ''));
+    box.appendChild(el('div', 'mini-label', '我的笔记（思路 / 补充 / 易错点）'));
+    const ta = el('textarea', 'card-notes');
+    ta.placeholder = '记录这道题的思路、易错点或补充…';
+    ta.value = (w && typeof w.notes === 'string') ? w.notes : '';
+    ta.addEventListener('input', function () {
+      if (!DB.wrongs[wid]) return;
+      DB.wrongs[wid].notes = ta.value;
+      saveDB();
+    });
+    box.appendChild(ta);
+    return box;
+  }
+
   function renderWrongCard(wid) {
+    wrongPhaseReset(wid);
     const app = document.getElementById('app');
     const w = DB.wrongs[wid];
     const reviewed = wrongPos < wrongFrontier;
+    const view = wrongPhaseView(wrongPhase, reviewed);
     const wrap = el('div', 'learn-wrap');
 
     const top = el('div', 'learn-top');
@@ -236,12 +367,13 @@
     renderTex(qBox, w.q);
     cardEl.appendChild(qBox);
 
-    const aBox = el('div', 'back' + (reviewed ? '' : ' hidden'));
+    // 翻面一次显示完整答案。
+    const aBox = el('div', 'back' + (view.answer ? '' : ' hidden'));
     renderTex(aBox, w.a);
     cardEl.appendChild(aBox);
 
     if (w.a2) {
-      const a2b = el('div', 'wrong-a2' + (reviewed ? '' : ' hidden'));
+      const a2b = el('div', 'wrong-a2' + (view.answer ? '' : ' hidden'));
       a2b.appendChild(el('div', 'mini-label', '巧解'));
       const a2c = el('div', 'example-a');
       renderTex(a2c, w.a2);
@@ -249,10 +381,13 @@
       cardEl.appendChild(a2b);
     }
     if (w.src) {
-      cardEl.appendChild(el('div', 'wrong-src' + (reviewed ? '' : ' hidden'), '来源：' + w.src));
+      cardEl.appendChild(el('div', 'wrong-src' + (view.answer ? '' : ' hidden'), '来源：' + w.src));
     }
+    cardEl.appendChild(wrongNotesBox(wid, view.answer ? '' : ' hidden'));
     if (w.linked && w.linked.length) {
-      const rb = el('div', 'rel-box');
+      // 关联知识点会在题面上直接告知「考什么」；只在显示解析（已完成独立尝试）
+      // 或完成重提取后才展开；回看已重做题同样展开。
+      const rb = el('div', 'rel-box' + (view.rel ? '' : ' hidden'));
       rb.appendChild(el('div', 'mini-label', '关联知识点'));
       w.linked.forEach(function (id) {
         const f = DATA.find(function (x) { return x.id === id; });
@@ -265,7 +400,7 @@
       cardEl.appendChild(rb);
     }
     // 记忆模块置于卡尾（显示解析后展开，与知识卡一致）
-    cardEl.appendChild(wrongMemoryBox(wid, reviewed ? '' : ' hidden'));
+    cardEl.appendChild(wrongMemoryBox(wid, view.answer ? '' : ' hidden'));
     wrap.appendChild(cardEl);
 
     // 切卡导航：与知识卡同构（← 上一张 / → 回到当前）
@@ -283,13 +418,39 @@
     wrap.appendChild(nav);
 
     if (!reviewed) {
-      const controls = el('div', 'controls');
-      const reveal = el('button', 'btn primary', '显示解析');
+      const controls = el('div', 'controls' + (view.controls ? '' : ' hidden'));
+      const reveal = el('button', 'btn primary', '显示完整答案');
       reveal.setAttribute('data-action', 'wreveal');
       controls.appendChild(reveal);
       wrap.appendChild(controls);
 
-      const rating = el('div', 'rating hidden');
+      // 阶段 1：看完答案后只做一次客观二元判定。做对直接按正确档结束，不重做；
+      // 不设「不确定」，因为答案已经显示，对错是客观的。
+      if (view.binary) {
+        const vc = el('div', 'verdict-controls');
+        const ok = el('button', 'btn primary', '做对了');
+        ok.setAttribute('data-action', 'wok');
+        vc.appendChild(ok);
+        const bad = el('button', 'btn', '做错了');
+        bad.setAttribute('data-action', 'wretry');
+        vc.appendChild(bad);
+        vc.appendChild(el('div', 'retry-tip muted', '对照答案判定刚才这次是否做对；做错才会进入重做。'));
+        wrap.appendChild(vc);
+      }
+
+      // 阶段 2：遮住答案重新提取一次正确版本，再核对。这一步不计分、不新增评分档。
+      if (view.retry) {
+        const rc = el('div', 'retry-controls');
+        const next = el('button', 'btn primary', '核对答案');
+        next.setAttribute('data-action', view.retry);
+        rc.appendChild(next);
+        rc.appendChild(el('div', 'retry-tip muted', '解析已遮住，请重新写出正确思路，再点「核对答案」。'));
+        wrap.appendChild(rc);
+      }
+
+      // T190 第 7 条：进入阶段 2 就说明第一阶段判了「做错了」，
+      // 所以最后只剩三档错因，不再有「做对了」——那一档已在阶段 1 的二元判定里。
+      const rating = el('div', 'rating' + (view.rating ? '' : ' hidden'));
       const mk = function (label, sub, r) {
         const prev = fmtPreview(previewWrongNextTime(wid, r));
         const b = el('button', 'btn rate r' + r, '');
@@ -301,38 +462,100 @@
         b.appendChild(el('small', 'rate-prev', prev));
         rating.appendChild(b);
       };
-      mk('不会', '完全没做出来', 0);
-      mk('思路错', '方向偏了', 1);
-      mk('算错', '会做但算错', 2);
-      mk('会做对', '完整做对', 3);
-      const kbd = el('div', 'keyboard-hint muted', '1 不会 · 2 思路错 · 3 算错 · 4 会做对 · Space/Enter 显示解析 · ←→ 切题');
-      rating.appendChild(kbd);
+      // 评分按钮只在阶段 4 才真正生成：隐藏容器里塞着可点按钮，
+      // 会让「评分栏还没出现」在 DOM 上并不成立。
+      if (view.rating) {
+        mk('不会', '完全没做出来', 0);
+        mk('思路错', '方向偏了', 1);
+        mk('算错', '会做但算错', 2);
+        const kbd = el('div', 'keyboard-hint muted', '1 不会 · 2 思路错 · 3 算错 · ←→ 切题');
+        rating.appendChild(kbd);
+      }
       wrap.appendChild(rating);
+      if (view.rating) wrap.classList.add('rating-open');
+      if (view.summary) wrap.classList.add('has-pick-summary');
+
+      // 阶段 4：把上一步勾选的卡回显出来，确认「选了什么」再评分。
+      if (view.summary) {
+        const picked = Object.keys(wrongPicked).filter(function (k) { return wrongPicked[k]; });
+        const sb = el('div', 'wrong-pick-summary');
+        sb.appendChild(el('div', 'mini-label', '本轮要补的知识点卡（' + picked.length + ' 张）'));
+        if (picked.length) {
+          const row = el('div', 'chips');
+          picked.forEach(function (id) {
+            const f = DATA.find(function (x) { return x.id === id; });
+            row.appendChild(texEl('span', 'chip picked', f ? f.title : id));
+          });
+          sb.appendChild(row);
+          sb.appendChild(el('div', 'retry-tip muted', '评分后这些卡会进入重点队列；评为「算错」时不加入。'));
+        } else {
+          sb.appendChild(el('div', 'retry-tip muted', '这一步没有选卡，评分后只记录错因。'));
+        }
+        wrap.appendChild(sb);
+      }
+
+      // 阶段 3：独立的「自选知识点」环节。建议清单 + 全库搜索，永远可见、可勾选。
+      if (view.picks) {
+        const lb = el('div', 'wrong-link-picks');
+        lb.setAttribute('id', 'wrong-pick-stage');
+        lb.appendChild(el('h3', null, '这道题暴露了哪些知识点缺口？'));
+        lb.appendChild(el('div', 'mini-label', '勾选后加入重点队列（可撤销）；不选也可以直接继续。'));
+        const chipsBox = el('div', 'chips wrong-link-chips');
+        const mkChip = function (f) {
+          const b = texEl('button', 'chip wrong-link-chip' + (wrongPicked[f.id] ? ' picked' : ''), f.title);
+          b.type = 'button';
+          b.setAttribute('aria-pressed', wrongPicked[f.id] ? 'true' : 'false');
+          b.addEventListener('click', function () { wrongPick(f.id, b); });
+          return b;
+        };
+        wrongLinkSuggestions(w).forEach(function (id) {
+          const f = DATA.find(function (x) { return x.id === id; });
+          if (f) chipsBox.appendChild(mkChip(f));
+        });
+        lb.appendChild(chipsBox);
+
+        const search = el('input', 'search wrong-link-search');
+        search.type = 'search';
+        search.placeholder = '搜索本科其它知识点，自己挑要补的卡…';
+        const results = el('div', 'chips wrong-link-results');
+        const renderResults = function () {
+          results.innerHTML = '';
+          const q = search.value.trim().toLowerCase();
+          if (!q) return;
+          DATA.filter(function (f) {
+            return ((f.title || '') + ' ' + (f.front || '')).toLowerCase().indexOf(q) >= 0;
+          }).slice(0, 10).forEach(function (f) { results.appendChild(mkChip(f)); });
+          if (!results.childNodes.length) results.appendChild(el('span', 'muted', '没有匹配的知识点'));
+        };
+        search.addEventListener('input', renderResults);
+        lb.appendChild(search);
+        lb.appendChild(results);
+
+        const pickedN = Object.keys(wrongPicked).filter(function (k) { return wrongPicked[k]; }).length;
+        const foot = el('div', 'wrong-pick-foot');
+        foot.appendChild(el('span', 'muted', '已选 '));
+        const count = el('strong', 'wrong-picked-count', String(pickedN));
+        count.setAttribute('id', 'wrong-picked-count');
+        foot.appendChild(count);
+        foot.appendChild(el('span', 'muted', ' 张'));
+        const next = el('button', 'btn primary', '确认，去评错因 →');
+        next.setAttribute('data-action', 'wpicknext');
+        foot.appendChild(next);
+        lb.appendChild(foot);
+        wrap.appendChild(lb);
+      }
     }
 
     app.appendChild(wrap);
   }
 
-  function revealWrong() {
-    const app = document.getElementById('app');
-    app.querySelector('.back').classList.remove('hidden');
-    const a2 = app.querySelector('.wrong-a2');
-    if (a2) a2.classList.remove('hidden');
-    const src = app.querySelector('.wrong-src');
-    if (src) src.classList.remove('hidden');
-    const mem = app.querySelector('.memory-box');
-    if (mem) mem.classList.remove('hidden');
-    app.querySelector('.controls').classList.add('hidden');
-    app.querySelector('.rating').classList.remove('hidden');
-    const lw = app.querySelector('.learn-wrap');
-    if (lw) lw.classList.add('rating-open'); // 吸附底栏占位
-  }
-
-  function doWrongRate(r) {
+  function doWrongRate(r, pickedIds) {
     if (!wrongDeck.length || wrongFrontier >= wrongDeck.length) return;
     const wid = wrongDeck[wrongFrontier];
     const w = DB.wrongs[wid];
     const stateBefore = w.state; // 评分前状态（评分日志用）
+    // T181：错题侧同样只记过程信号；四档评分与 FSRS 调用不变，信号不参与调度计算。
+    pilotSignalSave(pilotSignal(wid, r, Date.now() - (wrongShownAt || Date.now()), Date.now()));
     applyRatingToWrongCard(w, r);
     pushRevlog(wid, r, stateBefore, w.ivl, 'w'); // 评分日志：错题重做同样计入（FSRS 训练数据地基）
     if (r <= 1) demoteLinked(w, r); // 不会/思路错 → 关联知识卡降级（仅 linkedMastery !== 0 的知识卡错题；例题错题为 0 时内部直接返回）
@@ -343,8 +566,40 @@
     w.lastR = Date.now();
     w.ivlR = w.ivl || 0;
     bumpCount('w');
+
+    // T187：错因分流。算错不关联知识点；其余档位只把用户勾选过的卡加入重点队列。
+    const cause = wrongCauseOf(r);
+    const picks = (r === 2 ? [] : (pickedIds || Object.keys(wrongPicked).filter(function (k) { return wrongPicked[k]; })))
+      .filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
+    if (picks.length) {
+      let st = activeQueueRead();
+      picks.forEach(function (id) {
+        st = queueAdd(st, currentSubjectId, {
+          id: id, source: 'wrong', weight: SOURCE_WEIGHT.wrong,
+          addedAt: Date.now(), from: 'wrong:' + wid
+        });
+      });
+      activeQueueSave(st);
+      // 错因写本地，供重点队列入队参考（不进 DB / 云同步 / FSRS）
+      wrongCauseSave(picks.map(function (id) { return { id: id, cause: cause, wid: wid }; }));
+    }
+    // 错题调度外层修正：不会 / 思路错在本轮稍后再出现一次（反馈后间隔再提取）；
+    // 算错不重复（知识点已会，只是计算）；同一题每会话最多回炉一次防死循环。
+    if (r <= 1 && !wrongRequeued[wid]) {
+      wrongRequeued[wid] = true;
+      wrongDeck.push(wid);
+    }
+
     wrongFrontier++;
     wrongPos = wrongFrontier; // 与现行交互一致：评完自动进下一张/完成页；← 可回看已重做题
+    wrongPhase = 0;
+    wrongPhaseWid = null;
+    wrongPicked = {};
+    const follow = picks.length
+      ? '已把 ' + picks.length + ' 张知识点卡加入重点队列，切回「学习」时会排在最前，可在卡面「移出重点」撤销。'
+      : (r === 2 ? '算错：思路对，下次限时把计算过程独立写完。'
+        : (r <= 1 ? '不会或思路错：这道题会在本轮稍后再出现一次。' : '完整做对。'));
+    toast(follow);
     saveDB();
     renderApp();
   }
@@ -696,5 +951,8 @@
 
   // ===== BEGIN TESTABLE wrong linkage helpers =====
   // 单测（tests/wrong.test.mjs）直接调用：联动开关语义与例题/知识卡两类来源的区分在此封闭可验。
-  export { initWrongAsLapsed, applyRatingToWrongCard, demoteLinked };
+  export {
+    initWrongAsLapsed, applyRatingToWrongCard, demoteLinked,
+    wrongPhaseView, wrongCauseOf
+  };
   // ===== END TESTABLE wrong linkage helpers =====

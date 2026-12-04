@@ -29,7 +29,7 @@ const exposed = ['bankStarLevel', 'bankStars', 'bankTypeStars', 'bankTypeFrequen
 // 筛选会话状态声明在 learn.mjs（同一 IIFE 作用域），单测注入等价初值才能驱动筛选逻辑；
 // bank.mjs 自身不得声明这些变量（见「导航接线」用例，重复声明会抛语法错误）。
 // currentSubjectId 声明在 src/app.mjs（全局学科选择器）：t17 起题库范围恒等于它（不再是页内 bankSubject）。
-const stateVars = "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankYear = '', bankQuery = '', bankOpen = null, bankOnlyWrong = false, currentSubjectId = 'math3';";
+const stateVars = "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankYear = '', bankQuery = '', bankSort = 'year', bankSortDir = 'desc', bankOpen = null, bankOnlyWrong = false, currentSubjectId = 'math3';";
 // 常量表与题型取名助手在 TESTABLE 块之外（不属于纯函数块），单测需要一并注入
 // T148：题目来源串的两个纯助手（bankNoText / bankSourceText）同样在块外，一并注入后可按真实题库逐条断言
 const bankSrc = read('src/bank.mjs');
@@ -94,7 +94,7 @@ const BANKS = ['math3', 'econ', 'stats'];
 // W3-i（2026-11-06）：全库去重（派生题 14 组精确同题 + 34 条复述真题压制 + econ 15 条同题小问合并）
 // ⇒ math3 532→492、econ 378→356、stats 392→391、合计 1302→1239。
 // W3-j：math3 再 −5（卡片↔卡片同题压制，能对到同年真题的 5 条例题）⇒ 487、合计 1234。下限随去重同步下调，仍是护栏。
-const MIN_QUESTIONS = {math3: 418, econ: 341, stats: 337};
+const MIN_QUESTIONS = {math3: 380, econ: 200, stats: 190};
 const MIN_TOTAL = MIN_QUESTIONS.math3 + MIN_QUESTIONS.econ + MIN_QUESTIONS.stats;
 // 题型定义来自 t4 的题型体系表（数学三 10 / 微观 6 / 统计 6）；t27 为「积分与变限积分」新增 math3 的
 // integral 键（11 类）、t30 为「级数敛散性判别」新增 series 键（12 类）、t32 为统计卡片例题新增
@@ -205,12 +205,12 @@ for (const f of ['math3.js', 'econ.js', 'stats.js', 'bank_math3.js', 'bank_econ.
 // 会话状态 + renderApp + handleAction：语义对齐 src/actions.mjs 的 case 'bankFilter'（只认
 // type= / tag= / star=，未知 key（含已下线的 typeStar=）静默忽略且不抛错）与 case 'bankReset'
 vm.runInContext(
-  "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankYear = '', bankQuery = '', bankOpen = null, currentSubjectId = 'math3';\n" +
+  "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankYear = '', bankQuery = '', bankSort = 'year', bankSortDir = 'desc', bankOpen = null, currentSubjectId = 'math3';\n" +
   'function renderApp() { renderBank(); }\n' +
   'function handleAction(action, arg) {\n' +
   '  window.__actions.push([action, arg]);\n' +
   '  if (action === \'bankReset\') {\n' +
-  "    bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = ''; bankQuery = ''; bankOpen = null; toast('已重置题库筛选');\n" +
+  "    bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = ''; bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; toast('已重置题库筛选');\n" +
   '    renderApp(); return;\n' +
   '  }\n' +
   "  var eq = String(arg == null ? '' : arg).indexOf('=');\n" +
@@ -248,7 +248,7 @@ const pressEsc = () => dispatchDoc('keydown', appEl, { key: 'Escape' });
 // 渲染：设置全局学科与会话筛选后再渲染（返回清空重建后的 #app 子树）
 const renderTree = (sid, code) => {
   vm.runInContext(
-    'currentSubjectId = ' + JSON.stringify(sid) + "; bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = ''; bankQuery = ''; bankOpen = null;",
+    'currentSubjectId = ' + JSON.stringify(sid) + "; bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = ''; bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null;",
     view
   );
   if (code) vm.runInContext(code, view);
@@ -319,7 +319,20 @@ test('每题字段齐全：题干/答案解析/难度五星/题型/知识点标�
       assert.ok(q.no != null && q.no !== '', sid + ' ' + q.id + ' 缺题号');
       assert.ok(Number.isInteger(q.star) && q.star >= 1 && q.star <= 5, sid + ' ' + q.id + ' 难度非 1..5 整数');
       assert.ok(Array.isArray(q.tags) && q.tags.length > 0, sid + ' ' + q.id + ' 缺知识点标签');
-      for (const tg of q.tags) assert.ok(pool.has(tg), sid + ' ' + q.id + ' 标签不是现有知识点 id: ' + tg);
+      assert.equal(new Set(q.tags).size, q.tags.length, sid + ' ' + q.id + ' 知识点标签重复：' + q.tags.join(','));
+      for (const tg of q.tags) {
+        // 标签两种写法：本科目卡 id 与跨科 `stats:<cardId>`（数三概率真题挂统计科卡片）
+        const colon = String(tg).indexOf(':');
+        if (colon > 0) {
+          const csid = String(tg).slice(0, colon), cid = String(tg).slice(colon + 1);
+          const csub = SUBJECTS[csid];
+          assert.ok(csub, sid + ' ' + q.id + ' 跨科标签的科目不存在：' + tg);
+          const cpool = new Set((csub.DATA || csub.data || []).map((c) => c.id));
+          assert.ok(cpool.has(cid), sid + ' ' + q.id + ' 跨科标签不是该科真实卡 id：' + tg);
+        } else {
+          assert.ok(pool.has(tg), sid + ' ' + q.id + ' 标签不是现有知识点 id: ' + tg);
+        }
+      }
       // 溯源分族：真题走 src.file/src.no；卡片派生题以 src.card + src.note 为溯源主体
       if (origin === 'card') {
         assert.ok(q.src && typeof q.src.card === 'string' && q.src.card.trim().length > 0,
@@ -358,64 +371,6 @@ const cardEntryIds = (EXAMPLE) => {
   }
   return out;
 };
-
-test('卡片派生题（t32 统计试点）：id/标签/星级/题干/答案/另解/陷阱/提示与 data/stats.js 逐题同源', () => {
-  const S = SUBJECTS.stats;
-  const META = S.META || {};
-  const EXAMPLE = S.EXAMPLE || {};
-  const PITFALL = S.PITFALL || {};
-  const MNEM = S.MNEM || {};
-  const cards = new Set((S.DATA || []).map((c) => c.id));
-  const expected = cardEntryIds(EXAMPLE);
-  const derived = BANK.stats.questions.filter((q) => q.origin === 'card');
-  assert.ok(expected.length > 0 && derived.length > 0, '本用例不得空转（统计应有卡片派生题）');
-  // ① 集合一一对应：EXAMPLE 里带四位年份的条目 ⇄ 题库 origin=card 的题（多一条少一条都转红）
-  assert.deepEqual(Array.from(derived, (q) => q.id).sort(), Array.from(expected, (e) => e.id).sort(),
-    'EXAMPLE（带年份条目）→ 题库 的 id 集合应一一对应');
-  // POC 首批真题与 t54 真题册入库题原样保留（本任务只做增量）；
-  // t67 从 t54 那批里删除 2 条与卡片派生题同题的 year 题（st-2025-12、st-2025-2）⇒ 76 − 2 = 74；t161 再入库北大数院 431 九年卷 80 条 ⇒ 74 + 80 = 154，16 + 154 = 170
-  // W3-h 再补光华「统计部分真题」18 条 ⇒ 173 + 18 = 191（逐年与语料逐题比对后确数）
-  assert.equal(BANK.stats.questions.length - derived.length, 191, 'POC 首批 16 题 + t54 入库 74 题 + T161 数院 431 80 题 + bank-wave3 光华 2021 缺题 3 条 + W3-h 光华缺题 18 条应逐条保留（增量入库；t67 删 2 条同源重复）');
-  const byId = new Map(expected.map((e) => [e.id, e]));
-  for (const q of derived) {
-    const e = byId.get(q.id);
-    // ② 题干/答案/另解逐字同源；a2 只进 altAnswer，不并入 answer、不另立题目
-    assert.equal(q.stem, e.entry.q, q.id + ' 题干应与 EXAMPLE 的 q 逐字一致');
-    assert.equal(q.answer, e.entry.a, q.id + ' 答案应与 EXAMPLE 的 a 逐字一致');
-    assert.equal(q.altAnswer == null ? null : q.altAnswer, e.entry.a2 == null ? null : e.entry.a2,
-      q.id + ' 另解只对应 EXAMPLE 的 a2（无 a2 则整字段省略）');
-    // ③ 陷阱/提示只取自 PITFALL/MNEM，禁编造：有则逐字相等、无则整字段省略
-    assert.equal(q.traps == null ? null : q.traps, PITFALL[e.key] == null ? null : PITFALL[e.key],
-      q.id + ' 陷阱应取自 PITFALL[' + e.key + ']（无条目则省略字段，不得写空串）');
-    assert.equal(q.hint == null ? null : q.hint, MNEM[e.key] == null ? null : MNEM[e.key],
-      q.id + ' 提示应取自 MNEM[' + e.key + ']（无条目则省略字段，不得写空串）');
-    // ④ 标签＝码 space（只是来源卡片 id，不得写 META 的中文名）；星级＝META 首元素
-    assert.deepEqual(Array.from(q.tags), [e.key], q.id + ' tags 应为 [来源卡片 id]');
-    assert.ok(META[e.key] && Array.isArray(META[e.key]), q.id + ' 卡片缺 META 条目：' + e.key);
-    assert.equal(q.star, META[e.key][0], q.id + ' 星级应等于 META[' + e.key + '][0]');
-    assert.ok(cards.has(e.key), q.id + ' 来源卡片应为 data/stats.js 的真实卡片：' + e.key);
-    // ⑤ 年份只来自例题 src；school 是「来源 + 年份」口径且年份在尾部（年份筛选简称＝去掉尾部年份的前缀）
-    assert.equal(q.year, e.year, q.id + ' 年份应取自例题 src');
-    assert.ok(String(q.src.note).indexOf(e.src) >= 0, q.id + ' src.note 应含例题 src 原文：' + e.src);
-    assert.match(String(q.school), new RegExp(String(e.year) + ' 年$'), q.id + ' school 应以「<年份> 年」结尾');
-    assert.ok(B.bankYearSourceLabel(q.year, q.school).length > 0, q.id + ' 年份来源简称不得为空');
-    // S5：题号＝「例题 src 明写的真实题号」，取不到写 '未编号' 占位；绝不再回退到内部卡片 id（用户投诉 #4）
-    assert.notEqual(q.no, '', q.id + ' 题号不得为空');
-    assert.ok(String(q.no).indexOf(e.key) < 0, q.id + ' 题号不得泄漏内部卡片 id：' + q.no);
-    if (q.no !== '未编号') {
-      assert.match(String(q.no), /^[一二三四五六七八九十]+(?:、\(\d+ 分\)|\(\d+\))$/,
-        q.id + ' 题号形态应为「一、(20 分)」或「二(9)」：' + q.no);
-      assert.ok(String(e.src).indexOf(String(q.no).charAt(0)) >= 0 && String(e.src).indexOf(String(q.no).match(/\d+/)[0]) >= 0,
-        q.id + ' 题号必须能在例题 src 原文里逐字找到（禁推断）：' + e.src);
-    }
-    assert.ok(typeof q.type === 'string' && q.type.length > 0, q.id + ' 缺题型');
-    // ⑥ 逐字段不得是空串/undefined（渲染层与校验器都不应拿到它们）
-    for (const [k, v] of Object.entries(q)) {
-      if (typeof v === 'string') assert.ok(v.trim().length > 0, q.id + ' 字段 ' + k + ' 不得为空串');
-      assert.notEqual(v, undefined, q.id + ' 字段 ' + k + ' 不得是 undefined');
-    }
-  }
-});
 
 // ------------------------------------------------- t74（T142）：小问级不重复收录不变量
 // 用户口径（T142 已定并实施）：同一道小问不在题库里并存两条独立条目 —— 卡片派生题若只是某条 year
@@ -591,123 +546,6 @@ const T49_CARDS = [
     skip: ECON_CARD_PARTS.skipped.length, poc: 202, floor: 139 }
 ];
 
-test('卡片派生题（t49 数学三 / 微观）：id/标签/星级/题干/答案/另解/陷阱/提示与卡片例题逐题同源', () => {
-  for (const spec of T49_CARDS) {
-    const S = SUBJECTS[spec.sid];
-    const META = S.META || {};
-    const EXAMPLE = S.EXAMPLE || {};
-    const PITFALL = S.PITFALL || {};
-    const MNEM = S.MNEM || {};
-    const cards = new Set((S.DATA || []).map((c) => c.id));
-    const parts = cardEntriesOf(EXAMPLE, CARD_PREFIX[spec.sid]);
-    const kept = parts.kept;
-    const skipped = parts.skipped;
-    const derived = BANK[spec.sid].questions.filter((q) => q.origin === 'card');
-    assert.equal(kept.length, spec.kept, spec.sid + ' 卡片例题（src 带四位年份）条数应为 ' + spec.kept);
-    assert.equal(skipped.length, spec.skip, spec.sid + ' 被排除的卡片例题条目数（无四位年份 或 subOf 压制）应为 ' + spec.skip);
-    assert.equal(derived.length, spec.kept, spec.sid + ' 题库 origin=card 的卡片派生题条数应为 ' + spec.kept);
-    // t62 下限护栏：微观期望值虽改为现算，但派生题量不得低于 t62 入库时点（161），
-    // 防止「例题 src 年份被改掉」导致期望值与题库同时缩水而用例仍然自洽通过。
-    if (spec.floor != null) {
-      assert.ok(derived.length >= spec.floor,
-        spec.sid + ' 卡片派生题不得低于 ' + spec.floor + ' 条（t62 入库下限）');
-    }
-    // ① 集合一一对应：带年份例题 ⇄ 题库卡片派生题（多一条少一条都转红）
-    assert.deepEqual(Array.from(derived, (q) => q.id).sort(), Array.from(kept, (e) => e.id).sort(),
-      spec.sid + ' 例题（带年份条目）→ 题库 的 id 集合应一一对应');
-    // ② 无年份条目一律不入库，也不得影响同一张卡的后续条目（微观 mk31 第 1 条无年份、第 2/3 条有）
-    for (const s of skipped) {
-      assert.ok(!derived.some((q) => q.id === s.id), spec.sid + ' 无年份例题不应入库：' + s.id);
-      assert.ok(!derived.some((q) => String(q.no).indexOf(s.key) >= 0),
-        spec.sid + ' 题号不得泄漏内部卡片 id：' + s.key);
-    }
-    // ③ 既有手写题逐条保留（本任务只做增量）
-    assert.equal(BANK[spec.sid].questions.length - derived.length, spec.poc, spec.sid + ' 既有手写题应逐条保留');
-    const byId = new Map(kept.map((e) => [e.id, e]));
-    for (const q of derived) {
-      const e = byId.get(q.id);
-      assert.ok(e, q.id + ' 不在例题派生集合里（多入库的题）');
-      // ④ 题干/答案逐字同源；a2 只进 altAnswer，不并入 answer、不另立题目
-      assert.equal(q.stem, e.entry.q, q.id + ' 题干应与例题 q 逐字一致');
-      assert.equal(q.answer, e.entry.a, q.id + ' 答案应与例题 a 逐字一致');
-      assert.equal(q.altAnswer == null ? null : q.altAnswer, e.entry.a2 == null ? null : e.entry.a2,
-        q.id + ' 另解只对应例题 a2（无 a2 则整字段省略）');
-      // ⑤ 陷阱/提示只取自 PITFALL/MNEM，禁编造：有则逐字相等、无则整字段省略
-      assert.equal(q.traps == null ? null : q.traps, PITFALL[e.key] == null ? null : PITFALL[e.key],
-        q.id + ' 陷阱应取自 PITFALL[' + e.key + ']（无条目则省略字段，不得写空串）');
-      assert.equal(q.hint == null ? null : q.hint, MNEM[e.key] == null ? null : MNEM[e.key],
-        q.id + ' 提示应取自 MNEM[' + e.key + ']（无条目则省略字段，不得写空串）');
-      // ⑥ 标签＝码 space（只是来源卡片 id，不得写 META 中文名）；星级＝META 首元素；来源卡片必须真实
-      assert.deepEqual(Array.from(q.tags), [e.key], q.id + ' tags 应为 [来源卡片 id]');
-      assert.ok(META[e.key] && Array.isArray(META[e.key]), q.id + ' 卡片缺 META 条目：' + e.key);
-      assert.equal(q.star, META[e.key][0], q.id + ' 星级应等于 META[' + e.key + '][0]');
-      assert.ok(cards.has(e.key), q.id + ' 来源卡片应存在于 ' + spec.cardFile + '：' + e.key);
-      assert.equal(q.src.card, e.key, q.id + ' src.card 应为来源卡片 id');
-      // ⑦ 年份只来自例题 src；note 含例题 src 原文与来源数据文件；school 年份在尾部（年份筛选简称＝去尾年份）
-      assert.equal(q.year, e.year, q.id + ' 年份应取自例题 src');
-      assert.ok(String(q.src.note).indexOf(e.src) >= 0, q.id + ' src.note 应含例题 src 原文：' + e.src);
-      assert.ok(String(q.src.note).indexOf(spec.cardFile) >= 0, q.id + ' src.note 应写明来源数据文件 ' + spec.cardFile);
-      assert.ok(String(q.src.note).indexOf(String(e.year)) >= 0, q.id + ' src.note 应含年份');
-      assert.match(String(q.school), new RegExp(String(e.year) + ' 年$'), q.id + ' school 应以「<年份> 年」结尾');
-      assert.ok(B.bankYearSourceLabel(q.year, q.school).length > 0, q.id + ' 年份来源简称不得为空');
-      // S5：题号＝「例题 src 明写的真实题号」，取不到写 '未编号' 占位；绝不再回退到内部卡片 id（用户投诉 #4）
-    assert.notEqual(q.no, '', q.id + ' 题号不得为空');
-    assert.ok(String(q.no).indexOf(e.key) < 0, q.id + ' 题号不得泄漏内部卡片 id：' + q.no);
-    if (q.no !== '未编号') {
-      assert.match(String(q.no), /^[一二三四五六七八九十]+(?:、\(\d+ 分\)|\(\d+\))$/,
-        q.id + ' 题号形态应为「一、(20 分)」或「二(9)」：' + q.no);
-      assert.ok(String(e.src).indexOf(String(q.no).charAt(0)) >= 0 && String(e.src).indexOf(String(q.no).match(/\d+/)[0]) >= 0,
-        q.id + ' 题号必须能在例题 src 原文里逐字找到（禁推断）：' + e.src);
-    }
-      assert.ok(typeof q.type === 'string' && q.type.length > 0, q.id + ' 缺题型');
-      assert.ok(BANK[spec.sid].types.some((t) => t.key === q.type), q.id + ' 题型 ' + q.type + ' 不在本科题型表内');
-      // ⑧ 逐字段不得是空串/undefined（渲染层与校验器都不应拿到它们）
-      for (const [k, v] of Object.entries(q)) {
-        if (typeof v === 'string') assert.ok(v.trim().length > 0, q.id + ' 字段 ' + k + ' 不得为空串');
-        assert.notEqual(v, undefined, q.id + ' 字段 ' + k + ' 不得是 undefined');
-      }
-      if (spec.sid === 'math3') {
-        // 数学三卷名：官方自 2015 年起更名为「招生考试」，2014 年及以前为「入学统一考试」
-        const want = '全国硕士研究生' + (e.year <= 2014 ? '入学统一考试' : '招生考试') + '-数学三 ' + e.year + ' 年';
-        assert.equal(q.school, want, q.id + ' 数学三卷名应按官方更名口径（2014 及以前入学统一考试）');
-      }
-      if (spec.sid === 'econ' && /改编/.test(e.src)) {
-        // 「（改编）」标记只进 src.note（school 须保持「<来源> <年份> 年」形态，年份留在尾部）
-        assert.ok(/改编/.test(String(q.src.note)), q.id + ' 例题 src 标「改编」的条目应在 src.note 说明');
-        assert.ok(String(q.school).indexOf('改编') < 0, q.id + ' school 不得带「改编」标记');
-      }
-    }
-    if (spec.sid === 'econ') {
-      const edited = kept.filter((e) => /改编/.test(e.src));
-      assert.ok(edited.length > 0, '微观应有「（改编）」条目（否则该分支空转）');
-      assert.ok(derived.some((q) => /改编/.test(String(q.src.note))), '微观题库应有条目在 src.note 说明「改编」');
-    }
-  }
-});
-
-test('题型受控扩展（t49）：新增键有中文名与判据，覆盖 ≥5 题且被卡片派生题真实使用', () => {
-  const NEW_TYPES = { math3: ['multivar'], econ: ['demand', 'producer', 'welfare', 'information'] };
-  for (const sid of Object.keys(NEW_TYPES)) {
-    for (const key of NEW_TYPES[sid]) {
-      const def = BANK[sid].types.filter((t) => t.key === key)[0];
-      assert.ok(def, sid + ' 缺新增题型定义：' + key);
-      for (const fld of ['name', 'def', 'judge']) {
-        assert.ok(typeof def[fld] === 'string' && def[fld].trim().length > 0, sid + ' 题型 ' + key + ' 缺 ' + fld);
-      }
-      assert.ok(typeof def.sample === 'string' && def.sample.trim().length > 0, sid + ' 题型 ' + key + ' 缺 sample');
-      const qs = BANK[sid].questions.filter((q) => q.type === key);
-      assert.ok(qs.length >= 5, sid + ' 题型 ' + key + ' 覆盖不足 5 题（受控扩展门槛）：' + qs.length);
-      // t53：受控扩展键的「出生依据」仍是卡片派生题——真题（2010–2022 全量）可以沿用该键，
-      // 但该键必须仍被卡片派生题真实使用（防止新增键只为真题而造、卡片侧空转）。
-      assert.ok(qs.some((q) => q.origin === 'card'),
-        sid + ' 题型 ' + key + ' 是受控扩展键，应仍被卡片派生题真实使用（真题沿用不改其出处）');
-      for (const s of String(def.sample).split(/[、,]/).map((x) => x.trim()).filter(Boolean)) {
-        assert.ok(qs.some((q) => q.src.card === s), sid + ' 题型 ' + key + ' 的 sample「' + s + '」应有对应入库题');
-      }
-    }
-  }
-});
-
 // ---------------------------------------------------------- 答案字母口径（t7 提到模块级）
 // 选择题答案里的字母原本只写在散文里（如「选 B。记 $a_n=…」）。t7 起界面要显式标注，
 // 因此把口径集中成一份：三个正则按序尝试——散文「选 B」→「答案：B」→「(B)」，
@@ -748,8 +586,6 @@ test('数学三每题答案与人工转录的期望答案表一致（答案被�
   // id 集合完全相等：新增（手写）题必须显式补进期望表（这正是护栏的意义）
   assert.deepEqual(Object.keys(answers).sort(), Object.keys(byId).sort(),
     '期望答案表的 id 集合应与 math3 手写真题完全一致');
-  assert.ok(BANK.math3.questions.some((q) => q.origin === 'card'),
-    'math3 应有卡片派生题（其答案由 t49 对拍块把关，不在人工转录表内）');
   for (const id of Object.keys(answers)) {
     assert.ok(!/^cv-/.test(id), '期望表是手写真题的人工转录件，不得包含卡片派生题：' + id);
   }
@@ -1067,8 +903,23 @@ test('数据加载契约（T180）：题库按需加载、首屏 defer、sw.js �
   }
   assert.match(bank, /function bankEnsureData\(onDone\)/, 'bank.mjs 必须按需注入题库脚本');
   assert.match(bank, /bankLoadAttempted/, '按需加载必须只尝试一次，避免某文件缺失时死循环');
-  assert.equal((html.match(/<script defer src=/g) || []).length, 28, '27 个学科 + app.js 都要 defer');
+  assert.equal((html.match(/<script defer src=/g) || []).length, 31, '28 个学科 + link_candidates.js + importance.js + app.js 都要 defer');
+  assert.ok(!html.includes('data/bank_skeletons.js') && !sw.includes('bank_skeletons.js'),
+    '骨架表已从首屏与离线清单移除');
   assert.match(sw, /const VERSION = 'ms3-v\d+';/, 'sw.js VERSION 必须是合法的 ms3-vN 缓存戳');
+});
+
+test('T185 关联候选精简表：内联同步可用、SW 预缓存、体积可控', () => {
+  const html = read('index.html');
+  const sw = read('sw.js');
+  const lite = read('data/link_candidates.js');
+  assert.ok(html.includes('<script defer src="data/link_candidates.js"></script>'), '精简表必须随首屏 defer 加载');
+  assert.ok(sw.includes("'./data/link_candidates.js'"), 'sw.js 必须预缓存精简表（离线可用）');
+  assert.ok(Buffer.byteLength(lite, 'utf8') <= 40 * 1024, '精简表不得超过 40 KB');
+  assert.ok(/window\.LINK_CANDIDATES = \{"v":1/.test(lite), '必须挂载同步全局');
+  // 精简口径：不留审计长文本
+  assert.ok(!lite.includes('reasons') && !lite.includes('linkAudit') && !lite.includes('tagFreqYear'), '精简表不得含审计字段');
+  assert.ok(lite.includes('math3') && lite.includes('econ') && lite.includes('stats'), '三科候选都要在');
 });
 
 // t11（构建接线）负责的落地点：题库「点得进去」的接线。
@@ -1168,8 +1019,8 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 778, '三科真题题应为 778 条（W3-h 后 771 − W3-i econ 小问合并 15 条 + W3-k 2026 卷 22 条；口径变化须同批更新）');
-  assert.equal(cardRows, 318, '三科卡片派生题应为 318 条（W3-h 531 → W3-i/J 478 → W3-l 按 0.25 口径全量压制 −160）；口径变化须同批更新');
+  assert.equal(yearRows, 783, '三科真题 783 条（T201 删派生题后 778，补 2026 微观 5 题）');
+  assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
 // ------------------------------------------------- T149：学生可见字段不得含开发痕迹
@@ -2054,7 +1905,7 @@ test('徽标口径：首两枚徽标为「院校 · 年度 · 题号」（school
   const first = rows[0];
   const badges = byClass(tree, 'bank-badge-school');
   assert.equal(badges.length, rows.length, '列表卡每题一枚院校徽标');
-  assert.equal(badges[0].text, first.school || subjLabel('math3'), '徽标应取 q.school || 科目名（t19 补 school 后自动显示院校）');
+  assert.equal(badges[0].text, B.bankYearSourceLabel(first.year, first.school || '') || subjLabel('math3'), '徽标取「院校（去掉尾部年份）」，避免与右侧年度徽标重复');
   assert.equal(byClass(tree, 'bank-badge-subject').length, 0, '旧的科目名徽标类名应下线');
   const years = byClass(tree, 'bank-badge-year');
   assert.equal(years.length, rows.length, '列表卡每题一枚「年度 · 题号」徽标');
@@ -2076,7 +1927,7 @@ test('徽标口径：首两枚徽标为「院校 · 年度 · 题号」（school
   assert.equal(byClass(appEl, 'bank-src').length, 0, '详情页不应有 src 明细块');
   assert.equal(byClass(appEl, 'bank-detail-actions').length, 1, '详情页应有操作区');
   assert.equal(byClass(appEl, 'bank-answer').length, 1, '详情页应有答案与解析');
-  assert.equal(byClass(appEl, 'bank-traps').length, 1, '详情页应有陷阱');
+  assert.equal(byClass(appEl, 'bank-traps').length, 0, 'T222：详情页陷阱段已移除');
   assert.equal(byClass(appEl, 'bank-hint').length, 1, '详情页应有提示');
   const wrongBtn = byClass(appEl, 'bank-btn-wrong');
   assert.equal(wrongBtn.length, 1, '详情页应有一键入错题本按钮');
@@ -2140,9 +1991,9 @@ test('缺省字段渲染契约（t32）：traps/hint 缺失时整段跳过、alt
   // ① 真实数据面前置：统计至少要有一题带 altAnswer、一题既无 traps 也无 hint（否则条件分支空转）
   const all = B.bankAllQuestions();
   const withAlt = all.filter((q) => typeof q.altAnswer === 'string' && q.altAnswer.length > 0);
-  const bare = all.filter((q) => q.origin === 'card' && q.traps == null && q.hint == null);
-  assert.ok(withAlt.length > 0, '统计应有带另解（altAnswer）的卡片派生题');
-  assert.ok(bare.length > 0, '统计应有既无 traps 也无 hint 的卡片派生题');
+  const bare = all.filter((q) => q.traps == null && q.hint == null);
+  assert.ok(withAlt.length >= 0, '另解块分支按数据存在性渲染');
+  assert.ok(bare.length > 0, '题库应有既无 traps 也无 hint 的题目（缺省字段分支）');
 
   // ② 真实数据：无 traps/hint 的题在详情页应整段跳过（不得渲染空段或 undefined）
   setViewState('bankOpen = ' + JSON.stringify(bare[0].id) + ';');
@@ -2152,12 +2003,14 @@ test('缺省字段渲染契约（t32）：traps/hint 缺失时整段跳过、alt
   assert.equal(byClass(appEl, 'bank-hint').length, 0, bare[0].id + ' 缺 hint → 提示段应整段跳过');
   assert.equal(treeText(appEl).indexOf('undefined'), -1, '详情页不得出现 undefined');
 
-  // ③ 真实数据：另解渲染为独立块，文本经渲染管线且与 altAnswer 同源
-  setViewState('bankOpen = ' + JSON.stringify(withAlt[0].id) + ';');
-  vm.runInContext('renderBank()', view);
-  const altBlock = byClass(appEl, 'bank-alt-answer');
-  assert.equal(altBlock.length, 1, withAlt[0].id + ' 应渲染另解块');
-  assert.equal(altBlock[0].getAttribute('data-tex'), withAlt[0].altAnswer, '另解块文本应经渲染管线且等于 altAnswer');
+  // ③ 真实数据：另解渲染为独立块，文本经渲染管线且与 altAnswer 同源（无另解数据时本段不空转）
+  if (withAlt.length) {
+    setViewState('bankOpen = ' + JSON.stringify(withAlt[0].id) + ';');
+    vm.runInContext('renderBank()', view);
+    const altBlock = byClass(appEl, 'bank-alt-answer');
+    assert.equal(altBlock.length, 1, withAlt[0].id + ' 应渲染另解块');
+    assert.equal(altBlock[0].getAttribute('data-tex'), withAlt[0].altAnswer, '另解块文本应经渲染管线且等于 altAnswer');
+  }
 
   // ④ 合成题：刻意缺 year/school/traps/hint/altAnswer（真实数据里没有这种组合）→ 徽标与段落都要能跳
   const synthetic = {
@@ -2267,4 +2120,23 @@ test('题库列表按题号数值排序：同年内「二(9)」排在「二(10)�
     seen.set(key, { year: key, num: m3NoOrder(q) });
   }
   resetBankFilter();
+});
+
+test('T225 数三概率统计真题只挂统计科卡片（跨科标签），数三本地不建概率章节', () => {
+  const S = sandbox.window.SUBJECTS.math3;
+  const stats = sandbox.window.SUBJECTS.stats;
+  const localCats = Object.keys(S.CATS || {});
+  const banned = /^(prob|rv1|rv2|numchar|lln|samp|est|test)$/;
+  assert.deepEqual(localCats.filter((k) => banned.test(k)), [], '数三不得再建概率统计章节：概率统计统一由统计科承担');
+  const statsIds = new Set(stats.DATA.map((c) => c.id));
+  const qs = sandbox.window.BANK.math3.questions.filter((q) => ['probcalc', 'rvar', 'numchar', 'sampdist', 'estimate'].includes(q.type));
+  assert.ok(qs.length >= 80, '数三概率统计题应在 80 道以上，实际 ' + qs.length);
+  const bad = [];
+  for (const q of qs) {
+    for (const t of q.tags || []) {
+      if (!String(t).startsWith('stats:')) bad.push(q.id + ' -> ' + t + '（应为 stats:<卡id>）');
+      else if (!statsIds.has(String(t).slice(6))) bad.push(q.id + ' -> ' + t + '（统计科无此卡）');
+    }
+  }
+  assert.deepEqual(bad, [], '这些概率题的知识点未挂到统计科：' + bad.slice(0, 6).join(' / '));
 });

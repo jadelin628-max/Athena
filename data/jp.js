@@ -23,6 +23,7 @@ window.SUBJECTS.jp = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 基础体系 ====================
     F('bs01', 'base', '三套文字的使用分工规则',
@@ -124,8 +125,7 @@ window.SUBJECTS.jp = (function () {
     F('gr04', 'gram', 'い形容词与な形容词',
       R`两类形容词的变形规则有何不同？`,
       R`**い形容词**（以い结尾）：直接变形——高い→高くない（否定）→高かった（过去）→高くなかった；修饰名词直接接（高い山）。
-**な形容词**（词干+な 修饰名词）：否定/过去借 です 的变形——静か**な**人（修饰）、静かです、静か**では**ありません。
-易混：きれい、ゆうめい 是**な形容词**（虽以い结尾的"きれい"除外——按词记）。`),
+**な形容词**（词干+な 修饰名词）：否定/过去借 です 的变形——静か**な**人（修饰）、静かです、静か**では**ありません。`),
     F('gr05', 'gram', '动词三类与ます形',
       R`日语动词如何分类？ます形如何变化？`,
       R`三类：① **五段动词**（词尾う段：書く、飲む）；② **一段动词**（る 前是い/え 段：食べる、見る）；③ 不规则（する、来る）。
@@ -822,5 +822,7 @@ A: 大丈夫ですか。  B: はい、大丈夫です。 —— 没事吧？／�
   ];
 
   const BEGINNER = ['kana', 'gram'];
+
+
   return { BEGINNER: BEGINNER, id: 'jp', name: '日语', short: '日语', kind: 'qa', group: 'lang', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, SENTENCES: SENTENCES, ORDER: ['kana', 'base', 'gram', 'vocab', 'words', 'culture'] };
 })();

@@ -139,3 +139,42 @@ test('map 功能入口：错题自测（wrongQuiz）已登记，且紧随「错�
   );
   assert.equal(quizFirst.length, 2, '「自测, 错题本」两项应各保留在原来的两处 features 里');
 });
+// ---- T189 第 4 条：原理页补上本轮改动所依赖的结论 ----
+test('T189 原理页：新增「本版更新依据」分类并置于目录最前', () => {
+  assert.ok(MAP_SRC.indexOf("{ id: 'release', title: '本版更新依据' }") > 0,
+    '应有独立的本版依据分类');
+  assert.ok(MAP_SRC.indexOf("id: 'release'") < MAP_SRC.indexOf("id: 'learn'"),
+    '本版依据排在「学习科学」之前，进页面就能看到');
+  assert.ok(MAP_SRC.includes('最上方「本版更新依据」'), '页面说明要指向新分类');
+});
+
+test('T189 原理页：五条结论覆盖提问、模块、分流、界面、错因', () => {
+  const begin = MAP_SRC.indexOf('// ---- 本版更新依据');
+  const end = MAP_SRC.indexOf('// ---- 学习科学 ----');
+  assert.ok(begin > 0 && end > begin, '本版依据条目块存在');
+  const block = MAP_SRC.slice(begin, end);
+  ['low-cue', 'module-rep', 'fade-path', 'lean-ui', 'error-cause'].forEach(function (id) {
+    assert.ok(block.includes("id: '" + id + "', cat: 'release'"), id + ' 条目缺失');
+  });
+  assert.equal((block.match(/cat: 'release'/g) || []).length, 5, '恰好五条本版依据');
+  const grades = block.match(/g: '(hi|mid|warn)'/g) || [];
+  assert.ok(grades.length >= 10, '每条至少两条带分级的出处，实际 ' + grades.length);
+  assert.ok(!/g: '(?!hi|mid|warn)[a-z]+'/.test(block), '证据分级只用 hi/mid/warn');
+  ['Carpenter & DeLosh 2006', 'Kang, McDermott & Roediger 2007',
+    'Chi, Feltovich & Glaser 1981', 'Kalyuga, Ayres, Chandler & Sweller 2003',
+    'Harp & Mayer 1998', 'Dunlosky et al. 2013'].forEach(function (ref) {
+    assert.ok(block.includes(ref), '缺少核实过的出处：' + ref);
+  });
+});
+
+test('T195 原理页：功能↔依据映射同步到本版改动', () => {
+  const tail = MAP_SRC.slice(MAP_SRC.indexOf("id: 'product-map'"));
+  ['不给线索、开放式主动回忆', '知识卡闭环', '建构与提取分流',
+    '卡面标签可定制', '两次判断与错因定向补卡'].forEach(function (s) {
+    assert.ok(tail.includes(s), '映射表缺少：' + s);
+  });
+  assert.ok(!tail.includes('提示后才给选项'), '映射表不再宣传线索 / 候选项');
+  const block = MAP_SRC.slice(MAP_SRC.indexOf('// ---- 本版更新依据'), MAP_SRC.indexOf('// ---- 学习科学 ----'));
+  assert.ok(block.includes('不给线索、开放式主动回忆'), '本版做法句改为自由回忆');
+  assert.ok(!block.includes('展开一级表征线索'), '本版依据不再描述线索阶梯');
+});

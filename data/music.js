@@ -21,6 +21,7 @@ window.SUBJECTS.music = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 音与音高 ====================
     F('pi01', 'pitch', '音的四大属性',
@@ -219,6 +220,8 @@ D.C. al Fine（从头反复至 Fine 结束）；D.S. al Coda（从 ♬ 记号反
     ke05: R`升号调看最后一个升号上方半音定主音；降号调看倒数第二个降号。`,
     in04: R`转位级数和为 9：三度转六度；纯音程转位仍纯，大小互换、增减互换。`
   };
+
+
 
   return { id: 'music', group: 'hobby', name: '乐理', short: '乐理', kind: 'qa', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['pitch', 'notate', 'rhythm', 'interval', 'key', 'chord', 'term'] };
 })();

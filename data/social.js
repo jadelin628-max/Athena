@@ -20,6 +20,7 @@ window.SUBJECTS.social = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 基础原则 ====================
     F('ba01', 'base', '社交的核心：尊重与分寸感',
@@ -213,6 +214,8 @@ window.SUBJECTS.social = (function () {
     di02: R`敬酒杯口低于对方表示尊敬；不强劝酒——失态一次，几年经营归零。`,
     gi02: R`人情不是记账式等价交换：心意与持续的轻量维护比一次等价回礼更维系关系。`
   };
+
+
 
   return { id: 'social', name: '社交礼仪', short: '社交', kind: 'qa', group: 'hobby', CATS: CATS, DATA: DATA, META: META, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['base', 'comm', 'work', 'dine', 'online', 'gift'] };
 })();

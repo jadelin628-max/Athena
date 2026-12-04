@@ -262,6 +262,87 @@
     return lo === hi ? String(lo) : lo + '–' + hi;
   }
 
+  // ---------------- T189 第 5 条：统计页按学习路径分流 ----------------
+  // 建构会话不打分、不写 DB.cards、不计今日复习数。若照旧只摆 FSRS 数字，建构期的用户
+  // 会看到「今日 0 张 / 待复习 0 张」以为坏了。这里先说清当前走哪条路、建构走到哪一步，
+  // 再声明下方数字只统计提取练习；两套口径各看各的，绝不混算。
+  function pathDateText(t) {
+    if (!t) return '';
+    const d = new Date(Number(t));
+    return isNaN(d.getTime()) ? '' : fmtDate(d);
+  }
+
+  function renderPathOverview() {
+    const box = el('div', 'stat-card path-overview');
+    const st = constructRead();
+    const sid = currentSubjectId;
+    const allIds = Object.keys(subjectList());
+    const sub = subjectState(st, sid);
+    const isConstruct = sub.mode === 'construct';
+    const prog = progressOf(st, sid);
+    const s = stats();
+    const name = (subjectList()[sid] && subjectList()[sid].name) || sid;
+
+    box.appendChild(el('div', 'mini-label', '当前学习路径'));
+    const head = el('div', 'path-overview-head');
+    head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
+    head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
+      isConstruct ? '建构中' : '按间隔复习'));
+    box.appendChild(head);
+
+    const kpi = function (label, val) {
+      const c = el('div', 'stat-kpi');
+      c.appendChild(el('strong', null, String(val)));
+      c.appendChild(el('span', 'muted', label));
+      return c;
+    };
+    const ov = el('div', 'stat-overview');
+    if (isConstruct) {
+      ov.appendChild(kpi('起步章已走完', prog.done + '/' + prog.total));
+      ov.appendChild(kpi('建构完成度', prog.pct + '%'));
+      ov.appendChild(kpi('本轮剩余', prog.remaining + ' 张'));
+      ov.appendChild(kpi('当前轮次', '第 ' + prog.pass + ' 轮'));
+    } else {
+      ov.appendChild(kpi('今日已复习', todayReviewed() + ' 张'));
+      ov.appendChild(kpi('待复习', s.due + ' 张'));
+      ov.appendChild(kpi('平均掌握度', s.avg + '%'));
+    }
+    box.appendChild(ov);
+
+    if (isConstruct) {
+      box.appendChild(el('p', 'muted', '这一科正在按「读懂 → 解释 → 补全 → 辨别 → 独立回想」搭结构：起步章全部走完五个阶段、每张卡连续 ' + INDEPENDENT_TARGET + ' 次不靠提示独立成功，再由你确认，才算建构完成。'));
+      box.appendChild(el('p', 'muted', '建构阶段不打分、不换算掌握度，也不计入今日复习数。下面的学习报告、负载预测、记忆趋势与学习日历统计的仍是提取练习历史；建构进度以上面四个数字为准，两套口径不混算。'));
+      if (graduateEligible(st, sid)) {
+        const g = el('button', 'btn small primary', '完成建构，转入提取练习');
+        g.setAttribute('data-action', 'cgraduate');
+        box.appendChild(g);
+      }
+    } else if (sub.graduatedAt) {
+      box.appendChild(el('p', 'muted', '这一科已于 ' + pathDateText(sub.graduatedAt) + ' 完成初学建构并转入提取练习。建构时的独立成功没有换算成掌握度或稳定性，下面的数字从转入之后的评分开始累计，属于正常现象。'));
+    } else {
+      box.appendChild(el('p', 'muted', '这一科走的是常规的到期复习 + 重点队列；下面的学习报告、负载预测、记忆趋势与学习日历都按评分记录统计。'));
+    }
+
+    const constructIds = allIds.filter(function (id) { return modeOf(st, id) === 'construct'; });
+    const graduatedIds = allIds.filter(function (id) { return subjectState(st, id).graduatedAt > 0; });
+    if (constructIds.length) {
+      const list = el('div', 'path-subject-list');
+      constructIds.forEach(function (id) {
+        const p = progressOf(st, id);
+        const row = el('div', 'path-subject-row');
+        row.appendChild(el('span', null, (subjectList()[id] && subjectList()[id].name) || id));
+        row.appendChild(el('span', 'muted', '初学建构 · ' + p.done + '/' + p.total + '（' + p.pct + '%）'));
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+    }
+    box.appendChild(el('p', 'muted', '共 ' + allIds.length + ' 科：' + constructIds.length + ' 科建构中、' + graduatedIds.length + ' 科已建构毕业、其余 ' + Math.max(0, allIds.length - constructIds.length - graduatedIds.length) + ' 科走提取练习。路径按科目独立，切换不影响已积累的复习记录。'));
+    const cfg = el('button', 'btn small', '在设置里切换学习路径');
+    cfg.setAttribute('data-action', 'pathcfg');
+    box.appendChild(cfg);
+    return box;
+  }
+
   function renderStatistics() {
     const app = document.getElementById('app');
     const wrap = el('div', 'principles-wrap');
@@ -270,11 +351,15 @@
     const s = stats();
     const sc = stateCounts();
 
+    // —— 学习路径总览（T189 第 5 条：先讲清当前口径，再看下面的 FSRS 数字）——
+    wrap.appendChild(el('h3', null, '学习路径'));
+    wrap.appendChild(renderPathOverview());
+
     // —— 学习报告（日/周/月/年聚合）——
     wrap.appendChild(el('h3', null, '学习报告'));
     wrap.appendChild(renderStudyReport());
 
-    // —— 自测统计（T51：可配置队列 + 表现差入重学；记录见 DB.log.quiz）——
+    // —— 自测统计（可配置队列 + 回炉 / Again 入队；记录见 DB.log.quiz）——
     // 聚合窗口跟随上方「学习报告」周期 chips（日报/周报/月报/年报）
     wrap.appendChild(el('h3', null, '自测统计'));
     const qDays = REPORT_DAYS[reportPeriod];
@@ -282,22 +367,22 @@
     const qWin = quizLogStats(DB.log && DB.log.quiz, Date.now() - qDays * DAY);
     const qCard = el('div', 'stat-card');
     if (!qAll.n) {
-      qCard.appendChild(el('p', 'muted', '还没有自测记录——二级功能栏「自测」（卡片模块）与错题模块的「自测」都可先配置数量 / 章节 / 难度 / 掌握度范围，再抽题；做完给出成绩、章节表现、用时与预测差距。'));
+      qCard.appendChild(el('p', 'muted', '还没有自测记录——二级功能栏「自测」（卡片模块）按范围抽卡，正面回忆、翻面自评；错题模块的「自测」按范围抽错题，正面重做、翻面看解析、四档自评。做完给出回忆率 / 完全做对率 / 章节表现 / 用时与入队清单。'));
     } else {
       const qkpi = function (label, val) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label)); return c; };
       const qov = el('div', 'stat-overview');
       qov.appendChild(qkpi('自测次数（近 ' + qDays + ' 天）', qWin.n));
-      qov.appendChild(qkpi('自测题数', qWin.totalQ + ' 题'));
-      qov.appendChild(qkpi('平均正确率', (qWin.acc == null ? '—' : qWin.acc + '%')));
-      qov.appendChild(qkpi('平均每题', qWin.totalQ ? Math.round(qWin.msAvg / 1000) + ' 秒' : '—'));
-      qov.appendChild(qkpi('表现差提前入队', qWin.queued + ' 张'));
+      qov.appendChild(qkpi('自测张数', qWin.totalQ + ' 张'));
+      qov.appendChild(qkpi('平均自评正确率', (qWin.acc == null ? '—' : qWin.acc + '%')));
+      qov.appendChild(qkpi('平均每张', qWin.totalQ ? Math.round(qWin.msAvg / 1000) + ' 秒' : '—'));
+      qov.appendChild(qkpi('入队张数', qWin.queued + ' 张'));
       qCard.appendChild(qov);
-      qCard.appendChild(el('p', 'muted', '全部历史：' + qAll.n + ' 次 · ' + qAll.totalQ + ' 题 · 正确率 ' + (qAll.acc == null ? '—' : qAll.acc + '%') + '（知识卡 ' + qAll.byMode.cards.n + ' 次 / 错题 ' + qAll.byMode.wrong.n + ' 次）'));
-      qCard.appendChild(el('p', 'muted', '「表现差」＝单题答错，或整场正确率 < ' + QUIZ_WEAK_ACC + '%：这些题按「提前复习」进入重学队列——只把到期时间移到现在，不动记忆历史。'));
+      qCard.appendChild(el('p', 'muted', '全部历史：' + qAll.n + ' 次 · ' + qAll.totalQ + ' 张 · 自评正确率 ' + (qAll.acc == null ? '—' : qAll.acc + '%') + '（知识卡 ' + qAll.byMode.cards.n + ' 次 / 错题 ' + qAll.byMode.wrong.n + ' 次）'));
+      qCard.appendChild(el('p', 'muted', '知识卡自测：抽卡自评，回忆率＝良好＋简单；只有「再来一次」的卡进入学习页重点队列。错题自测：按不会 / 思路错 / 算错 / 会做对自评；不会 / 思路错回炉并提前到期，可选关联知识点卡入重点队列。两者都不写评分日志、不改 FSRS 参数。'));
     }
     wrap.appendChild(qCard);
     if (qAll.n) {
-      wrap.appendChild(sparkTrend('自测正确率（%）', qAll.list.map(function (r) { return { label: fmtDate(new Date(r.t)), value: r.pct }; }), '#7C5CD6', '%', 100));
+      wrap.appendChild(sparkTrend('自测自评正确率（%）', qAll.list.map(function (r) { return { label: fmtDate(new Date(r.t)), value: r.pct }; }), '#7C5CD6', '%', 100));
     }
 
     // —— 未来负载预测 ——
@@ -420,7 +505,7 @@
     }
 
     // —— 记忆状态分布 ——
-    wrap.appendChild(el('h3', null, '记忆状态分布（共 ' + s.total + ' 张 · 平均掌握 ' + s.avg + '%）'));
+    wrap.appendChild(el('h3', null, '记忆状态分布（共 ' + s.total + ' 张 · 平均掌握 ' + s.avg + '% · 按重要度加权）'));
     const sd = el('div', 'stat-card');
     [['新卡', sc.fresh], ['学习中', sc.learn], ['复习中', sc.review], ['已毕业', sc.grad]].forEach(function (p) {
       const row = el('div', 'cat-bar-row');

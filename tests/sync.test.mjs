@@ -535,6 +535,34 @@ test('store.importDB 往返：log.quiz 逐字段保留（含嵌套 byCat/weak/qu
   assert.deepEqual(plain(db.settings.quizCfg.wrong), { count: 50, cats: [], diff: [1, 5], mastery: [0, 100] });
 });
 
+test('store.importDB 往返：卡片正文逐字段保留，旧档 struct 与常考题型字段静默忽略', () => {
+  const ctx = newStoreCtx();
+  const payload = {
+    schemaVersion: 1, updatedAt: 999, cards: {}, settings: {}, log: {},
+    cardOverrides: {
+      c1: {
+        title: '改过的标题', front: '改过的正面', back: '改过的答案', cat: 'limit', star: 4,
+        struct: { applicability: ['旧档模块'], procedure: ['旧步骤'] },
+        examType: '旧常考题型', unknownField: ['不该进来'],
+        examples: [{ q: '例 1', a: '答 1' }, null, { a: '缺题面' }]
+      },
+      c2: { struct: { conditions: [1, null, '  '] } }
+    },
+    custom: {
+      cu1: { id: 'cu1', title: '自建', front: 'F', back: 'B', struct: { procedure: ['先求导', '再代入'] } }
+    }
+  };
+  ctx.__t12.importDB(JSON.stringify(payload));
+  const db = plain(ctx.DB);
+  assert.deepEqual(db.cardOverrides.c1, {
+    title: '改过的标题', front: '改过的正面', back: '改过的答案', cat: 'limit', star: 4,
+    examples: [{ q: '例 1', a: '答 1' }]
+  }, '正文覆盖逐字段保留；struct / examType / 未知字段与非法例题不回写');
+  assert.equal(db.cardOverrides.c2, undefined, '只有非法 struct 的覆盖块整块丢弃');
+  assert.deepEqual(db.custom.cu1, { id: 'cu1', cat: '?', title: '自建', front: 'F', back: 'B' },
+    '自建卡只保留正文五字段，旧档 struct 不回写');
+});
+
 test('store.importDB 往返：超过 200 条的自测记录只保留最新 200 条', () => {
   const ctx = newStoreCtx();
   const quiz = [];

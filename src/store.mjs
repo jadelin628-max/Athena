@@ -1,10 +1,16 @@
   function subjectList() { return window.SUBJECTS || {}; }
+  // 卡片只有 { id, cat, title, front, back }（可选 ctype / archived），无结构分区。
+  // 提问引擎对所有卡只有一条自由回忆路径，不存在「新流程 / 旧流程」分支。
+  function componentsOf(id) {
+    return DATA.find(function (x) { return x.id === id; }) || null;
+  }
   // 学科图标（assets/subject_icon/，无对应图则回退 emoji）
   const SUBJECT_ICON_URLS = {
     math3: 'assets/subject_icon/icon-math.svg',
     econ: 'assets/subject_icon/icon-economics.svg',
     stats: 'assets/subject_icon/icon-statistics.svg',
     politics: 'assets/subject_icon/icon-politics.svg',
+    en: 'assets/subject_icon/icon-en.svg',
     corp: 'assets/subject_icon/icon-corp.svg',
     inv: 'assets/subject_icon/icon-inv.svg',
     music: 'assets/subject_icon/icon-music.svg',
@@ -59,44 +65,6 @@
   function dbKey() { return currentSubjectId + '_formula_srs_v1'; }
   function sessionKey() { return currentSubjectId + '_formula_session_v2'; }
 
-  // ===== BEGIN TESTABLE beginner helpers =====
-  // 初学者模式纯函数：把 beginner 配置解析成「当前科可用」的章节集合。
-  // 不依赖 DOM / DB / 全局，可被 tests/beginner.test.mjs 抽取求值。
-  function beginnerCatKeys(subj) {
-    if (!subj) return [];
-    return (Array.isArray(subj.ORDER) && subj.ORDER.length) ? subj.ORDER.slice() : Object.keys(subj.CATS || {});
-  }
-  // 推荐起步章：BEGINNER 中仍合法的键；否则 ORDER 前两章
-  function beginnerRecCats(subj) {
-    const all = beginnerCatKeys(subj);
-    const valid = {};
-    all.forEach(function (k) { valid[k] = true; });
-    let rec = (subj && Array.isArray(subj.BEGINNER)) ? subj.BEGINNER.filter(function (k) { return valid[k]; }) : [];
-    if (!rec.length) rec = all.slice(0, 2);
-    return rec;
-  }
-  // 解析 beginner 配置 → { on, cats }：
-  // - 跨科残留（sid 与当前科不一致）或非法/过期 catKey 一律丢弃
-  // - 剩余为空时自愈到 BEGINNER 或 ORDER 前两章（避免「全挡」）
-  // - on 只看 beg.on；cats 恒为当前科合法非空集合（除非该科无章节）
-  function resolveBeginner(beg, subj, subjId) {
-    const all = beginnerCatKeys(subj);
-    const valid = {};
-    all.forEach(function (k) { valid[k] = true; });
-    const rec = beginnerRecCats(subj);
-    const on = !!(beg && beg.on);
-    let cats = [];
-    const sidMismatch = !!(beg && beg.sid && subjId && beg.sid !== subjId);
-    if (!sidMismatch && beg && Array.isArray(beg.cats)) {
-      const seen = {};
-      beg.cats.forEach(function (k) {
-        if (valid[k] && !seen[k]) { seen[k] = true; cats.push(k); }
-      });
-    }
-    if (!cats.length) cats = rec.slice();
-    return { on: on, cats: cats };
-  }
-  // ===== END TESTABLE beginner helpers =====
 
   // 把总体掌握度写进左上角学科选择器内的百分比徽标（每轮渲染随统计刷新）
   function updateBrand() {
@@ -142,7 +110,7 @@
   //   仅「手动录入 + 自行关联知识点」的知识卡错题开启；「例题标入错题」一律为 0——
   //   例题评分只影响错题卡自身，不再改动关联知识点卡的记忆状态（v2.1.0 依据用户决定下线该联动）。
   //   旧数据无此字段 → sanitizeWrongCard 补 1，保持历史行为不被静默改写。
-  function defaultWrongCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, kind: '错题', q: '', a: '', a2: '', src: '', linked: [], errType: '', lastSolveMs: 0, hist: [], lastR: 0, ivlR: 0, linkedMastery: 1 }; }
+  function defaultWrongCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, kind: '错题', q: '', a: '', a2: '', src: '', linked: [], errType: '', lastSolveMs: 0, hist: [], lastR: 0, ivlR: 0, linkedMastery: 1, notes: '' }; }
   function sanitizeWrongCard(w) {
     const out = defaultWrongCard();
     if (w && typeof w === 'object') {
@@ -157,6 +125,7 @@
       // 联动开关：仅显式 0（例题来源）关闭；缺失/非法（旧数据、NaN）一律补 1 —— 历史行为不被静默改写
       out.linkedMastery = (w.linkedMastery === 0) ? 0 : 1;
       if (typeof w.errType === 'string') out.errType = w.errType;
+      if (typeof w.notes === 'string') out.notes = w.notes;
       if (Array.isArray(w.hist)) out.hist = w.hist.map(function (h) { return { t: h.t, m: h.m }; });
       if (w.state === 'new' || w.state === 'learning' || w.state === 'relearning' || w.state === 'review') out.state = w.state;
     }
@@ -203,7 +172,83 @@
   // 全局值存 athena_global_prefs_v1（跨科共享）；本课值存各科 DB.settings。
   // 作用域标记存 DB.settings.prefScope（每科独立选择跟全局还是用本课值）。
   const GLOBAL_PREFS_KEY = 'athena_global_prefs_v1';
-  const PREF_OVERLAP_KEYS = ['goalTitle', 'examDate', 'dailyNew', 'queueOrder', 'fdr', 'bareRecall', 'targetS', 'targetLinkExam'];
+  // T190 第 6 条：界面 / 外观类设置一律走独立的全局外观键，不再参与「本课 | 全局」作用域。
+  // cardBadges 从 PREF_OVERLAP_KEYS 移出；prefDefaults 里保留它只是为了迁移旧存档。
+  const PREF_OVERLAP_KEYS = ['goalTitle', 'examDate', 'dailyNew', 'queueOrder', 'importanceThreshold', 'fdr', 'bareRecall', 'targetS', 'targetLinkExam'];
+
+  // T189 第 3 条：卡面上方的数据标签由用户自由勾选。这里只定义「有哪些标签」与合法值，
+  // 不掺进任何学习算法参数；显示与否不影响队列、评分与 FSRS。
+  const CARD_BADGE_DEFS = [
+    { key: 'cat', label: '章节', tip: '这张卡属于哪一章' },
+    { key: 'queue', label: '重点队列', tip: '这张卡在重点队列里的位置' },
+    { key: 'first', label: '今日新学', tip: '今天第一次进入复习规划' },
+    { key: 'mastery', label: '掌握度', tip: '百分比与进度条' },
+    { key: 'star', label: '星级', tip: '重点程度标记' },
+    { key: 'sched', label: '复习间隔', tip: '间隔天数、遗忘次数、记忆强度' }
+  ];
+  const CARD_BADGE_KEYS = CARD_BADGE_DEFS.map(function (d) { return d.key; });
+  const CARD_BADGE_DEFAULT = CARD_BADGE_KEYS.slice();
+  const CARD_BADGE_MINIMAL = ['cat'];
+
+  function sanitizeCardBadges(raw) {
+    // 非数组＝没设过，回退「全部显示」；空数组是合法选择（一个标签都不显示）。
+    if (!Array.isArray(raw)) return CARD_BADGE_DEFAULT.slice();
+    const out = [];
+    raw.forEach(function (k) {
+      if (typeof k === 'string' && CARD_BADGE_KEYS.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k);
+    });
+    return out;
+  }
+
+  // ===== T190 第 6 条：界面与外观（单一全局键，不分科目） =====
+  const APPEARANCE_KEY = 'athena_appearance_v1';
+
+  // 学习页 / 错题页顶部那条「今天已学习 x 张」等数据，也由用户逐项勾选。
+  // 除原来的六项外，补充重点队列、掌握度、毕业、倒计时、错题等可选数据。
+  const STATS_TAG_DEFS = [
+    { key: 'todayReviewed', label: '今日已学张数', tip: '今天评过分的去重卡片数' },
+    { key: 'todayNew', label: '今日新学', tip: '今天第一次进入复习规划的卡' },
+    { key: 'todayMin', label: '今日学习时长', tip: '今天累计在前台学习的分钟数' },
+    { key: 'due', label: '待复习', tip: '已到期等待复习的卡' },
+    { key: 'incompleteNew', label: '未学完新卡', tip: '已进入学习步进但还没毕业的卡' },
+    { key: 'total', label: '卡片总计', tip: '当前科目的知识点总数' },
+    { key: 'active', label: '重点队列', tip: '高优先级队列里还剩几张' },
+    { key: 'avg', label: '平均掌握度', tip: '全科掌握度百分比' },
+    { key: 'graduated', label: '已稳固', tip: '稳定度达到毕业目标的卡' },
+    { key: 'freshNew', label: '未学新卡', tip: '仍是新卡状态、尚未学过的卡' },
+    { key: 'goal', label: '距目标天数', tip: '设置目标日期后显示倒计时' },
+    { key: 'lapses', label: '累计遗忘', tip: '全科累计遗忘次数' },
+    { key: 'todayWrong', label: '今日错题重做', tip: '今天重做完的错题数' },
+    { key: 'wrongDue', label: '到期错题', tip: '错题本里今天该重做的题' },
+    { key: 'wrongAvg', label: '错题平均掌握', tip: '错题本平均掌握度' },
+    { key: 'wrongTotal', label: '错题总计', tip: '错题本收录的题目总数' }
+  ];
+  const STATS_TAG_KEYS = STATS_TAG_DEFS.map(function (d) { return d.key; });
+  const STATS_TAG_DEFAULT = [
+    'todayReviewed', 'todayNew', 'todayMin', 'due', 'incompleteNew', 'total', 'active'
+  ];
+  const STATS_TAG_MINIMAL = ['todayReviewed', 'due'];
+
+  function sanitizeStatsTags(raw) {
+    if (!Array.isArray(raw)) return STATS_TAG_DEFAULT.slice();
+    const out = [];
+    raw.forEach(function (k) {
+      if (typeof k === 'string' && STATS_TAG_KEYS.indexOf(k) >= 0 && out.indexOf(k) < 0) out.push(k);
+    });
+    return out;
+  }
+
+  /** 外观偏好净化：只认两份白名单，非法值一律回退；空数组是合法选择。 */
+  function appearanceSanitize(raw) {
+    const r = (raw && typeof raw === 'object') ? raw : {};
+    return {
+      v: 1,
+      cardBadges: sanitizeCardBadges(r.cardBadges),
+      statsTags: sanitizeStatsTags(r.statsTags),
+      theme: r.theme === 'dark' ? 'dark' : 'light',
+      immersive: !!r.immersive
+    };
+  }
 
   function prefDefaults() {
     return {
@@ -211,11 +256,23 @@
       examDate: '',
       dailyNew: 10,
       queueOrder: 'review', // 学习顺序：review = 先复习（历史行为）/ new = 先新学
+      importanceThreshold: '4', // 重点队列阈值：'5' | '4' | '3' | '0'（0 = 停用重要度路径）
       fdr: 0.9,
       bareRecall: false,
       targetS: TARGET_S_DEFAULT,
-      targetLinkExam: true
+      targetLinkExam: true,
+      cardBadges: CARD_BADGE_DEFAULT.slice()
     };
+  }
+
+  // 作用域也随全局偏好共享一份：任一科目选「全局」，切换科目后仍是全局。
+  function prefScopeSanitize(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    PREF_OVERLAP_KEYS.forEach(function (k) {
+      if (raw[k] === 'global' || raw[k] === 'subject') out[k] = raw[k];
+    });
+    return out;
   }
 
   function prefSanitizeGlobal(raw) {
@@ -226,10 +283,13 @@
       examDate: (typeof r.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.examDate)) ? r.examDate : '',
       dailyNew: (typeof r.dailyNew === 'number' && isFinite(r.dailyNew)) ? Math.max(0, Math.min(99, Math.round(r.dailyNew))) : d.dailyNew,
       queueOrder: r.queueOrder === 'new' ? 'new' : d.queueOrder,
+      importanceThreshold: ['0', '3', '4', '5'].indexOf(r.importanceThreshold) >= 0 ? r.importanceThreshold : d.importanceThreshold,
       fdr: (typeof r.fdr === 'number' && r.fdr >= 0.8 && r.fdr <= 0.98) ? r.fdr : d.fdr,
       bareRecall: r.bareRecall == null ? d.bareRecall : !!r.bareRecall,
       targetS: (typeof r.targetS === 'number' && isFinite(r.targetS)) ? Math.max(7, Math.min(730, Math.round(r.targetS))) : d.targetS,
-      targetLinkExam: r.targetLinkExam == null ? d.targetLinkExam : !!r.targetLinkExam
+      targetLinkExam: r.targetLinkExam == null ? d.targetLinkExam : !!r.targetLinkExam,
+      cardBadges: sanitizeCardBadges(r.cardBadges),
+      scope: prefScopeSanitize(r.scope)
     };
   }
 
@@ -334,6 +394,34 @@
   }
   // ===== END TESTABLE quiz persistence helpers =====
 
+  // 外观偏好只有一份全局值：切科目不变化、不写 DB、不进云同步载荷。
+  // 旧存档没有这个键时，把此前按本课 / 全局作用域存的 cardBadges 迁移过来一次。
+  function loadAppearance() {
+    if (typeof window !== 'undefined' && window.__appearance) {
+      return appearanceSanitize(window.__appearance);
+    }
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(APPEARANCE_KEY)); } catch (e) {}
+    if (!raw || typeof raw !== 'object') {
+      let legacy = null;
+      try { legacy = prefGet('cardBadges'); } catch (e) {}
+      // T190 第 6 条：旧档没有外观键时，把旧主题键一并迁移过来，避免首次启动被强行打回浅色。
+      let legacyTheme = null;
+      try { legacyTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+      raw = { cardBadges: legacy, theme: legacyTheme === 'dark' ? 'dark' : 'light' };
+    }
+    const p = appearanceSanitize(raw);
+    if (typeof window !== 'undefined') window.__appearance = p;
+    return p;
+  }
+
+  function saveAppearance(patch) {
+    const next = appearanceSanitize(Object.assign({}, loadAppearance(), patch || {}));
+    if (typeof window !== 'undefined') window.__appearance = next;
+    try { localStorage.setItem(APPEARANCE_KEY, JSON.stringify(next)); } catch (e) {}
+    return next;
+  }
+
   function loadGlobalPrefs() {
     if (typeof window !== 'undefined' && window.__globalPrefs) {
       return prefSanitizeGlobal(window.__globalPrefs);
@@ -353,6 +441,10 @@
   }
 
   function prefScope(key) {
+    // T233：作用域优先读全局共享表；没有记录时回退旧存档的本课 prefScope。
+    const g = loadGlobalPrefs();
+    const shared = g && g.scope;
+    if (shared && (shared[key] === 'global' || shared[key] === 'subject')) return shared[key];
     return prefResolveScope(DB && DB.settings && DB.settings.prefScope, key);
   }
 
@@ -369,13 +461,24 @@
     if (!DB || !DB.settings) return null;
     if (!DB.settings.prefScope || typeof DB.settings.prefScope !== 'object') DB.settings.prefScope = {};
     DB.settings.prefScope[key] = sc;
+    // 作用域本身全局共享：在任一科目切「全局」，其余科目看到的也是「全局」。
+    const sharedScope = Object.assign({}, (loadGlobalPrefs().scope || {}));
+    sharedScope[key] = sc;
     if (sc === 'global') {
-      saveGlobalPrefs((function () { const o = {}; o[key] = value; return o; })());
+      saveGlobalPrefs((function () { const o = {}; o[key] = value; o.scope = sharedScope; return o; })());
     } else {
       DB.settings[key] = value;
+      saveGlobalPrefs({ scope: sharedScope });
     }
     return prefGet(key);
   }
+
+  // T190 第 6 条：卡面标签与顶部数据条标签都只读「界面与外观」这一份全局值。
+  // 学习页、错题页、设置页共用同一读取口径，不会出现「设置里勾了、界面没变」。
+  function cardBadgesShown() { return loadAppearance().cardBadges; }
+  function badgeOn(key) { return cardBadgesShown().indexOf(key) >= 0; }
+  function statsTagsShown() { return loadAppearance().statsTags; }
+  function statsTagOn(key) { return statsTagsShown().indexOf(key) >= 0; }
 
   function normalizeDB(raw) {
     DB = (raw && typeof raw === 'object') ? raw : { cards: {}, settings: {}, log: {} };
@@ -395,6 +498,8 @@
     //   旧 90 天半衰期 ≈ 90/K ≈ 1 天稳定度，语义已变：直接采用新默认值（不再沿用旧数值，避免误把「半衰期天」当「稳定度天」）。
     if (DB.settings.targetS == null) DB.settings.targetS = TARGET_S_DEFAULT;
     if (DB.settings.targetH != null) delete DB.settings.targetH;
+    // 初学者模式已删除（T232）：旧存档里的 beginner 配置一并清掉，不再参与任何过滤。
+    if (DB.settings.beginner != null) delete DB.settings.beginner;
     if (DB.settings.targetLinkExam == null) DB.settings.targetLinkExam = true;
     if (DB.settings.fdr == null) DB.settings.fdr = 0.9; // 期望保留率（FSRS 间隔目标，设置可调 0.80–0.98）
     if (DB.settings.goalTitle == null) DB.settings.goalTitle = GOAL_DEFAULT;
@@ -402,14 +507,6 @@
     if (!DB.settings.prefScope || typeof DB.settings.prefScope !== 'object') DB.settings.prefScope = {};
     // 自测范围配置（v2.1.0 起）：缺省/非法一律回退默认并夹取（不抛错），老库（无此键）加载后照常自测
     DB.settings.quizCfg = storeQuizCfg(DB.settings.quizCfg);
-    // 初学者模式自愈：cats 必须与当前科 CATS 对齐——
-    // 教材化整科重置改过 catKey、或 cats 混入他科/旧键时，过滤集合会全挡或全放。
-    // 解析时丢弃非法键并回退推荐起步章；写回 sid 供下次切科识别跨科残留。
-    {
-      const b = (DB.settings.beginner && typeof DB.settings.beginner === 'object') ? DB.settings.beginner : null;
-      const r = resolveBeginner(b, BASE_SUBJ, currentSubjectId);
-      DB.settings.beginner = { on: !!(b && b.on), cats: r.cats, sid: currentSubjectId };
-    }
     if (!DB.log) DB.log = {};
     if (!DB.log.counts) DB.log.counts = {}; // 每日完成量分类计数（n 新学 / r 复习 / w 错题重做）
     if (!Array.isArray(DB.log.revlogs)) DB.log.revlogs = []; // 评分日志（FSRS 训练数据地基，v1.44.0 起）
@@ -418,6 +515,7 @@
     if (!DB.custom) DB.custom = {};
     if (!DB.cardOverrides) DB.cardOverrides = {};
     if (!DB.customRel) DB.customRel = {};
+    if (!DB.bankNotes || typeof DB.bankNotes !== 'object') DB.bankNotes = {};
     // 错题卡调度迁移（v1.16.0 重置为纯复习态）：学习/重学态 → 复习态；难题分类废除
     Object.keys(DB.wrongs).forEach(function (wid) {
       const w = DB.wrongs[wid];
@@ -453,7 +551,11 @@
       }
     }
     saveDB(true); // 加载时的规范化回写不是数据修改：保留原 updatedAt，否则「最后打开时间」会冒充数据版本、破坏云同步的新旧判断
+    dbSubjectId = currentSubjectId; // 这一份 DB 属于哪个学科：切科未加载完时 UI 不能先渲染
   }
+  // 切科时 DATA 先换、DB 还在异步加载（新科首次打开走 IndexedDB）——
+  // 这一帧渲染会拿不到卡片记录（isDue 读 undefined.state），跳过等加载回调再渲染。
+  function dbReadyForCurrent() { return !!DB && dbSubjectId === currentSubjectId; }
   function loadDBAsync() {
     return new Promise(function (resolve) {
       let local = null;
@@ -476,32 +578,32 @@
       .filter(function (f) { return !f.archived && !(ov[f.id] && ov[f.id].hidden); })
       .map(function (f) {
         const o = ov[f.id] || {};
-        return {
-          id: f.id,
-          cat: (o.cat != null) ? o.cat : f.cat,
-          title: (o.title != null) ? o.title : f.title,
-          front: (o.front != null) ? o.front : f.front,
-          back: (o.back != null) ? o.back : f.back
-        };
+        // Object.assign 透传整张卡；用户覆盖只改 title / front / back / cat 这几个字段。
+        const c = Object.assign({}, f);
+        if (o.cat != null) c.cat = o.cat;
+        if (o.title != null) c.title = o.title;
+        if (o.front != null) c.front = o.front;
+        if (o.back != null) c.back = o.back;
+        return c;
       });
     if (DB && DB.custom) {
       Object.keys(DB.custom).forEach(function (id) {
         const c = DB.custom[id];
         if (c && c.id && typeof c.title === 'string' && typeof c.front === 'string' && typeof c.back === 'string') {
-          DATA.push({ id: c.id, cat: c.cat || '?', title: c.title, front: c.front, back: c.back });
+          const n = Object.assign({}, c);
+          if (!n.cat) n.cat = '?';
+          DATA.push(n);
         }
       });
     }
 
-    // META：star / examType 覆盖
+    // META：star 覆盖。T190 第 1 条：「常考题型」作为卡片字段已删除，
+    // META[1] 仅保留给历史数据兼容，界面不再展示、也不再接受编辑覆盖。
     META = {};
     Object.keys(subj.META || {}).forEach(function (id) {
       const base = subj.META[id] || [3, '综合计算与应用'];
       const o = ov[id] || {};
-      META[id] = [
-        (o.star != null) ? o.star : base[0],
-        (o.examType != null) ? o.examType : base[1]
-      ];
+      META[id] = [(o.star != null) ? o.star : base[0], base[1]];
     });
 
     // EXAMPLE：例题整段覆盖
@@ -533,9 +635,10 @@
   // 手动录入知识点（自建卡）：写入 DB.custom + DB.cards，立即合成进 DATA
   function saveCustomCard(title, front, back, cat, relList) {
     const t = (title || '').trim(), f = (front || '').trim(), b = (back || '').trim();
-    if (!t || !f || !b) { toast('标题、提示、答案不能为空'); return false; }
+    if (!t || !f || !b) { toast('标题、提示与答案不能为空'); return false; }
     const id = 'cu_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-    DB.custom[id] = { id: id, cat: cat || Object.keys(CATS)[0], title: t, front: f, back: b };
+    const cardObj = { id: id, cat: cat || Object.keys(CATS)[0], title: t, front: f, back: b };
+    DB.custom[id] = cardObj;
     DB.cards[id] = defaultCard();
     if (relList && relList.length) DB.customRel[id] = relList;
     refreshData();
@@ -553,7 +656,7 @@
     if (typeof o.back === 'string') out.back = o.back;
     if (typeof o.cat === 'string') out.cat = o.cat;
     if (typeof o.star === 'number') out.star = o.star;
-    if (typeof o.examType === 'string') out.examType = o.examType;
+    // examType（常考题型）已删除：旧的覆盖数据在此静默忽略，不回写、不展示。
     if (Array.isArray(o.examples)) out.examples = o.examples.filter(function (e) { return e && typeof e.q === 'string'; });
     if (o.hidden === true) out.hidden = true;
     return (Object.keys(out).length ? out : null);
@@ -567,7 +670,6 @@
     if (o.back != null) ov.back = String(o.back).trim();
     if (o.cat != null) ov.cat = o.cat;
     if (o.star != null) ov.star = o.star;
-    if (o.examType != null) ov.examType = String(o.examType).trim();
     if (Array.isArray(o.examples) && o.examples.length) ov.examples = o.examples;
     if (o.hidden) ov.hidden = true;
     if (Object.keys(ov).length === 0) delete DB.cardOverrides[id];
@@ -664,7 +766,7 @@
       if (!setSubject(target)) throw new Error('备份中的学科不受支持');
       resetSessionState(); // 统一会话重置（含错题队列/导图/浏览过滤，避免上一学科状态残留）
     }
-    const fresh = { schemaVersion: 1, cards: {}, settings: {}, log: {}, wrongs: {}, custom: {}, cardOverrides: {}, customRel: {} };
+    const fresh = { schemaVersion: 1, cards: {}, settings: {}, log: {}, wrongs: {}, custom: {}, cardOverrides: {}, customRel: {}, bankNotes: {} };
     DATA.forEach(function (f) { fresh.cards[f.id] = sanitizeCard(payload.cards[f.id]); });
     if (payload.settings && typeof payload.settings.dailyNew === 'number') {
       fresh.settings.dailyNew = Math.max(1, Math.min(99, Math.round(payload.settings.dailyNew)));
@@ -686,12 +788,6 @@
     }
     if (payload.settings && typeof payload.settings.bareRecall === 'boolean') {
       fresh.settings.bareRecall = payload.settings.bareRecall;
-    }
-    // 初学者模式：此前导入整段丢弃 beginner，表现为导入后「全放」；现保留并对齐当前科 CATS
-    {
-      const b = (payload.settings && payload.settings.beginner && typeof payload.settings.beginner === 'object') ? payload.settings.beginner : null;
-      const r = resolveBeginner(b, BASE_SUBJ, currentSubjectId);
-      fresh.settings.beginner = { on: !!(b && b.on), cats: r.cats, sid: currentSubjectId };
     }
     // 自测范围配置（v2.1.0 起）：此前整块丢弃，表现为「导出→导入后自测范围回到默认」
     fresh.settings.quizCfg = storeQuizCfg(payload.settings && payload.settings.quizCfg);
@@ -751,6 +847,11 @@
       Object.keys(payload.cardOverrides).forEach(function (id) {
         const o = sanitizeCardOverride(payload.cardOverrides[id]);
         if (o) fresh.cardOverrides[id] = o;
+      });
+    }
+    if (payload.bankNotes && typeof payload.bankNotes === 'object') {
+      Object.keys(payload.bankNotes).forEach(function (id) {
+        if (typeof payload.bankNotes[id] === 'string') fresh.bankNotes[id] = payload.bankNotes[id];
       });
     }
     if (payload.customRel && typeof payload.customRel === 'object') {

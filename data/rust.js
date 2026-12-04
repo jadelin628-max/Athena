@@ -30,6 +30,7 @@ window.SUBJECTS.rust = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== 入门起步（第 1–2 章 Getting Started / Guessing Game） ====================
     F('tb01', 'start', '安装工具链：rustup',
@@ -1481,5 +1482,7 @@ main 是入口，println! 负责输出（带感叹号——宏的标志）。
   ];
 
   const BEGINNER = ['start', 'base'];
+
+
   return { BEGINNER: BEGINNER, id: 'rust', name: 'Rust', short: 'Rust', kind: 'qa', group: 'skill', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['start', 'base', 'own', 'struct', 'enum', 'mod', 'coll', 'err', 'gen', 'test', 'smart', 'conc'] };
 })();

@@ -25,6 +25,7 @@ window.SUBJECTS.py = (function () {
 
   const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });
 
+
   const DATA = [
     // ==================== v1.41 教材化重构 ·《Python 编程：从入门到实践》====================
     F('pp01', 'var', '变量与命名规则',
@@ -716,5 +717,7 @@ def test_middle(self):
   ];
 
   const BEGINNER = ['var', 'list'];
+
+
   return { BEGINNER: BEGINNER, id: 'py', group: 'skill', name: 'Python 知识', short: 'Python', kind: 'qa', CATS: CATS, DATA: DATA, META: META, HELP: HELP, REL: {}, PITFALL: PITFALL, MNEM: {}, ORDER: ['var', 'list', 'cond', 'dict', 'loop', 'func', 'cls', 'file', 'test'] };
 })();

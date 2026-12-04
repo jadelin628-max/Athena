@@ -42,23 +42,53 @@
         // 否则 renderApp 无从分发）；currentModule='wrong' 由下面的分支保证，与 wrongQuizEntry 同一状态对。
         currentView = (arg === 'wrongQuiz') ? 'quiz' : arg;
         if (arg === 'wrong' || arg === 'wrongQuiz' || arg === 'wrongBrowse' || arg === 'wrongStats') currentModule = 'wrong';
+        else if (arg === 'network') currentModule = 'network';
         else if (arg === 'learn' || arg === 'browse' || arg === 'quiz' || arg === 'statistics' || arg === 'bank') currentModule = 'cards';
         else if (arg === 'actPlan' || arg === 'actHabit' || arg === 'actFocus' || arg === 'actHelp') currentModule = 'act';
         else if (arg === 'mile') currentModule = 'cards';
         if (arg === 'wrongQuiz') enterWrongQuiz();
+        // 卡片自测：若当前是错题自测会话则清掉，避免把题目/选项带进卡片自测视图；
+        // 进行中的卡片自测会话保留（二级栏误点不丢进度）。
+        else if (arg === 'quiz' && quiz && quiz.mode === 'wrong') quiz = null;
         renderApp();
         break;
       case 'module':
         closeDrawer();
         // 一级模块项：'wrongQuiz' 归错题模块（它不是一个模块 id），与上面的 nav 分支同一状态对
         currentModule = (arg === 'wrongQuiz') ? 'wrong' : arg;
-        currentView = (arg === 'wrong') ? 'wrong' : (arg === 'wrongQuiz') ? 'quiz' : (arg === 'act') ? 'actFocus' : 'learn';
+        currentView = (arg === 'wrong') ? 'wrong' : (arg === 'wrongQuiz') ? 'quiz' : (arg === 'act') ? 'actFocus' : (arg === 'network') ? 'network' : 'learn';
         if (arg === 'wrongQuiz') enterWrongQuiz();
+        // 卡片自测：若当前是错题自测会话则清掉，避免把题目/选项带进卡片自测视图；
+        // 进行中的卡片自测会话保留（二级栏误点不丢进度）。
+        else if (arg === 'quiz' && quiz && quiz.mode === 'wrong') quiz = null;
         renderApp();
         break;
       case 'menuclose':
         closeDrawer();
         break;
+      case 'importance':
+        if (typeof openImportanceInfo === 'function') openImportanceInfo(arg);
+        break;
+      case 'netMode':
+        netSetMode(arg);
+        break;
+      case 'netReset':
+        netResetView();
+        break;
+      case 'netFull':
+        netToggleFullscreen();
+        break;
+      case 'netClear':
+        netClearSelection();
+        break;
+      case 'netLegend':
+        netToggleTag(arg);
+        break;
+      case 'netLegendOpen': {
+        var lg = document.querySelector('.net-legend-wrap');
+        if (lg) lg.classList.toggle('open');
+        break;
+      }
       case 'mapclose':
         mapSel = null;
         renderApp();
@@ -101,6 +131,18 @@
       case 'jump':
         jumpToCard(arg);
         break;
+      case 'badgecfg':
+        // T189 第 3 条：卡面滑块 → 「界面与外观」里的卡面数据标签定制区
+        openBadgeSettings();
+        break;
+      case 'statstagcfg':
+        // T190 第 6 条：顶部统计条齿轮 → 「界面与外观」里的数据条标签定制区
+        openStatsTagSettings();
+        break;
+      case 'pathcfg':
+        // T189 第 5 条：统计页 → 设置里的「学习路径」开关
+        openPathSettings();
+        break;
       case 'restart':
         buildSession();
         renderApp();
@@ -108,11 +150,64 @@
       case 'reveal':
         revealCurrent();
         break;
+      case 'activate':
+        activateCard(deck[frontier]);
+        break;
+      case 'deactivate':
+        deactivateCard(deck[frontier]);
+        break;
+      // R6：初学建构会话的动作。建构模式不使用 rate/reveal 等提取会话动作。
+      case 'cdiag':
+        constructDiagnose(arg === 'yes');
+        break;
+      case 'cadvance':
+        constructJudge(true);
+        break;
+      case 'creveal':
+        constructReveal();
+        break;
+      case 'ccue':
+        constructCue();
+        break;
+      case 'cchoice':
+        constructChoose(parseInt(arg, 10));
+        break;
+      case 'cstep':
+        constructStepContinue();
+        break;
+      case 'cjudge':
+        constructJudge(arg === 'yes');
+        break;
+      case 'cmode':
+        constructSetMode(arg === 'construct' ? 'construct' : 'retrieval');
+        break;
+      case 'cgraduate':
+        constructGraduate();
+        break;
+      case 'creset':
+        constructResetProgress();
+        break;
       case 'rate':
         doRate(parseInt(arg, 10));
         break;
       case 'wreveal':
         revealWrong();
+        break;
+      case 'wok':
+        wrongVerdictOk();
+        break;
+      case 'wpick':
+        wrongPick(arg);
+        break;
+      case 'wpicknext':
+        // T190 第 7 条：自选知识点是独立一步，确认后才进三档错因评分
+        wrongPickDone();
+        break;
+      case 'wretry':
+        wrongRetry();
+        break;
+      case 'wconfirm':
+        wrongConfirm();
         break;
       case 'wrate':
         doWrongRate(parseInt(arg, 10));
@@ -152,12 +247,20 @@
       case 'qstart':
         startQuiz();
         break;
-      case 'qanswer':
-        doQuizAnswer(arg);
+      case 'qreveal':
+        revealQuizCard();
+        break;
+      case 'qrate':
+        doQuizRate(Number(arg));
+        break;
+      case 'qwrate':
+        doQuizWrongRate(Number(arg));
+        break;
+      case 'qwpick':
+        doQuizWrongPick(arg);
         break;
       case 'qnext':
-        quiz.idx++;
-        renderApp();
+        quizNext();
         break;
       // ---- 题库（POC）：筛选 / 开题 / 加错题 / 上一题下一题 / 返回 / 重置 ----
       // bank.mjs 只负责渲染与 data-action 标记，状态改写与重渲染统一收口在这里。
@@ -187,6 +290,22 @@
         renderApp();
         break;
       }
+      case 'bankJump': {
+        const q = bankQuestionById(arg);
+        if (!q) break;
+        bankOpen = q.id;
+        currentModule = 'cards';
+        currentView = 'bank';
+        renderApp();
+        break;
+      }
+      case 'bankTagJump':
+        bankTag = arg;
+        bankOpen = null;
+        currentModule = 'cards';
+        currentView = 'bank';
+        renderApp();
+        break;
       case 'bankStep': {
         // 优先在当前筛选结果里走动；若该题不在筛选结果中（从错题本等入口进来），退化为全库顺序
         const step = parseInt(arg, 10) < 0 ? -1 : 1;
@@ -217,12 +336,21 @@
         renderApp(); // 新增路径不自带重渲染 → 这里刷新「已在错题本」按钮态
         break;
       }
+      case 'bankSort':
+        if (arg === 'dir') bankSortDir = bankSortDir === 'desc' ? 'asc' : 'desc';
+        else if (arg === 'year' || arg === 'no' || arg === 'star') bankSort = arg;
+        else break;
+        bankOpen = null;
+        renderApp();
+        break;
       case 'bankReset':
         bankType = 'all';
         bankTag = 'all';
         bankStar = 'all';
         bankYear = ''; // t14：年份/卷 回到全选态
         bankQuery = '';
+        bankSort = 'year';
+        bankSortDir = 'desc';
         bankOpen = null;
         renderApp();
         toast('已重置题库筛选');
@@ -338,6 +466,10 @@
   document.addEventListener('keydown', function (e) {
     // 键盘刷卡：知识卡学习页与错题重做页共用（Space/Enter 显示答案，1-4 评分，←/→ 切卡）
     if (currentView !== 'learn' && currentView !== 'wrong') return;
+    // R6：建构会话没有四档评分 / 切卡，1-4、Space、←→ 一概不接管，
+    // 避免把提取会话的快捷键误用到一条完全不同的学习路径上。
+    if (currentView === 'learn' && typeof constructModeFor === 'function'
+      && constructModeFor(currentSubjectId) === 'construct') return;
     // 输入焦点守卫：在输入框/文本域里打字（如错题录入弹窗）绝不能触发刷卡评分
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -351,6 +483,14 @@
       handleAction(e.key === 'ArrowLeft' ? back : front);
       return;
     }
+    if ((e.key === 'h' || e.key === 'H') && isLearn) {
+      const reveal = document.querySelector('.controls');
+      if (reveal && !reveal.classList.contains('hidden')) {
+        e.preventDefault();
+        handleAction('reveal');
+      }
+      return;
+    }
     if (e.key === ' ' || e.key === 'Enter') {
       const reveal = document.querySelector('.controls');
       if (reveal && !reveal.classList.contains('hidden')) {
@@ -358,10 +498,14 @@
         if (isLearn) revealCurrent(); else revealWrong();
         return;
       }
+      // T181：重提取阶段（解析已看 / 已遮住）用 Space/Enter 推进到下一步，不误触评分
+      const retry = document.querySelector('.retry-controls [data-action]');
+      if (retry) { e.preventDefault(); handleAction(retry.getAttribute('data-action')); return; }
     }
     const rating = document.querySelector('.rating');
     if (rating && !rating.classList.contains('hidden')) {
-      const map = { '1': 0, '2': 1, '3': 2, '4': 3 };
+      // T190 第 7 条：错题重做后只剩三档错因，「4 做对了」已并入第一阶段的二元判定。
+      const map = isLearn ? { '1': 0, '2': 1, '3': 2, '4': 3 } : { '1': 0, '2': 1, '3': 2 };
       if (map[e.key] != null) {
         if (isLearn) doRate(map[e.key]); else doWrongRate(map[e.key]);
       }
@@ -429,21 +573,30 @@
 
   // ---------------- 主题 ----------------
   function applyTheme() {
-    const t = localStorage.getItem(THEME_KEY) || 'light';
-    document.documentElement.setAttribute('data-theme', t);
+    // T190 第 6 条：外观页的全局偏好是唯一真源；旧主题键只作迁移期的兜底，并同步写入以兼容旧读法。
+    let t = 'light';
+    if (typeof loadAppearance === 'function') t = loadAppearance().theme;
+    else t = localStorage.getItem(THEME_KEY) || 'light';
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
   }
   document.getElementById('themeToggle').addEventListener('click', function () {
     const cur = document.documentElement.getAttribute('data-theme');
     const next = cur === 'dark' ? 'light' : 'dark';
     localStorage.setItem(THEME_KEY, next);
+    // T190 第 6 条：顶栏快捷键与「界面与外观」页写的是同一份全局偏好
+    if (typeof saveAppearance === 'function') saveAppearance({ theme: next });
     applyTheme();
   });
 
-  // 沉浸模式
+  // 沉浸模式：顶栏按钮、退出按钮、Esc 与设置页共用一份全局外观偏好
+  const setImmersive = function (on) {
+    document.body.classList.toggle('immersive', !!on);
+    if (typeof saveAppearance === 'function') saveAppearance({ immersive: !!on });
+  };
   const itBtn = document.getElementById('immersiveToggle');
-  if (itBtn) itBtn.addEventListener('click', function () { document.body.classList.toggle('immersive'); });
+  if (itBtn) itBtn.addEventListener('click', function () { setImmersive(!document.body.classList.contains('immersive')); });
   const ieBtn = document.getElementById('immersiveExit');
-  if (ieBtn) ieBtn.addEventListener('click', function () { document.body.classList.remove('immersive'); });
+  if (ieBtn) ieBtn.addEventListener('click', function () { setImmersive(false); });
 
   // ☰ 抽屉菜单（移动端导航）
   function openDrawer() {
@@ -476,7 +629,9 @@
     }
     if (e.key === 'Escape') {
       if (cmdPalette) { closeCmdPalette(); return; }
-      document.body.classList.remove('immersive'); closeDrawer(); const cm = document.querySelector('.countdown-modal'); if (cm) cm.remove();
+      if (typeof setImmersive === 'function') setImmersive(false);
+      else document.body.classList.remove('immersive');
+      closeDrawer(); const cm = document.querySelector('.countdown-modal'); if (cm) cm.remove();
     }
   });
 
@@ -675,6 +830,7 @@
     return [
       { label: '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
       { label: '学习 · 知识卡', hint: 'learn', run: function () { currentModule = 'cards'; currentView = 'learn'; renderApp(); } },
+      { label: '知识网络', hint: 'network', run: function () { currentModule = 'network'; currentView = 'network'; renderApp(); } },
       { label: '错题本', hint: 'wrong', run: function () { currentModule = 'wrong'; currentView = 'wrong'; renderApp(); } },
       { label: '行动 · 专注链', hint: 'actFocus', run: function () { currentModule = 'act'; currentView = 'actFocus'; renderApp(); } },
       { label: '行动 · 归档', hint: '专注链 · 归档', run: function () { focusGoArchive(); } },
@@ -756,6 +912,10 @@
   // ---------------- 启动 ----------------
   function initApp() {
     applyTheme();
+    // T190 第 6 条：沉浸模式也归入全局外观偏好，启动时按保存值恢复，不再只在本次会话内有效。
+    if (typeof loadAppearance === 'function' && loadAppearance().immersive) {
+      document.body.classList.add('immersive');
+    }
     setupSubjectDropdown();
     let saved = null;
     try { saved = localStorage.getItem(SUBJECT_KEY); } catch (e) {}
@@ -843,10 +1003,24 @@
         for (const id of Object.keys(pf)) checkField(sid, id, 'pitfall', pf[id], holder, problems, stats);
         const mn = mod.MNEM || {};
         for (const id of Object.keys(mn)) checkField(sid, id, 'mnem', mn[id], holder, problems, stats);
+        const rel = mod.REL || {};
+        for (const id of Object.keys(rel)) {
+          const arr = Array.isArray(rel[id]) ? rel[id] : [];
+          arr.forEach(function (r, i) {
+            if (!r || typeof r !== 'object') return;
+            checkField(sid, id, 'rel.tag[' + i + ']', r.tag, holder, problems, stats);
+            checkField(sid, id, 'rel.note[' + i + ']', r.note, holder, problems, stats);
+          });
+        }
+        // META[id][1] 是检索短语，会作为识别线索出现在提问与导图里，也要过同一条渲染管线。
+        const meta = mod.META || {};
+        for (const id of Object.keys(meta)) {
+          const arr = Array.isArray(meta[id]) ? meta[id] : [meta[id]];
+          arr.forEach(function (x, i) { checkField(sid, id, 'meta[' + i + ']', x, holder, problems, stats); });
+        }
       }
       document.body.removeChild(holder);
       window.__selftestResult = {
-        katexOk: typeof window.katex !== 'undefined' && !!window.katex.render,
         cards: stats.cards,
         fields: stats.fields,
         problems: problems

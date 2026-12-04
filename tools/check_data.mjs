@@ -4,6 +4,8 @@
  *
  * 零依赖（Node ≥18）。加载 data/ 下所有学科脚本，静态校验：
  *   结构：重复 id / REL 目标存在 / META 覆盖 / cat 合法 / EXAMPLE·PITFALL·MNEM key 存在
+ *         卡片形状（只允许 id/cat/title/front/back + 可选 ctype/archived）、
+ *         已删除的 STRUCT / SCENES / SYLLABUS_NOTES / BANK_AUX / BANK_CUES 不得回潮
  *   内容：面向用户文本（title/front/back）里不得泄漏「内部卡片编号」（如（cu26））
  *         markdown `**` 必须成对、数学定界 `$` 必须成对（奇偶校验，通用不变量）
  *   题库（window.BANK.<subj>，data/bank_*.js）：题型 key 唯一且每题命中 / 知识点标签
@@ -24,13 +26,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { dupKey } from './dup-key.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 数据目录可用环境变量替换：反证脚本把 data/ 复制到临时目录并注入缺陷，再让本校验去判红
 const DATA_DIR = process.env.ATHENA_DATA_DIR
   ? path.resolve(process.env.ATHENA_DATA_DIR)
   : path.join(ROOT, 'data');
-const FILES = ['math3.js', 'econ.js', 'stats.js', 'politics.js', 'corp.js', 'inv.js', 'music.js', 'poem.js', 'py.js', 'mon.js', 'fsa.js', 'sishu.js', 'acct.js', 'clang.js', 'cppl.js', 'java.js', 'js.js', 'rust.js', 'ai.js', 'social.js', 'jp.js', 'kr.js', 'fr.js', 'es.js', 'wujing.js', 'xingce.js', 'shenlun.js'];
+const FILES = ['math3.js', 'econ.js', 'stats.js', 'politics.js', 'en.js', 'corp.js', 'inv.js', 'music.js', 'poem.js', 'py.js', 'mon.js', 'fsa.js', 'sishu.js', 'acct.js', 'clang.js', 'cppl.js', 'java.js', 'js.js', 'rust.js', 'ai.js', 'social.js', 'jp.js', 'kr.js', 'fr.js', 'es.js', 'wujing.js', 'xingce.js', 'shenlun.js'];
 // 题库数据（POC）：window.BANK.<subj>；其 tags 必须命中同名 data/<subj>.js 的真实卡 id
 const BANK_FILES = ['bank_math3.js', 'bank_econ.js', 'bank_stats.js'];
 
@@ -63,10 +66,14 @@ const SRC_SCHOOL_RULES = [
 ];
 
 // —— 加载：在隔离 vm 里执行每个数据文件，复用同一个 window.SUBJECTS ——
+// 同时按文件保留源码文本：护栏要能抓到「模块内私有、未挂到导出对象上」的废弃表声明，
+// 且不能依赖「sid ↔ 文件名」的一一对应关系。
 const sandbox = { window: { SUBJECTS: {} }, String, Math, console };
 vm.createContext(sandbox);
+const sources = {};
 for (const f of FILES) {
   const code = fs.readFileSync(path.join(DATA_DIR, f), 'utf8');
+  sources[f] = code;
   vm.runInContext(code, sandbox, { filename: f });
 }
 const subjects = sandbox.window.SUBJECTS || {};
@@ -96,6 +103,17 @@ const report = (kind, msg) => {
 
 console.log('=== 数据完整性 & 内容不变量校验 ===\n');
 
+// 5b-① 已删除的搬运表不得回潮：按文件扫源码里的模块内私有声明（行首 const/let/var）。
+// 不依赖导出对象，也不依赖 sid ↔ 文件名映射；注释里的示例写法不会被 ^ 命中。
+const LEGACY_TABLES = ['STRUCT', 'SCENES', 'SYLLABUS_NOTES', 'BANK_AUX', 'BANK_CUES'];
+for (const [f, code] of Object.entries(sources)) {
+  for (const k of LEGACY_TABLES) {
+    if (new RegExp('^\\s*(?:const|let|var)\\s+' + k + '\\s*=', 'm').test(code)) {
+      report('ERR', 'data/' + f + ' 源码仍声明已删除的表 ' + k);
+    }
+  }
+}
+
 for (const [sid, { mod, data, ids }] of Object.entries(bySubject)) {
   const name = (mod.name || sid);
   const catKeys = new Set(Object.keys(mod.CATS || {}));
@@ -106,6 +124,22 @@ for (const [sid, { mod, data, ids }] of Object.entries(bySubject)) {
   const mnem = mod.MNEM || {};
   const title = '[' + name + '] ' + sid;
 
+  // 0) 科目归属：数学三考纲含概率论与数理统计，但知识卡不重复建——统一由统计科承担。
+  // 这条规则写死在这里，防止再出现「数三补一套概率章节」的重复劳动（AGENTS.md 硬禁区、PRINCIPLES.md §5）。
+  if (sid === 'math3') {
+    const SCOPE_BAN = /概率|随机变量|随机事件|数字特征|大数定律|中心极限|数理统计|抽样分布|参数估计|假设检验/;
+    for (const [key, label] of Object.entries(mod.CATS || {})) {
+      if (SCOPE_BAN.test(String(label))) {
+        report('ERR', title + ' 越界章节: ' + key + '（' + label + '）——数学三只承担高数与线代，概率论与数理统计统一由统计科承担');
+      }
+    }
+    for (const c of data) {
+      if (SCOPE_BAN.test(String(c.title || ''))) {
+        report('ERR', title + ' 越界卡片: ' + c.id + '（' + c.title + '）——概率统计内容只在统计科建卡');
+      }
+    }
+  }
+
   // 1) 重复 id
   const seen = new Set();
   for (const c of data) {
@@ -114,13 +148,43 @@ for (const [sid, { mod, data, ids }] of Object.entries(bySubject)) {
     seen.add(c.id);
   }
 
-  // 2) META 覆盖
-  for (const id of ids) if (!meta[id]) report('ERR', title + ' META 缺失: ' + id);
+  // 2) META 覆盖 + 形状（[1–5 星级, 非空题型]；防止 REL 行误插进 META）
+  for (const id of ids) {
+    if (!meta[id]) { report('ERR', title + ' META 缺失: ' + id); continue; }
+    const m = meta[id];
+    if (!Array.isArray(m) || m.length !== 2 || !Number.isInteger(m[0]) || m[0] < 1 || m[0] > 5 || typeof m[1] !== 'string' || !m[1].trim()) {
+      report('ERR', title + ' META 形状错误（应为 [1–5 星级, 题型]）: ' + id);
+    }
+  }
 
   // 3) REL 目标存在
   for (const [from, arr] of Object.entries(rel)) {
     if (!ids.has(from)) { report('ERR', title + ' REL 源 id 不存在: ' + from); continue; }
     for (const r of (arr || [])) if (r && r.to && !ids.has(r.to)) report('ERR', title + ' REL 断裂: ' + from + ' -> ' + r.to);
+  }
+
+  // 3b) 前置成环：只在活动卡之间查（归档卡不参与展示与调度）
+  const activeIds = new Set(data.filter((c) => c && c.id && !c.archived).map((c) => c.id));
+  const pdeg = {}, pout = {};
+  activeIds.forEach((id) => { pdeg[id] = 0; });
+  for (const [from, arr] of Object.entries(rel)) {
+    if (!activeIds.has(from)) continue;
+    for (const r of (arr || [])) {
+      if (!r || r.tag !== '前置' || !activeIds.has(r.to)) continue;
+      (pout[from] = pout[from] || []).push(r.to);
+      pdeg[r.to] = (pdeg[r.to] || 0) + 1;
+    }
+  }
+  const q = [];
+  activeIds.forEach((id) => { if (!pdeg[id]) q.push(id); });
+  let sorted = 0;
+  while (q.length) {
+    const id = q.pop(); sorted++;
+    (pout[id] || []).forEach((to) => { if (--pdeg[to] === 0) q.push(to); });
+  }
+  if (sorted < activeIds.size) {
+    const bad = Array.from(activeIds).filter((id) => pdeg[id] > 0);
+    report('ERR', title + ' 前置成环: ' + bad.slice(0, 8).join(','));
   }
 
   // 4) cat 合法
@@ -132,9 +196,25 @@ for (const [sid, { mod, data, ids }] of Object.entries(bySubject)) {
   auxCheck(pitfall, 'PITFALL');
   auxCheck(mnem, 'MNEM');
 
+  // 5b-② 卡片只保留 { id, cat, title, front, back }（可选 ctype / archived）。
+  // 为搬运而生的 STRUCT / SCENES / SYLLABUS_NOTES / BANK_AUX / BANK_CUES 已全库删除，
+  // 这里守住不回潮：查导出对象上的键，以及 DATA 里卡片自身残留的 struct。
+  for (const k of LEGACY_TABLES) {
+    if (Object.prototype.hasOwnProperty.call(mod, k)) {
+      report('ERR', title + ' 模块仍导出已删除的表 ' + k);
+    }
+  }
+  for (const c of data) {
+    if (c && Object.prototype.hasOwnProperty.call(c, 'struct')) {
+      report('ERR', title + ' 卡片仍带 struct: ' + c.id);
+    }
+  }
+
   // 6) 内容不变量：title / front / back
   const cardCount = data.length;
-  let idLeak = 0, starOdd = 0, dollarOdd = 0;
+  let idLeak = 0, starOdd = 0, dollarOdd = 0, hlOdd = 0, hlInMath = 0;
+  // 代码类学科的 `==` 是运算符（x == 1），不参与高亮成对检查
+  const hlCheck = !['py', 'js', 'rust', 'java', 'cppl', 'clang'].includes(sid);
   for (const c of data) {
     for (const field of ['title', 'front', 'back']) {
       const s = c && c[field];
@@ -148,12 +228,26 @@ for (const [sid, { mod, data, ids }] of Object.entries(bySubject)) {
       // 6b) `**` 成对（奇偶）
       const stars = (prose.match(/\*\*/g) || []).length;
       if (stars % 2 === 1) { report('WARN', title + ' `**` 未成对: ' + c.id + '.' + field + ' (' + stars + ' 个)'); starOdd++; }
+      // 6b-2) 连续 4 个以上星号：`\textbf` 批量转 `**` 时的残留（偶数也能骗过奇偶校验）
+      if (/\*{4,}/.test(prose)) report('ERR', title + ' 连续加粗标记: ' + c.id + '.' + field);
       // 6c) `$` 成对（奇偶）——排除被转义的 \$ 与 $$ 均按字符计，偶数为对
       const dollars = (prose.replace(/\\\$/g, '').match(/\$/g) || []).length;
       if (dollars % 2 === 1) { report('WARN', title + ' `$` 未成对: ' + c.id + '.' + field + ' (' + dollars + ' 个)'); dollarOdd++; }
+      // 6d) `==` 高亮成对，且不得落在 $…$ 内（否则 KaTeX 会把 == 当公式内容）
+      if (hlCheck) {
+      const his = (prose.match(/==/g) || []).length;
+      if (his % 2 === 1) { report('WARN', title + ' `==` 未成对: ' + c.id + '.' + field + ' (' + his + ' 个)'); hlOdd++; }
+      let hp = -1;
+      while ((hp = prose.indexOf('==', hp + 1)) >= 0) {
+        const before = prose.slice(0, hp).replace(/\\\$/g, '');
+        if (((before.match(/\$/g) || []).length) % 2 === 1) {
+          report('ERR', title + ' `==` 落在公式内: ' + c.id + '.' + field); hlInMath++; break;
+        }
+      }
+      }
     }
   }
-  console.log(`${title.padEnd(40)} ${String(cardCount).padStart(4)} 卡 | id泄漏=${idLeak} **奇=${starOdd} $奇=${dollarOdd}`);
+  console.log(`${title.padEnd(40)} ${String(cardCount).padStart(4)} 卡 | id泄漏=${idLeak} **奇=${starOdd} $奇=${dollarOdd} ==奇=${hlOdd} ==公式内=${hlInMath}`);
 }
 
 console.log('');
@@ -202,6 +296,7 @@ for (const f of BANK_FILES) {
   if (!pool.size) report('ERR', title + ' 找不到对应的 data/' + expectSid + '.js 知识点池');
 
   const seenIds = new Set();
+  const seenStems = new Map(); // T201：同科内不得有重复题（去空白/标点/排版命令后的题面键）
   const typeHits = {};
   let qLeak = 0, qStarOdd = 0, qDollarOdd = 0, qSchool = 0;
   const years = new Set(), stars = {}, schools = new Set();
@@ -214,8 +309,15 @@ for (const f of BANK_FILES) {
     //   origin 缺省/'year' —— 真题册入库题；origin 'card' —— 卡片派生题（traps/hint 只在 PITFALL/MNEM 有条目时写入）。
     //   traps/hint 两族统一为「条件必需」（t58）：源里有则必填非空，源里没有则整字段省略（禁止编造与空串占位）。
     const origin = q.origin == null ? 'year' : q.origin;
-    if (origin === 'card') cardOriginTotal++;
-    else if (origin !== 'year') report('ERR', title + ' ' + q.id + ' origin 非法（只能是 year / card）: ' + q.origin);
+    if (origin === 'card') report('ERR', title + ' ' + q.id + ' 仍为卡片派生题（T201 起题库只收真题）');
+    else if (origin !== 'year') report('ERR', title + ' ' + q.id + ' origin 非法（只能是 year）: ' + q.origin);
+    {
+      const dk = dupKey(q.stem);
+      if (dk) {
+        if (seenStems.has(dk)) report('ERR', title + ' 题目重复: ' + q.id + ' 与 ' + seenStems.get(dk) + ' 题面相同');
+        else seenStems.set(dk, q.id);
+      }
+    }
     // 必填字段（题干/答案解析）
     for (const fld of ['stem', 'answer']) {
       if (typeof q[fld] !== 'string' || !q[fld].trim()) report('ERR', title + ' ' + q.id + ' 缺字段 ' + fld);
@@ -235,7 +337,21 @@ for (const f of BANK_FILES) {
     }
     if (!Array.isArray(q.tags) || !q.tags.length) report('ERR', title + ' ' + q.id + ' 缺知识点标签 tags');
     else for (const tg of q.tags) {
-      if (!pool.has(tg)) report('ERR', title + ' ' + q.id + ' 知识点标签不是真实卡 id: ' + tg);
+      // 标签两种写法：本科目卡 id（'pb04'）与跨科目卡 id（'stats:pb06'）。
+      // 跨科目只在「本科目不承担该内容」时使用——典型例子：数三考概率论与数理统计，
+      // 但知识卡统一由统计科承担（见 AGENTS.md 科目归属），数三题库的概率真题必须写前缀。
+      const colon = String(tg).indexOf(':');
+      if (colon > 0) {
+        const csid = String(tg).slice(0, colon), cid = String(tg).slice(colon + 1);
+        const cpool = bySubject[csid] && bySubject[csid].ids;
+        if (!cpool) report('ERR', title + ' ' + q.id + ' 跨科标签的科目不存在: ' + tg);
+        else if (!cpool.has(cid)) report('ERR', title + ' ' + q.id + ' 跨科标签不是该科真实卡 id: ' + tg);
+      } else if (!pool.has(tg)) {
+        report('ERR', title + ' ' + q.id + ' 知识点标签不是真实卡 id: ' + tg);
+      }
+    }
+    if (Array.isArray(q.tags) && new Set(q.tags).size !== q.tags.length) {
+      report('ERR', title + ' ' + q.id + ' 知识点标签重复: ' + q.tags.join(','));
     }
     const st = Number(q.star);
     if (!(st >= 1 && st <= 5 && Number.isInteger(st))) report('ERR', title + ' ' + q.id + ' 难度 star 非 1..5 整数: ' + q.star);

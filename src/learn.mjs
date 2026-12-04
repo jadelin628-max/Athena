@@ -329,17 +329,27 @@
     return box;
   }
 
+  // 科目平均掌握度：按重要度加权。★1 权重 1、★2 1.5、★3 2、★4 2.5、★5 3，
+  // 让高重要度卡（考频高、网络中心、关联多）对「这科到底学得怎样」更有发言权；
+  // 没有重要度表时所有卡同权，退回旧口径。
+  function masteryWeight(id) {
+    const e = (typeof importanceOf === 'function') ? importanceOf(id, currentSubjectId) : null;
+    const k = (e && e.k >= 1 && e.k <= 5) ? e.k : 3;
+    return 0.5 + 0.5 * k;
+  }
   function stats() {
     const now = Date.now();
-    let due = 0, learn = 0, review = 0, fresh = 0, mature = 0, pctSum = 0;
+    let due = 0, learn = 0, review = 0, fresh = 0, mature = 0, pctSum = 0, wSum = 0;
     DATA.forEach(function (f) {
       const c = card(f.id);
-      pctSum += mastery(f.id).pct;
+      const w = masteryWeight(f.id);
+      pctSum += mastery(f.id).pct * w;
+      wSum += w;
       if (c.state === 'new') fresh++;
       else if ((c.state === 'learning' || c.state === 'relearning')) { learn++; }
       else { if (c.due <= now) due++; else { review++; if (isGraduated(c)) mature++; } }
     });
-    return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: Math.round(pctSum / DATA.length) };
+    return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: Math.round(pctSum / Math.max(1, wSum)) };
   }
 
   // 记忆算法相关指标（供统计页可视化）
@@ -527,6 +537,8 @@
   let bankStar = 'all';
   let bankYear = ''; // t14：年份/卷（'' = 全部；同一年有多份来源时值为 '年份|来源'）
   let bankQuery = '';
+  let bankSort = 'year';      // 题库列表排序键：year / no / star
+  let bankSortDir = 'desc';   // desc（倒序）/ asc（正序）
   let bankOpen = null;
   let bankOnlyWrong = false;
 
@@ -541,7 +553,9 @@
     wrongDeck = []; wrongFrontier = 0; wrongPos = 0; wrongExpanded = {}; wrongJumpId = null;
     // 题库（bank.mjs）：题型/知识点/难度/年份·卷/搜索/详情状态（科目范围随全局学科选择器，无需复位）
     bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = '';
-    bankQuery = ''; bankOpen = null; bankOnlyWrong = false;
+    bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false;
+    // 知识网络：切学科/重置会话时回到默认视角，避免沿用上一科的章节过滤
+    if (typeof netResetState === 'function') netResetState();
   }
 
   // ---------------- 通用 DOM ----------------
@@ -577,12 +591,13 @@
     t._timer = setTimeout(function () { t.classList.remove('show'); }, 1800);
   }
 
-  // ---------------- 应用壳（V2_PLAN §1.3）----------------
+  // ---------------- 应用壳（ACT §1.3）----------------
   // 一级模块：主页/学习/错题/行动/统计/原理/设置。桌面左侧栏 + 移动 Dock。
   const SHELL_NAV = [
     { id: 'home', label: '主页', icon: 'home', action: 'nav', arg: 'home' },
     { id: 'cards', label: '学习', icon: 'deck', action: 'module', arg: 'cards' },
     { id: 'wrong', label: '错题', icon: 'wrong', action: 'module', arg: 'wrong' },
+    { id: 'network', label: '网络', icon: 'graph', action: 'nav', arg: 'network' },
     { id: 'act', label: '行动', icon: 'act', action: 'module', arg: 'act', accent: '2' },
     { id: 'mile', label: '里程碑', icon: 'mile', action: 'nav', arg: 'mile', accent: '2' },
     { id: 'stats', label: '统计', icon: 'chart', action: 'nav', arg: 'statistics' },
@@ -597,6 +612,7 @@
     if (currentView === 'statistics') return 'stats';
     if (currentView === 'principle') return 'principle';
     if (currentView === 'mile') return 'mile';
+    if (currentView === 'network') return 'network';
     if (currentView === 'bank') return 'cards';
     if (currentModule === 'wrong') return 'wrong';
     if (currentModule === 'act') return 'act';
@@ -617,7 +633,7 @@
     if (!sub) return;
     sub.innerHTML = '';
     // 主页/设置/原理/里程碑无二级导航（里程碑筛选在页内）
-    if (currentView === 'home' || currentView === 'settings' || currentView === 'principle' || currentView === 'mile') {
+    if (currentView === 'home' || currentView === 'settings' || currentView === 'principle' || currentView === 'mile' || currentView === 'network') {
       sub.style.top = '0px';
       document.documentElement.style.setProperty('--chrome-h', '0px');
       highlightShell();
@@ -661,13 +677,15 @@
     }
   }
 
-  // 移动端底部 Dock：V2_PLAN 四项（主页/学习/错题/行动）；统计与设置在抽屉
+  // 移动端底部 Dock：ACT 四项（主页/学习/错题/行动）；统计与设置在抽屉
   function renderDock() {
     const dock = document.getElementById('dock');
     if (!dock) return;
     dock.innerHTML = '';
     const shellId = shellModuleId();
-    [SHELL_NAV[0], SHELL_NAV[1], SHELL_NAV[2], SHELL_NAV[3]].forEach(function (m) {
+    ['home', 'cards', 'wrong', 'act'].map(function (id) {
+      return SHELL_NAV.filter(function (x) { return x.id === id; })[0];
+    }).filter(Boolean).forEach(function (m) {
       const b = el('button', 'dock-btn' + (shellId === m.id ? ' active' : ''));
       b.appendChild(icon(m.icon));
       b.appendChild(document.createTextNode(m.label));

@@ -3042,6 +3042,29 @@ body.immersive #immersiveExit { display: block; }
 }
 .net-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 
+/* 节点名层：canvas 的 fillText 画不了公式（只能压成 Unicode 近似），
+   标签改用 DOM + KaTeX；位置每帧由 netSyncLabels 同步，pointer-events 关掉不影响画布交互。 */
+.net-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.net-label {
+  position: absolute; left: 0; top: 0; opacity: 0;
+  transition: opacity .12s var(--ease);
+  will-change: transform;
+}
+.net-label.on { opacity: 1; }
+.net-label-inner {
+  display: inline-block; padding: 2px 5px; border-radius: 4px;
+  background: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  font-size: 11px; line-height: 1.25; font-weight: 600;
+  color: var(--text-muted); white-space: nowrap;
+}
+.net-label.hot .net-label-inner {
+  color: var(--text); background: var(--bg-elevated);
+  box-shadow: 0 1px 6px rgb(0 0 0 / .14);
+}
+.net-label .katex { font-size: 1.02em; }
+.net-label-tex { display: inline-block; }
+
 .net-hover {
   position: absolute; left: 14px; bottom: 14px; max-width: 280px;
   padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
@@ -3397,11 +3420,19 @@ body.net-fauxfull .network-view .net-bar,
 .network-view:fullscreen .net-foot,
 body.net-fauxfull .network-view .net-foot,
 .network-view:fullscreen .net-legend-wrap,
-body.net-fauxfull .network-view .net-legend-wrap,
+body.net-fauxfull .network-view .net-legend-wrap { display: none; }
+
+/* 全屏仍保留节点信息：点击节点弹出关联面板、桌面悬停有提示——
+   上一版把这两个一起隐藏，导致全屏下点节点毫无反应。 */
 .network-view:fullscreen .net-panel,
-body.net-fauxfull .network-view .net-panel,
+body.net-fauxfull .network-view .net-panel {
+  max-height: min(56vh, 460px);
+  right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+}
 .network-view:fullscreen .net-hover,
-body.net-fauxfull .network-view .net-hover { display: none; }
+body.net-fauxfull .network-view .net-hover {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+}
 
 /* head 只剩退出按钮：绝对定位到右上，画布铺满整个视口 */
 .network-view:fullscreen .net-head,

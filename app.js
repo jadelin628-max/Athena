@@ -536,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.2';
+  const VERSION = '2.5.3';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.3', date: '2026-12', items: ["知识网络看得更细（T238）：缩放上限从 3.4 倍提到 12 倍，节点半径改为随缩放亚线性增长（pow 0.62，12 倍时约 4.6 倍）——原来半径封顶 1.8 倍，放大到 3 倍以上节点就不再变大，小知识点永远是一个点；节点名从 canvas 文本改为独立 DOM 层 + KaTeX 渲染，公式不再被压成 a/b 这类 Unicode 近似（`∫ dx/(1−x²)`、`e^x−1 ~ x` 都是真排版），标签数量随缩放增加（默认 14 → 1.8 倍 110 → 3 倍 220 → 6 倍 400），只显示视口内节点并做矩形避让；静止 320 ms 后按真实宽度重测，边界不再把标签切半截。实测 430×932 捏合 6 倍：24 个可见节点全部有名字、6 个含公式，帧间隔 17.3 ms（约 58 fps）", "知识网络全屏恢复节点信息（T238）：上一版把 `.net-panel` 与 `.net-hover` 一起隐藏，全屏下点击节点毫无反应。现在点击弹出关联面板（贴右下角、最高 56vh，含知识点内容与关联列表，「进入卡片」可直达），桌面悬停仍显示提示；标题、模式切换、重置、筛选、图例、统计仍全部隐藏"] },
+    { v: '2.5.3', date: '2026-12', items: ["知识网络看得更细（T238）：缩放上限从 3.4 倍提到 12 倍，节点半径改为随缩放亚线性增长（pow 0.62，12 倍时约 4.6 倍）——原来半径封顶 1.8 倍，放大到 3 倍以上节点就不再变大，小知识点永远是一个点；节点名从 canvas 文本改为独立 DOM 层 + KaTeX 渲染，公式不再被压成 a/b 这类 Unicode 近似（`∫ dx/(1−x²)`、`e^x−1 ~ x` 都是真排版），标签数量随缩放增加（默认 14 → 1.8 倍 110 → 3 倍 220 → 6 倍 400），只显示视口内节点并做矩形避让；静止 320 ms 后按真实宽度重测，边界不再把标签切半截。实测 430×932 捏合 6 倍：24 个可见节点全部有名字、6 个含公式，帧间隔 17.3 ms（约 58 fps）", "知识网络全屏恢复节点信息（T238）：上一版把 `.net-panel` 与 `.net-hover` 一起隐藏，全屏下点击节点毫无反应。现在点击弹出关联面板（贴右下角、最高 56vh，含知识点内容与关联列表，「进入卡片」可直达），桌面悬停仍显示提示；标题、模式切换、重置、筛选、图例、统计仍全部隐藏"] },
     { v: '2.5.2', date: '2026-12', items: ["重要度算法按科目类型分权重（T237）：学业·有题库（数学三 / 微观 / 统计）仍是「真题 30% + 网络中心性 30% + 关联数 15% + 类型 15% + 章节 10%」；学业·无题库（政治 / 行测 / 申论 / 英语 / 会计 / 金融 / 管理）没有考频这一维，改为「网络中心性 38% + 关联 15% + 类型 15% + 章节 32%」；技能（编程 7 科）把程序卡权重从 0.7 提到 1.0、章节 30%；语言（日 / 法 / 西 / 韩）章节 40%——词汇与句型是地基；兴趣（音乐 / 诗歌 / 四书 / 社会 / 五经）网络中心性 45%、章节 20%，只按「越基础越先学」排。`data/importance.js` 从 3 科扩到全部 28 科（163 KB → 507 KB），政治 / 行测 / 申论等 25 科的重点队列不再恒空——实测政治 76 张（5★ 26 + 4★ 50）、法语 27 张。另修：`importanceThreshold()` 读到空值时被 `Number(null) === 0` 当成「关闭该路径」，缺省值在部分环境失效", "重点队列去掉 24 张上限：阈值定的是「多重要才算重点」，不是「重点只留 N 张」。现在按分数降序全部入队，实测数学三 147 张、政治 76 张、法语 27 张；设置页该项文案改为「不设数量上限」", "知识网络移动端适配：双指捏合缩放（2D 改 zoom、3D 改相机距离），单指仍是拖动 / 旋转；触摸被系统手势打断时会清掉指针基准，捏合结束不会误选节点。全屏精简为「只剩画布 + 退出按钮」——标题、2D/3D/树状切换、重置视角、章节筛选、图例、统计条、节点面板全部隐藏，退出按钮浮在右上角（44×44 触控区、半透明毛玻璃底），画布真正铺满视口；顺手删掉全屏样式里重复的一整段", "Service Worker 预缓存修正：预缓存清单写的是 `./app.js`（无 query），页面请求带 `?v=`，Cache API 把两者当不同 key——预缓存实际从未命中，离线首开一直靠运行时缓存兜着。现在预缓存逐条 `cache: 'reload'` 强制回源（避免命中 HTTP 缓存把旧文件存进来），静态资源匹配加 `ignoreSearch`，回写只存规范 URL（不再每发一版就多一份只有 query 不同的副本）。实测断网重载后 28 科全部可用。CI 的 actions/checkout 与 setup-node 升到 v5，消除 Node 20 弃用告警"] },
     { v: '2.5.2', date: '2026-12', items: ["重要度算法按科目类型分权重（T237）：学业·有题库（数学三 / 微观 / 统计）仍是「真题 30% + 网络中心性 30% + 关联数 15% + 类型 15% + 章节 10%」；学业·无题库（政治 / 行测 / 申论 / 英语 / 会计 / 金融 / 管理）没有考频这一维，改为「网络中心性 38% + 关联 15% + 类型 15% + 章节 32%」；技能（编程 7 科）把程序卡权重从 0.7 提到 1.0、章节 30%；语言（日 / 法 / 西 / 韩）章节 40%——词汇与句型是地基；兴趣（音乐 / 诗歌 / 四书 / 社会 / 五经）网络中心性 45%、章节 20%，只按「越基础越先学」排。`data/importance.js` 从 3 科扩到全部 28 科（163 KB → 507 KB），政治 / 行测 / 申论等 25 科的重点队列不再恒空——实测政治 76 张（5★ 26 + 4★ 50）、法语 27 张。另修：`importanceThreshold()` 读到空值时被 `Number(null) === 0` 当成「关闭该路径」，缺省值在部分环境失效", "重点队列去掉 24 张上限：阈值定的是「多重要才算重点」，不是「重点只留 N 张」。现在按分数降序全部入队，实测数学三 147 张、政治 76 张、法语 27 张；设置页该项文案改为「不设数量上限」", "知识网络移动端适配：双指捏合缩放（2D 改 zoom、3D 改相机距离），单指仍是拖动 / 旋转；触摸被系统手势打断时会清掉指针基准，捏合结束不会误选节点。全屏精简为「只剩画布 + 退出按钮」——标题、2D/3D/树状切换、重置视角、章节筛选、图例、统计条、节点面板全部隐藏，退出按钮浮在右上角（44×44 触控区、半透明毛玻璃底），画布真正铺满视口；顺手删掉全屏样式里重复的一整段", "Service Worker 预缓存修正：预缓存清单写的是 `./app.js`（无 query），页面请求带 `?v=`，Cache API 把两者当不同 key——预缓存实际从未命中，离线首开一直靠运行时缓存兜着。现在预缓存逐条 `cache: 'reload'` 强制回源（避免命中 HTTP 缓存把旧文件存进来），静态资源匹配加 `ignoreSearch`，回写只存规范 URL（不再每发一版就多一份只有 query 不同的副本）。实测断网重载后 28 科全部可用。CI 的 actions/checkout 与 setup-node 升到 v5，消除 Node 20 弃用告警"] },
     { v: '2.5.1', date: '2026-12', items: ["修复：移动端「强制清除缓存并更新」清完仍是旧版本——按钮本身确实注销了 Service Worker、也清空了 CacheStorage，但随后用同一个 URL reload，移动端 Safari 直接命中 index.html 的 HTTP 缓存（里面还引用着旧的 ?v=），CacheStorage 清了、HTTP 缓存没清，于是又加载回旧代码。现在改为：注销全部 registration（不再只处理当前 scope 的一个）→ 清空全部 CacheStorage → 用带一次性参数 _r 的 replace 硬跳转，URL 变了就必然绕过 HTTP 缓存拿到新 HTML；落地后把 _r 从地址栏抹掉，分享出去的链接不带时间戳。PWA 独立窗口若吞掉跳转（省电模式 / 后台冻结），3.5 秒后给「把应用从后台彻底关闭再打开」的手动指引，不再让用户对着「正在清除」干等；附 5 条源码级守卫，其中一条反证「不得再用同 URL 的 reload」"] },
@@ -22785,6 +22787,8 @@ function bankDetailNode(q) {
   var netCanvas = null;
   var netCtx = null;
   var netStage = null;
+  var netLabelLayer = null;   // 节点名层（DOM + KaTeX，canvas 画不了公式）
+  var netLabelFrame = 0;
   var netView = { zoom: 1, panX: 0, panY: 0, yaw: 0.6, pitch: -0.35, dist: 900, fov: 820 };
   var netNodes = [];
   var netEdges = [];
@@ -23447,7 +23451,9 @@ function bankDetailNode(q) {
       n._sx = p.x; n._sy = p.y; n._ss = p.s;
       var sc = Math.max(0, Math.min(1, n.score));
       var rScale = netMode === 'tree' ? 0.72 : 1;
-      n._r = (3 + 17 * Math.pow(sc, 1.55)) * Math.max(0.55, Math.min(1.8, p.s)) * rScale;
+      // 半径随缩放亚线性增长：原来封顶 1.8 倍，放大到 3 倍以上节点就不再变大，
+      // 小知识点永远是一个点。改成 pow(s, 0.62)：12 倍时约 4.6 倍，小球也看得清。
+      n._r = (3 + 17 * Math.pow(sc, 1.55)) * Math.max(0.55, Math.min(6, Math.pow(p.s, 0.62))) * rScale;
       screen.push({ id: n.id, x: p.x, y: p.y, r: n._r + 5, depth: p.depth });
     }
     netScreen = screen;
@@ -23544,49 +23550,9 @@ function bankDetailNode(q) {
       ctx.restore();
     }
 
-    // 标签：悬停/邻居 + 高分节点 + 放大时更多
-    var labelBudget = netMode === '3d' ? 10 : (netView.zoom > 1.25 ? 48 : 14);
-    var labels = nodes.filter(function (n) {
-      return n.id === hover || (hover && neighbors[n.id]) || n.score > (netMode === '3d' ? 0.72 : 0.6);
-    }).sort(function (a, b) { return b.score - a.score; }).slice(0, labelBudget);
-    ctx.save();
-    ctx.font = '600 11px Inter, "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    var placed = [];
-    for (var li = 0; li < labels.length; li++) {
-      var ln = labels[li];
-      var isH = hover === ln.id;
-      var text = netLabelText(ln.title);
-      if (text.length > 14) text = text.slice(0, 13) + '…';
-      var tw = ctx.measureText(text).width;
-      var lx = ln._sx, ly = ln._sy + ln._r + 5;
-      if (lx - tw / 2 < 4) lx = tw / 2 + 4;
-      if (lx + tw / 2 > w - 4) lx = w - 4 - tw / 2;
-      if (ly > h - 16) ly = ln._sy - ln._r - 17;
-      // 标签避让：与已放置标签相交则跳过（悬停节点始终显示）
-      var box = { x1: lx - tw / 2 - 4, x2: lx + tw / 2 + 4, y1: ly - 2, y2: ly + 13 };
-      var clash = false;
-      for (var pi = 0; pi < placed.length; pi++) {
-        var pb = placed[pi];
-        if (box.x1 < pb.x2 && box.x2 > pb.x1 && box.y1 < pb.y2 && box.y2 > pb.y1) { clash = true; break; }
-      }
-      if (clash && !isH) continue;
-      placed.push(box);
-      ctx.globalAlpha = (isH ? 1 : 0.82) * intro;
-      // 背板：保证在密集区域可读
-      ctx.fillStyle = theme.card;
-      ctx.globalAlpha *= 0.72;
-      ctx.beginPath();
-      var padX = 4, bh = 15;
-      if (ctx.roundRect) ctx.roundRect(lx - tw / 2 - padX, ly - 2, tw + padX * 2, bh, 4);
-      else ctx.rect(lx - tw / 2 - padX, ly - 2, tw + padX * 2, bh);
-      ctx.fill();
-      ctx.globalAlpha = (isH ? 1 : 0.86) * intro;
-      ctx.fillStyle = isH ? theme.text : theme.muted;
-      ctx.fillText(text, lx, ly);
-    }
-    ctx.restore();
+    // 节点名改用 DOM 层（见 netSyncLabels）：canvas 的 fillText 画不了公式，
+    // 只能把 LaTeX 压成 Unicode 近似；标签要显示真实排版就只能交给 KaTeX。
+    netSyncLabels(nodes, hover, neighbors, w, h);
 
     netRAF = requestAnimationFrame(netDraw);
     } catch (err) { if (!netDraw._err) { netDraw._err = 1; try { console.error('network draw failed', err); } catch (e) {} } netRAF = requestAnimationFrame(netDraw); }
@@ -23602,6 +23568,130 @@ function bankDetailNode(q) {
       if (d <= s.r * s.r && d < bestD) { best = s; bestD = d; }
     }
     return best;
+  }
+
+  // ---------------- 节点名层（DOM + KaTeX） ----------------
+  // 放大到一定程度要「看清每个小知识点」，canvas 文本做不到两件事：
+  //   ① 公式只能压成 Unicode 近似（\frac{a}{b} → a/b），复杂式子会失真；
+  //   ② 字号固定，缩放后依然只有十来个标签。
+  // 现在标签放在独立的绝对定位层里：位置每帧跟着节点走，内容由 KaTeX 渲染，
+  // 数量随缩放增加（放大后视口内的节点本来就在减少，不会爆）。
+  function netLabelEl(n) {
+    if (n._labelEl) return n._labelEl;
+    if (!netLabelLayer) return null;
+    var box = document.createElement('div');
+    box.className = 'net-label';
+    var inner = document.createElement('div');
+    inner.className = 'net-label-inner';
+    var t = String(n.title || '');
+    if (/\$|\\[a-zA-Z]/.test(t) && typeof texEl === 'function') {
+      inner.appendChild(texEl('span', 'net-label-tex', t));
+    } else {
+      inner.textContent = t;
+    }
+    box.appendChild(inner);
+    netLabelLayer.appendChild(box);
+    netLabelLayer._pool.push(box);
+    n._labelEl = box;
+    // 字号固定、标题不变，正常情况下量一次就够；但 KaTeX 的字体是异步加载的，
+    // 首次测量会按 fallback 字体算宽，字体到位后变宽——右侧标签就会被裁掉。
+    // 补一次下一帧重测，并在字体就绪时把整池重测一遍。
+    box._w = Math.max(24, inner.offsetWidth);
+    box._h = Math.max(14, inner.offsetHeight);
+    var remeasure = function () {
+      if (!box.isConnected) return;
+      box._w = Math.max(24, inner.offsetWidth);
+      box._h = Math.max(14, inner.offsetHeight);
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(remeasure);
+    if (document.fonts && document.fonts.ready && !netLabelEl._fontHook) {
+      netLabelEl._fontHook = 1;
+      document.fonts.ready.then(function () {
+        var pool = (netLabelLayer && netLabelLayer._pool) || [];
+        for (var i = 0; i < pool.length; i++) {
+          var b = pool[i], k = b.firstChild;
+          if (k && b.isConnected) { b._w = Math.max(24, k.offsetWidth); b._h = Math.max(14, k.offsetHeight); }
+        }
+      });
+    }
+    return box;
+  }
+
+  function netLabelBudget() {
+    if (netMode === '3d') return netView.dist < 520 ? 40 : 18;
+    var z = netView.zoom;
+    if (z >= 6) return 400;
+    if (z >= 3) return 220;
+    if (z >= 1.8) return 110;
+    if (z > 1.15) return 48;
+    return 14;
+  }
+
+  function netSyncLabels(nodes, hover, neighbors, w, h) {
+    if (!netLabelLayer) return;
+    var frame = ++netLabelFrame;
+    var budget = netLabelBudget();
+    var placed = [];
+    var shown = 0;
+    // nodes 已是「当前章节过滤后」的可见节点；按重要度先排，重要的一直有名字。
+    // 每帧 sort 4047 个节点太贵，按「模式 + 章节 + 数量」缓存一次排序结果。
+    var cacheKey = netMode + '|' + netCat + '|' + nodes.length;
+    if (netSyncLabels._key !== cacheKey) {
+      netSyncLabels._order = nodes.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      netSyncLabels._key = cacheKey;
+    }
+    var order = netSyncLabels._order;
+    for (var i = 0; i < order.length && shown < budget; i++) {
+      var n = order[i];
+      if (n._sx == null) continue;
+      var hot = (n.id === hover || n.id === netHover || (hover && neighbors && neighbors[n.id]));
+      // 视口裁剪：留一点余量，拖动时不至于边缘闪烁
+      if (!hot && (n._sx < -80 || n._sx > w + 80 || n._sy < -40 || n._sy > h + 40)) continue;
+      var box = netLabelEl(n);
+      if (!box) continue;
+      var bw = box._w, bh = box._h;
+      var lx = n._sx - bw / 2, ly = n._sy + n._r + 5;
+      if (ly + bh > h - 4) ly = n._sy - n._r - bh - 5;
+      // 边界用「宽度上界」而不是实测宽度：KaTeX 字体未就绪时首次测量会偏小，
+      // 按实测值 clamp 会让右侧标签伸到画布外被切掉半截。
+      var safeW = bw * 1.4 + 10;
+      if (lx < 6) lx = 6;
+      if (lx + safeW > w - 6) lx = Math.max(6, w - 6 - safeW);
+      if (!hot) {
+        var clash = false;
+        for (var j = 0; j < placed.length; j++) {
+          var b = placed[j];
+          if (lx < b.x2 && lx + bw > b.x1 && ly < b.y2 && ly + bh > b.y1) { clash = true; break; }
+        }
+        if (clash) continue;
+      }
+      placed.push({ x1: lx - 2, y1: ly - 1, x2: lx + bw + 2, y2: ly + bh + 1 });
+      box.style.transform = 'translate3d(' + Math.round(lx) + 'px,' + Math.round(ly) + 'px,0)';
+      if (box._f !== frame) {
+        box._f = frame;
+        if (!box._on) { box._on = 1; box.classList.add('on'); }
+        if (hot !== box._hot) { box._hot = hot; box.classList.toggle('hot', !!hot); }
+      }
+      shown++;
+    }
+    // 缩放/拖动停止 320ms 后统一重测一次可见标签：KaTeX 字体异步到位，
+    // 首测偏小会让边界 clamp 偏保守，静止后按真实宽度回正。
+    if (netSyncLabels._timer) clearTimeout(netSyncLabels._timer);
+    netSyncLabels._timer = setTimeout(function () {
+      netSyncLabels._timer = 0;
+      var pool = (netLabelLayer && netLabelLayer._pool) || [];
+      for (var i = 0; i < pool.length; i++) {
+        var b = pool[i], k = b.firstChild;
+        if (k && b.isConnected && b._on) { b._w = Math.max(24, k.offsetWidth); b._h = Math.max(14, k.offsetHeight); }
+      }
+    }, 320);
+    // 这一帧没轮到的标签收起来（只处理已经创建过的，避免遍历全量节点）
+    if (netLabelLayer._pool) {
+      for (var k = 0; k < netLabelLayer._pool.length; k++) {
+        var el = netLabelLayer._pool[k];
+        if (el._f !== frame && el._on) { el._on = 0; el.classList.remove('on'); el.classList.remove('hot'); el._hot = false; }
+      }
+    }
   }
 
   function netBindCanvas() {
@@ -23649,8 +23739,8 @@ function bankDetailNode(q) {
         if (!pinch) pinchReset();
         if (pinch && pinch.d > 0) {
           var k = d / pinch.d;
-          if (netMode === '3d') netView.dist = Math.max(420, Math.min(1800, pinch.dist / k));
-          else netView.zoom = Math.max(0.35, Math.min(3.4, pinch.zoom * k));
+          if (netMode === '3d') netView.dist = Math.max(260, Math.min(1800, pinch.dist / k));
+          else netView.zoom = Math.max(0.35, Math.min(12, pinch.zoom * k));
           netUpdateHint(null);
         }
         return;
@@ -23714,8 +23804,8 @@ function bankDetailNode(q) {
     netCanvas.addEventListener('wheel', function (ev) {
       ev.preventDefault();
       var k = Math.exp(-ev.deltaY * 0.0012);
-      if (netMode === '3d') netView.dist = Math.max(420, Math.min(1800, netView.dist / k));
-      else netView.zoom = Math.max(0.35, Math.min(3.4, netView.zoom * k));
+      if (netMode === '3d') netView.dist = Math.max(260, Math.min(1800, netView.dist / k));
+      else netView.zoom = Math.max(0.35, Math.min(12, netView.zoom * k));
       netUpdateHint(netHover);
     }, { passive: false });
     if (window.ResizeObserver && netStage) {
@@ -24041,6 +24131,9 @@ function bankDetailNode(q) {
     canvas.setAttribute('aria-label', '知识网络图');
     canvas.setAttribute('role', 'img');
     stage.appendChild(canvas);
+    netLabelLayer = el('div', 'net-labels');
+    netLabelLayer._pool = [];
+    stage.appendChild(netLabelLayer);
     var hover = el('div', 'net-hover');
     stage.appendChild(hover);
     var panel = el('div', 'net-panel');

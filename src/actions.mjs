@@ -432,25 +432,48 @@
         break;
       }
       case 'clearcache': {
-        // 强制清除 Service Worker 与全部缓存后刷新（用于移动端测试最新版本）
-        toast('正在清除缓存…');
-        const done = function () {
-          if ('caches' in window && window.caches.keys) {
-            window.caches.keys().then(function (keys) {
-              return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
-            }).then(function () { location.reload(); }).catch(function () { location.reload(); });
-          } else {
-            location.reload();
+        // 强制清除缓存并更新。移动端踩过三个坑，这里一并堵住：
+        //  ① 只清 CacheStorage 不注销 SW：旧 worker 继续接管页面，刷新仍走它的缓存策略；
+        //  ② 用同 URL 的 reload 刷新：GitHub Pages 的 index.html 带 max-age，
+        //     移动端 Safari 直接用 HTTP 缓存里的旧 HTML（里面还引用旧的 ?v=），
+        //     表现就是「清了缓存还是旧版本」——CacheStorage 清了，HTTP 缓存没清；
+        //  ③ 只注销当前 scope 的一个 registration：有多个 worker / 多 scope 时清不干净。
+        // 顺序固定为：注销全部 registration → 清空全部 CacheStorage → 带一次性参数硬跳转。
+        toast('正在清除缓存并重新加载…');
+        const hardReload = function () {
+          try {
+            const u = new URL(location.href);
+            u.searchParams.set('_r', String(Date.now()));
+            location.replace(u.toString());
+          } catch (e) {
+            location.href = location.pathname + '?_r=' + Date.now();
           }
         };
-        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
-          navigator.serviceWorker.getRegistration().then(function (reg) {
-            if (reg) { return reg.unregister().then(function () { done(); }); }
-            done();
-          }).catch(function () { done(); });
-        } else {
-          done();
-        }
+        const clearCaches = function () {
+          if (!('caches' in window) || !window.caches.keys) return Promise.resolve();
+          return window.caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+          });
+        };
+        const unregisterAll = function () {
+          if (!('serviceWorker' in navigator)) return Promise.resolve();
+          const sw = navigator.serviceWorker;
+          if (sw.getRegistrations) {
+            return sw.getRegistrations().then(function (regs) {
+              return Promise.all((regs || []).map(function (r) { return r.unregister(); }));
+            });
+          }
+          if (sw.getRegistration) {
+            return sw.getRegistration().then(function (r) { return r ? r.unregister() : null; });
+          }
+          return Promise.resolve();
+        };
+        unregisterAll().then(clearCaches).then(hardReload).catch(hardReload);
+        // 兜底：PWA 独立窗口 / 省电模式下 location.replace 可能被静默吞掉，
+        // 3.5 秒还没走就给手动指引，别让用户对着「正在清除」干等。
+        setTimeout(function () {
+          if (!document.hidden) toast('没有自动刷新？请把应用从后台彻底关闭后重新打开');
+        }, 3500);
         break;
       }
     }
@@ -643,6 +666,16 @@
     else mapScale = Math.max(0.4, mapScale - 0.15);
     renderApp();
   }, { passive: false });
+
+  // 「强制清除缓存并更新」的硬跳转带一次性参数 _r（绕开 HTTP 缓存），
+  // 落地后从地址栏抹掉，避免分享出去的链接带着时间戳。
+  if (location.search.indexOf('_r=') >= 0) {
+    try {
+      const clean = new URL(location.href);
+      clean.searchParams.delete('_r');
+      history.replaceState(null, '', clean.toString());
+    } catch (e) {}
+  }
 
   // ---------------- PWA / 离线 ----------------
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {

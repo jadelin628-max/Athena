@@ -52,6 +52,43 @@
 
 ## 当前轮次
 
+### T236 修复：移动端「强制清除缓存并更新」失效（2026-12-04）
+
+- 状态: **completed**
+- 依据: 用户报「移动端强制清除缓存并更新选项似乎失效」。
+
+### 一、实测（iPhone UA + 390×844，走真 SW）
+
+- 按钮可点（rect 152×44、在首屏内）、确实触发导航、CacheStorage 里预置的 `probe-tmp` 也被删掉——**功能不是没跑，是跑完拿回了旧代码**。
+- 关键证据：点击前 `navType=navigate`，点击后 `navType=reload`、`location.href` 一字未变。
+
+### 二、根因
+
+`location.reload()` 用同一个 URL 重新请求 `index.html`。GitHub Pages 给 HTML 带 `max-age`，移动端 Safari 直接命中 HTTP 缓存——拿回的旧 HTML 里仍引用旧的 `?v=`，于是又加载旧 `app.js`。**清掉的是 CacheStorage，没清的是 HTTP 缓存**。另有两处小口子：只注销当前 scope 的一个 registration（多 worker 清不干净）、PWA 独立窗口吞掉 reload 时用户只看到「正在清除」干等。
+
+### 三、修法（`src/actions.mjs` 的 clearcache）
+
+1. `getRegistrations()` 注销**全部** worker（旧浏览器降级 `getRegistration()`）。
+2. 清空全部 CacheStorage。
+3. `location.replace(url + _r=<时间戳>)` 硬跳转——URL 变了必然绕过 HTTP 缓存，拿新 HTML → 新 `?v=` → 新代码。
+4. 落地后用 `history.replaceState` 抹掉 `_r`，分享出去的链接不带时间戳。
+5. 3.5 秒兜底提示：PWA 独立窗口被冻结时给「从后台彻底关闭应用再打开」的手动指引。
+
+顺序固定为 `unregisterAll().then(clearCaches).then(hardReload)`。
+
+### 四、复验
+
+- 同一探针复跑：`navType` 由 `reload` 变 `navigate`、`location.href` 已无 `_r`、`probe-tmp` 被清、页面正常渲染、SW 重新 active。
+- 新增 `tests/clearcache.test.mjs` 5 条源码级守卫，其中一条反证「不得再用同 URL 的 reload」（含注释也算，防回潮）。
+
+### 五、闸门与版本
+
+`npm test` **555/555**、`npm run check` 全绿、`check:render` **4047 卡 / 0 问题**；版本 **2.5.1** / `ms3-v156` / `?v=117`。
+
+### 六、遗留
+
+- `sw.js` 预缓存清单写的是 `./app.js`、`./style.css`（无 query），而页面请求带 `?v=`，两者在 Cache API 里不是同一个 key——预缓存对页面请求实际不生效，离线可用依赖运行时缓存；且 `cache.addAll` 会命中 HTTP 缓存，可能把旧 `app.js` 预缓存进去。建议下一步让预缓存请求带 `cache: 'reload'`，或统一 URL 策略。
+
 ### T235 2.5.0 发布收口（2026-12-04）
 
 - 状态: **completed**

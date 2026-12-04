@@ -239,4 +239,4 @@ backup/scratch/refs-vision/<材料>/<PDF名>_p<页码>[_<x0_y0_x1_y1>]_<dpi>dpi.
 - 工具索引：`tools/README.md`
 - OCR 流水线（定位用，非取证）：`tools/refs-extract.mjs` → 产物在 `参考文件/_extract/`
 - 历史视觉转写记录（数学三题库 t27/t30，格式更早，可作对照）：`backup/scratch/bank-vision/audit-vision.md`
-- 覆盖与缺口总表：`docs/COVERAGE.md`（M3/M4）
+- 覆盖与缺口总表：`2.2.0 覆盖快照`（M3/M4）

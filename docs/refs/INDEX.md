@@ -7,7 +7,7 @@
 > （旧基线留痕见该脚本 `_history` 段与 `check_plan.mjs.before`）。
 > 本文是**只读索引**：只汇总四族已交付基线的入口、规模、复算命令与已知边界，不重算、不手改任何族内数字。
 > 数据文件（`data/*.js`）在全部相关任务中**零改动**；t6 时点本文件与 `docs/refs/2.2.0-PLAN.md` 是仅有的两个新增文档，
-> T129/t64 的交付面则是这三份 + `docs/COVERAGE.md` 的第一波终值回写。
+> T129/t64 的交付面则是这三份 + `2.2.0 覆盖快照` 的第一波终值回写。
 
 ---
 
@@ -51,7 +51,7 @@
 data/stats.js · math3.js · econ.js（卡片 + EXAMPLE）与 data/bank_*.js（题库）──只读──► t6 清点/矩阵：
   backup/scratch/refs-plan/inventory.mjs → inventory.json（卡片/题库/例题/四族规模指纹）
   backup/scratch/refs-plan/matrix.mjs    → matrix.json（三科覆盖矩阵 + 三类增量池，可复算）
-docs/COVERAGE.md ── 对齐锚点（§1/§3/§4/§5/§6/§9/§10）；t6 时点「不得修改」，T129/t64 按台账回写第一波终值
+2.2.0 覆盖快照 ── 对齐锚点（§1/§3/§4/§5/§6/§9/§10）；t6 时点「不得修改」，T129/t64 按台账回写第一波终值
 ```
 
 引用方向约定：**族基线 → 派生比对 → 计划**；禁止反向（计划不得成为任何族数字的来源）。凡下游文档引用四族数字，必须同时给出「材料 + 页码/题号 + JSON 键路径」三要素，便于回读。
@@ -71,7 +71,7 @@ docs/COVERAGE.md ── 对齐锚点（§1/§3/§4/§5/§6/§9/§10）；t6 时�
 | JYSG 真题册 / 解析册 / 合集 | **一律 PDF 物理页**（无印刷页偏移） | `statq.md` §1 |
 | 十八讲低产页阈值差异 | 本族自定 ≤450 字（43 页）；派单旧口径「38 页」为另一阈值 | `micro.json → limits` |
 
-其他必须记住的口径：`t30` 的「例题/习题/真题/课外题」**不计入覆盖率**（`EXAMPLE` 只作附注）；「教材中的例题」入题库时忽略、卡片所附 `EXAMPLE` 才入题库；`docs/COVERAGE.md` §5 的数学三矩阵是**考纲章级 8 行**（覆盖 19 考纲章），而 t30 是**统计节内知识点行**，两者粒度不同、不可互相求和。
+其他必须记住的口径：`t30` 的「例题/习题/真题/课外题」**不计入覆盖率**（`EXAMPLE` 只作附注）；「教材中的例题」入题库时忽略、卡片所附 `EXAMPLE` 才入题库；`2.2.0 覆盖快照` §5 的数学三矩阵是**考纲章级 8 行**（覆盖 19 考纲章），而 t30 是**统计节内知识点行**，两者粒度不同、不可互相求和。
 
 ---
 
@@ -108,7 +108,7 @@ node backup/scratch/refs-cards-stats/gen-cards-md.mjs                           
 | R7 | 无年份 `src` 的卡片例题 **8 条**（stats 7 + econ 1）一律排除 | `matrix.json → increment.cardExamples.bySubject[*].noYearKeys` | 入库计数分母须显式减去 |
 | R8 | `math3` 线代 84 张同属单一 cat `linalg`，无法分章统计；另有 **21 张卡（trig 14 + inequality 7）未归入任一考纲行** | `matrix.json → math3.cardCatReconciliation` | 覆盖矩阵对账差额 21，需结构决策 |
 | R9 | 微观卡片口径差：`data/econ.js` 实测 **301 张**（按卡自身 cat，t51 补 13 张后）vs t3 表 `cards_total` **271 张** | `inventory.json → cards.econ.cards` vs `micro.json → cards_total` | 差 **30 张**（t6 时点差 17 张，t51 新增 13 张卡后扩大）；引用时必须注明口径 |
-| R10 | `data/bank_math3.js:1` 头注释写「共 **174** 题」（POC 24 + t49 派生 150）vs 实际 **331 题**（+ t53 真题 157）；`src.note` 的 modlens 措辞 | `docs/COVERAGE.md:246`（M4 ③④）、`inventory.json → bank.math3.total` | **已闭环（t67 验收 9）**：`modlens`/`audit-vision` 全库 0 命中（M4 ④）；`data/bank_math3.js:1` 改为「共 **331** 题 ＝ 手写 24 + 卡片派生 150（t49）+ 真题册入库 157（t53）」，`data/bank_stats.js:1` 同步改为「共 **260** 题 ＝ 手写 16 + 卡片派生 170（t32）+ 真题册入库 74（t54 追加 76，t67 判重删 2）」（`data/bank_econ.js:1` 原就写 176，与实测一致，未改）；证明＝两文件差异行集合恰为 `[0]`（其余行逐字节相同）、把旧首行写回即复现基线 sha256，证据 `backup/scratch/bank-dedup2/`（`report.md` §6、`patch-headers.mjs`、`check-clean.mjs`） |
+| R10 | `data/bank_math3.js:1` 头注释写「共 **174** 题」（POC 24 + t49 派生 150）vs 实际 **331 题**（+ t53 真题 157）；`src.note` 的 modlens 措辞 | `2.2.0 覆盖快照:246`（M4 ③④）、`inventory.json → bank.math3.total` | **已闭环（t67 验收 9）**：`modlens`/`audit-vision` 全库 0 命中（M4 ④）；`data/bank_math3.js:1` 改为「共 **331** 题 ＝ 手写 24 + 卡片派生 150（t49）+ 真题册入库 157（t53）」，`data/bank_stats.js:1` 同步改为「共 **260** 题 ＝ 手写 16 + 卡片派生 170（t32）+ 真题册入库 74（t54 追加 76，t67 判重删 2）」（`data/bank_econ.js:1` 原就写 176，与实测一致，未改）；证明＝两文件差异行集合恰为 `[0]`（其余行逐字节相同）、把旧首行写回即复现基线 sha256，证据 `backup/scratch/bank-dedup2/`（`report.md` §6、`patch-headers.mjs`、`check-clean.mjs`） |
 
 ---
 
@@ -116,5 +116,5 @@ node backup/scratch/refs-cards-stats/gen-cards-md.mjs                           
 
 - 计划与批次表：[`docs/refs/2.2.0-PLAN.md`](2.2.0-PLAN.md)（含三科覆盖矩阵与「仍需用户决策」栏）
 - 格式与通道约定：[`docs/refs/README.md`](README.md) · 工具：[`tools/refs-vision.py`](../../tools/refs-vision.py)
-- 覆盖矩阵（权威、禁改）：[`docs/COVERAGE.md`](../COVERAGE.md) · 团队看板：[`docs/BOARD.md`](../BOARD.md)
+- 覆盖矩阵（权威、禁改）：[`2.2.0 覆盖快照`](../2.2.0 覆盖快照) · 团队看板：[`docs/BOARD.md`](../BOARD.md)
 - 本索引的可复算证据：`backup/scratch/refs-plan/inventory.json`、`matrix.json`、`check_plan.mjs`

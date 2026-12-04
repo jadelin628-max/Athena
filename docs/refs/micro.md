@@ -1,7 +1,7 @@
 # 微观族转录基线（micro）
 
 > 本文件与 `docs/refs/micro.json`、`docs/refs/rulings/micro.md` 一同构成微观族（教材 + 真题两册）的转录基线，
-> 供 2.2.0 写卡片、扩题库使用。**本文件不改动任何数据文件**；卡片覆盖口径与 `docs/COVERAGE.md` 保持一致
+> 供 2.2.0 写卡片、扩题库使用。**本文件不改动任何数据文件**；卡片覆盖口径与 `2.2.0 覆盖快照` 保持一致
 > （按类目统计张数），但不修改该文件。
 > 生成方式：`参考文件/_venv/Scripts/python.exe backup/scratch/refs-micro/build_micro.py`（数据来自 `backup/scratch/refs-micro/` 的只读扫描）。
 
@@ -1308,7 +1308,7 @@
 - 需注意：族→讲 的对应按「题面内容 ↔ 讲的主题」判定，xlsx 的列归属优先作为考纲口径；两者张力（如 2025 A4 实为信息经济学题）在 micro.md 第 6 章单列。
 - 族 × 年出现频次（按 xlsx 计数，未匹配格不影响计数）：A=42、B=17、C=54、D=16、E=7、F=16
 
-### 6.2 现有卡片覆盖与缺口（口径同 `docs/COVERAGE.md`，按类目张数）
+### 6.2 现有卡片覆盖与缺口（口径同 `2.2.0 覆盖快照`，按类目张数）
 
 `data/econ.js` 共 **271** 张卡片（`window.SUBJECTS.econ`），18 个类目分布如下：
 

@@ -1,5 +1,7 @@
 # BOARD — 多对话派单与回报信箱
 
+> 现行设计原则以 [`docs/PRINCIPLES.md`](PRINCIPLES.md) 为唯一活口径；应用领域总索引见 [`AGENTS.md`](../AGENTS.md) §2。
+
 > **定位**：主对话 ↔ 切片对话之间唯一的落盘交接面。约定正文在 `WORKFLOW.md` §7；本文件只放**活任务**与收口报告。  
 > **原则**：任务题面与报告必须在盘上；聊天只做通知。验收后任务迁出，**规则头永远保留、禁止清空**。
 
@@ -24,7 +26,7 @@
 - **验收前禁止归档**；验收失败 → 状态 `blocked` 并在验收行写原因，留在盘上继续，**不删报告**。
 - 归档文件名：`backup/docs-archive/board/YYYY-MM-DD-<id>.md`（一天多块可加后缀 `-b`）。归档目录可 gitignore（跟 `backup/`）。
 - 升版/CHANGELOG 等收口仍走主对话与既有闸门，**不**在本文件替代 `WORKFLOW.md` §5–6。
-- 大特性（多切片、要设计）仍优先 `docs/compose/spec/<feature>.md`；本文件仅作短切片信箱，Spec 链接写在任务块的 `依据` 行。
+- 大特性（多切片、要设计）另立专项规格文档；本文件仅作短切片信箱，规格链接写在任务块的 `依据` 行。
 
 ## 任务块模板（主对话粘贴改写）
 
@@ -48,338 +50,1094 @@
 <!-- 执行者一次追加；格式 WORKFLOW §7.4：改了什么 → 闸门 PASS/FAIL → 未做项 -->
 ```
 
-## 活动区
+## 当前轮次
 
-<!-- ↓↓↓ 新任务加在此行之下；按 T 编号递增 ↓↓↓ -->
+### T234 题库 ↔ 知识点多标签审查（2026-12-04）
 
-### T170 bank-wave3 三科真题准确化与第二批入库（W3-a…f）
-- 状态: accepted（波次未完，W3-g+ 见 `docs/compose/spec/bank-wave3.md` §6）
-- 负责: 主对话 + 四个取证切片（m3-2324 / m3-2025 / econ-2013 / stats-gh-2021）
-- 规格: `docs/compose/spec/bank-wave3.md`（唯一活文档）；审计: `backup/scratch/bank-wave3/audit.md`
-- 文件集: `data/bank_math3.js`、`data/bank_econ.js`、`data/bank_stats.js`、`data/math3.js`、`tests/bank.test.mjs`、`tests/fixtures/bank-answer-manifest.json`、`docs/{ARCHITECTURE,DATA_SCHEMA,ACT}.md`
-- 升版: 不升（用户裁定「暂不推送升版本」）
+- 状态: **completed**
+- 依据: 用户指出「成本最小化条件」竟然无真题——一道题考察到的所有知识点都应与卡片相连，要求审查补充。
 
-#### 报告
+### 一、根因
 
-**交付**：math3 2023–2025 三卷 56 题（18+19+19，满卷 22×3）、econ 2013 整卷 5 题、stats 光华 2021 缺题 3 题，合计 +64；`subOf` 压制 8 组 / 13 张卡（派生题 182 → 169）。全库 1069 → **1120** 题（手写真题 589 / 卡片派生 531）。
+- 题库 `tags` 长期按「主考点」标注（经济平均 2.6 个/题），解题步骤里用到的条件、工具、子结论没有挂到对应卡；「无真题」角标按 `bankHasCardRef` 逐字判定，于是核心条件卡（`pd12` 成本最小化条件、`pd11` 等成本线、`ct15` 盈亏平衡点等）长期显示「无真题」。
 
-**审计结论（与用户描述对齐）**：
-1. 「重复」全部在卡片派生题之间（math3 15 组 / econ 6 组 / stats 0），`year` 真题彼此零重复；另 1 组 card↔year（`m3-2025-15`）在本轮入库后暴露。22 组中 8 组已压，余 14 组因「无 year 题可指」留后续。
-2. 「缺漏」比描述更重：math3 除 1987–2009 整年缺外，**2010–2019 卷内缺 126 题**（每年只入库 6–14 题，卷面 23 题）；econ 缺 2014/2015/2021–2025，且 1995–2012 的 159 条答案仍是「待批」占位；stats 光华卷每年只入库 1–5 题，仍缺 30–40 题。
-3. 数据缺陷：24 条 POC 真题缺 `origin:'year'`（含 2023/2024/2025 的 10 条），按 origin 字面统计会漏计 —— 已补齐。
-4. 闸门盲区：`coverRatio` 对 gram<8 的短公式题干恒返回 0，`$\lim…\ln(\cos x)/x^2$` 这类逐字相同的填空判不出重复。本轮给 subOf 校验加「精确同文放行」（归一化全等即视为同题），其余仍要求 ≥0.25 且必须是全库最相似。
+### 二、做法
 
-**答案侧**：2024 三(21) 答案册把特解印成 $(1,0,0,0)^T$，重推为 $(1,1,0,0)^T$（代入三行全对），已按「册上 X / 重推 Y」记入 `src.note`；econ 2013 答案册该段**只有题面没有解答**，5 题全独立重推；stats 光华 2021 三题与解析册结论一致，仅补了归一化校验与 $F_U$。
+- 新增 `tools/bank-link-audit.mjs`：卡片标题派生关键词 → 题干 + 答案逐字匹配（长标题只取 ≥6 字片段、多卡共用词丢弃、高频词丢弃），输出候选补丁。
+- 新增 `tools/bank-link-family.mjs`：`xxx-q2` / `xxx-2` 派生卡与母卡同题继承（母卡被引用时，零引用派生卡一并挂上）。
+- 新增 `tools/bank-link-apply.mjs`：按题目 id 重写 `tags`，保留原顺序与跨科标签，写前备份、写后复验无悬空。
+- 人工补丁 `tools/bank-link-manual.json`：成本最小化题补 `pd12/pd11/pd18/ta02`，另补等成本线、盈亏平衡、完全竞争、拍卖、先动优势、沉没成本、搭便车、帕累托、利润、MC/AC 等核心卡。
+- 题型 → 套路卡映射：统计/数学的「流程卡」（`ts*` / `tp*`）按题型挂载（如回归题挂 `ts06`，极限题挂 `tp01`），解决流程卡永远无真题的问题。
 
-**闸门**：`check_data` 全绿（1120 题 / 531 派生 / 40 压制 / 题源 171 组 0 冲突）· `npm test` 439/439 · `npm run check` exit 0 · `check:render` exit 0（3562 卡 / 0 问题）· `verify-refs` exit 0 · `check_plan` 仍 59 PASS / 2 FAIL（G1/G3，2.3.0 起已知历史红，已裁定不刷新）。版本七处仍 `2.3.0 / ms3-v126 / ?v=87`，未 commit、未 push。
+### 三、结果
 
-**未做项**：math3 1987–2009（23 年）与 2010–2019 补 126 题；econ 7 年题面 + 159 条占位答案；stats 光华 30–40 题；econ 6 组 / math3 3 组无 year 题可指者的重复压制。均排入 W3-g+。
+| 科目 | 题数 | 标签总数（前→后） | 每题均（前→后） | 零引用卡（前→后） | 5★ 零引用（前→后） |
+|---|---:|---:|---:|---:|---:|
+| 微观 | 207 | 539 → 1239 | 2.60 → 5.99 | 258 → 159 | 73 → 12 |
+| 统计 | 191 | 622 → 1320 | 3.26 → 6.91 | 182 → 113 | 32 → 7 |
+| 数三 | 385 | 1047 → 1336 | 2.72 → 3.47 | 292 → 267 | 35 → 32 |
 
----
+- 用户例子：`pd12 成本最小化条件` 现有 **5 道真题**（ec-2000-7、ec-2008-5、ec-2008-6、ec-2010-3、ec-2015-2），「无真题」角标消失；同时 `pd11 等成本线`、`pd18 条件要素需求` 各 5 道，`ct15 盈亏平衡` 3 道、`rv08 完全竞争 MR=P` 3 道、`xr03 拍卖` 4 道。
+- `data/importance.js` 已按新频次重算；星数配额不变（仍按科目内分位）。
 
-### T171 bank-wave3 W3-h：math3 2010–2019 补 126 题 + 统计/微观缺题
-- 状态: accepted
-- 负责: 主对话 + 10 个取证切片（math3 2010–2019 共 10 年 / econ 9 个缺年 / stats 9 个光华卷）
-- 规格: `docs/compose/spec/bank-wave3.md` §6/§10；公共切片规范 `backup/scratch/bank-wave3/SLICE-SPEC.md`；片段自检器 `validate-part.mjs`
-- 用户裁决（2026-11-05）：**先做 2010–2019 补 126 题，补统计微观的缺题，2010 以前数学真题暂缓**
-- 文件集: `data/bank_*.js`、`tests/bank.test.mjs`、`tests/fixtures/bank-answer-manifest.json`、`tools/check_data.mjs`、`docs/{ARCHITECTURE,DATA_SCHEMA,ACT}.md`、`docs/BOARD.md`、`docs/compose/spec/bank-wave3.md`
-- 升版: 不升（沿用「暂不推送升版本」）
+### 四、仍未覆盖
 
-#### 报告
+- 数三的**纯公式卡**（`d02 (e^x)′`、`int04 ∫e^x dx`、`trig01 平方关系` 等 32 张 5★）无法靠名称匹配——真题解析直接写公式，下一步需按「答案里的表达式」匹配。
+- 微观剩 12 张 5★ 零引用，多为光华真题未直接考或只有派生追问：`pd05 MP/AP`、`ct13 短期成本`、`ct14 停业点`、`rv11 短期继续生产`、`cu30 补偿变化`、`cu34/35 劳动供给`、`wf20 比较优势`、`mk16 垄断竞争长期`、`el19 市场需求加总`（含 `el19-q2`）、`gm24 无名氏定理`。
+- 统计剩 7 张 5★：`test12 两均值差 t`、`xr03 / xr03-2 检验选型`、`est33 面板`、`est36 Rao–Blackwell`、`ts11 时间序列`、`ys01-2-q2`。
 
-**交付**：math3 2010–2019 十年卷内缺题 **126 条**（15+15+12+9+15+11+13+14+11+11，逐年补齐到卷面 23 题）、econ 光华 2014/2015/2019–2025 缺年题面 **38 条**、stats 光华「统计部分真题」逐年比对后补 **18 条**（2017/2021 已完整故无新增），合计 **+182**；全库 1120 → **1302** 题（手写真题 771 / 卡片派生 531）。
+### 五、闸门
 
-**取证与口径**：数学三按题面合并册 `3、2010-2022考研数学三真题.pdf` 原页裁片逐页亲读（OCR 文本层不作题面来源），逐年解析册对拍；econ 答案册 2014/2015/2019–2025 段**全段只有题面复述、无印刷解答**，38 题全部独立重推并与 JYSG 解析册对拍；stats 只收「统计部分真题」，微观部分归 econ、精算/金融数学题按 T161 口径排除。`SLICE-SPEC.md` §3 的 `school` 口径经逐年实测订正为 **2010–2014「入学统一考试」/ 2015+「招生考试」**（原写 2014+ 招生考试，与库内 2014 既有条目不符）。
+`npm test` **549/549**；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**；缓存戳 `ms3-v154` / `?v=115`。未升版、未 commit、未 push。
+### T233 修复：非三科失活 ＋ 全局设置切科丢失（2026-12-04）
 
-**两处裁决（2026-11-05，用户选定推荐项）**：
-1. `m3-2019-13` 原审计因 OCR 丢失矩阵 $A,\boldsymbol b$ 判「不可还原、不得回流」；本轮已按合并册 p14 原页亲读逐字复原，比照同文件 `m3-2019-6` 先例，把禁令改为「若存在必须是亲读复原的真实矩阵题」的正向内容断言，126 题完整入库。
-2. 新题 `src.file` 的父目录「【1987-2025年】」被 `check_data` 年份正则误判为单份文件名，刷 126 条假 WARN；按脚本原有注释「范围文件名不适用」修正取年份前先剔除 `【…】`，WARN 归零且让 2023–2025 逐年卷真正纳入校验（口径变严）。
-
-**同步**：`tests/bank.test.mjs` 的 `MIN_QUESTIONS` 406/340/374 → **532/378/392**、`yearRows` 589 → **771**、`T49_CARDS.poc` 237/179 → **363/217**、stats 手写量 173 → **191**；期望答案表 237 → **363** 条（新增 126 条 `fill` 锚点，据亲读片段转录、未读取题库数据）；三份文档行号锚点与题量下限同步；三个题库文件头题量注释同步。回滚点 `backup/bank_*.js.pre-bank-wave3-w3h`。
+- 状态: **completed**
+- 依据: 用户两项反馈：①除数学、微观、统计外其它科目失效；②设置里的「全局」只在一个科目显示，换科又被清空。
 
-**闸门**：`check_data` ✅ 全绿（1302 题 / 531 派生 / 40 压制 / 题源 171 组 0 冲突）· `node --test tests/bank.test.mjs` 47/47 · `npm test` 439/439 · `npm run check` exit 0 · `check:render` exit 0（3562 卡 / 0 问题）· `verify-refs` exit 0 · `check_plan` 仍 59 PASS / 2 FAIL（G1/G3 为 2.3.0 起已知历史红，已裁定不刷新）。版本七处仍 `2.3.0 / ms3-v126 / ?v=87`，未 commit、未 push。
+### 一、其它科目失活（两个根因，均已修）
 
-**未做项（按裁定/排期）**：math3 1987–2009 共 23 年（用户裁定暂缓，W3-j）；econ 1995–2012 共 159 条「答案待批」占位重推（W3-i）；econ 6 组 / math3 3 组无 `year` 题可指的重复压制；`stats` 光华 2016–2020 共 16 条老真题缺 `origin` 字段（测试按「缺省视为 year」兼容，本轮未改数据）。
+- **题库按需加载递归**：`bankEnsureSubject` 对没有 `bank_*.js` 的科目会**同步**调用 `onDone`。T232 给学习卡片和浏览列表加的「无真题」角标加载钩子没有先判断该科有没有题库，于是 `onDone → renderApp → renderLearnCard → bankEnsureSubject → onDone` 无限递归（`RangeError: Maximum call stack size exceeded`），页面直接空白。现在先过 `bankSubjectLoadable(sid)`（只有 math3 / econ / stats 为真），无题库的科目完全不触发加载。同时删掉学习卡片里重复的一份加载块。
+- **切科异步窗口的 DB 错配**：点主页学科卡时，`setSubject` 先把 `DATA` 换成新科，`loadDBAsync` 对首次打开的科目走 IndexedDB（异步），调用方紧接着的 `renderApp` 仍拿着旧科 `DB`，`surfaceDue` 里 `card(id)` 返回 undefined → `Cannot read properties of undefined (reading 'state')`。现在 `normalizeDB` 记录 `dbSubjectId`，`renderApp` 在 `dbReadyForCurrent()` 为假时直接跳过这一帧，等加载回调再渲染；`isDue` 也加了空记录防御。
+- 实测遍历 28 科：全部 `hasLearn: true`，异常 0。
 
+### 二、全局设置切科丢失
 
-<!-- 已归档：T168 / T169（2026-11-05 待办清理波次：T143 收口、D1–D11 历史快照、秩相关不补裁定、全库闸门）→ backup/docs-archive/board/2026-11-05-T168-T169.md -->
+- 根因：`prefScope`（这个键是本课还是全局）存在**每个科目各自的** `DB.settings.prefScope` 里。在数三选「全局」只改了数三那份；切到政治读的是政治的空表，于是显示「本课」，看起来像被清空。
+- 改法：作用域表改为随全局偏好共享（`athena_global_prefs_v1.scope`），`prefScope` 优先读共享表、旧存档的 `DB.settings.prefScope` 继续兜底；`prefSet` 同时写共享表与本课表（兼容云同步与旧版读取）。
+- 实测：数三切全局 + 3★ → 政治打开即「全局 + 3★」；在政治改 5★ → 全局值变 5，回数三仍是「全局 + 5★」。
 
-<!-- 已归档：T138–T167（2.2.0 第二波 → 2.3.0 公考两科，含状态订正说明）→ backup/docs-archive/board/2026-11-05-T138-T167.md -->
+### 三、闸门
 
-<!-- 已归档：T122–T137 Athena 2.1.2 / 2.2.0 第一波（题库扩至 767 题、卡片补写 40 张、微观 49 页闭合与重取证、跨来源判重、生成器防护与闸门换代）→ backup/docs-archive/board/2026-10-11-V2.1.2-T122-T137.md -->
+`npm test` **549/549**（新增 2 条回归：作用域共享表白名单、无题库不触发加载 + 渲染闸门）；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**；缓存戳 `ms3-v153` / `?v=114`。未升版、未 commit、未 push。
+### T232 文本层排版 ＋ 队列收敛 ＋ 初学者模式下线（2026-12-04）
 
-<!-- 已归档：T77–T121 Athena 2.1.1 / 2.2.0 前置（题库渲染与筛选、自测星标、专注链 UI 与组合语义、错题入口、四族转录基线）→ backup/docs-archive/board/2026-10-10-V2.1.1-T77-T121.md -->
+- 状态: **completed**
+- 依据: 用户七项要求：①修卡面二级标签不对齐 / 无分隔 / 异常缩进 / 编号跨主题 / 句中公式黑底割裂；②停用 foundation 与 exam 队列路径；③删除「提取任务 · 独立回忆」徽标；④浏览页接入无真题角标；⑤阈值设置去重并支持本课 / 全局；⑥平均掌握度按重要度加权；⑦删除初学者模式。
 
-<!-- 已归档：T45–T76 Athena 2.1.0（题库/自测/专注链三修复/层级视觉/悬浮提醒/未到期重学/例题联动下线）→ backup/docs-archive/board/2026-10-09-V2.1-T45-T76.md -->
+### 一、卡面文本层
 
-<!-- 已归档：T39–T44 专注链两 bug + 里程碑云同步 + 习惯树拖拽 → backup/docs-archive/board/2026-10-07-T39-T44.md -->
+- **标签对齐**：同一次渲染测最宽标签，写入 `--ans-label-w`，所有「标签 + 正文」共用一条正文起点；`ans-label-stack` 下线，标签后接块公式时公式留在正文列、尾部说明另起一段（同时修掉 `.ans-para:not()` 2em 首行缩进顶偏标签的问题）。
+- **主题分隔**：二级标签之间加 20px 留白 + 细分隔线；标签行与块公式顶部对齐。
+- **编号**：编号在任意二级标签处归零（不再跨主题接着 ①②③）；`splitPointTail` 改为先认标签再判保护区，`**不变性**：` 这类加粗主题不再粘在分点里。
+- **同行并列**：仍保留三条以上分号并列自动拆行，但以运算符开头的续写（`$=\lambda f$`）、含标签或列表行不拆，避免把一句完整的话切碎。
+- **句中公式**：`$$…$$` 只在独占一行或「定义：$$…$$」时按块级渲染；同一行前后都有正文时改行内公式，消灭句中黑底块。
 
-<!-- 已归档：T1 js 教材化 → backup/docs-archive/board/2026-09-28-T1-js-textbook.md -->
-<!-- 已归档：T2 clang K&R → backup/docs-archive/board/2026-09-28-T2-clang-kr.md -->
-<!-- 已归档：T3 math3 线代笔记 → backup/docs-archive/board/2026-09-28-T3-math3-linalg.md -->
-<!-- 已归档：T4 cppl C++ Primer → backup/docs-archive/board/2026-09-28-T4-cppl-primer.md -->
-<!-- 已归档：T5 java HFJ → backup/docs-archive/board/2026-09-28-T5-java-hfj.md -->
-<!-- 已归档：T6 jp 标日深化 → backup/docs-archive/board/2026-09-28-T6-jp-shinnyo.md -->
-### T172 bank-wave3 W3-i：全库去重 + econ 同题小问合并
-- 状态: **accepted**（去重部分已完成并收口；W3-i 占位答案重推为后续批次）
-- 负责: 主对话（只读审计 → 用户裁决 → 数据落地 → 护栏同步 → 全闸门）
-- 规格: `docs/compose/spec/bank-wave3.md` §12（唯一活文档）；审计: `backup/scratch/bank-wave3/dup-audit.json` / `dup-plan.json`
-- 文件集: `data/bank_{math3,econ,stats}.js`、`data/{math3,econ,stats}.js`、`tools/{bank-cv,dup-key}.mjs`、`tests/{bank.test,bank-cv.test}.mjs`、`docs/{ARCHITECTURE,DATA_SCHEMA,ACT,BOARD}.md`、`backup/scratch/refs-plan/check_plan.mjs`
-- 升版: 不升（沿用「暂不推送升版本」）
+### 二、重点队列
 
-#### 报告
-**裁决**：① 派生题侧处理 14 组逐字同题 + 34 条复述 year 真题，year 真题一条不删；② econ 同一大题的不同小问合并成一条整题；③ 先去重定稿同步护栏，再重推占位答案。
+- foundation / exam 两条自动路径停用，`activeQueueEnsure` / `activeQueueReseed` 重排时清出存量条目；新队列只由 wrong（4）/ importance（3）/ user（1）组成。
+- 阈值设置去掉重复项，并纳入 `PREF_OVERLAP_KEYS`：`prefDefaults` / `prefSanitizeGlobal` 补 `importanceThreshold`，切「本课 / 全局」真正落盘（此前 `prefSet` 直接 return null，两个按钮都点不动）。
+- 实测：设置页只剩 1 行阈值项，本课 / 全局切换后 `prefScope.importanceThreshold = 'global'`、全局偏好写入 `'4'`；首屏队列 24 张全部 `importance`，无 foundation / exam。
 
-**交付**：全库 **1302 → 1239 题**（math3 492 / econ 356 / stats 391）。
-- 14 组精确同题：新建 `tools/dup-key.mjs`，生成器 `expectedRows` 与单测 `cardEntriesOf` 同源接入「按 EXAMPLE 顺序只收首条」，−14 条。
-- 34 条复述真题：在 `data/*.js` EXAMPLE 登记 `subOf`（−34 条）；两条短公式同题用 `coreStem` 补放行，34 对全部合法。
-- econ 8 簇小问：合并为 8 条整题（−15 条），母题段只留一份、各小问问句逐字保留并编号；占位答案 159 → 144。
+### 三、卡面与浏览页
 
-**同步**：`MIN_QUESTIONS`、`T49_CARDS`、`yearRows`/`cardRows`、T149 占位数、三科文件头、4 份文档行号锚点、生成器副本沙盒依赖、`check_plan` C2/C4 公式（新增 `deduplicated` 项）。
+- 删除「提取任务 · 独立回忆」徽标（单一路径下恒为同一值），`CARD_BADGE_DEFS` 7 → 6 键，精简预设改为 `['cat']`。
+- 浏览列表接入同一 `bankHasCardRef` 判定：题库已加载且无引用时显示「无真题」胶囊；当前科题库未加载时后台拉取后重绘。
 
-**闸门**：`check_data` ✅ 全绿（1239 题 / 零泄漏 / 题源 0 冲突）· `bank.test` 47/47 · `npm test` 439/439 · `check` / `check:render` / `verify-refs` exit 0 · `check_plan` 59 PASS / 2 FAIL（G1/G3 为 2.3.0 起已知历史红，已裁定不刷新）。
+### 四、平均掌握度
 
-**遗留**：econ 144 条 `【答案待批】` 中 1995 首批 3 条已重推（见 T173），余 **141 条**待按答案册手写批注亲读重推；12 对 card↔card 近似按裁决保留；stats 光华 2016–2020 共 16 条老真题缺 `origin`（测试兼容）；1987–2009 数学真题暂缓。
+- `stats().avg` 改为重要度加权：★1 权重 1、★2 1.5、★3 2、★4 2.5、★5 3；无重要度表时同权回退旧口径。统计页与导图页文案注明「按重要度加权」。
 
-**回滚**：`backup/bank-wave3-w3i/`（8 文件）。版本七处仍 `2.3.0 / ms3-v126 / ?v=87`，HEAD `c158cf7`，未 commit、未 push。
+### 五、初学者模式下线
 
-<!-- 已归档：T7 kr 延世 → backup/docs-archive/board/2026-09-28-T7-kr-yonsei.md -->
-<!-- 已归档：T8 fr 简明法 → backup/docs-archive/board/2026-09-28-T8-fr-mingjian.md -->
-<!-- 已归档：T9 es 现西 → backup/docs-archive/board/2026-09-28-T9-es-xiandai.md -->
-<!-- 已归档：T10 rust The Book → backup/docs-archive/board/2026-09-28-T10-rust-book.md -->
-<!-- 已归档：T11 math3 一卡一知识点 → backup/docs-archive/board/2026-09-28-T11-math3-split.md -->
-<!-- 已归档：T12 初学者模式修复 → backup/docs-archive/board/2026-09-28-T12-beginner-fix.md -->
-<!-- 已归档：T13 热力图色阶 → backup/docs-archive/board/2026-09-28-T13-heatmap-scale.md -->
-<!-- 已归档：T14 完全上传下载 → backup/docs-archive/board/2026-09-28-T14-force-sync.md -->
-<!-- 已归档：T15 学科选择器角标 → backup/docs-archive/board/2026-09-28-T15-subject-badge.md -->
-<!-- 已归档：T16 卡面展示分段 → backup/docs-archive/board/2026-09-28-T16-card-segment.md -->
-<!-- 已归档：T17 句末多句细切 → backup/docs-archive/board/2026-09-28-T17-prose-split.md -->
-<!-- 已归档：T18 行动·计划 → backup/docs-archive/board/2026-10-T18-act-plan.md -->
-<!-- 已归档：T19 习惯树 → backup/docs-archive/board/2026-10-T19-habit-tree.md -->
-<!-- 已归档：T20 原理认知科学 → backup/docs-archive/board/2026-10-T20-map-cogsci.md -->
-<!-- 已归档：T21 习惯树修复 → backup/docs-archive/board/2026-10-T21-habit-fix.md -->
-<!-- 已归档：T22 行动帮助与主页 → backup/docs-archive/board/2026-10-T22-act-help-home.md -->
-<!-- 已归档：T23–T29 V2 → backup/docs-archive/board/2026-10-V2-t23-t29.md -->
-<!-- 已归档：T30–T34 H 波 → backup/docs-archive/board/2026-10-H-wave-t30-t34.md -->
-<!-- 已归档：T35 专注链 UI 重构 → backup/docs-archive/board/2026-10-05-T35-focus-ui.md -->
-<!-- 已归档：T36 设计/字体/图表 → backup/docs-archive/board/2026-10-T36-design-typography-charts.md -->
-<!-- 已归档：T37 里程碑 → backup/docs-archive/board/2026-10-T37-milestones.md -->
-<!-- 已归档：T37b 里程碑风味名扩展 → backup/docs-archive/board/2026-10-05-T37b-mile-flavor.md -->
-<!-- 已归档：T38 空态插画 → backup/docs-archive/board/2026-10-T38-empty-illustrations.md -->
-
-### T173 bank-wave3 W3-i 后续：econ 141 条占位答案重推（6 个切片）
-- 状态: **accepted**
-- 负责: 主对话统一合并；切片按 `backup/scratch/bank-wave3/W3I-SLICE-SPEC.md` §3 划分，只写 `parts/`
-- 规格: `docs/compose/spec/bank-wave3.md` §13 + `backup/scratch/bank-wave3/W3I-SLICE-SPEC.md`（唯一活文档）
-- 文件集: `data/bank_econ.js`（主对话独占）、`tests/bank.test.mjs`（T149 占位数）、`docs/{BOARD,compose/spec/bank-wave3}.md`、本地日志
-- 升版: 不升（沿用「暂不推送升版本」）
-
-#### 进度
-- ✅ 只读摸底：答案册 149 页文本层仅题面复述，解答为手写批注；卷首页逐年映射已提取；1995 三页渲染亲读验证清晰可读。
-- ✅ 1995 首批 3 条（`ec-1995-1/2/3`）已重推入库，占位 144 → **141**；T149 护栏、文件头、日志同步。
-- ✅ 公共规范 `W3I-SLICE-SPEC.md` 与共享自检器 `validate-w3i.mjs` 已落盘。
-- ✅ S1 1996–1999 (15) / S2 2000–2002 (20) / S3 2003–2004 (24) / S4 2005–2006 (29) / S5 2007–2008 (22) / S6 2009–2012 (31) 六片全部交付，`validate-w3i.mjs` 141 条 / 0 错误 PASS。
-- ✅ `merge-w3i.mjs` 合并入库（回滚点 `backup/bank_econ.js.pre-w3i-all`），econ 占位答案 **141 → 0**，题量 356 不变。
-
-#### 交付
-答案册手写批注按 170 dpi 渲染亲读（局部 300–600 dpi 复核），逐题用经济学独立重推对拍；**60 条**册上留空 / 跳步 / 笔误由独立重推补齐，`src.note` 逐条注明「册上 X / 重推 Y / 原因」。代表订正：
-
-| id | 册上 | 重推 |
-| --- | --- | --- |
-| `ec-1998-1` | $P=8$ 却写 $Q=30000$ | 需求侧与供给侧代入同为 $60000$，判笔误；每家 600、盈利 2100 |
-| `ec-2002-4` | $\ln 95=4.543$ | $4.5539$（第 1 问 4.54 系截断，实为 4.5494） |
-| `ec-2004-11` | $\partial\pi/\partial q=(1-x)x-2q$ | $(1-x)x-q=0\Rightarrow q=1/4$（与册上最终结论一致，求导笔误） |
-| `ec-2005-9` | $P_d=1.75$、$P_s=2.25$ | 消费者价/生产者价标反，应为 $P_d=9/4$、$P_s=7/4$ |
-| `ec-2008-8` | $w_1^B+w_2^B\le400$ | 漏状态 1 权重 3，应为 $3w_{B1}+w_{B2}\le400$ |
-| `ec-2008-13` | 两段最优反应写反 | 反例 $q_2=40$ 下真最优反应 40、册上式给 25；补每家区间 |
-| `ec-2011-7/8/9` | 仅「回忆有误，无法完成」 | 供给函数、$\min AC=4\alpha\beta$、$N$ 家与 $N\to\infty$ 两种口径、唯一均衡条件全部重推 |
-| `ec-2012-10/11/12` | 确定拥堵时间按 $\frac12+\frac12$ 加权致系数减半（5000/2500/12.5） | 2500 / 1250 / $F=171.875$ |
-
-8 簇合并整题（`ec-2003-8`、`ec-2004-8`、`ec-2007-4/7/13`、`ec-2008-13`、`ec-2012-4/8`）的 `answer` 均一次覆盖全部小问。
-
-统计侧同批收口：`data/bank_stats.js` 中光华 2016–2020 共 **16 条**老真题补上显式 `origin: 'year'`（此前靠测试「缺省视为 year」兼容），现算 `year 191 / card 200`、总数 391 不变，`yearRows 756` / `cardRows 483` 不受影响。
-
-#### 验收
-`validate-w3i.mjs` 141/0 PASS；合并后闸门：`check_data` 全绿（1239 题 / subOf 压制 74 / 零泄漏）、`bank.test` 47/47、`npm test` 439/439、`npm run check` 全绿、`check:render` 全绿、`verify-refs` 全通过、`check_plan` 59 PASS / 2 FAIL（G1/G3 已裁定历史红）。版本 `2.3.0 / ms3-v126 / ?v=87`、HEAD `c158cf7` 不变，不 commit、不 push。
-
-### T174 bank-wave3 W3-j：数学三逐年题量标准（23/22）+ 题库按题号排序
-- 状态: **accepted**
-- 来源: 用户 2026-11-06「数学仍存在着重复与缺失问题，2020 年及以前到 2010 年每年 23 道题，此后每年直到 2026 年 22 道题，应该以一次标准来判断」「题库筛选年份后排列应默认按题号顺序」
-- 规格: `docs/compose/spec/bank-wave3.md` §14
-- 升版: 不升（沿用「暂不推送升版本」）
-
-#### 审计
-真题侧（`origin: 'year'`）已完全合规：2010–2020 每年 23 题、2021–2025 每年 22 题，且题号恰为 1..N 的排列（无重复号、无缺号）；精确同文重复 0 组、`year↔year` 近似重复 0 对。
-
-「重复 / 缺失」的真实来源是**卡片派生题带着真题年份混进年份维度**：2019 显示 34 题（23 + 11 例题）、2025 显示 40 题（22 + 18）、2026 显示 10 题但全是例题。另查出 4 对**卡片↔卡片同题**（旧 0.9 阈值抓不到）。
-
-#### 交付
-- `src/bank.mjs`：`bankYearRows()` 与 `bankMatch()` 年份维度只认真题；`bankFilteredQuestions()` 改为「真题在前 → 年份降序 → **题号数值**升序 → id」；新增纯函数 `bankNoOrder(q)` 取题号序号。
-- 压制 5 条卡片同题（`subOf`）：`ser12`/`gx59` → `m3-2023-13`、`dbi02` → `m3-2023-19`、`ext06-3`/`gx01` → `m3-2025-11`；回滚点 `backup/math3.js.pre-w3j-subof`。
-- 数据：math3 492 → **487**（派生 129 → 124，真题 363 未删）；全库 1239 → **1234**；`subOf` 74 → 79。
-- 新增两条护栏：**逐年题量=标准且题号 1..N 排列**、**列表按题号数值排序**（含字符串比较反证）。
-- 同步：`MIN_QUESTIONS.math3`、`T49_CARDS`、`cardRows`、三条年份用例改为只认真题口径、`data/bank_math3.js` 文件头、`docs/{ARCHITECTURE,DATA_SCHEMA,ACT}.md` 36 处锚点。
-
-#### 验收
-`check_data` 全绿（1234 题 / subOf 79 / 零泄漏）· `bank.test` 49/49 · `npm test` 441/441 · `check` / `check:render` / `verify-refs` exit 0 · `check_plan` 59 PASS / 2 FAIL（G1/G3 历史红）。版本 `2.3.0 / ms3-v126 / ?v=87`、HEAD `c158cf7` 不变，不 commit、不 push。
-
-#### 遗留
-- ~~**2026 年数学三 22 题缺材料**~~ → **T175（W3-k）已补齐并销号**。
-- 约 100 条标注 2010–2025 的卡片例题与当年真题同源，年份维度已不计入；是否整批压制需裁决（部分改写与真题相似度 < 0.25，`subOf` 校验会拒绝）。
-
-### T175 bank-wave3 W3-k：数学三 2026 卷 22 题入库
-- 状态: **accepted**
-- 来源: 用户 2026-11-06 提供 `参考文件/真题/数学/2026年考研数学三真题及答案解析.pdf`（「1、已提供」），销 T174 的 2026 缺口
-- 规格: `docs/compose/spec/bank-wave3.md` §15 / `backup/scratch/bank-wave3/W3K-SLICE-SPEC.md`
-- 升版: 不升（沿用「暂不推送升版本」）
-
-#### 材料与取证
-15 页 PDF，题面 p1–p3、解析 p4–p15。**文本层公式严重碎片化**（`1 | x | y | xe |` 一类），全部改为 170 dpi 整页渲染亲读，矩阵/选项按 `get_text('blocks')` 坐标二次裁剪 330–700 dpi 复核（裁片 `backup/scratch/bank-wave3/w3k-pics/`）。曾在第 15 题把 `-3a` 与 `3-3a` 混淆，三次放大后才定稿——这类歧义是本卷必须亲读的直接原因。
-
-#### 答案对拍
-22 题全部独立重推，21 题与册上一致；**一(10) 册上有笔误**：p7 标【答案】C，但同页解析先证「所以 AC 都不成立」，p8 解析末段原文「应选 D」，其 $\frac{(3^n-2^n)(3^m-2^m)}{2}>0$ 与重推的 $\frac14(c-d)(a-b)>0$ 同源。取 D，并在 `src.note` 与期望表双处留痕（册上 C / 重推 D / 原因）。反证：$m=1,n=5$ 时 $P\{X>m+n\mid X>m\}=\frac{7}{36}<\frac{5}{12}$，C 不成立。
-
-#### 交付
-- `data/bank_math3.js` 手写真题区追加 22 条（`m3-2026-1` … `m3-2026-22`，题号 一(1)–三(22)），回滚点 `backup/bank_math3.js.pre-w3k`；文件头题量 487 → 509 与 W3-k 沿革段。
-- 数据：math3 手写真题 363 → **385**，全库 1234 → **1256**（math3 **509** / econ 356 / stats 391）；派生 124、`subOf` 79 不变；math3 选择题 138 → **148**。
-- 期望答案表追加 22 条（choice 10 + fill 12），choice 合计 138 → 148、全表 363 → 385，`_meta.provenance` / `sources` 补 W3-k 与 2026 册。
-- 护栏：2026 缺口断言 `0` → `22` 并加题号 1..22 排列断言；`MIN_QUESTIONS.math3` 487→509；`T49_CARDS.math3` poc 363→385；`yearRows` 756→778；选择题条数 138→148；排序循环年份补 `'2026'`。
-- 文档：`DATA_SCHEMA` 题量下限 509/1256 + 沿革；`ARCHITECTURE` 期望表 385 条 / choice 148 条 / 守卫块 `:729-769` / `letterOf` `:715` / `LETTER_RES` `:714`；Spec §14 遗留销号 + 新增 §15；本板。
-
-#### 验收
-`check_data` 全绿（1256 题 / subOf 79 / 零泄漏 / 170 组题源一致 0 组多写法）· `npm test` **441/441** · `bank-cv --dry-run --allow-math3-reorder`「无变化（772585 B）」· `check_version` 一致 · `check_render` 0 问题 · `verify-refs` exit 0。版本 `2.3.0 / ms3-v126 / ?v=87`、HEAD `c158cf7` 不变，不 commit、不 push。
-
-#### 遗留
-- **题库无概率统计卡片**：`data/math3.js` 398 张卡全属微积分/线代 14 类，而 `estimate` 类真题已 90 条。本卷 5 条概率统计题（一(8)/一(9)/一(10)/二(16)/三(22)）的 `tags` 只能挂 `zt04`/`tp02`/`int23` 方法套路卡——沿用既有做法，未新立卡片。若要做对，需先补一层概率统计知识卡（属独立任务）。
-- 约 100 条标注 2010–2025 的卡片例题与当年真题同源（简化改写），年份维度已不计入、列表已排在真题之后；是否整批 `subOf` 压制仍需裁决（部分改写与真题相似度 < 0.25，当前 `subOf` 校验会拒绝）。**2026 卷入库后，`cv-m3-ode05↔cv-m3-wr02` 这对 2026 例题已有同年真题可指，可一并裁决。**
-
-### T176 bank-wave3 W3-l：两种题合并（按 0.25 口径全量压制派生重复题）
-- 状态: **accepted**
-- 来源: 用户 2026-11-06「2、能否将两种题合并」；三档口径呈报后裁定「按 0.25 口径全量压制」
-- 规格: `docs/compose/spec/bank-wave3.md` §16 / `backup/scratch/bank-wave3/apply-w3l-subof.mjs`
-- 升版: 不升（沿用「暂不推送升版本」）
-
-#### 关键发现
-卡片派生题的 `stem` 逐字照搬 `EXAMPLE[key].q`，而例题把四个选项**内联在题干里**（`…则（ ） 选项：(A) …`），真题记录则把选项拆进 `options`。这层格式差异让 math3 有 **18 条与同年真题逐字同题** 的派生题，在「全量 stem」口径下的相似度只有 0.5–0.8，一直被 W3-i/W3-j 的 0.9 阈值漏掉——这是「题库仍存在严重重复」投诉的直接来源。改用 `normStem`（剥 LaTeX 命令、分母取例题自身 gram 数）的真实口径后全部显形。
-
-#### 交付
-- `apply-w3l-subof.mjs` 按真实 `coverRatio` 口径逐条算出最相似 year 题，满足 `exactSame || r ≥ 0.25` 即在 `EXAMPLE` 条目登记 `subOf`；回滚点 `backup/{math3,econ,stats}.js.pre-w3l`。
-- **两遍压制**（压制会改变 `dupKey` 去重首位归属）：第一遍 math3 91 / econ 15 / stats 54；第二遍把浮出的 5 + 1 条继续压制，直到 `bank-cv --dry-run` 报「无变化」。
-- 数据：派生 **478 → 318**（math3 124→33 / econ 154→139 / stats 200→146）；题库 **1256 → 1096**（math3 418 / econ 341 / stats 337）；`year` 真题 **778 一条未删**；`subOf` 79 → **245**。
-- `tools/bank-cv.mjs` 自检 4 放宽为「生成块 + 真题侧 ≥5」（否则 math3 的 `multivar` 块内仅剩 2 条会报红，压制越多越红，与目标冲突）。
-- 同步：`MIN_QUESTIONS` / `MIN_TOTAL`、`T49_CARDS.math3` kept 33 / skip 173、`T49_CARDS.econ` floor 139、`cardRows` 318、三科题库文件头、`DATA_SCHEMA` 下限 1096 + 沿革、`ARCHITECTURE`/`DATA_SCHEMA` 锚点（`letterOf` `:717` 等 6 处）、Spec §16、本板。
-
-#### 契约影响
-t49「卡片例题全量入库」只剩 318 条。**例题本身一条没丢**：`EXAMPLE` 完整保留，卡片详情照旧展示；被压掉的只是「题库里与某道真题重复的可练副本」，即用户要的「题库内只保留一道相同的题」。
-
-#### 验收
-`check_data` 全绿（1096 题 / subOf 245 / 派生 318 / 零泄漏 / 154 组题源一致 0 组多写法）· `npm test` **441/441** · `bank-cv --dry-run` 三科「无变化」· `check_version` 一致 · `check_render` 0 问题 · `verify-refs` exit 0。版本 `2.3.0 / ms3-v126 / ?v=87`、HEAD `c158cf7` 不变，不 commit、不 push。
-
-#### 遗留
-- 剩余 318 条派生题与真题相似度均 < 0.25，属「同主题不同题」，保留合理；进一步收紧需改 `coverRatio` 下限与「全库最相似」校验，护栏会变弱，须另行裁定。
-
-### T177 发版：Athena 2.4.0（提交 + 推送）
-- 状态: **accepted**
-- 来源: 用户 2026-11-06「先提交此次更新并推送，更新版本」
-- 版本口径: **minor 2.4.0**（含用户可见行为变化：年份维度只认真题、题号数值排序，非纯数据修补）
-- 提交: `c579498`（28 files / +4901 / −3175），已推送 `origin/main`（`c158cf7..c579498`）
-
-#### 七处同步
-| 位置 | 值 |
-|---|---|
-| `src/app.mjs:8` VERSION | `2.4.0` |
-| `src/app.mjs:12` CHANGELOG 首条 | `v2.4.0（2026-11）` |
-| `sw.js:5` | `ms3-v127` |
-| `index.html:11-13` | `?v=88`（三处一致） |
-| `package.json:3` | `2.4.0` |
-| `src-tauri/tauri.conf.json:4` | `2.4.0` |
-| `app.js` / `dist/app.js` | 由 `npm run build` 同步 |
-
-`CHANGELOG.md` 由 `tools/changelog.mjs` 重生成，**125 条**。
-
-#### 验收
-`check_version` 一致（2.4.0 / ms3-v127 / ?v=88）· `npm run check` exit 0 · `npm test` **441/441** · `check:render` 0 问题（3562 卡 / 12938 渲染字段）· `verify-refs` exit 0 · `check_plan` **59 PASS / 2 FAIL**（G1/G3 仍为已裁定的历史红：COVERAGE / 2.2.0-PLAN 属时点快照，按「不刷新」裁决保留）。
-
-#### 附带订正
-`docs/ARCHITECTURE.md` 闸门表里「数学三非卡片派生题 181 条 = 选择题 118 + 填空/解答 63」为 W3-h 前的旧值，已订正为 **385 条 = 选择题 148 + 填空/解答 237**（与期望表现值一致）。
-
-### T178 专注链：计划违约 ⇒ 归属链整条清空 + 全链单元入档（2.4.1）
-- 状态: **accepted**
-- 来源: 用户 2026-11-15「如今专注链的计划任务违约时仅清除计划任务，而不是整条链全部清除移入归档，这是不对的」
-- 裁定（提问组件）: 「**该条任务链全部清空**，指该条独立的普通链上的全部编制，不影响其他普通链」＋「**全链单元都入档**」。即保留 T151「只清归属链、预约链不动」的范围裁定，只把「扣数、减到 0 才清」改成「整条清空」。
-- 规格: `docs/ACT.md` §13.7 / §13.8；一次性脚本 `backup/scratch/focus-wholechain/`
-- 升版: **patch 2.4.1 / ms3-v128 / ?v=89**
-
-#### 交付
-- `focusClearScopedChains`（`src/focus.mjs:2439`）：删除 `after = Math.max(0, workCount - removed)`，改为把该链上**全部** `state.units`（按 `chainId`）移出、`workCount = 0` / `current = null` / `status='cleared'` / `clearedAt` / `clearReason`；预约链 `focusIsReserveChain` 跳过，其他普通链不进 `scope` 故不动。旧 `state.plans` 口径同函数受益，但仍不写归档（该历史口径无 org 节点，T151 起的既有边界）。
-- `focusArchiveSnapshot`（`src/focus.mjs:2483`）：抽出 `arcUnitOf`，新增 `chainUnits[]`（清空前取，含链上全部单元）；`chains[].removed` 改为全链实际移出数、`workCountAfter` 恒 0、`cleared` 恒 true。`focusSanitizeArchiveRecord`（`src/focus.mjs:319`）白名单放行 `chainUnits`。
-- `focusArchiveCardEl`（`src/focus.mjs:4127`）：链标记改「整条已清空」，展开后按 `chainUnits - units` 差集另列「整链清空时一并移出的其他单元」。归档页提示文案同步。
-- 守卫：`tests/focus.test.mjs` 新增 2 条（整链清空 + 全链入档、源码级守卫含 3 条反证），原有 93 条除标题/注释外一条未改；全量 **443/443**。
-- 文档：`docs/ACT.md` §13.7 / §13.8 重写为 T178 口径，按 diff hunk 重算 **227 处** `src/focus.mjs:行号` 锚点（脚本 `refresh-doc-anchors.mjs`），`docs/ARCHITECTURE.md` 版本段与归档页签条目同步。
-
-#### 验收
-`check_version` 一致（2.4.1 / ms3-v128 / ?v=89）· `npm run check` · `npm test` **443/443** · `check:render` · `verify-refs` exit 0（404 引用 / 0 失败）。
-
-#### 边界
-- `backup/scratch/docs-flavor/verify-refs2.mjs` 是冻结在 t41/t42 波次的历史量具（硬编 2.1.2 / ms3-v115 / ?v=76 / MIN_QUESTIONS 331），**改前即红**，本次不刷新；现行闸门以 `backup/scratch/docs-refresh/verify-refs.mjs` 为准。
-- `check_plan` G1/G3 仍为已裁定历史红，不刷新。
-- 提交: `e055b4b`（12 files / +364 / −146），已推送 `origin/main`（`9363981..e055b4b`），工作树干净。
-
-### T179 专注链：未编入单元一并清空 + 手动「清空所有链」（2.4.2）
-- 状态: **accepted**
-- 来源: 用户 2026-11-18「清空时应该把未编入的任务单元也清空，同时新增一个小功能，可以使用户自己选择清空所有链」
-- 裁定（提问组件，四条）:
-  - 未编入范围：**仅清空该链中的未编入下的任务单元**（不是全库未编入一律清）
-  - 功能形态：**一个手动按钮，有确认提示窗**
-  - 预约链：**预约链永不参与**
-  - 计划下没有任何已编入单元、只存在未编入单元时：**只清当前座位链**
-- 规格: `docs/ACT.md` §13.7 / §13.8；只读探针 `backup/scratch/focus-clearall/probe.mjs` / `probe2.mjs`；端到端 `check-clear-all-ui.mjs`
-- 升版: **patch 2.4.2 / ms3-v129 / ?v=90**
-
-#### 交付
-- 根因：T178 的 `focusArchiveSnapshot` 靠计划编制子树内 `orgId` 非空的单元反推 `chainIds`；计划下没有任何已编入单元时范围为空，违约结算只归档计划节点、一条链都不清，链上「未编入」单元全部留在现场。`focusClearScopedChains` 本身按 `chainId` 移出全部单元，本来就含未编入，缺的只是范围。
-- `focusArchiveSnapshot`（`src/focus.mjs:2503`）：`chainIds` 为空时回退 `state.activeId`（`focusFindChain` + `!focusIsReserveChain` 双判），只清当前座位链；当前座位是预约链时不清任何链。
-- `focusArcUnitOf`（`src/focus.mjs:2483`）从快照内部提升为模块级，供逾期归档与手动清空共用。
-- 新增 `focusManualClearSnapshot`（`src/focus.mjs:2583`）与 `focusClearAllChains`（`src/focus.mjs:2624`）：只收集非预约链，先快照后清链再入档，写 `reason: 'manual_clear_all'` 记录（只读根行 + 全链 `chainUnits`）；无普通链返回 `no_chain`，不写空归档。
-- UI：`focusRenderSeat` 链 chips 下加「清空所有链」按钮（`src/focus.mjs:3165`），`window.confirm` 现算链数 / 单元数并声明预约链不受影响、操作不可撤销，取消即不落盘。
-- `focusArchiveHintRec`（`src/focus.mjs:2888`）过滤 `manual_clear_all`，状态页「已归档 · 逾期未转正」不被手动清空触发；`focusArchiveCardEl` 元信息加「手动清空所有链」。
-- 守卫：`tests/focus.test.mjs` 末尾追加 3 条（空范围回退、手动清空所有链、源码级守卫含 3 条反证），原有 95 条一条未改；`node --test tests/focus.test.mjs` 98/98。
-- 文档：`docs/ACT.md` §13.7 / §13.8 回写 T179 口径，按 diff 重算 104 处 `src/focus.mjs:行号` 锚点；`docs/ARCHITECTURE.md` 归档页签条目与版本七处同步。
-
-#### 验收
-`check_version` 一致（2.4.2 / ms3-v129 / ?v=90）· `npm run check` 全绿（1096 题 / 派生 318 / subOf 245 / 154 组题源一致 0 组多写法）· `npm test` **446/446** · `npm run check:render` 0 问题（3562 卡 / 12938 渲染字段）· `verify-refs` exit 0 · `check-archive-ui` 全 PASS（原有 31 项）· 新增 `check-clear-all-ui.mjs` **21 项 PASS** · `check_plan` **59 PASS / 2 FAIL**（G1/G3 仍为已裁定历史红，按「不刷新」裁决保留）。
-
-#### 边界
-- 预约链永不参与；计划违约只清归属链（T151 范围裁定继续有效），只有手动按钮才清所有普通链。
-- 归档只读、上限 200 条；`backup/scratch/docs-flavor/verify-refs2.mjs` 仍是冻结在 t41/t42 的历史量具，改前即红，本次不刷新。
-- `focusUid` 同毫秒碰撞导致的「日实际分钟」偶发 flake 仍在（本次全量测试绿），未根治，属独立任务。
-- 提交: `97e43c7`（12 files / +466 / −98），已推送 `origin/main`（`b6ed468..97e43c7`），工作树干净。
-
-### T180 性能：GitHub Pages 首屏 + 云同步上传/下载提速（2.4.3）
-- 状态: **accepted**
-- 来源: 用户「能否进行一定的优化，改进基于 GitHub pages 的加载速度，以及同步数据的上传与下载速度」
-- 裁定（提问组件，两问）: 优化范围**四档全选**——「加载侧低风险三项」「同步并发化与修剪收紧」「同步载荷 gzip 压缩」「云端 manifest 索引」；发版方式「**升 patch 并推送**」。
-- 规格: `docs/ARCHITECTURE.md` 内容加载 / 云同步 / 版本段；`docs/DATA_SCHEMA.md` 题库加载口径；一次性脚本与探针 `backup/scratch/perf-loading/`
-- 升版: **patch 2.4.3 / ms3-v130 / ?v=91**
-
-#### 现状摸底
-- `index.html` 原有 30 个同步阻塞 `<script>`（27 学科 + 3 题库 + `app.js`），首屏静态约 5.6 MB / 31 个阻塞请求；`data/bank_*.js` 共 2.06 MB，但 `window.BANK` 只在题库视图经 `bankData()` 才读。
-- `sw.js` 静态资源原为网络优先，在线刷新仍逐文件回源；`install` 预缓存整份大资源。
-- `src/sync.mjs`：27 学科 + `_act` 共 28 个独立 JSON，`doRunSync()` 完全串行，稳态一轮约 56 次串行往返；明文 JSON 再 base64，体积膨胀；收尾每科无条件 `pruneArchives()` GET 一次归档目录。
-
-#### 交付
-- **加载侧**：`index.html` 移除 3 条题库首屏脚本，27 个学科数据 + `app.js` 共 28 个脚本统一 `defer`（并行下载、文档顺序执行，学科注册仍先于 `app.js`）；`src/bank.mjs` 新增 `bankLoadAttempted` / `bankEnsureData()`，首次进题库时并行动态注入三份脚本、先显示「题库数据加载中…」、`onload` 后经 `renderApp()` 重渲染；三份题库仍在 `sw.js` 的 `APP_ASSETS` 预缓存清单，离线进题库照常可用。`sw.js` 静态资源改**缓存优先 + 后台更新**（stale-while-revalidate），导航仍网络优先。
-- **同步载荷**：新增字节级 base64 与 gzip 工具链 `b64encodeBytes` / `b64decodeBytes` / `syncIsGzipBytes` / `syncGzipEncode` / `syncGzipDecode` / `syncEncodeContent` / `syncDecodeContent`；`ghPutJson` 写 gzip、`ghGetJson` 按 `1f 8b` 魔数双读 gzip 与明文（升级前的明文文件照旧可读），`CompressionStream` 缺席或压缩失败自动退回明文。样本实测 821164 B → 45436 B（约 94.5%）。
-- **云端索引**：裁定项「manifest 索引」落地为 **Contents 目录 API 索引**，刻意不另写云端 manifest 文件——目录 API 是服务端真值，旧版设备直接写 `data/` 也能被立刻发现，还省一次 PUT 与一处多设备并发冲突点。`syncRemoteIndex()` 一次 `GET athena-sync/data/` 取全部 blob sha，`syncNeedFetch()` 按 sha 与本机 `updatedAt` 判据跳过无变化学科（本机无此库且云端无文件时连 404 GET 都省）；`athena_sync.lastSyncSha` 存索引状态，目录请求失败 / 404 时退回全量扫描。
-- **并发与修剪**：`mapLimit()` + `SYNC_CONCURRENCY = 4`；`doRunSync()` / `doForceUploadAll()` / `doForceDownloadAll()` 一轮内并发，`runExclusive` 总闸与每科 409 重拉合并重试保留（不同学科是不同云端文件，互不冲突），收尾 `loadDBAsync` / `buildSession` / `renderApp` 仍串行；`syncSubject()` 返回 `{ action, up, sha, archived }`，`pruneArchives()` 只对本轮确实写了归档的学科跑且并发。
-- **护栏**：`tests/sync.test.mjs` 末尾追加 7 条（gzip 往返与压缩率、明文老格式双读、压缩缺席回退、`syncPutSha`、`mapLimit` 并发峰值/顺序/单项失败、`syncNeedFetch` 判据、源码级守卫），该文件 42/42；`tests/bank.test.mjs` 旧「三份题库接进首屏」契约改写为 T180 口径；`check-loading.mjs` 13 项 PASS；`probe-sync.mjs` 四场景实测（稳态学科 GET 0 / PUT 0；云端变更只拉 1 科；本机改动 GET + PUT 各 1 且 PUT 为 gzip；索引失效退回全量 3 科）。
-- **文档**：`docs/ARCHITECTURE.md` 内容加载 / 云同步 / 版本段、`docs/DATA_SCHEMA.md` 题库加载口径回写；`src/bank.mjs` 显式锚点 1 处 + 裸引用 10 处按 diff 刷新；另顺带校准 `src/app.mjs` 的 4 处裸行号锚点（每次发版插入 CHANGELOG 都会让后续行号 +1，这几处是 T156 以来累积漂移 7 行的历史债，`verify-refs` 的 ANCHORS 表不覆盖该文件故一直静默通过，本次按当前源码改为符号定义行单点）。`verify-refs` 最终 411 引用 / 411 通过 / exit 0。
-
-#### 验收
-`check_version` 一致（2.4.3 / ms3-v130 / ?v=91）· `npm run check` 全绿（1096 题 / 派生 318 / subOf 245 / 154 组题源一致 0 组多写法）· `npm test` **453/453** · `npm run check:render` 0 问题（3562 卡 / 12938 渲染字段）· `verify-refs` exit 0 · `check-archive-ui` 全 PASS · `check-clear-all-ui` **21 项 PASS** · `check-loading.mjs` **13 项 PASS** · `probe-sync.mjs` 四场景全绿 · `check_plan` **59 PASS / 2 FAIL**（G1/G3 仍为已裁定历史红，按「不刷新」裁决保留）。
-
-#### 边界
-- **升级窗口**：升级前的旧客户端读到新版 gzip 会在 `JSON.parse` 处抛错、该科计入 `failed`；异常发生在任何写回之前，**不会用本机旧数据覆盖云端**（fail-safe），所有设备刷新到新版后即恢复，窗口内旧设备该科暂不同步。
-- **同一版本内改静态资源必须 bump `ms3-vN`**：缓存优先策略下否则用户会停在旧缓存；本次随发版 bump 到 `ms3-v130`，`activate` 清旧缓存重预缓存。
-- `backup/scratch/docs-flavor/verify-refs2.mjs` 仍是冻结在 t41/t42 的历史量具（改前即红），现行闸门以 `backup/scratch/docs-refresh/verify-refs.mjs` 为准；`focusUid` 同毫秒碰撞导致的偶发 flake 未根治，属独立任务。
-- 提交: `fb1badb`（14 files / +659 / −342），已推送 `origin/main`（`2333ad3..fb1badb`），工作树干净。
+- 删除设置项、章节过滤（新卡引入 / 再来一批）、`store.mjs` 的 `beginner*` 辅助函数与加载 / 导入自愈、`tests/beginner.test.mjs`。
+- 建构环的起步章改由 `constructStartCats()` 提供（`BEGINNER` 或 `ORDER` 前两章），不再依赖已删配置；旧存档里的 `settings.beginner` 加载时清除。
+
+### 六、闸门
+
+`npm test` **547/547**（删除 8 条初学者测试、新增 2 条队列测试与 1 条阈值作用域测试）；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**；缓存戳 `ms3-v152` / `?v=113`。未升版、未 commit、未 push。
+### T231 「无真题」改为运行时角标（2026-12-04）
+
+- 状态: **completed**
+- 依据: 用户要求把卡片正文里的「题库暂无对应真题」改成自动检测的角标，补题后自动消失。
+
+### 一、实现
+
+- 撤销 T229 写进正文的 423 行标注（经济 254 / 统计 169），卡片正文恢复干净。
+- `src/bank.mjs` 新增 `bankRefIndex(sid)` / `bankHasCardRef(id, sid)`：按已加载题库的 tags 建索引（跨科 `stats:<id>` 归并到卡 id），返回 `true / false / null`（未加载）。
+- 学习卡片：题库未加载时后台 `bankEnsureSubject` 拉取，加载完成 `renderApp()` 重渲染；`bankHasCardRef === false` 才显示 `无真题` 角标（灰边框小胶囊），有题自动不显示。
+- 统计科判定需要数三题库（跨科引用），缺 bank_math3 时返回 `null` 并触发按需加载，不会误显示。
+- 诊断入口：`window.AthenaBank.hasCardRef(id, sid)`；实测 `pd02/econ → false`（显示）、`cu13/econ → true`（4 道真题，不显示）。
+
+### 二、工具调整
+
+- `tools/zero-bank.mjs` 改为只读审计（`--json` 导出清单），不再写数据文件；`docs/BUILD.md` 同步：补题后无需改卡片，角标自动消失。
+
+### 三、闸门
+
+`npm test` 552/552；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**（正文不再含真题标注）；缓存戳 `ms3-v151` / `?v=112`。未升版、未 commit、未 push。
+### T230 重要度算法 ＋ 重要度队列路径 ＋ 新学排序（2026-12-04）
+
+- 状态: **completed**
+- 依据: 用户三项要求：①新学调度是否仍先推前置、并适配新骨架；②重要度星级改为算法计算且 UI 可看构成；③高优先级队列纳入路径梳理与阈值设置。
+
+### 一、重要度算法（T230）
+
+- `tools/build-importance.mjs` 生成 `data/importance.js`：**30% 真题频次 + 30% 网络中心性（PageRank）+ 15% 相关卡数量 + 15% 卡片类型 + 10% 章节权重**；分数归一到 100，★ 取本科目内分位（前 10% 5★、10–30% 4★、30–60% 3★、60–85% 2★、其余 1★）。
+- 统计科计入数三题库的 `stats:<卡id>` 跨科引用；类型由标题/题型短语推断（概念/公式/定理 1、辨析 0.9、程序 0.7）。
+- 检验：三科分布 5★ 分别 49/35/43 张，Top10 均为特征方程、N-L 公式、OLS、MLE、消费者均衡、古诺、纳什等真核心；与旧人工星级 Spearman 约 0.1–0.3（旧星级是外生标注，不强求一致）。
+- UI：学习卡片的 ★ 改为可点击按钮，弹层显示「总分 / 排名 / 五项归一化值 × 权重 = 得分 / 公式」。
+
+### 二、新学排序（适配稀疏前置）
+
+- 现状：`prereqOrder` 仍按 `前置` 边做稳定拓扑，前置未学先推；但 T228 删除章根星形后经济只剩 26 个分量，同层顺序原本是随机。
+- 改法：同层改为**重要度降序 + 同分随机**（`importanceFirst`），再交给 `prereqOrder`；前置硬约束保留，随机性只在同分卡之间。引入批次与已引入批次两处统一。
+
+### 三、队列路径
+
+- 新增 `source: 'importance'`（权重 3，与 foundation 同级），按 `DB.settings.importanceThreshold`（设置页「重点队列阈值」，1–5，缺省 4，0 关闭）取前 24 张，`addedAt` 更早以排在 foundation 前。
+- foundation 保留为兜底（importance 表缺失时仍按旧口径）。
+- 现有路径共 5 条：wrong（4）、importance（3）、foundation（3）、exam（2）、user（1）。
+
+### 四、闸门
+
+`npm test` 552/552；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**；缓存戳 `ms3-v150` / `?v=111`。未升版、未 commit、未 push。
+### T229 零真题知识点标注 ＋ 元数据形状修复（2026-12-04）
+
+- 状态: **completed**
+- 依据: 用户要求找出微观、统计两科「完全无关联真题」的知识点并标注。
+
+### 一、口径与结果
+
+- 口径：该科题库所有 tags 都没引用这张卡；统计科额外计入数三题库的 `stats:<卡id>` 跨科引用（否则 9 张卡会被误判）。`ctype=procedure` 的做题流程卡本来就不配真题，不标。
+- 结果：**经济 254 / 422**、**统计 169 / 348**，合计 423 张，标注为 `**真题**：题库暂无对应真题，以教材与理解为重。`
+- 分布：经济集中在成本 30、博弈 26、生产 20、消费者 20、要素 20；统计集中在回归 43、参数估计 31、假设检验 25、极限定理 16。其中 5 星卡经济 73、统计 32。
+- 生成器 `tools/zero-bank.mjs`（幂等，补题后重跑即可重算），标注块由工具注入数据文件末尾，不逐卡手改。
+
+### 二、顺带修复：META 被 REL 行污染
+
+- 发现统计数据的 META 字面量里误插了 **36 条 REL 边**（`"ll06-2": [{to:...}]` 这种），导致 44 张卡的星级被关系数组覆盖，另有 3 张卡（`rv21`/`mv13`/`mv14`）完全没有 META。
+- 已把 36 条边移回 REL 块、补齐 3 张卡的星级，`check_data` 新增 **META 形状校验**（必须是 `[1–5 整数, 非空题型]`），以后再误插会直接判红。
+
+### 三、闸门
+
+`npm test` 552/552；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**；缓存戳 `ms3-v149` / `?v=110`。未升版、未 commit、未 push。
+### T228 删除「先修」＋ 政治按大纲补章 ＋ 微观超纲复核（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户三项要求：①「先修」关系无意义，删除；②对照大纲补充政治；③复核微观是否有超纲。
+
+### 一、删除「先修」
+
+- 类型整类移除（`REL_TAG_META` 与文档同步，关系回到 **11 类 + 1 兼容项**，判定改为「三问」）。
+- 经济 145 条章根星形边直接删除（不再以任何形式保留）；断开的 10 张卡补了同类/前置/应用，经济 1115 → 842 条、孤立卡 0。
+- 代价：经济弱连通分量由 1 变为 26（多为 3–8 张的小簇）。这是删除虚假连接的必然结果，按「不硬连无关系的卡」原则接受。
+
+### 二、政治按 2027 大纲补章（242 → 250）
+
+- **拆章**：习思想相关 27 张从「毛中特」拆到新章「习思想」，毛中特保留 13 张（毛思想 + 邓论 + 三个代表 + 科学发展观），对应新大纲「毛中特 13% + 习思想 22%」的双章结构。
+- **补章**：新增「当代世界经济与政治」8 张（世界多极化、经济全球化、全球治理、新型国际关系、三大全球倡议、一带一路、全球南方、国际形势与外交布局），接上人类命运共同体卡。
+- 章节顺序：哲学 / 政经 / 科社 / 毛中特 / 习思想 / 史纲 / 思修 / 当代 / 时政 / 套路 / 背诵。
+
+### 三、微观超纲复核（421 → 422）
+
+- 按平新乔十八讲目录逐讲对照：企业理论（第十八讲）、委托代理（第十三讲）、搜寻匹配（第十五讲）、萨缪尔森/拉姆塞规则（第十七讲）均在参考书内，**不构成超纲**。
+- 补一张 `gm24` 无名氏定理（十八讲第十二讲有、原库无独立卡）。
+- 3 张参考书边缘卡加 `**考纲**：属进阶备查`：`gm19` 演化稳定策略、`ec11` 可竞争市场、`we07` 一般均衡的核。
+
+### 四、闸门
+
+`npm test` 552/552；`npm run check` 全绿；`check:render` **4047 卡 / 0 问题**；缓存戳 `ms3-v148` / `?v=109`。未升版、未 commit、未 push。
+### T227 统计缺口补卡 ＋ 考纲标注 ＋ 数三/政治对照（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户要求补足北大范围对照中的缺口、对超纲知识点加小标注，并把数三、政治也对照考纲与真题考点。
+
+### 一、补两张缺口卡（统计 346 → 348）
+
+- `de04` 合并样本的均值与标准差：给出合并均值、平方和分解、样本/总体分母口径，点明「标准差不能直接平均」。
+- `xt16` 卡方同质性检验：与独立性检验同统计量、不同抽样设计（行固定 vs 总数固定），结论表述与后续两两比较。
+- 全库 **4036 → 4038 卡**，学业 2661 → 2663。
+
+### 二、考纲标注（文本层）
+
+- 统计科 28 张「431 主线不考」的进阶卡加 `**考纲**：…属 432/进阶备查`；数三 `zb21`（向量空间/基/维数/坐标）加「数三不考，属数一」。
+- 选文本层而非结构层：卡片五字段是硬约束，加 `scope` 要动 PRINCIPLES / DATA_SCHEMA / check_data / 渲染 / 测试五处；标注只需要学习者看见，不需要筛选入口。若将来要做范围筛选，再升级为字段。
+
+### 三、数三对照
+
+- 考纲七大线代板块 + 高数七块，15 章全覆盖，**无缺漏**；超纲仅 `zb21` 一张（数三明确不考向量空间），已标注。
+- 三重积分、曲线/曲面积分、傅里叶级数、空间解析几何均 0 卡。
+
+### 四、政治对照
+
+- 知识点覆盖完整（马原哲学 58 / 政经 23 / 科社 5、毛中特 40、史纲 36、思修 23、时政 29）。
+- **结构未跟上 2027 大纲**：新大纲把「习近平新时代中国特色社会主义思想概论」单列约 22%，本应用仍混在毛中特章（知识点在，归类未拆）。
+- **缺当代世界经济与政治专章**（世界多极化、经济全球化、全球治理、大国关系），目前只有「人类命运共同体」+ 时政卡。
+- 无超纲卡。
+
+### 五、闸门
+
+`npm test` 552/552；`npm run check` 全绿；`check:render` **4038 卡 / 0 问题**；缓存戳 `ms3-v147` / `?v=108`。未升版、未 commit、未 push。
+### T226 知识点关系审计 ＋ 树状网络 ＋ 北大范围对照（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户四项要求：①重排知识点关系并精确命名（举例：线性相关的前置竟是行列式按行展开）；②检查交错练习与高优先级队列是否适配新骨架；③知识网络新增树状模式；④对照北大金融考研范围报告知识点缺漏与超纲。
+
+### 一、关系审计（判据重写）
+
+- **新增「组成」（整体→部分）**，「类比」并入「同类」，「相关」只减不增。现行 11 类关系 + 1 个兼容项，判定写成「三问」：没学 A 定义/推导会断 → 前置；A 是 B 的通用工具 → 方法；B 由 A 推出 → 理论；并列/易混 → 同类/对比。三问都不成立就不建边。T228 起「先修」整类删除（判定为无意义）。
+- **数学三 1766 → 1403 条**：删 67 条错挂前置、274 条「相关」、13 条 T224 强连主图边；58 条改判（方法/理论/同类/逆运算）；补 3 条接回主图。用户举的例子 `la16 线性相关定义 → la08 行列式按行展开` 已删除（两者无依赖，行列式只是判据工具）。
+- **统计 1176 → 961 条**：删 222 条「相关」与 6 条无依赖前置。
+- **经济 1561 → 842 条**：删除 145 条 T220 章根星形（不构成关系）、327 条「相关」、118 条同 pair 冗余边，另补 17 条真实关系。
+- 全库 0 前置环、0 悬空、0 重复边；数学三弱连通分量 4 → 1（488/488）。
+
+### 二、调度适配
+
+- 前置拓扑重算后单连通；`link_candidates.js` 按新关系重算（relSig / aQueue / suggestions 全部更新）。
+- 队列基础候选前 15 位仍是导数定义、特征方程、收敛半径、链式法则等真基础卡。
+- 交错练习辨析词表收敛为 同类 / 对比（类比并入同类），`MAX_CLUSTER=6` 与分组键不变。
+
+### 三、树状网络
+
+- 知识网络新增 **树状** 模式（2D / 3D / 树状 三段切换）：tidy-tree 布局，根部在上、按前置链逐层向下，同层按父节点重心排列；只画前置边，默认过滤为「被依赖或引用 ≥2」的主干，避免 488 节点挤成一条带。
+- 单章（如线代 101 节点）呈现清晰的上下树形；全量时可缩放/平移，建议选章节查看细节。
+
+### 四、北大范围对照（详见对话报告）
+
+- 官方口径：2025 起北大各金融硕士项目统考 431，微观 75 + 统计 75；参考书为平新乔/范里安/尼科尔森 + 茆诗松/何书元/陈家鼎。
+- 统计十二年真题考点（2011–2026）与本应用 346 卡逐项对照：置信区间、假设检验、方差分析、回归（含矩阵、FWL、异方差、多重共线、2SLS）、MLE/矩估计、抽样分布、经验分布、列联表、次序统计量、全期望/方差分解均有对应卡。
+- 报告指出两处可补缺口：**卡方同质性检验**（2020 考过，现只有独立性检验）、**合并样本均值/标准差**（2025 真题，描述统计卡只有指标名没有公式）；超纲部分集中在统计科的 432/计量进阶（EM、贝叶斯、非参数、面板、时间序列、UMVUE、C-R、指数族），建议保留为备查但不作为主线。
+- 微观 421 卡对照消费者/生产者/不确定性/博弈/产业组织/外部性/公共品/信息/一般均衡/拍卖，仅「网络外部性 / 双边市场」未覆盖（光华未考，属边缘）。
+
+### 五、闸门
+
+`npm test` **552/552**；`npm run check` 全绿；`check:render` **4036 卡 / 0 问题**；关系审计脚本与截图存 `backup/scratch/t226-*`。未升版、未 commit、未 push。
+
+### 未做
+
+经济 129 条、统计 192 条「同章无标题交集」的前置边只做了抽样复核，未逐条重判；树状模式全量仍偏扁，后续可加「按章节折叠」。
+### T225 撤销数三概率章节 ＋ 科目归属与内容层规范落地（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户指出「数三的概率统计部分已合并入统计科目」，此前在数三补建 7 章 29 卡属重复劳动；要求删除新增卡、把口径与现行卡片内容要求写进文档，并继续审查题库。
+
+### 一、撤销误建章节
+
+- 删除 `data/math3.js` 的 `prob/rv1/rv2/numchar/lln/samp/est/test` 八个章节键、29 张卡、29 条 `META`、35 条章内前置边；`ORDER` 回到 15 章，数学三 **517 → 488 卡**。
+- 删除后无悬空 `REL`、无悬空题库标签；`data/link_candidates.js` 按新拓扑重算。
+
+### 二、口径进文档 + 闸门判红
+
+- `AGENTS.md` §3 硬禁区新增第 6 条「科目归属不重复建卡」；`PRINCIPLES.md` §5 工程不变量新增同名条目；`DATA_SCHEMA.md` 科目构成与 `tags` 字段同步写明跨科写法。
+- `CARD-STANDARD.md` 新增 §6「内容层规范（十二项）」：把序号、分层、拆卡、禁模块、补充归位、题目痕迹与元数据归位合成一张可核对清单。
+- `tools/check_data.mjs`：数学三出现概率统计章节或卡片即 ERR；题库跨科标签逐条校验前缀与目标卡；同题标签重复即 ERR。`tests/bank.test.mjs` 同步加断言。
+
+### 三、题库改挂与补漏
+
+- 数三 85 道概率题全部改写为 `stats:<卡id>`，题型从「全部 estimate」纠正为五型（概率计算 / 随机变量与分布 / 数字特征 / 统计量与抽样分布 / 参数估计）。
+- 经济题库审查：**118 道题的批量模板标签**（19 组重复组合，如 `mk30+mk34+mk31` 17 题、`cu10+cu04+cu15` 17 题）逐题按题干重挂；另修 4 道题型/标签残留（`ec-2001-4`、`ec-2008-3`、`ec-2008-4`、`ec-2007-7`）。
+- 三科扫出 2 处同题重复标签（`m3-2023-13`、`ec-2017-3`）并清除；年份覆盖 1995–2026（经济）/ 2010–2026（数三）/ 2016–2026（统计）均连续无缺年。
+
+### 四、计数与闸门
+
+全库 **4036 卡**（全部在用，0 归档），学业类 12 科 **2661**；数学三 **488**、统计 **346**、微观 **421**、英语 **116**、政治 **242**；题库 783 题（数三 385 / 经济 207 / 统计 191）。`npm test` **552/552**；`npm run check` 全绿；`check:render` **4036 卡 / 25609 字段 / 0 问题**。
+
+### 未做
+
+题库补题仍受「仅真实真题」限制：经济 1995–1999、2009 题量偏少（3–5 题/年），需可读题面才能补；统计非北大卷按用户口径不再扩。经济剩余 89 道独特标签题只做了章节一致性抽检，未逐题复核。
+
+### T224 题库—卡片关联审查 ＋ 数三概率题改挂统计科（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户要求「做题库与新知识点卡片体系的关联，并通过审查补充题库的关联知识点，进一步补充知识点卡片」。
+
+### 一、审计发现
+
+- 三科题库 tags 无悬空、无空标签，但**数三 85 道概率统计真题（2010–2026）全部错挂**在高数/线代卡上（`zt04` 一元函数套路、`int23` 牛顿-莱布尼茨、`tp02`…）。根因是数三科目没有概率统计章节——但按科目归属，这些章节本来就不该在数三建。
+- 统计 4 道题挂错章：次序统计量（`xt01/xt02`）、报童（`nc22`）、期望存在性（`nc01`）。
+- 经济 34 道题的标签只覆盖相邻章：纯交换经济挂消费者、福利定理挂消费者、生产者题挂垄断。
+
+### 二、口径：概率统计统一由统计科承担
+
+- 数三只承担高等数学与线性代数；随机变量、数字特征、大数定律与中心极限定理、抽样分布、参数估计、假设检验**只在统计科建一份卡**。口径见 `AGENTS.md` 硬禁区第 6 条、`PRINCIPLES.md` §5。
+- 数三考纲里的概率统计真题**留在数三题库**（它们仍是数三真题），知识点用跨科标签 `stats:<卡id>` 挂到统计科卡片；题库详情点标签会先切科目再定位卡片。
+- 数三**不设**概率章节；此前误建的 7 章 29 卡已整体删除，`CATS` / `ORDER` / `META` / `REL` 同步清理。
+
+### 三、题卡改挂
+
+- 85 道概率题按「题目实际问什么」分五型：概率计算 13、随机变量与分布 33、数字特征 16、统计量与抽样分布 9、参数估计 14；每题 1–3 个 `stats:` 标签。
+- 统计：4 道错章题改挂到位，并按关键词补 8 处关联；经济按「纯交换/福利定理/古诺/外部性/公共品/逆向选择/规模报酬/斯勒茨基」补 53 处（只补不删，每题最多 1 个）。
+- 题库缺口补卡：统计 `pb20` 随机游走与反射原理、`pb21` 赌徒破产（2021 真题考过、原库无卡）。
+
+### 四、计数与闸门
+
+全库 **4036 卡**（全部在用，0 归档），学业类 12 科 **2661**；数学三 **488**、统计 **346**、微观 **421**、英语 **116**、政治 **242**。`npm test` **552/552**；`npm run check` 全绿；`check:render` **4036 卡 / 25609 字段 / 0 问题**。缓存戳 `sw.js v145` / `index.html ?v=106`。未升版、未 commit、未 push。
+
+### 未做
+
+经济 34 道「相邻章」题只做了补标签，未逐题改挂（T225 已补做 118 道模板标签题）；统计与数三的概率章节不再有重复建卡问题。
+
+### T223 微观多问卡拆分收口 ＋ 卡面层级规范（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户两项要求：①继续拆分微观多问卡；②卡面里「主体知识之外的补充知识」要么挂 `补充` 主题并排版分层，要么删除 / 迁移 / 另立卡片。
+
+### 一、微观多问卡全部拆完
+
+- 微观 **353 → 421 卡**，正面含两个及以上问号的卡 **0**；本批拆 66 张，产出 68 张新卡（含 2 张三问拆到 `-q3`）。
+- 原 id 承接第一问，新增 `<id>-q2` / `-q3`；新卡「前置」指向上一问，上一问补「延伸」，`META` 继承星级。
+- 每张新卡按一问一答重写，不复制原段；顺带清掉原卡里的 `易混/易错` 与越界延伸。
+- 累计拆分 **221 张**：数学三 51、英语 8、政治 24、统计 72、微观 66；五科多问卡清零。
+
+### 二、补充知识归置
+
+- 新增 `补充：` 作为唯一允许的延伸标签：实践做法、典型场景、文献/历史背景一律挂 `补充：`，走二级标签排版，能分点就 `① ② ③`。
+- 已归置：`mk13-q3` 的预算平衡工具（拉姆塞 / 两部收费 / 特许经营 / 标尺竞争）→ `补充` 四分点；`fl12` 逆向选择的典型场景 → `补充`。
+- 无关内容删除、属于另一知识点的另立卡片；卡内不再留无标签裸段。
+
+### 三、卡面层级与排版
+
+- 主题词表按语料补齐（分析角度 / 典型场景 / 含义 / 应用 / 局限 / 缺陷 / 实践 等），这类主题不再退化成无排版段落。
+- 句末之后的「短主题：」（如「…勿混。对偶律：…」）识别为二级标签；行首不套用，避免整句误判（`示例：`、`这是命名规则：` 仍按散文）。
+- 分点尾部粘着的主题（「…勿混。应用：…」）拆成独立标签块，不再挤在最后一个分点里。
+- 同一行用 `；` 并列三条以上的知识自动拆成 `① ② ③` 逐条成行。
+- 纯说明段首行缩进两字；标签后紧跟独立公式时公式另起整行，消除标签被网格拉出的大空洞。
+- 修掉一处回归：标签块缺少 `return`，导致标签行整段重复渲染（已加 `return d;`）。
+
+### 四、计数与闸门
+
+全库 **4034 卡**（全部在用，0 归档），学业类 12 科 **2659**；数学三 **488**、统计 **344**、微观 **421**、英语 **116**、政治 **242**。`npm test` **551/551**；`npm run check` 全绿；`check:render` **4034 卡 / 25565 字段 / 0 问题**；五科逐张扫描（微观 421、统计 344、数学三 488、英语 116、政治 242）0 裁切、0 乱码、0 横向溢出。缓存戳 `sw.js ms3-v143` / `index.html ?v=104`。未升版、未 commit、未 push。
+
+### 未做
+
+微观拆分只重写了正文，未逐张重挂 `EXAMPLE` 真题例；编程类科目的无标签代码块未纳入 `补充` 规范（属代码示例，不是补充知识）。
+
+### T222 卡面文本规范 ＋ 多问卡拆分（数学三 / 英语 / 政治 / 统计）
+
+- 状态: **in_progress**（数学三 / 英语 / 政治 / 统计完成；微观待续）
+- 依据: 用户四项要求：①统一卡面序号/缩进与模块样式；②正面两个及以上问题的卡全部拆分；③删除「常见陷阱」模块；④删除「易混/易错/要点」模块，只留知识点本身。
+
+### 一、卡面文本层统一
+
+- **取消蓝底模块**：`定义/条件/用途/区别` 等结构标签不再生成 `.ans-section`，一律并入普通段落，只以**加粗前缀**区分。
+- **统一序号**：行首 `-`、`•`、`1.`、`（1）` 在渲染层按出现顺序改写为 `① ② ③`；所有分点走 `.ans-point` 同一悬挂缩进，折行与正文首字对齐。
+- **删除模块**：`易混`/`易错` 整段不再显示；`要点`/`陷阱`/`常见陷阱` 只去标签、保留正文。`PITFALL` 的「常见陷阱」框从卡片详情 / 浏览 / 自测 / 网络面板移除（题库与首页爱好小知识仍保留数据）。
+- 统一入口 `normalizeAnswerText()`；新增 1 条排版回归测试（`render-bullets`）。
+
+### 二、多问卡拆分（累计 155 张）
+
+- **数学三 51 张 → 488 卡**：原 id 承接第一问，新增 `<id>-q2`（51 张原卡 + 51 张新卡，437→488）。正面含两个问号的卡 **0**。
+- **英语 8 张 → 116 卡**：原 id 承接第一问，新增 `<id>-q2`；108→116。正面含两个问号的卡 **0**。
+- **政治 24 张 → 242 卡**：原 id 承接第一问，新增 `<id>-q2`；218→242。正面含两个问号的卡 **0**。
+- **统计 72 张 → 344 卡**：原 id 承接第一问，新增 `<id>-q2`；272→344。正面含两个问号的卡 **0**。
+- **统计 72 张 → 344 卡**：原 id 承接第一问，新增 `<id>-q2`；272→344。正面含两个问号的卡 **0**。
+- **政治 24 张 → 242 卡**：原 id 承接第一问，新增 `<id>-q2`；218→242。正面含两个问号的卡 **0**。
+- **统计 72 张 → 344 卡**：原 id 承接第一问，新增 `<id>-q2`；272→344。正面含两个问号的卡 **0**。
+- **统计 72 张 → 344 卡**：原 id 承接第一问，新增 `<id>-q2`；272→344。正面含两个问号的卡 **0**。
+- 新卡以「前置」指向原卡，原卡补「延伸」；`META` 继承原卡星级；拆分卡正文按一问一答重写，不复制整段答案。
+- **待续**：微观 66 张多问卡，按同一口径逐张重写；不机械切分，避免答非所问。
+
+### 三、计数与闸门
+
+全库 **3966 卡**（全部在用，0 归档），学业类 12 科 **2591**；数学三 **488**、统计 **344**、微观 **353**、英语 **116**、政治 **242**。`npm test` **550/550**；`npm run check` 全绿；`check:render` **3966 卡 / 25157 字段 / 0 问题**；浏览器逐张扫描数学三 488、英语 116、政治 242、统计 344，0 裁切、0 乱码、0 横向溢出。缓存戳 `sw.js ms3-v140` / `index.html ?v=101`。未 commit、未 push。
+
+### 未做
+
+统计 / 微观 / 政治的多问卡拆分（162 张）；拆分卡的题库标签未逐题重映射（原 id 仍承接第一问，题库按知识点标签索引不受影响）。
+
+### T221 归档卡处置 ＋ 二次审查与程序卡补强（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户要求「归档卡属考纲范围就重新使用，重复/无效/超纲就删除」；继续审查类似条件期望的覆盖缺漏，并为数学三、微观、统计补二级结论与做题程序，贴合真题场景。
+
+### 一、归档卡处置：19 删、1 恢复
+
+- **恢复 1 张**：`wf14` 社会福利函数——属考纲范围、无替代卡；重写为功利 / 罗尔斯 / 纳什 / 阿特金森 + 阿罗定理。
+- **删除 19 张**：数学三 `kn47`（与 `ext11`/`kn69` 重复）、`kn61`（与 `gx59`/`kn62` 重复且双曲函数超纲）、`ms01`（与 `zb02` 重复）、`kn66`（与 `ln07` 重复）；统计 `pb10`（`pb03`）、`sx03`（`est21`/`sx03-2`）、`test18`（`test03`/`xt13`/`reg06`）、`ss13`（`reg06`）；微观 `pd13`（`pd12`）、`cu06`（`cu05`）、`el14`（`rv09`）、`wf01`（`wf15`）、`pd23`（`wf07`）、`rv13`（`mk04`）、`te06`（`ta06`/`ta06-2`）、`te08`（`ta05`）、`ta04`（`te05`）、`gm21`（`gm09`）、`we16-3`（`we16-2`）。
+- **删除口径**：物理删除 `F(...)` 定义，同步清 `META`、`REL`、`EXAMPLE`/`PITFALL`；题库 12 个旧 id 的 14 处标签重映射到替代卡，7 条真题例改挂到替代/新卡，真题与解析不丢。
+
+### 二、按「条件期望式缺漏」复查
+
+- 统计补 `pb19` 连续型全概率（原 `pb06` 只有离散分割）、`est37` 正态-正态/伽马-泊松共轭（原 `est30` 只有 Beta-二项）、`test21` 两总体比例差（原只有单样本比例与两均值/两方差）。
+- 另补 `ll14` 二项正态近似与连续性修正、`test20` 置信区间-检验对偶、`reg19` 双因素方差与交互（2022 真题）、`reg18` 残差诊断与 Cook 距离。
+- 微观补 `el19` 市场需求横向加总（1997 真题）、`el20` 税负弹性公式、`we17` 价格上限/下限与垄断限价（2008/2014 真题）、`we18` 排污权交易（2014/2017 真题）、`mk39` 产能约束伯特兰（2012 真题）。
+- 数学三补 `tp15` 定积分比较、`tp16` 高阶导幂级数法、`tp17` 积分几何应用、`tp18` 二重积分对称、`la24` 行列式引理。
+
+### 三、二级结论与程序卡
+
+- 统计：`reg18`/`reg19` 二级结论；`ts11` 时间序列建模、`ts12` 充分统计量与 UMVUE、`ts13` 贝叶斯推断三条流程。
+- 微观：`el20` 税负弹性公式；`te11` 管制与税补福利、`te12` 信息不对称四类、`te13` 跨期消费储蓄、`te14` 拍卖与机制设计四条流程。
+- 数学三：`la24` 行列式引理；`tp15`–`tp18` 四条程序。
+- 程序卡显式 `ctype:'procedure'`，按考场动作顺序写；二级结论只给条件、结论、用途与易错。
+
+### 四、计数与闸门
+
+全库 **3811 卡**（全部在用，0 归档），学业类 12 科 **2436**；数学三 **437**、统计 **272**、微观 **353**、英语 **108**。统计前置边 **399**、5 个核心根、全局可达 **272/272**；微观前置边 **396**、全局可达 **353/353**；数学三前置边 **552**、全局可达 **437/437**。`npm test` **548/548**；`npm run check` 全绿；`check:render` **3811 卡 / 24227 字段 / 0 问题**；浏览器逐张扫描统计 272 / 微观 353 / 数学三 437，0 裁切、0 乱码、0 横向溢出；重点队列候选表按新 relSig 重算（27.1 KB）。未升版、未 commit、未 push。
+
+### 未做
+
+微观「两部收费 / 捆绑销售」仍只有定义卡，未补异质消费者算例；统计未补双样本比例以外的卡方拟合细节；数学三概率统计仍由统计科承担。
+
+### T220 微观先修骨架 ＋ 条件期望补齐 ＋ 数学三二级结论（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户要求「继续补充微观骨架」；统计条件期望只覆盖连续型，需补离散型；数学与统计继续补二级结论与常见题型程序卡。
+
+### 一、在用卡口径
+
+- **在用卡** = `archived` 不为 `true` 的卡，参与学习、浏览、自测、网络与队列；归档卡保留 `id`、`META`、`REL`、题库 tags 与用户学习记录，但不再展示。
+- 全库 **3806 卡 / 在用 3786 / 归档 20**：数学三 436（归档 4：`kn66` 内积与正交基、`ms01` 定积分比较、`kn47` 积分中值定理、`kn61` 双曲函数）；统计 266（归档 4：`pb10` 互斥事件、`sx03` C-R 不等式、`test18` 概念速查、`ss13` 复相关系数平方）；微观 355（归档 12：`pd13`/`cu06`/`el14`/`wf01`/`pd23`/`wf14`/`rv13`/`te06`/`te08`/`ta04`/`gm21`/`we16-3`）；英语 108（0 归档）。
+
+### 二、微观先修骨架
+
+- 补 **163 条**教学顺序前置边：章间链（消费者→需求→斯勒茨基/不确定→生产→成本→利润→竞争→垄断→寡头→博弈→垄断竞争→要素→企业→一般均衡→福利→外部性→信息→拍卖）＋章内「基础卡」星形。
+- 前置边 **215→378**；弱连通分量 **142→1**；全局可达 **53.9%→100%**；无前置边 **108→0**；深度 **10**。
+- 口径：跨章链是**教学顺序**，不是严格逻辑依赖；章内星形以本章基础卡为前置，边 `src:'t220-skeleton'` 可追溯。
+
+### 三、统计条件期望补齐（+6 卡）
+
+- 新增 `nc25` 离散型条件期望、`nc26` 条件期望性质、`nc27` 条件方差、`nc28` 条件期望作为最佳预测、`mv16` 条件分布函数、`ts10` 条件期望计算流程。
+- 原 `nc11` 明确改名为「连续型条件期望」，离散型单独成卡；全期望/全方差卡补「分层/混合分布」用法与存在条件。
+- 统计 266（在用 262）；1 个前置分量、100% 可达、0 无前置边。
+
+### 四、数学三二级结论与程序卡（+6 卡）
+
+- `la22` 秩为 1 的矩阵（$A^2=\operatorname{tr}(A)A$、$A^n$、特征值、可对角化条件）；
+- `la23` 幂等/对合/幂零矩阵的特征值与可对角化结论；
+- `tp11` 加减法中的等价无穷小替换、`tp12` 分段函数分界点可导性、`tp13` 由解反求微分方程、`tp14` 幂级数先积后导/先导后积。
+- 数学三 436（在用 432）；全局可达 100%。
+
+### 五、闸门
+
+`npm test` **548/548**；`npm run check` 全绿；`check:render` **3806 卡 / 24212 字段 / 0 问题**；浏览器几何扫描统计 262 / 数学三 432 / 英语 108 均 0 异常；重点队列候选表按新 relSig 现算。缓存戳 `sw.js ms3-v133` / `index.html ?v=94`。未升版、未 commit、未 push。
+
+### 未做
+
+微观章内星形是教学顺序，不是逐对逻辑依赖；英语仍无题库；数学三概率统计仍由统计科承担。
+
+### T219 统计 / 微观逐章精审 ＋ 文本层修复（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户三项要求：①统计、微观按章逐卡对照考纲精审；②修复部分卡片文本左端被边界遮盖；③英语科目改名为「英语」并修复卡片乱码/未渲染。
+
+### 一、统计 / 微观逐章精审
+
+- **统计** 260 卡（在用 256）：新增「描述统计」章 3 卡（集中趋势、离散程度、四分位数与箱线图），补 ARMA 定阶 1 卡；修订 8 张高频/过薄卡：无偏性、两类错误、Z 检验、t 检验、回归模型假定、系数显著性、拟合优度、检验功效。
+- **微观** 355 卡（在用 343）：新增「成本不对称的古诺均衡」1 卡（2025 真题变式）；修订 17 张：基数/序数效用均衡、完全替代品、消费者剩余、垄断均衡与定价、自然垄断、完全竞争短/长期、双寡头与 n 厂商古诺、混合策略两卡、触发策略、逆向选择、范围经济、经济利润。
+- **记号统一**：9 张卡的拒绝域/临界值写法与 `sm09`「上侧分位数」定义对齐（`z_{\alpha/2}`、`t_{\alpha/2}`、`\chi^{2}_{\alpha}`、`F_{\alpha}`），不再混用 `1-\alpha` 一侧。
+- **逐卡口径**：按章拉全量卡表核对考纲槽位；公式卡核符号与条件，概念卡核定义与易混；题库 tags 前 35 的高频卡逐张复读；另跑同标题/同答案重复与 `$$$` 扫描。432 / 随机过程边界卡保留不删（T217 裁定）。
+
+### 二、文本层修复
+
+- **左端裁切根因**：`.ans-para { padding: 0 }` 在 `.ans-list` 之后，单类选择器同权重把列表的 `padding-left` 覆盖成 0，只剩 `text-indent:-1.1em`，首行左移出容器；网络面板 `overflow:hidden` 直接裁掉短横线与首字。改为 `.ans-para.ans-list` 提高优先级，并给 `.ans-point` 的左内边距加 2px 安全边。
+- **未渲染分隔符**：修复 4 处 `$$…$$$…$`（微观 3、数三 1）——闭合 `$$` 与后续行内 `$` 之间缺分隔，公式后的条件会被吞。
+- **英语模板分段**：`ANS_LABELS` 增补「称呼 / 正文三段 / 第一段 / 第二段 / 第三段 / 结尾 / 落款 / 标题」，模板不再把两个标签挤进同一段。
+- **改名**：`data/en.js` 的 `name` / `short` 改为「英语」，界面标题、下拉、首页统一。
+- **全量扫描**：浏览器逐张展开 108 张英语卡，检查替换字符、字面 `**`、反斜杠、`$`、列表 padding、横向溢出与首块左移，**0 异常**。
+
+### 三、计数与闸门
+
+全库 **3794 卡**（学业类 12 科 **2419**）；统计 **260**（在用 256）、微观 **355**（在用 343）、英语 **108**。`npm test` **548/548**；`npm run check` 全绿；`check:render` **3794 卡 / 23642 字段 / 0 问题**；重点队列候选表按新 REL 重算（27.0 KB）。未升版、未 commit、未 push。
+
+### 未做
+
+未删 432 / 随机过程边界卡；未给英语配题库；统计/微观的「同类/对比」辨析边未系统补齐（本轮只动正文与前置主干）。
+
+### T218 光华 431 考纲对齐 ＋ 考研英语（一）非词汇科（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「北大光华金融考研的专业课内容是统计与微观经济学，以此为标准进行考研科目的补充与删除修改」；并裁定货币金融学 / 公司理财 / 投资学 / 财报分析 / 会计**继续作为科目保留**（应用不只考研），另建一个不含单词表的英语一科目。
+
+### 一、考纲口径
+
+- 2025 / 2026 北大招生专业目录：光华 025100 金融硕士初试为 101 政治、201 英语（一）、303 数学（三）、431 金融学综合；431 只含**微观经济学 + 统计学**，各 75 分，金融学部分自 2025 年起取消。
+- 考研主线定为五科：政治、英语一、数三、统计、微观。金融五科保留为通识与其他院校 431 备查，不计入光华 431 范围。
+
+### 二、统计 / 微观缺口卡（9 张）＋ 2 处修改
+
+只补考纲边界内的二级结论，不扩 432 专硕内容：
+
+- 统计 3 张：`reg16` 矩阵形式 OLS 与矩阵求导（2023 真题考过矩阵求导）、`reg17` 两阶段最小二乘、`ss14` AR(1) 平稳性与自相关。
+- 微观 6 张：`ct18` 沉没成本与决策、`mk36` 掠夺性定价、`gm23` 轮流出价讨价还价、`fl18` 信贷配给、`ec11` 可竞争市场、`mk37` 最优广告支出（Dorfman-Steiner）。
+- 修改 2 张 2026 真题直接涉及的旧卡：`un03` 风险厌恶补「定义 + 效用特征 + 为何多数人风险厌恶」；`cu13` 吉芬商品补成立条件与「股票追涨不是吉芬机制」的边界。
+- 全部按「依赖方 → 前置」挂边并补反向「延伸」；活动卡前置图零环。
+
+### 三、考研英语（一）（`data/en.js`，108 卡）
+
+- 五章：语法 28、常用短语搭配 18、作文句式 22、作文模板 16、各题型答题技巧 24；`group:'acad'` / `kind:'qa'`，不配 `EXAMPLE` 与题库。
+- 不收录单词表；模板只给段落骨架与可替换句，不提供「万能整篇」；正文按考场动作顺序与通用句式写，不搬某道题原文。
+- REL 223 条（前置 + 反向延伸、短语内部延伸链、章间桥），108 卡全部入网、0 孤立、前置零环。
+
+### 四、计数与闸门
+
+全库 **3789 卡**（学业类 12 科 **2414**）；数学三 **430**、统计 **256**（在用 252）、微观 **354**（在用 342）、英语一 **108**。`npm test` **548/548**；`npm run check` 全绿；`check:render` **3789 卡 / 23609 字段 / 0 问题**；重点队列候选表已重算为 12 科（27.3 KB）。未升版、未 commit、未 push。
+
+### 未做
+
+英语一没有题库、例句音频与逐题拆解；五科金融未按其他院校 431 大纲重审；`fsa` / `acct` 仍无先修骨架。
+
+### T217 光华 431 三科骨架 ＋ 边界内缺口卡（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「继续补充，但新增知识点不要过于超纲（以北大光华金融考研为准）；边界或二级结论可以考虑」。
+- 口径: 数学只进数三；统计只保留光华 431 需要的基础概率统计，不再扩 432 专硕的 EM/贝叶斯/非参数/时间序列/面板；金融只做 431 的公司理财、投资学、货币金融。
+
+### 一、金融三科先修骨架
+
+三科原来几乎没有先修边（只有自动生成的同类/标题边）。按 431 教材章节链补主干，全部方向为「依赖方 → 前置」：
+
+- **公司金融 `corp`**：`tv 估值基础 → sec 债券股票估值 → cb 资本预算 → rr 风险收益 → cs 资本结构 → div 股利/营运/并购`；补 89 条边，加上原 1 条前置，现 94 条。1 个连通分量、100% 可达、深度 8。
+- **投资学 `inv`**：`mk 市场工具 → pt 组合理论 → cm CAPM/因子 → em 有效市场/估值 → fi 固收 → dr 衍生品 → pe 绩效`；补 77 条，现 81 条。1 个分量、100%、深度 7。
+- **货币金融 `mon`**：`money 货币 → rate 利率 → bank 银行/货币创造 → cb 央行/货币政策 → islm/通胀 → fx 汇率/监管`；补 70 条，现 73 条。1 个分量、100%、深度 8。
+- 顺手修正两处方向错误的旧前置：`cb05` 非常规政策原来挂到 `ce05` 结构性工具（应为结构性工具依赖非常规政策）；`rv13` 标准正态不再挂卡方（见 T216）。
+
+| 科目 | 在用卡 | 前置边 | 连通分量 | 核心根可达 | 链覆盖 | 深度 |
+|---|---:|---:|---:|---:|---:|---:|
+| 公司金融 | 83 | 94 | 1 | 100% | 100% | 8 |
+| 投资学 | 72 | 81 | 1 | 100% | 100% | 7 |
+| 货币金融 | 66 | 73 | 1 | 100% | 100% | 8 |
+
+### 二、边界内缺口卡（3 张）
+
+只补光华 431 常见、且原库没有独立卡的“边界/二级结论”：
+
+- **`corp / cs08` 贝塔的卸载与加载（Hamada 公式）**：$eta_U=eta_L/[1+(1-t_c)B/S]$ 与 $eta_L=eta_U[1+(1-t_c)B/S]$。可比公司资本结构不同、要换到目标结构时必用；原库只有“CAPM”与“项目折现率调整”，没有公式本身。
+- **`inv / dr09` 利率互换与货币互换**：利率互换＝一连串 FRA，货币互换涉及本金交换；比较优势动因与互换定价。原库只有 FRA，没有互换卡，属于 431 衍生品边界。
+- **`mon / fx10` 汇率决定的资产市场说与超调模型**：短期资产市场决定、长期回归 PPP；Dornbusch 超调是“短期贬值超过长期均衡”。原库有 PPP/利率平价/三元悖论，但没有资产市场说与超调。
+
+三张卡分别挂到 `cs05/rr05/op06/ap01`、`dr08/fi07/fi09`、`fx02/cb03/fx07`，前置图零环。
+
+### 三、明确未加（避免超纲）
+
+- 未加 432 专硕内容：EM 算法、共轭先验/贝叶斯估计、非参数检验、时间序列（ARIMA/GARCH）、面板固定效应等；这些原库已有卡保留，但不再新增。
+- 未加数一/数二专属：二元函数二阶泰勒、反常二重积分、傅里叶级数、曲线曲面积分、场论。
+- 数学三只补了数三考纲内的“函数概念、多元函数连续、高阶导数定义、矩阵概念”，没有扩到数一。
+- 金融三科只做 431 主干与边界结论，未做 432 计量/时间序列，也未做光华复试专属的研究方法。
+
+### 计数与闸门
+
+全库 **3672 卡**（学业类 11 科 **2297**）；公司金融 **83**、投资学 **72**、货币金融 **66**、数学三 **430**（在用 **426**）、统计 **253**（在用 **249**）。构建通过；单测 **548/548**；`npm run check` 全绿；`check:render` **3672 卡 / 22875 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+`fsa`（财务报表分析）与 `acct`（会计学基础）仍未建先修骨架；政治/微观骨架未动；金融三科的“同类/对比”辨析边未系统补，只补了前置主干。
+
+### T216 统计科先修骨架 ＋ 两科定义卡补充（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「继续其他科目的工作，并且继续通过骨架推导完善数学科目的知识点」。
+
+### 一、统计科先修骨架
+
+- **补前**：245 张在用卡、114 条前置边、138 个弱连通分量、最大分量 47（19.2%）、链覆盖 87（35.5%）、核心根推导可达 107（43.7%）、无前置根 145。
+- **补法**：按「概率基础 → 一维分布 → 多维分布 → 数字特征 → 大数/CLT → 抽样分布 → 参数估计 → 假设检验 → 方差分析/回归」串章级桥，再按「定义 → 公式/定理 → 应用」补章内主干。共 319 条候选边，其中 94 条已存在，净增 **225 条前置边**。
+- **修错边**：`rv13` 原有一条「标准正态 → 卡方」的前置（方向与含义都不对），改为「标准正态 → 正态」前置；删掉重复的「标准正态 → 正态」下位，保留「正态 → 标准正态」下位。
+- **补后**：249 张卡、357 条前置边、**1 个**弱连通分量、最大分量 100%、链覆盖 **97.6%**、核心根推导覆盖 **100%**、前置深度 0–13、无孤立卡；每章都有入口，`假设检验`/`参数估计` 不再是孤岛。
+- 关键桥：`rv01→pb01`（随机变量建立在样本空间上）、`nc01→rv01`、`mv01→rv01`、`ll07→nc03`、`sm01→rv01`、`sm05→rv11`、`est01→sm01`、`test01→est01`、`reg01→test01`、`reg04→test01`。
+
+### 二、按骨架补定义卡（两科共 8 张）
+
+- **统计 4 张**：`rv22` 随机变量的定义、`mv15` 二维随机变量的定义、`sm15` 统计量与样本矩、`test19` 检验统计量。
+  - 说明：原库有分布函数、联合分布、样本、估计量，但没有「随机变量本身」「二维随机变量本身」「统计量/样本矩」「检验统计量」的独立定义；新增后分别挂到 `rv01/rv03/rv04`、`mv01/mv04/mv05`、`est01/est05/sm02/sm03`、`test06/test07/test08`。
+- **数学三 4 张**：`lim23` 函数的概念与分段函数、`multi07` 多元函数的概念与二元函数的连续性、`dr15` 高阶导数的定义、`la21` 矩阵的概念。
+  - 说明：这四处都是考纲明确要求、但原骨架只在别的卡里顺带提到；`lim23` 挂 `lim22/gx01/gx02/gx06`，`multi07` 挂 `multi06/ext26/ext13`，`dr15` 挂 `dr07/dr10/dr12/kn17/kn18/kn19/gx60`，`la21` 挂 `la20/zb20/la05`。
+- 新增卡均未写内部卡片编号，未从题目生成，未强行挂「同类/对比」边。
+
+### 效果
+
+| 指标 | 数学三 T215 后 | 数学三 T216 后 | 统计 T216 前 | 统计 T216 后 |
+|---|---:|---:|---:|---:|
+| 在用卡 | 422 | **426** | 245 | **249** |
+| 前置边 | 513 | **533** | 114 | **357** |
+| 弱连通分量 | 13 | **12** | 138 | **1** |
+| 最大分量 | 73.0% | **74.6%** | 19.2% | **100%** |
+| 链覆盖 | 93.4% | **93.4%** | 35.5% | **97.6%** |
+| 核心根推导可达 | 100% | **100%** | 43.7% | **100%** |
+
+### 计数与闸门
+
+全库 **3669 卡**（学业类 11 科 **2294**）；数学三 **430**（在用 **426**）、统计 **253**（在用 **249**）。构建通过；单测 **548/548**；`npm run check` 全绿；`check:render` **3669 卡 / 22618 字段 / 0 问题**。弱边基线因 `ss02>jj16`、`ss04>jj09` 升级为前置，从 1236 降至 **1234**。未升版、未 commit、未 push。
+
+### 未做
+
+统计科的 432 进阶内容（EM、贝叶斯、非参数、时间序列、面板）只按通用「定义→方法→应用」挂了主干，未逐卡审订语义；微观/政治骨架仍未补；数学三的 12 个弱连通分量主要是线代、三角、不等式等独立专题，全局推导已达 100%，不再强行并成一个分量。
+
+### T215 按骨架推导补充基础定义卡（数学三）（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「在做其他科目之前，能否根据现在的完整骨架来对知识点卡片进行推导补充」。
+
+### 方法
+
+- 用 `tools/audit-network.mjs math3` 的 100% 推导图做主索引，逐章检查「链上被反复引用、却没有独立卡」的位置；再用考纲关键词（极限定义、左右极限、基本初等函数、不定积分、定积分定义/性质、反常积分、偏导数、二重积分定义、级数定义、逐项积分、矩阵加法、成本收益利润、差分方程概念等）扫全库正文，确认这些词只在别的卡里顺带出现。
+- 只补「考纲要求 + 骨架缺口」同时成立的基础点；不从题目生成卡面，不补数三不要求的题型（如二元二阶泰勒、反常二重积分、傅里叶级数）。
+
+### 新增 18 张卡
+
+- **极限/连续 5 张**：`lim18` 数列极限的 ε-N 定义、`lim19` 函数极限定义与左/右极限、`lim20` 极限四则运算法则、`lim21` 无穷小与无穷大定义、`lim22` 基本初等函数与初等函数。
+- **求导 2 张**：`dr13` 一元隐函数求导、`dr14` 切线方程与法线方程。
+- **积分 4 张**：`int34` 不定积分的定义与性质、`int35` 定积分的定义与几何意义、`int36` 定积分的线性性与区间可加性、`int37` 反常积分的定义。
+- **多元/二重 2 张**：`multi06` 偏导数的定义与几何意义、`dbi04` 二重积分的定义与几何意义。
+- **级数 2 张**：`ser19` 常数项级数的定义与部分和、`ser20` 幂级数的逐项积分。
+- **线代 1 张**：`la20` 矩阵的加法与数乘。
+- **经济/差分 2 张**：`ea05` 成本、收益与利润函数、`ode08` 差分方程的基本概念。
+
+### 挂接
+
+- 新增 **64 条前置边**，方向仍为「依赖方 → 前置」。每个新节点至少挂到一个已存在的主干上，例如 `ext03/lim13/lim14/gx08 → lim18`、`lim20 → lim18/lim19`、`int23/gx30/zb02 → int35`、`multi01/multi02/gx40 → multi06`、`dbi01/gx43 → dbi04`、`ser01/ser03/ser05 → ser19`、`zb20/la05/zb19 → la20`。
+- 新卡自身的前置也一并写入：`lim20` 依赖 `lim18/lim19`，`int36/int37` 依赖 `int35`，`ser20` 依赖 `ser12/int24`，`ea05` 依赖 `kn10` 等。前置图 0 环、0 互为前置。
+
+### 效果
+
+| 指标 | T214 后 | T215 后 |
+|---|---:|---:|
+| 在用卡 | 404 | **422** |
+| 前置边 | 449 | **513** |
+| 弱连通分量 | 14 | **13** |
+| 最大分量 | 290（71.8%） | **308（73.0%）** |
+| 链覆盖 | 362（89.6%） | **394（93.4%）** |
+| 核心根推导可达 | 404（100%） | **422（100%）** |
+| 最大前置深度 | 10 | **11** |
+
+### 计数与闸门
+
+全库 **3661 卡**（学业类 11 科 **2286**）；数学三 **426**（在用 **422**，归档 4）。构建通过；单测 **548/548**；`npm run check` 全绿；`check:render` **3661 卡 / 22365 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+只补数学三；统计/微观/政治尚未按骨架补定义卡。`lim18–lim22` 等新卡暂无题库标签，等有对应真题再挂；未把新卡强行挂「同类/对比」边，避免为凑连通制造无依据关系。
+
+### T214 数学三先修骨架收尾 ＋ 节点/悬浮窗公式渲染修复（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「继续补」＋「知识网络节点中以及悬浮窗的公式未能正确渲染，解决这一问题」。
+
+### 一、数学三先修骨架收尾
+
+- **净增 84 条前置边（365 → 449）**，仍统一「依赖方 → 前置」；只改关系、不改卡片正文。
+- 三批落盘：第一批 48 条（42 张不可达卡 + `ea03`）、第二批 25 条、第三批 11 条（综述卡的多个前置）。
+- 主要挂接：
+  - **无穷小/极限工具**：`inf13→d14`、`zb29→inf02/inf08`、`gx05→zb13`、`kn08/kn09→gx05`；`gx07→lim16`、`kn63/kn64→gx07`、`gx01→zb12`、`gx03→lim16`；取整/双曲/数列公式分别挂 `ineq05`、`lim07`、`ser03`。
+  - **积分**：`int08/09/10/11` 挂 `∫1/x` 与对应导数；`zb02→int23`、`kn46→zb02`、`gx38→kn46/zb02`、`gx32→int26/int27`、`gx37→int27/int04`、`ineq06→ineq05`。
+  - **级数**：`ser08→ser02`、`ser09/zb17/kn49/kn50→ser01`、`ser18→ser05/ext15`、`zb28→ser08/ser01/ser03`。
+  - **线代**：`la18→ln07`、`kn67→la18`、`ms03/kn68→ln10`、`ms03→la12`、`ln10→la05/la16`、`zt05→zb06`。
+  - **ODE/经济/套路**：`ode01→gx45/kn13/kn14`、`ea03→kn10`；`tp01→lim01/lim09/lim12/ext02`、`tp02→int23/int24/int03/ext09`、`tp04→la04/la12/la15`、`wr03→int27/int23`。
+- **效果（`tools/audit-network.mjs math3`，T213 收尾 → 本轮）**：
+
+| 指标 | T213 后 | 本轮后 |
+|---|---:|---:|
+| 前置边 | 365 | **449** |
+| 弱连通分量 | 71 | **14** |
+| 最大分量 | 241（59.7%） | **290（71.8%）** |
+| 链覆盖 | 309（76.5%） | **362（89.6%）** |
+| 核心根推导可达 | 335（82.9%） | **404（100%）** |
+| 核心根 / 最大前置深度 | — | **26 / 10** |
+
+- 已无「从核心根推导不到」的卡；剩下的是 35 个无前置根（基本极限、基本积分公式、几何级数、行列式变换等），作为各自主干的起点保留。
+
+### 二、节点/悬浮窗公式渲染
+
+- **根因**：画布与标题共用的 `netLabelText` 只识别 `^{2}`/`^{3}`/`^{n}`，其他 `^{...}` 直接删掉 `^` 与 `{}`——`$x^{n}$` 变 `xn`；`\operatorname{arccot}` 的命令被删后留下 `{arccot}`；面板标题、关联卡名、悬停提示又直接拿这段降级文本，永远不经过 KaTeX。
+- **修法**：
+  - 新增 `netTexShort`：上下标 Unicode 映射（`xⁿ`、`logₐx`、`Aᵀ`）、嵌套分式/根式（`\frac{x^{2}}{2}` → `x²/2`）、希腊字母前置转换、函数名/运算符词表、间距命令；画布标签不再丢指数。
+  - 新增 `netTitleEl`：标题含 `$` 或 LaTeX 命令时走 `texEl` → `renderTex`（KaTeX），用于**面板标题、关联卡行名、悬停提示**；纯文本才退回 `netTexShort`。
+  - 样式补 `.net-title-tex`：标题内公式不继承答案段落的块间距，公式与标题同一行基线。
+- **验证**：数学三 385 张含公式卡逐张打开面板，`.katex-error` / 裸 `$` / 裸命令均为 0；`d01` 标题显示 `(xⁿ) 求导`，正文两条求导公式正常；桌面与 390×844 移动端 0 运行时异常。单测新增 1 例（8 个断言）覆盖上下标、分式、根式、反三角与转置。
+
+### 计数与闸门
+
+全库 **3643 卡**不变；数学三前置边 **449**。构建通过；单测 **548/548**；`npm run check` 全绿；`check:render` **3643 卡 / 22229 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+统计/微观/政治未补先修骨架；`netTexShort` 只做展示压缩，复杂矩阵/分段函数仍以简写呈现；画布标签未改成 DOM+KaTeX 覆盖层（404 节点下每帧同步成本高），公式的精确排版只在面板/悬停/卡片页出现。
+
+### T213 数学三先修骨架补齐（第一批）＋ 节点面板正文（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「开始补齐」＋「点击节点时悬浮窗展示知识点内容，做好适配优化」。
+
+### 一、数学三先修骨架（第一批）
+
+- **净增 195 条前置边（170 → 365）**，方向统一「依赖方 → 前置」；全部为高置信的「定义/公式 → 定理 → 应用」依赖，未改卡片正文。
+- **章级桥**：`lim12 → ineq02`（夹逼用不等式）、`ea01/ea02 → int28`（剩余是积分面积）、`ea04 → multi04`（条件极值）、`zb01 → int23`（定积分定义求极限）、`kn10/kn12 → d01`（边际/弹性用导数）、`ext01 → lim16`（导数定义依赖连续/极限）。
+- **主干链**：
+  - 极限：`lim02/03/04 → lim01`、`lim06 → lim07`、`lim08 → lim07`、`lim10/11 → lim09`、`lim05 → lim01`、`inf01 → lim01`、`inf02/03/04/08/09/10 → inf01`。
+  - 导数/求导：13 张基本求导公式 → `ext01`；`dr05/dr09/gx14-17 → ext01`；`kn17/18/19/60 → 对应基本公式`。
+  - 积分：基本积分公式 → 对应求导公式（`int04 → d02`、`int16 → d14` 等）；`int23 → int03/int16` 纠正两条反向旧边；变限/二重/应用各自挂到 `int23/int25/int29`。
+  - 泰勒/中值/级数/微分方程/多元/二重：公式与应用统一挂到 `d*`、`mvt*`、`ser10`、`ode*`、`multi01/multi04`、`dbi01/dbi02`。
+  - 线代：`la08 → ln02`、`la16 → la08`、`la07 → la16`、`la14-2 → la15`、`kn30-33 → zb03`、`ln02 → zb03`、`ln03 → la08`，把行列式/秩/向量组/方程组串成一棵。
+- **效果（`tools/audit-network.mjs math3` 补前 → 补后）**：
+
+| 指标 | 补前 | 补后 |
+|---|---:|---:|
+| 前置边 | 170 | **365** |
+| 弱连通分量 | 246 | **71** |
+| 最大分量 | 73（18.1%） | **241（59.7%）** |
+| 链覆盖 | 142（35.1%） | **309（76.5%）** |
+| 核心根推导可达 | 164（40.6%） | **335（82.9%）** |
+| 完全没有前置边 | 219 | **59** |
+| 章级簇 | 4 | **2**（高数+线代两棵根树） |
+
+- **仍缺**：全局不可达 69 张（极限 27、积分 12、线代 8、级数 7、ODE 10 等）；59 张仍无前置边；线代是独立根（78 张），不强行接到高数。下一批按「极限工具卡 → 积分特殊函数 → ODE 二阶/差分 → 线代分块矩阵」继续，目标全局 ≥ 90%、链覆盖 ≥ 85%。
+
+### 二、节点面板正文
+
+- 点击节点后的 `.net-panel` 新增「知识点内容」：卡面正面（问题）+ 背面（答案），走生产渲染管线 `texEl` → `renderTex`，KaTeX、分点、结构标签与卡面一致。
+- 面板结构改为「固定头 + 可滚动正文/关联列表 + 固定底」；正文默认限高 172px，超长可「展开全部 / 收起」——除字符数阈值外，还在真实排版后按 `scrollHeight` 补按钮，公式/分点撑高也能发现；公式块横向可滚动。
+- 相关卡仍按「前置 / 后继 / 其他关联」列出，同一张卡只出现一次；移动端面板高度 62vh，正文与列表共用一个滚动区，底部「进入卡片」不被 Dock 压住。
+- 视觉降噪：365 条前置边下，2D 默认透明度 0.22、箭头只在 `zoom>1.12` 或悬停时画，总览不再被红箭头糊住。
+- 浏览器验证：桌面与 390×844 移动端均能渲染正文与公式（`front`/`back`/`.katex` 均存在），279 字长文出现「展开全部」，展开/收起正常，0 运行时异常。
+
+### 计数与闸门
+
+全库 **3643 卡**不变；数学三前置边 **365**。构建通过；单测 **547/547**；`npm run check` 全绿；`check:render` **3643 卡 / 22144 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+只补数学三，统计/微观/政治未动；补边为人工判断的「高置信依赖」，未对每张卡做教材页码级核对；`audit-network` 仍只诊断、不自动补边。
+
+### T212 知识网络覆盖审查（数学三试点）＋ 全屏模式（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「能否通过知识点关联排查完整性，从最根部几个基础点推导考试范围，先在数学科目尝试」＋「知识网络界面增加全屏并做适配」。
+
+### 一、覆盖审查（数学三试点）
+
+- **新工具 `tools/audit-network.mjs`**：读 `DATA` + `REL`，只统计活动卡；输出前置连通分量、链覆盖、分章入口可达率与缺口、章级簇；支持 `--json`、`--samples N`，任意学科可跑（`node tools/audit-network.mjs math3`）。
+- **数学三结果（404 卡 / 170 条前置边，跨章 30）**：
+  - 弱连通分量 **246**，最大分量 **73 张（18.1%）**；根 263、叶 319、双向链卡 41、完全没有前置边的 **219 张**；链覆盖 **142/404（35.1%）**。
+  - 核心根 14 个；沿「前置/下位/应用/方法/理论/延伸」推导可达 **164/404（40.6%）**，推导分量仍有 102 个。
+  - 若把同类/对比等辨析边也算连通，最大分量 395/404（97.8%）——**这说明现有关系主要是「辨析」，不是「先修」**，不能用它推导考纲。
+  - 章级 4 簇：高数 12 章 / 常用不等式 / 线性代数 / 经济应用；章内入口可达率最低：极限 2/55（3.6%）、泰勒 1/12、等价无穷小 2/18、导数公式 4/29、不等式 1/7、求导法则 4/27。
+- **结论**：方法本身有效——能立刻定位「哪一章断了、哪张卡没有先修」；但当前数据不足以从少数根推导全科。按现状若强行推广，只会得到「全科 246 个孤岛」的结论。
+- **建议的下一步（未改数据）**：
+  1. 先补章级桥：`不等式 → 极限`、`经济应用 → 导数/积分`，线代作为第二个根；4 簇收成 2 棵根树。
+  2. 再补章内主干：每章按「定义 → 性质 → 公式/定理 → 应用」串链，优先极限、导数、积分、线代四章。
+  3. 每补一轮重跑工具，目标：最大分量 ≥ 80%、链覆盖 ≥ 70% 再推广到统计/微观/政治。
+- 统计科同口径试跑：链覆盖 35.5%、最大分量 19.2%，同样属于「辨析多、先修少」。
+
+### 二、全屏模式
+
+- 网络页右上角新增「全屏 / 退出全屏」按钮；`netToggleFullscreen()` 优先 `requestFullscreen()` 全屏 `.network-view`，不支持或被拒时退化为伪全屏（`body.net-fauxfull` + `fixed inset:0`）。
+- 进入/退出后自动 `netResize()` + `netPrepareLayout(true)` 重排；`fullscreenchange` / `webkitfullscreenchange` / `Esc` 统一收口；离开网络页由 `renderApp` 调 `netExitFull()` 清理遮罩。
+- 全屏样式：隐藏副标题、压缩标题与工具条、画布吃满剩余高度；矮屏隐藏底部说明条；图例/关联面板放宽最大高度；移动端保留安全区，面板层级高于 Dock。
+- 浏览器验证（headless Chrome）：桌面 1280×900 伪全屏进入/退出、画布宽 997 → 1228；移动 390×844 进入/退出、无横向溢出；离开网络页自动退出；0 运行时异常。
+
+### 计数与闸门
+
+全库 **3643 卡**不变。构建通过；单测 **547/547**；`npm run check` 全绿；`check:render` **3643 卡 / 21959 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+未改任何关系数据：覆盖审查只诊断、不补边；全屏未做画中画/多屏对比；`audit-network` 暂未接入 `npm run check`（避免把内容缺口变成硬闸门）。
+
+### T211 知识网络二次点击 + 四科关系全量审查（2026-12-03）
+
+- 状态: **completed**
+- 依据: 用户「点击/触碰节点先高亮并显示所有关联知识点名字，再次点击才进卡片」＋「知识点联系有待审查，竟然出现互为前置，对考研四科关联先做全量审查」。
+
+### 交互（network）
+
+- **选中态**：`netSelected` 与悬停分离。首次点节点只选中——节点加虚线圈、其余淡出、显著节点标签显示；右下角新增 `.net-panel`，按「前置（本卡依赖）/ 后继（依赖本卡）/ 其他关联」列出**全部**关联卡名；同一张卡只出现一次，多种关系以小标签标在行尾（避免「前置+同类」重复列名）。
+- **二次进入**：再点同一节点、点面板任一条目、点「进入卡片」三种方式都走 `jumpToCard`；点空白 / `Esc` 取消选中，`Enter` 进入（画布 `tabindex=0`）。
+- **面板**：显示章节、标题、被引用 / 前置深度 / 支撑数；条目带 `→`（本卡指向）/ `←`（指向本卡）与关系色点；列表可滚动；移动端固定贴 `--dock-h` 之上，避免「进入卡片」被底栏压住。
+- **状态保持**：切 2D/3D、切图例、切章节重渲染后仍恢复选中；切学科经 `netResetState` 清空。
+- 新增纯函数 `netRelations(edges, id)`（入边/出边拆分、自环剔除），`tests/network.test.mjs` 加 1 例。
+
+### 关系审查（四科）
+
+- **共纠正 88 条前置边**：80 条方向反转（51 对「互为前置」+ 29 条单向前置反了）+ 8 条降为 `相关`（4 条长环 + 4 条跨主题误标）。分科：math3 9、econ 37、stats 33、politics 9。
+  - 方向统一为「依赖方 → 前置」：每对保留 `依赖方→被依赖方` 的一条，反向降为 `延伸`；三处按语义覆盖（`zt02→ln10`、`un01→un02`、`est06→est12`），确保基础卡落在前置深度 0。
+  - 无法成对翻转的长环边降为 `相关`：math3 `dr04→d01`、econ `un06→un05`、stats `pb07→pb04` 与 `mv03→mv01`；另把 3 对跨主题误标前置（ANOVA/Logit 等）降为 `相关`。弱边基线 1226 → **1236**。
+- **补对称镜像 10 条**：前置反转时误把反向的「同类」覆盖为「延伸」，逐对补回（math3 1 / econ 3 / stats 2 / politics 4）；此前 7 条历史缺镜像已在第一轮补齐。
+- **连通孤立卡 37 张**：政治 36（T209 新增时政 11 / 背诵 18 / 旧卡 7）+ 统计 `est29`。背诵卡统一挂「前置 → 底层知识卡」（如 `bs01→mz20`、`bs07→mt32`）；时政按同类/应用挂到两会、十五五、生态文明、长征等；`tl01→tl08 上位`；`est29` 挂 `xt05`、`est14`。
+- **结构审计**：四科活动卡 0 自环、0 重复边、0 悬空、0 缺镜像、0 孤立；全库 27 科 0 前置环。
+- **闸门**：`tools/check_data.mjs` 新增前置成环硬校验（活动卡 Kahn 拓扑，残留判 `ERR`），此后成环无法入库。
+- **保留项**：`前置 + 同类` 共 65 对不视为矛盾——前者是学习顺序，后者是「同族易混」的辨析标签，二者语义正交。
+
+### 计数与闸门
+
+全库 **3643 卡**不变；四科关系边 1253 / 1044 / 744 / 414（前置 170 / 205 / 114 / 45）。构建通过；单测 **547/547**（新增 1 例前置方向抽样）；`npm run check` 全绿（含新增成环校验）；`check:render` **3643 卡 / 21959 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+未重排全部关系语义：`前置` 已统一为「依赖方 → 前置」（基础卡深度 0），但个别同章内「公式 vs 法则」的先后仍按教材顺序保留；跨科关系仍不存在，知识网络继续按当前学科建图。
+
+### T210 知识网络（一级模块 · 2D/3D 可视化）（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「知识网络独立作为一级模块，与学习、错题并列；节点引用数量与前置位置决定显著度；排布合理美观；可点击跳转；不同关系用不同可视方式；动态效果；2D/3D；Linear 风格」。
+
+### 改动
+
+- **新模块 `src/network.mjs`**：运行时读 `DATA` + `REL` 建图（不新增静态表，剔除归档/自环/缺失端点，对称边去重）。
+- **显著度**：`score = 0.55 × log(1+入度) + 0.45 × log(1+前置后代数)`，映射为圆半径（3–20px）、光晕与标签优先级；前置根另有外环。
+- **2D 布局**：按前置深度分环（圆心=前置根）、按章节分扇区，再做 70 轮碰撞松解；比纯力导向稳定，404 节点不挤成一团。
+- **3D 布局**：Fibonacci 球面初始化 + 3D 力导向 + 球面硬约束（≤300），透视投影按深度缩放/降透明度；空闲缓慢自转，拖拽改 yaw/pitch，滚轮改相机距离。
+- **关系编码**：颜色取 `REL_TAG_META.vizColor`；有向边（前置/理论/方法/应用/延伸）画箭头，对称边（同类/对比）虚线，「相关」弱边点线且 3D 下非悬停不画；图例可点击开关某类关系。
+- **交互**：拖拽平移（3D 旋转）、滚轮缩放、悬停高亮邻居并显示「被引用/前置深度/支撑数」、点击节点 `jumpToCard` 跳卡、章节下拉筛选、重置视角、2D/3D 分段切换；无障碍：画布外提供前 18 个关键节点的可聚焦列表。
+- **壳层**：`index.html` 侧栏/顶栏/抽屉加入「网络」入口；`SHELL_NAV` 增加 network（移动端 Dock 仍固定主页/学习/错题/行动）；`renderSubnav` 对 network 提前返回；`browse.mjs` 分发 `renderNetwork()`；`actions.mjs` 增加 `netMode` / `netReset` / `netLegend` 与命令面板「知识网络」；`home.mjs` 增加 graph 线稿图标。
+- **样式**：`style.css` 新增 `.network-view` / `.net-stage` / `.net-legend` / `.net-hover` 等（Linear 量感：细边、小字号、单色底、颜色只区分学科与关系），窄屏自适应，`.view-network #app` 放开 1120px 宽度上限。
+
+### 验证
+
+- `tests/network.test.mjs`（4 例）：建图去重/剔除、指标（入度/深度/后代/score）、2D 同种子确定性且在画布内、3D 球面半径与投影前后关系。
+- 浏览器探针（Chrome headless 1280×900，数学三）：画布存在、404 节点/970 关系/12 前置根、图例 10+ 项、绘制像素 20 万+、3D 切换生效、点击节点成功跳到卡片视图、0 运行时异常。
+
+### 计数与闸门
+
+全库 **3643 卡**不变。构建通过；单测 **545/545**；`npm run check` 全绿；`check:render` **3643 卡 / 21871 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+未做整库（27 科）同屏：默认按当前学科建图，跨科边本来就不存在；全库视图需要跨科布局与筛选，留待后续。3D 未做 WebGL，用 Canvas 2D 透视投影以保证零依赖与离线可用。
+
+### T209 政治精修 + 2026 时政 + 冲刺背诵卡（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「继续政治，并且补充今年的时政卡，和今年的肖八肖四背诵卡，可以从网络上查找资料」。
+
+### 范围
+
+- 复核政治 8 章 189 张旧卡（`philo` 52 / `pecon` 19 / `soc` 5 / `maozt` 39 / `hist` 36 / `morality` 23 / `shizheng` 7 / `taolu` 8）：0.45 以上重复 0 组；薄卡均为「五位一体 / 四个全面 / 社会公德」这类必须逐条背的清单，保留。
+- 时政与冲刺卡的事实以 2026-12-02 前的官方通稿为准（gov.cn、mfa、moa、mofcom、cnsa、sport.gov.cn、weforum 等）。
+
+### 改动
+
+- **修正 7 张旧时政卡**：`sz01` 中央经济工作会议（2025-12-10/11，总基调改为「稳中求进、提质增效」，补八项重点）；`sz02` 一号文件（2026-02-03，第 14 个、十五五首个，首次系统部署常态化精准帮扶）；`sz03` 两会（GDP 4.5%—5%、2025 年 GDP 140.19 万亿等）；`sz04` 十五五纲要（2026-03-12 批准，20 项指标、6 方面 109 项工程）；`sz05` 中德联合新闻声明（默茨 2 月 25—26 日访华、德方重申一个中国）；`sz06` 建党 105 周年（7 月 1 日大会、三个务必、党员 10128.6 万）；`sz07` 夏季达沃斯（第十七届、6 月 23—25 日大连、主题「规模化创新」）。
+- **新增 11 张时政卡**：二十届五中全会（10 月 26—29 日，全面从严治党《决定》，二十一大 2027 下半年）、APEC 深圳（11 月 18—19 日，《深圳展望》与「四梁八柱」）、神舟二十四号（首次中外联合飞行、巴基斯坦航天员）、中国—东盟自贸区 3.0（12 月 1 日生效、五大新领域）、米兰冬奥（5 金 4 银 6 铜）、生态环境法典、民族团结进步促进法、国家发展规划法、孙中山诞辰 160 周年、长征胜利 90 周年、嫦娥七号推迟。
+- **新增 18 张冲刺背诵卡**（新分类 `beisong`「冲刺背诵（2027·肖八肖四向）」）：马原 6（矛盾对立统一、普遍性特殊性、实践与认识、质量互变、人民群众、规律与能动性）、毛中特 5（中国式现代化、新质生产力、高质量发展与十五五、全过程人民民主、高水平对外开放）、史纲 3（四个选择、伟大建党精神、长征精神）、思修 3（青年人生价值、德治与法治、宪法权威与法治思维）、时政数字 1。均为**按公开考点自编的要点卡**，不照录原书题目与答案。
+- **分类**：`CATS` 增加 `beisong`，`ORDER` 末尾追加；新卡补 `META` 星级与题型。
+- **标签层**：`ANS_LABELS` 补入政治高频结构词（方法论、本质要求、总目标、关系、意义、内涵、核心等 20 词，词表达 93 个），`bs01` 等背诵卡按「原理 / 方法论 / 用法」分层渲染；全库 `label` 块 264。
+
+### 计数与闸门
+
+全库 **3643 卡**（学业类 11 科 **2268**）；政治 **218**（时政 18、冲刺背诵 18）。构建通过；单测 **541/541**；`npm run check` 全绿；`check:render` **3643 卡 / 21871 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+时政只收 2026 年 1—12 月初的全国性大事，未收地方时政与每日新闻；肖八肖四只做考点要点，不收选择题原题；若需要「选择题易错项」专题，可下一轮按学科补 20—30 张。
+
+### T208 逐科精修 · 统计学（公式卡清理 / C-R 合并 / 三张性质卡）（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「继续」（T207 后按计划转统计）。
+
+### 范围
+
+- 逐卡复核 `prob_basic` 18、`dist` 27、`multidim` 19、`numchar` 26、`limit` 17、`sampling` 15、`estimation` 51、`testing` 31、`regress` 41；统计 9 章共 246 张在用卡全部过完。
+
+### 改动
+
+- **公式卡只留公式（13 张）**：`rv01`（分布函数）、`rv08`（几何）、`mv01`（联合分布）、`mv05`（二维正态）、`pb08`（独立性）、`sy05`（Stein）、`sy04`（经验分布）、`sx04`（先验后验）、`sx02`（贝塔）、`nc05`（方差性质）、`est15`（因子分解）、`reg02`（平方和分解）、`pb03`（加法公式）剥掉性质/推论/易混段。
+- **性质迁出成卡（3 张）**：`rv21` 几何分布的无记忆性（从 `rv08` 迁出）、`mv14` 联合分布函数的性质（矩形概率公式，从 `mv01` 迁出）、`mv13` 二维正态：独立与线性组合（从 `mv05` 迁出）。
+- **加固已有卡**：`rv02` 分布函数性质补「由 $F$ 求概率 / 跳跃量 / $F'=f$ / 分布函数法」；`pb02` 古典概型把「有限 + 等可能」写进公式括注；`reg06` 判定系数改为「定义 / 调整 $R^2$ / 易混 / 检验」四段。
+- **合并重复**：`ss13` 复相关系数平方并入 `reg06`（同一 $R^2$，`ss13` 的调整 $R^2$ 与 $F$ 关系已吸收），归档；`est21` 与 `sx03` 同讲 C-R 不等式，`est21` 改写为完整版（正则条件 + 有偏推广 + 达界判据），`sx03` 归档；`pb10` 互斥事件加法是 `pb03` 的特例，并入 `pb03` 后归档。
+- **题签**：`pb10` 的 1 道题签转 `pb03`；`ss13` / `sx03` 无题签。
+
+### 计数与闸门
+
+全库 **3614 卡**（学业类 11 科 **2239**）；`stats` **249**（在用 **245**，归档 `test18` / `ss13` / `sx03` / `pb10`）。题库 **191 题**不变。构建通过；单测 **541/541**；`npm run check` 全绿；`check:render` **3614 卡 / 21755 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+统计公式卡里的分布参数（$E,D$）保留在公式行内——它们与分布律同属「一个分布的刻画」，不另立卡；`rv11/rv13`（正态 vs 标准正态）、`rv07/rv20`（泊松分布 vs 泊松定理）、`nc06/nc12`（协方差定义 vs 性质）均为「一般 vs 特例/性质」，保留对照。
+
+### T207 逐科精修 · 微观收尾（垄断 / 福利 / 外部性 / 要素 / 均衡）＋ 加粗残留修复（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「继续」（T206 后按计划做垄断与福利，并顺势清完微观剩余章节）。
+
+### 范围
+
+- 逐卡复核 `monopoly` 20、`moncomp` 7、`welfare` 17、`externality` 20、`demand` 22、`slutsky` 9、`factor` 16、`equilibrium` 12、`firm` 2，另抽查 `profit` / `competition`；微观 19 章至此全部过完。
+
+### 改动
+
+- **合并流程卡**：`te06`（六步：外部性→庇古→科斯→公共品→公共资源）被 `ta06`（外部性三步）与 `ta06-2`（公共品/公共资源）完全覆盖，归档 `te06`，4 道题签按主题分别转 `ta06`（2 道）与 `ta06-2`（2 道）。
+- **合并重复结论**：`wf14` 社会福利函数（功利/罗尔斯两行）并入 `ad07-2`（四种公平标准 + UPF），归档 `wf14`；`wf01` 一般均衡并入 `wf15`，后者改写为「一般均衡（瓦尔拉斯均衡）」并保留形式定义，归档 `wf01`；`we16-3` 的三级价格歧视福利反转并入 `we16-2`，改写为「总产量 + 结构」两段判据，归档 `we16-3`。
+- **重写而非删除**：`fl16-3` 原先把萨缪尔森条件与加总方式又讲一遍，改写为「私人供给为何低于社会最优」——个人只按 $MRS_i=MRT$ 停手、社会要求 $\sum_i MRS_i=MRT$，并给出 $X=1/(N+1)$ 随人数递减的比较静态；`we16` 删去与 `mk12` 重复的弹性定价推导，只留统一定价（横向加总）与三级歧视（分市场 $MR_k=MC$）的方法差异；`rv16` 改为**要素使用一般原则** $MRP=MFC$，`mk28` 改为**卖方垄断 vs 完全竞争的对比**（$MRP<VMP$ ⇒ 雇佣更少），四张要素卡（`rv14/15/16`、`mk28/29`）各归其位。
+- **修渲染 bug**：T206 把 `\textbf{X}` 批量转 `**X**` 时，`**\textbf{X}**` 变成 `****X****`（`ec07`），`**\textbf{X}：**` 变成 `**…**X**：**`（`ec05`）；两处已还原为成对加粗。`check_data` 新增「连续 4 个以上星号」硬错误，防止偶数星号骗过奇偶校验。
+- **校验**：`check_data` 全绿；`check:render` 无字面星号。
+
+### 计数与闸门
+
+全库 **3611 卡**（学业类 11 科 **2236**）；`econ` **348**（active **336**，本轮归档 4 张）。题库 **783 题**（econ 207，题签已随卡改签）。构建通过；单测 **541/541**；`npm run check` 全绿；`check:render` **3611 卡 / 21742 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+`pd06`（等产量线）与 `cu07`（无差异曲线）措辞高度平行但分属生产/消费两章，保留对照；`mk07/mk08/rv09` 是同一恒等式的三种写法（定价式、勒纳指数、MR 分解），各自对应不同考法，不合并。
+
+### T206 逐科精修 · 微观（不确定性 / 信息 / 拍卖）＋ 标签层修复（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「继续」（T205 后按计划做不确定性 + 信息经济学 + 拍卖三章）。
+
+### 范围
+
+- 逐卡复核 `uncertainty` 29、`information` 13、`auction` 6，并对全科 344 张 active 卡做跨章重复扫描（阈值 0.45）与公式卡解释段复扫。
+
+### 改动
+
+- **公式卡瘦身**：`pd01/02/03`、`ct01/02`、`pd19`、`rv01/06`、`cu06/08`、`el01`、`un01/02`、`mk03/06/08/26`、`rv05`、`pd20`、`fl10`、`wf17`、`pd23`、`cu12/29` 共 24 张剥掉「适用/易混/应用/条件/含义」，只留公式与符号说明。
+- **去重**：`te08` 与 `ta05` 是同一套五步流程（连出边都相同），保留信息更全的 `ta05`，`te08` 归档、2 道题签转 `ta05`；`cu06` 预算线斜率并入 `cu05` 方程；`pd23` PPF 斜率并入 `wf07` MRT；`el14` MR-弹性式并入 `rv09`；`rv13` 长期零利润并入 `mk04`。共归档 5 张，题库标签同步改签。
+- **改写重复内容**：`un09` 从「公平保费⇒全额投保」改为**公平保费定义**（$\\pi=pL$、期望利润为零），结论归 `un10`；`ad09-2` 原先把 DSIC/收益等价/赢家诅咒三张卡的内容又讲一遍，改写为**保留价与卖方收益**（含最优保留价 $\\frac{1-F(r^*)}{f(r^*)}=r^*-v_0$），收益等价归 `gm17`、赢家诅咒归 `we11`。
+- **补缺卡**：新增 `el23`「需求量变动与需求变动」（原点移动 vs 曲线平移），此前只在 `el01` 的解释段里出现过。
+- **标签层修复**：`ANS_LABELS` 原本只有语言类词（要点/陷阱/例句…），`易混/条件/适用/含义` 根本不进分段——T201/T202 说的「分段标签渲染成块」实际未生效。本轮补齐学科标签并加「加粗必须成对」守卫；全库 `label` 块从 12 → **180**，`ans-section` 真正落到卡面上。
+- **归档死链清理**：三科在 `return` 前过滤指向 `archived` 卡的 REL 边（math3 6 条、econ 17 条、stats 2 条），详情页不再出现点不开的关联卡。
+- **校验**：`check_data` 的 `==` 检查与卡片计数不变；`check:render` 全绿。
+
+### 计数与闸门
+
+全库 **3611 卡**（学业类 11 科 **2236**）；`econ` **348**（active 340）。题库 **783 题**（math3 385 / econ 207 / stats 191）。构建通过；单测 **541/541**；`npm run check` 全绿；`check:render` **3611 卡 / 21745 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+`uncertainty` 的 `un17/un17-2`（投保量一阶条件 + 分情形讨论）保留为「公式 + 讨论」两卡，未再合并；`gm15/16/17` 三张拍卖卡各讲形式/维克里/收益等价，保持独立。
+
+
+### T205 逐科精修 · 微观（消费者 / 生产者 / 寡头 / 博弈）（2026-12-02）
+
+- 状态: **completed**（五章已过一轮；其余章节由 T206/T207 收尾）
+- 依据: 用户「继续」。
+
+### 范围
+
+- 逐卡复核 `consumer` 44、`production` 21、`cost` 28、`oligopoly` 26、`game` 32，共 151 张；另抽查 `profit` / `competition` / `monopoly` 的公式卡。
+
+### 改动
+
+- **合并对偶条件**：`pd12`（成本最小化）与 `pd13`（产量最大化）答案同一条件，`pd12` 补「对偶」一句后归档 `pd13`。
+- **SPNE 三卡收敛为两张**：`gm09` 保留定义并补「与 NE 的区别」；`gm20` 改写为纯逆向归纳步骤（不再复述定义）；`gm21` 与前两张重复，归档。
+- **一般均衡流程二合一**：`ta04` 的五步与 `te05` 完全重合，把 `ta04` 的「MRS/MRT 勿混」高亮句并入 `te05` 后归档 `ta04`。
+- **消除重复解释**：`pd02`（MP）、`pd03`（AP）都复述了「MP 与 AP 的关系」，该关系由 `pd05` 专讲；两张只保留各自独有点（三阶段起点、AVC 与 AP 的反比）。
+- **修重复行**：`te05` 末尾 `易混` 行重复两次，删一。
+
+### 复核结论
+
+- 全科 0.55 以上同章相似对共 6 组，其余 3 组（`rv14/mk28`、`gm17/ad09-2`、`el03/ta07`）是「定义 vs 应用」「定理 vs 流程」，保留。
+- 消费者/生产者两章的薄卡多为公式卡（预算线、成本分解、C-D 函数），内容完整，不再扩写。
+
+### 计数与闸门
+
+全库 **3610 卡**；`econ` **347**（3 张归档：`pd13` / `gm21` / `ta04`）。构建通过；单测 **540/540**；`npm run check` 全绿；`check:render` **3610 卡 / 21762 字段 / 0 问题**。未升版、未 commit、未 push。
+
+
+### T204 逐科精修 · 数学三（导数 / 级数 / 泰勒等九章）（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「继续」。
+
+### 本轮范围
+
+- 逐卡复核 `derivative` 29、`drule` 27、`taylor` 11、`mvt` 9、`series` 35、`ode` 24、`trig` 14、`inequality` 7、`econapp` 4、`infinitesimal` 18、`multi` 16、`doubleint` 11，共 205 张（数学三 15 章至此全部过完）。
+
+### 改动
+
+- **新增 `tay11`「常用麦克劳林展开的收敛域」**：一张表收齐 $e^x/\\sin/\\cos$、$\\ln(1+x)$、$(1+x)^\\alpha$、$\\frac1{1\\pm x}$、$\\tan x$ 的收敛域与端点行为；同时把 `tay01/04/05/06/07/08` 上挂的收敛域说明全部剥离，公式卡只留公式。
+- **公式卡瘦身**：`ser02` 去掉与公式重复的「p>1 收敛…」；`ser04` 去掉「通项趋于 0 不充分」（已由 `zb17` 承担）；`trig01` 去掉「用途」段（`trig02/03` 已承接两组派生恒等式）；`ext01` 去掉与 `gx13` 重复的可导充要条件；`kn19` 去掉「配套展开式系数」一句；`ineq01` 只留不等式与等号条件。
+- **关系**：`tay11` 以「延伸」边连回 8 张麦克劳林卡，并以「前置」边指向 `ext17`（间接法展开）。
+- **收尾**：`multi01` 全微分只留公式与「$f$ 可微」前提，判别方法归 `gx17`。
+
+### 复核结论
+
+- 九章未发现同题重复；相似度较高的 `ser08/ser09`、`trig02/03`、`dr10/dr11` 均为「同结构不同结论」，保留为独立记忆卡。
+- 公式卡残留文字已清零（`tay06`、`ser02` 等最后一并处已清）。
+
+### 计数与闸门
+
+全库 **3610 卡**（学业类 11 科 **2235**）；`math3` **408**。构建通过；单测 **540/540**；`npm run check` 全绿；`check:render` **3610 卡 / 21800 字段 / 0 问题**。未升版、未 commit、未 push。
+
+
+### T203 逐科精修 · 数学三（极限 / 积分 / 线代）（2026-12-02）
+
+- 状态: **completed**（极限 / 积分 / 线代三章已过一轮）
+- 依据: 用户「继续逐科精修」。
+
+### 本轮范围
+
+- 逐卡复核 `limit` 55 张、`integral` 59 张、`linalg` 86 张（active），共 200 张。
+- 检查项：首句加粗是否真是结论、分点是否漏拆、警示是否该高亮、同章是否有重复卡。
+
+### 改动
+
+- **分段**：`ext02` 的「注意：」拆成独立段并把「不能断言原极限不存在」高亮；`ext03` 三条极限性质、`ext04` 三个闭区间定理各拆一行；`int26` 偶/奇函数公式各起一行；`ext09` 两类换元、`zb20` 三条运算律各拆一行。
+- **去重**：`ms01`（定积分比较大小）与 `zb02`（定积分的保序性）同一命题，保留入边更多的 `zb02`，`ms01` 归档；`kn66`（内积/模/标准正交基）与 `ln07` 重复，保留信息更全的 `ln07`，`kn66` 归档。
+- **清理**：`gx55` 删掉与本卡无关的「$(1+1/n)^n$ 单调有界」段（已由 `lim09` 承担）；`**偶**函数 / **奇**函数` 合并为 `**偶函数** / **奇函数**`（5 处）。
+- **校验**：`check_data` 的 `==` 检查限定到非代码学科，避免 Python/JS 卡里的 `x == 1` 误报。
+
+### 复核结论
+
+- 三章未再发现同题重复（0.45 以上相似度的其余配对均为「基本公式 vs 一般公式」或「同结构不同结论」，属独立知识点）。
+- 剩余薄卡多为公式卡（如 `la07` 秩不等式、`kn70` X 型行列式），内容完整，不再拆。
+
+### 闸门
+
+构建通过；单测 **540/540**；`npm run check` 全绿；`check:render` **3609 卡 / 21749 字段 / 0 问题**。未升版、未 commit、未 push。
+
+
+### T202 文本层第二轮：分点、首句与警示（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「文本层第二轮」。
+
+### 改动
+
+- **分点分行**：三科 83 张卡的 `①–⑨` 内联分点规范成行首独立段落（渲染为 `.ans-point`，悬挂缩进 + accent 首字符）。
+- **首句加粗**：73 张卡的首句是定义/结论/分点标题，按两条窄规则加 `**…**`（6–20 字「…：」标题；10–40 字含「是/指/称为/衡量/等于/表示」的定义句）；跳过「若/设/求/已知/解/当」开头的条件句，避免把假设当结论。
+- **警示高亮**：6 张卡的整行警示（`易错/注意/陷阱` + 自洽短句）用 `==…==` 高亮；不跨公式、不跨 `**`。
+- **防回归**：`check_data` 新增 `==` 成对与「`==` 不得落在 `$…$` 内」两条校验；`check:render` 继续兜住公式内的残留命令。
+- 修正一处自动加粗切断公式的卡片（`stats/test05`），已回退。
+
+### 闸门
+
+构建通过；单测 **540/540**；`npm run check` 全绿；`check:render` **3609 卡 / 21749 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+没有做全库自动高亮：自动包「勿/不能/不是」会跨公式与加粗标记（试运行出现 `==勿漏）==`、`==不等于**极值点==` 这类废标记），故只保留可人工确认的 6 处；其余靠 `.ans-section` 的分段底色承担。
+
+
+### T201 拆分卡清尾 · 公式卡瘦身 · 文本层 · 题库机制（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户五条：① 删除微观统计 qf/spl/prc；② 公式定义卡只留本体，剥离适用/易混/条件/含义/对比；③ 文本层精细化（强调、分点、缩进、分块、字体区分，参考 Linear）；④ 补题库（数学 2004–2009、微观参考全部、统计只补北大）；⑤ 删派生题路径、题库去重、按题号/年份/难度正倒序。
+
+### 改动
+
+- **拆分卡清尾**：删除 `econ/spl01–09`、`stats/prc01–02`、`stats/spl01–08`、`stats/qf01` 共 20 张及 META/REL/溯源常量；`econ` 356→347、`stats` 258→246。
+- **公式卡瘦身**：`d01–d07 / dr01 / dr05 / dr06 / int04 / int06 / int07 / tay07 / trig04 / ineq02 / ode02 / multi02 / la01 / la03 / la05 / la06` 等 30 张只留公式/定理本体；`la03` 中 `AB=O` 推论独立成 `la19`（`AB=O 与秩`），`ln|x|` 求导维持由 `gx19` 承接；统计 `nc20` 与 `ss01` 重复的全方差卡合并为 `ss01`。
+- **文本层**：`renderInto()` 新增 `*斜体*`、`__下划线__`、`==高亮==`；标签块拆成 `.ans-label` + 正文；分点悬挂缩进、公式块独立成面、正反面字体节奏区分；数据侧把 56 处内联「。适用：」规范为行首分段。
+- **题库机制**：删除三科卡片派生题数据块、`tools/bank-cv.mjs`、`tests/bank-cv.test.mjs` 与测试里的派生对拍；`check_data` 新增「同科题面重复」与「拒绝 origin=card」两条规则；列表新增排序（年份/题号/难度 × 正倒序），次级键固定为年份降序→题号升序→id。
+- **题库补录**：补 2026 北大光华微观 5 题（五–九）；统计北大 2016–2026 经逐卷比对已完整，未重复补；数学 2004–2009 **未入库**——参考册为扫描件、OCR 文字层公式残缺（如 2004 一(1) 的极限式不可还原），按「不编造」红线留缺，需可读题面图片或文本层 PDF。
+
+### 计数与闸门
+
+全库 **3609 卡**（学业类 11 科 **2234**）；`math3` **407**、`econ` **347**、`stats` **246**。题库 **783 题**（math3 385 / econ 207 / stats 191），派生题 0。构建通过；单测 **540/540**；`npm run check` 全绿；`check:render` **21749 字段 / 0 问题**。未升版、未 commit、未 push。
+
+### 未做
+
+数学 2004–2009 与微观 1995–2015 的缺题未补（材料为扫描件/OCR 不可用）；统计非北大卷未扩（按用户口径只补北大）。
+
+
+### T200 数学三拆分卡删除 · 例题改题库索引（2026-12-02）
+
+- 状态: **completed**
+- 依据: 用户「删除数学卡片中前几次拆分出的边界/流程/步骤卡；确认三科知识点全量覆盖；卡片例题文本删除、改为题库标签索引，题库标签可跳回学习卡片；列出题库补充工作」。
+
+### 题库补充工作（按参考文件夹）
+
+- **数学三**：真题侧仅 385 题（另有 33 题卡片派生），参考册覆盖 1987–2025；缺 **1987–1999、2001、2004–2008**，且 2000/2002/2003/2009 仅个位数题。按每年 22–23 题估算，缺口约 **450–500 题**；补题后须同步扩充 `bank-answer-manifest.json`（当前 385 条只覆盖 math3）。
+- **微观**：341 题中真题 187、卡片派生 139、缺 `origin` 15；参考十八讲真题册 1995–2025 共 **461 题**，真题侧缺口约 **270–280 题**，早期 1995–2002 每年仅 3–8 题；无人工答案对拍表。
+- **统计**：337 题中真题 191、卡片派生 146；参考 `statq` 13 个院校组 2016–2026 合计约 **799 题**，真题侧缺口约 **600 题**；复旦、中科大、清华、南开、中山、上交、上财等组入库很少；`school` 写法混杂（有的把年份写进 school），需按 `statq` 组名归一。
+- **三科共性**：① 0 题卡优先补（math3 197 / econ 202 / stats 63 张）；② 卡片改动后重跑 `tools/bank-cv.mjs` 再生成派生题；③ 补 econ/stats 答案对拍表；④ 修正 `bank_econ.js` 头注释指向统计文件的旧误；⑤ 2026 年题逐卷核对完整性；⑥ 跨来源重复题判重。
+
+### T198 清除四分区 · 只留知识点本身（2026-11-29）
+
+- 状态: **completed**
+- 依据: 用户「对，四分区也清掉，仅保留知识点本身，有可拆分新增的做拆分新增处理」。
+
+### 派单
+
+1. 清掉卡片正文里的「条件／触发／易混／边界」四分区标注，只保留知识点本身。
+2. 确实构成独立知识点的内容拆成新卡；题面识别句与重复内容删除。
+3. 同步关系签名、测试、界面探针与文档，跑全闸门。
+
+### 闸门
+
+构建 / 单测 **563/563** / `check:render` **21765 字段、0 问题** / 界面探针 **189 PASS / 0 FAIL** / `npm run check` 全绿 / 文档引用 exit 0。版本七处仍 `2.4.3 / ms3-v130 / ?v=91`；`HEAD = 57adabd`；**未升版、未 commit、未 push**。
+
+### 下一步
+
+关联标签继续完整填充 → 知识网络可视化 → 第 3 批科目按章审订。

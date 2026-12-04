@@ -1,28 +1,54 @@
-# AGENTS.md — Athena AI 协作入口
+# AGENTS.md — Athena 协作总原则与文档总索引
 
-> 新会话冷启动只读本文件即可开工；细节按需点开深文档。**不要整仓通读**。
+> 新会话冷启动只读本文件即可开工。**不要整仓通读**：按下面的「应用领域 → 权威文档」总表按需点开对应文档。
+>
+> **全项目设计决策的唯一活口径是 [`docs/PRINCIPLES.md`](docs/PRINCIPLES.md)**。本文件只做总纲与索引，不重复原则正文；任何改动先对照 PRINCIPLES.md，冲突时以它为准。
 
-Athena：考研/技能/语言卡片记忆应用 → **综合自我提升平台**（记忆内核 + 行动模块）。FSRS-6 调度 + 交错练习 + 错题本 + GitHub 云同步；行动层含 WOOP 计划 / 习惯树(RSIP) / 专注链(CTDP) / 里程碑。纯静态前端（零 npm 依赖），可选 Tauri 桌面版。
+Athena：考研 / 技能 / 语言卡片记忆应用 → 综合自我提升平台（记忆内核 + 行动模块）。FSRS-6 调度 + 交错练习 + 错题本 + GitHub 云同步；行动层含 WOOP 计划 / 习惯树 / 专注链 / 里程碑。纯静态前端（零 npm 运行时依赖），可选 Tauri 桌面版。
 
-## 必读地图
+## 1. 全局优先级链
 
-| 要做什么 | 先读 | 再读 |
+> **科学验证的设计公理 > 工程不变量 > 具体轮次派单**
+
+- 上位依据见 `docs/PRINCIPLES.md` §1（A/B/C/D 档认知公理）与 §2（本版更新依据）。
+- 工程不变量见 `docs/PRINCIPLES.md` §5（单一路径、FSRS-6、状态边界、数据形状、构建闸门）。
+- 某轮派单若与上位原则冲突，改派单，不改原则。
+
+## 2. 应用领域 → 权威文档（总索引）
+
+| 应用领域 | 权威文档 | 管什么 |
 |---|---|---|
-| 任意改动 | 本文件 | `docs/WORKFLOW.md` |
-| 派单 / 收口 / 看活任务 | `docs/BOARD.md` | `docs/WORKFLOW.md` §7 |
-| 改模块 / 排查逻辑 | `docs/ARCHITECTURE.md` | 对应 `src/*.mjs` |
-| 改卡片 / 学科数据 | `docs/DATA_SCHEMA.md` | 同科 `data/<id>.js` 抽样 |
-| **拆卡 / 卡片体量是否超标** | **`docs/CARD-STANDARD.md`** | 同科 `data/<id>.js` 抽样 |
-| **行动 / 习惯树 / 专注链 / 里程碑** | **`docs/ACT.md`** | `src/act.mjs` `habit.mjs` `focus.mjs` `mile.mjs` |
-| **UI Tokens / 布局** | **`docs/ARCHITECTURE.md` §设计** | `style.css` `index.html` |
-| 改工具 / 校验失败 | `tools/README.md` | 对应 `tools/*.mjs` |
-| 打包桌面版 | `docs/DESKTOP.md` | — |
-| 用户向说明 | `README.md` | — |
-| 版本历史语义 | `src/app.mjs` 的 `CHANGELOG` | `CHANGELOG.md`（生成物） |
+| 协作总原则 / 索引 | **`AGENTS.md`**（本文件） | 优先级链、本表、硬禁区、命令速查、处置规则 |
+| 设计原则（唯一活口径） | **`docs/PRINCIPLES.md`** | 认知公理分档、本版五条、跨情境原则、提问范式裁定、工程不变量 |
+| 提问 / 建构路径 | `docs/QUESTION.md` | 自由回忆是唯一提取方式、答案一次给全、错因定向、六阶段建构、单一路径 |
+| 调度 / 队列 | `docs/QUEUES.md` | FSRS-6、重点队列来源权重、会话编排、交错打散、前置拓扑、`prioritizeActive()` |
+| 知识关联 | `docs/RELATIONS.md` | **12 类关系与「四问」判定**（前置 / 先修 / 组成 / 理论 / 方法 / 应用 / 同类 / 对比 / 等价 / 逆运算 / 上下位）、中央 tag 表、交错与队列的消费口径 |
+| 内容批次计划 | `docs/CONTENT-PLAN.md` | 科目优先级批次表、已完成 / 待办批次、按章审订清单、跨情境表征 |
+| 构建与闸门 | `docs/BUILD.md` | 各命令、版本七处、改什么跑什么 |
+| 功能模块（错题 / 统计 / 外观 / 导图） | `docs/MODULES.md` | 错题两阶段、统计页与学习路径分流、`athena_appearance_v1`、16 项数据标签、导图层 |
+| 卡片形状、类型与内容层规范 | `docs/CARD-STANDARD.md` | 净字数仅作参考、拆分规则、卡片整体类型、判红规则、**内容层规范十二项（序号 / 分层 / 拆卡 / 禁模块 / 补充归位）** |
+| 数据形状 / 内容范围 | `docs/DATA_SCHEMA.md` | 学科模块字段、Card 五参 F、题库形状、学习库 DB、云同步、渲染约定、学科与教材锚点 |
+| 架构 / 模块数据流 | `docs/ARCHITECTURE.md` | 总览、设计系统、`src/` 拼接顺序、存储、云同步、调度、题库、校验闸门 |
+| 行动模块（WOOP / 习惯树 / 专注链 / 里程碑） | `docs/ACT.md` | 规格与证据分级 |
+| 协作工作流 | `docs/WORKFLOW.md` | 多对话纪律、切片、闸门、升版 |
+| 派单信箱 | `docs/BOARD.md` | 活任务与收口报告（规则头 + 当前轮次） |
+| 桌面版 | `docs/DESKTOP.md` | Tauri 打包 |
+| 用户向说明 / 版本历史 | `README.md` / `CHANGELOG.md` | `CHANGELOG.md` 为生成物，禁手改 |
 
-算法红线与内容范围见下文「内容与算法」；原 `开发标准.md` 已合并入库并归档。
+## 3. 硬禁区
 
-## 命令速查（Node ≥ 18，无需 npm install）
+以下六条与本仓 `docs/PRINCIPLES.md` §5「工程不变量」同源、不另立口径；§5 的其余条目（单一路径、状态边界、`F()` 五参签名、正文人工撰写、题目相关内容不进卡片）同样有效，详见该节。
+
+1. **禁改生成物**：`app.js`、`CHANGELOG.md`、`dist/` 均由源生成；改源后跑对应生成命令（`npm run build` / `npm run changelog`）。
+2. **FSRS-6 不动**：官方 ts-fsrs/fsrs-rs v6.x 的 **21 权重**与 **四档评分**（Again / Hard / Good / Easy）不变；不新增评分档，不用 85% 规则改目标回忆率。非官方改动须标 ⚠️ 并先请示。
+3. **例题仅真实真题**：严禁编造；无真题不配例题；一道真题可跨知识点复用。
+4. **零 npm 运行时依赖**：浏览器直接加载 `index.html` → `data/*.js` → `app.js`；构建零依赖，测试用 `node --test`。
+5. **未明确要求不 commit / 不 push**。
+6. **科目归属不重复建卡**：**数学三只承担高等数学与线性代数**；概率论与数理统计（含随机变量、数字特征、大数定律与中心极限定理、抽样分布、参数估计、假设检验）**统一由统计科承担**，不得在数三新建同类章节或卡片。数三考纲里的概率统计真题留在数三题库，知识点用跨科标签 `stats:<卡id>` 挂到统计科。`tools/check_data.mjs` 与 `tests/bank.test.mjs` 会判红违反者。
+
+附：正文不得泄漏内部卡片 id；UTF-8 数据文件禁用 PowerShell 默认 GBK 读写（用写入工具或 Python utf-8，改动前备份到 `backup/`）；子代理不并行改同一文件。
+
+## 4. 命令速查（Node ≥ 18，无需 npm install）
 
 ```bash
 npm run build          # src/ → app.js + 同步 dist/（改 src 后必跑）
@@ -34,101 +60,38 @@ npm run check:render   # 渲染不变量（需 Chrome/Edge）
 npm run changelog      # 由 src/app.mjs 的 CHANGELOG 生成 CHANGELOG.md
 ```
 
-分项：
+分项与「改 X 跑 Y」、版本七处、界面探针（`check-pilot-ui`）、文档引用检查（`verify-refs`）的完整口径见 **`docs/BUILD.md`**。
 
-```bash
-node tools/check_data.mjs      # 改 data/*.js 后
-node tools/check_render.mjs    # 改 data/*.js 或渲染逻辑后
-node tools/check_version.mjs   # 升版本后（七处一致）
-node tools/changelog.mjs       # 改 src/app.mjs CHANGELOG 后生成 CHANGELOG.md
-node tools/changelog.mjs --check
-```
-
-## 仓库骨架
+## 5. 仓库骨架
 
 ```
 index.html          # 入口：先加载 data/*.js，再加载 app.js
 style.css / sw.js   # 样式 / Service Worker（缓存版本跟发版走）
 app.js              # 【生成物】tools/build.mjs 拼接 src/，禁止手改
-src/*.mjs           # 源模块（固定顺序拼接，见 ARCHITECTURE）
-data/<subj>.js      # 27 学科卡片库（window.SUBJECTS，含公考行测/申论）
+src/*.mjs           # 源模块（固定顺序拼接，见 ARCHITECTURE.md）
+data/<subj>.js      # 28 学科卡片库（window.SUBJECTS，含考研英语一与公考行测/申论）
 tools/              # 构建与校验闸门
 tests/              # node:test
-docs/               # 架构 / 数据 schema / 工作流（活文档；历史归档 backup/docs-archive/）
+docs/               # 上表所列现行权威文档
 dist/ src-tauri/    # 桌面版（构建同步，目标产物 gitignore）
-backup/             # 本地归档（gitignore，看 backup/README.md）
-                    #   <data>.js.pre-*  改动前数据快照（回滚点）
-                    #   docs-archive/    已交付 Spec / 历史文档
-                    #   scratch/         现役波次的量具脚本与证据链（被 docs 引用者原位保留）
-                    #   scratch-archive/ 已完成波次的一次性脚本与截图（无人引用者移入，含 _MANIFEST-moved.txt）
+backup/             # 本地改动前快照（gitignore，看 backup/README.md）
 ```
 
-## 内容与算法
+## 6. 历史台账不作为现行依据
 
-**算法**：FSRS-6 核心（难度/稳定度/可提取性、遗忘曲线、间隔、短时记忆）一律对齐官方 ts-fsrs/fsrs-rs v6.x（21 权重）。非官方/自创必须标 ⚠️ 并先请示。已标 ⚠️ 的自创：掌握度 = 稳定度 S 到目标 S_N 的对数压缩。
+`docs/` 下**不再保留**历史轮次台账、派单留痕、实测基线数字与过程记录。判断现行口径一律以本文件总索引指向的权威文档为准；过往任何轮次的「红线」「原则」「基线数字」都不作为约束，也不在文档里留痕。
 
-**内容范围（北大光华 431 + 数三 + 通识）**：
+> 唯一例外：`docs/refs/**` 是 2.2.0 版本的取证参考资料，按用户要求原位保留、不参与本套现行文档体系；`tests/bank.test.mjs` 引用它。
 
-- 431 = 微观经济学 + 数理统计（含计量）；**无宏观/金融**。数三 = 高数 + 线代（概率统计归「统计」科）。
-- 教材锚点：统计 = 茆诗松/何书元/陈家鼎 + 古扎拉蒂/伍德里奇；微观 = 平新乔十八讲/范里安；数三 = 考纲。
-- 例题**仅真实真题**；无真题不配例题（严禁编造）；一道真题可跨知识点复用。
-- 卡面写法与校验归属见 `docs/DATA_SCHEMA.md`（加粗 `\textbf{}` 与 `**…**` 勿混用）。
+## 7. 文档处置规则
 
-**技能 / 语言科（教材化 · 面向初学者）**：
+- **废弃原则直接物理删除，连「已删除清单」都不留**：不写留痕横幅、不复述旧裁定、不列迁移记录。
+- **不创建**「已删除清单 / 归档说明 / 迁移记录」类文档。
+- 旧文档中**仍可保留的现行内容**，先迁移到对应应用领域文档，再删除旧文；迁移以「现行事实」为准，不搬过程叙述。
+- 文档与代码冲突时以代码为准，并回写文档。
 
-| 科 | 教材锚点（目录=章节骨架） | 科 | 教材锚点 |
-|---|---|---|---|
-| Python | 《Python 编程：从入门到实践》（已完成） | 日语 | 《标准日本语》初级 |
-| C | K&R《C 程序设计语言》 | 韩语 | 《延世韩国语》1–2 |
-| C++ | 《C++ Primer》 | 法语 | 《简明法语教程》 |
-| Java | 《Head First Java》 | 西语 | 《现代西班牙语》 |
-| JavaScript | 《JavaScript 高级程序设计》 | AI | 自建「原则与实践」（无单一经典） |
-| Rust | The Book | | |
+## 8. 协作约定
 
-- **技能卡三段**：概念定义 → `~~~` 最小可运行示例（含教学注释）→ 要点/陷阱。  
-- **语言卡三段**：规则 → 例句（原文+中文翻译）→ 活用限制；朗读走 SENTENCES/🔊。  
-- 描述/答疑进 `HELP`，不进学习队列；`CATS`/`ORDER`/`BEGINNER` 对齐教材章序。  
-- **整科重构 = 整科重置**：新卡 id，学习进度重置（Python v1.41 先例）；只扩不改骨架可保留 id。重构报告必须写明进度策略。
+- **汇报与请示用自然语言**，不用专业术语和程序代码堆砌。
 
-**行动模块（自我提升 · 见 `docs/ACT.md`）**：
-
-- 范围：如果-那么（执行意图）、WOOP、环境审计、**习惯树**（层级/每日检查/容忍天数/标签组）；原理页补认知科学。
-- **严格按 ACT.md 与来源报告实现**；证据分级 🟢/🟡/⚠️ 照录，不编造研究。
-- **禁止**：物质/娱乐兑换奖励、连击惩罚、FSRS 公式改动、情绪日记/正念计时等未立项膨胀。
-- 过程反馈（勾选/次数/进度）可以；过程「奖励」交易化不行（过度辩护）。
-- 行动数据与学习库分键存储，勿污染 `*_formula_srs_v1` 的 `updatedAt`。
-
-
-## 硬禁区
-
-1. **禁止手改 `app.js`、`CHANGELOG.md`、`dist/`**——均为生成物；改源后跑对应生成命令。
-2. **FSRS-6 公式不得自创**——核心以官方 ts-fsrs/fsrs-rs v6.x（21 权重）为准；非官方改动标 ⚠️ 并先请示。
-3. **例题仅真实真题**——严禁编造；无真题不配例题。
-4. **UTF-8 数据文件禁用 PowerShell 默认 GBK 读写**——用写入工具或 Python utf-8；备份到 `backup/`；子代理不并行改同一文件。
-5. **正文不得泄漏内部卡片 id**（如 `（cu26）`）——`check_data` **ERR**；`**`/`$` 未成对是 **WARN**（仍应修）；渲染残留命令由 `check_render` 拦。
-6. **不引入 npm 运行时依赖**；测试用 `node --test`；构建零依赖。
-7. **未明确要求不 commit / 不 push**；不在 `data/*.js` 里改学习进度数据。
-
-## 改 X 跑 Y
-
-| 改了 | 必跑 |
-|---|---|
-| `src/*.mjs` | `npm run build` → `npm test` |
-| `src/render*.mjs` 或卡面文案结构 | 另加 `npm run check:render` |
-| `data/*.js` | `node tools/check_data.mjs` + `node tools/check_render.mjs` |
-| 版本号（七处） | `node tools/check_version.mjs` |
-| `src/app.mjs` 内 `CHANGELOG` | `node tools/changelog.mjs` |
-| 发版 / 合并前 | `npm run check` + `npm test` |
-
-版本七处：`src/app.mjs` `VERSION`（构建进 `app.js`，`check_version` 读的是 `app.js`） · `CHANGELOG` 条目 · `sw.js` 缓存版本 · `index.html` `?v=` · `package.json` · `src-tauri/tauri.conf.json` · `dist/`（由 build 同步）。SemVer：patch=修，minor=功能，major=破坏。
-
-## Vibe coding 纪律（摘要）
-
-完整约定见 `docs/WORKFLOW.md`。硬规则：
-
-- **先查文档再读代码**；文档与代码冲突时以代码为准，并回写文档。
-- **禁止臆造**文件名、字段、命令、API——不确定就 grep/读文件，不写进回复当事实。
-- **一次会话一个可验收切片**；大需求先列 3–8 条任务再动手，完成一条勾一条。
-- **上下文不堆长对话**：结论、决策、schema 落盘到文档/Spec；会话只保留当前切片。
-- **改完必过闸门**；测试失败先复现根因，禁止连续盲改（两次失败停手重推）。
-- **多对话协作**见 `docs/WORKFLOW.md` §7 与 [`docs/BOARD.md`](docs/BOARD.md)：共享层=文档/任务/diff 而非聊天记录；同文件禁止两路并行写；切片开场三句话；升版只在主对话；**派单与收口报告写入 BOARD**（执行者只追加自己块的报告，验收后由主对话归档，规则头永不清理）。
+（此前其它协作约定均已废止；涉及设计取舍或文档处置的不确定项，交由用户裁定。）

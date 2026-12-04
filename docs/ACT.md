@@ -131,7 +131,7 @@ HabitNode {
 - **不**升版/commit 于切片内；主对话统一收口。
 
 
-## 11. UI / 布局（2.0 内化自 V2_PLAN）
+## 11. UI / 布局（2.0 内化规格）
 
 - 亮色默认；蓝 `#3B82F6` / 粉 `#D4537E`；桌面侧栏、iOS 底栏+safe-area。
 - 行动：专注链 / 计划(WOOP) / 习惯树 / 帮助（专注链置首且为默认视图，见 §13.6；归档是专注链内的页签，见 §13.8）；Today 双栏 + 里程碑最多 1 条。
@@ -153,7 +153,7 @@ HabitNode {
 - 计划模式：确认；到期提醒；未满整链清空（**到期未转正的清空在运行期自动发生**，见 §13.7）。
 - 设置「行动」集中可调数值/名称/风味。
 
-详见 `V2_PLAN.md` §10；本波次已落盘的四级归属、计划参数与番号复用规则见 **§13**。
+详见 `docs/ACT.md` §10；本波次已落盘的四级归属、计划参数与番号复用规则见 **§13**。
 
 ## 12. 里程碑模块（新）
 
@@ -205,11 +205,11 @@ HabitNode {
 
 ### 13.6 专注链置首与默认视图（导航接线 · t18 / t22）
 
-- **专注链是行动模块首位、也是默认视图**：二级导航顺序 = `专注链` → `计划` → `习惯树` → `帮助`（`src/learn.mjs:630` 的 items；图标表 `src/learn.mjs:635`——改顺序必须两处同改；T152 起 `归档` 不再是导航项，而是专注链自己的页签「专注 | 状态 | 归档 | 统计」，见 §13.8）；从一级入口「行动」进入时默认落 `actFocus`（`src/actions.mjs:55` 的 `currentView = (arg === 'wrong') ? 'wrong' : (arg === 'wrongQuiz') ? 'quiz' : (arg === 'act') ? 'actFocus' : 'learn';`）；命令面板四条行动条目同序，另加一条「行动 · 归档」直达页签（`src/actions.mjs:680`）。
+- **专注链是行动模块首位、也是默认视图**：二级导航顺序 = `专注链` → `计划` → `习惯树` → `帮助`（`src/learn.mjs:630` 的 items；图标表 `src/learn.mjs:635`——改顺序必须两处同改；T152 起 `归档` 不再是导航项，而是专注链自己的页签「专注 | 状态 | 归档 | 统计」，见 §13.8）；从一级入口「行动」进入时默认落 `actFocus`（`src/actions.mjs:55` 的 `currentView = (arg === 'wrong') ? 'wrong' : (arg === 'wrongQuiz') ? 'quiz' : (arg === 'act') ? 'actFocus' : 'learn';`）；命令面板四条行动条目同序，另加一条「行动 · 归档」直达页签（`src/actions.mjs:716`）。
 - **入口指向不许错位**：导图三处「专注链」芯片（`src/map.mjs:258` 注意三网络 / `:345` 专注链 · CTDP / `:498` 功能 ↔ 科学依据）都是 `nav: 'actFocus'`（t22 修正，原误指 `actPlan`）；「环境审计」类标签仍指 `actPlan`，因为环境审计内容已并入计划页的障碍步（`src/act.mjs:256` 注释）。帮助页顶部目录 `.act-help-toc`（`src/act.mjs:490-498`）与三枚「去专注链 / 去计划 / 去习惯树 →」入口（`actHelpNavChip`，`src/act.mjs:478`）分别落 `actFocus`/`actPlan`/`actHabit`。
-- **错题自测入口（t18 建 · t28 收敛为唯一入口）**：**页内「错题自测」按钮已整体删除**（t28 纯减法：`wrongQuizEntry()` 函数与三处调用 `:165`/`:410`/`:511` 一并移除，`src/wrong.mjs` 只留 `:144-148` 的说明注释），唯一入口是错题模块二级功能栏的「自测」项；`wrongQuiz → quiz` 的视图改写、进入前会话守卫见 `ARCHITECTURE.md` 的「错题模块二级导航（错题自测 · t18）」节。导图两处功能清单也含该入口（`src/map.mjs:26`、`:467` 的 `{ label: '错题自测', nav: 'wrongQuiz' }`）；map 的 `nav` 取值与 `src/actions.mjs` 的 `case 'nav'`/`case 'module'` 取值集合由 `tests/map.test.mjs` 对账（死链转红，可用 `ATHENA_MAP_FILE`/`ATHENA_ACTIONS_FILE` 反证）。
+- **错题自测入口（t18 建 · t28 收敛为唯一入口）**：**页内「错题自测」按钮已整体删除**（t28 纯减法：`wrongQuizEntry()` 函数与三处调用 `:165`/`:410`/`:511` 一并移除，`src/wrong.mjs` 只留 `:169-173` 的说明注释），唯一入口是错题模块二级功能栏的「自测」项；`wrongQuiz → quiz` 的视图改写、进入前会话守卫见 `ARCHITECTURE.md` 的「错题模块二级导航（错题自测 · t18）」节。导图两处功能清单也含该入口（`src/map.mjs:26`、`:467` 的 `{ label: '错题自测', nav: 'wrongQuiz' }`）；map 的 `nav` 取值与 `src/actions.mjs` 的 `case 'nav'`/`case 'module'` 取值集合由 `tests/map.test.mjs` 对账（死链转红，可用 `ATHENA_MAP_FILE`/`ATHENA_ACTIONS_FILE` 反证）。
 - **帮助页小节顺序 = 二级导航顺序**：专注链 → 计划 → 习惯树（攻略 + 规则）→ 详见知识库，由 `src/act.mjs:614` 的 `[sec2, sec3, sec1, sec4, sec5].forEach(function (p) { wrap.appendChild(p); });` 追加序决定（构造仍是 sec1…sec5）；五个小节各有锚点 id：`#act-help-focus`（sec2）/ `#act-help-plan`（sec3）/ `#act-help-habit`（sec1）/ `#act-help-habit-rules`（sec4）/ `#act-help-kb`（sec5），目录项点击走 `scrollIntoView({ block: 'start' })`。
-- **切科不丢视图**：`switchSubject()`（`src/actions.mjs:536` 起）在切换前捕获 `const wasBank = currentView === 'bank'`（`:540`），加载完成后 `currentView = wasBank ? 'bank' : 'learn'`（`:547`）——题库页切全局学科后仍停留题库，其它视图仍落学习页；避免行动/题库入口互踢。
+- **切科不丢视图**：`switchSubject()`（`src/actions.mjs:572` 起）在切换前捕获 `const wasBank = currentView === 'bank'`（`:558`），加载完成后 `currentView = wasBank ? 'bank' : 'learn'`（`:565`）——题库页切全局学科后仍停留题库，其它视图仍落学习页；避免行动/题库入口互踢。
 - 状态回写（t13 / t18 / t22 / t23 / t25 / t27 / t28 / t29 / t31 / t32 / t41 / t42 / T150 / T151 / T152）：§13.1 的免计划组合与转正门槛、§13.3 的取号调用点与读入路径、§13.4 的层级视觉（去彩色 · 树杈引导步长 · 行即展开 · 状态标签 · 折叠键 · 归属行 · 提醒交互）、§13.6 的导航接线与错题自测唯一入口、§13.7 的计划到期结算（归档 + 归属链整条清空 + 历史标记补归档）、§13.8 的归档页签、§13.9 的状态页警告开关，均已按实际实现逐条回读核对；本文件引到的每个 `文件:行号` 可用 `node backup/scratch/docs-flavor/verify-refs2.mjs` 复核（在 docs-refresh 版符号锚点闸门之上加 t41/t42 新结构断言：风味层级名两态、单元类型标签位置、层次徽标 0 命中、旧键 showLevelTag 静默忽略；脚本重新解析符号锚点、打印真实行文本，行号漂移即转红），原始版见 `node backup/scratch/docs-refresh/verify-refs.mjs`（脚本重新解析符号锚点、打印真实行文本，行号漂移即转红），裸引用（`:123` 这种省略文件名的写法）另有 `node backup/scratch/docs-refresh/audit-bare-refs.mjs` 逐条打印归属与真实行。**注意（2.1.7）**：`verify-refs.mjs` / `verify-refs2.mjs` 的符号锚点段现行有效（T152 后已把漂移的引用逐条刷新、锚点失败 0），但两者末尾的「结构计数」段冻结在 t41/t42 波次（`MIN_QUESTIONS` 期望 331/176、`MIN_TOTAL`、`package.json` 测试文件 17）——`tests/bank.test.mjs:97-98` 的下限是**审计时的 ≥ 下限**（现行 math3 487 / econ 356 / stats 391 均高于它），测试文件数已 19；这 4 条属于**过时基线**，不是数据或护栏回归（回归由 `npm test` 与 `check_data` 把关）。
 
 ### 13.7 计划到期结算（逾期未转正 ⇒ 归属链整条清空 + 含「未编入」的全链单元归档 · T150 / T151 / T152 / T178 / T179 / 2.1.7–2.1.9 / 2.4.1 / 2.4.2）
@@ -230,7 +230,7 @@ HabitNode {
 ### 13.8 归档页签（专注链的下一级 · T151 / T152 / T178 / T179 / 2.1.8–2.1.9 / 2.4.1 / 2.4.2）
 
 - **定位**：被逾期结算清空的「计划编制」按记录留档，可逐条查看当年那份编制（计划节点 + 下级节点 + 已编入单元 + 归属链轨迹）。**T178 起**：整条链一起清空时，链上不属于本计划的单元也在 `chainUnits[]` 里留档，归档卡片展开后另列「整链清空时一并移出的其他单元」，不丢证据。**只增不改**：记录只由结算写入，界面只读（无编辑/删除入口）；`state.archive` 上限 200 条（`FOCUS_ARCHIVE_MAX`，`src/focus.mjs:31`）。**T179 起**：手动「清空所有链」也写一条 `reason: 'manual_clear_all'` 的记录——没有计划编制节点，只有一个只读根行「手动清空所有链」，`units` 为空、全部被清单元都在 `chainUnits`；`focusArchiveHintRec`（`src/focus.mjs:2888`）过滤掉这类记录，避免状态页面板标题「已归档 · 逾期未转正」被手动清空触发（老记录没有 `reason` 字段时仍按逾期处理，保持 2.1.9 行为）。
-- **位置与接线（T152 改：归档是专注链自己的页签，不再是行动模块的二级导航项）**：页签表 `src/focus.mjs:3098` = `[['seat','专注'],['tree','状态'],['archive','归档'],['stats','统计']]`（渲染为 `.chips.act-tabs > button.chip`，当前页签带 `active` 类），分支判据 `focusUiState.tab === 'archive'` ⇒ `renderFocusArchiveSection(wrap)`；从别处跳进来用 `focusGoArchive()`（`src/focus.mjs:2941`：`currentModule = 'act'; currentView = 'actFocus'; focusUiState.tab = 'archive'; renderApp();`）——命令面板条目 `{ label: '行动 · 归档', hint: '专注链 · 归档', run: focusGoArchive }`（`src/actions.mjs:680`）。
+- **位置与接线（T152 改：归档是专注链自己的页签，不再是行动模块的二级导航项）**：页签表 `src/focus.mjs:3098` = `[['seat','专注'],['tree','状态'],['archive','归档'],['stats','统计']]`（渲染为 `.chips.act-tabs > button.chip`，当前页签带 `active` 类），分支判据 `focusUiState.tab === 'archive'` ⇒ `renderFocusArchiveSection(wrap)`；从别处跳进来用 `focusGoArchive()`（`src/focus.mjs:2941`：`currentModule = 'act'; currentView = 'actFocus'; focusUiState.tab = 'archive'; renderApp();`）——命令面板条目 `{ label: '行动 · 归档', hint: '专注链 · 归档', run: focusGoArchive }`（`src/actions.mjs:716`）。
 - **已撤下的旧接线（T152）**：T151 曾把归档做成行动模块的二级导航项，现已撤销——src/learn.mjs:630 的导航项与 src/learn.mjs:635 的图标表都只列四项（专注链 / 计划 / 习惯树 / 帮助，与 §13.6 的导航契约一致），src/act.mjs 与 src/browse.mjs:16 也不含归档视图键；这三处由「T152 源码级守卫」用负断言把守，改回去即判红。
 - **渲染与查询**：`renderFocusArchiveSection(wrap)`（`src/focus.mjs:4163`：页头 + 链筛选 chips + 条数/单元数统计 + 卡片列表 + 空态 `illus('empty-focus')`）与 `focusArchiveCardEl(rec, st)`（`src/focus.mjs:4225`：标题 `focusArchiveLabel` + 清空时间 + 元信息「截止 / 编制 N 个下级节点 / M 个已编入单元 / 链：标签（移出 k · 整条已清空|剩余 n）」+ 「展开编制」按钮；展开后用 `focusArchiveTreeRows`（`src/focus.mjs:2673`）取行、`focusTreeGuides`（`src/focus.mjs:1063`）画树杈，行内名称走模块级 `focusTreeLabelEl`（`src/focus.mjs:4215`）；T178 的 `chainUnits` 差集另起一段 `.focus-archive-extra` 列出；T179 的手动清空记录在元信息首位加「手动清空所有链」（`src/focus.mjs:4234`））。查询侧：`focusArchiveList(state, chainId)`（`src/focus.mjs:2644`，chainId 传假值＝全部）、`focusArchiveChainFacets`（`src/focus.mjs:2654`）、`focusArchiveLabel`（`src/focus.mjs:2722`，复用 `focusOrgLabel` `src/focus.mjs:643`）。会话态 `focusArchiveUi`（`src/focus.mjs:2935`：`chainFilter` / `expanded`）——链筛选值为 `'all'` 时调用点必须翻成 `null`，否则会被当成链 id 过滤（`src/focus.mjs:4202`）。
 - **图标**：`UI_ICONS` 加 `archive`（档案箱线稿，`src/home.mjs:196-197`）；emoji 政策见 `ARCHITECTURE.md`「图标与 emoji 政策（2.1.7 起）」。

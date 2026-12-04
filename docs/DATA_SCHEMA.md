@@ -1,6 +1,38 @@
 # DATA_SCHEMA — 内容与学习库结构
 
-> 写卡、改科、动 DB 字段前读本文。事实源：`data/*.js` 的 return 形状 + `src/store.mjs` 的 `defaultCard` / `defaultWrongCard` / `normalizeDB`。渲染写法见文末；算法与内容范围见 `AGENTS.md`。
+> 现行设计原则以 [`docs/PRINCIPLES.md`](PRINCIPLES.md) 为唯一活口径；应用领域总索引见 [`AGENTS.md`](../AGENTS.md) §2。本文件只保留**现行数据形状**。
+> 历史派单、实测基线与过程记录不作为现行依据，也不在本文留痕。
+
+> 写卡、改科、动 DB 字段前读本文。事实源：`data/*.js` 的 return 形状 + `src/store.mjs` 的 `defaultCard` / `defaultWrongCard` / `normalizeDB`。渲染写法见文末「渲染文本约定」；算法见 `QUEUES.md` / `PRINCIPLES.md` §5；内容范围见本文「内容范围与编写口径」。
+
+## 内容范围与编写口径
+
+**学科构成（北大光华 431 + 数三 + 通识）**：
+
+- 431 = 微观经济学 + 数理统计（含计量）；**无宏观 / 金融**。数三 = 高数 + 线代；**概率论与数理统计不单独建科，也不在数三建章，统一由统计科承担**（数三题库里的概率真题用跨科标签挂到统计科卡片，见下文 `tags` 字段）。
+- 教材锚点：统计 = 茆诗松 / 何书元 / 陈家鼎 + 古扎拉蒂 / 伍德里奇；微观 = 平新乔十八讲 / 范里安；数三 = 考纲（数学三考纲含概率统计，但知识卡只在统计科维护一份）。
+- 例题**仅真实真题**；无真题不配例题（严禁编造）；一道真题可跨知识点复用。
+- 卡面加粗 `\textbf{…}` 与 `**…**` 勿混用；正文不得泄漏内部卡片 id（见「校验归属」）。
+
+**技能 / 语言科（教材化 · 面向初学者）**：
+
+| 科 | 教材锚点（目录=章节骨架） | 科 | 教材锚点 |
+|---|---|---|---|
+| Python | 《Python 编程：从入门到实践》 | 日语 | 《标准日本语》初级 |
+| C | K&R《C 程序设计语言》 | 韩语 | 《延世韩国语》1–2 |
+| C++ | 《C++ Primer》 | 法语 | 《简明法语教程》 |
+| Java | 《Head First Java》 | 西语 | 《现代西班牙语》 |
+| JavaScript | 《JavaScript 高级程序设计》 | AI | 自建「原则与实践」（无单一经典） |
+| Rust | The Book | | |
+
+- **技能卡三段**：概念定义 → `~~~` 最小可运行示例（含教学注释）→ 要点 / 陷阱。
+- **语言卡三段**：规则 → 例句（原文 + 中文翻译）→ 活用限制；朗读走 `SENTENCES`。
+- 描述 / 答疑进 `HELP`，不进学习队列；`CATS` / `ORDER` / `BEGINNER` 对齐教材章序。
+- **整科重构 = 整科重置**：新卡 id、学习进度重置；只扩不改骨架可保留 id。重构报告必须写明进度策略。
+
+**行动模块**（WOOP / 习惯树 / 专注链 / 里程碑）规格见 [`ACT.md`](ACT.md) 与 [`MODULES.md`](MODULES.md)；证据分级照录，不编造研究。
+
+---
 
 ## 学科模块形状（`data/<file>.js`）
 
@@ -19,13 +51,13 @@
 | `DATA` | 是 | Card[] | 知识卡 |
 | `META` | 是 | `{ [id]: [importance 1-5, 检索短语] }` | 每张 DATA 卡必须有 |
 | `ORDER` | 是 | string[] | 章节推荐顺序（catKey） |
-| `REL` | 否 | `{ [id]: {to, tag}[] }` | 关联；tag 常用 `同类/对比/相关/前置/延伸/应用`。**`前置` 有调度含义（2.2.0 · T155）**：推送新学卡时按「前置未学完的卡不先于其前置」做稳定拓扑分层，因此 `前置` 只标真正的先修关系（互标成环会被收成同层、环内顺序随机，见 `docs/ARCHITECTURE.md` §调度「新卡前置优先」） |
+| `REL` | 否 | `{ [id]: {to, tag}[] }` | 关联；tag 词表与判定规则见 `docs/RELATIONS.md` §2（12 类：前置 / 先修 / 组成 / 理论 / 方法 / 应用 / 同类 / 对比 / 等价变换 / 逆运算 / 上位 / 下位，另加反向读法 `延伸` 与已弃用的 `相关`）。**`前置` 有调度含义（2.2.0 · T155）**：推送新学卡时按「前置未学完的卡不先于其前置」做稳定拓扑分层，因此 `前置` 只标真正的先修关系；教材顺序用 `先修`，不计入调度（互标成环会被收成同层，见 `docs/ARCHITECTURE.md` §调度「新卡前置优先」） |
 | `EXAMPLE` | 否 | `{ [id]: Ex \| Ex[] }` | 真题例题（仅 formula 类有） |
 | `PITFALL` | 否 | `{ [id]: string }` | 陷阱短文 |
 | `MNEM` | 否 | `{ [id]: string }` | 记忆口诀 |
 | `HELP` | 否 | `{ id, title, body }[]` | 帮助栏文章（**不**进学习队列） |
 | `SENTENCES` | 否 | 语言每日一句 | 仅 lang 科 |
-| `BEGINNER` | 否 | string[] | 初学者模式默认章（catKey） |
+| `BEGINNER` | 否 | string[] | 建构环起步章（catKey）；缺省取 `ORDER` 前两章 |
 
 `check_data` 强制：`META` 覆盖每张 `DATA` 卡；`REL`/`EXAMPLE`/`PITFALL`/`MNEM` 的 key 与 `to` 必须存在；`cat` 必须在 `CATS`。
 
@@ -38,10 +70,36 @@
 | `id` | 科内唯一，风格如 `ba01` / `lim09`（2–4 字母 + 数字） |
 | `cat` | `CATS` 的 key |
 | `title` | 卡片标题 |
-| `front` | 正面问题（主动回忆提示） |
-| `back` | 背面答案 |
+| `front` | 人工写的正面问句（题面） |
+| `back` | 人工写的答案正文 |
 
-可选：`archived: true`（重构归档，不参与展示与调度）。
+可选：`ctype`（六类卡间属性，见文末「卡片整体类型」）与 `archived: true`（重构归档，不参与展示与调度）。
+
+### 卡片形状（现行）
+
+`F()` 是五参签名 `F(id, cat, title, front, back)`，产出上表五字段；**可选** `ctype`（六类卡间属性，见文末「卡片整体类型」）与 `archived`。此外没有别的字段，也不挂内部槽位。卡片内容由人工写的正面问句 `front` 与答案正文 `back` 构成，一张卡只讲一个知识点，不附加带标签的拓展段；不存在按字段分块的结构表，也不从题库或其它静态表派生内容。
+
+- **题目相关内容留在题库**：真题题面、解法、陷阱、提示、年份题号、题型标签都放在 `data/bank_*.js` 与 `EXAMPLE` / `PITFALL` / `MNEM` 静态表中，供题库页 / 错题页查阅，不复制进 `front` / `back`（见 `PRINCIPLES.md` §3、`CARD-STANDARD.md` §5）。
+- **卡片不渲染例题文本（T200）**：卡片详情不再显示 `EXAMPLE` 的题面/解析，改为按题目 `tags` 索引 `bank_*.js` 的相关题，点击进入题库详情；题库题目上的知识点标签点击回到学习卡片浏览页。`EXAMPLE` 静态表只保留为题库派生题的溯源与再生成源（`tools/bank-cv.mjs`），不进入卡片界面。
+- **独立流程卡**：3 条完整通用流程拆成独立程序卡，显式标 `ctype: 'procedure'`，并以 `方法` 边连回原卡；写跨题目通用的动作顺序，与概念卡一样参与正常调度，不含具体题目、数值、年份或题号。
+- 全库 **4036 卡**（全部在用，0 归档），学业类 12 科 **2661 卡**。T221 起，归档卡按「重复 / 无效 / 超纲」彻底删除，`F(...)` 定义、`META`、`REL` 与题库 tags 同步清理；`archived` 字段仍保留为临时隐藏机制，但当前没有卡使用。所有卡统一经 `buildQuestion()`，差异只在正文本身，不存在有/无结构两套分支（见 `QUESTION.md` §7）。
+- **`archived: true`（历史机制）**：T205 及以前用它在保留重复卡的同时隐藏旧卡；T221 改为「考纲内且无替代 → 恢复；重复/无效/超纲 → 物理删除」，删除时同步重映射题库 tags。`refreshData()` 仍保留 `.filter(f => !f.archived)`，用于将来临时隐藏。
+
+**模块 `return` 保留的静态表**（题目相关内容一律不进卡片正文）：
+
+| 表 | 用途 |
+|---|---|
+| `DATA` | 知识卡数组，元素形状见上 |
+| `CATS` / `ORDER` | 章节字典 / 章节推荐顺序 |
+| `META` | `{ [id]: [importance 1-5, 检索短语] }`，每张 `DATA` 卡必须有 |
+| `REL` | 关联边 `{ [id]: { to, tag }[] }`，tag 词表见 `RELATIONS.md` |
+| `EXAMPLE` | 真题例题（仅 formula 类有） |
+| `PITFALL` / `MNEM` | 陷阱短文 / 记忆口诀 |
+| `HELP` / `SENTENCES` / `BEGINNER` | 帮助栏文章 / 语言每日一句 / 建构环起步章 |
+| `data/bank_*.js` | 独立于学科数据的题库（形状见下「题库数据」） |
+| `data/link_candidates.js` | 重点队列候选精简表：覆盖 12 科学业类、每科 40 条、带 `relSig`（见 `RELATIONS.md` / `QUEUES.md`） |
+
+`check_data` 守住形状护栏：数据模块不导出结构化静态表，卡片对象除五字段与可选 `ctype` / `archived` 外不挂内部槽位（见 `BUILD.md`、`CARD-STANDARD.md` §5）。
 
 ### Ex（例题）
 
@@ -59,13 +117,13 @@
 - 工厂：`const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });`
 - `index.html` 与 `tools/check_data.mjs` 的 `FILES` 列表都登记了全部数据文件——**新增学科要改两处**。
 
-当前 27 科 id：`math3 econ stats politics corp inv music poem py mon fsa sishu acct clang cppl java js rust ai social jp kr fr es wujing xingce shenlun`。
+当前 28 科 id：`math3 econ stats politics en corp inv music poem py mon fsa sishu acct clang cppl java js rust ai social jp kr fr es wujing xingce shenlun`。
 
 > **公考两科（2.3.0 新增）**：`xingce`（行政职业能力测验 / 行测）与 `shenlun`（申论）均 `group:'acad'` / `kind:'qa'`，按用户裁定**暂不配 `EXAMPLE`，也不建 `bank_*.js` 题库**。卡片层无独立标签字段：关联走 `REL`、常见陷阱走 `PITFALL`、技巧口诀走 `MNEM`、考查方式走 `META[id][1]`，且只给重点与易混卡配（覆盖约 30–50%）。内容按国考/省考通用大纲与主流备考共识编写，不引教材页码、不编政策文号与年份数据。
 
 ## 题库数据（`data/bank_*.js` · `window.BANK`）
 
-题库是**独立于学科数据**的第二套静态内容（POC 首批 47 题 → t19 逐题溯源审计后 45 题：修正 28 题、移除 2 题因题源标注不实/文字层不可还原，详见 `backup/scratch/bank-audit/audit.md`；t27 经 `read_image` 视觉转写补入 2023/2024/2025 三年 9 道选择题（54 题，见 `backup/scratch/bank-vision/audit-vision.md`）；t30 订正 2023 第 1/2 题、补入 2025 第 3 题 → 55 题，见 `backup/scratch/bank-fix2/t30-report.md`、复核 `backup/scratch/verify-vision2/t31-report.md`；**2.2.0 第一波**：t32 统计 170 条卡片派生 → 225 题；t49 数学三 150 条卡片派生 → 523 题；t53 数学三补 2020–2022 等 157 题 → 680 题；t54 统计真题增量 76 题 → 756 题；t62 `econ` 卡片派生由 148 修正为 161 → 769 题；t67 统计科跨来源交叉判重删 2 条与卡片派生题同题的 year 题 → **现行 767 题**，见 `backup/scratch/bank-statq/REPORT-t54.md` 与 `backup/scratch/bank-dedup2/cross-dedup.md`）：`data/bank_math3.js` / `data/bank_econ.js` / `data/bank_stats.js`，各自写入 `window.BANK.<subj>`（与 `window.SUBJECTS.<id>` 并列，互不污染）。读取方是 `src/bank.mjs`。**T180 起首屏不再加载这三个文件**：`index.html` 已移除对应脚本，改由 `src/bank.mjs` 的 `bankEnsureData()` 在首次进入题库视图时并行动态注入；`sw.js` 的 `APP_ASSETS` 仍预缓存三者，离线可用。因此「新增题库文件」要**两处同改**：`src/bank.mjs` 的 `BANK_SUBJECT_ORDER` 与 `sw.js` 的 `APP_ASSETS`（不再是 `index.html` + `sw.js`）。
+题库是**独立于学科数据**的第二套静态内容：`data/bank_math3.js` / `data/bank_econ.js` / `data/bank_stats.js`，各自写入 `window.BANK.<subj>`（与 `window.SUBJECTS.<id>` 并列，互不污染），读取方是 `src/bank.mjs`。**T180 起首屏不再加载**：`index.html` 已移除对应脚本，改由 `bankEnsureData()` 首次进入题库时并行动态注入；`sw.js` 的 `APP_ASSETS` 仍预缓存三者。新增题库文件要同改 `BANK_SUBJECT_ORDER` 与 `sw.js`。
 
 ### 顶层形状
 
@@ -80,7 +138,7 @@
 | `types` | 是 | Type[] | 题型字典，非空 |
 | `questions` | 是 | Question[] | 真题，非空 |
 
-当前三科口径（**t64 终值实测 + t67 回读**，可复算：`node backup/scratch/docs-wave-a/measure-bank.mjs` 与 `node backup/scratch/bank-dedup2/measure-stats.mjs`，或按 `window.BANK.<科>` 逐题统计）：合计 **767 题** —— `math3` **331 题 / 13 题型**（年份 2000–2026；题型分布 `limit` 49 · `integral` 44 · `linalg` 37 · `deriv` 36 · `estimate` 36 · `series` 27 · `eigen` 23 · `ode` 22 · `multivar` 22 · `dblint` 16 · `proof` 9 · `econ` 6 · `evalAns` 4；难度 2★×8 / 3★×93 / 4★×137 / 5★×93；其中 `integral`（积分与变限积分）与 `series`（级数敛散性判别，t30 新增）为 t27/t30 补题带出的新题型键）；`econ` **176 题 / 10 题型**（年份 2006–2026；`oligopoly` 35 · `consumer` 33 · `intertemporal` 23 · `externality` 20 · `market` 18 · `producer` 18 · `information` 10 · `demand` 9 · `welfare` 8 · `frontier` 2；3★×10 / 4★×91 / 5★×75；t62 追加 13 条卡片派生题后 163 → 176）；`stats` **260 题 / 11 题型**（手写 POC 16 + **卡片派生 170**（t32）+ **真题册入库 74**（t54 入库 76，t67 跨来源交叉判重后删 2 条与卡片派生题**同题**的 year 题；显式覆盖 2021–2026）；题型分布 `estimate` 57 · `testing` 34 · `dist` 32 · `regress` 29 · `numchar` 24 · `multi` 22 · `prob` 21 · `sampdist` 17 · `limit` 14 · `chi` 6 · `corr` 4；难度 2★×3 / 3★×42 / 4★×133 / 5★×82；年份 2001–2026）。三科均已含卡片派生题：`math3` 150 条、`econ` **161** 条、`stats` 170 条（来自各科 `EXAMPLE`，见下「卡片派生题」；id 前缀分别 `cv-m3-` / `cv-ec-` / `cv-st-`；t54 的统计增量题 `origin: 'year'`，`backup/scratch/bank-statq/`；t67 的 76 × 170 逐对扫描、删除证据与零回归对拍见 `backup/scratch/bank-dedup2/`）。
+当前三科口径（`node tools/check_data.mjs` 现算）：合计 **783 题** —— `math3` **385 题 / 13 题型**、`econ` **207 题 / 10 题型**、`stats` **191 题 / 11 题型**。三科均为真题（T201 起无 `origin: card`），卡片派生题 0 条。
 
 ### Type（题型）
 
@@ -90,19 +148,19 @@
 
 | 字段 | 必需 | 含义 |
 |---|---|---|
-| `id` | 是 | 科内唯一。手写真题风格 `<科前缀>-<年>-<序>`，如 `m3-2019-12` / `ec-2016-1` / `st-2016-1`（t19 移除了 `m3-2019-6`、`m3-2019-13`，勿再复用这两个 id）；卡片派生题风格 `cv-st-<卡片 id>[-<序>]`，如 `cv-st-pb01`、`cv-st-pb01-2`（同卡第二条例题）——`cv-` 前缀保证跨科重名安全且与手写真题形态零相撞 |
-| `origin?` | 否 | `'year'`（缺省，手写真题）或 `'card'`（卡片派生题，见下）。`check_data` 校验枚举；缺省一律按 `'year'` 处理 ⇒ 既有手写题零改动 |
-| `year` / `no` | 是 | 年份 / 题号（如 `二(13)`）；卡片派生题的 `no` 形如 `卡片 pb01`（同卡第二条例题 `卡片 pb01-2`），`year` 由该例题 `src` 里的四位年份解析而来——**解析不出年份的例题不入库**（不许编造） |
+| `id` | 是 | 科内唯一。手写真题风格 `<科前缀>-<年>-<序>`，如 `m3-2019-12` / `ec-2016-1` / `st-2016-1`（t19 移除了 `m3-2019-6`、`m3-2019-13`，勿再复用这两个 id）|
+| `origin?` | 否 | `'year'`（缺省即为真题）。T201 起题库只收真题，`check_data` 拒绝 `origin: 'card'` |
+| `year` / `no` | 是 | 年份 / 题号（如 `二(13)`） |
 | `type` | 是 | 必须是本文件 `types[].key`（`check_data` 强制） |
-| `tags` | 是 | 知识点标签，**只放「现有知识点的 id」**——名字与自带难度在运行时由 `src/bank.mjs` 从 `window.SUBJECTS.<subjectId>` 反查，不复制、不改写知识点数据 |
+| `tags` | 是 | 知识点标签（**多标签**：这道题实际考察或用到的所有知识点——主考点 + 解题步骤里依赖的条件 / 工具，如成本最小化题同时挂 `pd12`、`pd11`、`pd18`；不是只挂一个主考点）。两种写法：①**本科目卡 id**（如 `pb04`），名字与自带难度在运行时由 `src/bank.mjs` 从 `window.SUBJECTS.<subjectId>` 反查；②**跨科标签** `stats:<卡id>`，用于「本科目不承担该内容」的题——目前只有一种情形：数三考纲含概率论与数理统计，但知识卡统一在统计科，故数三题库的概率真题写 `stats:pb06`、`stats:est06` 这种形式。无前缀即本科目，跨科前缀必须是已知科目且卡 id 真实存在（`check_data` 逐条校验，题库详情点标签会先切科目再定位卡片）。不复制、不改写知识点数据 |
 | `star` | 是 | 库内难度 1–5 整数（**不是**知识点自带五星） |
 | `stem` | 是 | 题干（LaTeX；源 PDF 文字层残损处按题号与解析上下文复原，依据写在 `src.note`，不虚构条件与结论） |
 | `options?` | 否 | 选择题选项——**选择题恰 4 项、填空/解答题不得有选项**，由 `tests/bank.test.mjs` 按期望答案表逐题断言（见「校验归属」）。数据里**只存选项文本**：界面上的 `(A)`–`(D)` 前缀、答案区「答案：X」标识与正确项 `.is-answer` 全部由 `answer` 运行时派生（见下「选择题的字母与答案标识」） |
 | `answer` | 是 | 答案与解析 |
-| `altAnswer?` | 否 | 另一解（卡片派生题专用）：来源卡片例题带 `a2` 时原样写入，**不另立题目、也不并入 `answer`**；界面上渲染为独立「另解」块（`div.bank-alt-answer`） |
-| `traps` | 条件必需 | 陷阱。**t58 起「条件必需」口径对全部 `origin` 一致**（含 `year`/`card`）：来源里有则必填非空，来源里没有就**整个字段省略**——不得写空串占位、不得编造。`check_data` 只对「存在但为空串/非字符串」判红，字段缺失合法；卡片派生题的来源是卡片的 `PITFALL`，真题册题取解析册的陷阱段（解析册没有该段就省略） |
-| `hint` | 条件必需 | 提示，口径同 `traps`（卡片派生题来源为 `MNEM`，真题册题取解析册的提示段） |
-| `school` | 是 | 题源院校/科目（t19 起），取自来源册的题块标题、**不得猜测或泛指**，且必须含 `year` 四位数字——如 `北京大学光华-431 金融学统计 2016 年`、`全国硕士研究生入学统一考试-数学三 2012 年`（数学三 2019 / 2023 / 2024 / 2025 年题为 `全国硕士研究生招生考试-数学三 …`，2012 / 2013 年题为 `全国硕士研究生入学统一考试-数学三 …`）。卡片派生题把例题 `src` 原文里的年份移到尾部（`2026 复旦大学 432 统计学真题` → `复旦大学 432 统计学真题 2026 年`），以保持「来源简称＝去掉尾部年份的前缀」这一既有口径。`check_data` 强制非空 + 与 `year` 一致 + 与 `src.file` 同源（规则表见下）；另有**题源一致性**校验：同一 `(subjectId, year, 规范化 school)` 组里不得出现两种原始写法（先规范化全角/空白/连接符/「入学统一考试」↔「招生考试」等变体再分组），同年同卷只允许一种写法——2025 数学三曾有两种写法，t21 已按试题册封面统一为「招生考试」；t32 起统计学科同一年真实存在多份不同来源的卷子（2016 年 9 种），它们规范化后互不相同，属合法形态。**t54 起从真题册增量入库的统计题（`origin: 'year'`，id `st-<年>-<n>`）取「`<院校>-<代码> <专业名> <四位年份> 年`」形态**（如 `上海交通大学-432 统计学 2022 年`、`中国科学技术大学-812 概率论与数理统计 2022 年`），且必须整体命中 `tools/check_data.mjs` 的 **13 个院校组之一**（`JYSG_SCHOOL_GROUPS`，组清单源自 `docs/refs/statq.json` 的 `groups`，组内关键词需全中，命中 0 组报一条 ERR 并点名全部组） |
+| `altAnswer?` | 否 | 另一解：有则渲染为独立「另解」块（`div.bank-alt-answer`），**不另立题目、也不并入 `answer`** |
+| `traps` | 条件必需 | 陷阱。**「条件必需」口径**：来源里有则必填非空，来源里没有就**整个字段省略**——不得写空串占位、不得编造。`check_data` 只对「存在但为空串/非字符串」判红，字段缺失合法；真题册题取解析册的陷阱段（解析册没有该段就省略） |
+| `hint` | 条件必需 | 提示，口径同 `traps`（真题册题取解析册的提示段） |
+| `school` | 是 | 题源院校/科目（t19 起），取自来源册的题块标题、**不得猜测或泛指**，且必须含 `year` 四位数字——如 `北京大学光华-431 金融学统计 2016 年`、`全国硕士研究生入学统一考试-数学三 2012 年`（数学三 2019 / 2023 / 2024 / 2025 年题为 `全国硕士研究生招生考试-数学三 …`，2012 / 2013 年题为 `全国硕士研究生入学统一考试-数学三 …`）。`check_data` 强制非空 + 与 `year` 一致 + 与 `src.file` 同源（规则表见下）；另有**题源一致性**校验：同一 `(subjectId, year, 规范化 school)` 组里不得出现两种原始写法（先规范化全角/空白/连接符/「入学统一考试」↔「招生考试」等变体再分组），同年同卷只允许一种写法——2025 数学三曾有两种写法，t21 已按试题册封面统一为「招生考试」；t32 起统计学科同一年真实存在多份不同来源的卷子（2016 年 9 种），它们规范化后互不相同，属合法形态。**t54 起从真题册增量入库的统计题（`origin: 'year'`，id `st-<年>-<n>`）取「`<院校>-<代码> <专业名> <四位年份> 年`」形态**（如 `上海交通大学-432 统计学 2022 年`、`中国科学技术大学-812 概率论与数理统计 2022 年`），且必须整体命中 `tools/check_data.mjs` 的 **13 个院校组之一**（`JYSG_SCHOOL_GROUPS`，组清单源自 `docs/refs/statq.json` 的 `groups`，组内关键词需全中，命中 0 组报一条 ERR 并点名全部组） |
 | `src` | 是 | 出处，`origin === 'card'` 时为 `{ card, note }`（`card` = 来源卡片 id，必须属本学科真实卡片池；`note` 记例题 `src` 原文与缺失字段说明），否则为 `{ file, page, no, note }`——真题出处，`file` 与 `no` 必填（**仅真实真题**，无真题不入库）；`page` 为来源 txt/PDF 页号，`note` 记录文字层残损处的复原依据 |
 
 `school` 的渲染口径：题库徽标「院校 · 年度 · 题号」由 `src/bank.mjs` 的 `bankSchoolLabel(q)` 产出——`q.school`（`trim()` 后非空）→ 兜底 `q.subjectLabel` → `BANK_SUBJECT_META[subject].label` → `q.subject`；`school` 字符串本身已含年份，徽标随后仍单列 `year · no`（如 `…-数学三 2012 年` + `2012 · 一(1)`）。
@@ -114,7 +172,7 @@
 - **该年只有一种来源** → 值就是**裸年份**（如 `'2013'`，但统计 2013 年已有 3 种来源故实为 `'2013|…'`），选项文案「2013 年 · 8 题」。
 - **该年有多种来源** → 值是 `'<年份>|<完整 school>'`，选项文案用来源简称：`bankYearSourceLabel`（`src/bank.mjs:379`）去掉尾部年份，故显示「2016 年 · 复旦大学 432 统计学真题 · 5 题」。**t32 起统计学科多来源年成为常态**（卡片派生题带入 72 个来源串，13 个年份有多份来源，最多 2021 年 9 种），math3 / econ 仍是单来源年；两种编码都由 `tests/bank.test.mjs` 的年份/来源口径用例逐项对拍。
 - 派生：`bankYearOptions`（`:437`）从题目聚合出选项（聚合器 `bankYearRows`，`:403`，年份降序 / 同年来源升序），首项恒为 `{ value: 'all', label: '全部年份' }`；匹配走 `bankYearSelected`（`:385`，含 `|` 时年份 + 来源双匹配）。
-- 切换与复位：选项点击派发 `handleAction('bankFilter', 'year=' + v)`（动作分支 `src/actions.mjs:176`，`'all'` 写入 `''`）；切科后残留的旧年份不在新学科选项里 → `bankNormalizeYearFilter`（`:457`，`bankListPage` 在 `:632` 调用）渲染前自愈回全选态；`bankReset`（`:220`）与 `resetSessionState`（`src/learn.mjs:536`，题库四键复位在 `:543`）一并复位。
+- 切换与复位：选项点击派发 `handleAction('bankFilter', 'year=' + v)`（动作分支 `src/actions.mjs:204`，`'all'` 写入 `''`）；切科后残留的旧年份不在新学科选项里 → `bankNormalizeYearFilter`（`:457`，`bankListPage` 在 `:632` 调用）渲染前自愈回全选态；`bankReset`（`:230`）与 `resetSessionState`（`src/learn.mjs:536`，题库四键复位在 `:543`）一并复位。
 
 ### 选择题的字母与答案标识（界面派生、不落盘）
 
@@ -122,29 +180,9 @@
 - `data/bank_*.js` 里没有任何字母字段：字母一律运行时派生，改题只需改 `answer` 散文，护栏用例会同时校验字母与填空/解答题的结论锚点。
 - 渲染结构：选项 `div.bank-option[data-option-letter]`（`span.bank-option-letter` 纯文本 `(A)` + `span.bank-option-text` 经 KaTeX），命中答案字母的那项加 `.is-answer`；答案区额外一行 `div.bank-answer-letter[data-answer-letter]`「答案：X」。CSS 由 `style.css` 的 `.bank-option-letter` / `.bank-option-text` / `.bank-option.is-answer` / `.bank-answer-letter` 承担。
 
-### 卡片派生题（`origin: 'card'`；t32 统计试点 → t49 math3/econ → t62 econ 增量）
+### 题目来源（T201 起）
 
-来源是学科数据文件里卡片所附的例题：`data/stats.js` / `data/math3.js` / `data/econ.js` 的 `EXAMPLE`（键＝卡片 `DATA[].id`，值可能是**单条目对象**也可能是**条目数组**，必须判型展平）、`PITFALL`（陷阱）与 `MNEM`（提示）。映射规则（实测列由 `backup/scratch/docs-wave-a/probe-bank-fields.mjs` 现算）：
-
-| 题库字段 | 来源 | 实测（三科现算） |
-|---|---|---|
-| `id` | `cv-<科>-<卡片 id>[-<序>]`（`cv-st-` / `cv-m3-` / `cv-ec-`；同卡多条例题加序号） | **481 条入库**（stats 170 / math3 150 / econ 161），id 与卡片一一可回溯 |
-| `stem` / `answer` | `EXAMPLE[cardId].q` / `.a` 原样 | 空值 0 |
-| `altAnswer?` | `EXAMPLE[cardId].a2`（存在才写） | **36 条**（stats 12 / math3 13 / econ 11） |
-| `tags` | `[cardId]`（**码 space**，不复制 `META` 的中文标签名） | 全部单元素 |
-| `star` | `META[cardId][0]`（1–5） | 三科 `META` 全齐（stats 226 / math3 397 / econ 301），无缺口 |
-| `traps?` / `hint?` | `PITFALL[cardId]` / `MNEM[cardId]`，**无条目就整个字段省略**（不写空串、不编造；t58 起该「条件必需」口径与真题册题完全一致，见字段表） | **122 / 18 条**（stats 33/7、math3 43/11、econ 46/0；二者都有 = stats 5 / math3 7 / econ 0） |
-| `year` | 该条例题 `src` 文本里的四位年份 | **481 条全部解析成功**；无四位年份的 8 条排除（见下） |
-| `school` | 例题 `src` 原文（来源以原 `src` 为准，仅做空白/连接符规范化，不改年份与卷名），年份移到尾部 | distinct 来源串 **72 / 21 / 21**（stats / math3 / econ），跨 18 / 21 / 18 个年份值 |
-| `no` | `卡片 <cardId>[-<序>]` | — |
-| `src` | `{ card, note }`（`note` 含例题 `src` 原文 + `traps`/`hint` 缺失说明） | 溯源主体 |
-
-- **排除清单**（不许编造年份/来源）：`EXAMPLE` 展平后**共 8 条无四位年份** → 不入库 —— stats 166 键 177 条中 7 条（`pb06`/`pb07`/`rv10`/`rv11`/`nc07`/`nc09`/`ll04`，`src` 均为「考研数学真题（…）」），逐条登记在 `backup/scratch/bank-cv/excluded.md`；math3 124 键 150 条（t49 时点读数）**全部带年份**（排除 0）；econ 144 键 162 条中 1 条（`mk31`，登记在 `backup/scratch/bank-cv3/excluded.md`）。**T142/T149/T144 后续增量**：stats 键 166 / 177 条不变（T142 只给 3 条加 `subOf`，无年份 7 条不变）；math3 键 **180 / 206 条**（T139 补挂 55 条 → 179/205，T144 返修再补 `int33-2` 1 条，无年份 0 不变）；econ 键 144 / 162 条不变（T149 删的 9 张卡本无 `EXAMPLE`）；三科合计 键 **490** / 条目 **545**。另一类**不删条目、只阻止重复入库**的标记 `subOf` 共 **27** 条（T142 统计 3 + T149 数学三 23 + T144 返修 1）。
-- **生成通道**（唯一可复算入口，幂等——连跑两次 sha256 相同）：`node tools/bank-cv.mjs --subject <sid> --write --allow-workspace-write`（math3 另加 `--allow-math3-reorder`；改 `EXAMPLE` 后必跑，见 `docs/CARD-STANDARD.md` §4）。**T141 已完成移植**：t32 / t49 / t62 三段一次性生成器 `backup/scratch/bank-cv/build-bank-cv.mjs`、`backup/scratch/bank-cv2/build-bank-cv2.mjs`、`backup/scratch/bank-cv3/build-bank-cv3.mjs` 已由 `tools/bank-cv.mjs` 以**哨兵原位替换**取代，旧脚本仅留档、不可安全重跑（事故与改造经过见 `docs/refs/2.2.0-PLAN.md` §7.1）。生成侧只重写 `data/bank_*.js` 里 `// ==== BEGIN/END ... ====` 哨兵块内的增量，块外手写内容（文件头注释、手写题）原样保留；对拍脚本从 `data/<科>.js` 现算期望值并与入库结果逐字段比对。
-- **题型归类**：按卡片 `cat` 映射（`prob` 11 · `dist` 24 · `multi` 15 · `numchar` 17 · `limit` 8 为 t32 新增键，各 ≥5 题；`corr`/`sampdist`/`estimate`/`testing`/`chi`/`regress` 复用既有键，其中「列联表/拟合优度/卡方/独立性检验」类标题归 `chi`；`numchar` 里标题含「相关」的归 `corr`（其余仍是数值特征）。
-- **界面口径**：缺 `traps`/`hint`/`altAnswer` 的题在详情页**整段跳过**（标题与正文一起省略，不渲染空行或 `undefined`）；缺 `year`/`no` 的题跳过「年度 · 题号」徽标；`altAnswer` 渲染为独立「另解」块；年份徽标与列表排序对缺 `year` 的题不误判（`tests/bank.test.mjs` 的「缺省字段渲染契约」用例锁定）。
-
-- **T160 增量（2.2.2）**：统计科按北大 431 真题范围整治后，`EXAMPLE` 键 **177** / 条目 **211**（删卡带走 4 条、补 30 条真题例题、新增 9 卡自带 8 条），卡片派生题 **201**（三科 544），统计题库合计 **371 题**；题源侧另一批是 T161 的北大数院 `431 金融学综合` 2016–2024 九年卷 **80 道大题**（`st-<年>-<n>`，精算/金融数学题按口径排除，清单见 `backup/scratch/t161/notes-*.md`），入库后统计 `school` 来源串达 114 个。
+题库只收真题：`origin` 一律为 `year`（缺省即为真题）。卡片例题→题库的派生路径已整体删除（生成器、数据块、测试一并移除），卡片详情改为按 `tags` 索引题库中的相关题（见 §渲染文本约定）。
 
 ## 学习库 DB（每科一份）
 
@@ -209,8 +247,8 @@
 | `fdr` | 0.9 | 期望保留率（0.80–0.98） |
 | `goalTitle` | `'考研'` | 倒计时目标名 |
 | `bareRecall` | false | 裸回忆（隐藏分类徽标） |
-| `beginner` | — | `{ on: boolean, cats: catKey[], sid?: string }` 初学者模式与勾选章节；`sid` 为配置归属学科，切科/导入时用 `resolveBeginner` 对齐当前科 CATS（过期键自愈，跨科残留丢弃） |
-| `quizCfg` | `{ cards: {…}, wrong: {…} }` | **自测配置**，按来源分开存（知识卡 / 错题）。每份 `{ count, cats, diff, mastery }`，缺省 `{ count: 10, cats: [], diff: [1, 5], mastery: [0, 100] }`：`count` 取整夹 1–50；`cats` 只保留非空字符串并去重（分类白名单属学科层知识，store 层不校验，读取侧 `quizSanitizeConfig` 会用当前科 `CATS` 再净化一次）；**`diff` 是知识卡难度标签 ★1–★5 的区间**（t19 起，不再是 FSRS 记忆难度 D）：写入侧夹 1–5（`src/quiz.mjs:247-248` 的 `QUIZ_DIFF_MIN`/`QUIZ_DIFF_MAX`，缺省 `QUIZ_DEFAULT_DIFF = 3` 见 `:251`），读取/导入侧 `src/store.mjs:296-301`/`:305-323` 同样夹 1–5 并按 `storedQuizRange(…, 1, 5, [1, 5])` 补齐——**旧档按新上界夹取迁移**（`[1, 10]` → `[1, 5]`、`[3, 7]` → `[3, 5]`），`normalizeDB` 与 `importDB` 共用同一净化器、结果一致；`mastery` 夹 0–100，区间逆序自动交换。形状由 `storeQuizCfg` / `storeQuizCfgOne` 定义 |
+| `importanceThreshold` | `'4'` | **重点队列阈值**（`'5'` / `'4'` / `'3'` / `'0'`，`'0'` = 停用重要度路径）。走 `PREF_OVERLAP_KEYS` 的本课 / 全局作用域（作用域表随全局偏好共享，切科不变），非法值回退 `'4'` |
+| `quizCfg` | `{ cards: {…}, wrong: {…} }` | **自测配置**，按来源分开存（知识卡 / 错题）。每份 `{ count, cats, diff, mastery }`，缺省 `{ count: 10, cats: [], diff: [1, 5], mastery: [0, 100] }`：`count` 取整夹 1–50；`cats` 只保留非空字符串并去重（分类白名单属学科层知识，store 层不校验，读取侧 `quizSanitizeConfig` 会用当前科 `CATS` 再净化一次）；**`diff` 是知识卡难度标签 ★1–★5 的区间**（t19 起，不再是 FSRS 记忆难度 D）：写入侧夹 1–5（`src/quiz.mjs:247-248` 的 `QUIZ_DIFF_MIN`/`QUIZ_DIFF_MAX`，缺省 `QUIZ_DEFAULT_DIFF = 3` 见 `:251`），读取/导入侧 `src/store.mjs:299-305`/`:305-323` 同样夹 1–5 并按 `storedQuizRange(…, 1, 5, [1, 5])` 补齐——**旧档按新上界夹取迁移**（`[1, 10]` → `[1, 5]`、`[3, 7]` → `[3, 5]`），`normalizeDB` 与 `importDB` 共用同一净化器、结果一致；`mastery` 夹 0–100，区间逆序自动交换。形状由 `storeQuizCfg` / `storeQuizCfgOne` 定义 |
 
 `targetH` 已迁移为 `targetS`（勿再写入）。
 
@@ -313,10 +351,10 @@
 | 结构：重复 id / META 缺失 / REL·EXAMPLE 断裂 / 非法 cat | `check_data` | **ERR** |
 | 散文 `**` / `$` 未成对（剥 `~~~` 后） | `check_data` | **WARN**（不致 exit 1） |
 | 渲染后 katex-error / 残留 `\textbf`·`\n` 等命令 / 字面 `**` | `check_render` | **ERR** |
-| 题库：`BANK_FILES` 未挂载 `window.BANK.<subj>` / `id` 与文件名不符 / 缺 `name`·`sourceNote` / `types`·`questions` 为空 | `check_data`（`BANK_FILES` 见 `tools/check_data.mjs:35`） | **ERR** |
-| 题库：题目 id 重复；缺 `stem`/`answer`/`year`/`no`/`type`/`tags`/`school`/`src`；`star` 非 1–5 整数；`type` 不在 `types` 内；`tags` 不是真实卡 id；`src.file`·`src.no` 缺失 | `check_data`（标签池 = 该科真实卡 id，故要求 `window.SUBJECTS` 先加载） | **ERR** |
-| 题库：`traps`/`hint` **存在但为空串或非字符串**（`traps`/`hint` 为**条件必需**（t58）：来源没有对应内容时整个字段省略——缺失合法，不得编造、不得写空串占位） | `check_data`（判定 `tools/check_data.mjs:220-224`，`for (const fld of ['traps', 'hint'])`；反证 `backup/scratch/bank-validator/prove-conditional.mjs`） | **ERR**（exit 1） |
-| 题库：`school` 缺失/空、`school` 不含 `year`、`school` 与 `src.file` 不同源（`SRC_SCHOOL_RULES`：JYSG 真题册 → **13 院校组之一**（`oneOf` 语义＝school 必须同时命中某一组的全部关键词，命中 0 组报一条 ERR 并点名组清单；组清单 `JYSG_SCHOOL_GROUPS` 内联在 `tools/check_data.mjs:40-54`，取自 `docs/refs/statq.json` 的 `groups`）；数学三解析册 → 必含「数学三」；光华历年真题-修订版（微观）→ 必含「光华」+「431」） | `check_data`（`SRC_SCHOOL_RULES` 见 `tools/check_data.mjs:58-61`、应用处 `:265-278`；同源关键词只取自来源册题块标题，不容许猜测/泛指；反证 17 例见 `backup/scratch/bank-statq/check-src-rule.mjs`，日志 `src-rule-proof.txt`） | **ERR** |
+| 题库：`BANK_FILES` 未挂载 `window.BANK.<subj>` / `id` 与文件名不符 / 缺 `name`·`sourceNote` / `types`·`questions` 为空 | `check_data`（`BANK_FILES` 见 `tools/check_data.mjs:36`） | **ERR** |
+| 题库：题目 id 重复；缺 `stem`/`answer`/`year`/`no`/`type`/`tags`/`school`/`src`；`star` 非 1–5 整数；`type` 不在 `types` 内；`tags` 不是真实卡 id（含跨科标签前缀写错或目标卡不存在）；`src.file`·`src.no` 缺失 | `check_data`（标签池 = 本科目真实卡 id；`stats:<id>` 按前缀到对应科目池校验，故要求 `window.SUBJECTS` 先加载） | **ERR** |
+| 题库：`traps`/`hint` **存在但为空串或非字符串**（`traps`/`hint` 为**条件必需**（t58）：来源没有对应内容时整个字段省略——缺失合法，不得编造、不得写空串占位） | `check_data`（判定 `tools/check_data.mjs:225-229`，`for (const fld of ['traps', 'hint'])`；反证 `backup/scratch/bank-validator/prove-conditional.mjs`） | **ERR**（exit 1） |
+| 题库：`school` 缺失/空、`school` 不含 `year`、`school` 与 `src.file` 不同源（`SRC_SCHOOL_RULES`：JYSG 真题册 → **13 院校组之一**（`oneOf` 语义＝school 必须同时命中某一组的全部关键词，命中 0 组报一条 ERR 并点名组清单；组清单 `JYSG_SCHOOL_GROUPS` 内联在 `tools/check_data.mjs:41-55`，取自 `docs/refs/statq.json` 的 `groups`）；数学三解析册 → 必含「数学三」；光华历年真题-修订版（微观）→ 必含「光华」+「431」） | `check_data`（`SRC_SCHOOL_RULES` 见 `tools/check_data.mjs:59-62`、应用处 `:265-278`；同源关键词只取自来源册题块标题，不容许猜测/泛指；反证 17 例见 `backup/scratch/bank-statq/check-src-rule.mjs`，日志 `src-rule-proof.txt`） | **ERR** |
 | 题库：`src.file` 未被同源规则覆盖；`school` 年份与 `src.file` 四位年份不一致 | `check_data` | **WARN**（不致 exit 1） |
 | 题库：同一年同一份卷子出现两种 `school` 写法（先规范化全角/空白/连接符与「入学统一考试↔招生考试」，再按 `(sid, year, 规范化 school)` 分组，同组 ≥2 种原文即 ERR 并打印两种原文与各自题 id） | `check_data`（「题源一致性」段；反证可把 `ATHENA_DATA_DIR` 指向临时副本） | **ERR**（exit 1） |
 | 题库：题型 key 重复、题型缺 `name`·`def`·`judge`·`sample` | `check_data` | **ERR** |
@@ -324,7 +362,7 @@
 | 题库：题干·解析·陷阱·提示泄漏内部编号 / `**`·`$` 未成对 | `check_data` | **ERR** / **WARN** |
 | 题库：数学三答案被改写（选择题字母与期望表不符 / 填空·解答题的结论锚点丢失）、新增或删除 math3 题未同步补期望表、选择题选项数不为 4、填空/解答题带了选项 | `tests/bank.test.mjs`（期望表 `tests/fixtures/bank-answer-manifest.json`，181 条 = choice 118 + fill 63，守卫 `:726-760`（口径注释 `:721-725`）；`letterOf()` 正则 `:717`） | **ERR**（`node --test` 失败） |
 | 题库：界面选项字母 / 「答案：X」标识与 `answer` 派生结果不一致（含无 `options` 的题不得出现标识） | `tests/bank.test.mjs`（渲染管线贯通 `:1824`、选择题标识 `:1894`） | **ERR**（`node --test` 失败） |
-| 题库：题量掉到下限以下（math3 < 418 / econ < 341 / stats < 337 / 合计 < 1096） | `tests/bank.test.mjs`（`MIN_QUESTIONS` `:97`、`MIN_TOTAL` `:98`；t49 按 2.2.0 入库量上调、t54 再按统计 +76 题上调、t62 按微观 13 张新卡派生 176/769、t67 按统计跨来源判重删 2 条同源重复题下调为 260/767、**t74/T142 按统计合卷题小问级不重复收录（抑制 3 条 `cv-st-*` 派生题）下调为 257/764，并把 `MIN_TOTAL` 改为由三科求和派生**、**T149 数学三同题不重复收录（抑制 23 条 `cv-m3-*` 派生题）后实际为 363/335/257 与 955——下限仍是护栏，未随之下调**、**T160 补例题后统计派生题 167→201（三科实际 363/335/371、合计 1069），`MIN_QUESTIONS.stats` 上调为 330；T161 数院 431 九年卷 80 题入库后统计真题侧 90→170、`yearRows` 基线 445→525**、**W3-j 按「数学三每年 23/22 题」标准复核并压制 5 条卡片↔卡片同题派生题后 math3 487 / 合计 1234，下限同步下调；W3-k 补录数学三 2026 卷 22 题后 math3 509 / 合计 1256，下限同步上调**、**W3-l 按用户裁定「凡与同年真题 coverRatio ≥ 0.25 的卡片派生题一律压制」后 math3 418 / econ 341 / stats 337 / 合计 1096（派生 478 → 318、subOf 245），下限同步下调**） | **ERR**（2.2.0 全量入库后应上调；下限是护栏，不是对现实的固定描述） |
+| 题库：题量掉到下限以下（math3 < 380 / econ < 200 / stats < 190 / 合计 < 770） | `tests/bank.test.mjs` 的 `MIN_QUESTIONS` / `MIN_TOTAL`（由三科求和派生）；T201 删除派生题后下限按真题侧实际量重设 | **ERR** |
 | 题库：`subOf` 标记不成立——例题标了「已被某条 year 真题覆盖」但缺 `id`/`item`、`subOf.id` 不在本科题库、指向卡片派生题、或声明压制后题库仍收录该卡片派生题 | `tools/check_data.mjs`（subOf 段；计数输出 `小问级不重复收录(subOf 压制)`）+ `tests/bank.test.mjs:433` 不变量用例（三科；`subOf` 目标必须是覆盖该例题的最高覆盖 year 题且 ≥ 0.25；未标记的 `origin==='card'` 行对任何 year 行覆盖 < 0.9） | **ERR** / `node --test` 失败 |
 | 题库：学生可见字段（`stem`/`answer`/`traps`/`hint`/`altAnswer`/`options`）里出现开发痕迹（裁片、`backup/`、`scratch/`、参考文件路径、`.png`/`.jpg` 等） | `tests/bank.test.mjs:1174`（唯一允许的例外是 econ 的「答案待批」占位，条数只许减少） | **ERR**（`node --test` 失败） |
 | 加粗 `\textbf{}` 与 `**…**` 勿混用 | 风格约定（`AGENTS.md`） | 无工具强制 |
@@ -350,3 +388,29 @@
 行动侧同步载荷字段：`act`（`athena_act_v1`）/ `habitGroups` / `focus` / `mile` / `settings`；`updatedAt` 为组装时刻（`Date.now()`），合并取两端 max。老云端载荷缺少 `mile` 字段时按空结构 `{ hits: [] }` 处理（不抛错），完全下载时与其他行动键同语义单向覆盖。
 
 详见 ACT.md。
+
+---
+
+> 本文件只保留现行数据形状。历史派单、实测基线与过程记录不作为现行依据（见 `AGENTS.md` §6）；卡片粒度见 `CARD-STANDARD.md`，提问 / 队列 / 关联 / 内容批次 / 构建 / 功能模块的权威文档见 `AGENTS.md` §2。
+
+
+
+---
+
+## 卡片整体类型（`ctype`）
+
+卡片可带一个可选字段 `ctype`，标明这张卡属于哪一类知识；缺省时由 `src/relations.mjs` 的 `cardTypeOf(card, metaPhrase)` 按标题与检索短语判定。合法值六类：
+
+| ctype | 含义 |
+| --- | --- |
+| `concept` | 概念 / 定义 |
+| `formula` | 公式 / 恒等式 |
+| `theorem` | 定理 / 性质 / 规律 |
+| `distinction` | 辨析 / 易混 |
+| `procedure` | 做题程序 / 方法流程 |
+| `application` | 应用 / 题型 |
+
+- 类型是**卡间属性**，不是卡片内部的内容槽位：只用于同类易混聚类、反预热分组键 `章节 | 类型 | 模板前缀`、知识网络节点着色。
+- 不用来生成卡片内容，不改变提问方式。
+- **程序类卡片**显式标 `ctype: 'procedure'`，与概念卡一样参与正常调度与间隔；完整通用流程拆成独立程序卡，以 `方法` 边连回原卡，内容是跨题目通用的动作顺序，不含具体题目、数值、年份或题号。
+- 类型判定规则与关系词表的唯一真源是 `src/relations.mjs`；护栏见 `tests/relations.test.mjs`。

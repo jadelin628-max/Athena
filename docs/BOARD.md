@@ -52,6 +52,41 @@
 
 ## 当前轮次
 
+### T235 2.5.0 发布收口（2026-12-04）
+
+- 状态: **completed**
+- 依据: 用户确认「现在发 2.5.0」——先做发布前体检，再整理提交与升版。
+
+### 一、发布前体检（实测）
+
+- 闸门：`npm test` 550/550、`npm run check` 全绿、`check:render` 4047 卡 / 24245 字段 / 0 问题。
+- 窄屏 390×844：首页 / 学习 / 浏览 / 题库四视图 `scrollWidth === innerWidth`，无横向溢出、无控制台异常。
+- 无题库科目（政治）进题库显示明确空态，不误挂「无真题」；`bankRefIndex` 对该科返回 null，角标判定为「未知」而非「无」。
+- 发现的发布面问题：工作树积了 87 改 + 33 新增未提交（2.4.3 之后 54 个任务全压在一起）；`package.json` 仍列着已删除的 `tests/beginner.test.mjs`（`node --test` 静默跳过，闸门没抓到）。
+
+### 二、清理与升版
+
+- `package.json` 移除残留测试项；`tests/build.test.mjs` 新增守卫「test 清单与 `tests/` 目录双向一致」，删测试不删清单即判红（含重复项检查）。
+- 七处升 `2.5.0`：app.js / CHANGELOG 最新 / sw.js `ms3-v155` / index.html `?v=116` / package.json / tauri.conf.json / dist/app.js。
+- `src/app.mjs` 的 CHANGELOG 新增 2.5.0 七条（知识网络 / 重要度队列 / 建构环与提取任务 / 题库多标签 / 内容与规模 / 卡面文本层 / 修复），`node tools/changelog.mjs` 生成 `CHANGELOG.md`（129 个版本条目）。
+- 删除 `tools/bank-link-audit.cjs`（早期 CJS 原型，正式版为 .mjs，留着会两份实现漂移）。
+
+### 三、提交（3 个逻辑提交，未 push）
+
+| 提交 | 范围 | 文件数 |
+|---|---|---:|
+| `95aae0f` feat(2.5.0) | src / data / tests / tools / assets / style.css | 90 |
+| `6e38c5a` docs(2.5.0) | docs / AGENTS / README | 17 |
+| `1e8553c` chore(release) | app.js / CHANGELOG.md / sw.js / index.html / package.json / tauri.conf.json | 6 |
+
+构建幂等复验：`npm run build` 后 `git status` 为空。
+
+### 四、未做（用户可决定）
+
+- **未 push**：GitHub Pages 上线需推送，等确认。
+- 25 科无重要度表（政治 / 行测 / 申论 962 卡重点队列恒空）——生成器 `SUBS` 硬编码 3 科且 `load()` 要求有题库；建议 2.5.1。
+- 数三 32 张 5★ 公式卡零引用——公式在解析里是表达式不是卡片名；建议改口径（按章节/题型归属，或公式卡不显示「无真题」）。
+- 首屏 30 个 data 文件约 5 MB、浏览页无虚拟化——下一个性能点。
 ### T234 题库 ↔ 知识点多标签审查（2026-12-04）
 
 - 状态: **completed**

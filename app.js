@@ -536,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.3';
+  const VERSION = '2.5.4';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.4', date: '2026-12', items: ["卡面段落层级（T239）：分条前的综述句、以及整段只有一句话的段落改为**顶格**书写，与二级标签同一起点——之前它们和普通正文一样缩进两格，读起来像「另起一段的正文」，综述和它下面 ①②③ 的从属关系反而看不出来。全库 4047 卡里 23% 的段落属于这两类，其余多句段落仍保留首行缩进", "卡面元标签清理（T239）：「反例 / 应用 / 原理 / 用途 / 用法 / 示例 / 说明 / 补充 / 注意 / 提示 / 备注 / 小结 / 总结 / 延伸 / 拓展 / 背景 / 来源」这类只说「这段属于哪一类」、不提供知识内容的二级标签整行剥离——只删标签、内容保留；句中出现的「这是一个反例：…」不动。全库 31 处清零（如「压缩映射原理」的 `**原理**：`、「古诺模型」的 `**注意**：`）", "公式附注并入灰底框（T239）：块公式后面紧跟的「其中… / 式中… / 此处… / 上式…」是公式自身的符号说明，现在收进同一个灰底框、字号缩到 0.86em、上方加一条虚线分隔，与正文知识点区分开；例如「二重积分·直角坐标」的 `D 为 X 型区域：a ≤ x ≤ b, φ₁(x) ≤ y ≤ φ₂(x)` 不再单独占一段"] },
+    { v: '2.5.4', date: '2026-12', items: ["卡面段落层级（T239）：分条前的综述句、以及整段只有一句话的段落改为**顶格**书写，与二级标签同一起点——之前它们和普通正文一样缩进两格，读起来像「另起一段的正文」，综述和它下面 ①②③ 的从属关系反而看不出来。全库 4047 卡里 23% 的段落属于这两类，其余多句段落仍保留首行缩进", "卡面元标签清理（T239）：「反例 / 应用 / 原理 / 用途 / 用法 / 示例 / 说明 / 补充 / 注意 / 提示 / 备注 / 小结 / 总结 / 延伸 / 拓展 / 背景 / 来源」这类只说「这段属于哪一类」、不提供知识内容的二级标签整行剥离——只删标签、内容保留；句中出现的「这是一个反例：…」不动。全库 31 处清零（如「压缩映射原理」的 `**原理**：`、「古诺模型」的 `**注意**：`）", "公式附注并入灰底框（T239）：块公式后面紧跟的「其中… / 式中… / 此处… / 上式…」是公式自身的符号说明，现在收进同一个灰底框、字号缩到 0.86em、上方加一条虚线分隔，与正文知识点区分开；例如「二重积分·直角坐标」的 `D 为 X 型区域：a ≤ x ≤ b, φ₁(x) ≤ y ≤ φ₂(x)` 不再单独占一段"] },
     { v: '2.5.3', date: '2026-12', items: ["知识网络看得更细（T238）：缩放上限从 3.4 倍提到 12 倍，节点半径改为随缩放亚线性增长（pow 0.62，12 倍时约 4.6 倍）——原来半径封顶 1.8 倍，放大到 3 倍以上节点就不再变大，小知识点永远是一个点；节点名从 canvas 文本改为独立 DOM 层 + KaTeX 渲染，公式不再被压成 a/b 这类 Unicode 近似（`∫ dx/(1−x²)`、`e^x−1 ~ x` 都是真排版），标签数量随缩放增加（默认 14 → 1.8 倍 110 → 3 倍 220 → 6 倍 400），只显示视口内节点并做矩形避让；静止 320 ms 后按真实宽度重测，边界不再把标签切半截。实测 430×932 捏合 6 倍：24 个可见节点全部有名字、6 个含公式，帧间隔 17.3 ms（约 58 fps）", "知识网络全屏恢复节点信息（T238）：上一版把 `.net-panel` 与 `.net-hover` 一起隐藏，全屏下点击节点毫无反应。现在点击弹出关联面板（贴右下角、最高 56vh，含知识点内容与关联列表，「进入卡片」可直达），桌面悬停仍显示提示；标题、模式切换、重置、筛选、图例、统计仍全部隐藏"] },
     { v: '2.5.3', date: '2026-12', items: ["知识网络看得更细（T238）：缩放上限从 3.4 倍提到 12 倍，节点半径改为随缩放亚线性增长（pow 0.62，12 倍时约 4.6 倍）——原来半径封顶 1.8 倍，放大到 3 倍以上节点就不再变大，小知识点永远是一个点；节点名从 canvas 文本改为独立 DOM 层 + KaTeX 渲染，公式不再被压成 a/b 这类 Unicode 近似（`∫ dx/(1−x²)`、`e^x−1 ~ x` 都是真排版），标签数量随缩放增加（默认 14 → 1.8 倍 110 → 3 倍 220 → 6 倍 400），只显示视口内节点并做矩形避让；静止 320 ms 后按真实宽度重测，边界不再把标签切半截。实测 430×932 捏合 6 倍：24 个可见节点全部有名字、6 个含公式，帧间隔 17.3 ms（约 58 fps）", "知识网络全屏恢复节点信息（T238）：上一版把 `.net-panel` 与 `.net-hover` 一起隐藏，全屏下点击节点毫无反应。现在点击弹出关联面板（贴右下角、最高 56vh，含知识点内容与关联列表，「进入卡片」可直达），桌面悬停仍显示提示；标题、模式切换、重置、筛选、图例、统计仍全部隐藏"] },
     { v: '2.5.2', date: '2026-12', items: ["重要度算法按科目类型分权重（T237）：学业·有题库（数学三 / 微观 / 统计）仍是「真题 30% + 网络中心性 30% + 关联数 15% + 类型 15% + 章节 10%」；学业·无题库（政治 / 行测 / 申论 / 英语 / 会计 / 金融 / 管理）没有考频这一维，改为「网络中心性 38% + 关联 15% + 类型 15% + 章节 32%」；技能（编程 7 科）把程序卡权重从 0.7 提到 1.0、章节 30%；语言（日 / 法 / 西 / 韩）章节 40%——词汇与句型是地基；兴趣（音乐 / 诗歌 / 四书 / 社会 / 五经）网络中心性 45%、章节 20%，只按「越基础越先学」排。`data/importance.js` 从 3 科扩到全部 28 科（163 KB → 507 KB），政治 / 行测 / 申论等 25 科的重点队列不再恒空——实测政治 76 张（5★ 26 + 4★ 50）、法语 27 张。另修：`importanceThreshold()` 读到空值时被 `Number(null) === 0` 当成「关闭该路径」，缺省值在部分环境失效", "重点队列去掉 24 张上限：阈值定的是「多重要才算重点」，不是「重点只留 N 张」。现在按分数降序全部入队，实测数学三 147 张、政治 76 张、法语 27 张；设置页该项文案改为「不设数量上限」", "知识网络移动端适配：双指捏合缩放（2D 改 zoom、3D 改相机距离），单指仍是拖动 / 旋转；触摸被系统手势打断时会清掉指针基准，捏合结束不会误选节点。全屏精简为「只剩画布 + 退出按钮」——标题、2D/3D/树状切换、重置视角、章节筛选、图例、统计条、节点面板全部隐藏，退出按钮浮在右上角（44×44 触控区、半透明毛玻璃底），画布真正铺满视口；顺手删掉全屏样式里重复的一整段", "Service Worker 预缓存修正：预缓存清单写的是 `./app.js`（无 query），页面请求带 `?v=`，Cache API 把两者当不同 key——预缓存实际从未命中，离线首开一直靠运行时缓存兜着。现在预缓存逐条 `cache: 'reload'` 强制回源（避免命中 HTTP 缓存把旧文件存进来），静态资源匹配加 `ignoreSearch`，回写只存规范 URL（不再每发一版就多一份只有 query 不同的副本）。实测断网重载后 28 科全部可用。CI 的 actions/checkout 与 setup-node 升到 v5，消除 Node 20 弃用告警"] },
@@ -1077,8 +1079,23 @@ function importanceDetail(id, sid) {
     return line;
   }
 
+  // 「反例 / 应用 / 原理 / 用途 / 说明…」这类标签说的是「这段属于哪一类」，
+  // 不提供任何知识内容，却把正文切成一块块。只剥行首标签、保留内容；
+  // 句中出现的（「这是一个反例：…」）不动，那是正常叙述。
+  function ansStripMetaLabels(str) {
+    const META = '反例|应用|原理|示例|例子|说明|补充|注意|提示|备注|小结|总结|延伸|拓展|背景|来源|用途|用法';
+    const whole = new RegExp('(^|\\n)[ \\t]*\\*\\*(' + META + ')\\*\\*[ \\t]*[：:][ \\t]*(?=\\n|$)', 'g');
+    const inline = new RegExp('(^|\\n)[ \\t]*\\*\\*(' + META + ')\\*\\*[ \\t]*[：:][ \\t]*', 'g');
+    // 代码块要原样保留（里面可能有同形的加粗文本）
+    const parts = String(str).split(/(~~~[\s\S]*?~~~)/);
+    return parts.map(function (p, i) {
+      if (i % 2 === 1) return p;
+      return p.replace(whole, '$1').replace(inline, '$1');
+    }).join('');
+  }
+
   function normalizeAnswerText(str) {
-    return ansNormalizeListMarkers(ansStripRetiredModules(str));
+    return ansNormalizeListMarkers(ansStripMetaLabels(ansStripRetiredModules(str)));
   }
 
   // 答案分段总入口：①/（n）分点优先，其余按标签/空行/长句再分
@@ -3345,7 +3362,20 @@ function constructEnsure(sid, seedIds, t) {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(apply);
   }
   // 散文段渲染：KaTeX + 分段可视化（①分点 / 结构标签 / 空行段落）
-  function makeAnsBlock(b) {
+  // 顶格：① 后面跟分条 → 这段是综述；② 整段只有一句话 → 首行缩进没有分段意义。
+  // 两种情况都按二级标签的起点书写（text-indent: 0），否则会读成「另起一段的正文」。
+  function ansWantFlush(b, next) {
+    if (!b || b.type === 'label') return false;
+    const raw = String(b.content || '')
+      .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+      .replace(/\$[^$]*\$/g, ' ')
+      .trim();
+    if (!raw) return false;
+    if (next && next.type === 'point') return true;
+    return (raw.match(/[。！？]/g) || []).length <= 1;
+  }
+
+  function makeAnsBlock(b, next) {
     const d = document.createElement('div');
     if (b.type === 'point') {
       d.className = 'ans-point';
@@ -3398,6 +3428,7 @@ function constructEnsure(sid, seedIds, t) {
       d.className = 'ans-para';
       // 无序列表行（- / • 开头）单独给悬挂缩进，避免折行后与圆点对齐错位
       if (/^[ \t]*[-•·]\s/m.test(b.content)) d.className += ' ans-list';
+      if (ansWantFlush(b, next)) d.className += ' ans-flush';
     }
     renderInto(d, b.content);
     return d;
@@ -3406,7 +3437,7 @@ function constructEnsure(sid, seedIds, t) {
     if (typeof window.katex !== 'undefined' && window.katex.render) {
       const blocks = splitAnswerBlocks(String(str));
       if (blocks.length > 1) {
-        blocks.forEach(function (b) { el.appendChild(makeAnsBlock(b)); });
+        blocks.forEach(function (b, bi) { el.appendChild(makeAnsBlock(b, blocks[bi + 1])); });
       } else if (blocks.length === 1 && blocks[0].type === 'label') {
         // 单标签块（如 ~~~ 隔开的 **规则**：/ **活用限制**：）也保留视觉块
         el.appendChild(makeAnsBlock(blocks[0]));
@@ -3486,8 +3517,31 @@ function constructEnsure(sid, seedIds, t) {
         box.className = block ? 'kx-block' : 'kx-inline';
         try { window.katex.render(body, box, { displayMode: block, throwOnError: false }); }
         catch (e) { box.textContent = body; }
-        el.appendChild(box);
         i = end + 2;
+        // 块公式后面紧跟的「其中… / 式中…」是公式自身的附注，不是新知识点：
+        // 收进同一个灰底框、字号缩小，与正文分开。以前它另起一段，读者会当成新内容。
+        if (block) {
+          const tail = str.slice(i);
+          const m = /^[ \t]*\n?[ \t]*(其中|式中|此处|这里|上式|该式|此式|注[：:]|（其中|\(其中)/.exec(tail);
+          if (m) {
+            const from = i + m[0].length;
+            let j = from;
+            while (j < n) {
+              if (str[j] === '$' && str[j + 1] === '$') break;   // 下一块公式
+              if (str[j] === '\n' && str[j + 1] === '\n') break; // 空行 = 新段落
+              j++;
+            }
+            const noteText = str.slice(from, j).trim();
+            if (noteText) {
+              const note = document.createElement('div');
+              note.className = 'kx-note';
+              renderInto(note, noteText);
+              box.appendChild(note);
+              i = j;
+            }
+          }
+        }
+        el.appendChild(box);
         continue;
       }
       // 2) 行内公式 $...$

@@ -213,6 +213,17 @@ test('T222 任意加粗主题都按标签行起块（折行对齐正文首字）
   assert.equal(bs[0].label, '自定义主题');
 });
 
+test('T239：行首元标签整行剥离，句中同形文本保留', () => {
+  const one = normalizeAnswerText('**反例**：若 $a>b$ 则结论不成立。');
+  assert.ok(!one.includes('**反例**'), '行首标签被剥离');
+  assert.ok(one.includes('若 $a>b$'), '内容保留');
+  const two = normalizeAnswerText('这是一个反例：说明条件不可省。');
+  assert.ok(two.includes('这是一个反例：'), '句中出现的保留（那是正常叙述）');
+  const three = normalizeAnswerText('前提一。\n**原理**：由介值定理可得。');
+  assert.ok(!three.includes('**原理**'), '换行后的行首标签也剥离');
+  assert.ok(three.includes('由介值定理可得'), '内容仍在');
+});
+
 test('T223 同行并列知识自动分行：三条以上用；并列时拆成 ①②③', () => {
   const out = normalizeAnswerText('$MP>AP$ 时 AP 上升；$MP<AP$ 时 AP 下降；$MP=AP$ 时 AP 最大。');
   assert.deepEqual(out.split('\n'), [

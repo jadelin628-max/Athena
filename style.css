@@ -656,6 +656,17 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 /* T223：纯说明段（无标签、非分点）首行缩进两字，和分点/标签行区分开，
    不再让句段看起来像「没排版的补充文字」。 */
 .ans-para:not(.ans-label-row):not(.ans-list) { text-indent: 2em; }
+/* 顶格：分条前的综述句、以及整段只有一句话的段落——按二级标签的起点写，
+   否则首行缩进会把它读成「另起一段的正文」。 */
+.ans-para.ans-flush:not(.ans-label-row):not(.ans-list) { text-indent: 0; }
+/* 公式自身的附注（其中…/式中…）：收进灰底框，字号缩小，与正文区分 */
+.kx-note {
+  margin-top: 7px; padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 72%, transparent);
+  font-size: .86em; line-height: 1.75;
+  color: var(--text-muted); text-indent: 0;
+}
+.kx-note .katex { font-size: 1em; }
 /* 块公式在正文列内不再左右撑满整行，避免把标签列挤成空白 */
 .ans-label-body > .kx-block:first-child { margin-top: 0; }
 .ans-para + .ans-para { margin-top: 12px; }

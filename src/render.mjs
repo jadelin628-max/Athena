@@ -38,7 +38,20 @@
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(apply);
   }
   // 散文段渲染：KaTeX + 分段可视化（①分点 / 结构标签 / 空行段落）
-  function makeAnsBlock(b) {
+  // 顶格：① 后面跟分条 → 这段是综述；② 整段只有一句话 → 首行缩进没有分段意义。
+  // 两种情况都按二级标签的起点书写（text-indent: 0），否则会读成「另起一段的正文」。
+  function ansWantFlush(b, next) {
+    if (!b || b.type === 'label') return false;
+    const raw = String(b.content || '')
+      .replace(/\$\$[\s\S]*?\$\$/g, ' ')
+      .replace(/\$[^$]*\$/g, ' ')
+      .trim();
+    if (!raw) return false;
+    if (next && next.type === 'point') return true;
+    return (raw.match(/[。！？]/g) || []).length <= 1;
+  }
+
+  function makeAnsBlock(b, next) {
     const d = document.createElement('div');
     if (b.type === 'point') {
       d.className = 'ans-point';
@@ -91,6 +104,7 @@
       d.className = 'ans-para';
       // 无序列表行（- / • 开头）单独给悬挂缩进，避免折行后与圆点对齐错位
       if (/^[ \t]*[-•·]\s/m.test(b.content)) d.className += ' ans-list';
+      if (ansWantFlush(b, next)) d.className += ' ans-flush';
     }
     renderInto(d, b.content);
     return d;
@@ -99,7 +113,7 @@
     if (typeof window.katex !== 'undefined' && window.katex.render) {
       const blocks = splitAnswerBlocks(String(str));
       if (blocks.length > 1) {
-        blocks.forEach(function (b) { el.appendChild(makeAnsBlock(b)); });
+        blocks.forEach(function (b, bi) { el.appendChild(makeAnsBlock(b, blocks[bi + 1])); });
       } else if (blocks.length === 1 && blocks[0].type === 'label') {
         // 单标签块（如 ~~~ 隔开的 **规则**：/ **活用限制**：）也保留视觉块
         el.appendChild(makeAnsBlock(blocks[0]));
@@ -179,8 +193,31 @@
         box.className = block ? 'kx-block' : 'kx-inline';
         try { window.katex.render(body, box, { displayMode: block, throwOnError: false }); }
         catch (e) { box.textContent = body; }
-        el.appendChild(box);
         i = end + 2;
+        // 块公式后面紧跟的「其中… / 式中…」是公式自身的附注，不是新知识点：
+        // 收进同一个灰底框、字号缩小，与正文分开。以前它另起一段，读者会当成新内容。
+        if (block) {
+          const tail = str.slice(i);
+          const m = /^[ \t]*\n?[ \t]*(其中|式中|此处|这里|上式|该式|此式|注[：:]|（其中|\(其中)/.exec(tail);
+          if (m) {
+            const from = i + m[0].length;
+            let j = from;
+            while (j < n) {
+              if (str[j] === '$' && str[j + 1] === '$') break;   // 下一块公式
+              if (str[j] === '\n' && str[j + 1] === '\n') break; // 空行 = 新段落
+              j++;
+            }
+            const noteText = str.slice(from, j).trim();
+            if (noteText) {
+              const note = document.createElement('div');
+              note.className = 'kx-note';
+              renderInto(note, noteText);
+              box.appendChild(note);
+              i = j;
+            }
+          }
+        }
+        el.appendChild(box);
         continue;
       }
       // 2) 行内公式 $...$

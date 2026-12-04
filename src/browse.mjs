@@ -1544,11 +1544,12 @@
     backBox.appendChild(structModulesView(q, ''));
     cardEl.appendChild(backBox);
 
-    const hint = el('div', 'hint muted' + (reviewed ? '' : ' hidden'),
-      reviewed
-        ? (pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。')
-        : '先独立回忆，再点「显示答案」一次看全答案；按能否独立想起评分。');
-    cardEl.appendChild(hint);
+    // 卡片正面不再渲染「先独立回忆，再点『显示答案』…」提示（按用户要求删除）。
+    // 已复习卡片的状态说明仍保留 —— 那是「答案已展示，点『回到当前卡片』继续」这类操作指引。
+    if (reviewed) {
+      cardEl.appendChild(el('div', 'hint muted',
+        pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。'));
+    }
 
     // 笔记模块置于真题/相关知识点模块之前
     const notesBox = el('div', 'notes-box' + (reviewed ? '' : ' hidden'));
@@ -1631,7 +1632,11 @@
     }
     const ex = app.querySelector('.extras');
     if (ex) ex.classList.remove('hidden');
-    app.querySelector('.hint').classList.remove('hidden');
+    // 提示已按要求从卡片正面删除，未复习卡片不再有 .hint 元素；
+    // 已复习卡片的 .hint 本身不带 hidden，无需在此展开。必须判空，
+    // 否则 null.classList 抛错会中断本函数，后面「隐藏 controls / 显示四档评分」都不执行。
+    const hintEl = app.querySelector('.hint');
+    if (hintEl) hintEl.classList.remove('hidden');
     const nb = app.querySelector('.notes-box');
     if (nb) nb.classList.remove('hidden');
     const mem = app.querySelector('.memory-box');

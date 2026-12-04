@@ -79,6 +79,14 @@
   --warn: #F59E0B;
   --danger: #EF4444;
 
+  /* 四档评分文字色：四档同等视觉权重（都是「淡底 + 描边 + 彩色字」），
+     文字色随主题走以保证亮暗都 ≥4.5:1 —— 评分是 FSRS 的输入，档位看不清会污染调度。
+     不用实心填充：独占填充会把某一档暗示成「推荐项」，造成自评偏差。 */
+  --rate-again: #B42318;
+  --rate-hard: #A01E5C;
+  --rate-good: #1D4ED8;
+  --rate-easy: #067647;
+
   /* 几何与动效（ACT §1.2） */
   --radius: 12px;
   --radius-sm: 8px;
@@ -113,6 +121,11 @@
   --ok: #34D399;
   --warn: #FBBF24;
   --danger: #F87171;
+  /* 四档评分文字色（暗色）：原 .r1/.r2 硬编码 #9F1239/#1E40AF 在暗底上仅 2.09/1.89:1 */
+  --rate-again: #FCA5A5;
+  --rate-hard: #F9A8D4;
+  --rate-good: #93C5FD;
+  --rate-easy: #6EE7B7;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
   --shadow: 0 1px 3px rgba(0, 0, 0, .35);
 }
@@ -206,6 +219,10 @@ h4 { font-size: var(--text-md); }
   padding: 12px 12px 4px; font-size: 11.5px; color: var(--text-faint);
   border-top: 1px solid var(--border); margin-top: 8px;
 }
+/* 页脚主题名随实际主题切换：原先写死「亮色蓝粉」，暗色下仍显示「亮色」 */
+.sidebar-foot .foot-dark { display: none; }
+[data-theme="dark"] .sidebar-foot .foot-light { display: none; }
+[data-theme="dark"] .sidebar-foot .foot-dark { display: inline; }
 
 /* 头部 */
 header {
@@ -261,6 +278,9 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
   position: sticky; z-index: 15; /* 吸顶：top 由 JS 按 header 高度设置（renderSubnav） */
 }
 .sub-btn { padding: 7px 13px; font-size: 13px; min-height: 34px; }
+/* 二级导航项禁止折行：中文的 min-content 宽度只有 1 个字，
+   缺这两条时 flex-shrink 会把按钮压到最小内容宽度，六个 tab 逐字竖排。 */
+.sub-btn, .nav-btn, .module-tab { white-space: nowrap; flex: none; }
 .dock { display: none; }
 .subject-dd { position: relative; }
 .subject-dd-current {
@@ -462,10 +482,23 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .btn.rate { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .rate-prev { font-size: 11px; opacity: .82; font-weight: 600; }
 .rate { font-weight: 600; border-width: 1.5px; }
-.r0 { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--bg-elevated)); }
-.r1 { color: #9F1239; border-color: color-mix(in srgb, var(--accent-2) 35%, var(--border)); background: color-mix(in srgb, var(--accent-2) 10%, var(--bg-elevated)); }
-.r2 { color: #1E40AF; border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); background: color-mix(in srgb, var(--accent) 10%, var(--bg-elevated)); }
-.r3 { color: #fff; border-color: transparent; background: var(--accent); }
+/* 四档：同等视觉权重（淡底 + 描边 + 彩色字），只用色相区分。
+   不给任何一档实心填充 —— 「简单」独占填充会把它暗示成推荐项，
+   自评偏向 Easy 会拉长间隔、损害留存。文字色走 --rate-* 主题变量。 */
+.r0, .r1, .r2, .r3 {
+  background: color-mix(in srgb, var(--rate-c) 10%, var(--bg-elevated));
+  border-color: color-mix(in srgb, var(--rate-c) 45%, var(--border));
+  color: var(--rate-c);
+}
+.r0 { --rate-c: var(--rate-again); }
+.r1 { --rate-c: var(--rate-hard); }
+.r2 { --rate-c: var(--rate-good); }
+.r3 { --rate-c: var(--rate-easy); }
+[data-theme="dark"] .r0, [data-theme="dark"] .r1,
+[data-theme="dark"] .r2, [data-theme="dark"] .r3 {
+  background: color-mix(in srgb, var(--rate-c) 14%, var(--bg-elevated));
+  border-color: color-mix(in srgb, var(--rate-c) 40%, var(--border));
+}
 
 /* 居中卡片 */
 .center-card {
@@ -589,7 +622,7 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
    原则：字体角色区分（标签等宽小字、正文阅读字、公式 KaTeX、强调色），
         分点悬挂缩进（折行不压标号），段间留白大于行间，公式块独立成面。
    ========================================================================== */
-.ans-point, .ans-para, .ans-section {
+.ans-point, .ans-para {
   margin: 10px 0; line-height: 1.9;
   white-space: pre-line; overflow-wrap: anywhere; word-break: break-word;
 }
@@ -628,29 +661,9 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
    .ans-para { padding: 0 } 在后，单类选择器会把这里的 padding-left 覆盖成 0，
    只剩负 text-indent，首行会左移出容器（网络面板里被 overflow 裁掉）。 */
 .ans-para.ans-list { padding-left: 1.5em; text-indent: -1.1em; }
-/* 结构标签块：左侧细规 + 极浅底色，标签本身走等宽小字（与正文形成字体对比） */
-.ans-section {
-  position: relative;
-  margin: 16px 0 10px;
-  padding: 8px 13px 9px 14px;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 62%, var(--border));
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--accent) 7%, var(--card)) 0%,
-    color-mix(in srgb, var(--accent) 2%, var(--card)) 62%,
-    transparent 100%);
-  border-radius: 0 10px 10px 0;
-}
-.ans-label {
-  display: inline-block;
-  margin-right: 8px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-  vertical-align: 1px;
-}
+/* 注：原 .ans-section / .ans-label 两条规则已删除 —— src/render.mjs 现行只产出
+   .ans-point / .ans-para / .ans-label-row / .ans-label-text / .ans-label-body / .ans-label-tail，
+   从不创建 .ans-section 或 .ans-label（死规则）。二级标签的现行视觉由 .ans-label-row 承担。 */
 .ans-label-body { color: var(--text); }
 .ans-para { padding: 0; }
 /* T223：纯说明段（无标签、非分点）首行缩进两字，和分点/标签行区分开，
@@ -670,8 +683,8 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 /* 块公式在正文列内不再左右撑满整行，避免把标签列挤成空白 */
 .ans-label-body > .kx-block:first-child { margin-top: 0; }
 .ans-para + .ans-para { margin-top: 12px; }
-.ans-point:first-child, .ans-para:first-child, .ans-section:first-child { margin-top: 0; }
-.ans-point:last-child, .ans-para:last-child, .ans-section:last-child { margin-bottom: 0; }
+.ans-point:first-child, .ans-para:first-child { margin-top: 0; }
+.ans-point:last-child, .ans-para:last-child { margin-bottom: 0; }
 
 /* 行内层次：加粗 = 关键结论；斜体 = 术语/英文；下划线 = 定义名；高亮 = 易错点 */
 .front b, .back b, .browse-q b, .browse-a b,
@@ -3090,7 +3103,6 @@ body.immersive #immersiveExit { display: block; }
 .net-hover-meta { margin-top: 5px; display: flex; gap: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
 
 .net-legend-toggle { display: none; }
-.net-legend-toggle { display: none; }
 .net-legend-wrap {
   position: absolute; top: 12px; right: 12px; max-width: 240px; max-height: calc(100% - 24px); overflow: auto;
   padding: 8px; border: 1px solid var(--border); border-radius: 10px;
@@ -3502,7 +3514,7 @@ body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
 }
 .net-card-back { color: var(--text); }
 .net-card-body .katex-display { overflow-x: auto; overflow-y: hidden; margin: 6px 0; }
-.net-card-body .ans-section, .net-card-body .ans-para { margin-top: 4px; }
+.net-card-body .ans-para { margin-top: 4px; }
 .net-card-more {
   appearance: none; border: 0; background: transparent; cursor: pointer;
   font: inherit; font-size: 11px; font-weight: 600; color: var(--accent);
@@ -3537,7 +3549,7 @@ body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
 }
 .net-card-back { color: var(--text); }
 .net-card-body .katex-display { overflow-x: auto; overflow-y: hidden; margin: 6px 0; }
-.net-card-body .ans-section, .net-card-body .ans-para { margin-top: 4px; }
+.net-card-body .ans-para { margin-top: 4px; }
 .net-card-more {
   appearance: none; border: 0; background: transparent; cursor: pointer;
   font: inherit; font-size: 11px; font-weight: 600; color: var(--accent);
@@ -3551,7 +3563,7 @@ body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
 
 /* 网络标题中的公式：走 KaTeX 后不要继承答案段落的块间距 */
 .net-title-tex .ans-para,
-.net-title-tex .ans-section { margin: 0; }
+
 .net-title-tex .ans-para + .ans-para { margin-top: 2px; }
 .net-title-tex .katex { font-size: 1.02em; }
 .net-hover-title .katex { font-size: 1em; }
@@ -3561,10 +3573,25 @@ body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
 
 /* 网络标题中的公式：走 KaTeX 后不要继承答案段落的块间距 */
 .net-title-tex .ans-para,
-.net-title-tex .ans-section { margin: 0; }
+
 .net-title-tex .ans-para + .ans-para { margin-top: 2px; }
 .net-title-tex .katex { font-size: 1.02em; }
 .net-hover-title .katex { font-size: 1em; }
 .net-panel-name .katex { font-size: 1em; }
 .net-panel-title .katex-display { margin: 2px 0; }
 .net-panel-name .katex-display { display: inline; margin: 0; }
+
+/* ============================================================================
+   卡面阅读宽度：正文限制在约 42em（中文舒适行宽 35–45 字）
+   原先 1440px 视口下正文约 980px ≈ 60+ 汉字/行，长行扫读易串行。
+   只限正文容器，不动卡片外框，避免影响公式块与笔记框的可用宽度。
+   ============================================================================ */
+.front, .back, .browse-q, .browse-a, .example-q, .example-a,
+.ans-point, .ans-para, .ans-label-row {
+  max-width: 42em;
+}
+
+/* 短公式块收紧留白：单行公式原先占约 80px 高的灰底框，上下左右都空。
+   保留可滚动与圆角，只压缩内边距；公式本身仍居中。 */
+.kx-block { padding: 8px 14px; margin: 10px 0; }
+.kx-block .katex-display { margin: 2px 0; }

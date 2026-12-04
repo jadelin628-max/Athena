@@ -193,8 +193,9 @@ test('T196 重点队列：12 科候选齐备、SOURCE_WEIGHT 顺序不变、重�
 });
 
 test('T198 四分区已清除：全库无标签行、迁出的条件卡合法', () => {
-  // T201：分段标签（条件/易混/边界…）已成为正文排版的一层（渲染为 .ans-section），
-  // 不再视为「四分区残留」；本用例只守住「拆分卡已删除」与卡面自洽。
+  // T201：分段标签（条件/易混/边界…）已成为正文排版的一层，
+  // 现行由 src/render.mjs 渲染为 .ans-label-row（不是 .ans-section —— 该类已无 DOM 消费者，
+  // 对应 CSS 规则已删除）；不再视为「四分区残留」；本用例只守住「拆分卡已删除」与卡面自洽。
   const qf = ALL.filter((x) => String(x.card.id).startsWith('qf'));
   assert.equal(qf.length, 0, 'T200/T201：qf 拆分卡已全部删除');
   for (const { sid, card } of qf) {

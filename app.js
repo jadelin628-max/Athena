@@ -536,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.8';
+  const VERSION = '2.5.9';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.9', date: '2026-12', items: ["错题本与题库打通：从题库加入的错题不再只是复制题干与答案，而是记住源题 id（`linked: ['bank:<id>']`），每次渲染实时读题库——题干、答案、选项都跟着题库更新；选择题在错题本里也能看到完整四个选项并高亮正确项；来源行新增「查看原题」，一键切回题库并展开该题（跨科自动切学科）。另修：错题重做的一、二阶段判定栏（做对了 / 做错了、核对答案）改为吸附底部，与学习页评分栏同一套样式，长题不必滚到页面底部才能点；顺带给错题页加底部留白，避免被吸底栏盖住"] },
+    { v: '2.5.9', date: '2026-12', items: ["错题本与题库打通：从题库加入的错题不再只是复制题干与答案，而是记住源题 id（`linked: ['bank:<id>']`），每次渲染实时读题库——题干、答案、选项都跟着题库更新；选择题在错题本里也能看到完整四个选项并高亮正确项；来源行新增「查看原题」，一键切回题库并展开该题（跨科自动切学科）。另修：错题重做的一、二阶段判定栏（做对了 / 做错了、核对答案）改为吸附底部，与学习页评分栏同一套样式，长题不必滚到页面底部才能点；顺带给错题页加底部留白，避免被吸底栏盖住"] },
     { v: '2.5.8', date: '2026-12', items: ["填空题解答补全：数学三 2015–2022 年共 **32 道**填空题原先只给结果（如 `2`、`π³/2`、`-5`），补成含推导的完整解答——逐题覆盖复合求导、隐函数全微分、旋转体体积（柱壳法）、四阶行列式、差分方程、模 3 余数的分布与期望、二维离散分布的相关系数等。至此题库 385 题全部带过程：选择题 104、解答题 20、填空题 102 的答案都有可读推导，全库最短答案 95 字、平均 436 字。其中 20 道填空题的期望锚点是纯文本或含 Unicode 减号，改写后在末尾统一加「结论」行逐字对齐 `tests/fixtures/bank-answer-manifest.json`"] },
     { v: '2.5.8', date: '2026-12', items: ["填空题解答补全：数学三 2015–2022 年共 **32 道**填空题原先只给结果（如 `2`、`π³/2`、`-5`），补成含推导的完整解答——逐题覆盖复合求导、隐函数全微分、旋转体体积（柱壳法）、四阶行列式、差分方程、模 3 余数的分布与期望、二维离散分布的相关系数等。至此题库 385 题全部带过程：选择题 104、解答题 20、填空题 102 的答案都有可读推导，全库最短答案 95 字、平均 436 字。其中 20 道填空题的期望锚点是纯文本或含 Unicode 减号，改写后在末尾统一加「结论」行逐字对齐 `tests/fixtures/bank-answer-manifest.json`"] },
     { v: '2.5.7', date: '2026-12', items: ["题库解答补全（第三批·完成）：数学三 2020 年选择题 8 道、2021 年选择题 10 道 + 解答题 6 道、2022 年选择题 10 道 + 解答题 6 道，另补 2020 第 23 题（原先只有三问结论）。累计选择题 **104/104**、解答题 **20/20**，题库里「只有答案、没有过程」的题已清零。2021 解析册可正常渲染；2022 解析册与 2020 同样存在 xref 损坏，改用文字层定位 + 按题干重推。过程中纠正一处题库存量错误：2020 第 6 题原答案标 C，解析册与正确推导均为 D（α1+α3 是两个不同特征值的特征向量之和，本身不是特征向量），已改正"] },
@@ -6178,6 +6180,54 @@ function constructEnsure(sid, seedIds, t) {
   function wrongCard(wid) { return (DB && DB.wrongs && DB.wrongs[wid]) || null; }
 
   // 添加错题：视为「当天已忘记」，按 FSRS 首评 Again 初始化，直接进入复习队列（次日重现）
+  // 题库索引：bankQuestionById 内部每次都会重算题型频次，错题浏览页逐条查会明显卡顿。
+  // 每进一次错题页重建一次索引（775 题，几十毫秒），列表内复用。
+  let wrongBankIndex = null;
+  function wrongBankQuestion(id) {
+    if (!wrongBankIndex) {
+      wrongBankIndex = Object.create(null);
+      if (typeof bankAllQuestions === 'function') {
+        const all = bankAllQuestions();
+        for (let i = 0; i < all.length; i++) wrongBankIndex[all[i].id] = all[i];
+      }
+    }
+    return wrongBankIndex[id] || null;
+  }
+
+  // 错题与题库联动：从 linked 的 `bank:<id>` 找到源题，实时读题干 / 答案 / 选项。
+  // 题库改了题，错题本跟着变；题库未加载或题已删时退回入库时的副本。
+  // 之前只把 q/a 复制一份存进 DB.wrongs，改动题库后错题本永远是旧文本。
+  function wrongLiveView(w) {
+    const out = {
+      q: (w && w.q) || '', a: (w && w.a) || '', a2: (w && w.a2) || '',
+      options: null, bid: '', live: false, letter: null
+    };
+    const linked = (w && w.linked) || [];
+    for (let i = 0; i < linked.length; i++) {
+      const s = String(linked[i] || '');
+      if (s.indexOf('bank:') === 0) { out.bid = s.slice(5); break; }
+    }
+    if (!out.bid) return out;
+    const bq = wrongBankQuestion(out.bid);
+    if (!bq) return out;
+    out.q = bq.stem || out.q;
+    out.a = bq.answer || out.a;
+    out.options = (bq.options && bq.options.length) ? bq.options : null;
+    out.letter = (typeof bankChoiceLetter === 'function') ? bankChoiceLetter(bq) : null;
+    out.live = true;
+    return out;
+  }
+
+  // 回溯源题：切到题库并展开该题（bank.mjs 的 bankOpenFromWrong 负责跨科切换与定位）
+  function openWrongSource(wid) {
+    const w = DB.wrongs && DB.wrongs[wid];
+    if (!w) return;
+    const live = wrongLiveView(w);
+    if (!live.live) { toast('这道题没有关联的题库原题'); return; }
+    if (typeof bankOpenFromWrong !== 'function') { toast('题库模块尚未就绪'); return; }
+    bankOpenFromWrong({ id: live.bid, q: live.q });
+  }
+
   function initWrongAsLapsed(c) {
     c.state = 'review';
     c.step = 0; c.grad = 0; c.reps = 0; c.ivl = 1; // 下次复习即明天（间隔 1 天）
@@ -6427,6 +6477,7 @@ function constructEnsure(sid, seedIds, t) {
   // 来源模式由 currentModule === 'wrong' 派生，错题版只是换一套候选（错题）与题面方向。
 
   function renderWrongLearn() {
+    wrongBankIndex = null;
     const app = document.getElementById('app');
     const total = Object.keys(DB.wrongs || {}).length;
     const tb = el('div', 'learn-top');
@@ -6529,14 +6580,27 @@ function constructEnsure(sid, seedIds, t) {
     meta.appendChild(el('span', 'muted', wrongNextText(w)));
     wrap.appendChild(meta);
 
+    const live = wrongLiveView(w);
     const cardEl = el('div', 'card');
     const qBox = el('div', 'front');
-    renderTex(qBox, w.q);
+    renderTex(qBox, live.q);
+    // 选择题：题库有选项就一并显示，错题本里也能看到完整题面（原来只剩题干，选项全丢）
+    if (live.options) {
+      const ol = el('div', 'bank-options wrong-options');
+      live.options.forEach(function (opt, i) {
+        const letter = 'ABCD'[i];
+        const row = el('div', 'bank-option' + (letter === live.letter ? ' is-answer' : ''));
+        row.appendChild(el('span', 'bank-option-letter', '(' + letter + ')'));
+        row.appendChild(texEl('span', 'bank-option-text', opt));
+        ol.appendChild(row);
+      });
+      qBox.appendChild(ol);
+    }
     cardEl.appendChild(qBox);
 
-    // 翻面一次显示完整答案。
+    // 翻面一次显示完整答案（题库联动时用源题的最新答案）。
     const aBox = el('div', 'back' + (view.answer ? '' : ' hidden'));
-    renderTex(aBox, w.a);
+    renderTex(aBox, live.a);
     cardEl.appendChild(aBox);
 
     if (w.a2) {
@@ -6547,8 +6611,17 @@ function constructEnsure(sid, seedIds, t) {
       a2b.appendChild(a2c);
       cardEl.appendChild(a2b);
     }
-    if (w.src) {
-      cardEl.appendChild(el('div', 'wrong-src' + (view.answer ? '' : ' hidden'), '来源：' + w.src));
+    if (w.src || live.live) {
+      const srcBar = el('div', 'wrong-src' + (view.answer ? '' : ' hidden'));
+      srcBar.appendChild(el('span', null, '来源：' + (w.src || '题库原题')));
+      if (live.live) {
+        const op = el('button', 'wrong-src-open', '查看原题');
+        op.type = 'button';
+        op.setAttribute('data-action', 'wopen');
+        op.setAttribute('data-arg', wid);
+        srcBar.appendChild(op);
+      }
+      cardEl.appendChild(srcBar);
     }
     cardEl.appendChild(wrongNotesBox(wid, view.answer ? '' : ' hidden'));
     if (w.linked && w.linked.length) {
@@ -6639,6 +6712,7 @@ function constructEnsure(sid, seedIds, t) {
         rating.appendChild(kbd);
       }
       wrap.appendChild(rating);
+      if (view.verdict || view.retry) wrap.classList.add('wrong-stage-open');
       if (view.rating) wrap.classList.add('rating-open');
       if (view.summary) wrap.classList.add('has-pick-summary');
 
@@ -6817,6 +6891,7 @@ function constructEnsure(sid, seedIds, t) {
   }
 
   function renderWrongBrowse() {
+    wrongBankIndex = null;
     const app = document.getElementById('app');
     const ids = Object.keys(DB.wrongs || {});
     const tb = el('div', 'learn-top');
@@ -6865,8 +6940,20 @@ function constructEnsure(sid, seedIds, t) {
         const a = el('div', 'browse-a');
         a.appendChild(el('div', 'mini-label', '解析'));
         const ab = el('div');
-        renderTex(ab, w.a);
+        const liveB = wrongLiveView(w);
+        renderTex(ab, liveB.a);
         a.appendChild(ab);
+        if (liveB.options) {
+          const ol = el('div', 'bank-options wrong-options');
+          liveB.options.forEach(function (opt, i) {
+            const letter = 'ABCD'[i];
+            const row = el('div', 'bank-option' + (letter === liveB.letter ? ' is-answer' : ''));
+            row.appendChild(el('span', 'bank-option-letter', '(' + letter + ')'));
+            row.appendChild(texEl('span', 'bank-option-text', opt));
+            ol.appendChild(row);
+          });
+          body.appendChild(ol);
+        }
         body.appendChild(a);
         if (w.a2) {
           const a2b = el('div', 'browse-a');
@@ -6874,7 +6961,17 @@ function constructEnsure(sid, seedIds, t) {
           renderTex(a2b, w.a2);
           body.appendChild(a2b);
         }
-        if (w.src) body.appendChild(el('p', 'muted', '来源：' + w.src));
+        if (w.src || liveB.live) {
+          const srcP = el('p', 'muted', '来源：' + (w.src || '题库原题'));
+          if (liveB.live) {
+            const op = el('button', 'wrong-src-open', '查看原题');
+            op.type = 'button';
+            op.setAttribute('data-action', 'wopen');
+            op.setAttribute('data-arg', wid);
+            srcP.appendChild(op);
+          }
+          body.appendChild(srcP);
+        }
         // 记忆模块（与重做页同构：FSRS 状态 + 掌握度趋势），浏览展开即可查
         body.appendChild(wrongMemoryBox(wid));
         body.lastChild.classList.remove('hidden');
@@ -24567,6 +24664,12 @@ function bankDetailNode(q) {
         break;
       case 'wrate':
         doWrongRate(parseInt(arg, 10));
+        break;
+      case 'wopen':
+        if (typeof openWrongSource === 'function') openWrongSource(arg);
+        break;
+      case 'wopen':
+        if (typeof openWrongSource === 'function') openWrongSource(arg);
         break;
       case 'undo':
         undoLastRating();

@@ -2831,6 +2831,74 @@ body.immersive #immersiveExit { display: block; }
 
 /* ===== T187 / R5：错题两阶段 ===== */
 .verdict-controls { text-align: center; margin-top: 10px; display: flex; gap: 8px; justify-content: center; }
+
+/* 错题一、二阶段的判定栏同样吸附底部：原来要滚到页面最底部才能点，
+   长题（尤其带解析的）操作成本很高。样式与学习页的评分栏保持一致。 */
+.verdict-controls,
+.retry-controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  margin: 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px rgba(60, 40, 55, 0.10);
+  animation: ratingUp .18s ease;
+}
+.verdict-controls .retry-tip,
+.retry-controls .retry-tip { margin-top: 6px; font-size: 12px; }
+.learn-wrap.wrong-stage-open { padding-bottom: 118px; }
+@media (max-width: 720px) {
+  .verdict-controls,
+  .retry-controls {
+    bottom: var(--dock-h, 58px);
+    padding-bottom: 10px;
+    border-top: none; border-bottom: 1px solid var(--border); box-shadow: none;
+  }
+  .learn-wrap.wrong-stage-open { padding-bottom: calc(var(--dock-h, 58px) + 100px); }
+}
+
+/* 错题回显题库选项、回跳原题 */
+.wrong-options { margin-top: 12px; }
+.wrong-options .bank-option { cursor: default; }
+.wrong-src-open {
+  margin-left: 8px; padding: 2px 9px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: transparent; color: var(--accent);
+  font-size: 12px; cursor: pointer;
+}
+.wrong-src-open:hover { background: var(--accent-weak); }
+
+/* 错题一、二阶段的判定栏同样吸附底部：原来要滚到页面最底部才能点，
+   长题（尤其带解析的）操作成本很高。样式与学习页的评分栏保持一致。 */
+.verdict-controls,
+.retry-controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  margin: 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 18px rgba(60, 40, 55, 0.10);
+  animation: ratingUp .18s ease;
+}
+.verdict-controls .retry-tip,
+.retry-controls .retry-tip { margin-top: 6px; font-size: 12px; }
+.learn-wrap.wrong-stage-open { padding-bottom: 118px; }
+@media (max-width: 720px) {
+  .verdict-controls,
+  .retry-controls {
+    bottom: var(--dock-h, 58px);
+    padding-bottom: 10px;
+    border-top: none; border-bottom: 1px solid var(--border); box-shadow: none;
+  }
+  .learn-wrap.wrong-stage-open { padding-bottom: calc(var(--dock-h, 58px) + 100px); }
+}
+
+/* 错题回显题库选项、回跳原题 */
+.wrong-options { margin-top: 12px; }
+.wrong-options .bank-option { cursor: default; }
+.wrong-src-open {
+  margin-left: 8px; padding: 2px 9px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: transparent; color: var(--accent);
+  font-size: 12px; cursor: pointer;
+}
+.wrong-src-open:hover { background: var(--accent-weak); }
 .wrong-link-picks { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
 .wrong-link-picks .mini-label { width: 100%; }
 .wrong-link-picks .retry-tip { width: 100%; }

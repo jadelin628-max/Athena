@@ -212,6 +212,12 @@
       case 'wrate':
         doWrongRate(parseInt(arg, 10));
         break;
+      case 'wopen':
+        if (typeof openWrongSource === 'function') openWrongSource(arg);
+        break;
+      case 'wopen':
+        if (typeof openWrongSource === 'function') openWrongSource(arg);
+        break;
       case 'undo':
         undoLastRating();
         break;

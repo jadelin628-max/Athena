@@ -52,6 +52,32 @@
 
 ## 当前轮次
 
+### T241 错题本与题库联动 ＋ 阶段判定吸底（2026-12-05）
+
+- 状态: **completed**
+- 依据: 用户反馈：①从题库加错题只是复制文本、无联动，希望错题本看到题目实时更新、选择题也能看到、可回溯源；②错题本一、二阶段判定栏不吸底，要拉到底部才能选。
+
+### 一、联动
+
+- 入库时 `bankAddToWrong` 已经把源题 id 写进 `linked: ['bank:<id>']`，但渲染从不读它——错题本永远用入库那天的 `w.q` / `w.a` 副本。
+- 新增 `wrongLiveView(w)`：从 `linked` 取 `bank:<id>`，经题库索引取源题，实时返回 `q` / `a` / `options` / 正确项字母；题库未加载或题已删时退回副本。
+- 学习页与浏览页的题干、答案、选项全部改走这个视图；选择题在错题里显示 A–D 四选项并高亮正确项。
+- 来源行加「查看原题」（`data-action="wopen"` → `openWrongSource`），复用 `bankOpenFromWrong` 跨科切换并展开。
+
+### 二、性能
+
+- `bankQuestionById` 内部每次都要重算题型频次；浏览页逐条查会卡。改为每进一次错题页建一次索引（775 题），列表内复用。
+
+### 三、吸底
+
+- `.verdict-controls` / `.retry-controls` 原来是普通 div，要滚到页面最底部才能点。
+- 改为与学习页评分栏同一套固定底栏（`position: fixed` + `bottom: var(--dock-h, 58px)` + `ratingUp` 动画），并给 `.learn-wrap.wrong-stage-open` 加底部留白。
+- 实测（430×932）：临时插入 `.verdict-controls` 读计算样式，`position: fixed`、底边在视口内、位于 Dock 上方。
+
+### 四、闸门与版本
+
+`npm test` 558/558、`npm run check` 全绿、`check:render` 4047 卡 / 0 问题；版本 **2.5.9** / `ms3-v164` / `?v=125`。
+
 ### T240 题库解答补全 · 第一批（2026-12-05）
 
 - 状态: **completed**（选择 104/104、解答 20/20、填空 32 道补推导）

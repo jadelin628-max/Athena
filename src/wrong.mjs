@@ -11,6 +11,54 @@
   function wrongCard(wid) { return (DB && DB.wrongs && DB.wrongs[wid]) || null; }
 
   // 添加错题：视为「当天已忘记」，按 FSRS 首评 Again 初始化，直接进入复习队列（次日重现）
+  // 题库索引：bankQuestionById 内部每次都会重算题型频次，错题浏览页逐条查会明显卡顿。
+  // 每进一次错题页重建一次索引（775 题，几十毫秒），列表内复用。
+  let wrongBankIndex = null;
+  function wrongBankQuestion(id) {
+    if (!wrongBankIndex) {
+      wrongBankIndex = Object.create(null);
+      if (typeof bankAllQuestions === 'function') {
+        const all = bankAllQuestions();
+        for (let i = 0; i < all.length; i++) wrongBankIndex[all[i].id] = all[i];
+      }
+    }
+    return wrongBankIndex[id] || null;
+  }
+
+  // 错题与题库联动：从 linked 的 `bank:<id>` 找到源题，实时读题干 / 答案 / 选项。
+  // 题库改了题，错题本跟着变；题库未加载或题已删时退回入库时的副本。
+  // 之前只把 q/a 复制一份存进 DB.wrongs，改动题库后错题本永远是旧文本。
+  function wrongLiveView(w) {
+    const out = {
+      q: (w && w.q) || '', a: (w && w.a) || '', a2: (w && w.a2) || '',
+      options: null, bid: '', live: false, letter: null
+    };
+    const linked = (w && w.linked) || [];
+    for (let i = 0; i < linked.length; i++) {
+      const s = String(linked[i] || '');
+      if (s.indexOf('bank:') === 0) { out.bid = s.slice(5); break; }
+    }
+    if (!out.bid) return out;
+    const bq = wrongBankQuestion(out.bid);
+    if (!bq) return out;
+    out.q = bq.stem || out.q;
+    out.a = bq.answer || out.a;
+    out.options = (bq.options && bq.options.length) ? bq.options : null;
+    out.letter = (typeof bankChoiceLetter === 'function') ? bankChoiceLetter(bq) : null;
+    out.live = true;
+    return out;
+  }
+
+  // 回溯源题：切到题库并展开该题（bank.mjs 的 bankOpenFromWrong 负责跨科切换与定位）
+  function openWrongSource(wid) {
+    const w = DB.wrongs && DB.wrongs[wid];
+    if (!w) return;
+    const live = wrongLiveView(w);
+    if (!live.live) { toast('这道题没有关联的题库原题'); return; }
+    if (typeof bankOpenFromWrong !== 'function') { toast('题库模块尚未就绪'); return; }
+    bankOpenFromWrong({ id: live.bid, q: live.q });
+  }
+
   function initWrongAsLapsed(c) {
     c.state = 'review';
     c.step = 0; c.grad = 0; c.reps = 0; c.ivl = 1; // 下次复习即明天（间隔 1 天）
@@ -260,6 +308,7 @@
   // 来源模式由 currentModule === 'wrong' 派生，错题版只是换一套候选（错题）与题面方向。
 
   function renderWrongLearn() {
+    wrongBankIndex = null;
     const app = document.getElementById('app');
     const total = Object.keys(DB.wrongs || {}).length;
     const tb = el('div', 'learn-top');
@@ -362,14 +411,27 @@
     meta.appendChild(el('span', 'muted', wrongNextText(w)));
     wrap.appendChild(meta);
 
+    const live = wrongLiveView(w);
     const cardEl = el('div', 'card');
     const qBox = el('div', 'front');
-    renderTex(qBox, w.q);
+    renderTex(qBox, live.q);
+    // 选择题：题库有选项就一并显示，错题本里也能看到完整题面（原来只剩题干，选项全丢）
+    if (live.options) {
+      const ol = el('div', 'bank-options wrong-options');
+      live.options.forEach(function (opt, i) {
+        const letter = 'ABCD'[i];
+        const row = el('div', 'bank-option' + (letter === live.letter ? ' is-answer' : ''));
+        row.appendChild(el('span', 'bank-option-letter', '(' + letter + ')'));
+        row.appendChild(texEl('span', 'bank-option-text', opt));
+        ol.appendChild(row);
+      });
+      qBox.appendChild(ol);
+    }
     cardEl.appendChild(qBox);
 
-    // 翻面一次显示完整答案。
+    // 翻面一次显示完整答案（题库联动时用源题的最新答案）。
     const aBox = el('div', 'back' + (view.answer ? '' : ' hidden'));
-    renderTex(aBox, w.a);
+    renderTex(aBox, live.a);
     cardEl.appendChild(aBox);
 
     if (w.a2) {
@@ -380,8 +442,17 @@
       a2b.appendChild(a2c);
       cardEl.appendChild(a2b);
     }
-    if (w.src) {
-      cardEl.appendChild(el('div', 'wrong-src' + (view.answer ? '' : ' hidden'), '来源：' + w.src));
+    if (w.src || live.live) {
+      const srcBar = el('div', 'wrong-src' + (view.answer ? '' : ' hidden'));
+      srcBar.appendChild(el('span', null, '来源：' + (w.src || '题库原题')));
+      if (live.live) {
+        const op = el('button', 'wrong-src-open', '查看原题');
+        op.type = 'button';
+        op.setAttribute('data-action', 'wopen');
+        op.setAttribute('data-arg', wid);
+        srcBar.appendChild(op);
+      }
+      cardEl.appendChild(srcBar);
     }
     cardEl.appendChild(wrongNotesBox(wid, view.answer ? '' : ' hidden'));
     if (w.linked && w.linked.length) {
@@ -472,6 +543,7 @@
         rating.appendChild(kbd);
       }
       wrap.appendChild(rating);
+      if (view.verdict || view.retry) wrap.classList.add('wrong-stage-open');
       if (view.rating) wrap.classList.add('rating-open');
       if (view.summary) wrap.classList.add('has-pick-summary');
 
@@ -650,6 +722,7 @@
   }
 
   function renderWrongBrowse() {
+    wrongBankIndex = null;
     const app = document.getElementById('app');
     const ids = Object.keys(DB.wrongs || {});
     const tb = el('div', 'learn-top');
@@ -698,8 +771,20 @@
         const a = el('div', 'browse-a');
         a.appendChild(el('div', 'mini-label', '解析'));
         const ab = el('div');
-        renderTex(ab, w.a);
+        const liveB = wrongLiveView(w);
+        renderTex(ab, liveB.a);
         a.appendChild(ab);
+        if (liveB.options) {
+          const ol = el('div', 'bank-options wrong-options');
+          liveB.options.forEach(function (opt, i) {
+            const letter = 'ABCD'[i];
+            const row = el('div', 'bank-option' + (letter === liveB.letter ? ' is-answer' : ''));
+            row.appendChild(el('span', 'bank-option-letter', '(' + letter + ')'));
+            row.appendChild(texEl('span', 'bank-option-text', opt));
+            ol.appendChild(row);
+          });
+          body.appendChild(ol);
+        }
         body.appendChild(a);
         if (w.a2) {
           const a2b = el('div', 'browse-a');
@@ -707,7 +792,17 @@
           renderTex(a2b, w.a2);
           body.appendChild(a2b);
         }
-        if (w.src) body.appendChild(el('p', 'muted', '来源：' + w.src));
+        if (w.src || liveB.live) {
+          const srcP = el('p', 'muted', '来源：' + (w.src || '题库原题'));
+          if (liveB.live) {
+            const op = el('button', 'wrong-src-open', '查看原题');
+            op.type = 'button';
+            op.setAttribute('data-action', 'wopen');
+            op.setAttribute('data-arg', wid);
+            srcP.appendChild(op);
+          }
+          body.appendChild(srcP);
+        }
         // 记忆模块（与重做页同构：FSRS 状态 + 掌握度趋势），浏览展开即可查
         body.appendChild(wrongMemoryBox(wid));
         body.lastChild.classList.remove('hidden');

@@ -2304,7 +2304,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ['lim01', 'ext02', 'zt04', 'tp01'],
       stem: "$\\lim\\limits_{n\\to\\infty}a_n=a$，且 $a\\ne0$，则当 $n$ 充分大时有（ ）",
       options: ["$|a_n|>\\dfrac{|a|}{2}$", "$|a_n|<\\dfrac{|a|}{2}$", "$a_n>a-\\dfrac{1}{n}$", "$a_n<a+\\dfrac{1}{n}$"],
-      answer: "选 A。",
+      answer: "由 $\\lim\\limits_{n\\to\\infty}a_n=a\\ne0$，对 $\\varepsilon=\\dfrac{|a|}{2}>0$ 存在 $N$，当 $n>N$ 时 $|a_n-a|<\\dfrac{|a|}{2}$，于是\n$$|a_n|\\ge|a|-|a_n-a|>|a|-\\frac{|a|}{2}=\\frac{|a|}{2}$$\n即 $n$ 充分大后 $|a_n|$ 有正下界，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2312,7 +2312,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ["ext06", "lim07", "zt04"],
       stem: "下列曲线中有渐近线的是（ ）",
       options: ["$y=x+\\sin x$", "$y=x^2+\\sin x$", "$y=x+\\sin\\dfrac{1}{x}$", "$y=x^2+\\sin\\dfrac{1}{x}$"],
-      answer: "选 C。",
+      answer: "四条曲线都没有水平、垂直渐近线，只需看斜渐近线 $y=ax+b$：\n$$a=\\lim_{x\\to\\infty}\\frac{f(x)}{x}=\\lim_{x\\to\\infty}\\left(1+\\frac1x\\sin\\frac1x\\right)=1,\\qquad b=\\lim_{x\\to\\infty}\\left[f(x)-ax\\right]=\\lim_{x\\to\\infty}\\sin\\frac1x=0$$\n故 $y=x$ 是 $y=x+\\sin\\dfrac1x$ 的斜渐近线，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2320,7 +2320,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ['tay01', 'zb13', 'ext02', 'tp01'],
       stem: "设 $p(x)=a+bx+cx^2+dx^3$. 当 $x\\to0$ 时，若 $p(x)-\\tan x$ 是比 $x^3$ 高阶的无穷小量，则下列选项中错误的是（ ）",
       options: ["$a=0$", "$b=1$", "$c=0$", "$d=\\dfrac{1}{6}$"],
-      answer: "选 D。",
+      answer: "由 $p(x)-\\tan x$ 是 $x\\to0$ 时的无穷小，且 $\\tan x=x+\\dfrac{x^3}{3}+o(x^3)$，作差得\n$$p(x)-\\tan x=a+(b-1)x+cx^2+\\left(d-\\frac13\\right)x^3+o(x^3)$$\n它本身趋于 $0$，需 $a=0$；除以 $x$ 后仍趋于 $0$，需 $b=1$；再除以 $x^2$ 需 $c=0$；除以 $x^3$ 需 $d=\\dfrac13$。\n故 $p(x)=x+\\dfrac{x^3}{3}$，应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2328,7 +2328,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ['ext05', 'ext06', 'gx21', 'gx21-q2'],
       stem: "设函数 $f(x)$ 具有 2 阶导数，$g(x)=f(0)(1-x)+f(1)x$，则在区间 $[0,1]$ 上（ ）",
       options: ["当 $f'(x)\\ge 0$ 时，$f(x)\\ge g(x)$", "当 $f'(x)\\ge 0$ 时，$f(x)\\le g(x)$", "当 $f''(x)\\ge 0$ 时，$f(x)\\ge g(x)$", "当 $f''(x)\\ge 0$ 时，$f(x)\\le g(x)$"],
-      answer: "选 D。",
+      answer: "$f''(x)\\ge0$ 说明 $f$ 是凸函数，图像位于其切线与割线的上方、弦的下方。\n$g(x)=[f(1)-f(0)]x+f(0)$ 正是连接 $(0,f(0))$ 与 $(1,f(1))$ 的弦，故在 $[0,1]$ 上有 $f(x)\\le g(x)$，应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2336,7 +2336,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ['la08', 'kn31', 'kn32', 'tp09', 'kn31-q2'],
       stem: "行列式 $\\begin{vmatrix}0&a&b&0\\\\a&0&0&b\\\\0&c&d&0\\\\c&0&0&d\\end{vmatrix}=$（ ）",
       options: ["$(ad-bc)^2$", "$-(ad-bc)^2$", "$a^2d^2-b^2c^2$", "$b^2c^2-a^2d^2$"],
-      answer: "选 B。",
+      answer: "按第一列展开，只有两个非零元 $a$（第 2 行）与 $c$（第 4 行）：\n$$\\begin{vmatrix}0&a&b&0\\\\a&0&0&b\\\\0&c&d&0\\\\c&0&0&d\\end{vmatrix}=-a\\begin{vmatrix}a&b&0\\\\c&d&0\\\\0&0&d\\end{vmatrix}+c\\begin{vmatrix}a&b&0\\\\0&0&b\\\\c&d&0\\end{vmatrix}$$\n前一个余子式为 $d(ad-bc)$，后一个为 $-b(ad-bc)$，故原式 $=-ad(ad-bc)-bc(ad-bc)=-(ad-bc)^3$，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 1, no: "一(5)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2344,7 +2344,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ['kn25', 'kn27', 'zb07', 'tp09'],
       stem: "设 $\\alpha_1,\\alpha_2,\\alpha_3$ 均为 3 维向量，则对任意常数 $k,l$，向量组 $\\alpha_1+k\\alpha_3,\\alpha_2+l\\alpha_3$ 线性无关是向量组 $\\alpha_1,\\alpha_2,\\alpha_3$ 线性无关的（ ）",
       options: ["必要非充分条件", "充分非必要条件", "充分必要条件", "既非充分也非必要条件"],
-      answer: "选 A。",
+      answer: "由\n$$(\\alpha_1+k\\alpha_3,\\ \\alpha_2+l\\alpha_3)=(\\alpha_1,\\alpha_2,\\alpha_3)\\begin{pmatrix}1&0\\\\0&1\\\\k&l\\end{pmatrix}=(\\alpha_1,\\alpha_2,\\alpha_3)A$$\n其中 $A$ 是 $3\\times2$ 矩阵、秩恒为 2。若 $\\alpha_1,\\alpha_2,\\alpha_3$ 线性无关，则 $\\alpha_1+k\\alpha_3$ 与 $\\alpha_2+l\\alpha_3$ 也线性无关；\n反之取 $\\alpha_1=(1,0,0)^T$、$\\alpha_2=(0,1,0)^T$、$\\alpha_3=(0,0,0)^T$，此时两个新向量仍无关，但原三向量相关。故「三向量无关」是充分条件，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 1, no: "一(6)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2352,7 +2352,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ["stats:pb08", "stats:pb01-2"],
       stem: "设随机事件 $A$ 与 $B$ 相互独立，且 $P(B)=0.5$，$P(A-B)=0.3$，则 $P(B-A)=$（ ）",
       options: ["0.1", "0.2", "0.3", "0.4"],
-      answer: "选 B。",
+      answer: "$A$ 与 $B$ 独立，故 $P(AB)=P(A)P(B)=0.5P(A)$。\n由 $P(A-B)=P(A)-P(AB)=P(A)-0.5P(A)=0.5P(A)=0.3$，得 $P(A)=0.6$。\n于是\n$$P(B-A)=P(B)-P(AB)=0.5-0.6\\times0.5=0.2$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2360,7 +2360,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2014 年", tags: ["stats:sm07", "stats:sm05"],
       stem: "设 $X_1,X_2,X_3$ 为来自正态总体 $N(0,\\sigma^2)$ 的简单随机样本，则统计量 $S=\\dfrac{X_1-X_2}{\\sqrt2\\,|X_3|}$ 服从的分布为（ ）",
       options: ["$F(1,1)$", "$F(2,1)$", "$t(1)$", "$t(2)$"],
-      answer: "选 C。",
+      answer: "由 $X_i\\sim N(0,\\sigma^2)$ 且相互独立，$X_1-X_2\\sim N(0,2\\sigma^2)$，故 $\\dfrac{X_1-X_2}{\\sqrt2\\sigma}\\sim N(0,1)$；\n又 $\\dfrac{X_3}{\\sigma}\\sim N(0,1)$，故 $\\left(\\dfrac{X_3}{\\sigma}\\right)^2\\sim\\chi^2(1)$，且与前者独立。按 $t$ 分布定义：\n$$\\frac{\\dfrac{X_1-X_2}{\\sqrt2\\sigma}}{\\sqrt{\\left(\\dfrac{X_3}{\\sigma}\\right)^2}}=\\frac{X_1-X_2}{\\sqrt2\\,|X_3|}\\sim t(1)$$\n应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2014年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p33 裁片逐字亲读（2014_p33_full110.png sha256 156db487c4b1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2014_p33.png）。" }
     },
     {
@@ -2368,7 +2368,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['lim01', 'ext02', 'zt04', 'tp01'],
       stem: "设 $\\{x_n\\}$ 是数列. 下列命题中不正确的是（ ）",
       options: ["若 $\\lim\\limits_{n\\to\\infty}x_n=a$,则 $\\lim\\limits_{n\\to\\infty}x_{2n}=\\lim\\limits_{n\\to\\infty}x_{2n+1}=a$", "若 $\\lim\\limits_{n\\to\\infty}x_{2n}=\\lim\\limits_{n\\to\\infty}x_{2n+1}=a$,则 $\\lim\\limits_{n\\to\\infty}x_n=a$", "若 $\\lim\\limits_{n\\to\\infty}x_n=a$,则 $\\lim\\limits_{n\\to\\infty}x_{3n}=\\lim\\limits_{n\\to\\infty}x_{3n+1}=a$", "若 $\\lim\\limits_{n\\to\\infty}x_{3n}=\\lim\\limits_{n\\to\\infty}x_{3n+1}=a$,则 $\\lim\\limits_{n\\to\\infty}x_n=a$"],
-      answer: "选 D。",
+      answer: "A、B、C 都正确：任一子列都收敛于同一极限 $a$ 时，原数列必收敛于 $a$；奇、偶子列都收敛于 $a$ 时同理；「任一子列都有收敛于 $a$ 的子列」也等价于原数列收敛。\nD 错，举反例：\n$$x_n=\\begin{cases}a+\\dfrac1n,&n=3m,\\\\ a+\\dfrac1n,&n=3m-1,\\\\ n,&n=3m-2\\end{cases}$$\n此时 $x_{3m}\\to a$、$x_{3m-1}\\to a$，但 $x_{3m-2}=3m-2\\to+\\infty$，原数列发散。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p29 裁片逐字亲读（2015_p29_full110.png sha256 47af0052fb32…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2376,7 +2376,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['ext06', 'ext05', 'gx21', 'gx21-q2'],
       stem: "设函数 $f(x)$ 在 $(-\\infty,+\\infty)$ 内连续，其 2 阶导函数 $f''(x)$ 的图形如右图所示，则曲线 $y=f(x)$ 的拐点个数为（ ）",
       options: ["0", "1", "2", "3"],
-      answer: "选 C。",
+      answer: "拐点出现在 $f''(x)$ 变号处。由 $f''$ 的图像：$x=A$ 左右两侧 $f''(x)$ 都为正，不变号，$(A,f(A))$ 不是拐点；\n而 $x=0$ 与 $x=B$ 处 $f''(x)$ 都改变符号（$f''$ 可导，$f$ 三阶可导），对应两点都是拐点。\n故 $y=f(x)$ 有两个拐点，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p29 裁片逐字亲读（2015_p29_full110.png sha256 47af0052fb32…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2384,7 +2384,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['dbi01', 'dbi02', 'tp02', 'tp08'],
       stem: "设 $D=\\{(x,y)\\mid x^2+y^2\\le2x,x^2+y^2\\le2y\\}$，函数 $f(x,y)$ 在 $D$ 上连续，则 $\\iint\\limits_{D}f(x,y)\\,\\mathrm{d}x\\mathrm{d}y=$（ ）",
       options: ["$\\int_0^{\\frac{\\pi}{4}}\\mathrm{d}\\theta\\int_0^{2\\cos\\theta}f(r\\cos\\theta,r\\sin\\theta)r\\mathrm{d}r+\\int_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}\\mathrm{d}\\theta\\int_0^{2\\sin\\theta}f(r\\cos\\theta,r\\sin\\theta)r\\mathrm{d}r$", "$\\int_0^{\\frac{\\pi}{4}}\\mathrm{d}\\theta\\int_0^{2\\sin\\theta}f(r\\cos\\theta,r\\sin\\theta)r\\mathrm{d}r+\\int_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}\\mathrm{d}\\theta\\int_0^{2\\cos\\theta}f(r\\cos\\theta,r\\sin\\theta)r\\mathrm{d}r$", "$2\\int_0^1\\mathrm{d}x\\int_{1-\\sqrt{1-x^2}}^{x}f(x,y)\\mathrm{d}y$", "$2\\int_0^1\\mathrm{d}x\\int_x^{\\sqrt{2x-x^2}}f(x,y)\\mathrm{d}y$"],
-      answer: "选 B。",
+      answer: "$D$ 是圆 $x^2+y^2=2x$（即 $r=2\\cos\\theta$）与 $x^2+y^2=2y$（即 $r=2\\sin\\theta$）的公共部分，两圆交于原点与 $(1,1)$，分界线为 $\\theta=\\dfrac\\pi4$。\n分两段积分：\n$$\\iint_D f(x,y)\\,\\mathrm{d}x\\mathrm{d}y=\\int_0^{\\frac\\pi4}\\mathrm{d}\\theta\\int_0^{2\\sin\\theta}f\\,r\\,\\mathrm{d}r+\\int_{\\frac\\pi4}^{\\frac\\pi2}\\mathrm{d}\\theta\\int_0^{2\\cos\\theta}f\\,r\\,\\mathrm{d}r$$\n应选 B。（直角坐标下 $y$ 的下界是 $1-\\sqrt{1-x^2}$ 而非 $\\sqrt{2x-x^2}$，C、D 的被积函数也不满足轮换对称性。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p29 裁片逐字亲读（2015_p29_full110.png sha256 47af0052fb32…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2392,7 +2392,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['ser01', 'ser02', 'ser04', 'tp05'],
       stem: "下列级数中发散的是（ ）",
       options: ["$\\sum\\limits_{n=1}^{\\infty}\\dfrac{n}{3^n}$", "$\\sum\\limits_{n=1}^{\\infty}\\dfrac{1}{\\sqrt n}\\ln\\left(1+\\dfrac{1}{n}\\right)$", "$\\sum\\limits_{n=2}^{\\infty}\\dfrac{(-1)^n+1}{\\ln n}$", "$\\sum\\limits_{n=1}^{\\infty}\\dfrac{n!}{n^n}$"],
-      answer: "选 C。",
+      answer: "A 收敛：$\\lim\\limits_{n\\to\\infty}\\dfrac{u_{n+1}}{u_n}=\\lim\\dfrac{n+1}{8^{n+1}}\\cdot\\dfrac{8^n}{n}=\\dfrac18<1$，比值判别法。\nB 收敛：$\\dfrac1{\\sqrt n}\\ln\\left(1+\\dfrac1n\\right)\\sim\\dfrac1{n^{3/2}}$，$p=\\dfrac32>1$。\nC 发散：$\\dfrac{(-1)^n}{\\ln n}+1=\\begin{cases}\\dfrac1{\\ln2m},&n=2m\\\\1,&n=2m+1\\end{cases}$，分组后 $\\sum\\dfrac1{\\ln2m}$ 发散，且通项不趋于 $0$。\nD 收敛：$\\dfrac{u_{n+1}}{u_n}=\\left(1-\\dfrac1{n+1}\\right)^n\\to e^{-1}<1$。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p29 裁片逐字亲读（2015_p29_full110.png sha256 47af0052fb32…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2400,7 +2400,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['zb08', 'la17', 'tp09'],
       stem: "设矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&2&a\\\\1&4&a^2\\end{pmatrix}$，$b=\\begin{pmatrix}1\\\\d\\\\d^2\\end{pmatrix}$. 若集合 $\\Omega=\\{1,2\\}$，则线性方程组 $Ax=b$ 有无穷多解的充分必要条件为（ ）",
       options: ["$a\\notin\\Omega$, $d\\notin\\Omega$", "$a\\notin\\Omega$, $d\\in\\Omega$", "$a\\in\\Omega$, $d\\notin\\Omega$", "$a\\in\\Omega$, $d\\in\\Omega$"],
-      answer: "选 D。",
+      answer: "先算行列式：\n$$|A|=\\begin{vmatrix}1&1&1\\\\1&2&a\\\\1&4&a^2\\end{vmatrix}=(a-2)(a-1)(2-1)=(a-2)(a-1)$$\n方程组有无穷多解需 $|A|=0$ 且 $r(A)=r(A,b)<3$，故 $a=1$ 或 $a=2$。\n$a=1$ 时对增广矩阵行变换得 $\\begin{pmatrix}1&1&1&1\\\\0&1&0&d-1\\\\0&0&(d-1)(d-2)&0\\end{pmatrix}$，要 $r(A)<3$ 需 $(d-1)(d-2)=0$，即 $d=1$ 或 $d=2$。\n$a=2$ 时同理仍得 $d=1$ 或 $d=2$。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p29 裁片逐字亲读（2015_p29_full110.png sha256 47af0052fb32…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2408,7 +2408,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['la13', 'la14', 'la04', 'tp04', 'la14-2'],
       stem: "设二次型 $f(x_1,x_2,x_3)$ 在正交变换 $x=Py$ 下的标准形为 $2y_1^2+y_2^2-y_3^2$，其中 $P=(e_1,e_2,e_3)$. 若 $Q=(e_1,-e_3,e_2)$，则 $f(x_1,x_2,x_3)$ 在正交变换 $x=Qy$ 下的标准形为（ ）",
       options: ["$2y_1^2-y_2^2+y_3^2$", "$2y_1^2+y_2^2-y_3^2$", "$2y_1^2-y_2^2-y_3^2$", "$2y_1^2+y_2^2+y_3^2$"],
-      answer: "选 A。",
+      answer: "由 $f$ 在正交变换 $x=Py$ 下标准形为 $2y_1^2+y_2^2-y_3^2$，得 $P^TAP=\\mathrm{diag}(2,1,-1)$。\n又 $Q=P\\begin{pmatrix}1&0&0\\\\0&0&1\\\\0&1&0\\end{pmatrix}=PT$，其中 $T$ 交换第 2、3 列且 $T^T=T^{-1}=T$，故\n$$Q^TAQ=T^T(P^TAP)T=\\mathrm{diag}(2,-1,1)$$\n即 $2y_1^2-y_2^2+y_3^2$，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p29 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2416,7 +2416,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ["stats:pb03", "stats:pb11"],
       stem: "若 $A,B$ 为任意两个随机事件，则（ ）",
       options: ["$P(AB)\\le P(A)P(B)$", "$P(AB)\\ge P(A)P(B)$", "$P(AB)\\le\\dfrac{P(A)+P(B)}{2}$", "$P(AB)\\ge\\dfrac{P(A)+P(B)}{2}$"],
-      answer: "选 C。",
+      answer: "对任意事件 $A,B$ 都有 $P(AB)\\le P(A)$、$P(AB)\\le P(B)$，两式相加得\n$$2P(AB)\\le P(A)+P(B)\\quad\\Longrightarrow\\quad P(AB)\\le\\frac{P(A)+P(B)}{2}$$\n应选 C。\n（A、B 两项要成立必须已知 $A,B$ 独立，此时 $P(AB)=P(A)P(B)$；不独立时 $P(AB)$ 与 $P(A)P(B)$ 没有确定的大小关系。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p30 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {
@@ -2424,7 +2424,7 @@
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ["stats:sm03", "stats:sm11"],
       stem: "设总体 $X\\sim B(m,\\theta)$，$X_1,X_2,\\cdots,X_n$ 为来自该总体的简单随机样本，$\\overline{X}$ 为样本均值，则 $E\\left[\\sum\\limits_{i=1}^{n}(X_i-\\overline{X})^2\\right]=$（ ）",
       options: ["$(m-1)n\\theta(1-\\theta)$", "$m(n-1)\\theta(1-\\theta)$", "$(m-1)(n-1)\\theta(1-\\theta)$", "$mn\\theta(1-\\theta)$"],
-      answer: "选 B。",
+      answer: "由 $X\\sim B(m,\\theta)$ 得 $D(X)=m\\theta(1-\\theta)$。样本方差\n$$S^2=\\frac1{n-1}\\sum_{i=1}^n(X_i-\\bar X)^2$$\n是 $D(X)$ 的无偏估计，即 $E(S^2)=D(X)$。故\n$$E\\left[\\sum_{i=1}^n(X_i-\\bar X)^2\\right]=(n-1)E(S^2)=(n-1)D(X)=m(n-1)\\theta(1-\\theta)$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 3, no: "一(8)", note: "题面：真题册（合并册）PDF p30 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2015_p29.png）。" }
     },
     {

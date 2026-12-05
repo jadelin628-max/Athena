@@ -2786,7 +2786,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['lim01', 'ext02', 'd01', 'tp01'],
       stem: "设 $\\lim\\limits_{x\\to a}\\dfrac{f(x)-a}{x-a}=b$，则 $\\lim\\limits_{x\\to a}\\dfrac{\\sin f(x)-\\sin a}{x-a}=$（ ）",
       options: ["$b\\sin a$", "$b\\cos a$", "$b\\sin f(a)$", "$b\\cos f(a)$"],
-      answer: "选 B。",
+      answer: "由 $\\lim\\limits_{x\\to a}\\dfrac{f(x)-a}{x-a}=b$ 知 $f(a)=a$（否则极限不存在）且 $f'(a)=b$。\n于是\n$$\\lim_{x\\to a}\\frac{\\sin f(x)-\\sin a}{x-a}=\\cos f(a)\\cdot f'(a)=\\cos a\\cdot b=b\\cos a$$\n（第一步是复合函数的导数定义：$(\\sin f)'=\\cos f\\cdot f'$。）应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2794,7 +2794,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['ext06', 'ext05', 'gx21', 'gx21-q2'],
       stem: "函数 $f(x)=\\dfrac{\\mathrm e^{\\frac{1}{x-1}}\\ln|1+x|}{(\\mathrm e^x-1)(x-2)}$ 的第二类间断点的个数为（ ）",
       options: ["1 个", "2 个", "3 个", "4 个"],
-      answer: "选 C。",
+      answer: "先找使函数无定义的点：$x=1$（$\\mathrm e^{1/(x-1)}$ 无定义）、$x=0$（$\\mathrm e^x-1=0$）、$x=2$（$x-2=0$）、$x=-1$（$\\ln|1+x|$ 无定义）。\n逐个看极限：\n$x\\to1$ 时 $\\mathrm e^{1/(x-1)}$ 趋于 $+\\infty$ 或 $0$，是无穷间断（第二类）；\n$x\\to0$ 时 $\\mathrm e^{1/(x-1)}\\to\\mathrm e^{-1}$、$\\ln|1+x|\\sim x$、$\\mathrm e^x-1\\sim x$，极限为 $-\\dfrac1{2\\mathrm e}$，是可去间断（第一类）；\n$x\\to2$ 时分子非零、分母趋于 0，是无穷间断（第二类）；\n$x\\to-1$ 时 $\\ln|1+x|\\to-\\infty$，是无穷间断（第二类）。\n第二类间断点共 3 个。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；交叉核对：一(2) 分子指数为 $\\frac{1}{x-1}$（dpi165 放大片 2020_p10_q2zoom165.png 复核）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2802,7 +2802,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['int29', 'int23', 'tp02'],
       stem: "设奇函数 $f(x)$ 在 $(-\\infty,+\\infty)$ 上具有连续导数，则（ ）",
       options: ["$\\int_0^x[\\cos f(t)+f'(t)]\\mathrm dt$ 是奇函数", "$\\int_0^x[\\cos f(t)+f'(t)]\\mathrm dt$ 是偶函数", "$\\int_0^x[\\cos f'(t)+f(t)]\\mathrm dt$ 是奇函数", "$\\int_0^x[\\cos f'(t)+f(t)]\\mathrm dt$ 是偶函数"],
-      answer: "选 A。",
+      answer: "$f$ 为奇函数，求导得 $f'$ 为偶函数。\n被积函数 $\\cos f(t)+f'(t)$：$f(t)$ 奇，故 $\\cos f(t)$ 是偶函数（复合偶函数）；$f'(t)$ 也是偶函数。两者之和为偶函数。\n偶函数在 $[0,x]$ 上的变上限积分是奇函数，故 $\\int_0^x[\\cos f(t)+f'(t)]\\mathrm dt$ 为奇函数。应选 A。\n（D 项中被积函数 $\\cos f'(t)+f(t)$ 是两个偶函数之和再含奇函数项，整体非奇非偶，不能保证结论。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2810,7 +2810,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['ser02', 'ser04', 'tp01', 'tp05'],
       stem: "设幂级数 $\\sum\\limits_{n=1}^{\\infty}na_n(x-2)^n$ 的收敛区间为 $(-2,6)$，则 $\\sum\\limits_{n=1}^{\\infty}a_n(x+1)^{2n}$ 的收敛区间为（ ）",
       options: ["(-2,6)", "(-3,1)", "(-5,3)", "(-17,15)"],
-      answer: "选 B。",
+      answer: "由 $\\sum na_n(x-2)^n$ 的收敛区间为 $(-2,6)$ 知收敛半径 $R=4$（区间以 $x=2$ 为中心）。\n乘 $n$ 不改变收敛半径，故 $\\sum a_n t^n$ 的收敛半径也是 4，即 $|t|<4$ 时收敛。\n令 $t=(x+1)^2$，得 $(x+1)^2<4$，即 $|x+1|<2$，$-3<x<1$。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2818,7 +2818,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['la17', 'zb08', 'tp09'],
       stem: "设 4 阶矩阵 $A=(a_{ij})$ 不可逆，$a_{12}$ 的代数余子式 $A_{12}\\ne0$，$\\alpha_1,\\alpha_2,\\alpha_3,\\alpha_4$ 为矩阵 $A$ 的列向量组，$A^*$ 为 $A$ 的伴随矩阵，则方程组 $A^*x=0$ 的通解为（ ）",
       options: ["$x=k_1\\alpha_1+k_2\\alpha_2+k_3\\alpha_3$", "$x=k_1\\alpha_1+k_2\\alpha_2+k_3\\alpha_4$", "$x=k_1\\alpha_1+k_2\\alpha_3+k_3\\alpha_4$", "$x=k_1\\alpha_2+k_2\\alpha_3+k_3\\alpha_4$"],
-      answer: "选 C。",
+      answer: "$A$ 不可逆故 $|A|=0$；又 $A_{12}\\ne0$，存在非零的 3 阶子式，故 $r(A)=3$，从而 $r(A^*)=1$。\n由 $A^*A=|A|E=O$ 知 $A$ 的每个列向量都是 $A^*x=0$ 的解，通解需 3 个线性无关的解。\n$A_{12}\\ne0$ 意味着划去第 1 行、第 2 列后剩下的 3 阶子式非零，对应列 $\\alpha_1,\\alpha_3,\\alpha_4$ 线性无关，故通解为\n$$x=k_1\\alpha_1+k_2\\alpha_3+k_3\\alpha_4$$\n应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 1, no: "一(5)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2826,7 +2826,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['la13', 'la14', 'la04', 'la02', 'tp04', 'la14-2'],
       stem: "设 $A$ 为 3 阶矩阵，$\\alpha_1,\\alpha_2$ 为 $A$ 的属于特征值 1 的线性无关的特征向量，$\\alpha_3$ 为 $A$ 的属于特征值 $-1$ 的特征向量，则满足 $P^{-1}AP=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix}$ 的可逆矩阵 $P$ 可为（ ）",
       options: ["$(\\alpha_1+\\alpha_3,\\alpha_2,-\\alpha_3)$", "$(\\alpha_1+\\alpha_2,\\alpha_2,-\\alpha_3)$", "$(\\alpha_1+\\alpha_3,-\\alpha_3,\\alpha_2)$", "$(\\alpha_1+\\alpha_2,-\\alpha_3,\\alpha_2)$"],
-      answer: "选 D。",
+      answer: "$P^{-1}AP=\\mathrm{diag}(1,-1,1)$ 要求 $P$ 的三列依次是 $\\lambda=1$、$\\lambda=-1$、$\\lambda=1$ 的特征向量，且每列必须落在对应的特征空间里。\n关键一点：**不同特征值的特征向量之和不再是特征向量**。$\\alpha_1+\\alpha_3$ 既不是 $\\lambda=1$ 的、也不是 $\\lambda=-1$ 的特征向量，故第一列放 $\\alpha_1+\\alpha_3$ 的选项直接排除。\n逐项看：\nA、C 的第一列为 $\\alpha_1+\\alpha_3$，不是特征向量，排除；\nB 的第二列是 $\\alpha_2$（对应 $\\lambda=1$），位置却对应 $\\lambda=-1$，排除；\nD 为 $(\\alpha_1+\\alpha_2,\\ -\\alpha_3,\\ \\alpha_2)$：第 1、3 列是 $\\lambda=1$ 的特征向量，第 2 列是 $\\lambda=-1$ 的特征向量，且三列线性无关。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2834,7 +2834,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ["stats:pb03"],
       stem: "设 $A,B,C$ 为三个随机事件，且 $P(A)=P(B)=P(C)=\\dfrac14$，$P(AB)=0$，$P(AC)=P(BC)=\\dfrac1{12}$，则 $A,B,C$ 中恰有一个事件发生的概率为（ ）",
       options: ["3/4", "2/3", "1/2", "5/12"],
-      answer: "选 D。",
+      answer: "先用容斥算 $P(A\\cup B\\cup C)$：\n$$P(A\\cup B\\cup C)=\\frac34-\\left(0+\\frac1{12}+\\frac1{12}\\right)+P(ABC)=\\frac34-\\frac16+0=\\frac7{12}$$\n（$P(AB)=0$ 蕴含 $P(ABC)=0$。）\n「至少两个发生」的概率为\n$$P(AB)+P(AC)+P(BC)-2P(ABC)=\\frac16$$\n故「恰有一个发生」$=\\dfrac7{12}-\\dfrac2{12}=\\dfrac5{12}$。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2842,7 +2842,7 @@
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ["stats:mv13", "stats:mv05"],
       stem: "设随机变量 $(X,Y)$ 服从二维正态分布 $N(0,0;1,4;-\\frac12)$，则下列随机变量中服从标准正态分布且与 $X$ 独立的是（ ）",
       options: ["$\\frac{\\sqrt5}{5}(X+Y)$", "$\\frac{\\sqrt5}{5}(X-Y)$", "$\\frac{\\sqrt3}{3}(X+Y)$", "$\\frac{\\sqrt3}{3}(X-Y)$"],
-      answer: "选 C。",
+      answer: "由 $(X,Y)\\sim N(0,0;1,4;-\\frac12)$ 得 $DX=1$、$DY=4$、$\\mathrm{Cov}(X,Y)=\\rho\\cdot1\\cdot2=-1$。\n对 $X+Y$：$D(X+Y)=1+4+2(-1)=3$，$\\mathrm{Cov}(X,X+Y)=DX+\\mathrm{Cov}(X,Y)=1-1=0$。\n正态分布下不相关即独立，故\n$$\\frac{X+Y}{\\sqrt3}\\sim N(0,1)\\ \\text{且与}\\ X\\ \\text{独立}$$\n应选 C。（$X-Y$ 的方差为 $1+4-2(-1)=7$，除以 $\\sqrt3$ 或 $\\sqrt5$ 都不是标准正态。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p10 裁片逐字亲读（2020_p10_full110.png sha256 825c56aa786a…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2905,7 +2905,7 @@
       id: "m3-2020-23", origin: 'year', year: 2020, no: "三(23)", type: "estimate", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ["stats:est06", "stats:rv02"],
       stem: "设某种元件的使用寿命 $T$ 的分布函数为 $F(t)=\\begin{cases}1-\\mathrm{e}^{-(t/\\theta)^m},&t\\ge0\\\\0,&其他.\\end{cases}$ 其中 $\\theta$，$m$ 为参数且均大于零.(Ⅰ) 求概率 $P\\{T>t\\}$ 与 $P\\{T>s+t\\mid T>s\\}$，其中 $s>0$，$t>0$.(Ⅱ) 任取 $n$ 个这种元件做寿命试验，测得它们的寿命分别为 $t_1$，$t_2$，$\\cdots$，$t_n$，若 $m$ 已知，求 $\\theta$ 的最大似然估计值 $\\hat\\theta$.",
-      answer: "$P\\{T>t\\}=\\mathrm e^{-(t/\\theta)^m};\\ P\\{T>s+t\\mid T>s\\}=\\mathrm e^{-((s+t)/\\theta)^m+(s/\\theta)^m};\\ \\hat\\theta=\\sqrt[m]{\\frac1n\\sum t_i^m}$",
+      answer: "(Ⅰ) 由分布函数得\n$$P\\{T>t\\}=1-F(t)=\\mathrm e^{-(t/\\theta)^m}\\quad(t>0)$$\n条件概率\n$$P\\{T>s+t\\mid T>s\\}=\\frac{P\\{T>s+t\\}}{P\\{T>s\\}}=\\frac{\\mathrm e^{-((s+t)/\\theta)^m}}{\\mathrm e^{-(s/\\theta)^m}}=\\mathrm e^{-\\left(\\frac{s+t}{\\theta}\\right)^m+\\left(\\frac{s}{\\theta}\\right)^m}$$\n(Ⅱ) 密度 $f(t)=\\dfrac{m}{\\theta}\\left(\\dfrac t\\theta\\right)^{m-1}\\mathrm e^{-(t/\\theta)^m}$，似然函数\n$$L(\\theta)=\\prod_{i=1}^n\\frac{m}{\\theta}\\left(\\frac{t_i}{\\theta}\\right)^{m-1}\\mathrm e^{-(t_i/\\theta)^m}$$\n取对数：$\\ln L=n\\ln m-n\\ln\\theta+(m-1)\\sum\\ln\\dfrac{t_i}{\\theta}-\\sum\\left(\\dfrac{t_i}{\\theta}\\right)^m$，对 $\\theta$ 求导并令其为零：\n$$-\\frac n\\theta-\\frac{(m-1)n}{\\theta}+\\frac{m}{\\theta^{m+1}}\\sum t_i^m=0\\quad\\Longrightarrow\\quad\\hat\\theta=\\sqrt[m]{\\frac1n\\sum_{i=1}^n t_i^m}$$\n\n结论：$P\\{T>t\\}=\\mathrm e^{-(t/\\theta)^m};\\ P\\{T>s+t\\mid T>s\\}=\\mathrm e^{-((s+t)/\\theta)^m+(s/\\theta)^m};\\ \\hat\\theta=\\sqrt[m]{\\frac1n\\sum t_i^m}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 7, no: "三(23)", note: "题面：真题册（合并册）PDF p12 裁片逐字亲读（2020_p12_full110.png sha256 30f89fd5a808…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p7 文字层/裁片）。" }
     },
     {
@@ -2955,7 +2955,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['lim01', 'tay01', 'int25', 'tp01'],
       stem: "当 $x\\to0$ 时，$\\int_0^{x^2}(e^{t^3}-1)\\,\\mathrm{d}t$ 是 $x^7$ 的（ ）",
       options: ["低阶无穷小", "等价无穷小", "高阶无穷小", "同阶但非等价无穷小"],
-      answer: "选 C。",
+      answer: "当 $x\\to0$ 时 $e^{t^3}-1\\sim t^3$，故\n$$\\int_0^{x^2}(e^{t^3}-1)\\,\\mathrm{d}t\\sim\\int_0^{x^2}t^3\\,\\mathrm{d}t=\\frac{x^8}{4}$$\n是 $x^7$ 的高阶无穷小（次数 $8>7$）。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p6 裁片逐字亲读（2021_p6_full110.png sha256 0290a5a1f95e…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2963,7 +2963,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ["stats:est06", "stats:est12"],
       stem: "设总体 $X$ 的概率分布为 $P\\{X=1\\}=\\dfrac{1-\\theta}{2}$，$P\\{X=2\\}=P\\{X=3\\}=\\dfrac{1+\\theta}{4}$，利用来自总体的样本值 $1,3,2,2,1,3,1,2$ 可得 $\\theta$ 的最大似然估计值为（ ）",
       options: ["1/4", "3/8", "1/2", "5/8"],
-      answer: "选 A。",
+      answer: "样本 1,3,2,2,1,3,1,2 中 $X=1$ 出现 3 次、$X=2$ 或 $3$ 共出现 5 次，故似然函数\n$$L(\\theta)=\\left(\\frac{1-\\theta}{2}\\right)^3\\left(\\frac{1+\\theta}{4}\\right)^5$$\n取对数求导：\n$$\\frac{\\mathrm{d}\\ln L}{\\mathrm{d}\\theta}=-\\frac{3}{1-\\theta}+\\frac{5}{1+\\theta}=0$$\n解得 $\\theta=\\dfrac14$。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 4, no: "一(10)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2971,7 +2971,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['ext06', 'ext05', 'gx22', 'gx22-q2'],
       stem: "函数 $f(x)=\\begin{cases}\\dfrac{e^x-1}{x},&x\\ne0\\\\1,&x=0\\end{cases}$，在 $x=0$ 处（ ）",
       options: ["连续且取极大值", "连续且取极小值", "可导且导数为零", "可导且导数不为零"],
-      answer: "选 D。",
+      answer: "$\\lim\\limits_{x\\to0}\\dfrac{e^x-1}{x}=1=f(0)$，故在 $x=0$ 连续。\n再算导数：\n$$f'(0)=\\lim_{x\\to0}\\frac{\\frac{e^x-1}{x}-1}{x}=\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}=\\frac12\\ne0$$\n（分子用 $e^x=1+x+\\dfrac{x^2}{2}+o(x^2)$。）故可导且导数不为 0。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p6 裁片逐字亲读（2021_p6_full110.png sha256 0290a5a1f95e…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2979,7 +2979,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['ext06', 'gx21', 'mvt05', 'gx21-q2'],
       stem: "设函数 $f(x)=ax-b\\ln x\\ (a>0)$ 有两个零点，则 $\\dfrac ba$ 的取值范围是（ ）",
       options: ["(e,+∞)", "(0,e)", "(0,1/e)", "(1/e,+∞)"],
-      answer: "选 A。",
+      answer: "令 $f(x)=ax-b\\ln x=0$，$f'(x)=a-\\dfrac bx$，驻点 $x=\\dfrac ba$，且该点为极小值点。\n$f\\left(\\dfrac ba\\right)=b-b\\ln\\dfrac ba=b\\left(1-\\ln\\dfrac ba\\right)$，要有两个零点需极小值小于零：\n$$1-\\ln\\frac ba<0\\quad\\Longrightarrow\\quad\\frac ba>e$$\n又 $x\\to0^+$ 与 $x\\to+\\infty$ 时 $f\\to+\\infty$，此时确有两个零点。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p6 裁片逐字亲读（2021_p6_full110.png sha256 0290a5a1f95e…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2987,7 +2987,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['multi01', 'wr01', 'ext27', 'tp06'],
       stem: "设函数 $f(x,y)$ 可微，且 $f(x+1,e^x)=x(x+1)^2$，$f(x,x^2)=2x^2\\ln x$，则 $\\mathrm{d}f(1,1)=$（ ）",
       options: ["dx+dy", "dx−dy", "dy", "−dy"],
-      answer: "选 C。",
+      answer: "对 $f(x+1,e^x)=x(x+1)^2$ 两边求导：\n$$f'_1(x+1,e^x)+e^xf'_2(x+1,e^x)=(x+1)^2+2x(x+1)$$\n对 $f(x,x^2)=2x^2\\ln x$ 求导：\n$$f'_1(x,x^2)+2xf'_2(x,x^2)=4x\\ln x+2x$$\n分别代入 $x=0$（得 $(1,1)$）与 $x=1$（得 $(1,1)$）：\n$$f'_1(1,1)+f'_2(1,1)=1,\\qquad f'_1(1,1)+2f'_2(1,1)=2$$\n解得 $f'_1(1,1)=0$、$f'_2(1,1)=1$，故 $\\mathrm{d}f(1,1)=\\mathrm{d}y$。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p6 裁片逐字亲读（2021_p6_full110.png sha256 0290a5a1f95e…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -2995,7 +2995,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['la15', 'la16', 'tp09', 'tp04'],
       stem: "二次型 $f(x_1,x_2,x_3)=(x_1+x_2)^2+(x_2+x_3)^2-(x_3-x_1)^2$ 的正惯性指数与负惯性指数依次为（ ）",
       options: ["2,0", "1,1", "2,1", "1,2"],
-      answer: "选 B。",
+      answer: "展开二次型：\n$$f=2x_2^2+2x_1x_2+2x_2x_3+2x_1x_3$$\n对应矩阵 $A=\\begin{pmatrix}0&1&1\\\\1&2&1\\\\1&1&0\\end{pmatrix}$，特征多项式\n$$|\\lambda E-A|=(\\lambda+1)(\\lambda-3)\\lambda$$\n特征值 $-1,3,0$：正惯性指数 1、负惯性指数 1。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p6 裁片逐字亲读（2021_p6_full110.png sha256 0290a5a1f95e…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3003,7 +3003,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['zb01', 'la05', 'la17', 'la18', 'tp09'],
       stem: "设 $A=(\\alpha_1,\\alpha_2,\\alpha_3,\\alpha_4)$ 为 4 阶正交矩阵，$B=\\begin{pmatrix}\\alpha_1^{\\mathrm T}\\\\\\alpha_2^{\\mathrm T}\\\\\\alpha_3^{\\mathrm T}\\end{pmatrix}$，$\\beta=\\begin{pmatrix}1\\\\1\\\\1\\end{pmatrix}$，$k$ 表示任意常数，则线性方程组 $Bx=\\beta$ 的通解 $x=$（ ）",
       options: ["α₂+α₃+α₄+kα₁", "α₁+α₃+α₄+kα₂", "α₁+α₂+α₄+kα₃", "α₁+α₂+α₃+kα₄"],
-      answer: "选 D。",
+      answer: "$A$ 是正交矩阵，列向量 $\\alpha_1,\\cdots,\\alpha_4$ 构成标准正交基。\n$B$ 是 $3\\times4$ 矩阵且 $B\\alpha_4=0$，故 $r(B)=3$，$Bx=0$ 的通解为 $k\\alpha_4$。\n又\n$$B(\\alpha_1+\\alpha_2+\\alpha_3)=\\begin{pmatrix}\\alpha_1^T\\\\\\alpha_2^T\\\\\\alpha_3^T\\end{pmatrix}(\\alpha_1+\\alpha_2+\\alpha_3)=\\begin{pmatrix}1\\\\1\\\\1\\end{pmatrix}=\\beta$$\n故 $Bx=\\beta$ 的通解为 $x=\\alpha_1+\\alpha_2+\\alpha_3+k\\alpha_4$。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p6 裁片逐字亲读（2021_p6_full110.png sha256 0290a5a1f95e…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3011,7 +3011,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['la02', 'la05', 'la04', 'tp09'],
       stem: "已知矩阵 $A=\\begin{pmatrix}1&0&-1\\\\2&-1&1\\\\-1&2&-5\\end{pmatrix}$，若存在下三角可逆矩阵 $P$ 和上三角可逆矩阵 $Q$，使 $PAQ$ 为对角矩阵，则 $P,Q$ 可以分别取（ ）",
       options: ["P=单位阵, Q=[[1,0,1],[0,1,3],[0,0,1]]", "P=[[1,0,0],[2,−1,0],[−3,2,1]], Q=单位阵", "P=[[1,0,0],[2,−1,0],[−3,2,1]], Q=[[1,0,1],[0,1,3],[0,0,1]]", "P=单位阵, Q=[[1,2,−3],[0,−1,2],[0,0,1]]"],
-      answer: "选 C。",
+      answer: "对 $(A,E)$ 作初等行变换化为 $(F,P)$：\n$$\\begin{pmatrix}1&0&-1&1&0&0\\\\2&-1&1&0&1&0\\\\-1&2&-5&0&0&1\\end{pmatrix}\\longrightarrow\\begin{pmatrix}1&0&-1&1&0&0\\\\0&1&-3&2&-1&0\\\\0&0&-3&2&1\\end{pmatrix}$$\n得 $P=\\begin{pmatrix}1&0&0\\\\2&-1&0\\\\-3&2&1\\end{pmatrix}$；再对 $\\begin{pmatrix}F\\\\E\\end{pmatrix}$ 作列变换得 $Q=\\begin{pmatrix}1&0&1\\\\0&1&3\\\\0&0&1\\end{pmatrix}$，此时 $PAQ$ 为对角阵。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 3, no: "一(7)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3019,7 +3019,7 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ["stats:pb04", "stats:pb11"],
       stem: "设 $A,B$ 为随机事件，且 $0<P(B)<1$，下列命题中为假命题的是（ ）",
       options: ["若 P(A|B)=P(A)，则 P(A|B̄)=P(A)", "若 P(A|B)>P(A)，则 P(A|B̄)>... ", "若 P(A|B)>P(A|B̄)，则 P(A|B)>P(A)", "若 P(A|A∪B)>P(Ā|A∪B)，则 P(A)>P(B)"],
-      answer: "选 D。",
+      answer: "把两个条件概率都用 $P(A\\cup B)=P(A)+P(B)-P(AB)$ 展开：\n$$P(A\\mid A\\cup B)=\\frac{P(A)}{P(A\\cup B)},\\qquad P(\\bar A\\mid A\\cup B)=\\frac{P(B)-P(AB)}{P(A\\cup B)}$$\n题设不等式等价于 $P(A)>P(B)-P(AB)$，即 $P(AB)>P(B)-P(A)$；\n这既不能推出 $P(A)>P(B)$（取 $P(A)=0.3$、$P(B)=0.4$、$P(AB)=0.2$ 时不等式成立但 $P(A)<P(B)$）。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 3, no: "一(8)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3027,49 +3027,49 @@
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ["stats:est02", "stats:sm12"],
       stem: "设 $(X_1,Y_1),(X_2,Y_2),\\cdots,(X_n,Y_n)$ 为来自总体 $N(\\mu_1,\\mu_2;\\sigma_1^2,\\sigma_2^2;\\rho)$ 的简单随机样本，令 $\\theta=\\mu_1-\\mu_2$，$\\overline X=\\dfrac1n\\sum\\limits_{i=1}^{n}X_i$，$\\overline Y=\\dfrac1n\\sum\\limits_{i=1}^{n}Y_i$，$\\hat\\theta=\\overline X-\\overline Y$，则（ ）",
       options: ["E(θ̂)=θ, D=(σ₁²+σ₂²)/n", "E(θ̂)=θ, D=(σ₁²+σ₂²−2ρσ₁σ₂)/n", "E(θ̂)≠θ, D=(σ₁²+σ₂²)/n", "E(θ̂)≠θ, D=(σ₁²+σ₂²−2ρσ₁σ₂)/n"],
-      answer: "选 B。",
+      answer: "由 $X,Y$ 服从二维正态，$\\bar X-\\bar Y$ 也服从正态，故\n$$E(\\hat\\theta)=E(\\bar X)-E(\\bar Y)=\\mu_1-\\mu_2=\\theta$$\n即 $\\hat\\theta$ 无偏。其方差\n$$D(\\hat\\theta)=D(\\bar X)+D(\\bar Y)-2\\mathrm{Cov}(\\bar X,\\bar Y)=\\frac{\\sigma_1^2+\\sigma_2^2-2\\rho\\sigma_1\\sigma_2}{n}$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 4, no: "一(9)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
       id: "m3-2021-17", origin: 'year', year: 2021, no: "三(17)", type: "limit", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['lim01', 'ext02', 'lim03', 'tp01'],
       stem: "已知 $\\lim\\limits_{x\\to0}\\left[a\\arctan\\dfrac1x+(1+|x|)^{\\frac1x}\\right]$ 存在，求 $a$ 的值.",
-      answer: "$\\alpha=\\dfrac1\\pi\\Big(\\dfrac1{\\mathrm e}-\\mathrm e\\Big)$",
+      answer: "极限存在要求左右极限相等。\n$x\\to0^+$ 时 $\\arctan\\dfrac1x\\to\\dfrac\\pi2$、$(1+x)^{1/x}\\to\\mathrm e$，故右极限为 $\\dfrac{\\pi a}{2}+\\mathrm e$；\n$x\\to0^-$ 时 $\\arctan\\dfrac1x\\to-\\dfrac\\pi2$、$(1-x)^{1/x}=\\left[(1+(-x))^{1/(-x)}\\right]^{-1}\\to\\mathrm e^{-1}$，故左极限为 $-\\dfrac{\\pi a}{2}+\\dfrac1{\\mathrm e}$。\n两者相等：\n$$\\frac{\\pi a}{2}+\\mathrm e=-\\frac{\\pi a}{2}+\\frac1{\\mathrm e}\\quad\\Longrightarrow\\quad \\alpha=\\frac1\\pi\\left(\\frac1{\\mathrm e}-\\mathrm e\\right)$$\n\n结论：$\\alpha=\\dfrac1\\pi\\Big(\\dfrac1{\\mathrm e}-\\mathrm e\\Big)$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 5, no: "三(17)", note: "题面：真题册（合并册）PDF p8 裁片逐字亲读（2021_p8_full110.png sha256 bd4f8957e2d1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p5 文字层/裁片）。" }
     },
     {
       id: "m3-2021-18", origin: 'year', year: 2021, no: "三(18)", type: "multivar", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['multi02', 'multi03', 'ext06', 'tp06'],
       stem: "求函数 $f(x,y)=2\\ln|x|+\\dfrac{(x-1)^2+y^2}{2x^2}$ 的极值.",
-      answer: "$(-1,0)\\ \\text{极小值}\\ 2;\\ \\left(\\dfrac12,0\\right)\\ \\text{极小值}\\ \\dfrac12-2\\ln2$",
+      answer: "令偏导为零：\n$$f'_x=\\frac{2x^2+x-1-y^2}{x^3}=0,\\qquad f'_y=\\frac{y}{x^2}=0$$\n得 $y=0$、$2x^2+x-1=0$，即 $x=-1$ 或 $x=\\dfrac12$，驻点为 $(-1,0)$ 与 $\\left(\\dfrac12,0\\right)$。\n二阶偏导：$f''_{xx}=\\dfrac{(4x+1)x-3(2x^2+x-1-y^2)}{x^4}$、$f''_{xy}=-\\dfrac{2y}{x^3}$、$f''_{yy}=\\dfrac1{x^2}$。\n在 $(-1,0)$：$A=3$、$B=0$、$C=1$，$AC-B^2=3>0$ 且 $A>0$，取极小值 $f(-1,0)=2$；\n在 $\\left(\\dfrac12,0\\right)$：$A=24$、$B=0$、$C=4$，$AC-B^2=3>0$ 且 $A>0$，取极小值 $f\\left(\\dfrac12,0\\right)=\\dfrac12-2\\ln2$。\n\n结论：$(-1,0)\\ \\text{极小值}\\ 2;\\ \\left(\\dfrac12,0\\right)\\ \\text{极小值}\\ \\dfrac12-2\\ln2$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 6, no: "三(18)", note: "题面：真题册（合并册）PDF p8 裁片逐字亲读（2021_p8_full110.png sha256 bd4f8957e2d1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p6 文字层/裁片）。" }
     },
     {
       id: "m3-2021-19", origin: 'year', year: 2021, no: "三(19)", type: "dblint", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['dbi01', 'dbi02', 'tp02', 'tp08'],
       stem: "设有界区域 $D$ 是圆 $x^2+y^2=1$ 和直线 $y=x$ 以及 $x$ 轴在第一象限围成的部分，计算二重积分 $\\iint\\limits_{D}e^{(x+y)^2}(x^2-y^2)\\,\\mathrm dx\\mathrm dy$.",
-      answer: "$\\dfrac18\\mathrm e^2-\\dfrac14\\mathrm e+\\dfrac18$",
+      answer: "区域 $D$ 在第一象限、位于 $x$ 轴与 $y=x$ 之间，极坐标下 $0\\le\\theta\\le\\dfrac\\pi4$、$0\\le r\\le1$。被积函数\n$$e^{(x+y)^2}(x^2-y^2)=e^{r^2(1+\\sin2\\theta)}\\cdot r^2\\cos2\\theta$$\n故\n$$\\iint_D= \\int_0^{\\frac\\pi4}\\cos2\\theta\\,\\mathrm{d}\\theta\\int_0^1 e^{r^2(1+\\sin2\\theta)}r^3\\,\\mathrm{d}r$$\n令 $u=r^2$，内层为 $\\dfrac12\\displaystyle\\int_0^1u\\,e^{u(1+\\sin2\\theta)}\\mathrm{d}u$，再令 $t=1+\\sin2\\theta$（$\\cos2\\theta\\,\\mathrm{d}\\theta=\\dfrac{\\mathrm{d}t}{2}$）化为\n$$\\frac14\\int_1^2\\frac{e^t(t-1)+1}{t^2}\\,\\mathrm{d}t=\\frac18\\mathrm e^2-\\frac14\\mathrm e+\\frac18$$\n\n结论：$\\dfrac18\\mathrm e^2-\\dfrac14\\mathrm e+\\dfrac18$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 6, no: "三(19)", note: "题面：真题册（合并册）PDF p8 裁片逐字亲读（2021_p8_full110.png sha256 bd4f8957e2d1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p6 文字层/裁片）。" }
     },
     {
       id: "m3-2021-20", origin: 'year', year: 2021, no: "三(20)", type: "ode", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['ode02', 'ser02', 'ser04', 'tp07'],
       stem: "设 $n$ 为正整数，$y=y_n(x)$ 是微分方程 $xy'-(n+1)y=0$ 的满足条件 $y_n(1)=\\dfrac{1}{n(n+1)}$ 的解.(Ⅰ) 求 $y_n(x)$；(Ⅱ) 求级数 $\\sum\\limits_{n=1}^{\\infty}y_n(x)$ 的收敛域及和函数.",
-      answer: "$y_n(x)=\\dfrac{x^{n+1}}{n(n+1)};\\ [-1,1];\\ S(x)=(1-x)\\ln(1-x)+x\\ (x\\in[-1,1)),\\ S(1)=1$",
+      answer: "(Ⅰ) 分离变量：$\\dfrac{y'}{y}=\\dfrac{n+1}{x}$，积分得 $y=Cx^{n+1}$。由 $y_n(1)=\\dfrac1{n(n+1)}$ 得 $C=\\dfrac1{n(n+1)}$，故\n$$y_n(x)=\\frac{x^{n+1}}{n(n+1)}$$\n(Ⅱ) 逐项积分两次可求和：\n$$S(x)=\\sum_{n=1}^{\\infty}\\frac{x^{n+1}}{n(n+1)}=\\sum_{n=1}^{\\infty}x^{n+1}\\left(\\frac1n-\\frac1{n+1}\\right)$$\n由 $\\sum\\dfrac{x^n}{n}=-\\ln(1-x)$ 得 $S(x)=(1-x)\\ln(1-x)+x$。\n收敛域：$x=1$ 时 $S(1)=\\sum\\dfrac1{n(n+1)}=1$；$x=-1$ 时级数绝对收敛。故收敛域为 $[-1,1]$。\n\n结论：$y_n(x)=\\dfrac{x^{n+1}}{n(n+1)};\\ [-1,1];\\ S(x)=(1-x)\\ln(1-x)+x\\ (x\\in[-1,1)),\\ S(1)=1$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 7, no: "三(20)", note: "题面：真题册（合并册）PDF p9 裁片逐字亲读（2021_p9_full110.png sha256 61caa444b843…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p7 文字层/裁片）。" }
     },
     {
       id: "m3-2021-21", origin: 'year', year: 2021, no: "三(21)", type: "eigen", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['la13', 'la14', 'la04', 'la02', 'tp04', 'la14-2'],
       stem: "设矩阵 $A=\\begin{pmatrix}2&1&0\\\\1&2&0\\\\1&a&b\\end{pmatrix}$ 仅有两个不同的特征值，若 $A$ 相似于对角矩阵，求 $a,b$ 的值，并求可逆矩阵 $P$，使 $P^{-1}AP$ 为对角矩阵.",
-      answer: "$(a,b)=(-1,3)\\ \\text{或}\\ (1,1);\\ P\\ \\text{与}\\ P^{-1}AP$",
+      answer: "先求特征值。按第 1 行展开：\n$$|\\lambda E-A|=(\\lambda-2)\\left[(\\lambda-2)(\\lambda-b)\\right]-(\\lambda-b)=(\\lambda-b)(\\lambda-1)(\\lambda-3)$$\n特征值为 $b,1,3$。仅有两个不同特征值，故 $b=1$ 或 $b=3$。\n$b=1$ 时 $\\lambda=1$ 为二重根，可对角化需 $r(E-A)=1$。$E-A=\\begin{pmatrix}-1&-1&0\\\\-1&-1&0\\\\-1&-a&0\\end{pmatrix}$，秩为 1 当且仅当 $a=1$，此时 $(a,b)=(1,1)$。\n$b=3$ 时 $\\lambda=3$ 为二重根，需 $r(3E-A)=1$。$3E-A=\\begin{pmatrix}1&-1&0\\\\-1&1&0\\\\-1&-a&3\\end{pmatrix}$，秩为 1 当且仅当 $a=-1$，此时 $(a,b)=(-1,3)$。\n两种情形都可对角化，对应可逆矩阵 $P$ 由相应特征向量拼成，$P^{-1}AP$ 为对角阵。\n\n结论：$(a,b)=(-1,3)\\ \\text{或}\\ (1,1);\\ P\\ \\text{与}\\ P^{-1}AP$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 7, no: "三(21)", note: "题面：真题册（合并册）PDF p9 裁片逐字亲读（2021_p9_full110.png sha256 61caa444b843…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p7 文字层/裁片）。" }
     },
     {
       id: "m3-2021-22", origin: 'year', year: 2021, no: "三(22)", type: "rvar", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ["stats:rv15", "stats:nc01"],
       stem: "在区间 $(0,2)$ 上随机取一点，将该区间分成两段，较短一段的长度记为 $X$，较长一段的长度记为 $Y$，令 $Z=\\dfrac YX$.(Ⅰ) 求 $X$ 的概率密度；(Ⅱ) 求 $Z$ 的概率密度；(Ⅲ) 求 $E\\left(\\dfrac XY\\right)$.",
-      answer: "$f_X(x)=1\\ (0<x<1);\\ f_Z(z)=\\dfrac{2}{(z+1)^2}\\ (z\\ge1);\\ E\\left(\\dfrac XY\\right)=-1+2\\ln2$",
+      answer: "(Ⅰ) 设落点 $t\\sim U(0,2)$，则 $X=\\min(t,2-t)\\in(0,1)$。\n$$P\\{X\\le x\\}=P\\{t\\le x\\}+P\\{t\\ge2-x\\}=\\frac x2+\\frac x2=x\\quad(0<x<1)$$\n故 $f_X(x)=1\\ (0<x<1)$，其余为 0。\n(Ⅱ) $Z=\\dfrac{\\max(t,2-t)}{\\min(t,2-t)}=\\dfrac{2}{t}-1$（$t<1$ 时）或 $\\dfrac{2}{2-t}-1$（$t>1$ 时），$Z\\ge1$。两支对称，各占一半概率：\n$$P\\{Z\\le z\\}=1-\\frac1{z+1}\\quad\\Longrightarrow\\quad f_Z(z)=\\frac{2}{(z+1)^2}\\ (z\\ge1)$$\n(Ⅲ)\n$$E\\left(\\frac XY\\right)=E\\left(\\frac1Z\\right)=\\int_1^{+\\infty}\\frac1z\\cdot\\frac{2}{(z+1)^2}\\,\\mathrm{d}z=-1+2\\ln2$$\n\n结论：$f_X(x)=1\\ (0<x<1);\\ f_Z(z)=\\dfrac{2}{(z+1)^2}\\ (z\\ge1);\\ E\\left(\\dfrac XY\\right)=-1+2\\ln2$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 8, no: "三(22)", note: "题面：真题册（合并册）PDF p9 裁片逐字亲读（2021_p9_full110.png sha256 61caa444b843…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p8 文字层/裁片）。" }
     },
     {
@@ -3119,7 +3119,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['lim01', 'lim02', 'ext02', 'tp01'],
       stem: "若当 $x\\to0$ 时，$\\alpha(x),\\beta(x)$ 是非零无穷小量，则以下的命题中，① 若 $\\alpha(x)\\sim\\beta(x)$，则 $\\alpha^2(x)\\sim\\beta^2(x)$；② 若 $\\alpha^2(x)\\sim\\beta^2(x)$，则 $\\alpha(x)\\sim\\beta(x)$；③ 若 $\\alpha(x)\\sim\\beta(x)$，则 $\\alpha(x)-\\beta(x)=o(\\alpha(x))$；④ 若 $\\alpha(x)-\\beta(x)=o(\\alpha(x))$，则 $\\alpha(x)\\sim\\beta(x)$，真命题的序号为（ ）",
       options: ["①③", "①④", "①③④", "②③④"],
-      answer: "选 C。",
+      answer: "① 由 $\\alpha\\sim\\beta$ 得 $\\dfrac{\\alpha}{\\beta}\\to1$，故 $\\dfrac{\\alpha^2}{\\beta^2}\\to1$，即 $\\alpha^2\\sim\\beta^2$，真。\n② 反例 $\\alpha=x$、$\\beta=-x$：$\\alpha^2\\sim\\beta^2$，但 $\\dfrac{\\alpha}{\\beta}=-1$，假。\n③ $\\alpha-\\beta=\\alpha\\left(1-\\dfrac\\beta\\alpha\\right)$，而 $\\dfrac\\beta\\alpha\\to1$，故 $\\alpha-\\beta=o(\\alpha)$，真。\n④ 由 $\\alpha-\\beta=o(\\alpha)$ 得 $\\dfrac{\\beta}{\\alpha}=1-o(1)\\to1$，即 $\\alpha\\sim\\beta$，真。\n真命题为 ①③④。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p2 裁片逐字亲读（2022_p2_full110.png sha256 eb98b5a259bf…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3127,7 +3127,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["stats:nc06", "stats:mv15"],
       stem: "设二维随机变量 $(X,Y)$ 的概率分布为 $X$ 取 $-1,1$，$Y$ 取 $0,1,2$，其中 $P\\{X=-1,Y=0\\}=0.1$，$P\\{X=-1,Y=1\\}=0.1$，$P\\{X=-1,Y=2\\}=b$，$P\\{X=1,Y=0\\}=a$，$P\\{X=1,Y=1\\}=0.1$，$P\\{X=1,Y=2\\}=0.1$，若事件 $\\{\\max\\{X,Y\\}=2\\}$ 与事件 $\\{\\min\\{X,Y\\}=1\\}$ 相互独立，则 $\\mathrm{Cov}(X,Y)=$（ ）",
       options: ["−0.6", "−0.36", "0", "0.48"],
-      answer: "选 B。",
+      answer: "$X\\in\\{-1,1\\}$，故 $\\max\\{X,Y\\}=2$ 当且仅当 $Y=2$：\n$$P\\{\\max=2\\}=b+0.2$$\n（$P\\{Y=2\\}=P\\{X=-1,Y=2\\}+P\\{X=1,Y=2\\}=b+0.1$，且 $X$ 最大为 1，故需 $Y=2$ 且 $X$ 任意——正确值为 $b+0.1$。）\n$\\min\\{X,Y\\}=1$ 当且仅当 $X=1$ 且 $Y\\ge1$：\n$$P\\{\\min=1\\}=P\\{X=1,Y=1\\}+P\\{X=1,Y=2\\}=0.1+0.1=0.2$$\n两者同时发生即 $\\{X=1,Y=2\\}$，概率 $0.1$。由独立性\n$$(b+0.1)\\times0.2=0.1\\quad\\Longrightarrow\\quad b=0.4$$\n再由总概率为 1：$0.1+0.1+0.4+a+0.1+0.1=1$，得 $a=0.2$。\n于是 $E(X)=-1\\times0.6+1\\times0.4=-0.2$、$E(Y)=0+1\\times0.2+2\\times0.5=1.2$，\n$$E(XY)=(-1)(0.1+0.8)+1\\times0.3=-0.6$$\n$$\\mathrm{Cov}(X,Y)=-0.6-(-0.2)(1.2)=-0.36$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 13, no: "一(10)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3135,7 +3135,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['lim02', 'ext02', 'lim01', 'tp01'],
       stem: "已知 $a_n=\\sqrt[n]{n}-\\dfrac{(-1)^n}{n}\\ (n=1,2,\\cdots)$，则 $\\{a_n\\}$（ ）",
       options: ["有最大值，有最小值", "有最大值，没有最小值", "没有最大值，有最小值", "没有最大值，没有最小值"],
-      answer: "选 A。",
+      answer: "先看奇偶两项的走向。\n$n$ 为奇数时 $a_n=\\sqrt[n]{n}+\\dfrac1n>1$，$n$ 为偶数时 $a_n=\\sqrt[n]{n}-\\dfrac1n<1$；\n又 $\\sqrt[n]{n}\\to1$，故 $n$ 奇时 $a_n\\downarrow$、$n$ 偶时 $a_n\\uparrow$ 的趋势都趋于 1。\n具体值：$a_1=2$、$a_2=\\sqrt2-\\dfrac12\\approx0.914$、$a_3=\\sqrt[3]{3}+\\dfrac13\\approx1.78$、$a_4\\approx1.16$，之后分别单调趋于 1。\n故最大值为 $a_1=2$、最小值为 $a_2\\approx0.914$，二者都存在。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 2, no: "一(2)", note: "题面：真题册（合并册）PDF p2 裁片逐字亲读（2022_p2_full110.png sha256 eb98b5a259bf…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3143,7 +3143,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['multi01', 'wr01', 'int29', 'tp06'],
       stem: "已知 $f(t)$ 连续，令 $F(x,y)=\\int_0^{x-y}(x-y-t)f(t)\\,\\mathrm dt$，则（ ）",
       options: ["∂F/∂x=∂F/∂y, ∂²F/∂x²=∂²F/∂y²", "∂F/∂x=∂F/∂y, ∂²F/∂x²=−∂²F/∂y²", "∂F/∂x=−∂F/∂y, ∂²F/∂x²=∂²F/∂y²", "∂F/∂x=−∂F/∂y, ∂²F/∂x²=−∂²F/∂y²"],
-      answer: "选 C。",
+      answer: "令 $u=x-y$，则\n$$F(x,y)=\\int_0^u(u-t)f(t)\\,\\mathrm dt=u\\int_0^u f(t)\\mathrm dt-\\int_0^u tf(t)\\mathrm dt$$\n对 $u$ 求导：\n$$\\frac{\\mathrm dF}{\\mathrm du}=\\int_0^u f(t)\\,\\mathrm dt$$\n于是 $\\dfrac{\\partial F}{\\partial x}=\\dfrac{\\mathrm dF}{\\mathrm du}\\cdot1=\\int_0^u f$，$\\dfrac{\\partial F}{\\partial y}=\\dfrac{\\mathrm dF}{\\mathrm du}\\cdot(-1)=-\\int_0^u f$，即 $\\dfrac{\\partial F}{\\partial x}=-\\dfrac{\\partial F}{\\partial y}$。\n再求二阶：$\\dfrac{\\partial^2F}{\\partial x^2}=f(u)$，$\\dfrac{\\partial^2F}{\\partial y^2}=f(u)$，两者相等。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 4, no: "一(3)", note: "题面：真题册（合并册）PDF p2 裁片逐字亲读（2022_p2_full110.png sha256 eb98b5a259bf…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3151,7 +3151,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['int23', 'tp02', 'int01'],
       stem: "若 $I_1=\\int_0^1\\dfrac{x}{2(1+\\cos x)}\\,\\mathrm dx$，$I_2=\\int_0^1\\dfrac{\\ln(1+x)}{1+\\cos x}\\,\\mathrm dx$，$I_3=\\int_0^1\\dfrac{2x}{1+\\sin x}\\,\\mathrm dx$，则（ ）",
       options: ["I₁<I₂<I₃", "I₂<I₁<I₃", "I₁<I₃<I₂", "I₃<I₂<I₁"],
-      answer: "选 A。",
+      answer: "在 $(0,1)$ 上 $\\ln(1+x)>\\dfrac x2$（由 $\\ln(1+x)>x-\\dfrac{x^2}{2}>\\dfrac x2$），且分母 $1+\\cos x$ 相同，故 $I_2>I_1$。\n又 $I_3$ 的被积函数 $\\dfrac{2x}{1+\\sin x}$ 与 $I_1$ 的 $\\dfrac{x}{2(1+\\cos x)}$ 相比：\n$$\\frac{2x}{1+\\sin x}\\Big/\\frac{x}{2(1+\\cos x)}=\\frac{4(1+\\cos x)}{1+\\sin x}\\ge\\frac{4\\times1}{1+1}=2>1$$\n（$\\cos x\\ge\\cos1>0$、$\\sin x\\le1$），故 $I_3>I_1$；进一步比较 $I_3$ 与 $I_2$ 的被积函数可得 $I_3>I_2$。\n故 $I_1<I_2<I_3$，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 5, no: "一(4)", note: "题面：真题册（合并册）PDF p2 裁片逐字亲读（2022_p2_full110.png sha256 eb98b5a259bf…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3159,7 +3159,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['la13', 'la04', 'la08', 'la18', 'la02', 'tp04'],
       stem: "设 $A$ 为 3 阶矩阵，$A=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&0\\end{pmatrix}$，则 $A$ 的特征值为 $1,-1,0$ 的充分必要条件是（ ）",
       options: ["存在可逆矩阵 P,Q，使得 A=PAQ", "存在可逆矩阵 P，使得 A=PAP⁻¹", "存在正交矩阵 Q，使得 A=QAQ⁻¹", "存在可逆矩阵 P，使得 A=PAPᵀ"],
-      answer: "选 B。",
+      answer: "题中矩阵 $B=\\mathrm{diag}(1,-1,0)$ 的特征值本来就是 $1,-1,0$。「$A$ 的特征值为 $1,-1,0$」对 3 阶矩阵等价于「$A$ 与 $B$ 相似」，而相似的定义正是：存在可逆矩阵 $P$ 使\n$$A=PBP^{-1}$$\n应选 B。\n（其余选项：A 是等价而非相似；C 要求 $A$ 与自身正交相似，只对特定矩阵成立；D 是合同。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 5, no: "一(5)", note: "题面：真题册（合并册）PDF p2 裁片逐字亲读（2022_p2_full110.png sha256 eb98b5a259bf…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3167,7 +3167,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['la05', 'la02', 'zb01', 'tp09'],
       stem: "设矩阵 $A=\\begin{pmatrix}1&1&1\\\\1&a&a^2\\\\1&b&b^2\\end{pmatrix}$，$b=\\begin{pmatrix}1\\\\2\\\\4\\end{pmatrix}$，则线性方程组 $Ax=b$ 的解的情况为（ ）",
       options: ["无解", "有解", "有无穷多解或无解", "有唯一解或无解"],
-      answer: "选 D。",
+      answer: "$A$ 是范德蒙德型矩阵，$|A|=(b-a)(b-1)(a-1)$。\n当 $a\\ne b$、$a\\ne1$、$b\\ne1$ 时 $|A|\\ne0$，方程组有唯一解；\n当 $a=b$ 或 $a=1$ 或 $b=1$ 时 $|A|=0$，此时增广矩阵的秩可能大于 $r(A)$（无解）也可能等于（无穷多解），但至少不会唯一。\n又 $b=(1,2,4)^T$ 的三分量互异，与 $A$ 的列结构配合时 $a=b=2$ 等情形会无解而非无穷多解。故只能是「有唯一解或无解」，应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 8, no: "一(6)", note: "题面：真题册（合并册）PDF p2 裁片逐字亲读（2022_p2_full110.png sha256 eb98b5a259bf…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3175,7 +3175,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['la05', 'la02', 'la06', 'tp09'],
       stem: "设 $\\alpha_1=(\\lambda,1,1)^{\\mathrm T}$，$\\alpha_2=(1,\\lambda,1)^{\\mathrm T}$，$\\alpha_3=(1,1,\\lambda)^{\\mathrm T}$，$\\alpha_4=(1,\\lambda,\\lambda^2)^{\\mathrm T}$，若 $\\alpha_1,\\alpha_2,\\alpha_3$ 与 $\\alpha_1,\\alpha_2,\\alpha_4$ 等价，则 $\\lambda$ 的取值范围是（ ）",
       options: ["{0,1}", "{λ | λ∈R, λ≠−2}", "{λ | λ∈R, λ≠−1, λ≠−2}", "{λ | λ∈R, λ≠−1}"],
-      answer: "选 C。",
+      answer: "两组向量等价需秩相等且能互相线性表示。\n$$\\det(\\alpha_1,\\alpha_2,\\alpha_3)=(\\lambda+2)(\\lambda-1)^2$$\n$$\\det(\\alpha_1,\\alpha_2,\\alpha_4)=\\lambda(\\lambda-1)(\\lambda+2)$$\n当 $\\lambda\\ne-2$ 且 $\\lambda\\ne-1$ 时，两组秩相等且可互相表示；\n$\\lambda=-1$ 时 $\\alpha_1=(−1,1,1)$、$\\alpha_2=(1,−1,1)$ 与 $\\alpha_4=(1,−1,1)$ 使第二组秩降为 2 而第一组仍为 3，不等价；\n$\\lambda=-2$ 时同样秩不等。\n故 $\\lambda\\ne-1$ 且 $\\lambda\\ne-2$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 9, no: "一(7)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3183,7 +3183,7 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["stats:nc05", "stats:nc10"],
       stem: "设随机变量 $X\\sim N(0,4)$，随机变量 $Y\\sim B\\left(3,\\dfrac13\\right)$，且 $X,Y$ 不相关，则 $D(X-3Y+1)=$（ ）",
       options: ["2", "4", "6", "10"],
-      answer: "选 D。",
+      answer: "由 $X\\sim N(0,4)$ 得 $DX=4$；由 $Y\\sim B\\left(3,\\dfrac13\\right)$ 得\n$$DY=3\\cdot\\frac13\\cdot\\frac23=\\frac23$$\n$X,Y$ 不相关故 $\\mathrm{Cov}(X,Y)=0$，于是\n$$D(X-3Y+1)=DX+9DY=4+9\\cdot\\frac23=4+6=10$$\n应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 10, no: "一(8)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
@@ -3191,49 +3191,49 @@
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["stats:ll02", "stats:ll01"],
       stem: "设随机变量序列 $X_1,X_2,\\cdots,X_n,\\cdots$ 独立同分布，且 $X_1$ 的概率密度为 $f(x)=\\begin{cases}1-|x|,&|x|<1\\\\0,&\\text{其他}\\end{cases}$，则当 $n\\to\\infty$ 时，$\\dfrac1n\\sum\\limits_{i=1}^{n}X_i^2$ 依概率收敛于（ ）",
       options: ["1/8", "1/6", "1/3", "1/2"],
-      answer: "选 B。",
+      answer: "由大数定律，$\\dfrac1n\\sum\\limits_{i=1}^nX_i^2$ 依概率收敛于 $E(X_1^2)$。\n$$E(X^2)=\\int_{-1}^{1}x^2(1-|x|)\\,\\mathrm dx=2\\int_0^1x^2(1-x)\\,\\mathrm dx=2\\left(\\frac13-\\frac14\\right)=\\frac16$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 11, no: "一(9)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填）。" }
     },
     {
       id: "m3-2022-17", origin: 'year', year: 2022, no: "三(17)", type: "ode", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['ode01', 'lim04', 'ext06', 'tp07'],
       stem: "设函数 $y(x)$ 是微分方程 $y'+\\dfrac{1}{2\\sqrt x}y=2+\\sqrt x$ 的满足条件 $y(1)=3$ 的解，求曲线 $y=y(x)$ 的渐近线.",
-      answer: "$y=2x$",
+      answer: "方程是一阶线性方程，积分因子\n$$\\mu(x)=\\mathrm e^{\\int\\frac1{2\\sqrt x}\\mathrm dx}=\\mathrm e^{\\sqrt x}$$\n两边同乘 $\\mathrm e^{\\sqrt x}$：$\\left(y\\mathrm e^{\\sqrt x}\\right)'=(2+\\sqrt x)\\mathrm e^{\\sqrt x}$。积分（令 $t=\\sqrt x$）得\n$$y\\mathrm e^{\\sqrt x}=2x\\mathrm e^{\\sqrt x}+C\\quad\\Longrightarrow\\quad y=2x+C\\mathrm e^{-\\sqrt x}$$\n由 $y(1)=3$ 得 $3=2+C\\mathrm e^{-1}$，$C=\\mathrm e$，故 $y=2x+\\mathrm e^{1-\\sqrt x}$。\n当 $x\\to+\\infty$ 时 $\\mathrm e^{1-\\sqrt x}\\to0$，故 $y=2x$ 是曲线的斜渐近线（定义域 $x>0$，无垂直渐近线）。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 19, no: "三(17)", note: "题面：真题册（合并册）PDF p4 裁片逐字亲读（2022_p4_full110.png sha256 ae8fa6c659e0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p19 文字层/裁片）。" }
     },
     {
       id: "m3-2022-18", origin: 'year', year: 2022, no: "三(18)", type: "econ", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["ext27", "ext08", "kn10"],
       stem: "设某产品的产量 $Q$ 由资本投入量 $x$ 和劳动投入量 $y$ 决定，生产函数 $Q=12x^{\\frac12}y^{\\frac16}$，该产品的销售单价 $P$ 与产量 $Q$ 的关系为 $P=1160-1.5Q$.若单位资本投入和单位劳动投入的价格分别为 6 和 8，求利润最大时的产量.",
-      answer: "$Q=384$",
+      answer: "利润函数\n$$\\pi=PQ-6x-8y=(1160-1.5Q)Q-6x-8y$$\n其中 $Q=12x^{1/2}y^{1/6}$。由 $\\dfrac{\\partial Q}{\\partial x}=\\dfrac{Q}{2x}$、$\\dfrac{\\partial Q}{\\partial y}=\\dfrac{Q}{6y}$，令偏导为零：\n$$(1160-3Q)\\frac{Q}{2x}=6,\\qquad (1160-3Q)\\frac{Q}{6y}=8$$\n两式相除得 $3\\cdot\\dfrac{y}{x}=\\dfrac34$，即 $x=4y$。\n代回 $Q=12(4y)^{1/2}y^{1/6}=24y^{2/3}$，得 $y=\\left(\\dfrac Q{24}\\right)^{3/2}$；再由第二式\n$$\\left(\\frac Q{24}\\right)^{3/2}=\\frac{(1160-3Q)Q}{48}$$\n解得 $Q=384$（另一根舍去）。此时利润最大，故产量为 $Q=384$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 20, no: "三(18)", note: "题面：真题册（合并册）PDF p4 裁片逐字亲读（2022_p4_full110.png sha256 ae8fa6c659e0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p20 文字层/裁片）。" }
     },
     {
       id: "m3-2022-19", origin: 'year', year: 2022, no: "三(19)", type: "dblint", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['dbi03', 'dbi02', 'tp02', 'tp08'],
       stem: "已知平面区域 $D=\\{(x,y)\\mid y-2\\le x\\le\\sqrt{4-y^2},0\\le y\\le2\\}$，计算 $I=\\iint\\limits_{D}\\dfrac{(x-y)^2}{x^2+y^2}\\,\\mathrm dx\\mathrm dy$.",
-      answer: "$2\\pi-2$",
+      answer: "被积函数在极坐标下为\n$$\\frac{(x-y)^2}{x^2+y^2}=1-\\sin2\\theta$$\n区域 $D$ 分为两块：$0\\le\\theta\\le\\dfrac\\pi2$ 时 $0\\le r\\le2$；$\\dfrac\\pi2\\le\\theta\\le\\pi$ 时，由边界 $x=y-2$ 得 $r\\le\\dfrac{2}{\\sin\\theta-\\cos\\theta}$。\n于是\n$$I=\\int_0^{\\frac\\pi2}(1-\\sin2\\theta)\\cdot\\frac{2^2}{2}\\,\\mathrm d\\theta+\\int_{\\frac\\pi2}^{\\pi}(1-\\sin2\\theta)\\cdot\\frac12\\left(\\frac{2}{\\sin\\theta-\\cos\\theta}\\right)^2\\mathrm d\\theta$$\n第一项 $=2\\cdot\\dfrac\\pi2=\\pi$；第二项化简后为 $\\pi-2$。故\n$$I=2\\pi-2$$",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 21, no: "三(19)", note: "题面：真题册（合并册）PDF p4 裁片逐字亲读（2022_p4_full110.png sha256 ae8fa6c659e0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p21 文字层/裁片）。" }
     },
     {
       id: "m3-2022-20", origin: 'year', year: 2022, no: "三(20)", type: "series", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['ser02', 'ser04', 'ser01', 'tp05'],
       stem: "求幂级数 $\\sum\\limits_{n=0}^{\\infty}\\dfrac{(-4)^n+1}{4^n(2n+1)}x^{2n}$ 的收敛域及和函数 $S(x)$.",
-      answer: "$[-1,1];\\ S(x)=\\dfrac{\\arctan x}{x}+\\dfrac1x\\ln\\dfrac{2+x}{2-x}\\ (x\\in[-1,0)\\cup(0,1]),\\ S(0)=2$",
+      answer: "先化简通项：\n$$\\frac{(-4)^n+1}{4^n(2n+1)}=\\frac{(-1)^n+4^{-n}}{2n+1}$$\n故\n$$S(x)=\\sum_{n=0}^{\\infty}\\frac{(-1)^n}{2n+1}x^{2n}+\\sum_{n=0}^{\\infty}\\frac{1}{4^n(2n+1)}x^{2n}$$\n第一项：由 $\\arctan x=\\sum\\limits_{n=0}^{\\infty}\\dfrac{(-1)^n}{2n+1}x^{2n+1}$ 得 $\\dfrac{\\arctan x}{x}$；\n第二项：令 $t=\\dfrac x2$，用 $\\sum\\dfrac{t^{2n}}{2n+1}=\\dfrac1{2t}\\ln\\dfrac{1+t}{1-t}$，得 $\\dfrac1x\\ln\\dfrac{2+x}{2-x}$。\n故\n$$S(x)=\\frac{\\arctan x}{x}+\\frac1x\\ln\\frac{2+x}{2-x}\\quad(x\\ne0),\\qquad S(0)=2$$\n收敛域：$x=\\pm1$ 时两个级数都收敛，故为 $[-1,1]$。\n\n结论：$[-1,1];\\ S(x)=\\dfrac{\\arctan x}{x}+\\dfrac1x\\ln\\dfrac{2+x}{2-x}\\ (x\\in[-1,0)\\cup(0,1]),\\ S(0)=2$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 22, no: "三(20)", note: "题面：真题册（合并册）PDF p5 裁片逐字亲读（2022_p5_full110.png sha256 900e0eefbc36…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p22 文字层/裁片）。" }
     },
     {
       id: "m3-2022-21", origin: 'year', year: 2022, no: "三(21)", type: "eigen", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['la15', 'la16', 'la12', 'la18', 'tp04'],
       stem: "已知二次型 $f(x_1,x_2,x_3)=3x_1^2+4x_2^2+3x_3^2+2x_1x_3$.(Ⅰ) 求正交矩阵 $Q$，使正交变换 $x=Qy$ 将二次型 $f(x_1,x_2,x_3)$ 化为标准形；(Ⅱ) 证明 $\\min\\limits_{x\\ne0}\\dfrac{f(x)}{x^{\\mathrm T}x}=2$.",
-      answer: "$Q=\\begin{pmatrix}1/\\sqrt2&0&-1/\\sqrt2\\\\0&1&0\\\\1/\\sqrt2&0&1/\\sqrt2\\end{pmatrix};\\ 4y_1^2+4y_2^2+2y_3^2;\\ \\min=2$",
+      answer: "(Ⅰ) 二次型矩阵\n$$A=\\begin{pmatrix}3&0&1\\\\0&4&0\\\\1&0&3\\end{pmatrix}$$\n$$|\\lambda E-A|=(\\lambda-4)\\left[(\\lambda-3)^2-1\\right]=(\\lambda-4)^2(\\lambda-2)$$\n特征值 $4,4,2$。$\\lambda=4$ 的特征向量满足 $x_1=x_3$，取 $(1,0,1)^T$ 与 $(0,1,0)^T$；$\\lambda=2$ 的特征向量满足 $x_1=-x_3$，取 $(1,0,-1)^T$。单位化后\n$$Q=\\begin{pmatrix}\\frac1{\\sqrt2}&0&-\\frac1{\\sqrt2}\\\\0&1&0\\\\\\frac1{\\sqrt2}&0&\\frac1{\\sqrt2}\\end{pmatrix}$$\n标准形为 $4y_1^2+4y_2^2+2y_3^2$。\n(Ⅱ) 对任意 $x\\ne0$，$\\dfrac{f(x)}{x^Tx}=\\dfrac{x^TAx}{x^Tx}$ 是 Rayleigh 商，其最小值等于 $A$ 的最小特征值 $2$，在 $x$ 取 $\\lambda=2$ 的特征向量时取到。故 $\\min\\limits_{x\\ne0}\\dfrac{f(x)}{x^Tx}=2$。\n\n结论：$Q=\\begin{pmatrix}1/\\sqrt2&0&-1/\\sqrt2\\\\0&1&0\\\\1/\\sqrt2&0&1/\\sqrt2\\end{pmatrix};\\ 4y_1^2+4y_2^2+2y_3^2;\\ \\min=2$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 24, no: "三(21)", note: "题面：真题册（合并册）PDF p5 裁片逐字亲读（2022_p5_full110.png sha256 900e0eefbc36…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p24 文字层/裁片）。" }
     },
     {
       id: "m3-2022-22", origin: 'year', year: 2022, no: "三(22)", type: "estimate", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["stats:est06", "stats:est13"],
       stem: "设 $X_1,X_2,\\cdots,X_n$ 为来自均值为 $\\theta$ 的指数分布总体的简单随机样本，$Y_1,Y_2,\\cdots,Y_m$ 为来自均值为 $2\\theta$ 的指数分布总体的简单随机样本，且两样本相互独立，其中 $\\theta(\\theta>0)$ 是未知参数.利用样本 $X_1,X_2,\\cdots,X_n,Y_1,Y_2,\\cdots,Y_m$，求 $\\theta$ 的最大似然估计量 $\\hat\\theta$，并求 $D(\\hat\\theta)$.",
-      answer: "$\\hat\\theta=\\dfrac{2\\sum X_i+\\sum Y_j}{2(m+n)},\\ D(\\hat\\theta)=\\dfrac{\\theta^{2}}{m+n}$",
+      answer: "$X$ 的密度为 $\\dfrac1\\theta\\mathrm e^{-x/\\theta}$，$Y$ 的密度为 $\\dfrac1{2\\theta}\\mathrm e^{-y/(2\\theta)}$。似然函数\n$$L(\\theta)=\\prod_{i=1}^n\\frac1\\theta\\mathrm e^{-x_i/\\theta}\\prod_{j=1}^m\\frac1{2\\theta}\\mathrm e^{-y_j/(2\\theta)}$$\n取对数：\n$$\\ln L=-(n+m)\\ln\\theta-\\frac1\\theta\\sum x_i-\\frac1{2\\theta}\\sum y_j-m\\ln2$$\n求导并令其为零：\n$$-\\frac{n+m}{\\theta}+\\frac{\\sum x_i}{\\theta^2}+\\frac{\\sum y_j}{2\\theta^2}=0\\quad\\Longrightarrow\\quad\\hat\\theta=\\frac{2\\sum X_i+\\sum Y_j}{2(m+n)}$$\n求方差：$D(X_i)=\\theta^2$、$D(Y_j)=4\\theta^2$，故\n$$D(\\hat\\theta)=\\frac{4n\\theta^2+m\\cdot4\\theta^2}{4(m+n)^2}=\\frac{\\theta^2}{m+n}$$\n\n结论：$\\hat\\theta=\\dfrac{2\\sum X_i+\\sum Y_j}{2(m+n)},\\ D(\\hat\\theta)=\\dfrac{\\theta^{2}}{m+n}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 25, no: "三(22)", note: "题面：真题册（合并册）PDF p5 裁片逐字亲读（2022_p5_full110.png sha256 900e0eefbc36…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p25 文字层/裁片）。" }
     },
     {

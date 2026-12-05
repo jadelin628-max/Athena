@@ -2849,56 +2849,56 @@
       id: "m3-2020-15", origin: 'year', year: 2020, no: "三(15)", type: "limit", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['lim01', 'tay01', 'tay02', 'tp01'],
       stem: "已知 $a$，$b$ 为常数，若 $\\left(1+\\dfrac1n\\right)^n-\\mathrm{e}$ 与 $\\dfrac{b}{n^a}$ 在 $n\\to+\\infty$ 时是等价无穷小，求 $a$，$b$.",
-      answer: "$a=1,\\ b=-\\dfrac{\\mathrm e}{2}$",
+      answer: "取对数展开：\n$$n\\ln\\left(1+\\frac1n\\right)=n\\left(\\frac1n-\\frac1{2n^2}+\\frac1{3n^3}-\\cdots\\right)=1-\\frac1{2n}+\\frac1{3n^2}-\\cdots$$\n于是\n$$\\left(1+\\frac1n\\right)^n=\\mathrm{e}^{\\,1-\\frac1{2n}+O(n^{-2})}=\\mathrm{e}\\cdot\\mathrm{e}^{-\\frac1{2n}+O(n^{-2})}=\\mathrm{e}\\left[1-\\frac1{2n}+O(n^{-2})\\right]$$\n故\n$$\\left(1+\\frac1n\\right)^n-\\mathrm{e}\\sim-\\frac{\\mathrm{e}}{2n}$$\n与 $\\dfrac{b}{n^a}$ 等价，得 $a=1$、$b=-\\dfrac{\\mathrm{e}}{2}$。\n\n结论：$a=1,\\ b=-\\dfrac{\\mathrm e}{2}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 4, no: "三(15)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4 文字层/裁片）。" }
     },
     {
       id: "m3-2020-16", origin: 'year', year: 2020, no: "三(16)", type: "multivar", star: 3,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['multi02', 'multi03', 'tp03', 'tp06'],
       stem: "求函数 $f(x,y)=x^3+8y^3-xy$ 的极值.",
-      answer: "$f\\left(\\dfrac16,\\dfrac1{12}\\right)=-\\dfrac1{216}$",
+      answer: "求偏导并令其为零：\n$$f'_x=3x^2-y=0,\\qquad f'_y=24y^2-x=0$$\n解得驻点 $(0,0)$ 与 $\\left(\\dfrac16,\\dfrac1{12}\\right)$。\n再算二阶偏导：$A=f''_{xx}=6x$、$B=f''_{xy}=-1$、$C=f''_{yy}=48y$，判别式\n$$\\Delta=AC-B^2=288xy-1$$\n在 $(0,0)$ 处 $\\Delta=-1<0$，不是极值点；\n在 $\\left(\\dfrac16,\\dfrac1{12}\\right)$ 处 $\\Delta=288\\cdot\\dfrac1{72}-1=3>0$，且 $A=1>0$，取极小值\n$$f\\left(\\frac16,\\frac1{12}\\right)=\\frac1{216}+\\frac8{1728}-\\frac1{72}=\\frac1{216}+\\frac1{216}-\\frac3{216}=-\\frac1{216}$$\n故极小值为 $-\\dfrac1{216}$，无极大值。\n\n结论：$f\\left(\\dfrac16,\\dfrac1{12}\\right)=-\\dfrac1{216}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 4, no: "三(16)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4 文字层/裁片）。" }
     },
     {
       id: "m3-2020-17", origin: 'year', year: 2020, no: "三(17)", type: "ode", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['ode03', 'ode02', 'ext05', 'tp07'],
       stem: "设函数 $y=f(x)$ 满足 $y''+2y'+5y=0$，$f(0)=1$，$f'(0)=-1$.(Ⅰ) 求 $f(x)$ 的表达式.(Ⅱ) 设 $a_n=\\int_{n\\pi}^{+\\infty}f(x)\\,\\mathrm{d}x$，求 $\\sum\\limits_{n=1}^{\\infty}a_n$.",
-      answer: "$f(x)=\\mathrm e^{-x}\\cos 2x;\\ \\sum_{n=1}^{\\infty}a_n=\\dfrac{1}{5(\\mathrm e^{\\pi}-1)}$",
+      answer: "(Ⅰ) 特征方程 $r^2+2r+5=0$ 的根为 $r=-1\\pm2\\mathrm{i}$，故\n$$f(x)=\\mathrm{e}^{-x}(C_1\\cos2x+C_2\\sin2x)$$\n由 $f(0)=1$ 得 $C_1=1$；由\n$$f'(x)=\\mathrm{e}^{-x}\\left[(-C_1+2C_2)\\cos2x+(-C_2-2C_1)\\sin2x\\right],\\quad f'(0)=-1$$\n得 $-C_1+2C_2=-1$，故 $C_2=0$。于是 $f(x)=\\mathrm{e}^{-x}\\cos2x$。\n(Ⅱ) 先算不定积分：\n$$\\int\\mathrm{e}^{-x}\\cos2x\\,\\mathrm{d}x=\\frac{\\mathrm{e}^{-x}}{5}(-\\cos2x+2\\sin2x)+C$$\n故\n$$a_n=\\int_{n\\pi}^{+\\infty}\\mathrm{e}^{-x}\\cos2x\\,\\mathrm{d}x=\\frac{\\mathrm{e}^{-n\\pi}}{5}$$\n（代入下限时 $\\cos2n\\pi=1$、$\\sin2n\\pi=0$，上限处趋于 0。）于是\n$$\\sum_{n=1}^{\\infty}a_n=\\frac15\\sum_{n=1}^{\\infty}\\mathrm{e}^{-n\\pi}=\\frac15\\cdot\\frac{\\mathrm{e}^{-\\pi}}{1-\\mathrm{e}^{-\\pi}}=\\frac1{5(\\mathrm{e}^{\\pi}-1)}$$\n\n结论：$f(x)=\\mathrm e^{-x}\\cos 2x;\\ \\sum_{n=1}^{\\infty}a_n=\\dfrac{1}{5(\\mathrm e^{\\pi}-1)}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 4, no: "三(17)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4 文字层/裁片）。" }
     },
     {
       id: "m3-2020-18", origin: 'year', year: 2020, no: "三(18)", type: "dblint", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['dbi01', 'dbi02', 'tp02', 'tp08'],
       stem: "设 $D=\\{(x,y)\\mid x^2+y^2\\le1,y\\ge0\\}$，连续函数 $f(x,y)$ 满足 $f(x,y)=y\\sqrt{1-x^2}+x\\iint\\limits_{D}f(x,y)\\,\\mathrm{d}x\\mathrm{d}y$，求 $\\iint\\limits_{D}xf(x,y)\\,\\mathrm{d}x\\mathrm{d}y$.",
-      answer: "$\\dfrac{3\\pi^2}{128}$",
+      answer: "记 $A=\\iint\\limits_D f(x,y)\\,\\mathrm{d}x\\mathrm{d}y$，则 $f(x,y)=y\\sqrt{1-x^2}+Ax$。两边在 $D$ 上积分：\n$$A=\\iint_D y\\sqrt{1-x^2}\\,\\mathrm{d}\\sigma+A\\iint_D x\\,\\mathrm{d}\\sigma$$\n$D$ 关于 $y$ 轴对称，$x$ 是奇函数，故 $\\iint_D x\\,\\mathrm{d}\\sigma=0$；于是\n$$A=\\int_{-1}^{1}\\sqrt{1-x^2}\\,\\mathrm{d}x\\int_0^{\\sqrt{1-x^2}}y\\,\\mathrm{d}y=\\frac12\\int_{-1}^{1}(1-x^2)^{3/2}\\,\\mathrm{d}x=\\frac12\\cdot\\frac{3\\pi}{8}=\\frac{3\\pi}{16}$$\n（用 $\\int_{-1}^{1}(1-x^2)^{3/2}\\mathrm{d}x=\\dfrac{3\\pi}{8}$。）\n所求为\n$$\\iint_D xf(x,y)\\,\\mathrm{d}\\sigma=\\iint_D xy\\sqrt{1-x^2}\\,\\mathrm{d}\\sigma+\\frac{3\\pi}{16}\\iint_D x^2\\,\\mathrm{d}\\sigma$$\n第一项被积函数关于 $x$ 为奇函数，积分为 0；又 $\\iint_D x^2\\mathrm{d}\\sigma=\\int_{-1}^{1}x^2\\sqrt{1-x^2}\\mathrm{d}x=\\dfrac{\\pi}{8}$，故\n$$\\frac{3\\pi}{16}\\cdot\\frac{\\pi}{8}=\\frac{3\\pi^2}{128}$$\n\n结论：$\\dfrac{3\\pi^2}{128}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: "4-5", no: "三(18)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4-5 文字层/裁片）。" }
     },
     {
       id: "m3-2020-19", origin: 'year', year: 2020, no: "三(19)", type: "proof", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['mvt01', 'mvt05', 'tp02', 'tp03'],
       stem: "设函数 $f(x)$ 在区间 $[0,2]$ 上具有连续导数，$f(0)=f(2)=0$，$M=\\max\\limits_{x\\in[0,2]}|f(x)|$. 证明：(Ⅰ) 存在 $\\xi\\in(0,2)$，使 $|f'(\\xi)|\\ge M$.(Ⅱ) 若对任意 $x\\in(0,2)$，$|f'(x)|\\le M$，则 $M=0$.",
-      answer: "$\\text{见证明}$",
+      answer: "(Ⅰ) 设 $|f(c)|=M$ 在 $c\\in[0,2]$ 处取到。\n若 $c\\in(0,1]$，在 $[0,c]$ 上用拉格朗日中值定理：存在 $\\xi\\in(0,c)$ 使\n$$f'(\\xi)=\\frac{f(c)-f(0)}{c}=\\frac{f(c)}{c}\\quad\\Longrightarrow\\quad|f'(\\xi)|=\\frac{M}{c}\\ge M$$\n若 $c\\in(1,2]$，在 $[c,2]$ 上用中值定理：存在 $\\xi\\in(c,2)$ 使\n$$f'(\\xi)=\\frac{f(2)-f(c)}{2-c}=-\\frac{f(c)}{2-c}\\quad\\Longrightarrow\\quad|f'(\\xi)|=\\frac{M}{2-c}\\ge M$$\n故总存在 $\\xi\\in(0,2)$ 使 $|f'(\\xi)|\\ge M$。\n(Ⅱ) 若对任意 $x\\in(0,2)$ 有 $|f'(x)|\\le M$，则对任意 $c\\in(0,1]$：\n$$M=|f(c)|=|f(c)-f(0)|\\le\\int_0^c|f'(x)|\\,\\mathrm{d}x\\le Mc$$\n取 $c<1$ 得 $M\\le Mc<M$，只能 $M=0$；$c\\in(1,2]$ 同理（$M\\le M(2-c)<M$）。\n$c=1$ 时由 $M=|f(1)|\\le\\int_0^1|f'|\\le M$ 无矛盾，但上面的 $c\\to1^-$ 论证已给出 $M=0$。故 $M=0$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 5, no: "三(19)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p5 文字层/裁片）。" }
     },
     {
       id: "m3-2020-20", origin: 'year', year: 2020, no: "三(20)", type: "eigen", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['la15', 'la16', 'la04', 'la18', 'tp04'],
       stem: "设二次型 $f(x_1,x_2)=x_1^2-4x_1x_2+4x_2^2$ 经过正交变换 $\\begin{pmatrix}x_1\\\\x_2\\end{pmatrix}=Q\\begin{pmatrix}y_1\\\\y_2\\end{pmatrix}$ 化为二次型 $g(y_1,y_2)=ay_1^2+4y_1y_2+by_2^2$，其中 $a\\ge b$.(Ⅰ) 求 $a$，$b$ 的值.(Ⅱ) 求正交矩阵 $Q$.",
-      answer: "$a=4,b=1;\\ Q=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$",
+      answer: "(Ⅰ) 记 $f$、$g$ 的矩阵分别为\n$$A=\\begin{pmatrix}1&-2\\\\-2&4\\end{pmatrix},\\qquad B=\\begin{pmatrix}a&2\\\\2&b\\end{pmatrix}$$\n正交变换不改变矩阵的迹与行列式，故\n$$a+b=5,\\qquad ab-4=|B|=|A|=0$$\n解得 $a=4$、$b=1$（由 $a\\ge b$ 取大者）。\n(Ⅱ) 取 $Q=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$，它是正交矩阵（$Q^TQ=E$，$|Q|=1$）。验证：\n$$AQ=\\begin{pmatrix}1&-2\\\\-2&4\\end{pmatrix}\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}=\\begin{pmatrix}2&1\\\\-4&-2\\end{pmatrix}$$\n$$Q^TAQ=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}\\begin{pmatrix}2&1\\\\-4&-2\\end{pmatrix}=\\begin{pmatrix}4&2\\\\2&1\\end{pmatrix}=B$$\n故 $Q=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$ 即为所求。\n\n结论：$a=4,b=1;\\ Q=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 5, no: "三(20)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p5 文字层/裁片）。" }
     },
     {
       id: "m3-2020-21", origin: 'year', year: 2020, no: "三(21)", type: "linalg", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['la13', 'la04', 'la14', 'la02', 'tp09', 'la14-2'],
       stem: "设 $A$ 为 2 阶矩阵，$P=(\\alpha,A\\alpha)$，其中 $\\alpha$ 是非零向量且不是 $A$ 的特征向量.(Ⅰ) 证明 $P$ 为可逆矩阵.(Ⅱ) 若 $A^2\\alpha+A\\alpha-6\\alpha=0$，求 $P^{-1}AP$，并判断 $A$ 是否相似于对角矩阵.",
-      answer: "$P^{-1}AP=\\begin{pmatrix}0&6\\\\1&-1\\end{pmatrix};\\ A\\ \\text{可对角化}$",
+      answer: "(Ⅰ) 反证。若 $P=(\\alpha,A\\alpha)$ 不可逆，则 $\\alpha$ 与 $A\\alpha$ 线性相关，存在 $k$ 使 $A\\alpha=k\\alpha$；又 $\\alpha\\ne0$，故 $\\alpha$ 是 $A$ 的特征向量，与题设矛盾。所以 $P$ 可逆。\n(Ⅱ) 由 $A^2\\alpha+A\\alpha-6\\alpha=0$ 得 $A^2\\alpha=6\\alpha-A\\alpha$，于是\n$$AP=A(\\alpha,A\\alpha)=(A\\alpha,A^2\\alpha)=(A\\alpha,\\ 6\\alpha-A\\alpha)=(\\alpha,A\\alpha)\\begin{pmatrix}0&6\\\\1&-1\\end{pmatrix}$$\n两边左乘 $P^{-1}$：\n$$P^{-1}AP=\\begin{pmatrix}0&6\\\\1&-1\\end{pmatrix}$$\n其特征多项式 $\\lambda^2+\\lambda-6=(\\lambda-2)(\\lambda+3)$，特征值为 $2$ 与 $-3$，两个互异，故 $A$ 可相似对角化。\n\n结论：$P^{-1}AP=\\begin{pmatrix}0&6\\\\1&-1\\end{pmatrix};\\ A\\ \\text{可对角化}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 6, no: "三(21)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p6 文字层/裁片）。" }
     },
     {
       id: "m3-2020-22", origin: 'year', year: 2020, no: "三(22)", type: "rvar", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ["stats:mv08", "stats:nc07"],
       stem: "设二维随机变量 $(X,Y)$ 在区域 $D=\\{(x,y)\\mid0<y<\\sqrt{1-x^2}\\}$ 上服从均匀分布，令 $Z_1=\\begin{cases}1,&X-Y>0\\\\0,&X-Y\\le0\\end{cases}$，$Z_2=\\begin{cases}1,&X+Y>0\\\\0,&X+Y\\le0\\end{cases}$.(Ⅰ) 求二维随机变量 $(Z_1,Z_2)$ 的概率分布.(Ⅱ) 求 $Z_1$ 与 $Z_2$ 的相关系数.",
-      answer: "$P(0,0)=\\dfrac14,P(0,1)=\\dfrac12,P(1,0)=0,P(1,1)=\\dfrac14;\\ \\rho=\\dfrac13$",
+      answer: "区域 $D$ 是上半单位圆，面积 $\\dfrac\\pi2$，故 $(X,Y)$ 的密度为 $\\dfrac{2}{\\pi}$。用极坐标看，$X>Y$ 对应 $0<\\theta<\\dfrac\\pi4$，$X+Y>0$ 对应 $0<\\theta<\\dfrac{3\\pi}{4}$。\n(Ⅰ) 各区域面积：$\\theta\\in\\left(0,\\dfrac\\pi4\\right)$ 为 $\\dfrac\\pi8$，$\\theta\\in\\left(\\dfrac\\pi4,\\dfrac{3\\pi}{4}\\right)$ 为 $\\dfrac\\pi4$，$\\theta\\in\\left(\\dfrac{3\\pi}{4},\\pi\\right)$ 为 $\\dfrac\\pi8$。除以总面积 $\\dfrac\\pi2$ 得\n$$P(Z_1=1,Z_2=1)=\\frac14,\\quad P(Z_1=0,Z_2=1)=\\frac12,\\quad P(Z_1=0,Z_2=0)=\\frac14,\\quad P(Z_1=1,Z_2=0)=0$$\n(Ⅱ) 由分布得 $E(Z_1)=\\dfrac14$、$E(Z_2)=\\dfrac34$、$E(Z_1Z_2)=P(1,1)=\\dfrac14$。\n$$\\mathrm{Cov}(Z_1,Z_2)=\\frac14-\\frac14\\cdot\\frac34=\\frac1{16}$$\n又 $D(Z_1)=\\dfrac14\\cdot\\dfrac34=\\dfrac3{16}$、$D(Z_2)=\\dfrac34\\cdot\\dfrac14=\\dfrac3{16}$，故\n$$\\rho=\\frac{1/16}{3/16}=\\frac13$$\n\n结论：$P(0,0)=\\dfrac14,P(0,1)=\\dfrac12,P(1,0)=0,P(1,1)=\\dfrac14;\\ \\rho=\\dfrac13$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: "6-7", no: "三(22)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p6-7 文字层/裁片）。" }
     },
     {

@@ -2080,7 +2080,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ['lim01', 'ext02', 'tay01', 'tp01'],
       stem: "若 $\\lim\\limits_{x\\to0}\\left[\\dfrac1x-\\left(\\dfrac1x-a\\right)e^x\\right]=1$，则 $a$ 等于（ ）",
       options: ["0", "1", "2", "3"],
-      answer: "选 C。",
+      answer: "由 $\\lim\\limits_{x\\to0}\\left[\\dfrac1x-\\left(\\dfrac1x-a\\right)e^x\\right]=1$，先通分：\n$$\\lim_{x\\to0}\\frac{1-(1-ax)e^x}{x}=1$$\n把 $(1-ax)e^x=e^x-axe^x$ 代入，拆成两项：\n$$\\lim_{x\\to0}\\frac{1-e^x}{x}+\\lim_{x\\to0}\\frac{axe^x}{x}=-1+a$$\n故 $-1+a=1$，得 $a=2$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p49 裁片逐字亲读（2010_p49_b1.png sha256 1f040e3747df…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2088,7 +2088,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ['kn13', 'kn14', 'ext28', 'ode07', 'tp07', 'kn14-q2'],
       stem: "设 $y_1,y_2$ 是一阶线性非齐次微分方程 $y'+p(x)y=q(x)$ 的两个特解，若常数 $\\lambda,\\mu$ 使 $\\lambda y_1+\\mu y_2$ 是该方程的解，$\\lambda y_1-\\mu y_2$ 是该方程对应的齐次方程的解，则（ ）",
       options: ["$\\lambda=\\dfrac{1}{2}$, $\\mu=\\dfrac{1}{2}$", "$\\lambda=-\\dfrac{1}{2}$, $\\mu=-\\dfrac{1}{2}$", "$\\lambda=\\dfrac{2}{3}$, $\\mu=\\dfrac{1}{3}$", "$\\lambda=\\dfrac{2}{3}$, $\\mu=\\dfrac{2}{3}$"],
-      answer: "选 A。",
+      answer: "因 $\\lambda y_1-\\mu y_2$ 是齐次方程 $y'+P(x)y=0$ 的解，代入得 $\\lambda\\left[y_1'+P(x)y_1\\right]-\\mu\\left[y_2'+P(x)y_2\\right]=0$。\n又 $y_1,y_2$ 都是非齐次方程 $y'+P(x)y=q(x)$ 的解，即 $y_i'+P(x)y_i=q(x)$，故 $(\\lambda-\\mu)q(x)=0$；非齐次项 $q(x)\\not\\equiv0$，所以 $\\lambda=\\mu$。\n再由 $\\lambda y_1+\\mu y_2$ 也是非齐次方程的解，代入得 $(\\lambda+\\mu)q(x)=q(x)$，即 $\\lambda+\\mu=1$。\n联立解得 $\\lambda=\\mu=\\dfrac12$，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p49 裁片逐字亲读（2010_p49_b1.png sha256 1f040e3747df…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2096,7 +2096,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ['ext05', 'gx21', 'kn39', 'gx21-q2', 'kn39-q2'],
       stem: "设函数 $f(x),g(x)$ 具有二阶导数，且 $g''(x)<0$. 若 $g(x_0)=a$ 是 $g(x)$ 的极值，则 $f(g(x))$ 在 $x_0$ 处取极大值的一个充分条件是（ ）",
       options: ["$f'(a)<0$", "$f'(a)>0$", "$f''(a)<0$", "$f''(a)>0$"],
-      answer: "选 B。",
+      answer: "由复合函数求导，$\\{f[g(x)]\\}'=f'[g(x)]\\,g'(x)$，再求一次导：\n$$\\{f[g(x)]\\}''=f''[g(x)]\\,[g'(x)]^2+f'[g(x)]\\,g''(x)$$\n因 $x_0$ 是 $g(x)$ 的极大值点，$g'(x_0)=0$，故 $\\{f[g(x)]\\}''\\Big|_{x=x_0}=f'(a)\\,g''(x_0)$。\n已知 $g''(x_0)<0$，要使 $f[g(x)]$ 在 $x_0$ 取极大（二阶导为负），必须 $f'(a)>0$，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p49 裁片逐字亲读（2010_p49_b2.png sha256 f4887e267365…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2104,7 +2104,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ['lim07', 'zt04', 'tp01'],
       stem: "设 $f(x)=\\ln^{10}x$，$g(x)=x$，$h(x)=e^{\\frac{x}{10}}$，则当 $x$ 充分大时有（ ）",
       options: ["$g(x)<h(x)<f(x)$", "$h(x)<g(x)<f(x)$", "$f(x)<g(x)<h(x)$", "$g(x)<f(x)<h(x)$"],
-      answer: "选 C。",
+      answer: "先比 $h$ 与 $g$：$\\lim\\limits_{x\\to+\\infty}\\dfrac{h(x)}{g(x)}=\\lim\\limits_{x\\to+\\infty}\\dfrac{e^{x/10}}{x}=+\\infty$，故 $x$ 充分大时 $h(x)>g(x)$。\n再比 $f$ 与 $g$：$\\lim\\limits_{x\\to+\\infty}\\dfrac{f(x)}{g(x)}=\\lim\\limits_{x\\to+\\infty}\\dfrac{\\ln^{10}x}{x}=0$（对数幂被一次幂压制，连用洛必达或直接记 $\\ln^{10}x=o(x)$），故 $x$ 充分大时 $f(x)<g(x)$。\n于是 $f(x)<g(x)<h(x)$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 2, no: "一(4)", note: "题面：真题册（合并册）PDF p49 裁片逐字亲读（2010_p49_b2.png sha256 f4887e267365…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2112,7 +2112,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ['kn25', 'kn27', 'zb07', 'tp09'],
       stem: "设向量组 Ⅰ：$\\alpha_1,\\alpha_2,\\cdots,\\alpha_r$ 可由向量组 Ⅱ：$\\beta_1,\\beta_2,\\cdots,\\beta_s$ 线性表示. 下列命题正确的是（ ）",
       options: ["若向量组 Ⅰ 线性无关,则 $r\\le s$", "若向量组 Ⅰ 线性相关,则 $r>s$", "若向量组 Ⅱ 线性无关,则 $r\\le s$", "若向量组 Ⅱ 线性相关,则 $r>s$"],
-      answer: "选 A。",
+      answer: "向量组 Ⅰ 可由向量组 Ⅱ 线性表示，故 $r(\\alpha_1,\\cdots,\\alpha_r)\\le r(\\beta_1,\\cdots,\\beta_s)\\le s$。\n若 Ⅰ 线性无关，则 $r(\\alpha_1,\\cdots,\\alpha_r)=r$，代入得 $r\\le s$，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p49 裁片逐字亲读（2010_p49_b3.png sha256 9b7fcf61e16b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2120,7 +2120,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ['la04', 'la13', 'la14', 'ln06', 'tp04', 'la14-2'],
       stem: "设 $A$ 为 4 阶实对称矩阵，且 $A^2+A=O$. 若 $A$ 的秩为 3，则 $A$ 相似于（ ）",
       options: ["$\\begin{pmatrix}1&0&0&0\\\\0&1&0&0\\\\0&0&1&0\\\\0&0&0&0\\end{pmatrix}$", "$\\begin{pmatrix}1&0&0&0\\\\0&1&0&0\\\\0&0&-1&0\\\\0&0&0&0\\end{pmatrix}$", "$\\begin{pmatrix}1&0&0&0\\\\0&-1&0&0\\\\0&0&-1&0\\\\0&0&0&0\\end{pmatrix}$", "$\\begin{pmatrix}-1&0&0&0\\\\0&-1&0&0\\\\0&0&-1&0\\\\0&0&0&0\\end{pmatrix}$"],
-      answer: "选 D。",
+      answer: "设 $\\lambda$ 为 $A$ 的特征值。由 $A^2+A=O$ 得 $\\lambda^2+\\lambda=0$，即 $\\lambda=0$ 或 $\\lambda=-1$。\n$A$ 为 4 阶实对称矩阵，必可正交对角化，对角元只能是 $0$ 或 $-1$；又 $r(A)=3$，故恰有三个 $-1$、一个 $0$，即\n$$A\\sim\\mathrm{diag}(-1,-1,-1,0)$$\n应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p49 裁片逐字亲读（2010_p49_b3.png sha256 9b7fcf61e16b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2128,7 +2128,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ["stats:rv02"],
       stem: "设随机变量 $X$ 的分布函数 $F(x)=\\begin{cases}0,&x<0,\\\\\\dfrac12,&0\\le x<1,\\\\1-e^{-x},&x\\ge1,\\end{cases}$ 则 $P\\{X=1\\}=$（ ）",
       options: ["0", "$\\dfrac{1}{2}$", "$\\dfrac{1}{2}-\\mathrm{e}^{-1}$", "$1-\\mathrm{e}^{-1}$"],
-      answer: "选 C。",
+      answer: "$F(x)$ 在 $x=1$ 处有跳跃，故 $X$ 不是连续型随机变量，单点概率只能由分布函数的定义求：\n$$P\\{X=1\\}=P\\{X\\le1\\}-P\\{X<1\\}=F(1)-F(1-0)$$\n代入 $F(1)=1-e^{-1}$、$F(1-0)=\\dfrac12$，得 $P\\{X=1\\}=\\dfrac12-e^{-1}$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p50 裁片逐字亲读（2010_p50_b0.png sha256 21fa329851ce…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2136,7 +2136,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2010 年", tags: ["stats:rv04"],
       stem: "设 $f_1(x)$ 为标准正态分布的概率密度，$f_2(x)$ 为 $[-1,3]$ 上均匀分布的概率密度，若 $f(x)=\\begin{cases}af_1(x),&x\\le0,bf_2(x),&x>0\\end{cases}(a>0,b>0)$ 为概率密度，则 $a,b$ 应满足（ ）",
       options: ["$2a+3b=4$", "$3a+2b=4$", "$a+b=1$", "$a+b=2$"],
-      answer: "选 A。",
+      answer: "由概率密度的归一性 $\\int_{-\\infty}^{+\\infty}f(x)\\,\\mathrm{d}x=1$，把积分按 $f_1,f_2$ 的分段拆开：\n$$\\int_{-\\infty}^{0}a f_1(x)\\,\\mathrm{d}x+\\int_0^3 b\\cdot\\frac14\\,\\mathrm{d}x=1$$\n标准正态在 $(-\\infty,0)$ 上的积分为 $\\dfrac12$，$[-1,3]$ 上均匀分布的密度为 $\\dfrac14$，故\n$$\\frac a2+\\frac{3b}{4}=1\\quad\\Longrightarrow\\quad 2a+3b=4$$\n应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2010年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p50 裁片逐字亲读（2010_p50_b1.png sha256 1f973be9d904…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2010_p49.png）。" }
     },
     {
@@ -2144,7 +2144,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ['zb13', 'tay02', 'kn08', 'tp01'],
       stem: "已知当 $x\\to0$ 时，函数 $f(x)=3\\sin x-\\sin 3x$ 与 $cx^k$ 是等价无穷小量，则（ ）",
       options: ["$k=1$, $c=4$", "$k=1$, $c=-4$", "$k=3$, $c=4$", "$k=3$, $c=-4$"],
-      answer: "选 C。",
+      answer: "把 $\\sin3x$ 展开并合并：\n$$\\lim_{x\\to0}\\frac{3\\sin x-\\sin3x}{cx^k}=\\lim_{x\\to0}\\frac{3\\sin x-3\\sin x\\cos2x-\\cos x\\sin2x}{cx^k}$$\n用 $\\sin2x=2\\sin x\\cos x$ 提出 $\\sin x$，得\n$$=\\lim_{x\\to0}\\frac{\\sin x\\,(3-2\\cos2x-2\\cos^2x)}{cx^k}=\\lim_{x\\to0}\\frac{3-2\\cos2x-2\\cos^2x}{cx^{k-1}}\\cdot x$$\n再把 $\\cos2x=2\\cos^2x-1$ 代入，分子化为 $4-4\\cos^2x=4\\sin^2x$，故\n$$=\\lim_{x\\to0}\\frac{4\\sin^2x}{cx^{k-1}}\\sim\\lim_{x\\to0}\\frac{4x^2}{cx^{k-1}}=1$$\n比较幂次与系数得 $k=3$、$c=4$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b1.png sha256 8f64b4152d5c…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2152,7 +2152,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ['ext02', 'kn08', 'lim01', 'tp01'],
       stem: "设函数 $f(x)$ 在 $x=0$ 处可导，且 $f(0)=0$，则 $\\lim\\limits_{x\\to0}\\dfrac{x^2f(x)-2f(x^3)}{x^3}=$（ ）",
       options: ["$-2f'(0)$", "$-f'(0)$", "$f'(0)$", "0"],
-      answer: "选 B。",
+      answer: "把分子配成增量形式（减去并加回 $x^2f(0)$ 与 $2f(0)$，注意 $f(0)=0$）：\n$$\\lim_{x\\to0}\\frac{x^2f(x)-2f(x^3)}{x^3}=\\lim_{x\\to0}\\left[\\frac{f(x)-f(0)}{x}-2\\cdot\\frac{f(x^3)-f(0)}{x^3}\\right]$$\n两项都是 $x=0$ 处的导数定义（第二项令 $t=x^3$，$t\\to0$ 时 $\\frac{f(t)-f(0)}{t}\\to f'(0)$），故原式 $=f'(0)-2f'(0)=-f'(0)$，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b1.png sha256 8f64b4152d5c…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2160,7 +2160,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ['ser01', 'ser04', 'ser08', 'tp05'],
       stem: "设 $\\{u_n\\}$ 是数列，则下列命题正确的是（ ）",
       options: ["若 $\\sum\\limits_{n=1}^{\\infty}u_n$ 收敛,则 $\\sum\\limits_{n=1}^{\\infty}(u_{2n-1}+u_{2n})$ 收敛", "若 $\\sum\\limits_{n=1}^{\\infty}(u_{2n-1}+u_{2n})$ 收敛,则 $\\sum\\limits_{n=1}^{\\infty}u_n$ 收敛", "若 $\\sum\\limits_{n=1}^{\\infty}u_n$ 收敛,则 $\\sum\\limits_{n=1}^{\\infty}(u_{2n-1}-u_{2n})$ 收敛", "若 $\\sum\\limits_{n=1}^{\\infty}(u_{2n-1}-u_{2n})$ 收敛,则 $\\sum\\limits_{n=1}^{\\infty}u_n$ 收敛"],
-      answer: "选 A。",
+      answer: "$\\sum u_n$ 收敛时，任意添加括号所得的新级数仍收敛且和不变，故 A 正确。\n其余三项各举反例：B 取 $u_n=(-1)^n$，加括号后 $\\sum (u_{2n-1}+u_{2n})=\\sum0$ 收敛，但 $\\sum u_n$ 发散；C 取 $u_n=\\frac{(-1)^{n-1}}{n}$，$\\sum u_n$ 收敛，而 $\\sum(u_{2n-1}-u_{2n})=\\sum\\frac1n$ 发散；D 取 $u_n=1$，加括号后为 $\\sum0$ 收敛，$\\sum u_n$ 发散。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b1.png sha256 8f64b4152d5c…，命令见 backup/scratch/bank-m3/crops.json）；交叉核对：题干续在 p45 中带（选项 (A)(B) 在中带开头，(C)(D) 在后带开头）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2168,7 +2168,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ['zb02', 'int23', 'zt04', 'tp02'],
       stem: "设 $I=\\int_0^{\\frac{\\pi}{4}}\\ln(\\sin x)\\,\\mathrm{d}x$，$J=\\int_0^{\\frac{\\pi}{4}}\\ln(\\cot x)\\,\\mathrm{d}x$，$K=\\int_0^{\\frac{\\pi}{4}}\\ln(\\cos x)\\,\\mathrm{d}x$，则 $I,J,K$ 的大小关系为（ ）",
       options: ["$I<J<K$", "$I<K<J$", "$J<I<K$", "$K<J<I$"],
-      answer: "选 B。",
+      answer: "当 $0<x<\\dfrac\\pi4$ 时，由单位圆或三角函数线可得\n$$0<\\sin x<\\cos x<1<\\cot x$$\n又 $\\ln x$ 在 $(0,+\\infty)$ 上单调递增，故 $\\ln\\sin x<\\ln\\cos x<\\ln\\cot x$，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 2, no: "一(4)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b2.png sha256 fcbf2e89a3ea…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2176,7 +2176,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ['kn35', 'zb09', 'tp09', 'kn35-q2'],
       stem: "设 $A$ 为 3 阶矩阵，将 $A$ 的第 2 列加到第 1 列得矩阵 $B$，再交换 $B$ 的第 2 行与第 3 行得单位矩阵. 记 $P_1=\\begin{pmatrix}1&0&0\\\\1&1&0\\\\0&0&1\\end{pmatrix}$，$P_2=\\begin{pmatrix}1&0&0\\\\0&0&1\\\\0&1&0\\end{pmatrix}$，则 $A=$（ ）",
       options: ["$P_1P_2$", "$P_1^{-1}P_2$", "$P_2P_1$", "$P_2P_1^{-1}$"],
-      answer: "选 D。",
+      answer: "把 $A$ 的第 2 列加到第 1 列得 $B$，即 $AP_1=B$，其中\n$$P_1=\\begin{pmatrix}1&0&0\\\\1&1&0\\\\0&0&1\\end{pmatrix}$$\n又交换 $B$ 的第 2、3 行得单位阵，即 $P_2B=E$，$P_2=\\begin{pmatrix}1&0&0\\\\0&0&1\\\\0&1&0\\end{pmatrix}$，且 $P_2^{-1}=P_2$。\n于是 $B=P_2^{-1}$，$A=BP_1^{-1}=P_2P_1^{-1}$，应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b2.png sha256 fcbf2e89a3ea…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2184,7 +2184,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ['zb08', 'la17', 'tp09'],
       stem: "设 $A$ 为 $4\\times3$ 矩阵，$\\eta_1,\\eta_2,\\eta_3$ 是非齐次线性方程组 $Ax=\\beta$ 的 3 个线性无关的解，$k_1,k_2$ 为任意常数，则 $Ax=\\beta$ 的通解为（ ）",
       options: ["$\\dfrac{\\eta_2+\\eta_3}{2}+k_1(\\eta_2-\\eta_1)$", "$\\dfrac{\\eta_2-\\eta_3}{2}+k_1(\\eta_2-\\eta_1)$", "$\\dfrac{\\eta_2+\\eta_3}{2}+k_1(\\eta_2-\\eta_1)+k_2(\\eta_3-\\eta_1)$", "$\\dfrac{\\eta_2-\\eta_3}{2}+k_1(\\eta_2-\\eta_1)+k_2(\\eta_3-\\eta_1)$"],
-      answer: "选 C。",
+      answer: "$\\eta_1,\\eta_2,\\eta_3$ 是 $Ax=\\beta$ 的三个线性无关解，故 $\\eta_2-\\eta_1$、$\\eta_3-\\eta_1$ 是 $Ax=0$ 的两个线性无关解，基础解系至少含 2 个向量，即 $3-r(A)\\ge2$，$r(A)\\le1$；又 $A\\ne O$，$r(A)\\ge1$，故 $r(A)=1$，$Ax=0$ 的基础解系恰好 2 个向量。\n再由 $A\\eta_i=\\beta$ 得 $A\\dfrac{\\eta_2+\\eta_3}{2}=\\beta$，故通解为\n$$x=\\frac{\\eta_2+\\eta_3}{2}+k_1(\\eta_2-\\eta_1)+k_2(\\eta_3-\\eta_1)$$\n应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b3.png sha256 cfea4381dea0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2192,7 +2192,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ["stats:rv04", "stats:rv02"],
       stem: "设 $F_1(x)$ 与 $F_2(x)$ 为两个分布函数，其相应的概率密度 $f_1(x)$ 与 $f_2(x)$ 是连续函数，则必为概率密度的是（ ）",
       options: ["$f_1(x)f_2(x)$", "$2f_2(x)F_1(x)$", "$f_1(x)F_2(x)$", "$f_1(x)F_2(x)+f_2(x)F_1(x)$"],
-      answer: "选 D。",
+      answer: "验证 $f_1F_2+f_2F_1$ 的积分为 1：\n$$\\int_{-\\infty}^{+\\infty}\\left[f_1F_2+f_2F_1\\right]\\mathrm{d}x=\\int_{-\\infty}^{+\\infty}\\mathrm{d}\\left(F_1F_2\\right)=\\left.F_1F_2\\right|_{-\\infty}^{+\\infty}=1$$\n（其中用到 $f_i=F_i'$，且 $F_i(-\\infty)=0$、$F_i(+\\infty)=1$。）故它是概率密度，应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 3, no: "一(7)", note: "题面：真题册（合并册）PDF p45 裁片逐字亲读（2011_p45_b3.png sha256 cfea4381dea0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2200,7 +2200,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2011 年", tags: ["stats:est02", "stats:sm02"],
       stem: "设总体 $X$ 服从参数为 $\\lambda(\\lambda>0)$ 的泊松分布，$X_1,X_2,\\cdots,X_n(n\\ge2)$ 为来自该总体的简单随机样本，则对于统计量 $T_1=\\dfrac1n\\sum\\limits_{i=1}^{n}X_i$ 和 $T_2=\\dfrac{1}{n-1}\\sum\\limits_{i=1}^{n-1}X_i+\\dfrac1nX_n$，有（ ）",
       options: ["$E(T_1)>E(T_2)$, $D(T_1)>D(T_2)$", "$E(T_1)>E(T_2)$, $D(T_1)<D(T_2)$", "$E(T_1)<E(T_2)$, $D(T_1)>D(T_2)$", "$E(T_1)<E(T_2)$, $D(T_1)<D(T_2)$"],
-      answer: "选 D。",
+      answer: "$X\\sim P(\\lambda)$，$E(X_i)=D(X_i)=\\lambda$。\n无偏性：$E(T_1)=E(\\bar X)=\\lambda$；而\n$$E(T_2)=\\frac1{n-1}E\\Big(\\sum_{i=1}^{n-1}X_i\\Big)+\\frac1nE(X_n)=\\lambda+\\frac\\lambda n=\\Big(1+\\frac1n\\Big)\\lambda$$\n故 $E(T_1)<E(T_2)$。\n有效性：$D(T_1)=\\dfrac{\\lambda}{n}$，$D(T_2)=\\dfrac{\\lambda}{n-1}+\\dfrac{\\lambda}{n^2}$；当 $n\\ge2$ 时 $\\dfrac1n<\\dfrac1{n-1}+\\dfrac1{n^2}$，故 $D(T_1)<D(T_2)$。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2011年数学三真题答案解析.pdf", page: 3, no: "一(8)", note: "题面：真题册（合并册）PDF p46 裁片逐字亲读（2011_p46_b0.png sha256 65fee1f392d3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2011_p45.png）。" }
     },
     {
@@ -2208,7 +2208,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2012 年", tags: ['dbi01', 'int25', 'tp02', 'tp08'],
       stem: "设函数 $f(t)$ 连续，则二次积分 $\\int_0^{\\frac{\\pi}{2}}\\mathrm{d}\\theta\\int_{2\\cos\\theta}^{2}f(r^2)r\\,\\mathrm{d}r=$（ ）",
       options: ["$\\int_0^2\\mathrm{d}x\\int_{\\sqrt{2x-x^2}}^{\\sqrt{4-x^2}}\\sqrt{x^2+y^2}f(x^2+y^2)\\mathrm{d}y$", "$\\int_0^2\\mathrm{d}x\\int_{\\sqrt{2x-x^2}}^{\\sqrt{4-x^2}}f(x^2+y^2)\\mathrm{d}y$", "$\\int_0^2\\mathrm{d}y\\int_{1+\\sqrt{1-y^2}}^{\\sqrt{4-y^2}}\\sqrt{x^2+y^2}f(x^2+y^2)\\mathrm{d}x$", "$\\int_0^2\\mathrm{d}y\\int_{1+\\sqrt{1-y^2}}^{\\sqrt{4-y^2}}f(x^2+y^2)\\mathrm{d}x$"],
-      answer: "选 B。",
+      answer: "极坐标区域为 $0\\le\\theta\\le\\dfrac\\pi2$、$2\\cos\\theta\\le r\\le2$。其中 $r=2\\cos\\theta$ 即 $x^2+y^2=2x$（圆 $(x-1)^2+y^2=1$），$r=2$ 即 $x^2+y^2=4$。\n换成 X 型区域：$x$ 从 $0$ 到 $2$；固定 $x$ 时下边界由 $x^2+y^2=2x$ 得 $y=\\sqrt{2x-x^2}$，上边界由 $x^2+y^2=4$ 得 $y=\\sqrt{4-x^2}$。\n又 $r\\,\\mathrm{d}r\\,\\mathrm{d}\\theta=\\mathrm{d}x\\,\\mathrm{d}y$，被积函数 $f(r^2)=f(x^2+y^2)$，故\n$$\\int_0^2\\mathrm{d}x\\int_{\\sqrt{2x-x^2}}^{\\sqrt{4-x^2}}f(x^2+y^2)\\,\\mathrm{d}y$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2012年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p41 裁片逐字亲读（2012_p41_full110.png sha256 4a0a6e57a187…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2012_p41.png）。" }
     },
     {
@@ -2216,7 +2216,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2012 年", tags: ['ser01', 'ser02', 'ser04', 'tp05'],
       stem: "已知级数 $\\sum\\limits_{n=1}^{\\infty}(-1)^n\\sqrt{n}\\sin\\dfrac{1}{n^{\\alpha}}$ 绝对收敛，级数 $\\sum\\limits_{n=1}^{\\infty}\\dfrac{(-1)^n}{n^{2-\\alpha}}$ 条件收敛，则（ ）",
       options: ["$0<\\alpha\\le\\dfrac{1}{2}$", "$\\dfrac{1}{2}<\\alpha\\le1$", "$1<\\alpha\\le\\dfrac{3}{2}$", "$\\dfrac{3}{2}<\\alpha<2$"],
-      answer: "选 D。",
+      answer: "绝对收敛：$\\left|(-1)^n\\sqrt n\\sin\\dfrac1{n^\\alpha}\\right|\\sim\\sqrt n\\cdot\\dfrac1{n^\\alpha}=n^{\\frac12-\\alpha}$，收敛需 $\\alpha-\\dfrac12>1$，即 $\\alpha>\\dfrac32$。\n条件收敛：$\\sum\\dfrac{(-1)^n}{n^{2-\\alpha}}$ 是 $p=2-\\alpha$ 的交错 $p$ 级数，收敛需 $2-\\alpha>0$；条件收敛（非绝对）需 $p\\le1$，即 $\\alpha\\ge1$，故 $1\\le\\alpha<2$。\n取交集得 $\\dfrac32<\\alpha<2$，应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2012年数学三真题答案解析.pdf", page: 2, no: "一(4)", note: "题面：真题册（合并册）PDF p41 裁片逐字亲读（2012_p41_full110.png sha256 4a0a6e57a187…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2012_p41.png）。" }
     },
     {
@@ -2224,7 +2224,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2012 年", tags: ['kn25', 'kn27', 'zb07', 'tp09'],
       stem: "设 $\\alpha_1=\\begin{pmatrix}0\\\\0\\\\c_1\\end{pmatrix}$，$\\alpha_2=\\begin{pmatrix}0\\\\1\\\\c_2\\end{pmatrix}$，$\\alpha_3=\\begin{pmatrix}1\\\\-1\\\\c_3\\end{pmatrix}$，$\\alpha_4=\\begin{pmatrix}-1\\\\1\\\\c_4\\end{pmatrix}$，其中 $c_1,c_2,c_3,c_4$ 为任意常数，则下列向量组线性相关的为（ ）",
       options: ["$\\alpha_1,\\alpha_2,\\alpha_3$", "$\\alpha_1,\\alpha_2,\\alpha_4$", "$\\alpha_1,\\alpha_3,\\alpha_4$", "$\\alpha_2,\\alpha_3,\\alpha_4$"],
-      answer: "选 C。",
+      answer: "$\\alpha_1=(0,0,c_1)^T$、$\\alpha_3=(1,-1,c_3)^T$、$\\alpha_4=(-1,1,c_4)^T$，拼成矩阵\n$$(\\alpha_1,\\alpha_3,\\alpha_4)=\\begin{pmatrix}0&1&-1\\\\0&-1&1\\\\c_1&c_3&c_4\\end{pmatrix}$$\n第一行 $(0,1,-1)$ 与第二行 $(0,-1,1)$ 成比例（互为相反数），故行列式恒为 $0$，三个向量线性相关，应选 C。\n（其余三组：$\\alpha_1,\\alpha_2$ 的前两行线性无关，行列式分别为 $-2,2,-2$，均不为零。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2012年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p41 裁片逐字亲读（2012_p41_full110.png sha256 4a0a6e57a187…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2012_p41.png）。" }
     },
     {
@@ -2232,7 +2232,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2012 年", tags: ['la13', 'la14', 'kn35', 'la02', 'tp04', 'la14-2', 'kn35-q2'],
       stem: "设 $A$ 为 3 阶矩阵，$P$ 为 3 阶可逆矩阵，且 $P^{-1}AP=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&2\\end{pmatrix}$. 若 $P=(\\alpha_1,\\alpha_2,\\alpha_3)$，$Q=(\\alpha_1+\\alpha_2,\\alpha_2,\\alpha_3)$，则 $Q^{-1}AQ=$（ ）",
       options: ["$\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$", "$\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&2\\end{pmatrix}$", "$\\begin{pmatrix}2&0&0\\\\0&1&0\\\\0&0&2\\end{pmatrix}$", "$\\begin{pmatrix}2&0&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$"],
-      answer: "选 B。",
+      answer: "由 $Q=(\\alpha_1+\\alpha_2,\\alpha_2,\\alpha_3)$ 得 $Q=P\\,T$，其中\n$$T=\\begin{pmatrix}1&0&0\\\\1&1&0\\\\0&0&1\\end{pmatrix},\\qquad T^{-1}=\\begin{pmatrix}1&0&0\\\\-1&1&0\\\\0&0&1\\end{pmatrix}$$\n于是 $Q^{-1}AQ=T^{-1}(P^{-1}AP)T$。记 $D=\\mathrm{diag}(1,1,2)$，先算 $DT=\\begin{pmatrix}1&0&0\\\\1&1&0\\\\0&0&2\\end{pmatrix}$，再左乘 $T^{-1}$：\n$$T^{-1}DT=\\begin{pmatrix}1&0&0\\\\0&1&0\\\\0&0&2\\end{pmatrix}$$\n即 $Q^{-1}AQ=\\mathrm{diag}(1,1,2)$，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2012年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p41 裁片逐字亲读（2012_p41_full110.png sha256 4a0a6e57a187…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2012_p41.png）。" }
     },
     {
@@ -2240,7 +2240,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2012 年", tags: ["stats:mv08", "stats:jj01"],
       stem: "设随机变量 $X$ 与 $Y$ 相互独立，且都服从区间 $(0,1)$ 上的均匀分布，则 $P\\{X^2+Y^2\\le1\\}=$（ ）",
       options: ["$\\dfrac{1}{4}$", "$\\dfrac{1}{2}$", "$\\dfrac{\\pi}{8}$", "$\\dfrac{\\pi}{4}$"],
-      answer: "选 D。",
+      answer: "$X,Y$ 独立且都服从 $(0,1)$ 上的均匀分布，联合密度在单位正方形内为 $1$。\n$P\\{X^2+Y^2\\le1\\}$ 就是单位正方形内落在四分之一单位圆中的面积（被积函数为 $1$，由二重积分的几何意义）：\n$$P\\{X^2+Y^2\\le1\\}=\\frac14\\pi\\cdot1^2=\\frac\\pi4$$\n应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2012年数学三真题答案解析.pdf", page: 3, no: "一(7)", note: "题面：真题册（合并册）PDF p41 裁片逐字亲读（2012_p41_full110.png sha256 4a0a6e57a187…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2012_p41.png）。" }
     },
     {
@@ -2248,7 +2248,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2012 年", tags: ["stats:sm07", "stats:sm10"],
       stem: "设 $X_1,X_2,X_3,X_4$ 为来自总体 $N(1,\\sigma^2)(\\sigma>0)$ 的简单随机样本，则统计量 $\\dfrac{X_1-X_2}{|X_3+X_4-2|}$ 的分布为（ ）",
       options: ["$N(0,1)$", "$t(1)$", "$\\chi^2(1)$", "$F(1,1)$"],
-      answer: "选 B。",
+      answer: "由 $X_i\\sim N(1,\\sigma^2)$ 且相互独立，$X_1-X_2\\sim N(0,2\\sigma^2)$，$X_3+X_4-2\\sim N(0,2\\sigma^2)$，两者独立。\n标准化后\n$$\\frac{X_1-X_2}{\\sqrt2\\sigma}\\sim N(0,1),\\qquad \\frac{X_3+X_4-2}{\\sqrt2\\sigma}\\sim N(0,1)$$\n故\n$$\\frac{X_1-X_2}{|X_3+X_4-2|}=\\frac{\\dfrac{X_1-X_2}{\\sqrt2\\sigma}}{\\sqrt{\\left(\\dfrac{X_3+X_4-2}{\\sqrt2\\sigma}\\right)^2}}$$\n分子是标准正态、分母是标准正态的绝对值（即 $\\sqrt{\\chi^2(1)/1}$），且两者独立，按 $t$ 分布的定义服从 $t(1)$，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2012年数学三真题答案解析.pdf", page: 3, no: "一(8)", note: "题面：真题册（合并册）PDF p42 裁片逐字亲读（2012_p42_b0.png sha256 8090723f1c3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2012_p41.png）。" }
     },
     {
@@ -2256,7 +2256,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2013 年", tags: ['dbi01', 'dbi02', 'zt04', 'tp08'],
       stem: "设 $D_k$ 是圆域 $D=\\{(x,y)\\mid x^2+y^2\\le1\\}$ 位于第 $k$ 象限的部分. 记 $I_k=\\iint\\limits_{D_k}(y-x)\\,\\mathrm{d}x\\mathrm{d}y\\ (k=1,2,3,4)$，则（ ）",
       options: ["$I_1>0$", "$I_2>0$", "$I_3>0$", "$I_4>0$"],
-      answer: "选 B。",
+      answer: "令 $x=r\\cos\\theta$、$y=r\\sin\\theta$，则 $\\mathrm{d}x\\mathrm{d}y=r\\,\\mathrm{d}r\\mathrm{d}\\theta$，第 $k$ 象限对应 $\\theta\\in[\\alpha,\\beta]$：\n$$I_k=\\int_0^1 r\\,\\mathrm{d}r\\int_\\alpha^\\beta r(\\sin\\theta-\\cos\\theta)\\,\\mathrm{d}\\theta=\\frac13\\Big[-\\cos\\theta-\\sin\\theta\\Big]_\\alpha^\\beta$$\n$k=2$ 时 $\\alpha=\\dfrac\\pi2$、$\\beta=\\pi$，代入得\n$$I_2=\\frac13\\Big[(1-0)-(0-1)\\Big]=\\frac23>0$$\n其余象限：$I_1=I_4=0$，$I_3=-\\dfrac23<0$。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2013年数学三真题答案解析.pdf", page: 2, no: "一(3)", note: "题面：真题册（合并册）PDF p37 裁片逐字亲读（2013_p37_full110.png sha256 7f740873935b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2013_p37.png）。" }
     },
     {
@@ -2264,7 +2264,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2013 年", tags: ['ser01', 'ser04', 'zt04', 'tp05'],
       stem: "设 $\\{a_n\\}$ 为正项数列，下列选项正确的是（ ）",
       options: ["若 $a_n>a_{n+1}$,则 $\\sum\\limits_{n=1}^{\\infty}(-1)^{n-1}a_n$ 收敛", "若 $\\sum\\limits_{n=1}^{\\infty}(-1)^{n-1}a_n$ 收敛,则 $a_n>a_{n+1}$", "若 $\\sum\\limits_{n=1}^{\\infty}a_n$ 收敛,则存在常数 $p>1$,使 $\\lim\\limits_{n\\to\\infty}n^pa_n$ 存在", "若存在常数 $p>1$,使 $\\lim\\limits_{n\\to\\infty}n^pa_n$ 存在,则 $\\sum\\limits_{n=1}^{\\infty}a_n$ 收敛"],
-      answer: "选 D。",
+      answer: "$\\{a_n\\}$ 为正项数列。\nA 错：$a_n=\\dfrac1n$ 单调递减，但 $\\sum(-1)^{n-1}\\dfrac1n$ 只是条件收敛（收敛），若取 $a_n=\\dfrac1n$ 虽收敛，但取 $a_n=\\dfrac1{\\ln n}$ 递减却使通项不趋于 0，级数发散——单调递减本身不足以保证收敛。\nB 错：交错级数收敛只需 $a_n$ 单调趋于 0，反过来不成立。\nC 错：$\\sum\\dfrac1{n\\ln^2n}$ 收敛，但 $n^P a_n=\\dfrac{n^{P-1}}{\\ln^2n}$ 对任何 $P>1$ 都趋于 $+\\infty$，极限不存在。\nD 对：$P>1$ 时 $\\sum\\dfrac1{n^P}$ 收敛，且 $n^Pa_n$ 有界，故 $a_n=O\\left(\\dfrac1{n^P}\\right)$，由比较判别法 $\\sum a_n$ 收敛。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2013年数学三真题答案解析.pdf", page: 2, no: "一(4)", note: "题面：真题册（合并册）PDF p37 裁片逐字亲读（2013_p37_full110.png sha256 7f740873935b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2013_p37.png）。" }
     },
     {
@@ -2272,7 +2272,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2013 年", tags: ['zb07', 'kn25', 'kn27', 'tp09'],
       stem: "设 $A,B,C$ 均为 $n$ 阶矩阵. 若 $AB=C$，且 $B$ 可逆，则（ ）",
       options: ["矩阵 $C$ 的行向量组与矩阵 $A$ 的行向量组等价", "矩阵 $C$ 的列向量组与矩阵 $A$ 的列向量组等价", "矩阵 $C$ 的行向量组与矩阵 $B$ 的行向量组等价", "矩阵 $C$ 的列向量组与矩阵 $B$ 的列向量组等价"],
-      answer: "选 B。",
+      answer: "由 $C=AB$ 知 $C$ 的列向量可由 $A$ 的列向量组线性表示；又 $B$ 可逆，$A=CB^{-1}$，故 $A$ 的列向量也可由 $C$ 的列向量组线性表示。\n两个向量组能互相线性表示即等价，所以 $C$ 的列向量组与 $A$ 的列向量组等价，应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2013年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p37 裁片逐字亲读（2013_p37_full110.png sha256 7f740873935b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2013_p37.png）。" }
     },
     {
@@ -2280,7 +2280,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2013 年", tags: ['la13', 'la14', 'la04', 'tp04', 'la14-2'],
       stem: "矩阵 $\\begin{pmatrix}1&a&1\\\\a&b&a\\\\1&a&1\\end{pmatrix}$ 与 $\\begin{pmatrix}2&0&0\\\\0&b&0\\\\0&0&0\\end{pmatrix}$ 相似的充分必要条件为（ ）",
       options: ["$a=0$, $b=2$", "$a=0$, $b$ 为任意常数", "$a=2$, $b=0$", "$a=2$, $b$ 为任意常数"],
-      answer: "选 B。",
+      answer: "$A=\\begin{pmatrix}1&a&1\\\\a&b&a\\\\1&a&1\\end{pmatrix}$ 是实对称矩阵，必可相似对角化，故「$A$ 与 $\\mathrm{diag}(2,b,0)$ 相似」等价于「$A$ 的特征值为 $2,b,0$」。\n计算特征多项式：\n$$|\\lambda E-A|=\\begin{vmatrix}\\lambda-1&-a&-1\\\\-a&\\lambda-b&-a\\\\-1&-a&\\lambda-1\\end{vmatrix}=\\lambda\\big[(\\lambda-b)(\\lambda-2)-2a^2\\big]$$\n要使其根为 $0,2,b$，必须 $2a^2=0$，即 $a=0$；此时特征值为 $0,2,b$，对任意 $b$ 都成立。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2013年数学三真题答案解析.pdf", page: 3, no: "一(6)", note: "题面：真题册（合并册）PDF p37 裁片逐字亲读（2013_p37_full110.png sha256 7f740873935b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2013_p37.png）。" }
     },
     {
@@ -2288,7 +2288,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2013 年", tags: ["stats:rv12", "stats:rv11"],
       stem: "设 $X_1,X_2,X_3$ 是随机变量，且 $X_1\\sim N(0,1)$，$X_2\\sim N(0,2^2)$，$X_3\\sim N(5,3^2)$，$p_i=P\\{-2\\le X_i\\le2\\}(i=1,2,3)$，则（ ）",
       options: ["$p_1>p_2>p_3$", "$p_2>p_1>p_3$", "$p_3>p_1>p_2$", "$p_1>p_3>p_2$"],
-      answer: "选 A。",
+      answer: "把区间端点标准化：\n$$P_1=P\\{-2\\le X_1\\le2\\}=P\\{|Z|\\le2\\}=2\\Phi(2)-1\\approx0.954$$\n$$P_2=P\\{-2\\le X_2\\le2\\}=P\\Big\\{|Z|\\le\\frac{2}{2}\\Big\\}=2\\Phi(1)-1\\approx0.683$$\n$$P_3=P\\{-2\\le X_3\\le2\\}=P\\Big\\{-\\frac73\\le Z\\le-1\\Big\\}=\\Phi(-1)-\\Phi\\Big(-\\frac73\\Big)\\approx0.159$$\n（$X_3$ 的区间 $[-2,2]$ 整体落在均值 $5$ 的左侧远处，概率最小。）故 $P_1>P_2>P_3$，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2013年数学三真题答案解析.pdf", page: 3, no: "一(7)", note: "题面：真题册（合并册）PDF p37 裁片逐字亲读（2013_p37_full110.png sha256 7f740873935b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2013_p37.png）。" }
     },
     {
@@ -2296,7 +2296,7 @@
       school: "全国硕士研究生入学统一考试-数学三 2013 年", tags: ["stats:mv11", "stats:mv06"],
       stem: "设随机变量 $X$ 和 $Y$ 相互独立，且 $X$ 和 $Y$ 的概率分布分别为：$X$ 取 $0,1,2,3$ 的概率依次为 $\\dfrac12,\\dfrac14,\\dfrac18,\\dfrac18$；$Y$ 取 $-1,0,1$ 的概率均为 $\\dfrac13$，则 $P\\{X+Y=2\\}=$（ ）",
       options: ["$\\dfrac{1}{12}$", "$\\dfrac{1}{8}$", "$\\dfrac{1}{6}$", "$\\dfrac{1}{2}$"],
-      answer: "选 C。",
+      answer: "$X,Y$ 独立，$\\{X+Y=2\\}$ 由三组互斥的取值实现：$(X,Y)=(1,1),(2,0),(3,-1)$。\n$$P\\{X+Y=2\\}=P\\{X=1\\}P\\{Y=1\\}+P\\{X=2\\}P\\{Y=0\\}+P\\{X=3\\}P\\{Y=-1\\}$$\n代入表中概率：\n$$=\\frac14\\cdot\\frac13+\\frac18\\cdot\\frac13+\\frac18\\cdot\\frac13=\\frac1{12}+\\frac1{24}+\\frac1{24}=\\frac16$$\n应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2013年数学三真题答案解析.pdf", page: 4, no: "一(8)", note: "题面：真题册（合并册）PDF p38 裁片逐字亲读（2013_p38_b0.png sha256 bd2c7f06dbae…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2013_p37.png）。" }
     },
     {

@@ -2460,7 +2460,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['ext06', 'ext05', 'gx21', 'gx21-q2'],
       stem: "设函数 $f(x)$ 在 $(-\\infty,+\\infty)$ 内连续，其导函数的图形如图所示，则（ ）",
       options: ["函数 $f(x)$ 有 2 个极值点,曲线 $y=f(x)$ 有 2 个拐点", "函数 $f(x)$ 有 2 个极值点,曲线 $y=f(x)$ 有 3 个拐点", "函数 $f(x)$ 有 3 个极值点,曲线 $y=f(x)$ 有 1 个拐点", "函数 $f(x)$ 有 3 个极值点,曲线 $y=f(x)$ 有 2 个拐点"],
-      answer: "选 B。",
+      answer: "由 $f'(x)$ 的图形：驻点为 $x=a,c,d$，$x=b$ 处不可导。\n在 $x=a$、$x=c$ 两侧 $f'(x)$ 变号，故都是极值点；在 $x=b$、$x=d$ 两侧 $f'(x)$ 同号，不是极值点。所以 $f$ 有 2 个极值点。\n再看拐点：$x=b$ 左侧 $f'$ 递减（$f''<0$）、右侧递增（$f''>0$），变号；同理 $x=e$、$x=d$ 两侧 $f'$ 的单调性也改变，$f''$ 变号。故曲线有 3 个拐点。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 4, no: "一(1)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2468,7 +2468,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['multi01', 'wr01', 'ext27', 'tp06'],
       stem: "已知函数 $f(x,y)=\\dfrac{e^x}{x-y}$，则（ ）",
       options: ["$f'_x-f'_y=0$", "$f'_x+f'_y=0$", "$f'_x-f'_y=f$", "$f'_x+f'_y=f$"],
-      answer: "选 D。",
+      answer: "分别求偏导：\n$$f'_x=\\frac{e^x(x-y)-e^x}{(x-y)^2},\\qquad f'_y=\\frac{-e^x\\cdot(-1)}{(x-y)^2}=\\frac{e^x}{(x-y)^2}$$\n相加得\n$$f'_x+f'_y=\\frac{e^x(x-y-1+1)}{(x-y)^2}=\\frac{e^x(x-y)}{(x-y)^2}=\\frac{e^x}{x-y}=f$$\n应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2476,7 +2476,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['dbi01', 'tp04', 'd13', 'tp08'],
       stem: "设 $J_i=\\iint\\limits_{D_i}\\sqrt[3]{x-y}\\,\\mathrm{d}x\\mathrm{d}y\\;(i=1,2,3)$，其中 $D_1=\\{(x,y)\\mid 0\\le x\\le1,0\\le y\\le1\\}$，$D_2=\\{(x,y)\\mid 0\\le x\\le1,0\\le y\\le\\sqrt{x}\\}$，$D_3=\\{(x,y)\\mid 0\\le x\\le1,x^2\\le y\\le1\\}$，则（ ）",
       options: ["$J_1<J_2<J_3$", "$J_3<J_1<J_2$", "$J_2<J_3<J_1$", "$J_2<J_1<J_3$"],
-      answer: "选 B。",
+      answer: "把 $D$ 分成三块：$D_1=\\{(x,y)\\mid 0\\le x\\le1,\\ \\sqrt x\\le y\\le1\\}$、$D_2=\\{(x,y)\\mid 0\\le x\\le1,\\ 0\\le y\\le x^2\\}$，$D_3=D_1-D_2$（其中 $D_4=D_1-D_3$）。\n$D_1$ 关于直线 $y=x$ 对称，而被积函数 $\\sqrt[3]{x-y}$ 交换 $x,y$ 后变号，故 $J_1=0$。\n在 $D_4$ 上 $\\sqrt[3]{x-y}<0$，故 $J_2=\\iint_{D_4}<0$；在 $D_5$ 上 $\\sqrt[3]{x-y}>0$，故 $J_3>0$。\n于是 $J_2<J_1<J_3$。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2484,7 +2484,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['ser02', 'ser04', 'tp01', 'tp05'],
       stem: "级数 $\\sum\\limits_{n=1}^{\\infty}\\left(\\dfrac{1}{\\sqrt{n}}-\\dfrac{1}{\\sqrt{n+1}}\\right)\\sin(n+k)$（$k$ 为常数）（ ）",
       options: ["绝对收敛", "条件收敛", "发散", "收敛性与 $k$ 有关"],
-      answer: "选 A。",
+      answer: "对每个 $n$ 有\n$$\\left|\\left(\\frac1{\\sqrt n}-\\frac1{\\sqrt{n+1}}\\right)\\sin(n+k)\\right|\\le\\frac1{\\sqrt n}-\\frac1{\\sqrt{n+1}}$$\n而正项级数 $\\sum\\limits_{n=1}^{\\infty}\\left(\\dfrac1{\\sqrt n}-\\dfrac1{\\sqrt{n+1}}\\right)$ 的前 $n$ 项部分和\n$$S_n=1-\\frac1{\\sqrt{n+1}}\\to1$$\n收敛。由比较判别法，原级数绝对收敛。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2492,7 +2492,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['la13', 'la04', 'la14', 'la02', 'tp09', 'la14-2'],
       stem: "设 $A,B$ 是可逆矩阵，且 $A$ 与 $B$ 相似，则下列结论错误的是（ ）",
       options: ["$A^{\\mathrm{T}}$ 与 $B^{\\mathrm{T}}$ 相似", "$A^{-1}$ 与 $B^{-1}$ 相似", "$A+A^{\\mathrm{T}}$ 与 $B+B^{\\mathrm{T}}$ 相似", "$A+A^{-1}$ 与 $B+B^{-1}$ 相似"],
-      answer: "选 C。",
+      answer: "由 $P^{-1}AP=B$：\n转置得 $(P^{-1}AP)^T=P^TA^T(P^T)^{-1}=B^T$，故 A 正确；\n求逆得 $(P^{-1}AP)^{-1}=P^{-1}A^{-1}P=B^{-1}$，故 B 正确；\n把 $A$ 换成 $A^T$ 同理得 D 正确。\nC 项把「$P^{-1}$」写成「$P^T$」而右边仍取 $B^T$，两者一般不相等（除非 $P$ 正交）。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 2, no: "一(5)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2500,7 +2500,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['la15', 'la16', 'tp09', 'kn68', 'tp04', 'kn68-q2'],
       stem: "设二次型 $f(x_1,x_2,x_3)=a(x_1^2+x_2^2+x_3^2)+2x_1x_2+2x_2x_3+2x_1x_3$ 的正、负惯性指数分别为 $1,2$，则（ ）",
       options: ["$a>1$", "$a<-2$", "$-2<a<1$", "$a=1$ 或 $a=-2$"],
-      answer: "选 C。",
+      answer: "二次型的矩阵 $A=\\begin{pmatrix}a&1&1\\\\1&a&1\\\\1&1&a\\end{pmatrix}$。\n$$|\\lambda E-A|=(\\lambda-a-2)(\\lambda-a+1)^2$$\n特征值为 $\\lambda_1=a+2$、$\\lambda_2=\\lambda_3=a-1$（二重）。\n规范形为 $y_1^2-y_2^2-y_3^2$ 需一正两负，即 $a+2>0$、$a-1<0$，得 $-2<a<1$。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 2, no: "一(6)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2508,7 +2508,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ["stats:pb04"],
       stem: "设 $A,B$ 为两个随机事件，且 $0<P(A)<1$，$0<P(B)<1$，如果 $P(A\\mid B)=1$，则（ ）",
       options: ["$P(\\bar B\\mid\\bar A)=1$", "$P(A\\mid\\bar B)=0$", "$P(A\\cup B)=1$", "$P(B\\mid A)=1$"],
-      answer: "选 A。",
+      answer: "由 $P(A\\mid B)=1$ 得 $P(AB)=P(B)$，于是\n$$P(A\\cup B)=P(A)+P(B)-P(AB)=P(A)$$\n故 $A\\cup B=A$（在概率意义下），从而\n$$P(\\bar B\\mid\\bar A)=\\frac{P(\\bar B\\bar A)}{P(\\bar A)}=\\frac{1-P(A\\cup B)}{1-P(A)}=\\frac{1-P(A)}{1-P(A)}=1$$\n应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2516,7 +2516,7 @@
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ["stats:nc05", "stats:nc04"],
       stem: "设随机变量 $X$ 与 $Y$ 相互独立，且 $X\\sim N(1,2)$，$Y\\sim N(1,4)$，则 $D(XY)=$（ ）",
       options: ["6", "8", "14", "15"],
-      answer: "选 C。",
+      answer: "由 $X,Y$ 独立，$E(X^2Y^2)=E(X^2)E(Y^2)$、$E(XY)=EX\\cdot EY$，故\n$$D(XY)=E(X^2)E(Y^2)-[E(XY)]^2$$\n由 $X\\sim N(1,2)$：$E(X^2)=DX+(EX)^2=2+1=3$；由 $Y\\sim N(1,4)$：$E(Y^2)=4+1=5$；又 $E(XY)=1\\times1=1$。\n代入得\n$$D(XY)=3\\times5-1^2=14$$\n应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2016_p25.png）。" }
     },
     {
@@ -2538,7 +2538,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['lim01', 'tay01', 'ext02', 'tp01'],
       stem: "若函数 $f(x)=\\begin{cases}\\dfrac{1-\\cos\\sqrt{x}}{ax},&x>0\\\\ b,&x\\le0\\end{cases}$，在 $x=0$ 处连续，则（ ）",
       options: ["$ab=\\dfrac{1}{2}$", "$ab=-\\dfrac{1}{2}$", "$ab=0$", "$ab=2$"],
-      answer: "选 A。",
+      answer: "由 $f(x)$ 在 $x=0$ 处连续，$\\lim\\limits_{x\\to0^+}f(x)=f(0)=b$。\n又\n$$\\lim_{x\\to0^+}\\frac{1-\\cos\\sqrt x}{ax}=\\lim_{x\\to0^+}\\frac{\\frac12(\\sqrt x)^2}{ax}=\\lim_{x\\to0^+}\\frac{x}{2ax}=\\frac1{2a}$$\n故 $b=\\dfrac1{2a}$，即 $ab=\\dfrac12$。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2546,7 +2546,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['multi02', 'multi03', 'tp03', 'tp06'],
       stem: "二元函数 $z=xy(3-x-y)$ 的极值点是（ ）",
       options: ["$(0,0)$", "$(0,3)$", "$(3,0)$", "$(1,1)$"],
-      answer: "选 D。",
+      answer: "令偏导为零：$z'_x=3y-2xy-y^2=y(3-2x-y)=0$、$z'_y=3x-2xy-x^2=x(3-2y-x)=0$，解得四个驻点 $(0,0),(1,1),(0,3),(3,0)$。\n再算二阶偏导：$A=z''_{xx}=-2y$、$B=z''_{xy}=3-2x-2y$、$C=z''_{yy}=-2x$。\n逐点判 $AC-B^2$：$(0,0)$ 与 $(0,3)$、$(3,0)$ 处均为 $-9<0$（非极值）；仅 $(1,1)$ 处 $AC-B^2=3>0$ 且 $A=-2<0$，是极大值点。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2554,7 +2554,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['d01', 'ext05', 'gx22', 'gx22-q2'],
       stem: "设函数 $f(x)$ 可导，且 $f(x)f'(x)>0$，则（ ）",
       options: ["$f(1)>f(-1)$", "$f(1)<f(-1)$", "$|f(1)|>|f(-1)|$", "$|f(1)|<|f(-1)|$"],
-      answer: "选 C。",
+      answer: "由 $f(x)f'(x)>0$ 得 $2f(x)f'(x)>0$，即\n$$\\left[f^2(x)\\right]'>0$$\n故 $f^2(x)$ 严格单调递增，从而 $|f(x)|$ 严格递增。于是 $x=1$ 与 $x=-1$ 比较：\n$$|f(1)|>|f(-1)|$$\n应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2562,7 +2562,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['ser02', 'tay02', 'lim03', 'tp05'],
       stem: "若级数 $\\sum\\limits_{n=2}^{\\infty}\\left[\\sin\\dfrac{1}{n}-k\\ln\\left(1-\\dfrac{1}{n}\\right)\\right]$ 收敛，则 $k=$（ ）",
       options: ["1", "2", "$-1$", "$-2$"],
-      answer: "选 C。",
+      answer: "把两项都展开到 $\\dfrac1{n^2}$：\n$$\\sin\\frac1n=\\frac1n+o\\left(\\frac1{n^2}\\right),\\qquad k\\ln\\left(1-\\frac1n\\right)=-\\frac kn-\\frac{k}{2n^2}+o\\left(\\frac1{n^2}\\right)$$\n相加得\n$$\\sin\\frac1n-k\\ln\\left(1-\\frac1n\\right)=\\frac{1+k}{n}+\\frac{k}{2n^2}+o\\left(\\frac1{n^2}\\right)$$\n级数 $\\sum\\left[\\sin\\dfrac1n-k\\ln\\left(1-\\dfrac1n\\right)\\right]$ 收敛，必须 $1+k=0$（否则通项与 $\\dfrac1n$ 同阶，级数发散），故 $k=-1$。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2570,7 +2570,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['la05', 'zb01', 'la15', 'tp09'],
       stem: "设 $\\alpha$ 为 $n$ 维单位列向量，$E$ 为 $n$ 阶单位矩阵，则（ ）",
       options: ["$E-\\alpha\\alpha^{\\mathrm{T}}$ 不可逆", "$E+\\alpha\\alpha^{\\mathrm{T}}$ 不可逆", "$E+2\\alpha\\alpha^{\\mathrm{T}}$ 不可逆", "$E-2\\alpha\\alpha^{\\mathrm{T}}$ 不可逆"],
-      answer: "选 A。",
+      answer: "$\\alpha$ 是 3 维单位列向量，故 $\\alpha^T\\alpha=1$，且 $\\mathrm{tr}(\\alpha\\alpha^T)=\\alpha^T\\alpha=1$。\n$A=\\alpha\\alpha^T$ 的秩为 1、迹为 1，特征值为 $1,0,0$，于是\n$$|E-A|=(1-1)(1-0)(1-0)=0$$\n故 $E-A$ 不可逆，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 1, no: "一(5)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2578,7 +2578,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['la13', 'la14', 'tp09', 'la14-2'],
       stem: "已知矩阵 $A=\\begin{pmatrix}2&0&0\\\\0&2&1\\\\0&0&1\\end{pmatrix}$，$B=\\begin{pmatrix}2&1&0\\\\0&2&0\\\\0&0&1\\end{pmatrix}$，$C=\\begin{pmatrix}1&0&0\\\\0&2&0\\\\0&0&2\\end{pmatrix}$，则（ ）",
       options: ["$A$ 与 $C$ 相似,$B$ 与 $C$ 相似", "$A$ 与 $C$ 相似,$B$ 与 $C$ 不相似", "$A$ 与 $C$ 不相似,$B$ 与 $C$ 相似", "$A$ 与 $C$ 不相似,$B$ 与 $C$ 不相似"],
-      answer: "选 B。",
+      answer: "$A$、$B$ 都是上三角矩阵，特征值均为 $1,2,2$。判断能否相似对角化，只需看特征值 $2$ 对应的线性无关特征向量个数：\n对 $A$：$3-r(2E-A)=3-1=2$，有两个线性无关特征向量；\n对 $B$：$3-r(2E-B)=3-2=1$，只有一个。\n故 $A$ 可与 $C$ 相似，$B$ 不能。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 1, no: "一(6)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2586,7 +2586,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ["stats:pb08", "stats:pb13"],
       stem: "设 $A,B,C$ 为三个随机事件，且 $A$ 与 $C$ 相互独立，$B$ 与 $C$ 相互独立，则 $A\\cup B$ 与 $C$ 相互独立的充分必要条件是（ ）",
       options: ["$A$ 与 $B$ 相互独立", "$A$ 与 $B$ 互不相容", "$AB$ 与 $C$ 相互独立", "$AB$ 与 $C$ 互不相容"],
-      answer: "选 C。",
+      answer: "由 $A$ 与 $C$ 独立、$B$ 与 $C$ 独立，得 $P(AC)=P(A)P(C)$、$P(BC)=P(B)P(C)$。\n$A\\cup B$ 与 $C$ 独立等价于\n$$P[(A\\cup B)C]=P(A\\cup B)P(C)$$\n左边 $=P(AC)+P(BC)-P(ABC)$，右边展开后得 $P(A)P(C)+P(B)P(C)-P(AB)P(C)$，两式相等当且仅当\n$$P(ABC)=P(AB)P(C)$$\n即 $AB$ 与 $C$ 独立。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2594,7 +2594,7 @@
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ["stats:sm02", "stats:sm11"],
       stem: "设 $X_1,X_2,\\cdots,X_n\\,(n\\ge2)$ 为来自总体 $N(\\mu,1)$ 的简单随机样本，记 $\\overline{X}=\\dfrac{1}{n}\\sum\\limits_{i=1}^{n}X_i$，则下列结论中不正确的是（ ）",
       options: ["$\\sum\\limits_{i=1}^{n}(X_i-\\mu)^2$ 服从 $\\chi^2$ 分布", "$2(X_n-X_1)^2$ 服从 $\\chi^2$ 分布", "$\\sum\\limits_{i=1}^{n}(X_i-\\bar X)^2$ 服从 $\\chi^2$ 分布", "$n(\\bar X-\\mu)^2$ 服从 $\\chi^2$ 分布"],
-      answer: "选 B。",
+      answer: "由 $X_i\\sim N(\\mu,1)$：\nA 对：$\\sum\\limits_{i=1}^n(X_i-\\mu)^2\\sim\\chi^2(n)$；\nC 对：$\\dfrac{(n-1)S^2}{\\sigma^2}=\\sum\\limits_{i=1}^n(X_i-\\bar X)^2\\sim\\chi^2(n-1)$（$\\sigma^2=1$）；\nD 对：$\\bar X\\sim N\\left(\\mu,\\dfrac1n\\right)$，标准化得 $\\dfrac{\\bar X-\\mu}{1/\\sqrt n}\\sim N(0,1)$，平方后 $\\sim\\chi^2(1)$。\nB 错：$\\mathrm{Cov}(\\bar X-X_1,\\bar X-X_1)$ 中 $D(\\bar X-X_1)=\\dfrac{\\sigma^2}{n}+\\sigma^2-\\dfrac{2\\sigma^2}{n}=\\dfrac{n-1}{n}$，再除以 $\\sqrt2$ 后方差为 $\\dfrac{n-1}{2n}\\ne1$，故 $\\dfrac{\\bar X-X_1}{\\sqrt2}$ 不服从 $N(0,1)$，其平方也不是 $\\chi^2(2)$。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p21 裁片逐字亲读（2017_p21_full110.png sha256 edf7b28ead55…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2017_p21.png）。" }
     },
     {
@@ -2609,7 +2609,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ["d01", "ext05", "tp02"],
       stem: "下列函数中，在 $x=0$ 处不可导的是（ ）",
       options: ["$f(x)=|x|\\sin|x|$", "$f(x)=|x|\\sin\\sqrt{|x|}$", "$f(x)=\\cos|x|$", "$f(x)=\\cos\\sqrt{|x|}$"],
-      answer: "选 D。",
+      answer: "$f(x)=\\cos\\sqrt{|x|}$，用 $1-\\cos t\\sim\\dfrac{t^2}{2}$ 分别求左右导数：\n$$f'_+(0)=\\lim_{x\\to0^+}\\frac{\\cos\\sqrt x-1}{x}=\\lim_{x\\to0^+}\\frac{-\\frac{x}{2}}{x}=-\\frac12$$\n$$f'_-(0)=\\lim_{x\\to0^-}\\frac{\\cos\\sqrt{-x}-1}{x}=\\lim_{x\\to0^-}\\frac{\\frac{x}{2}}{x}=\\frac12$$\n左右导数不相等，故 $f$ 在 $x=0$ 处不可导。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2617,7 +2617,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['int23', 'mvt05', 'tp02'],
       stem: "设函数 $f(x)$ 在 $[0,1]$ 上二阶可导，且 $\\int_0^1 f(x)\\,\\mathrm{d}x=0$，则（ ）",
       options: ["当 $f'(x)<0$ 时,$f\\left(\\dfrac{1}{2}\\right)<0$", "当 $f''(x)<0$ 时,$f\\left(\\dfrac{1}{2}\\right)<0$", "当 $f'(x)>0$ 时,$f\\left(\\dfrac{1}{2}\\right)<0$", "当 $f''(x)>0$ 时,$f\\left(\\dfrac{1}{2}\\right)<0$"],
-      answer: "选 D。",
+      answer: "用两个特例排除。\n取 $f(x)=x-\\dfrac12$：$\\int_0^1\\left(x-\\dfrac12\\right)\\mathrm{d}x=0$，且 $f\\left(\\dfrac12\\right)=0$，与图中 $f\\left(\\dfrac12\\right)<0$ 不符，排除 A、C。\n取 $f(x)=\\sqrt x-\\dfrac23$：$\\int_0^1\\left(\\sqrt x-\\dfrac23\\right)\\mathrm{d}x=\\dfrac23-\\dfrac23=0$，$f''(x)<0$，但 $f\\left(\\dfrac12\\right)=\\dfrac1{\\sqrt2}-\\dfrac23\\approx0.04>0$，仍与图不符，排除 B。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2625,7 +2625,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['int29', 'int23', 'tp02'],
       stem: "设 $M=\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\dfrac{(1+x)^2}{1+x^2}\\mathrm{d}x$，$N=\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\dfrac{1+x}{e^x}\\mathrm{d}x$，$K=\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}}\\left(1+\\sqrt{\\cos x}\\right)\\mathrm{d}x$，则（ ）",
       options: ["$M>N>K$", "$M>K>N$", "$K>M>N$", "$K>N>M$"],
-      answer: "选 C。",
+      answer: "利用对称性：$\\dfrac{2x}{1+x^2}$ 是奇函数，在对称区间上积分为零，故\n$$M=\\int_{-\\frac\\pi2}^{\\frac\\pi2}\\frac{(1+x)^2}{1+x^2}\\mathrm{d}x=\\int_{-\\frac\\pi2}^{\\frac\\pi2}\\left(1+\\frac{2x}{1+x^2}\\right)\\mathrm{d}x=\\pi$$\n在 $\\left(-\\dfrac\\pi2,\\dfrac\\pi2\\right)$ 内 $\\sqrt{\\cos x}>\\cos x$，故 $K>\\pi$；同理 $\\cos x<1$ 使 $N<\\pi$。\n于是 $K>M>N$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2633,7 +2633,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ["ext08", "kn10", "gx28"],
       stem: "设某产品的成本函数 $C(Q)$ 可导，其中 $Q$ 为产量. 若产量为 $Q_0$ 时平均成本最小，则（ ）",
       options: ["$C'(Q_0)=0$", "$C'(Q_0)=C(Q_0)$", "$C'(Q_0)=Q_0C(Q_0)$", "$Q_0C'(Q_0)=C(Q_0)$"],
-      answer: "选 D。",
+      answer: "平均成本为 $\\dfrac{C(Q)}{Q}$，求最小值令其导数为零：\n$$\\left(\\frac{C(Q)}{Q}\\right)'=\\frac{QC'(Q)-C(Q)}{Q^2}=0$$\n得 $QC'(Q)=C(Q)$（边际成本等于平均成本时平均成本最小）。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2641,7 +2641,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['la13', 'la14', 'tp09', 'la14-2'],
       stem: "下列矩阵中，与矩阵 $\\begin{pmatrix}1&1&0\\\\0&1&1\\\\0&0&1\\end{pmatrix}$ 相似的为（ ）",
       options: ["$\\begin{pmatrix}1&1&-1\\\\0&1&1\\\\0&0&1\\end{pmatrix}$", "$\\begin{pmatrix}1&0&-1\\\\0&1&1\\\\0&0&1\\end{pmatrix}$", "$\\begin{pmatrix}1&1&-1\\\\0&1&0\\\\0&0&1\\end{pmatrix}$", "$\\begin{pmatrix}1&0&-1\\\\0&1&0\\\\0&0&1\\end{pmatrix}$"],
-      answer: "选 A。",
+      answer: "题中矩阵（记为 $B$）的特征值为 $1,1,1$（三重）。若 $B$ 与 $\\mathrm{diag}(1,1,1)=E$ 相似，则存在可逆 $P$ 使 $P^{-1}BP=E$，即 $B=E$。\n但 $E-B$ 的秩为 $2\\ne0$，$B\\ne E$，矛盾。故 $B$ 不与对角阵相似，应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 1, no: "一(5)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2649,7 +2649,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['la17', 'la05', 'tp09'],
       stem: "设 $A,B$ 为 $n$ 阶矩阵，记 $r(X)$ 为矩阵 $X$ 的秩，$(X,Y)$ 表示分块矩阵，则（ ）",
       options: ["$r(A,AB)=r(A)$", "$r(A,BA)=r(A)$", "$r(A,B)=\\max\\{r(A),r(B)\\}$", "$r(A,B)=r(A^{\\mathrm{T}},B^{\\mathrm{T}})$"],
-      answer: "选 A。",
+      answer: "A 项成立：$AB$ 的列向量都是 $A$ 的列向量的线性组合，故 $r(AB)\\le r(A)$；同理 $AB$ 的行向量都是 $B$ 的行向量的组合，故 $r(AB)\\le r(B)$。合起来\n$$r(AB)\\le\\min\\{r(A),r(B)\\}$$\nB、C、D 可用同一组反例否定：取\n$$A=\\begin{pmatrix}1&0\\\\0&0\\end{pmatrix},\\quad B=\\begin{pmatrix}0&0\\\\0&1\\end{pmatrix}$$\n则 $AB=O$，$r(AB)=0$，而 $r(A)=r(B)=1$、$r(A^T)=r(B^T)=1$，三个等式全部不成立。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 1, no: "一(6)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2657,7 +2657,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ["stats:rv04", "stats:rv02"],
       stem: "设随机变量 $X$ 的概率密度 $f(x)$ 满足 $f(1+x)=f(1-x)$，且 $\\int_0^2 f(x)\\,\\mathrm{d}x=0.6$，则 $P\\{X<0\\}=$（ ）",
       options: ["0.2", "0.3", "0.4", "0.5"],
-      answer: "选 A。",
+      answer: "由 $f(1+x)=f(1-x)$ 知 $f$ 的图形关于直线 $x=1$ 对称，故\n$$\\int_{-\\infty}^{1}f(x)\\,\\mathrm{d}x=\\int_1^{+\\infty}f(x)\\,\\mathrm{d}x=0.5$$\n又 $\\int_0^2f(x)\\mathrm{d}x=0.6$，由对称性 $\\int_1^2f(x)\\mathrm{d}x=0.3$，故 $\\int_0^1f(x)\\mathrm{d}x=0.6-0.3=0.3$。\n于是\n$$P\\{X<0\\}=\\int_{-\\infty}^0f(x)\\mathrm{d}x=\\int_{-\\infty}^1f(x)\\mathrm{d}x-\\int_0^1f(x)\\mathrm{d}x=0.5-0.3=0.2$$\n应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2665,7 +2665,7 @@
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ["stats:sm03", "stats:sm06"],
       stem: "设 $X_1,X_2,\\cdots,X_n\\,(n\\ge2)$ 为来自总体 $N(\\mu,\\sigma^2)$（$\\sigma>0$）的简单随机样本. 令 $\\overline{X}=\\dfrac{1}{n}\\sum\\limits_{i=1}^{n}X_i$，$S=\\sqrt{\\dfrac{1}{n-1}\\sum\\limits_{i=1}^{n}(X_i-\\overline{X})^2}$，$S^*=\\sqrt{\\dfrac{1}{n}\\sum\\limits_{i=1}^{n}(X_i-\\mu)^2}$，则（ ）",
       options: ["$\\dfrac{\\sqrt{n}(\\bar X-\\mu)}{S}\\sim t(n)$", "$\\dfrac{\\sqrt{n}(\\bar X-\\mu)}{S}\\sim t(n-1)$", "$\\dfrac{\\sqrt{n}(\\bar X-\\mu)}{S^*}\\sim t(n)$", "$\\dfrac{\\sqrt{n}(\\bar X-\\mu)}{S^*}\\sim t(n-1)$"],
-      answer: "选 B。",
+      answer: "由 $X\\sim N(\\mu,\\sigma^2)$ 得 $\\bar X\\sim N\\left(\\mu,\\dfrac{\\sigma^2}{n}\\right)$，故\n$$\\frac{\\sqrt n(\\bar X-\\mu)}{\\sigma}\\sim N(0,1),\\qquad \\frac{(n-1)S^2}{\\sigma^2}\\sim\\chi^2(n-1)$$\n且两者独立。按 $t$ 分布定义作商：\n$$\\frac{\\dfrac{\\sqrt n(\\bar X-\\mu)}{\\sigma}}{\\sqrt{\\dfrac{(n-1)S^2}{\\sigma^2}\\Big/(n-1)}}=\\frac{\\sqrt n(\\bar X-\\mu)}{S}\\sim t(n-1)$$\n应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p17 裁片逐字亲读（2018_p17_full110.png sha256 40343156cda3…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2018_p17.png）。" }
     },
     {
@@ -2701,7 +2701,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['lim01', 'tay01', 'ext02', 'tp01'],
       stem: "当 $x\\to0$ 时，若 $x-\\tan x$ 与 $x^k$ 是同阶无穷小，则 $k=$（ ）",
       options: ["1", "2", "3", "4"],
-      answer: "选 C。",
+      answer: "由 $\\tan x$ 的麦克劳林展开\n$$\\tan x=x+\\frac{x^3}{3}+o(x^3)$$\n得\n$$x-\\tan x=-\\frac{x^3}{3}+o(x^3)\\sim-\\frac13x^3$$\n故 $k=3$，应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 1, no: "一(1)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2709,7 +2709,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['ext06', 'gx21', 'mvt05', 'gx21-q2'],
       stem: "已知方程 $x^5-5x+k=0$ 有 3 个不同的实根，则 $k$ 的取值范围是（ ）",
       options: ["$(-\\infty,-4)$", "$(4,+\\infty)$", "$\\{-4,4\\}$", "$(-4,4)$"],
-      answer: "选 D。",
+      answer: "$f(x)=x^5-5x+k$，$f'(x)=5x^4-5=5(x^2-1)(x^2+1)$，驻点为 $x=\\pm1$。\n由 $f'$ 的符号：$x<-1$ 增、$-1<x<1$ 减、$x>1$ 增，故 $f(-1)=k+4$ 为极大值、$f(1)=k-4$ 为极小值。\n又 $\\lim\\limits_{x\\to-\\infty}f=-\\infty$、$\\lim\\limits_{x\\to+\\infty}f=+\\infty$，要有三个实根需极大值大于零、极小值小于零：\n$$f(-1)=k+4>0,\\qquad f(1)=k-4<0$$\n即 $-4<k<4$。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 1, no: "一(2)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2717,7 +2717,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['ode03', 'ode01', 'ext05', 'tp07'],
       stem: "已知微分方程 $y''+ay'+by=ce^x$ 的通解为 $y=(C_1+C_2x)e^{-x}+e^x$，则 $a,b,c$ 依次为（ ）",
       options: ["1, 0, 1", "1, 0, 2", "2, 1, 3", "2, 1, 4"],
-      answer: "选 D。",
+      answer: "由通解形式 $y=(C_1+C_2x)\\mathrm{e}^{-x}$ 知 $\\lambda=-1$ 是特征方程 $\\lambda^2+a\\lambda+b=0$ 的二重根，故\n$$\\lambda^2+a\\lambda+b=(\\lambda+1)^2=\\lambda^2+2\\lambda+1$$\n得 $a=2$、$b=1$。\n又 $y=\\mathrm{e}^x$ 是非齐次方程的特解，代入得 $1+a+b=c$，即 $c=1+2+1=4$。应选 D。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 1, no: "一(3)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2725,7 +2725,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['ser02', 'ser04', 'tp01', 'tp05'],
       stem: "若 $\\sum\\limits_{n=1}^{\\infty}nu_n$ 绝对收敛，$\\sum\\limits_{n=1}^{\\infty}\\dfrac{v_n}{n}$ 条件收敛，则（ ）",
       options: ["$\\sum\\limits_{n=1}^{\\infty}u_nv_n$ 条件收敛", "$\\sum\\limits_{n=1}^{\\infty}u_nv_n$ 绝对收敛", "$\\sum(u_n+v_n)$ 收敛", "$\\sum(u_n+v_n)$ 发散"],
-      answer: "选 B。",
+      answer: "由 $\\lim\\limits_{n\\to\\infty}\\left|\\dfrac{u_n}{n u_{n-1}}\\right|=0$ 得 $|u_n|=o(n|u_{n-1}|)$；而 $\\sum n u_n$ 绝对收敛，故 $\\sum|nu_n|$ 收敛，比较判别法给出 $\\sum|u_n|$ 也收敛，即 $\\sum u_n$ 绝对收敛。\nA、C、D 都可举反例：取 $v_n=(-1)^n$、$u_n=\\dfrac{(-1)^n}{\\ln(n+1)}$，则 $\\sum\\dfrac{v_n}{n}$ 与 $\\sum\\dfrac{u_n}{n}$ 都条件收敛，但 $\\sum v_n$ 发散、$\\sum u_n$ 收敛，可见「$\\sum\\frac{v_n}{n}$ 条件收敛」推不出 $\\sum v_n$ 的行为，也无法判断 $\\sum(u_n+v_n)$。应选 B。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 1, no: "一(4)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2733,7 +2733,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['la17', 'zb08', 'tp09'],
       stem: "设 $A$ 是 4 阶矩阵，$A^*$ 是 $A$ 的伴随矩阵，若线性方程组 $Ax=0$ 的基础解系中只有 2 个向量，则 $r(A^*)=$（ ）",
       options: ["0", "1", "2", "3"],
-      answer: "选 A。",
+      answer: "$Ax=0$ 的基础解系含 2 个向量，故 $4-r(A)=2$，$r(A)=2$。\n$A$ 是 4 阶矩阵，$r(A)=2<4-1=3$，故所有 3 阶子式全为零，即伴随矩阵 $A^*=O$，$r(A^*)=0$。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 1, no: "一(5)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2741,7 +2741,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['la15', 'la16', 'tp09', 'ln06', 'tp04'],
       stem: "设 $A$ 是 3 阶实对称矩阵，$E$ 是 3 阶单位矩阵. 若 $A^2+A=2E$，且 $|A|=4$，则二次型 $x^{\\mathrm{T}}Ax$ 的规范形为（ ）",
       options: ["$y_1^2+y_2^2+y_3^2$", "$y_1^2+y_2^2-y_3^2$", "$y_1^2-y_2^2-y_3^2$", "$-y_1^2-y_2^2-y_3^2$"],
-      answer: "选 C。",
+      answer: "设 $\\lambda$ 为 $A$ 的特征值。由 $A^2+A=2E$ 得 $\\lambda^2+\\lambda-2=0$，即 $\\lambda=1$ 或 $\\lambda=-2$。\n$A$ 是 3 阶实对称矩阵，必可正交对角化；又 $|A|$ 等于三个特征值之积，按题设 $|A|=4>0$，而 $1\\cdot(-2)\\cdot(-2)=4$，故特征值为 $1,-2,-2$。\n正惯性指数 1、负惯性指数 2，规范形为 $y_1^2-y_2^2-y_3^2$。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 1, no: "一(6)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2749,7 +2749,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ["stats:pb03", "stats:pb11"],
       stem: "设 $A,B$ 为随机事件，则 $P(A)=P(B)$ 的充分必要条件是（ ）",
       options: ["$P(A\\cup B)=P(A)+P(B)$", "$P(AB)=P(A)P(B)$", "$P(A\\bar B)=P(B\\bar A)$", "$P(AB)=P(\\bar A\\bar B)$"],
-      answer: "选 C。",
+      answer: "由 $P(A\\bar B)=P(B\\bar A)$，两边分别展开：\n$$P(A\\bar B)=P(A)-P(AB),\\qquad P(B\\bar A)=P(B)-P(AB)$$\n两式相等即得 $P(A)=P(B)$。应选 C。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 2, no: "一(7)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {
@@ -2757,7 +2757,7 @@
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ["stats:rv16", "stats:rv11"],
       stem: "设随机变量 $X$ 与 $Y$ 相互独立，且都服从正态分布 $N(\\mu,\\sigma^2)$，则 $P\\{|X-Y|<1\\}$（ ）",
       options: ["与 $\\mu$ 无关,而与 $\\sigma^2$ 有关", "与 $\\mu$ 有关,而与 $\\sigma^2$ 无关", "与 $\\mu,\\sigma^2$ 都有关", "与 $\\mu,\\sigma^2$ 都无关"],
-      answer: "选 A。",
+      answer: "由 $X,Y$ 独立同分布 $N(\\mu,\\sigma^2)$，得 $X-Y\\sim N(0,2\\sigma^2)$，标准化后\n$$\\frac{X-Y}{\\sqrt2\\sigma}\\sim N(0,1)$$\n故\n$$P\\{|X-Y|<1\\}=P\\left\\{\\left|\\frac{X-Y}{\\sqrt2\\sigma}\\right|<\\frac1{\\sqrt2\\sigma}\\right\\}=2\\Phi\\left(\\frac1{\\sqrt2\\sigma}\\right)-1$$\n结果只与 $\\sigma^2$ 有关、与 $\\mu$ 无关。应选 A。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 2, no: "一(8)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；字母答案：docs/refs/math3.json（t35 亲读回填，2019_p13.png）。" }
     },
     {

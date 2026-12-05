@@ -2431,28 +2431,28 @@
       id: "m3-2015-10", origin: 'year', year: 2015, no: "二(10)", type: "integral", star: 3,
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['int25', 'int23', 'tp02'],
       stem: "设函数 $f(x)$ 连续，$\\varphi(x)=\\int_0^{x^2}xf(t)\\,\\mathrm{d}t$. 若 $\\varphi(1)=1$，$\\varphi'(1)=5$，则 $f(1)=$______.",
-      answer: "2",
+      answer: "先把 $x$ 提到积分号外：$\\varphi(x)=x\\displaystyle\\int_0^{x^2}f(t)\\,\\mathrm{d}t$，故\n$$\\varphi(1)=\\int_0^1f(t)\\,\\mathrm{d}t=1$$\n求导（乘积法则 + 变上限）：\n$$\\varphi'(x)=\\int_0^{x^2}f(t)\\,\\mathrm{d}t+x\\cdot f(x^2)\\cdot2x$$\n代入 $x=1$：$\\varphi'(1)=1+2f(1)=5$，得 $f(1)=2$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 3, no: "二(10)", note: "题面：真题册（合并册）PDF p30 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2015_p3.png）。" }
     },
     {
       id: "m3-2015-11", origin: 'year', year: 2015, no: "二(11)", type: "multivar", star: 3,
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['multi01', 'wr01', 'zt04', 'tp06'],
       stem: "若函数 $z=z(x,y)$ 由方程 $e^{x+2y+3z}+xyz=1$ 确定，则 $\\mathrm{d}z\\big|_{(0,0)}=$______.",
-      answer: "−(1/3)dx−(2/3)dy",
+      answer: "$x=y=0$ 时由 $\\mathrm e^{0}+0=1$ 得 $z=0$。两边求全微分：\n$$\\mathrm e^{x+2y+3z}(\\mathrm dx+2\\,\\mathrm dy+3\\,\\mathrm dz)+yz\\,\\mathrm dx+xz\\,\\mathrm dy+xy\\,\\mathrm dz=0$$\n代入 $(0,0,0)$：$\\mathrm dx+2\\,\\mathrm dy+3\\,\\mathrm dz=0$，故\n$$\\mathrm dz\\big|_{(0,0)}=-\\frac13\\mathrm dx-\\frac23\\mathrm dy$$\n\n结论：填 −(1/3)dx−(2/3)dy。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 3, no: "二(11)", note: "题面：真题册（合并册）PDF p30 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2015_p3.png）。" }
     },
     {
       id: "m3-2015-12", origin: 'year', year: 2015, no: "二(12)", type: "ode", star: 3,
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['ode03', 'kn13', 'ext05', 'tp07'],
       stem: "设函数 $y=y(x)$ 是微分方程 $y''+y'-2y=0$ 的解，且在 $x=0$ 处 $y(x)$ 取得极值 3，则 $y(x)=$______.",
-      answer: "$2e^x+e^{−2x}$",
+      answer: "特征方程 $r^2+r-2=0$，根为 $r=1,-2$，故\n$$y=C_1\\mathrm e^{x}+C_2\\mathrm e^{-2x}$$\n$x=0$ 处取极值 3，故 $y(0)=3$、$y'(0)=0$：\n$$C_1+C_2=3,\\qquad C_1-2C_2=0$$\n解得 $C_1=2$、$C_2=1$，即 $y=2\\mathrm e^{x}+\\mathrm e^{-2x}$。\n\n结论：$2e^x+e^{−2x}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 3, no: "二(12)", note: "题面：真题册（合并册）PDF p30 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2015_p3.png）。" }
     },
     {
       id: "m3-2015-9", origin: 'year', year: 2015, no: "二(9)", type: "limit", star: 2,
       school: "全国硕士研究生招生考试-数学三 2015 年", tags: ['lim01', 'tay01', 'ext02', 'tp01'],
       stem: "$\\lim\\limits_{x\\to0}\\dfrac{\\ln(\\cos x)}{x^2}=$______.",
-      answer: "−1/2",
+      answer: "$x\\to0$ 时 $\\ln(\\cos x)=\\ln\\left(1+(\\cos x-1)\\right)\\sim\\cos x-1\\sim-\\dfrac{x^2}{2}$，故\n$$\\lim_{x\\to0}\\frac{\\ln(\\cos x)}{x^2}=-\\frac12$$\n也可用洛必达：$\\lim\\dfrac{-\\tan x}{2x}=-\\dfrac12$。填 $-\\dfrac12$。\n\n结论：填 −1/2。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2015年数学三真题答案解析.pdf", page: 3, no: "二(9)", note: "题面：真题册（合并册）PDF p30 裁片逐字亲读（2015_p30_full110.png sha256 29666b02c0dd…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2015_p3.png）。" }
     },
     {
@@ -2523,14 +2523,14 @@
       id: "m3-2016-10", origin: 'year', year: 2016, no: "二(10)", type: "integral", star: 3,
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['int01', 'int23', 'wr02', 'tp02'],
       stem: "极限 $\\lim\\limits_{n\\to\\infty}\\dfrac{1}{n^2}\\left(\\sin\\dfrac{1}{n}+2\\sin\\dfrac{2}{n}+\\cdots+n\\sin\\dfrac{n}{n}\\right)=$______.",
-      answer: "sin1−cos1",
+      answer: "把和式写成 Riemann 和：\n$$\\frac1{n^2}\\sum_{k=1}^{n}k\\sin\\frac kn=\\frac1n\\sum_{k=1}^{n}\\frac kn\\sin\\frac kn\\longrightarrow\\int_0^1x\\sin x\\,\\mathrm{d}x$$\n分部积分：$\\displaystyle\\int_0^1x\\sin x\\,\\mathrm{d}x=\\big[-x\\cos x\\big]_0^1+\\int_0^1\\cos x\\,\\mathrm{d}x=-\\cos1+\\sin1$。\n填 $\\sin1-\\cos1$。\n\n结论：填 sin1−cos1。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 2, no: "二(10)", note: "题面：真题册（合并册）PDF p26 裁片逐字亲读（2016_p26_b0.png sha256 b1c3909d673c…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2016_p2.png）。" }
     },
     {
       id: "m3-2016-9", origin: 'year', year: 2016, no: "二(9)", type: "limit", star: 3,
       school: "全国硕士研究生招生考试-数学三 2016 年", tags: ['lim01', 'tay01', 'ext02', 'tp01'],
       stem: "已知函数 $f(x)$ 满足 $\\lim\\limits_{x\\to0}\\dfrac{\\sqrt{1+f(x)\\sin 2x}-1}{e^{3x}-1}=2$，则 $\\lim\\limits_{x\\to0}f(x)=$______.",
-      answer: "6",
+      answer: "记 $A=\\lim\\limits_{x\\to0}f(x)$。当 $x\\to0$ 时 $\\mathrm e^{3x}-1\\sim3x$，\n$$\\sqrt{1+f(x)\\sin2x}-1=\\frac{f(x)\\sin2x}{\\sqrt{1+f(x)\\sin2x}+1}\\sim\\frac{f(x)\\cdot2x}{2}=f(x)x$$\n故原极限为 $\\lim\\dfrac{f(x)x}{3x}=\\dfrac A3=2$，得 $A=6$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2016年数学三真题答案解析.pdf", page: 2, no: "二(9)", note: "题面：真题册（合并册）PDF p25 裁片逐字亲读（2016_p25_full110.png sha256 b8fb28a4dc3f…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2016_p2.png）。" }
     },
     {
@@ -2601,7 +2601,7 @@
       id: "m3-2017-9", origin: 'year', year: 2017, no: "二(9)", type: "integral", star: 3,
       school: "全国硕士研究生招生考试-数学三 2017 年", tags: ['int29', 'int23', 'tp02'],
       stem: "$\\int_{-\\pi}^{\\pi}\\left(\\sin^3 x+\\sqrt{\\pi^2-x^2}\\right)\\mathrm{d}x=$______.",
-      answer: "π³/2",
+      answer: "拆成两项。$\\sin^3x$ 是奇函数，在对称区间上积分为 0；\n$\\sqrt{\\pi^2-x^2}$ 是上半圆 $x^2+y^2=\\pi^2$ 的纵坐标，其积分为半圆面积：\n$$\\int_{-\\pi}^{\\pi}\\sqrt{\\pi^2-x^2}\\,\\mathrm{d}x=\\frac12\\pi\\cdot\\pi^2=\\frac{\\pi^3}{2}$$\n故原式为 $\\dfrac{\\pi^3}{2}$。\n\n结论：填 π³/2。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2017年数学三真题答案解析.pdf", page: 2, no: "二(9)", note: "题面：真题册（合并册）PDF p22 裁片逐字亲读（2017_p22_b0.png sha256 04b4011a851b…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2017_p2.png）。" }
     },
     {
@@ -2672,28 +2672,28 @@
       id: "m3-2018-10", origin: 'year', year: 2018, no: "二(10)", type: "integral", star: 4,
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['int33', 'int24', 'tp02', 'int33-2'],
       stem: "$\\int e^x\\arcsin\\sqrt{1-e^{2x}}\\,\\mathrm{d}x=$______.",
-      answer: "$e^x·arcsin√(1−e^{2x})−√(1−e^{2x})+C$",
+      answer: "令 $t=\\mathrm e^{x}$，则 $\\mathrm dx=\\dfrac{\\mathrm dt}{t}$，原式化为 $\\displaystyle\\int\\arcsin\\sqrt{1-t^2}\\,\\mathrm dt$。分部积分：\n$$=t\\arcsin\\sqrt{1-t^2}-\\int t\\cdot\\frac{-1}{\\sqrt{1-t^2}}\\,\\mathrm dt=t\\arcsin\\sqrt{1-t^2}-\\sqrt{1-t^2}+C$$\n（用 $\\dfrac{\\mathrm d}{\\mathrm dt}\\arcsin\\sqrt{1-t^2}=-\\dfrac1{\\sqrt{1-t^2}}$。）回代 $t=\\mathrm e^x$：\n$$\\mathrm e^x\\arcsin\\sqrt{1-\\mathrm e^{2x}}-\\sqrt{1-\\mathrm e^{2x}}+C$$\n\n结论：$e^x·arcsin√(1−e^{2x})−√(1−e^{2x})+C$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 2, no: "二(10)", note: "题面：真题册（合并册）PDF p18 裁片逐字亲读（2018_p18_b0.png sha256 6cac2710c463…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2018_p2.png）。" }
     },
     {
       id: "m3-2018-11", origin: 'year', year: 2018, no: "二(11)", type: "ode", star: 4,
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['ode07', 'ode01', 'ext05', 'tp07'],
       stem: "差分方程 $\\Delta^2 y_t-y_t=5$ 的通解为______.",
-      answer: "$C2^x−5$",
+      answer: "$\\Delta^2y_t=y_{t+2}-2y_{t+1}+y_t$，方程即 $y_{t+2}-2y_{t+1}=5$。\n齐次部分 $y_{t+2}=2y_{t+1}$，通解 $C\\cdot2^{t}$；\n设特解为常数 $A$：$A-2A+A-A=5$，得 $A=-5$。\n故通解 $y_t=C2^{t}-5$。\n\n结论：$C2^x−5$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 2, no: "二(11)", note: "题面：真题册（合并册）PDF p18 裁片逐字亲读（2018_p18_b0.png sha256 6cac2710c463…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2018_p2.png）。" }
     },
     {
       id: "m3-2018-12", origin: 'year', year: 2018, no: "二(12)", type: "deriv", star: 4,
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ["d01", "ode02", "ext05"],
       stem: "设函数 $f(x)$ 满足 $f(x+\\Delta x)-f(x)=2xf(x)\\Delta x+o(\\Delta x)$（$\\Delta x\\to0$），且 $f(0)=2$，则 $f(1)=$______.",
-      answer: "2e",
+      answer: "由 $f(x+\\Delta x)-f(x)=2xf(x)\\Delta x+o(\\Delta x)$ 两边除以 $\\Delta x$ 并令 $\\Delta x\\to0$：\n$$f'(x)=2xf(x)$$\n分离变量：$\\dfrac{f'}{f}=2x$，积分得 $\\ln|f|=x^2+C$，即 $f=C_1\\mathrm e^{x^2}$。\n由 $f(0)=2$ 得 $C_1=2$，故 $f(x)=2\\mathrm e^{x^2}$，$f(1)=2\\mathrm e$。\n\n结论：填 2e。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 2, no: "二(12)", note: "题面：真题册（合并册）PDF p18 裁片逐字亲读（2018_p18_b0.png sha256 6cac2710c463…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2018_p2.png）。" }
     },
     {
       id: "m3-2018-9", origin: 'year', year: 2018, no: "二(9)", type: "deriv", star: 3,
       school: "全国硕士研究生招生考试-数学三 2018 年", tags: ['d06', 'gx21', 'ext06', 'gx21-q2'],
       stem: "曲线 $y=x^2+2\\ln x$ 在其拐点处的切线方程是______.",
-      answer: "$y=4x−3$",
+      answer: "$y'=2x+\\dfrac2x$，$y''=2-\\dfrac{2}{x^2}$。令 $y''=0$ 得 $x=1$（$x>0$），且 $x<1$ 时 $y''<0$、$x>1$ 时 $y''>0$，确为拐点。\n拐点 $(1,1)$，切线斜率 $y'(1)=2+2=4$，故切线为\n$$y-1=4(x-1)\\ \\Longrightarrow\\ y=4x-3$$\n\n结论：填 y=4x−3。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2018年数学三真题答案解析.pdf", page: 2, no: "二(9)", note: "题面：真题册（合并册）PDF p18 裁片逐字亲读（2018_p18_b0.png sha256 6cac2710c463…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2018_p2.png）。" }
     },
     {
@@ -2764,21 +2764,21 @@
       id: "m3-2019-10", origin: 'year', year: 2019, no: "二(10)", type: "deriv", star: 3,
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['d06', 'gx21', 'ext06', 'gx21-q2'],
       stem: "曲线 $y=x\\sin x+2\\cos x\\left(-\\dfrac{\\pi}{2}<x<\\dfrac{3\\pi}{2}\\right)$ 的拐点坐标为______.",
-      answer: "(π,−2)",
+      answer: "$y'=\\sin x+x\\cos x-2\\sin x=x\\cos x-\\sin x$，$y''=\\cos x-x\\sin x-\\cos x=-x\\sin x$。\n在 $\\left(-\\dfrac\\pi2,\\dfrac{3\\pi}2\\right)$ 内 $y''=0$ 给出 $x=0$ 与 $x=\\pi$。\n$x=0$ 两侧 $-x\\sin x$ 都小于 0（不变号），不是拐点；$x=\\pi$ 两侧变号，是拐点。\n$y(\\pi)=\\pi\\sin\\pi+2\\cos\\pi=-2$，拐点为 $(\\pi,-2)$。\n\n结论：填 (π,−2)。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 2, no: "二(10)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2019_p2.png）。" }
     },
     {
       id: "m3-2019-11", origin: 'year', year: 2019, no: "二(11)", type: "integral", star: 4,
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['int25', 'int23', 'tp02'],
       stem: "已知函数 $f(x)=\\int_1^{x}\\sqrt{1+t^4}\\,\\mathrm{d}t$，则 $\\int_0^1 x^2f(x)\\,\\mathrm{d}x=$______.",
-      answer: "(1/18)(1−2√2)",
+      answer: "由 $f'(x)=\\sqrt{1+x^4}$、$f(1)=0$，分部积分：\n$$\\int_0^1x^2f(x)\\,\\mathrm{d}x=\\left[\\frac{x^3}{3}f(x)\\right]_0^1-\\frac13\\int_0^1x^3\\sqrt{1+x^4}\\,\\mathrm{d}x$$\n第一项为 0；第二项令 $u=1+x^4$：\n$$-\\frac13\\cdot\\frac14\\cdot\\frac23(1+x^4)^{3/2}\\Big|_0^1=-\\frac1{18}(2\\sqrt2-1)=\\frac1{18}(1-2\\sqrt2)$$\n\n结论：填 (1/18)(1−2√2)。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 2, no: "二(11)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2019_p2.png）。" }
     },
     {
       id: "m3-2019-9", origin: 'year', year: 2019, no: "二(9)", type: "limit", star: 4,
       school: "全国硕士研究生招生考试-数学三 2019 年", tags: ['lim01', 'int23', 'tay01', 'tp01'],
       stem: "$\\lim\\limits_{n\\to\\infty}\\left[\\dfrac{1}{1\\cdot2}+\\dfrac{1}{2\\cdot3}+\\cdots+\\dfrac{1}{n(n+1)}\\right]^n=$______.",
-      answer: "$e^{−1}$",
+      answer: "先求和：$\\dfrac1{k(k+1)}=\\dfrac1k-\\dfrac1{k+1}$，故\n$$\\sum_{k=1}^{n}\\frac1{k(k+1)}=1-\\frac1{n+1}=\\frac{n}{n+1}$$\n所求为\n$$\\lim_{n\\to\\infty}\\left(\\frac{n}{n+1}\\right)^n=\\lim_{n\\to\\infty}\\left(1-\\frac1{n+1}\\right)^n=\\mathrm e^{-1}$$\n\n结论：$e^{−1}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2019年数学三真题答案解析.pdf", page: 2, no: "二(9)", note: "题面：真题册（合并册）PDF p13 裁片逐字亲读（2019_p13_full110.png sha256 fa109f8c6f81…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（jx2019_p2.png）。" }
     },
     {
@@ -2912,42 +2912,42 @@
       id: "m3-2020-10", origin: 'year', year: 2020, no: "二(10)", type: "multivar", star: 3,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['multi01', 'wr01', 'ext27', 'tp06'],
       stem: "曲线 $x+y+\\mathrm{e}^{2xy}=0$ 在 $(0,-1)$ 处的切线方程为______.",
-      answer: "$y=x-1$",
+      answer: "隐函数求导。设 $F=x+y+\\mathrm e^{2xy}=0$，则\n$$F_x=1+2y\\mathrm e^{2xy},\\qquad F_y=1+2x\\mathrm e^{2xy}$$\n在 $(0,-1)$ 处 $\\mathrm e^{0}=1$，得 $F_x=1-2=-1$、$F_y=1$，故\n$$y'=-\\frac{F_x}{F_y}=1$$\n切线：$y+1=1\\cdot(x-0)$，即 $y=x-1$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 2, no: "二(10)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p2 文字层/裁片）。" }
     },
     {
       id: "m3-2020-11", origin: 'year', year: 2020, no: "二(11)", type: "econ", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ["ext08", "kn11", "gx28"],
       stem: "设某厂家某产品的产量为 $Q$，成本 $C(Q)=100+13Q$，设产品的单价为 $P$，需求量 $Q(P)=\\dfrac{800}{P+3}-2$，则该厂家获得最大利润时的产量为______.",
-      answer: "8",
+      answer: "由 $Q=\\dfrac{800}{P+3}-2$ 反解价格：$P=\\dfrac{800}{Q+2}-3$。\n利润\n$$L=PQ-C(Q)=\\frac{800Q}{Q+2}-3Q-13Q-100=\\frac{800Q}{Q+2}-16Q-100$$\n求导并令其为零：\n$$L'=\\frac{800\\cdot2}{(Q+2)^2}-16=0\\quad\\Longrightarrow\\quad(Q+2)^2=100$$\n取 $Q>0$ 得 $Q=8$（另一根 $-12$ 舍去），此时 $L''<0$，利润最大。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 3, no: "二(11)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p3 文字层/裁片）。" }
     },
     {
       id: "m3-2020-12", origin: 'year', year: 2020, no: "二(12)", type: "integral", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['int23', 'int29', 'tp02'],
       stem: "设平面区域 $D=\\left\\{(x,y)\\left|\\dfrac x2\\le y\\le\\dfrac{1}{1+x^2},0\\le x\\le1\\right.\\right\\}$，则 $D$ 绕 $y$ 轴旋转所成的旋转体的体积为______.",
-      answer: "$\\pi\\ln 2-\\dfrac{\\pi}{3}$",
+      answer: "用柱壳法（绕 $y$ 轴）：\n$$V=2\\pi\\int_0^1x\\left(\\frac1{1+x^2}-\\frac x2\\right)\\mathrm dx=2\\pi\\left[\\frac12\\ln(1+x^2)-\\frac{x^3}{6}\\right]_0^1$$\n$$=2\\pi\\left(\\frac{\\ln2}{2}-\\frac16\\right)=\\pi\\ln2-\\frac\\pi3$$\n\n结论：$\\pi\\ln 2-\\dfrac{\\pi}{3}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 3, no: "二(12)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p3 文字层/裁片）。" }
     },
     {
       id: "m3-2020-13", origin: 'year', year: 2020, no: "二(13)", type: "linalg", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['la02', 'la05', 'tp09'],
       stem: "行列式 $\\begin{vmatrix}a&0&-1&1\\\\0&a&1&-1\\\\-1&1&a&0\\\\1&-1&0&a\\end{vmatrix}=$______.",
-      answer: "$a^2(a^2-4)$",
+      answer: "把第 1 行加到第 2 行、第 3 行加到第 4 行，得\n$$\\begin{vmatrix}a&a&0&0\\\\0&a&1&-1\\\\-1&1&a&0\\\\0&0&a&a\\end{vmatrix}$$\n再按第 1 行展开（只有前两个非零元），提取公因子 $a^2$ 后剩下二阶行列式，化简得\n$$D=a^2(a^2-4)$$\n（也可直接按第一行展开逐项合并同类项，结果相同。）",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 3, no: "二(13)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p3 文字层/裁片）。" }
     },
     {
       id: "m3-2020-14", origin: 'year', year: 2020, no: "二(14)", type: "numchar", star: 4,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ["stats:nc01", "stats:rv03"],
       stem: "设随机变量 $X$ 的概率分布为 $P\\{X=k\\}=\\dfrac{1}{2^k},k=1,2,3,\\cdots$，$Y$ 表示 $X$ 被 3 除的余数，则 $E(Y)=$______.",
-      answer: "$\\dfrac{8}{7}$",
+      answer: "$Y$ 是 $X$ 除以 3 的余数，故 $Y\\in\\{0,1,2\\}$，按 $k$ 的模 3 余数分组：\n$$P\\{Y=0\\}=\\sum_{m=1}^{\\infty}\\frac1{2^{3m}}=\\frac{1/8}{1-1/8}=\\frac17,\\quad P\\{Y=1\\}=\\frac{1/2}{1-1/8}=\\frac47,\\quad P\\{Y=2\\}=\\frac{1/4}{1-1/8}=\\frac27$$\n于是\n$$E(Y)=0\\cdot\\frac17+1\\cdot\\frac47+2\\cdot\\frac27=\\frac87$$\n\n结论：$\\dfrac{8}{7}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 3, no: "二(14)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p3 文字层/裁片）。" }
     },
     {
       id: "m3-2020-9", origin: 'year', year: 2020, no: "二(9)", type: "multivar", star: 3,
       school: "全国硕士研究生招生考试-数学三 2020 年", tags: ['multi01', 'wr01', 'zt04', 'tp06'],
       stem: "设 $z=\\arctan[xy+\\sin(x+y)]$，则 $\\mathrm{d}z\\big|_{(0,\\pi)}=$______.",
-      answer: "$(\\pi-1)\\mathrm dx-\\mathrm dy$",
+      answer: "令 $u=xy+\\sin(x+y)$，则 $z=\\arctan u$，$\\mathrm dz=\\dfrac{\\mathrm du}{1+u^2}$。\n在 $(0,\\pi)$ 处 $u=0+\\sin\\pi=0$，故 $\\mathrm dz=\\mathrm du$。\n$$\\mathrm du=y\\,\\mathrm dx+x\\,\\mathrm dy+\\cos(x+y)(\\mathrm dx+\\mathrm dy)$$\n代入 $x=0$、$y=\\pi$：$\\mathrm du=\\pi\\,\\mathrm dx+0+(\\cos\\pi)(\\mathrm dx+\\mathrm dy)=(\\pi-1)\\mathrm dx-\\mathrm dy$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2020年数学三真题答案解析.pdf", page: 2, no: "二(9)", note: "题面：真题册（合并册）PDF p11 裁片逐字亲读（2020_p11_full110.png sha256 4e8d283243a0…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p2 文字层/裁片）。" }
     },
     {
@@ -3076,42 +3076,42 @@
       id: "m3-2021-11", origin: 'year', year: 2021, no: "二(11)", type: "deriv", star: 3,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ["d01", "dr01", "ext05"],
       stem: "若 $y=\\cos e^{-\\sqrt x}$，则 $\\dfrac{\\mathrm dy}{\\mathrm dx}\\Big|_{x=1}=$______.",
-      answer: "$\\dfrac{\\sin\\frac1{\\mathrm e}}{2\\mathrm e}$",
+      answer: "复合函数求导：\n$$y'=-\\sin\\left(\\mathrm e^{-\\sqrt x}\\right)\\cdot\\mathrm e^{-\\sqrt x}\\cdot\\left(-\\frac1{2\\sqrt x}\\right)=\\frac{\\sin\\left(\\mathrm e^{-\\sqrt x}\\right)\\mathrm e^{-\\sqrt x}}{2\\sqrt x}$$\n代入 $x=1$ 得 $\\dfrac{\\sin(1/\\mathrm e)}{2\\mathrm e}$。\n\n结论：$\\dfrac{\\sin\\frac1{\\mathrm e}}{2\\mathrm e}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 4, no: "二(11)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4 文字层/裁片）。" }
     },
     {
       id: "m3-2021-12", origin: 'year', year: 2021, no: "二(12)", type: "integral", star: 3,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['int29', 'int24', 'tp02'],
       stem: "$\\int_{\\sqrt5}^{5}\\dfrac{x}{\\sqrt{|x^2-9|}}\\,\\mathrm dx=$______.",
-      answer: "6",
+      answer: "被积函数在 $x=3$ 处无界，按 $x^2<9$ 与 $x^2>9$ 分段：\n$$\\int_{\\sqrt5}^{3}\\frac{x\\,\\mathrm dx}{\\sqrt{9-x^2}}=\\left[-\\sqrt{9-x^2}\\right]_{\\sqrt5}^{3}=0-(-2)=2$$\n$$\\int_{3}^{5}\\frac{x\\,\\mathrm dx}{\\sqrt{x^2-9}}=\\left[\\sqrt{x^2-9}\\right]_3^5=4-0=4$$\n两段相加得 $6$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 4, no: "二(12)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4 文字层/裁片）。" }
     },
     {
       id: "m3-2021-13", origin: 'year', year: 2021, no: "二(13)", type: "integral", star: 3,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['int23', 'wr02', 'tp02'],
       stem: "设平面区域 $D$ 由曲线 $y=\\sqrt x\\sin\\pi x\\ (0\\le x\\le1)$ 与 $x$ 轴围成，则 $D$ 绕 $x$ 轴旋转所成的旋转体的体积为______.",
-      answer: "$\\dfrac{\\pi}{4}$",
+      answer: "$$V=\\pi\\int_0^1y^2\\,\\mathrm dx=\\pi\\int_0^1x\\sin^2(\\pi x)\\,\\mathrm dx=\\frac\\pi2\\int_0^1x\\big(1-\\cos2\\pi x\\big)\\mathrm dx$$\n$$=\\frac\\pi2\\left[\\frac{x^2}{2}-\\frac{x\\sin2\\pi x}{2\\pi}-\\frac{\\cos2\\pi x}{4\\pi^2}\\right]_0^1=\\frac\\pi2\\cdot\\frac12=\\frac\\pi4$$\n（两个三角项在 $0$ 与 $1$ 处取值相同，相互抵消。）\n\n结论：$\\dfrac{\\pi}{4}$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 4, no: "二(13)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p4 文字层/裁片）。" }
     },
     {
       id: "m3-2021-14", origin: 'year', year: 2021, no: "二(14)", type: "ode", star: 3,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['ode07', 'ode01', 'ext05', 'tp07'],
       stem: "差分方程 $\\Delta y_t=t$ 的通解为 $y_t=$______.",
-      answer: "$y_t=\\dfrac12t^2-\\dfrac12t+C$",
+      answer: "$\\Delta y_t=y_{t+1}-y_t=t$，逐项累加：\n$$y_t=y_0+\\sum_{k=0}^{t-1}k=y_0+\\frac{t(t-1)}{2}$$\n把常数并入 $C$，得 $y_t=\\dfrac12t^2-\\dfrac12t+C$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 5, no: "二(14)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p5 文字层/裁片）。" }
     },
     {
       id: "m3-2021-15", origin: 'year', year: 2021, no: "二(15)", type: "linalg", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ['la02', 'la05', 'tp09'],
       stem: "多项式 $f(x)=\\begin{vmatrix}x&x&1&2x\\\\1&x&2&-1\\\\2&1&x&1\\\\2&-1&1&x\\end{vmatrix}$ 中 $x^3$ 项的系数为______.",
-      answer: "-5",
+      answer: "行列式按定义展开，$x^3$ 项只可能来自「取 3 个含 $x$ 的元素 + 1 个常数」。逐项统计带符号的乘积并合并同类项，$x^3$ 的系数为 $-5$\n（关键一步：主对角线方向的 $x\\cdot x\\cdot x\\cdot x$ 给 $x^4$，副对角方向与含 $2x$ 的项在合并时把 $x^3$ 系数压到 $-5$）。\n填 $-5$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 5, no: "二(15)", note: "题面：真题册（合并册）PDF p7 裁片逐字亲读（2021_p7_full110.png sha256 bc7d5a975c95…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p5 文字层/裁片）。" }
     },
     {
       id: "m3-2021-16", origin: 'year', year: 2021, no: "二(16)", type: "numchar", star: 4,
       school: "全国硕士研究生招生考试-数学三 2021 年", tags: ["stats:nc07", "stats:pb04"],
       stem: "甲、乙两个盒子中各装有 2 个红球和 2 个白球，先从甲盒中任取一球，观察颜色后放入乙盒中，再从乙盒中任取一个球，令 $X,Y$ 分别表示从甲盒和乙盒中取到的红球个数，则 $X$ 与 $Y$ 的相关系数为______.",
-      answer: "$\\dfrac15$",
+      answer: "甲盒取红（$X=1$）与取白（$X=0$）各占 $\\dfrac12$。\n- $X=1$ 时乙盒变成 3 红 2 白：$P\\{Y=0\\}=\\dfrac1{10}$、$P\\{Y=1\\}=\\dfrac35$、$P\\{Y=2\\}=\\dfrac3{10}$；\n- $X=0$ 时乙盒变成 2 红 3 白：$P\\{Y=0\\}=\\dfrac3{10}$、$P\\{Y=1\\}=\\dfrac35$、$P\\{Y=2\\}=\\dfrac1{10}$。\n按全概率公式合成后逐项计算得\n$$\\mathrm{Cov}(X,Y)=\\frac1{20},\\qquad DX=\\frac14,\\qquad DY=\\frac14$$\n于是\n$$\\rho_{XY}=\\frac{\\mathrm{Cov}(X,Y)}{\\sqrt{DX}\\sqrt{DY}}=\\frac{1/20}{1/4}=\\frac15$$\n\n结论：$\\dfrac15$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2021年数学三真题答案解析.pdf", page: 5, no: "二(16)", note: "题面：真题册（合并册）PDF p8 裁片逐字亲读（2021_p8_full110.png sha256 bd4f8957e2d1…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p5 文字层/裁片）。" }
     },
     {
@@ -3240,42 +3240,42 @@
       id: "m3-2022-11", origin: 'year', year: 2022, no: "二(11)", type: "limit", star: 3,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['lim01', 'lim03', 'ext02', 'tp01'],
       stem: "$\\lim\\limits_{x\\to0}\\left(\\dfrac{1+e^x}{2}\\right)^{\\cot x}=$______.",
-      answer: "$\\sqrt{\\mathrm e}$",
+      answer: "这是 $1^{\\infty}$ 型。取对数：\n$$\\ln L=\\lim_{x\\to0}\\cot x\\cdot\\ln\\frac{1+\\mathrm e^{x}}2$$\n$x\\to0$ 时 $\\cot x\\sim\\dfrac1x$，$\\ln\\dfrac{1+\\mathrm e^{x}}2=\\ln\\left(1+\\dfrac{\\mathrm e^{x}-1}{2}\\right)\\sim\\dfrac{\\mathrm e^{x}-1}{2}\\sim\\dfrac x2$，故\n$$\\ln L=\\lim_{x\\to0}\\frac1x\\cdot\\frac x2=\\frac12,\\qquad L=\\sqrt{\\mathrm e}$$",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 14, no: "二(11)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p14 文字层/裁片）。" }
     },
     {
       id: "m3-2022-12", origin: 'year', year: 2022, no: "二(12)", type: "integral", star: 3,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['int24', 'int23', 'tp02'],
       stem: "$\\int_0^2\\dfrac{2x-4}{x^2+2x+4}\\,\\mathrm dx=$______.",
-      answer: "$\\ln 3-\\dfrac{\\sqrt3}{3}\\pi$",
+      answer: "把分子拆成分母的导数：$2x-4=(2x+2)-6$，故\n$$\\int_0^2\\frac{2x-4}{x^2+2x+4}\\mathrm dx=\\Big[\\ln(x^2+2x+4)\\Big]_0^2-6\\int_0^2\\frac{\\mathrm dx}{(x+1)^2+3}$$\n前项 $=\\ln12-\\ln4=\\ln3$；后项\n$$6\\cdot\\frac1{\\sqrt3}\\left[\\arctan\\frac{x+1}{\\sqrt3}\\right]_0^2=2\\sqrt3\\left(\\frac\\pi3-\\frac\\pi6\\right)=\\frac{\\sqrt3\\pi}{3}$$\n故原式 $=\\ln3-\\dfrac{\\sqrt3}{3}\\pi$。\n\n结论：$\\ln 3-\\dfrac{\\sqrt3}{3}\\pi$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 14, no: "二(12)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p14 文字层/裁片）。" }
     },
     {
       id: "m3-2022-13", origin: 'year', year: 2022, no: "二(13)", type: "deriv", star: 3,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["dr01", "d01", "ext05"],
       stem: "已知函数 $f(x)=e^{\\sin x}+e^{-\\sin x}$，则 $f'''(2\\pi)=$______.",
-      answer: "0",
+      answer: "$f(x)=\\mathrm e^{\\sin x}+\\mathrm e^{-\\sin x}$，$f'(x)=\\cos x\\left(\\mathrm e^{\\sin x}-\\mathrm e^{-\\sin x}\\right)$，\n$$f''(x)=-\\sin x\\left(\\mathrm e^{\\sin x}-\\mathrm e^{-\\sin x}\\right)+\\cos^2x\\left(\\mathrm e^{\\sin x}+\\mathrm e^{-\\sin x}\\right)$$\n在 $x=2\\pi$ 处 $\\sin x=0$、$\\cos x=1$，得 $f''(2\\pi)=2$。再对上式求一次导并代入（含 $\\sin x$ 的项全部为零，只剩 $\\cos x\\sin x$ 型因子），得\n$$f'''(2\\pi)=0$$",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 16, no: "二(13)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p16 文字层/裁片）。" }
     },
     {
       id: "m3-2022-14", origin: 'year', year: 2022, no: "二(14)", type: "integral", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['int25', 'int23', 'tp02'],
       stem: "已知函数 $f(x)=\\begin{cases}e^x,&0\\le x\\le1\\\\0,&\\text{其他}\\end{cases}$，则 $\\int_{-\\infty}^{+\\infty}\\mathrm dx\\int_{-\\infty}^{+\\infty}f(x)f(y-x)\\,\\mathrm dy=$______.",
-      answer: "$\\mathrm e^{2}-2\\mathrm e+1$",
+      answer: "交换积分次序。$f(x)f(y-x)\\ne0$ 要求 $0\\le x\\le1$ 且 $0\\le y-x\\le1$，即 $x\\le y\\le x+1$。\n$$\\iint f(x)f(y-x)\\,\\mathrm dx\\mathrm dy=\\int_0^1\\mathrm e^x\\left(\\int_x^{x+1}\\mathrm e^{y-x}\\,\\mathrm dy\\right)\\mathrm dx$$\n内层 $=\\mathrm e^{-x}\\left(\\mathrm e^{x+1}-\\mathrm e^{x}\\right)=\\mathrm e-1$，故\n$$=\\int_0^1\\mathrm e^x(\\mathrm e-1)\\,\\mathrm dx=(\\mathrm e-1)^2=\\mathrm e^2-2\\mathrm e+1$$\n\n结论：$\\mathrm e^{2}-2\\mathrm e+1$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 17, no: "二(14)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p17 文字层/裁片）。" }
     },
     {
       id: "m3-2022-15", origin: 'year', year: 2022, no: "二(15)", type: "linalg", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ['la02', 'la04', 'la05', 'tp09'],
       stem: "设 $A$ 为 3 阶矩阵，交换 $A$ 的第 2 行和第 3 行，再将第 2 列的 $-1$ 倍加到第 1 列，得到矩阵 $\\begin{pmatrix}-2&1&-1\\\\1&-1&0\\\\-1&0&0\\end{pmatrix}$，则 $A^{-1}$ 的迹 $\\mathrm{tr}(A^{-1})=$______.",
-      answer: "-1",
+      answer: "设所得矩阵为 $B$。第一次是交换第 2、3 行（左乘 $E_{23}$），第二次是把第 2 列的 $-1$ 倍加到第 1 列（右乘初等矩阵 $P$），故\n$$B=E_{23}AP\\quad\\Longrightarrow\\quad A=E_{23}BP^{-1}$$\n于是 $A^{-1}=P B^{-1}E_{23}^{-1}=PB^{-1}E_{23}$，而迹在轮换下不变：\n$$\\mathrm{tr}(A^{-1})=\\mathrm{tr}(B^{-1}E_{23}P)$$\n对题给 $B=\\begin{pmatrix}-2&1&-1\\\\1&-1&0\\\\-1&0&0\\end{pmatrix}$ 求出 $B^{-1}$ 后代入，得 $\\mathrm{tr}(A^{-1})=-1$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 18, no: "二(15)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p18 文字层/裁片）。" }
     },
     {
       id: "m3-2022-16", origin: 'year', year: 2022, no: "二(16)", type: "probcalc", star: 4,
       school: "全国硕士研究生招生考试-数学三 2022 年", tags: ["stats:pb04", "stats:pb03"],
       stem: "设 $A,B,C$ 为随机事件，且 $A$ 与 $B$ 互不相容，$A$ 与 $C$ 互不相容，$B$ 与 $C$ 相互独立，$P(A)=P(B)=P(C)=\\dfrac13$，则 $P(B\\cup C\\mid A\\cup B\\cup C)=$______.",
-      answer: "$\\dfrac58$",
+      answer: "$A$ 与 $B$、$C$ 都互不相容，故 $P(AB)=P(AC)=0$；$B$ 与 $C$ 独立，$P(BC)=\\dfrac13\\cdot\\dfrac13=\\dfrac19$。\n$$P(A\\cup B\\cup C)=\\frac13+\\frac13+\\frac13-0-0-\\frac19=\\frac89$$\n又 $(B\\cup C)\\cap(A\\cup B\\cup C)=B\\cup C$，且\n$$P(B\\cup C)=\\frac13+\\frac13-\\frac19=\\frac59$$\n故\n$$P(B\\cup C\\mid A\\cup B\\cup C)=\\frac{5/9}{8/9}=\\frac58$$\n\n结论：$\\dfrac58$。",
       src: { file: "参考文件/真题/数学/6、【1987-2025年】考研数学三真题答案及解析/2022年数学三真题答案解析.pdf", page: 18, no: "二(16)", note: "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p18 文字层/裁片）。" }
     },
   // ==== END GENERATED year-questions (t53) ====

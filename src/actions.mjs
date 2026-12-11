@@ -446,6 +446,9 @@
         //  ③ 只注销当前 scope 的一个 registration：有多个 worker / 多 scope 时清不干净。
         // 顺序固定为：注销全部 registration → 清空全部 CacheStorage → 带一次性参数硬跳转。
         toast('正在清除缓存并重新加载…');
+        // 记下清之前的版本：落地后如果版本没变，说明这次更新没成功（PWA 冻结 / HTTP 缓存），
+        // 应当明确告诉用户去手动重开，而不是让他自己怀疑按钮坏了。
+        try { sessionStorage.setItem('athena_clear_from', (typeof VERSION !== 'undefined') ? VERSION : ''); } catch (e) {}
         const hardReload = function () {
           try {
             const u = new URL(location.href);
@@ -474,7 +477,14 @@
           }
           return Promise.resolve();
         };
-        unregisterAll().then(clearCaches).then(hardReload).catch(hardReload);
+        // 注销 → 清缓存 → 再注销再清一次：unregister 与清 cache 之间有竞态，
+        // 旧 worker 可能在两次之间把刚删掉的预缓存重建出来，跑两轮把窗口压掉。
+        unregisterAll()
+          .then(clearCaches)
+          .then(unregisterAll)
+          .then(clearCaches)
+          .then(hardReload)
+          .catch(hardReload);
         // 兜底：PWA 独立窗口 / 省电模式下 location.replace 可能被静默吞掉，
         // 3.5 秒还没走就给手动指引，别让用户对着「正在清除」干等。
         setTimeout(function () {
@@ -677,6 +687,20 @@
   // 落地后从地址栏抹掉，避免分享出去的链接带着时间戳。
   if (location.search.indexOf('_r=') >= 0) {
     try {
+      const from = sessionStorage.getItem('athena_clear_from');
+      if (from) {
+        sessionStorage.removeItem('athena_clear_from');
+        const nowV = (typeof VERSION !== 'undefined') ? VERSION : '';
+        if (nowV && from === nowV) {
+          setTimeout(function () {
+            if (typeof toast === 'function') {
+              toast('缓存已清空，但版本仍是 ' + nowV + '：请把应用从后台彻底关闭再打开一次');
+            }
+          }, 1400);
+        }
+      }
+    } catch (e) {}
+    try {
       const clean = new URL(location.href);
       clean.searchParams.delete('_r');
       history.replaceState(null, '', clean.toString());
@@ -686,7 +710,9 @@
   // ---------------- PWA / 离线 ----------------
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      // updateViaCache: 'none' —— sw.js 本身也受 GitHub Pages 的 max-age，
+      // 默认策略下浏览器会隔很久才回源检查，导致「新版本已发但 SW 还是旧的」。
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 

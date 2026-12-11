@@ -323,8 +323,28 @@
         }
       }
     }
-    // 收进画布
+    // 收进画布：这里原来是对每个点逐轴 clamp，越界的节点会被压到同一条边上，
+    // 移动端窄屏时右侧 / 底边于是密密麻麻叠成一排（斥力把它们推出去，clamp 又全按回边界）。
+    // 改为整体等比缩放 + 居中：保持相对结构，边缘不再堆叠。
     var pad = 28;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    nodes.forEach(function (n) {
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.y > maxY) maxY = n.y;
+    });
+    var availW = Math.max(1, w - pad * 2), availH = Math.max(1, h - pad * 2);
+    var bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+    var k = Math.min(1, availW / bw, availH / bh);
+    if (k < 1) {
+      var mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+      nodes.forEach(function (n) {
+        n.x = w / 2 + (n.x - mx) * k;
+        n.y = h / 2 + (n.y - my) * k;
+      });
+    }
+    // 兜底：缩放后理论不会越界，仍越界的单个点只脱出极小距离，轻推即可
     nodes.forEach(function (n) {
       if (n.x < pad) n.x = pad;
       if (n.x > w - pad) n.x = w - pad;

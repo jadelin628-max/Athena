@@ -15,7 +15,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {
   ACTIVE_KEY, SOURCE_WEIGHT, FOUNDATION_SEED_LIMIT,
-  queueIds, queueAdd, queueRemove, queueSubject, activeQueueSort,
+  queueIds, queueAdd, queueRemove, queueSubject, activeQueueSort, queueTopUpImportance,
   normSig, queueFoundationCandidates, queueReseedFoundation, queueReseedImportance, queueImportanceIds, queueDropSources,
   activeCandidateTable, activeQueueEnsure, activeQueueReseed,
   activeQueueRead, activeQueueSave, queueRelInDegree,
@@ -280,6 +280,15 @@ test('activeCandidateTable / activeQueueEnsure：无候选不预置；读不到�
     const unknown = activeQueueEnsure('no-such-subject', 5000);
     assert.equal(queueIds(unknown, 'no-such-subject').length, 0, '读不到精简表则跳过');
   });
+});
+
+test('T243：队列增量补齐只补缺席的，并跳过用户手动移出的', () => {
+  let st = { v: 1, bySubject: {} };
+  st = queueAdd(st, 'econ', { id: 'a', source: 'importance', weight: 3, addedAt: 1 });
+  st = queueAdd(st, 'econ', { id: 'u', source: 'user', weight: 1, addedAt: 2 });
+  const topped = queueTopUpImportance(st, 'econ', ['a', 'b', 'c'], 100, { c: 1 });
+  assert.deepEqual(queueIds(topped, 'econ').sort(), ['a', 'b', 'u'], '补进 b，跳过手动移出的 c，已有的 a 不重复');
+  assert.equal(queueTopUpImportance(st, 'econ', ['a', 'u'], 100, {}), st, '无需补齐时返回原对象');
 });
 
 test('T242：同一来源权重内按重要度降序；不传 starOf 时行为与旧版一致', () => {

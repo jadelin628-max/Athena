@@ -120,12 +120,22 @@
       id: id, source: 'user', weight: SOURCE_WEIGHT.user, addedAt: Date.now()
     });
     activeQueueSave(st);
+    // 用户主动加回重点：撤销「手动移出」记录，否则下次补齐时会被跳过
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, false);
+    // 用户主动加回重点：撤销「手动移出」记录，否则下次补齐时会被跳过
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, false);
     activeIdsForUI = queueIds(st, currentSubjectId, DATA.map(function (f) { return f.id; }));
     activeQueueSeen = activeQueueSig(activeIdsForUI);
     renderApp();
   }
   function deactivateCard(id) {
     activeQueueSave(queueRemove(activeQueueRead(), currentSubjectId, id));
+    // 记下「这张是我手动移出的」：自动补齐（queueTopUpImportance）会跳过它，
+    // 否则下次进科就被灌回来，用户会觉得「移出无效」。换重要度算法版本时该记录作废。
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, true);
+    // 记下「这张是我手动移出的」：自动补齐（queueTopUpImportance）会跳过它，
+    // 否则下次进科就被灌回来，用户会觉得「移出无效」。换重要度算法版本时该记录作废。
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, true);
     activeIdsForUI = activeIdsForUI.filter(function (x) { return x !== id; });
     activeQueueSeen = activeQueueSig(activeIdsForUI);
     renderApp();

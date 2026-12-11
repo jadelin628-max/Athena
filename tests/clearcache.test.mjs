@@ -20,8 +20,13 @@ const BLOCK = start < 0 ? '' : SRC.slice(start, start + 2600);
 test('清缓存分支存在，且按「注销 → 清缓存 → 跳转」串联', () => {
   assert.ok(start > 0, '找不到 clearcache 分支');
   assert.ok(
-    BLOCK.includes('unregisterAll().then(clearCaches).then(hardReload)'),
+    /unregisterAll\(\)[\s\S]*?\.then\(clearCaches\)[\s\S]*?\.then\(hardReload\)/.test(BLOCK),
     '三步必须串成一条链：先停掉旧 worker，再清缓存，最后跳转'
+  );
+  // T243：清两轮——unregister 与 clearCaches 之间有竞态，旧 worker 可能把刚删掉的预缓存重建出来
+  assert.ok(
+    (BLOCK.match(/\.then\(clearCaches\)/g) || []).length >= 2,
+    '清缓存要跑两轮，压掉「注销途中 worker 重建预缓存」的窗口'
   );
 });
 
@@ -35,6 +40,12 @@ test('跳转带一次性参数，不再用同 URL 的 reload', () => {
   assert.ok(BLOCK.includes("searchParams.set('_r'"), '硬跳转必须带一次性参数绕开 HTTP 缓存');
   assert.ok(BLOCK.includes('location.replace'), '用 replace 而不是 reload');
   assert.ok(!BLOCK.includes('location.reload()'), '同 URL reload 会命中移动端 HTTP 缓存，正是本次报障的根因');
+});
+
+test('T243：清完落地后校验版本，没更新就明确提示手动重开', () => {
+  assert.ok(SRC.includes('athena_clear_from'), '清之前要记下版本，落地后对比');
+  assert.ok(/from === nowV/.test(SRC), '版本没变要能识别出来');
+  assert.ok(SRC.includes('updateViaCache'), 'sw.js 注册要绕过 HTTP 缓存检查更新');
 });
 
 test('落地后从地址栏抹掉 _r，避免分享链接带时间戳', () => {

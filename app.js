@@ -536,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.10';
+  const VERSION = '2.5.11';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.11', date: '2026-12', items: ["「强制清除缓存并更新」再加固：注销与清缓存之间原来有竞态（旧 worker 可能把刚删掉的预缓存重建），现在跑两轮「注销 → 清缓存」；`sw.js` 注册加 `updateViaCache: 'none'`，GitHub Pages 给 js 带 max-age，默认策略下浏览器会隔很久才回源检查、导致新版本已发而 SW 仍是旧的。落地后还会对比清之前的版本号：若版本没变，直接提示「请把应用从后台彻底关闭再打开」，不再让人对着旧界面猜按钮是不是坏了", "移动端 2D 知识网络边界修整：布局收边原来是逐点 clamp，被斥力推到画布外的节点会被按到同一条边上，窄屏时右侧 / 底部叠成一排。改为按包围盒整体等比缩放 + 居中，保持相对结构；390×844 实测边缘不再堆叠", "重点队列改成动态纳入：以前只在「预置签名变化」时重排，签名不变就再也不补人——旧版本算法覆盖不到的卡、或用户移出过的卡，新版算出来达标了也不会回来。现在每次进学习页都做一次增量补齐（只补缺席的达标卡）；同时记录「用户手动移出」（`athena_active_optout_v1`），这些卡不会被灌回；换重要度算法版本时该记录作废、重新判定。实测：把数学三队列从 147 张删到 3 张，重载进学习页后补回 147 张"] },
+    { v: '2.5.11', date: '2026-12', items: ["「强制清除缓存并更新」再加固：注销与清缓存之间原来有竞态（旧 worker 可能把刚删掉的预缓存重建），现在跑两轮「注销 → 清缓存」；`sw.js` 注册加 `updateViaCache: 'none'`，GitHub Pages 给 js 带 max-age，默认策略下浏览器会隔很久才回源检查、导致新版本已发而 SW 仍是旧的。落地后还会对比清之前的版本号：若版本没变，直接提示「请把应用从后台彻底关闭再打开」，不再让人对着旧界面猜按钮是不是坏了", "移动端 2D 知识网络边界修整：布局收边原来是逐点 clamp，被斥力推到画布外的节点会被按到同一条边上，窄屏时右侧 / 底部叠成一排。改为按包围盒整体等比缩放 + 居中，保持相对结构；390×844 实测边缘不再堆叠", "重点队列改成动态纳入：以前只在「预置签名变化」时重排，签名不变就再也不补人——旧版本算法覆盖不到的卡、或用户移出过的卡，新版算出来达标了也不会回来。现在每次进学习页都做一次增量补齐（只补缺席的达标卡）；同时记录「用户手动移出」（`athena_active_optout_v1`），这些卡不会被灌回；换重要度算法版本时该记录作废、重新判定。实测：把数学三队列从 147 张删到 3 张，重载进学习页后补回 147 张"] },
     { v: '2.5.10', date: '2026-12', items: ["浏览页重要度筛选与显示改用新算法：列表徽标与「重要」筛选条原先都读 META 里手工标注的旧星级，而详情弹层读的是 `data/importance.js` 的新算法——两边不是同一个数，所以「按 5★ 筛选」筛的是旧标注，看起来完全无效。现在统一走 `browseStarOf()`（新重要度优先、缺失回退旧标注），实测数学三按 5★ 筛出 49 张，与重要度表里 5★ 的 49 张完全一致", "重点队列不再「学完即出队」：原先评分后立刻把该卡移出激活队列，5★ 卡学一遍就失去优先级。现在评分只改卡片状态（新 → 学习中 / 复习中），队列身份保留，到期时仍排最前；要移出重点只能手动点「移出重点」", "调度把重要度提到更前：重点队列内同一来源权重下按重要度降序（此前完全按入队先后，5★ 与 3★ 混排）；普通复习队列在到期日相同时先比重要度（5★ 先做），再比掌握度低的先做。新卡引入本来就是重要度降序 + 前置拓扑，这次把复习侧补上"] },
     { v: '2.5.10', date: '2026-12', items: ["浏览页重要度筛选与显示改用新算法：列表徽标与「重要」筛选条原先都读 META 里手工标注的旧星级，而详情弹层读的是 `data/importance.js` 的新算法——两边不是同一个数，所以「按 5★ 筛选」筛的是旧标注，看起来完全无效。现在统一走 `browseStarOf()`（新重要度优先、缺失回退旧标注），实测数学三按 5★ 筛出 49 张，与重要度表里 5★ 的 49 张完全一致", "重点队列不再「学完即出队」：原先评分后立刻把该卡移出激活队列，5★ 卡学一遍就失去优先级。现在评分只改卡片状态（新 → 学习中 / 复习中），队列身份保留，到期时仍排最前；要移出重点只能手动点「移出重点」", "调度把重要度提到更前：重点队列内同一来源权重下按重要度降序（此前完全按入队先后，5★ 与 3★ 混排）；普通复习队列在到期日相同时先比重要度（5★ 先做），再比掌握度低的先做。新卡引入本来就是重要度降序 + 前置拓扑，这次把复习侧补上"] },
     { v: '2.5.9', date: '2026-12', items: ["错题本与题库打通：从题库加入的错题不再只是复制题干与答案，而是记住源题 id（`linked: ['bank:<id>']`），每次渲染实时读题库——题干、答案、选项都跟着题库更新；选择题在错题本里也能看到完整四个选项并高亮正确项；来源行新增「查看原题」，一键切回题库并展开该题（跨科自动切学科）。另修：错题重做的一、二阶段判定栏（做对了 / 做错了、核对答案）改为吸附底部，与学习页评分栏同一套样式，长题不必滚到页面底部才能点；顺带给错题页加底部留白，避免被吸底栏盖住"] },
@@ -1696,6 +1698,32 @@ function queueReseedImportance(state, sid, ids, t, sig) {
   return { v: 1, bySubject: bySubject };
 }
 
+/** 纯函数：把「达到重要度阈值但还不在队列里」的卡补进来，只增不删。
+ *  与 queueReseedImportance 的区别：那个会先清空所有 importance 条目再重灌（全量重排），
+ *  这个只补缺（增量）。用于「签名没变但队列缺人」的场景——典型是用户手动移出过、
+ *  或者旧版本算法覆盖不到、新版本算出来的卡还没进来。 */
+function queueTopUpImportance(state, sid, ids, t, skipIds) {
+  var s = (state && state.v === 1 && state.bySubject) ? state : queueStateEmpty();
+  var sub = queueSubject(s, sid);
+  var have = {};
+  (sub.items || []).forEach(function (x) { have[x.id] = true; });
+  var skip = skipIds || {};
+  var base = Number(t) || 0;
+  var add = [];
+  (ids || []).forEach(function (id) {
+    if (!id || have[id] || skip[id]) return;
+    add.push(id);
+  });
+  if (!add.length) return state;
+  var items = (sub.items || []).slice();
+  add.forEach(function (id, i) {
+    items.push({ id: id, source: 'importance', weight: SOURCE_WEIGHT.importance, addedAt: base - 1000 + i, from: '' });
+  });
+  var bySubject = Object.assign({}, s.bySubject);
+  bySubject[sid] = Object.assign({}, sub, { items: items });
+  return { v: 1, bySubject: bySubject };
+}
+
 /** 纯函数：把已停用来源（foundation / exam）的存量条目清出，其余原样保留。
  *  没有任何可清条目时返回原对象，调用方据此判断是否需要落盘。 */
 function queueDropSources(state, sid, sources) {
@@ -1887,6 +1915,43 @@ function activeCandidateTable(sid) {
 
 /** 重要度表的签名：张数 + 最高分。表重算后（增删卡 / 改算法）签名就变。
  *  没有关系精简表的 25 科只有这一路签名，用它判断「要不要重排」。 */
+/** 重要度算法本身的签名：数据版本 + 各类型权重表。
+ *  只用于判断「是不是换了算法」——换了就把「用户手动移出」的记录一并作废，
+ *  让新算法重新决定谁该在队列里（用户要的正是「新版本应恢复」）。 */
+function importanceAlgoSig() {
+  try {
+    const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
+    if (!I) return '';
+    return String(I.v || 0) + '|' + JSON.stringify(I.weightsByGroup || {});
+  } catch (e) { return ''; }
+}
+
+const OPTOUT_KEY = 'athena_active_optout_v1';
+
+/** 用户手动「移出重点」的记录：只有这些卡不会被自动补齐灌回来。 */
+function activeOptoutRead() {
+  try {
+    const o = JSON.parse(localStorage.getItem(OPTOUT_KEY) || 'null');
+    if (o && o.v === 1 && o.bySubject) return o;
+  } catch (e) {}
+  return { v: 1, algo: importanceAlgoSig(), bySubject: {} };
+}
+
+function activeOptoutSave(st) {
+  try { localStorage.setItem(OPTOUT_KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+}
+
+function activeOptoutSet(sid, id, on) {
+  const st = activeOptoutRead();
+  const algo = importanceAlgoSig();
+  if (algo && st.algo !== algo) { st.algo = algo; st.bySubject = {}; }
+  const sub = st.bySubject[sid] || {};
+  if (on) sub[id] = 1; else delete sub[id];
+  st.bySubject[sid] = sub;
+  activeOptoutSave(st);
+  return st;
+}
+
 function importanceSig(sid) {
   try {
     const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
@@ -1914,15 +1979,28 @@ function seedSigOf(sid, table) {
  */
 function activeQueueEnsure(sid, t) {
   const raw = activeQueueRead();
-  const st = queueDropSources(raw, sid, DISABLED_SOURCES);
+  let st = queueDropSources(raw, sid, DISABLED_SOURCES);
   const sig = seedSigOf(sid, activeCandidateTable(sid));
   if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
+  const ids = queueImportanceIds(sid, importanceThreshold());
   const sub = queueSubject(st, sid);
+  const now = t || Date.now();
+  // 算法换了（重要度数据 / 权重表变更）：作废「手动移出」的记录，让新算法重新判定。
+  let opt = activeOptoutRead();
+  const algo = importanceAlgoSig();
+  if (algo && opt.algo !== algo) {
+    opt = { v: 1, algo: algo, bySubject: {} };
+    activeOptoutSave(opt);
+  }
   if (sub.seeded && normSig(sub.seededSig) === normSig(sig)) {
+    // 签名没变也要补齐：达到阈值但缺席的卡（旧版本没覆盖到、或用户移出后又改了阈值）
+    const skip = (opt.bySubject && opt.bySubject[sid]) || {};
+    const topped = queueTopUpImportance(st, sid, ids, now, skip);
+    if (topped !== st) { activeQueueSave(topped); return topped; }
     if (st !== raw) activeQueueSave(st);
     return st;
   }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
+  const next = queueReseedImportance(st, sid, ids, now, sig);
   activeQueueSave(next);
   return next;
 }
@@ -4495,12 +4573,22 @@ function constructEnsure(sid, seedIds, t) {
       id: id, source: 'user', weight: SOURCE_WEIGHT.user, addedAt: Date.now()
     });
     activeQueueSave(st);
+    // 用户主动加回重点：撤销「手动移出」记录，否则下次补齐时会被跳过
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, false);
+    // 用户主动加回重点：撤销「手动移出」记录，否则下次补齐时会被跳过
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, false);
     activeIdsForUI = queueIds(st, currentSubjectId, DATA.map(function (f) { return f.id; }));
     activeQueueSeen = activeQueueSig(activeIdsForUI);
     renderApp();
   }
   function deactivateCard(id) {
     activeQueueSave(queueRemove(activeQueueRead(), currentSubjectId, id));
+    // 记下「这张是我手动移出的」：自动补齐（queueTopUpImportance）会跳过它，
+    // 否则下次进科就被灌回来，用户会觉得「移出无效」。换重要度算法版本时该记录作废。
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, true);
+    // 记下「这张是我手动移出的」：自动补齐（queueTopUpImportance）会跳过它，
+    // 否则下次进科就被灌回来，用户会觉得「移出无效」。换重要度算法版本时该记录作废。
+    if (typeof activeOptoutSet === 'function') activeOptoutSet(currentSubjectId, id, true);
     activeIdsForUI = activeIdsForUI.filter(function (x) { return x !== id; });
     activeQueueSeen = activeQueueSig(activeIdsForUI);
     renderApp();
@@ -23276,8 +23364,28 @@ function bankDetailNode(q) {
         }
       }
     }
-    // 收进画布
+    // 收进画布：这里原来是对每个点逐轴 clamp，越界的节点会被压到同一条边上，
+    // 移动端窄屏时右侧 / 底边于是密密麻麻叠成一排（斥力把它们推出去，clamp 又全按回边界）。
+    // 改为整体等比缩放 + 居中：保持相对结构，边缘不再堆叠。
     var pad = 28;
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    nodes.forEach(function (n) {
+      if (n.x < minX) minX = n.x;
+      if (n.x > maxX) maxX = n.x;
+      if (n.y < minY) minY = n.y;
+      if (n.y > maxY) maxY = n.y;
+    });
+    var availW = Math.max(1, w - pad * 2), availH = Math.max(1, h - pad * 2);
+    var bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+    var k = Math.min(1, availW / bw, availH / bh);
+    if (k < 1) {
+      var mx = (minX + maxX) / 2, my = (minY + maxY) / 2;
+      nodes.forEach(function (n) {
+        n.x = w / 2 + (n.x - mx) * k;
+        n.y = h / 2 + (n.y - my) * k;
+      });
+    }
+    // 兜底：缩放后理论不会越界，仍越界的单个点只脱出极小距离，轻推即可
     nodes.forEach(function (n) {
       if (n.x < pad) n.x = pad;
       if (n.x > w - pad) n.x = w - pad;
@@ -24929,6 +25037,9 @@ function bankDetailNode(q) {
         //  ③ 只注销当前 scope 的一个 registration：有多个 worker / 多 scope 时清不干净。
         // 顺序固定为：注销全部 registration → 清空全部 CacheStorage → 带一次性参数硬跳转。
         toast('正在清除缓存并重新加载…');
+        // 记下清之前的版本：落地后如果版本没变，说明这次更新没成功（PWA 冻结 / HTTP 缓存），
+        // 应当明确告诉用户去手动重开，而不是让他自己怀疑按钮坏了。
+        try { sessionStorage.setItem('athena_clear_from', (typeof VERSION !== 'undefined') ? VERSION : ''); } catch (e) {}
         const hardReload = function () {
           try {
             const u = new URL(location.href);
@@ -24957,7 +25068,14 @@ function bankDetailNode(q) {
           }
           return Promise.resolve();
         };
-        unregisterAll().then(clearCaches).then(hardReload).catch(hardReload);
+        // 注销 → 清缓存 → 再注销再清一次：unregister 与清 cache 之间有竞态，
+        // 旧 worker 可能在两次之间把刚删掉的预缓存重建出来，跑两轮把窗口压掉。
+        unregisterAll()
+          .then(clearCaches)
+          .then(unregisterAll)
+          .then(clearCaches)
+          .then(hardReload)
+          .catch(hardReload);
         // 兜底：PWA 独立窗口 / 省电模式下 location.replace 可能被静默吞掉，
         // 3.5 秒还没走就给手动指引，别让用户对着「正在清除」干等。
         setTimeout(function () {
@@ -25160,6 +25278,20 @@ function bankDetailNode(q) {
   // 落地后从地址栏抹掉，避免分享出去的链接带着时间戳。
   if (location.search.indexOf('_r=') >= 0) {
     try {
+      const from = sessionStorage.getItem('athena_clear_from');
+      if (from) {
+        sessionStorage.removeItem('athena_clear_from');
+        const nowV = (typeof VERSION !== 'undefined') ? VERSION : '';
+        if (nowV && from === nowV) {
+          setTimeout(function () {
+            if (typeof toast === 'function') {
+              toast('缓存已清空，但版本仍是 ' + nowV + '：请把应用从后台彻底关闭再打开一次');
+            }
+          }, 1400);
+        }
+      }
+    } catch (e) {}
+    try {
       const clean = new URL(location.href);
       clean.searchParams.delete('_r');
       history.replaceState(null, '', clean.toString());
@@ -25169,7 +25301,9 @@ function bankDetailNode(q) {
   // ---------------- PWA / 离线 ----------------
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
+      // updateViaCache: 'none' —— sw.js 本身也受 GitHub Pages 的 max-age，
+      // 默认策略下浏览器会隔很久才回源检查，导致「新版本已发但 SW 还是旧的」。
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
     });
   }
 

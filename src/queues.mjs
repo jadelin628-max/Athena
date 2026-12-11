@@ -150,6 +150,32 @@ function queueReseedImportance(state, sid, ids, t, sig) {
   return { v: 1, bySubject: bySubject };
 }
 
+/** 纯函数：把「达到重要度阈值但还不在队列里」的卡补进来，只增不删。
+ *  与 queueReseedImportance 的区别：那个会先清空所有 importance 条目再重灌（全量重排），
+ *  这个只补缺（增量）。用于「签名没变但队列缺人」的场景——典型是用户手动移出过、
+ *  或者旧版本算法覆盖不到、新版本算出来的卡还没进来。 */
+function queueTopUpImportance(state, sid, ids, t, skipIds) {
+  var s = (state && state.v === 1 && state.bySubject) ? state : queueStateEmpty();
+  var sub = queueSubject(s, sid);
+  var have = {};
+  (sub.items || []).forEach(function (x) { have[x.id] = true; });
+  var skip = skipIds || {};
+  var base = Number(t) || 0;
+  var add = [];
+  (ids || []).forEach(function (id) {
+    if (!id || have[id] || skip[id]) return;
+    add.push(id);
+  });
+  if (!add.length) return state;
+  var items = (sub.items || []).slice();
+  add.forEach(function (id, i) {
+    items.push({ id: id, source: 'importance', weight: SOURCE_WEIGHT.importance, addedAt: base - 1000 + i, from: '' });
+  });
+  var bySubject = Object.assign({}, s.bySubject);
+  bySubject[sid] = Object.assign({}, sub, { items: items });
+  return { v: 1, bySubject: bySubject };
+}
+
 /** 纯函数：把已停用来源（foundation / exam）的存量条目清出，其余原样保留。
  *  没有任何可清条目时返回原对象，调用方据此判断是否需要落盘。 */
 function queueDropSources(state, sid, sources) {
@@ -341,6 +367,43 @@ function activeCandidateTable(sid) {
 
 /** 重要度表的签名：张数 + 最高分。表重算后（增删卡 / 改算法）签名就变。
  *  没有关系精简表的 25 科只有这一路签名，用它判断「要不要重排」。 */
+/** 重要度算法本身的签名：数据版本 + 各类型权重表。
+ *  只用于判断「是不是换了算法」——换了就把「用户手动移出」的记录一并作废，
+ *  让新算法重新决定谁该在队列里（用户要的正是「新版本应恢复」）。 */
+function importanceAlgoSig() {
+  try {
+    const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
+    if (!I) return '';
+    return String(I.v || 0) + '|' + JSON.stringify(I.weightsByGroup || {});
+  } catch (e) { return ''; }
+}
+
+const OPTOUT_KEY = 'athena_active_optout_v1';
+
+/** 用户手动「移出重点」的记录：只有这些卡不会被自动补齐灌回来。 */
+function activeOptoutRead() {
+  try {
+    const o = JSON.parse(localStorage.getItem(OPTOUT_KEY) || 'null');
+    if (o && o.v === 1 && o.bySubject) return o;
+  } catch (e) {}
+  return { v: 1, algo: importanceAlgoSig(), bySubject: {} };
+}
+
+function activeOptoutSave(st) {
+  try { localStorage.setItem(OPTOUT_KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+}
+
+function activeOptoutSet(sid, id, on) {
+  const st = activeOptoutRead();
+  const algo = importanceAlgoSig();
+  if (algo && st.algo !== algo) { st.algo = algo; st.bySubject = {}; }
+  const sub = st.bySubject[sid] || {};
+  if (on) sub[id] = 1; else delete sub[id];
+  st.bySubject[sid] = sub;
+  activeOptoutSave(st);
+  return st;
+}
+
 function importanceSig(sid) {
   try {
     const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
@@ -368,15 +431,28 @@ function seedSigOf(sid, table) {
  */
 function activeQueueEnsure(sid, t) {
   const raw = activeQueueRead();
-  const st = queueDropSources(raw, sid, DISABLED_SOURCES);
+  let st = queueDropSources(raw, sid, DISABLED_SOURCES);
   const sig = seedSigOf(sid, activeCandidateTable(sid));
   if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
+  const ids = queueImportanceIds(sid, importanceThreshold());
   const sub = queueSubject(st, sid);
+  const now = t || Date.now();
+  // 算法换了（重要度数据 / 权重表变更）：作废「手动移出」的记录，让新算法重新判定。
+  let opt = activeOptoutRead();
+  const algo = importanceAlgoSig();
+  if (algo && opt.algo !== algo) {
+    opt = { v: 1, algo: algo, bySubject: {} };
+    activeOptoutSave(opt);
+  }
   if (sub.seeded && normSig(sub.seededSig) === normSig(sig)) {
+    // 签名没变也要补齐：达到阈值但缺席的卡（旧版本没覆盖到、或用户移出后又改了阈值）
+    const skip = (opt.bySubject && opt.bySubject[sid]) || {};
+    const topped = queueTopUpImportance(st, sid, ids, now, skip);
+    if (topped !== st) { activeQueueSave(topped); return topped; }
     if (st !== raw) activeQueueSave(st);
     return st;
   }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
+  const next = queueReseedImportance(st, sid, ids, now, sig);
   activeQueueSave(next);
   return next;
 }
@@ -457,7 +533,7 @@ export {
   activeQueueSort, queueAdd, queueRemove, queueSeed, queueIds, queueSubject,
   mergeQueues, prioritizeActive, syncActiveIntoDeck, retentionBand, normalQueueCompare, wrongCauseFor,
   queueRelInDegree,
-  normSig, queueFoundationCandidates, queueReseedFoundation, queueDropSources, queueReseedImportance, queueImportanceIds, importanceSig, seedSigOf,
+  normSig, queueFoundationCandidates, queueReseedFoundation, queueDropSources, queueReseedImportance, queueImportanceIds, importanceSig, seedSigOf, importanceAlgoSig, queueTopUpImportance, activeOptoutRead, activeOptoutSave, activeOptoutSet, OPTOUT_KEY,
   activeCandidateTable, activeQueueEnsure, activeQueueReseed,
   activeQueueRead, activeQueueSave
 };

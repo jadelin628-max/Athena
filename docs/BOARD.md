@@ -52,6 +52,33 @@
 
 ## 当前轮次
 
+### T242 重要度筛选 / 队列保留 / 调度口径（2026-12-05）
+
+- 状态: **completed**
+- 依据: 用户三点：①浏览界面按重要度筛选无效、显示非新版；②重点队列的卡进入学习中后仍应留在队列；③调度应体现重要度从高到低。
+
+### 一、筛选与显示
+
+- 根因：`buildBrowseList` 的筛选（`String(metaOf(f.id)[0]) !== browseStars`）与列表徽标都读 **META 手工星级**，而详情弹层读 `importanceOf()` 的新算法——两边不是同一个数，按 5★ 筛选筛的是旧标注。
+- 新增 `browseStarOf(id)`：新重要度优先、缺失回退 META；筛选与徽标统一走它。
+- 实测：数学三按 5★ 筛出 **49 张**，与 `IMPORTANCE.subjects.math3` 里 5★ 的 49 张一致。
+
+### 二、队列保留
+
+- 根因：评分路径（`browse.mjs` 的 `doRate` 收尾）里有 R4 的「学完即出激活队列」，`queueRemove` 直接把卡摘掉——5★ 卡学一遍就失去优先级。
+- 改为只改卡片状态、不动队列；移出重点只保留手动 `deactivateCard`。
+
+### 三、调度
+
+- `activeQueueSort(items, starOf)`：同来源权重内按重要度降序（此前完全按 addedAt，5★ 与 3★ 混排）；不传 `starOf` 时行为与旧版逐字一致。
+- `queueIds` 传入 `importanceStarOf(id, sid)`。
+- `normalQueueCompare`：到期日相同后先比重要度降序，再比掌握度升序（原先是掌握度优先、星标殿后）。
+- 新卡引入本来就有 `importanceFirst` + `prereqOrder`，本次补的是复习侧。
+
+### 四、闸门与版本
+
+`npm test` **560/560**（新增 2 条：排序口径、学完不出队）、`check` 全绿、`check:render` 4047 卡 / 0 问题；版本 **2.5.10** / `ms3-v165` / `?v=126`。
+
 ### T241 错题本与题库联动 ＋ 阶段判定吸底（2026-12-05）
 
 - 状态: **completed**

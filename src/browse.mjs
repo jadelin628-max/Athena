@@ -201,7 +201,13 @@
     const ctx = {
       dueOf: function (id) { return card(id).due; },
       masteryOf: function (id) { return mastery(id).pct; },
-      starOf: function (id) { return (metaOf(id) && metaOf(id)[0]) || 0; }
+      starOf: function (id) {
+        if (typeof importanceStarOf === 'function') {
+          const k = importanceStarOf(id, currentSubjectId);
+          if (k) return k;
+        }
+        return (metaOf(id) && metaOf(id)[0]) || 0;
+      }
     };
     return Object.keys(tiers).sort(function (a, b) { return Number(a) - Number(b); })
       .reduce(function (acc, k) {
@@ -1671,12 +1677,9 @@
     const afterM = mastery(id).pct;
     lastMasteryDelta = afterM - beforeM;
     markReviewed(id);
-    // R4：这张卡学完即出激活队列（只改本地状态，不动 DB / 云同步 / FSRS）
-    if (isActiveCard(id)) {
-      activeQueueSave(queueRemove(activeQueueRead(), currentSubjectId, id));
-      activeIdsForUI = activeIdsForUI.filter(function (x) { return x !== id; });
-      activeQueueSeen = activeQueueSig(activeIdsForUI); // 出队是主动移除，不应被同步器当成「新增」
-    }
+    // 重点队列的卡学完一次仍然留在队列里：它只是从「新」变成「学习中 / 复习中」，
+    // 重要性没有因此改变，到期时仍应排在最前。原先「学完即出队」会让 5★ 卡学一遍就失去优先级，
+    // 要移出重点只能由用户点「移出重点」（deactivateCard）。
     bumpCount(wasNew ? 'n' : 'r');
     if (r === 0) bumpCount('a'); // 遗忘率分子：评「再来一次」的次数
     // 记录掌握度历史快照（每次评分后的掌握度，供「掌握度趋势图」）

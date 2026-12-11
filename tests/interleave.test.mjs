@@ -396,18 +396,19 @@ test('R4 A3/A4 预置：每科只种子一次，取候选表前列，不每次�
   assert.equal(queueIds(other, 'econ').length, 3, '不影响其它学科');
 });
 
-test('R4 普通队列排序：到期优先 → 保留度升序 → 同级先易后难', () => {
+test('R4 普通队列排序：到期优先 → 重要度降序 → 保留度升序', () => {
   assert.equal(retentionBand(20), 0);
   assert.equal(retentionBand(55), 1);
   assert.equal(retentionBand(90), 2);
   const ctx = {
-    dueOf: (id) => ({ a: 100, b: 200, c: 100, d: 100 })[id],
-    masteryOf: (id) => ({ a: 50, b: 10, c: 30, d: 50 })[id],
-    starOf: (id) => ({ a: 5, b: 1, c: 1, d: 2 })[id]
+    dueOf: (id) => ({ a: 100, b: 200, c: 100, d: 100, e: 100 })[id],
+    masteryOf: (id) => ({ a: 50, b: 10, c: 30, d: 50, e: 70 })[id],
+    starOf: (id) => ({ a: 5, b: 1, c: 1, d: 2, e: 5 })[id]
   };
   assert.ok(normalQueueCompare('a', 'b', ctx) < 0, '到期早的先');
-  assert.ok(normalQueueCompare('c', 'a', ctx) < 0, '同到期日时保留度低的先');
-  assert.ok(normalQueueCompare('d', 'a', ctx) < 0, '同到期与保留度时，星标低（易）的先');
+  assert.ok(normalQueueCompare('a', 'c', ctx) < 0, '同到期日时重要度高的先（5★ 先于 1★）');
+  assert.ok(normalQueueCompare('d', 'c', ctx) < 0, '重要度 2★ 先于 1★');
+  assert.ok(normalQueueCompare('a', 'e', ctx) < 0, '同重要度时保留度低的先');
 });
 
 test('R4 源码级反证：队列状态只落本地，不改调度参数与云同步载荷', () => {

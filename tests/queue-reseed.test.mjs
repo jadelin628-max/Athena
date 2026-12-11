@@ -282,6 +282,27 @@ test('activeCandidateTable / activeQueueEnsure：无候选不预置；读不到�
   });
 });
 
+test('T242：同一来源权重内按重要度降序；不传 starOf 时行为与旧版一致', () => {
+  const items = [
+    { id: 'low', weight: 3, addedAt: 1 },
+    { id: 'high', weight: 3, addedAt: 2 },
+    { id: 'wrong', weight: 4, addedAt: 3 }
+  ];
+  const starOf = (id) => ({ low: 1, high: 5, wrong: 3 })[id];
+  assert.deepEqual(activeQueueSort(items, starOf).map((x) => x.id), ['wrong', 'high', 'low'],
+    '错题权重仍最高；同为重要度来源时 5★ 先于 1★');
+  assert.deepEqual(activeQueueSort(items).map((x) => x.id), ['wrong', 'low', 'high'],
+    '不传 starOf 时退回 addedAt 升序（旧行为不变）');
+});
+
+test('T242：重点队列的卡学完不自动出队，只能手动移出', () => {
+  const browse = read('src/browse.mjs');
+  assert.ok(!browse.includes('学完即出激活队列'), 'R4 的「学完即出队」已撤掉');
+  assert.ok(!/isActiveCard\(id\)\)\s*\{\s*activeQueueSave\(queueRemove/.test(browse),
+    '评分路径不得再调 queueRemove');
+  assert.ok(browse.includes('deactivateCard'), '手动移出通道保留');
+});
+
 test('T237：没有关系精简表的科目也能按重要度表预置队列（签名只含 imp）', () => {
   const savedWindow = globalThis.window;
   const savedLS = globalThis.localStorage;

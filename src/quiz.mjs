@@ -130,13 +130,24 @@
   }
 
   // 构建浏览列表（独立函数，供搜索输入时局部重绘，避免整页重建打断输入）
+  // 浏览页的星标口径：先取算法算出的重要度（data/importance.js），缺失时退回 META 手工星级。
+  // 之前筛选与列表徽标都读 metaOf(id)[0]，和详情弹层（importanceOf）不是同一个数——
+  // 于是「按 5★ 筛选」筛的是旧手工标注，看起来完全无效。
+  function browseStarOf(id) {
+    if (typeof importanceStarOf === 'function') {
+      const k = importanceStarOf(id, typeof currentSubjectId !== 'undefined' ? currentSubjectId : '');
+      if (k) return k;
+    }
+    return (metaOf(id) && metaOf(id)[0]) || 0;
+  }
+
   function buildBrowseList() {
     const list = el('div', 'browse-list');
     let n = 0;
     DATA.forEach(function (f) {
       if (browseCat !== 'all' && f.cat !== browseCat) return;
       if (browseMastery !== 'all' && mastery(f.id).label !== browseMastery) return;
-      if (browseStars !== 'all' && String(metaOf(f.id)[0]) !== browseStars) return;
+      if (browseStars !== 'all' && String(browseStarOf(f.id)) !== browseStars) return;
       if (browseQuery) {
         const hay = (f.title + ' ' + f.front + ' ' + f.back).toLowerCase();
         if (hay.indexOf(browseQuery.trim().toLowerCase()) === -1) return;
@@ -157,7 +168,7 @@
     const left = el('div', 'browse-title');
     left.appendChild(el('span', 'badge', CATS[f.cat]));
     left.appendChild(texEl('span', 'browse-name', f.title));
-    left.appendChild(el('span', 'star-badge small', starText(metaOf(f.id)[0])));
+    left.appendChild(el('span', 'star-badge small browse-star', starText(browseStarOf(f.id))));
     // 与学习卡片同一判定：题库已加载且确实没有引用时才显示；补题后自动消失。
     const refState = (typeof bankHasCardRef === 'function') ? bankHasCardRef(f.id, currentSubjectId) : null;
     if (refState === false) left.appendChild(el('span', 'no-bank-badge', '无真题'));

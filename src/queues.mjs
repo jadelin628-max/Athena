@@ -19,9 +19,19 @@ const SOURCE_WEIGHT = { wrong: 4, importance: 3, foundation: 3, exam: 2, user: 1
 const DISABLED_SOURCES = ['foundation', 'exam'];
 const FOUNDATION_SEED_LIMIT = 24; // 旧基础性卡路径的天花板（仅纯函数测试保留）
 
-function activeQueueSort(items) {
+/**
+ * 重点队列排序：来源权重 > **重要度降序** > 入队先后 > id。
+ * starOf 可选（不传时行为与旧版一致，测试与旧调用不受影响）：
+ * 同一来源权重下（例如都是从重要度路径进来的 147 张），之前完全按 addedAt，
+ * 等于把「重要度排序」在入队那一刻就丢了——5★ 和 3★ 混在一起按入队次序排。
+ */
+function activeQueueSort(items, starOf) {
   return (items || []).slice().sort(function (a, b) {
     if (b.weight !== a.weight) return b.weight - a.weight;
+    if (typeof starOf === 'function') {
+      const sa = starOf(a.id) || 0, sb = starOf(b.id) || 0;
+      if (sb !== sa) return sb - sa;
+    }
     return (a.addedAt || 0) - (b.addedAt || 0) || String(a.id).localeCompare(String(b.id));
   });
 }
@@ -214,7 +224,10 @@ function queueReseedFoundation(state, sid, candidates, sig, t) {
 /** 纯函数：取当前学科激活队列的 id（过滤已不存在的卡），已按 weight/addedAt 排好。 */
 function queueIds(state, sid, validIds) {
   const valid = validIds ? new Set(validIds) : null;
-  return activeQueueSort(queueSubject(state, sid).items || [])
+  const starOf = (typeof importanceStarOf === 'function')
+    ? function (id) { return importanceStarOf(id, sid) || 0; }
+    : null;
+  return activeQueueSort(queueSubject(state, sid).items || [], starOf)
     .filter(function (x) { return !valid || valid.has(x.id); })
     .map(function (x) { return x.id; });
 }
@@ -293,10 +306,11 @@ function normalQueueCompare(a, b, ctx) {
   const c = ctx || {};
   const da = c.dueOf ? c.dueOf(a) : 0, db = c.dueOf ? c.dueOf(b) : 0;
   if (da !== db) return da - db;
-  const ma = c.masteryOf ? c.masteryOf(a) : 0, mb = c.masteryOf ? c.masteryOf(b) : 0;
-  if (ma !== mb) return ma - mb;
+  // 同一天到期时：重要度高的先做（重要卡多拖一天代价最大），重要度相同再看掌握度低的先做
   const sa = c.starOf ? c.starOf(a) : 0, sb = c.starOf ? c.starOf(b) : 0;
-  return sa - sb;
+  if (sb !== sa) return sb - sa;
+  const ma = c.masteryOf ? c.masteryOf(a) : 0, mb = c.masteryOf ? c.masteryOf(b) : 0;
+  return ma - mb;
 }
 
 // ---------------- 本地状态（只落 localStorage） ----------------

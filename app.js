@@ -536,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.9';
+  const VERSION = '2.5.10';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.10', date: '2026-12', items: ["浏览页重要度筛选与显示改用新算法：列表徽标与「重要」筛选条原先都读 META 里手工标注的旧星级，而详情弹层读的是 `data/importance.js` 的新算法——两边不是同一个数，所以「按 5★ 筛选」筛的是旧标注，看起来完全无效。现在统一走 `browseStarOf()`（新重要度优先、缺失回退旧标注），实测数学三按 5★ 筛出 49 张，与重要度表里 5★ 的 49 张完全一致", "重点队列不再「学完即出队」：原先评分后立刻把该卡移出激活队列，5★ 卡学一遍就失去优先级。现在评分只改卡片状态（新 → 学习中 / 复习中），队列身份保留，到期时仍排最前；要移出重点只能手动点「移出重点」", "调度把重要度提到更前：重点队列内同一来源权重下按重要度降序（此前完全按入队先后，5★ 与 3★ 混排）；普通复习队列在到期日相同时先比重要度（5★ 先做），再比掌握度低的先做。新卡引入本来就是重要度降序 + 前置拓扑，这次把复习侧补上"] },
+    { v: '2.5.10', date: '2026-12', items: ["浏览页重要度筛选与显示改用新算法：列表徽标与「重要」筛选条原先都读 META 里手工标注的旧星级，而详情弹层读的是 `data/importance.js` 的新算法——两边不是同一个数，所以「按 5★ 筛选」筛的是旧标注，看起来完全无效。现在统一走 `browseStarOf()`（新重要度优先、缺失回退旧标注），实测数学三按 5★ 筛出 49 张，与重要度表里 5★ 的 49 张完全一致", "重点队列不再「学完即出队」：原先评分后立刻把该卡移出激活队列，5★ 卡学一遍就失去优先级。现在评分只改卡片状态（新 → 学习中 / 复习中），队列身份保留，到期时仍排最前；要移出重点只能手动点「移出重点」", "调度把重要度提到更前：重点队列内同一来源权重下按重要度降序（此前完全按入队先后，5★ 与 3★ 混排）；普通复习队列在到期日相同时先比重要度（5★ 先做），再比掌握度低的先做。新卡引入本来就是重要度降序 + 前置拓扑，这次把复习侧补上"] },
     { v: '2.5.9', date: '2026-12', items: ["错题本与题库打通：从题库加入的错题不再只是复制题干与答案，而是记住源题 id（`linked: ['bank:<id>']`），每次渲染实时读题库——题干、答案、选项都跟着题库更新；选择题在错题本里也能看到完整四个选项并高亮正确项；来源行新增「查看原题」，一键切回题库并展开该题（跨科自动切学科）。另修：错题重做的一、二阶段判定栏（做对了 / 做错了、核对答案）改为吸附底部，与学习页评分栏同一套样式，长题不必滚到页面底部才能点；顺带给错题页加底部留白，避免被吸底栏盖住"] },
     { v: '2.5.9', date: '2026-12', items: ["错题本与题库打通：从题库加入的错题不再只是复制题干与答案，而是记住源题 id（`linked: ['bank:<id>']`），每次渲染实时读题库——题干、答案、选项都跟着题库更新；选择题在错题本里也能看到完整四个选项并高亮正确项；来源行新增「查看原题」，一键切回题库并展开该题（跨科自动切学科）。另修：错题重做的一、二阶段判定栏（做对了 / 做错了、核对答案）改为吸附底部，与学习页评分栏同一套样式，长题不必滚到页面底部才能点；顺带给错题页加底部留白，避免被吸底栏盖住"] },
     { v: '2.5.8', date: '2026-12', items: ["填空题解答补全：数学三 2015–2022 年共 **32 道**填空题原先只给结果（如 `2`、`π³/2`、`-5`），补成含推导的完整解答——逐题覆盖复合求导、隐函数全微分、旋转体体积（柱壳法）、四阶行列式、差分方程、模 3 余数的分布与期望、二维离散分布的相关系数等。至此题库 385 题全部带过程：选择题 104、解答题 20、填空题 102 的答案都有可读推导，全库最短答案 95 字、平均 436 字。其中 20 道填空题的期望锚点是纯文本或含 Unicode 减号，改写后在末尾统一加「结论」行逐字对齐 `tests/fixtures/bank-answer-manifest.json`"] },
@@ -1563,9 +1565,19 @@ const SOURCE_WEIGHT = { wrong: 4, importance: 3, foundation: 3, exam: 2, user: 1
 const DISABLED_SOURCES = ['foundation', 'exam'];
 const FOUNDATION_SEED_LIMIT = 24; // 旧基础性卡路径的天花板（仅纯函数测试保留）
 
-function activeQueueSort(items) {
+/**
+ * 重点队列排序：来源权重 > **重要度降序** > 入队先后 > id。
+ * starOf 可选（不传时行为与旧版一致，测试与旧调用不受影响）：
+ * 同一来源权重下（例如都是从重要度路径进来的 147 张），之前完全按 addedAt，
+ * 等于把「重要度排序」在入队那一刻就丢了——5★ 和 3★ 混在一起按入队次序排。
+ */
+function activeQueueSort(items, starOf) {
   return (items || []).slice().sort(function (a, b) {
     if (b.weight !== a.weight) return b.weight - a.weight;
+    if (typeof starOf === 'function') {
+      const sa = starOf(a.id) || 0, sb = starOf(b.id) || 0;
+      if (sb !== sa) return sb - sa;
+    }
     return (a.addedAt || 0) - (b.addedAt || 0) || String(a.id).localeCompare(String(b.id));
   });
 }
@@ -1758,7 +1770,10 @@ function queueReseedFoundation(state, sid, candidates, sig, t) {
 /** 纯函数：取当前学科激活队列的 id（过滤已不存在的卡），已按 weight/addedAt 排好。 */
 function queueIds(state, sid, validIds) {
   const valid = validIds ? new Set(validIds) : null;
-  return activeQueueSort(queueSubject(state, sid).items || [])
+  const starOf = (typeof importanceStarOf === 'function')
+    ? function (id) { return importanceStarOf(id, sid) || 0; }
+    : null;
+  return activeQueueSort(queueSubject(state, sid).items || [], starOf)
     .filter(function (x) { return !valid || valid.has(x.id); })
     .map(function (x) { return x.id; });
 }
@@ -1837,10 +1852,11 @@ function normalQueueCompare(a, b, ctx) {
   const c = ctx || {};
   const da = c.dueOf ? c.dueOf(a) : 0, db = c.dueOf ? c.dueOf(b) : 0;
   if (da !== db) return da - db;
-  const ma = c.masteryOf ? c.masteryOf(a) : 0, mb = c.masteryOf ? c.masteryOf(b) : 0;
-  if (ma !== mb) return ma - mb;
+  // 同一天到期时：重要度高的先做（重要卡多拖一天代价最大），重要度相同再看掌握度低的先做
   const sa = c.starOf ? c.starOf(a) : 0, sb = c.starOf ? c.starOf(b) : 0;
-  return sa - sb;
+  if (sb !== sa) return sb - sa;
+  const ma = c.masteryOf ? c.masteryOf(a) : 0, mb = c.masteryOf ? c.masteryOf(b) : 0;
+  return ma - mb;
 }
 
 // ---------------- 本地状态（只落 localStorage） ----------------
@@ -4560,7 +4576,13 @@ function constructEnsure(sid, seedIds, t) {
     const ctx = {
       dueOf: function (id) { return card(id).due; },
       masteryOf: function (id) { return mastery(id).pct; },
-      starOf: function (id) { return (metaOf(id) && metaOf(id)[0]) || 0; }
+      starOf: function (id) {
+        if (typeof importanceStarOf === 'function') {
+          const k = importanceStarOf(id, currentSubjectId);
+          if (k) return k;
+        }
+        return (metaOf(id) && metaOf(id)[0]) || 0;
+      }
     };
     return Object.keys(tiers).sort(function (a, b) { return Number(a) - Number(b); })
       .reduce(function (acc, k) {
@@ -6030,12 +6052,9 @@ function constructEnsure(sid, seedIds, t) {
     const afterM = mastery(id).pct;
     lastMasteryDelta = afterM - beforeM;
     markReviewed(id);
-    // R4：这张卡学完即出激活队列（只改本地状态，不动 DB / 云同步 / FSRS）
-    if (isActiveCard(id)) {
-      activeQueueSave(queueRemove(activeQueueRead(), currentSubjectId, id));
-      activeIdsForUI = activeIdsForUI.filter(function (x) { return x !== id; });
-      activeQueueSeen = activeQueueSig(activeIdsForUI); // 出队是主动移除，不应被同步器当成「新增」
-    }
+    // 重点队列的卡学完一次仍然留在队列里：它只是从「新」变成「学习中 / 复习中」，
+    // 重要性没有因此改变，到期时仍应排在最前。原先「学完即出队」会让 5★ 卡学一遍就失去优先级，
+    // 要移出重点只能由用户点「移出重点」（deactivateCard）。
     bumpCount(wasNew ? 'n' : 'r');
     if (r === 0) bumpCount('a'); // 遗忘率分子：评「再来一次」的次数
     // 记录掌握度历史快照（每次评分后的掌握度，供「掌握度趋势图」）
@@ -7350,13 +7369,24 @@ function constructEnsure(sid, seedIds, t) {
   }
 
   // 构建浏览列表（独立函数，供搜索输入时局部重绘，避免整页重建打断输入）
+  // 浏览页的星标口径：先取算法算出的重要度（data/importance.js），缺失时退回 META 手工星级。
+  // 之前筛选与列表徽标都读 metaOf(id)[0]，和详情弹层（importanceOf）不是同一个数——
+  // 于是「按 5★ 筛选」筛的是旧手工标注，看起来完全无效。
+  function browseStarOf(id) {
+    if (typeof importanceStarOf === 'function') {
+      const k = importanceStarOf(id, typeof currentSubjectId !== 'undefined' ? currentSubjectId : '');
+      if (k) return k;
+    }
+    return (metaOf(id) && metaOf(id)[0]) || 0;
+  }
+
   function buildBrowseList() {
     const list = el('div', 'browse-list');
     let n = 0;
     DATA.forEach(function (f) {
       if (browseCat !== 'all' && f.cat !== browseCat) return;
       if (browseMastery !== 'all' && mastery(f.id).label !== browseMastery) return;
-      if (browseStars !== 'all' && String(metaOf(f.id)[0]) !== browseStars) return;
+      if (browseStars !== 'all' && String(browseStarOf(f.id)) !== browseStars) return;
       if (browseQuery) {
         const hay = (f.title + ' ' + f.front + ' ' + f.back).toLowerCase();
         if (hay.indexOf(browseQuery.trim().toLowerCase()) === -1) return;
@@ -7377,7 +7407,7 @@ function constructEnsure(sid, seedIds, t) {
     const left = el('div', 'browse-title');
     left.appendChild(el('span', 'badge', CATS[f.cat]));
     left.appendChild(texEl('span', 'browse-name', f.title));
-    left.appendChild(el('span', 'star-badge small', starText(metaOf(f.id)[0])));
+    left.appendChild(el('span', 'star-badge small browse-star', starText(browseStarOf(f.id))));
     // 与学习卡片同一判定：题库已加载且确实没有引用时才显示；补题后自动消失。
     const refState = (typeof bankHasCardRef === 'function') ? bankHasCardRef(f.id, currentSubjectId) : null;
     if (refState === false) left.appendChild(el('span', 'no-bank-badge', '无真题'));

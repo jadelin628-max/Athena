@@ -1485,9 +1485,9 @@
     // 错题页勾选的卡会被排到下一张，若徽标只看当前卡，切回学习页就像「入队没生效」。
     // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
     if (badgeOn('queue') && activeIdsForUI.length) {
-      badges.appendChild(el('span', 'badge active-queue-badge', isActiveCard(id)
-        ? '重点队列 · 最高优先'
-        : '重点队列 · 剩余 ' + activeIdsForUI.length + ' 张，已排到前面'));
+      // 只报「重点队列」+ 两个张数，不再区分「最高优先 / 已排到前面」这类位置话术
+      badges.appendChild(el('span', 'badge active-queue-badge',
+        '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张'));
     }
     // 今日新学标签：仅当该卡今日首次评分进入复习规划（新卡首学；复习中重学不刷新标记）
     if (badgeOn('first') && fc.firstLearn === todayStr()) {

@@ -1321,6 +1321,18 @@ function importanceDetail(id, sid) {
     return true;
   }
 
+/** 把到期时间落到指定时刻（自测回炉结算后「今天不再二次复习」用）。
+ *  与 markCardDueNow 对称：那个是提前、这个是改到给定时刻；同样只碰 due，不碰记忆参数。 */
+function settleCardDue(c, ts) {
+  if (!c || typeof c !== 'object') return false;
+  if (c.state !== 'review' && c.state !== 'learning' && c.state !== 'relearning') return false;
+  if (typeof c.due !== 'number' || !isFinite(c.due)) return false;
+  const t = (typeof ts === 'number' && isFinite(ts)) ? ts : Date.now();
+  if (c.due === t) return false;
+  c.due = t;
+  return true;
+}
+
   // ---------------- 交错练习 · 辨析聚类 ----------------
   // 原理：把「相关需辨析」的卡（REL 中 symmetric && discrim 的 tag）聚成簇、簇内相邻出现，
   //       簇与无关联的单卡再按章节轮转——只让「真有关系」的卡在一起，无关联的卡不硬凑。
@@ -5940,9 +5952,9 @@ function constructEnsure(sid, seedIds, t) {
     // 错题页勾选的卡会被排到下一张，若徽标只看当前卡，切回学习页就像「入队没生效」。
     // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
     if (badgeOn('queue') && activeIdsForUI.length) {
-      badges.appendChild(el('span', 'badge active-queue-badge', isActiveCard(id)
-        ? '重点队列 · 最高优先'
-        : '重点队列 · 剩余 ' + activeIdsForUI.length + ' 张，已排到前面'));
+      // 只报「重点队列」+ 两个张数，不再区分「最高优先 / 已排到前面」这类位置话术
+      badges.appendChild(el('span', 'badge active-queue-badge',
+        '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张'));
     }
     // 今日新学标签：仅当该卡今日首次评分进入复习规划（新卡首学；复习中重学不刷新标记）
     if (badgeOn('first') && fc.firstLearn === todayStr()) {
@@ -8236,6 +8248,23 @@ function constructEnsure(sid, seedIds, t) {
     renderApp();
   }
 
+  // 回炉结算：把这一题按「回炉后的最终结果」落账——算 FSRS 的下一档、写日志，
+  // 再把到期推过今天末。否则 Again 的 learning 间隔只有几分钟，它会在今天的复习队列里
+  // 再冒一次，等于同一张卡今天被复习两遍（用户明确要求不要这次二次复习）。
+  function settleQuizCard(id, r) {
+    const c = card(id);
+    if (!c) return;
+    const before = c.state;
+    if (typeof applyRating === 'function') applyRating(id, r);
+    if (typeof pushRevlog === 'function') pushRevlog(id, r, before, c.ivl, 'q');
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    const nextDay = end.getTime() + 60 * 1000;
+    if (c.due <= end.getTime() && typeof settleCardDue === 'function') settleCardDue(c, nextDay);
+    if (quiz && quiz.pendingSettle) delete quiz.pendingSettle[id];
+    if (typeof saveDB === 'function') saveDB();
+  }
+
   function doQuizRate(r) {
     if (!quiz || quiz.mode === 'wrong') return;
     const q = quiz.qs[quiz.idx];
@@ -8254,23 +8283,24 @@ function constructEnsure(sid, seedIds, t) {
     // 「再来一次」不再只是标记进重点队列：按用户要求真记账 —— 写评分日志、重写到期时间，
     // 并在本次自测里回炉（重新排到卷尾，直到评到其他档）。其余三档仍不写排期。
     if (rr === 0) {
-      // 只做两件事：写一条评分日志、把到期时间改成「现在」。
-      // 不走 applyRating —— 自测不碰 stability / difficulty / lapses 这些记忆参数，
-      // 复习节奏仍由学习页的真实评分决定；这里只是把「这张该复习了」提前。
+      // 遗忘：先只记一条日志（不动到期），这张卡还有回炉机会。
       const c0 = card(q.id);
-      if (c0) {
-        if (typeof pushRevlog === 'function') pushRevlog(q.id, 0, c0.state, c0.ivl, 'q');
-        if (typeof markCardDueNow === 'function') markCardDueNow(c0);
-        if (typeof saveDB === 'function') saveDB();
-      }
+      if (c0 && typeof pushRevlog === 'function') pushRevlog(q.id, 0, c0.state, c0.ivl, 'q');
+      if (quiz && quiz.pendingSettle) quiz.pendingSettle[q.id] = 1;
       q.againCount = (q.againCount || 0) + 1;
-      // 回炉上限 2 次：避免一直选「再来一次」把卷子拖成无限循环
       if (q.againCount <= 2) {
+        // 回炉上限 2 次：避免一直选「再来一次」把卷子拖成无限循环
         quiz.qs.push({
           id: q.id, cat: q.cat, mastery: q.mastery, diff: q.diff,
           revealed: false, done: false, r: null, againCount: q.againCount, requeued: true
         });
+      } else {
+        // 连着三次都没想起来：按遗忘结算，不再回炉
+        settleQuizCard(q.id, 0);
       }
+    } else if (q.requeued) {
+      // 回炉后评到了其他档：按这一档结算今日这一次复习，之后不再进今天的复习队列
+      settleQuizCard(q.id, rr);
     }
     if (quiz.idx + 1 >= quiz.qs.length) finishQuiz();
     renderApp();
@@ -8487,7 +8517,11 @@ function constructEnsure(sid, seedIds, t) {
       if (typeof saveDB === 'function') saveDB();
       return;
     }
-    // 卡片自测：只把 Again 卡加入学习页重点队列；不写 DB.cards、不写 revlog、不改到期时间。
+    // 收尾：还有「评了再来一次但没走完回炉」的卡（用户中途结束），按遗忘结算，别让它没排期
+    if (quiz.pendingSettle) {
+      Object.keys(quiz.pendingSettle).forEach(function (id) { settleQuizCard(id, 0); });
+    }
+    // 卡片自测：Again 卡结算后仍进重点队列（身份保留，明天到期时排最前）
     const rep = quizBuildCardReport({ mode: 'cards', answers: quiz.answers, ms: ms });
     const enq = quizActiveAdd(rep.weakIds, 'quiz');
     rep.queued = enq.queued;
@@ -8774,6 +8808,7 @@ function constructEnsure(sid, seedIds, t) {
       qs: built.qs,
       idx: 0,
       answers: [],
+      pendingSettle: {},
       startedAt: now,
       qAt: now,
       qTimerIdx: 0,

@@ -89,4 +89,16 @@
     return true;
   }
 
-export { applySchedRating, markCardDueNow };
+/** 把到期时间落到指定时刻（自测回炉结算后「今天不再二次复习」用）。
+ *  与 markCardDueNow 对称：那个是提前、这个是改到给定时刻；同样只碰 due，不碰记忆参数。 */
+function settleCardDue(c, ts) {
+  if (!c || typeof c !== 'object') return false;
+  if (c.state !== 'review' && c.state !== 'learning' && c.state !== 'relearning') return false;
+  if (typeof c.due !== 'number' || !isFinite(c.due)) return false;
+  const t = (typeof ts === 'number' && isFinite(ts)) ? ts : Date.now();
+  if (c.due === t) return false;
+  c.due = t;
+  return true;
+}
+
+export { applySchedRating, markCardDueNow, settleCardDue };

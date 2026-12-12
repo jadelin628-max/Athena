@@ -603,7 +603,13 @@
     return quizCardCandidates(
       DATA,
       function (id) { return mastery(id).pct; },
-      function (id) { return metaOf(id)[0]; }
+      function (id) {
+        if (typeof importanceStarOf === 'function') {
+          const k = importanceStarOf(id, currentSubjectId);
+          if (k) return k;
+        }
+        return metaOf(id)[0];
+      }
     );
   }
 
@@ -614,7 +620,13 @@
       DB.wrongs,
       DATA,
       function (wid) { return wrongMastery(wid).pct; },
-      function (kid) { return metaOf(kid)[0]; }
+      function (kid) {
+        if (typeof importanceStarOf === 'function') {
+          const k = importanceStarOf(kid, currentSubjectId);
+          if (k) return k;
+        }
+        return metaOf(kid)[0];
+      }
     );
   }
 
@@ -812,7 +824,7 @@
 
     const top = el('div', 'learn-top');
     top.appendChild(el('span', 'muted', '第 ' + (quiz.idx + 1) + ' / ' + quiz.qs.length + ' 张'));
-    top.appendChild(el('span', 'badge', '自测 · 不写排期'));
+    top.appendChild(el('span', 'badge', '自测 · 仅「再来一次」写排期'));
     top.appendChild(el('span', 'muted', '难度 ' + starText(quizStarNorm(q.diff)) + ' · 掌握 ' + Math.round(q.mastery || 0) + '%'));
     wrap.appendChild(top);
 
@@ -834,7 +846,7 @@
       reveal.setAttribute('data-action', 'qreveal');
       controls.appendChild(reveal);
       wrap.appendChild(controls);
-      wrap.appendChild(el('p', 'muted', '先独立回忆，再翻面自评；只有「再来一次」会进入学习页重点队列。'));
+      wrap.appendChild(el('p', 'muted', '先独立回忆，再翻面自评。「再来一次」会计入排期（等同学习页的遗忘档），并在本卷稍后重做一次。'));
     } else if (!q.done) {
       // 复用学习页的吸附底栏（.rating）：长答案翻面后四档仍在视口内，不需要滚到底。
       wrap.classList.add('rating-open');
@@ -853,11 +865,11 @@
         rating.appendChild(b);
       });
       wrap.appendChild(rating);
-      wrap.appendChild(el('p', 'muted', '自评只用于本次测试与重点队列：不写评分日志、不改 FSRS 参数、不改到期时间。'));
+      wrap.appendChild(el('p', 'muted', '只有「再来一次」会写排期与评分日志（本卷稍后重做一次）；困难 / 良好 / 简单不写排期、不改到期时间。'));
     } else {
       const done = el('div', 'quiz-card-done');
       const labels = ['再来一次', '困难', '良好', '简单'];
-      done.appendChild(el('p', null, '本次自评：' + labels[q.r] + (q.r === 0 ? '——已加入学习页重点队列' : '')));
+      done.appendChild(el('p', null, '本次自评：' + labels[q.r] + (q.r === 0 ? '——已记为遗忘，本卷稍后重做一次' : '')));
       const next = el('button', 'btn primary', quiz.idx + 1 >= quiz.qs.length ? '查看报告' : '下一张');
       next.setAttribute('data-action', 'qnext');
       done.appendChild(next);
@@ -890,6 +902,27 @@
       ms: q.ms,
       mastery: q.mastery
     });
+    // 「再来一次」不再只是标记进重点队列：按用户要求真记账 —— 写评分日志、重写到期时间，
+    // 并在本次自测里回炉（重新排到卷尾，直到评到其他档）。其余三档仍不写排期。
+    if (rr === 0) {
+      // 只做两件事：写一条评分日志、把到期时间改成「现在」。
+      // 不走 applyRating —— 自测不碰 stability / difficulty / lapses 这些记忆参数，
+      // 复习节奏仍由学习页的真实评分决定；这里只是把「这张该复习了」提前。
+      const c0 = card(q.id);
+      if (c0) {
+        if (typeof pushRevlog === 'function') pushRevlog(q.id, 0, c0.state, c0.ivl, 'q');
+        if (typeof markCardDueNow === 'function') markCardDueNow(c0);
+        if (typeof saveDB === 'function') saveDB();
+      }
+      q.againCount = (q.againCount || 0) + 1;
+      // 回炉上限 2 次：避免一直选「再来一次」把卷子拖成无限循环
+      if (q.againCount <= 2) {
+        quiz.qs.push({
+          id: q.id, cat: q.cat, mastery: q.mastery, diff: q.diff,
+          revealed: false, done: false, r: null, againCount: q.againCount, requeued: true
+        });
+      }
+    }
     if (quiz.idx + 1 >= quiz.qs.length) finishQuiz();
     renderApp();
   }

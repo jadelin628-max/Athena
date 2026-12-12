@@ -51,7 +51,7 @@
       due: '待复习 ' + s.due + ' 张',
       incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
       total: '总计 ' + s.total,
-      active: '重点队列 ' + activeIdsForUI.length + ' 张',
+      active: '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount(),
       avg: '平均掌握 ' + s.avg + '%',
       graduated: '已稳固 ' + graduatedCount() + ' 张',
       freshNew: '未学新卡 ' + s.fresh + ' 张',
@@ -105,7 +105,9 @@
     const st = activeQueueEnsure(currentSubjectId, Date.now());
     const ids = queueIds(st, currentSubjectId, all);
     activeIdsForUI = ids;
-    const out = syncActiveIntoDeck(deck, pos, frontier, ids, activeQueueSeen);
+    // 同步器只插「现在真该学」的成员：已学未到期的卡入队是身份变化，不该插进今天的会话
+    const syncIds = activeStudyIds();
+    const out = syncActiveIntoDeck(deck, pos, frontier, syncIds, activeQueueSeen);
     activeQueueSeen = out.sig;
     if (!out.changed) return false;
     deck = out.deck;
@@ -115,6 +117,18 @@
   function isActiveCard(id) { return activeIdsForUI.indexOf(id) >= 0; }
   // T190 第 5 条：把「优先」显示成可见的名次，而不只是一句含糊的「已排到前面」。
   function activeRank(id) { return activeIdsForUI.indexOf(id) + 1; }
+  // 重点队列里「现在真的该学」的张数：未学 + 已到期。已学未到期的卡只是身份还在队列，
+  // 不该算作「待学」，也不该被塞回会话。徽标显示「总数 · 剩余」两项，不再报位置。
+  function activeStudyIds(now) {
+    const t = now || Date.now();
+    return activeIdsForUI.filter(function (id) {
+      const c = typeof card === 'function' ? card(id) : null;
+      if (!c) return false;
+      if (c.state === 'new') return true;
+      return c.due <= t;
+    });
+  }
+  function activeStudyCount() { return activeStudyIds().length; }
   function activateCard(id) {
     const st = queueAdd(activeQueueRead(), currentSubjectId, {
       id: id, source: 'user', weight: SOURCE_WEIGHT.user, addedAt: Date.now()
@@ -530,7 +544,13 @@
     const aqState = activeQueueEnsure(currentSubjectId, now);
     activeIdsForUI = queueIds(aqState, currentSubjectId, all);
     activeQueueSeen = activeQueueSig(activeIdsForUI); // 建会话时已合并，同步器不必再插一遍
-    deck = mergeQueues(activeIdsForUI, normal);
+    // 重点队列是「优先级」，不是「今天必须学」：只有本来就在本次会话里的成员（未学 / 到期）
+    // 才参与提前排序。原先无条件 mergeQueues(activeIdsForUI, normal) 会把已学完、还没到期的
+    // 整队列塞回 deck —— 点一次「重排队列」就像把 147 张重新学一遍。
+    const inSession = {};
+    normal.forEach(function (id) { inSession[id] = true; });
+    const activeInSession = activeIdsForUI.filter(function (id) { return inSession[id]; });
+    deck = mergeQueues(activeInSession, normal);
     pos = 0;
     frontier = 0;
     pendingAdvance = false;
@@ -1466,7 +1486,7 @@
     // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
     if (badgeOn('queue') && activeIdsForUI.length) {
       badges.appendChild(el('span', 'badge active-queue-badge', isActiveCard(id)
-        ? '重点队列 · 第 ' + activeRank(id) + '/' + activeIdsForUI.length + ' 张 · 最高优先'
+        ? '重点队列 · 最高优先'
         : '重点队列 · 剩余 ' + activeIdsForUI.length + ' 张，已排到前面'));
     }
     // 今日新学标签：仅当该卡今日首次评分进入复习规划（新卡首学；复习中重学不刷新标记）

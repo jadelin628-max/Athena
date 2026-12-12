@@ -421,7 +421,9 @@ test('R4 源码级反证：队列状态只落本地，不改调度参数与云�
     assert.ok(!read(name).includes('athena_active_queue_v1'), name + ' 不得引用激活队列本地键');
   }
   assert.ok(build.includes("'queues.mjs'"), 'queues.mjs 必须登记进 build');
-  assert.ok(browse.includes('deck = mergeQueues(activeIdsForUI, normal)'), '会话必须合并双队列');
+  // T244：会话里只合并「本次确实要学」的队列成员（未学 / 到期），已学未到期的留在队列但不进会话
+  assert.ok(browse.includes('deck = mergeQueues(activeInSession, normal)'), '会话必须合并双队列');
+  assert.ok(browse.includes('activeInSession = activeIdsForUI.filter'), '队列成员必须先按「本次要不要学」筛一遍');
   assert.ok(browse.includes('function interleaveByRetention(ids)'), '普通队列必须按保留度分层');
   assert.ok(actions.includes("case 'activate'") && actions.includes("case 'deactivate'"), '自选升权动作必须接线');
   assert.ok(browse.includes('active-queue-badge'), '队列来源必须在界面可见');
@@ -521,10 +523,10 @@ test('T189 源码级反证：错题评分写队列后，学习页会重读并同
     '进入学习页必须调用同步器，否则从错题页切回来只看得到旧队列');
   assert.ok(/function renderLearn\(\)[\s\S]{0,400}syncActiveQueueForUI\(\);[\s\S]{0,200}surfaceDue\(\);/.test(browse),
     '同步必须发生在 surfaceDue 之前，且只在提取会话分支');
-  assert.ok(browse.includes('syncActiveIntoDeck(deck, pos, frontier, ids, activeQueueSeen)'),
-    '同步逻辑必须走可单测的纯函数');
-  assert.ok(browse.includes('重点队列 · 剩余 ') && browse.includes('activeIdsForUI.length'),
-    '剩余张数徽标必须跟随刷新后的成员数');
+  assert.ok(browse.includes('syncActiveIntoDeck(deck, pos, frontier, syncIds, activeQueueSeen)'),
+    '同步逻辑必须走可单测的纯函数（T244 起只同步「该学」的成员）');
+  assert.ok(browse.includes(' · 剩余 ') && browse.includes('activeIdsForUI.length'),
+    '徽标要同时给出总张数与剩余张数（T244 起不再报第 N 张）');
 });
 
 test('R6 接线反证：建构会话与提取会话并列，不共用队列状态', () => {

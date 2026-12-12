@@ -536,10 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.5.11';
+  const VERSION = '2.5.12';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.5.12', date: '2026-12', items: ["重点队列徽标改为「总张数 · 剩余张数」，不再报「第 N/M 张」：剩余＝队列里未学 + 已到期的张数，已学完但还没到期的只算身份、不算待学", "重排队列不再把整条重点队列重新塞回会话：原先 `mergeQueues(activeIdsForUI, normal)` 无条件把队列成员拼到队首，已学完、没到期的 147 张也会被排进来，点一次「↻ 重排队列」就像把它们全部重学一遍。现在只合并本次确实要学的成员（未学 / 到期），队列只影响排序、不扩容；会话同步器同样只插「该学」的卡", "自测「再来一次」改为真记账：写一条评分日志（revlog）并把到期时间提前到今天，同时在本卷末尾回炉重做一次（每题最多两次），直到评到其他档；困难 / 良好 / 简单三档仍完全不写排期。仍不碰 stability / difficulty / lapses —— 复习节奏由学习页的真实评分决定", "自测的重要度筛选接上算法口径：卡面难度 / 重要度筛选用 `importanceStarOf()`（新算法），不再读 META 里手写星级；错题自测按关联知识点取同一口径", "原理页新增「功能模块机制」章节：七个条目分别讲学习会话（三队列合成）、自测（检验而非改记忆）、错题本（重做-判定-补卡）、知识网络（12 类关系的三种投影）、题库（真题→错题→知识点的三向链接）、统计（重要度加权的掌握度）、行动模块（WOOP / 习惯树 / 专注链 / 里程碑），每条都指回已有的理论条目并标注代码位置"] },
+    { v: '2.5.12', date: '2026-12', items: ["重点队列徽标改为「总张数 · 剩余张数」，不再报「第 N/M 张」：剩余＝队列里未学 + 已到期的张数，已学完但还没到期的只算身份、不算待学", "重排队列不再把整条重点队列重新塞回会话：原先 `mergeQueues(activeIdsForUI, normal)` 无条件把队列成员拼到队首，已学完、没到期的 147 张也会被排进来，点一次「↻ 重排队列」就像把它们全部重学一遍。现在只合并本次确实要学的成员（未学 / 到期），队列只影响排序、不扩容；会话同步器同样只插「该学」的卡", "自测「再来一次」改为真记账：写一条评分日志（revlog）并把到期时间提前到今天，同时在本卷末尾回炉重做一次（每题最多两次），直到评到其他档；困难 / 良好 / 简单三档仍完全不写排期。仍不碰 stability / difficulty / lapses —— 复习节奏由学习页的真实评分决定", "自测的重要度筛选接上算法口径：卡面难度 / 重要度筛选用 `importanceStarOf()`（新算法），不再读 META 里手写星级；错题自测按关联知识点取同一口径", "原理页新增「功能模块机制」章节：七个条目分别讲学习会话（三队列合成）、自测（检验而非改记忆）、错题本（重做-判定-补卡）、知识网络（12 类关系的三种投影）、题库（真题→错题→知识点的三向链接）、统计（重要度加权的掌握度）、行动模块（WOOP / 习惯树 / 专注链 / 里程碑），每条都指回已有的理论条目并标注代码位置"] },
     { v: '2.5.11', date: '2026-12', items: ["「强制清除缓存并更新」再加固：注销与清缓存之间原来有竞态（旧 worker 可能把刚删掉的预缓存重建），现在跑两轮「注销 → 清缓存」；`sw.js` 注册加 `updateViaCache: 'none'`，GitHub Pages 给 js 带 max-age，默认策略下浏览器会隔很久才回源检查、导致新版本已发而 SW 仍是旧的。落地后还会对比清之前的版本号：若版本没变，直接提示「请把应用从后台彻底关闭再打开」，不再让人对着旧界面猜按钮是不是坏了", "移动端 2D 知识网络边界修整：布局收边原来是逐点 clamp，被斥力推到画布外的节点会被按到同一条边上，窄屏时右侧 / 底部叠成一排。改为按包围盒整体等比缩放 + 居中，保持相对结构；390×844 实测边缘不再堆叠", "重点队列改成动态纳入：以前只在「预置签名变化」时重排，签名不变就再也不补人——旧版本算法覆盖不到的卡、或用户移出过的卡，新版算出来达标了也不会回来。现在每次进学习页都做一次增量补齐（只补缺席的达标卡）；同时记录「用户手动移出」（`athena_active_optout_v1`），这些卡不会被灌回；换重要度算法版本时该记录作废、重新判定。实测：把数学三队列从 147 张删到 3 张，重载进学习页后补回 147 张"] },
     { v: '2.5.11', date: '2026-12', items: ["「强制清除缓存并更新」再加固：注销与清缓存之间原来有竞态（旧 worker 可能把刚删掉的预缓存重建），现在跑两轮「注销 → 清缓存」；`sw.js` 注册加 `updateViaCache: 'none'`，GitHub Pages 给 js 带 max-age，默认策略下浏览器会隔很久才回源检查、导致新版本已发而 SW 仍是旧的。落地后还会对比清之前的版本号：若版本没变，直接提示「请把应用从后台彻底关闭再打开」，不再让人对着旧界面猜按钮是不是坏了", "移动端 2D 知识网络边界修整：布局收边原来是逐点 clamp，被斥力推到画布外的节点会被按到同一条边上，窄屏时右侧 / 底部叠成一排。改为按包围盒整体等比缩放 + 居中，保持相对结构；390×844 实测边缘不再堆叠", "重点队列改成动态纳入：以前只在「预置签名变化」时重排，签名不变就再也不补人——旧版本算法覆盖不到的卡、或用户移出过的卡，新版算出来达标了也不会回来。现在每次进学习页都做一次增量补齐（只补缺席的达标卡）；同时记录「用户手动移出」（`athena_active_optout_v1`），这些卡不会被灌回；换重要度算法版本时该记录作废、重新判定。实测：把数学三队列从 147 张删到 3 张，重载进学习页后补回 147 张"] },
     { v: '2.5.10', date: '2026-12', items: ["浏览页重要度筛选与显示改用新算法：列表徽标与「重要」筛选条原先都读 META 里手工标注的旧星级，而详情弹层读的是 `data/importance.js` 的新算法——两边不是同一个数，所以「按 5★ 筛选」筛的是旧标注，看起来完全无效。现在统一走 `browseStarOf()`（新重要度优先、缺失回退旧标注），实测数学三按 5★ 筛出 49 张，与重要度表里 5★ 的 49 张完全一致", "重点队列不再「学完即出队」：原先评分后立刻把该卡移出激活队列，5★ 卡学一遍就失去优先级。现在评分只改卡片状态（新 → 学习中 / 复习中），队列身份保留，到期时仍排最前；要移出重点只能手动点「移出重点」", "调度把重要度提到更前：重点队列内同一来源权重下按重要度降序（此前完全按入队先后，5★ 与 3★ 混排）；普通复习队列在到期日相同时先比重要度（5★ 先做），再比掌握度低的先做。新卡引入本来就是重要度降序 + 前置拓扑，这次把复习侧补上"] },
@@ -4504,7 +4506,7 @@ function constructEnsure(sid, seedIds, t) {
       due: '待复习 ' + s.due + ' 张',
       incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
       total: '总计 ' + s.total,
-      active: '重点队列 ' + activeIdsForUI.length + ' 张',
+      active: '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount(),
       avg: '平均掌握 ' + s.avg + '%',
       graduated: '已稳固 ' + graduatedCount() + ' 张',
       freshNew: '未学新卡 ' + s.fresh + ' 张',
@@ -4558,7 +4560,9 @@ function constructEnsure(sid, seedIds, t) {
     const st = activeQueueEnsure(currentSubjectId, Date.now());
     const ids = queueIds(st, currentSubjectId, all);
     activeIdsForUI = ids;
-    const out = syncActiveIntoDeck(deck, pos, frontier, ids, activeQueueSeen);
+    // 同步器只插「现在真该学」的成员：已学未到期的卡入队是身份变化，不该插进今天的会话
+    const syncIds = activeStudyIds();
+    const out = syncActiveIntoDeck(deck, pos, frontier, syncIds, activeQueueSeen);
     activeQueueSeen = out.sig;
     if (!out.changed) return false;
     deck = out.deck;
@@ -4568,6 +4572,18 @@ function constructEnsure(sid, seedIds, t) {
   function isActiveCard(id) { return activeIdsForUI.indexOf(id) >= 0; }
   // T190 第 5 条：把「优先」显示成可见的名次，而不只是一句含糊的「已排到前面」。
   function activeRank(id) { return activeIdsForUI.indexOf(id) + 1; }
+  // 重点队列里「现在真的该学」的张数：未学 + 已到期。已学未到期的卡只是身份还在队列，
+  // 不该算作「待学」，也不该被塞回会话。徽标显示「总数 · 剩余」两项，不再报位置。
+  function activeStudyIds(now) {
+    const t = now || Date.now();
+    return activeIdsForUI.filter(function (id) {
+      const c = typeof card === 'function' ? card(id) : null;
+      if (!c) return false;
+      if (c.state === 'new') return true;
+      return c.due <= t;
+    });
+  }
+  function activeStudyCount() { return activeStudyIds().length; }
   function activateCard(id) {
     const st = queueAdd(activeQueueRead(), currentSubjectId, {
       id: id, source: 'user', weight: SOURCE_WEIGHT.user, addedAt: Date.now()
@@ -4983,7 +4999,13 @@ function constructEnsure(sid, seedIds, t) {
     const aqState = activeQueueEnsure(currentSubjectId, now);
     activeIdsForUI = queueIds(aqState, currentSubjectId, all);
     activeQueueSeen = activeQueueSig(activeIdsForUI); // 建会话时已合并，同步器不必再插一遍
-    deck = mergeQueues(activeIdsForUI, normal);
+    // 重点队列是「优先级」，不是「今天必须学」：只有本来就在本次会话里的成员（未学 / 到期）
+    // 才参与提前排序。原先无条件 mergeQueues(activeIdsForUI, normal) 会把已学完、还没到期的
+    // 整队列塞回 deck —— 点一次「重排队列」就像把 147 张重新学一遍。
+    const inSession = {};
+    normal.forEach(function (id) { inSession[id] = true; });
+    const activeInSession = activeIdsForUI.filter(function (id) { return inSession[id]; });
+    deck = mergeQueues(activeInSession, normal);
     pos = 0;
     frontier = 0;
     pendingAdvance = false;
@@ -5919,7 +5941,7 @@ function constructEnsure(sid, seedIds, t) {
     // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
     if (badgeOn('queue') && activeIdsForUI.length) {
       badges.appendChild(el('span', 'badge active-queue-badge', isActiveCard(id)
-        ? '重点队列 · 第 ' + activeRank(id) + '/' + activeIdsForUI.length + ' 张 · 最高优先'
+        ? '重点队列 · 最高优先'
         : '重点队列 · 剩余 ' + activeIdsForUI.length + ' 张，已排到前面'));
     }
     // 今日新学标签：仅当该卡今日首次评分进入复习规划（新卡首学；复习中重学不刷新标记）
@@ -7930,7 +7952,13 @@ function constructEnsure(sid, seedIds, t) {
     return quizCardCandidates(
       DATA,
       function (id) { return mastery(id).pct; },
-      function (id) { return metaOf(id)[0]; }
+      function (id) {
+        if (typeof importanceStarOf === 'function') {
+          const k = importanceStarOf(id, currentSubjectId);
+          if (k) return k;
+        }
+        return metaOf(id)[0];
+      }
     );
   }
 
@@ -7941,7 +7969,13 @@ function constructEnsure(sid, seedIds, t) {
       DB.wrongs,
       DATA,
       function (wid) { return wrongMastery(wid).pct; },
-      function (kid) { return metaOf(kid)[0]; }
+      function (kid) {
+        if (typeof importanceStarOf === 'function') {
+          const k = importanceStarOf(kid, currentSubjectId);
+          if (k) return k;
+        }
+        return metaOf(kid)[0];
+      }
     );
   }
 
@@ -8139,7 +8173,7 @@ function constructEnsure(sid, seedIds, t) {
 
     const top = el('div', 'learn-top');
     top.appendChild(el('span', 'muted', '第 ' + (quiz.idx + 1) + ' / ' + quiz.qs.length + ' 张'));
-    top.appendChild(el('span', 'badge', '自测 · 不写排期'));
+    top.appendChild(el('span', 'badge', '自测 · 仅「再来一次」写排期'));
     top.appendChild(el('span', 'muted', '难度 ' + starText(quizStarNorm(q.diff)) + ' · 掌握 ' + Math.round(q.mastery || 0) + '%'));
     wrap.appendChild(top);
 
@@ -8161,7 +8195,7 @@ function constructEnsure(sid, seedIds, t) {
       reveal.setAttribute('data-action', 'qreveal');
       controls.appendChild(reveal);
       wrap.appendChild(controls);
-      wrap.appendChild(el('p', 'muted', '先独立回忆，再翻面自评；只有「再来一次」会进入学习页重点队列。'));
+      wrap.appendChild(el('p', 'muted', '先独立回忆，再翻面自评。「再来一次」会计入排期（等同学习页的遗忘档），并在本卷稍后重做一次。'));
     } else if (!q.done) {
       // 复用学习页的吸附底栏（.rating）：长答案翻面后四档仍在视口内，不需要滚到底。
       wrap.classList.add('rating-open');
@@ -8180,11 +8214,11 @@ function constructEnsure(sid, seedIds, t) {
         rating.appendChild(b);
       });
       wrap.appendChild(rating);
-      wrap.appendChild(el('p', 'muted', '自评只用于本次测试与重点队列：不写评分日志、不改 FSRS 参数、不改到期时间。'));
+      wrap.appendChild(el('p', 'muted', '只有「再来一次」会写排期与评分日志（本卷稍后重做一次）；困难 / 良好 / 简单不写排期、不改到期时间。'));
     } else {
       const done = el('div', 'quiz-card-done');
       const labels = ['再来一次', '困难', '良好', '简单'];
-      done.appendChild(el('p', null, '本次自评：' + labels[q.r] + (q.r === 0 ? '——已加入学习页重点队列' : '')));
+      done.appendChild(el('p', null, '本次自评：' + labels[q.r] + (q.r === 0 ? '——已记为遗忘，本卷稍后重做一次' : '')));
       const next = el('button', 'btn primary', quiz.idx + 1 >= quiz.qs.length ? '查看报告' : '下一张');
       next.setAttribute('data-action', 'qnext');
       done.appendChild(next);
@@ -8217,6 +8251,27 @@ function constructEnsure(sid, seedIds, t) {
       ms: q.ms,
       mastery: q.mastery
     });
+    // 「再来一次」不再只是标记进重点队列：按用户要求真记账 —— 写评分日志、重写到期时间，
+    // 并在本次自测里回炉（重新排到卷尾，直到评到其他档）。其余三档仍不写排期。
+    if (rr === 0) {
+      // 只做两件事：写一条评分日志、把到期时间改成「现在」。
+      // 不走 applyRating —— 自测不碰 stability / difficulty / lapses 这些记忆参数，
+      // 复习节奏仍由学习页的真实评分决定；这里只是把「这张该复习了」提前。
+      const c0 = card(q.id);
+      if (c0) {
+        if (typeof pushRevlog === 'function') pushRevlog(q.id, 0, c0.state, c0.ivl, 'q');
+        if (typeof markCardDueNow === 'function') markCardDueNow(c0);
+        if (typeof saveDB === 'function') saveDB();
+      }
+      q.againCount = (q.againCount || 0) + 1;
+      // 回炉上限 2 次：避免一直选「再来一次」把卷子拖成无限循环
+      if (q.againCount <= 2) {
+        quiz.qs.push({
+          id: q.id, cat: q.cat, mastery: q.mastery, diff: q.diff,
+          revealed: false, done: false, r: null, againCount: q.againCount, requeued: true
+        });
+      }
+    }
     if (quiz.idx + 1 >= quiz.qs.length) finishQuiz();
     renderApp();
   }
@@ -11485,12 +11540,219 @@ function bankDetailNode(q) {
     { id: 'cog', title: '认知与行为' },
     { id: 'act', title: '行动方法' },
     { id: 'myth', title: '证伪与误区' },
-    { id: 'appx', title: '方法论附录' }
+    { id: 'appx', title: '方法论附录' },
+    { id: 'modules', title: '功能模块机制' }
   ];
 
   // 条目约定：summary 一句话；points 短要点（少长科普）；
   // evidence 必含 研究者+年份+期刊或来源 与证据分级（g: hi/mid/warn，显示文案见 KB_GRADE_LABEL）；features 链到功能名。
   const KB_ENTRIES = [
+    // ---- 功能模块机制：每个模块「为什么这么做」+「怎么用」，并指回对应的理论条目 ----
+    {
+      id: 'm-learn', cat: 'modules', title: '学习会话：三条队列怎么合成一条',
+      summary: '一次学习会话＝重点队列 + 到期复习 + 未学新卡，按 FSRS 的到期日与保留度排，重要度只在同一天到期时说话。',
+      points: [
+        '重点队列在前但不是「今天必须学」：只有未学或已到期的成员才会进会话，已学完的留在队列里等它到期。',
+        '其余按「到期日 → 重要度 → 保留度」排；同一天有几十张到期时，5★ 先做，快忘的接着做。',
+        '新卡按前置拓扑分层推：前置没学完不会先推后继，同层再按重要度降序。',
+        '每日新卡上限只限制「今天引入多少张」，不限制已引入的卡学完。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '本应用读法：FSRS 负责「什么时候该复习」，重要度只做同期内的排序，两者不混用' },
+        { g: 'hi', ref: '见「间隔效应」「提取练习」两条：会话顺序服务于提取，不按目录平推' }
+      ],
+      features: ['学习']
+    },
+    {
+      id: 'm-quiz', cat: 'modules', title: '自测：检验记忆，而不是改记忆',
+      summary: '知识卡自测是独立检验：正面只给开放式题面，翻面看全答案，四档自评。只有「再来一次」会写一条日志并把到期时间提前，其余三档不写排期。',
+      points: [
+        '四档只影响本次报告与「再来一次」的记账；困难 / 良好 / 简单不改到期时间、不动 FSRS 参数。',
+        '「再来一次」＝承认这次没提取出来：记一条评分日志、把 due 改到现在，并在本卷末尾重做一次，直到评到其他档（每题最多回炉两次）。',
+        '错题自测是另一条线：不会 / 思路错回炉并提前到期，同样不动 stability / difficulty。',
+        '重要度筛选与浏览页同源：都读同一份重要度表，不是手写星级。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「提取练习」「元认知」：自测的价值在「判断自己会不会」，误判比不会更贵' },
+        { g: 'mid', ref: '本应用实现：src/quiz.mjs 的 doQuizRate（只有 r=0 走 pushRevlog + markCardDueNow）' }
+      ],
+      features: ['学习 · 自测']
+    },
+    {
+      id: 'm-wrong', cat: 'modules', title: '错题本：重做、判定、补卡三步',
+      summary: '错题不是收集箱，是一条固定回路：遮住答案重做 → 二元判定对错 → 判错才重做并自选要补的知识点 → 评错因。',
+      points: [
+        '判对直接结束，不再重做、不评第二档；判错才进入「重做 + 自选补卡」。',
+        '勾选的知识点卡进重点队列，评为「算错」时不加入——算错说明思路对，缺的是计算不是知识点。',
+        '从题库加入的错题与题库联动：题干 / 答案 / 选项实时读源题，可一键跳回原题。',
+        '学完一次仍留在重点队列：重要性没变，变的是它从「新」变成了「复习中」。'
+      ],
+      evidence: [
+        { g: 'mid', ref: '见「错误分类」「刻意练习」：错因定向比重复刷题有效' },
+        { g: 'mid', ref: '本应用实现：src/wrong.mjs 四阶段状态机 + wrongLiveView 联动题库' }
+      ],
+      features: ['错题']
+    },
+    {
+      id: 'm-net', cat: 'modules', title: '知识网络：把关系画出来',
+      summary: '12 类关系（前置 / 理论 / 方法 / 应用 / 同类 / 对比 …）构成一张图；网络视图只是这张图的三种投影，不新增数据。',
+      points: [
+        '2D 力导向看整体聚类，3D 看层叠，树状只看前置主干——同一份关系，三种读法。',
+        '点一下高亮邻居、再点同一个进卡片；节点名用 KaTeX 渲染，公式不会被压成 a/b。',
+        '关系同时被调度消费：前置用于新卡推送顺序，同类 / 对应用于交错聚类。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「交错练习」「精细化提问」：辨别相邻概念靠对比，不靠背目录' },
+        { g: 'mid', ref: '本应用实现：src/network.mjs（布局 / 标签 / 全屏）+ src/relations.mjs（中央关系表）' }
+      ],
+      features: ['网络']
+    },
+    {
+      id: 'm-bank', cat: 'modules', title: '题库：真题是终点，不是素材',
+      summary: '题库只收真题，每道题挂 3–5 个实际用到的知识点；题目 → 知识点 → 错题三向可跳。',
+      points: [
+        '「加入错题本」不复制文本：记住源题 id，题干 / 解析 / 选项都跟着题库更新。',
+        '题目与知识点的链接是「实际考察或用到的全部知识点」，不只是一个主考点。',
+        '卡片详情里的真题标签能反查题目，题目也能跳回卡片。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「提取练习」「跨情境表征」：换情境练同一概念，比同题重复更有效' },
+        { g: 'mid', ref: '本应用实现：src/bank.mjs（筛选 / 详情 / 加错题 / 回跳）+ data/bank_*.js' }
+      ],
+      features: ['题库']
+    },
+    {
+      id: 'm-stats', cat: 'modules', title: '统计：掌握度是加权，不是平均',
+      summary: '科目平均掌握度按卡片重要度加权（★1 = 1 … ★5 = 3），高重要度卡对「这科学得怎样」更有发言权。',
+      points: [
+        '记忆状态（新 / 学习中 / 复习中 / 已稳固）与掌握度是两件事：前者是调度状态，后者是提取质量。',
+        '趋势图看的是每次评分后的掌握度快照，不是间隔长度。',
+        '今日已学 / 待复习 / 未学新卡三个数字口径与学习页一致，不混入错题。'
+      ],
+      evidence: [
+        { g: 'mid', ref: '见「掌握度」「元认知」：单一平均会掩盖关键卡的薄弱' },
+        { g: 'mid', ref: '本应用实现：src/stats.mjs（掌握度加权 / 趋势 / 数据标签）' }
+      ],
+      features: ['统计']
+    },
+    {
+      id: 'm-act', cat: 'modules', title: '行动模块：从「想学」到「做了」',
+      summary: 'WOOP 定意图、习惯树管重复、专注链保证一次只做一件事、里程碑给中程目标——四个模块各自独立，只共享「今日」这一个时间概念。',
+      points: [
+        'WOOP：愿望 → 结果 → 障碍 → 计划，计划写成「如果 X，就 Y」，不写成「我要努力」。',
+        '习惯树按最小可行动作定义打卡，断了不惩罚、只记录。',
+        '专注链是连续的番茄段，断链从新的一段重新开始。',
+        '里程碑是月级目标，不参与每日调度。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「WOOP」「执行意图」「习惯回路」三条：意图要落到 if-then，不落到决心' },
+        { g: 'mid', ref: '本应用实现：src/act.mjs / habit.mjs / focus.mjs / mile.mjs' }
+      ],
+      features: ['行动']
+    },
+    // ---- 功能模块机制：每个模块「为什么这么做」+「怎么用」，并指回对应的理论条目 ----
+    {
+      id: 'm-learn', cat: 'modules', title: '学习会话：三条队列怎么合成一条',
+      summary: '一次学习会话＝重点队列 + 到期复习 + 未学新卡，按 FSRS 的到期日与保留度排，重要度只在同一天到期时说话。',
+      points: [
+        '重点队列在前但不是「今天必须学」：只有未学或已到期的成员才会进会话，已学完的留在队列里等它到期。',
+        '其余按「到期日 → 重要度 → 保留度」排；同一天有几十张到期时，5★ 先做，快忘的接着做。',
+        '新卡按前置拓扑分层推：前置没学完不会先推后继，同层再按重要度降序。',
+        '每日新卡上限只限制「今天引入多少张」，不限制已引入的卡学完。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '本应用读法：FSRS 负责「什么时候该复习」，重要度只做同期内的排序，两者不混用' },
+        { g: 'hi', ref: '见「间隔效应」「提取练习」两条：会话顺序服务于提取，不按目录平推' }
+      ],
+      features: ['学习']
+    },
+    {
+      id: 'm-quiz', cat: 'modules', title: '自测：检验记忆，而不是改记忆',
+      summary: '知识卡自测是独立检验：正面只给开放式题面，翻面看全答案，四档自评。只有「再来一次」会写一条日志并把到期时间提前，其余三档不写排期。',
+      points: [
+        '四档只影响本次报告与「再来一次」的记账；困难 / 良好 / 简单不改到期时间、不动 FSRS 参数。',
+        '「再来一次」＝承认这次没提取出来：记一条评分日志、把 due 改到现在，并在本卷末尾重做一次，直到评到其他档（每题最多回炉两次）。',
+        '错题自测是另一条线：不会 / 思路错回炉并提前到期，同样不动 stability / difficulty。',
+        '重要度筛选与浏览页同源：都读同一份重要度表，不是手写星级。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「提取练习」「元认知」：自测的价值在「判断自己会不会」，误判比不会更贵' },
+        { g: 'mid', ref: '本应用实现：src/quiz.mjs 的 doQuizRate（只有 r=0 走 pushRevlog + markCardDueNow）' }
+      ],
+      features: ['学习 · 自测']
+    },
+    {
+      id: 'm-wrong', cat: 'modules', title: '错题本：重做、判定、补卡三步',
+      summary: '错题不是收集箱，是一条固定回路：遮住答案重做 → 二元判定对错 → 判错才重做并自选要补的知识点 → 评错因。',
+      points: [
+        '判对直接结束，不再重做、不评第二档；判错才进入「重做 + 自选补卡」。',
+        '勾选的知识点卡进重点队列，评为「算错」时不加入——算错说明思路对，缺的是计算不是知识点。',
+        '从题库加入的错题与题库联动：题干 / 答案 / 选项实时读源题，可一键跳回原题。',
+        '学完一次仍留在重点队列：重要性没变，变的是它从「新」变成了「复习中」。'
+      ],
+      evidence: [
+        { g: 'mid', ref: '见「错误分类」「刻意练习」：错因定向比重复刷题有效' },
+        { g: 'mid', ref: '本应用实现：src/wrong.mjs 四阶段状态机 + wrongLiveView 联动题库' }
+      ],
+      features: ['错题']
+    },
+    {
+      id: 'm-net', cat: 'modules', title: '知识网络：把关系画出来',
+      summary: '12 类关系（前置 / 理论 / 方法 / 应用 / 同类 / 对比 …）构成一张图；网络视图只是这张图的三种投影，不新增数据。',
+      points: [
+        '2D 力导向看整体聚类，3D 看层叠，树状只看前置主干——同一份关系，三种读法。',
+        '点一下高亮邻居、再点同一个进卡片；节点名用 KaTeX 渲染，公式不会被压成 a/b。',
+        '关系同时被调度消费：前置用于新卡推送顺序，同类 / 对应用于交错聚类。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「交错练习」「精细化提问」：辨别相邻概念靠对比，不靠背目录' },
+        { g: 'mid', ref: '本应用实现：src/network.mjs（布局 / 标签 / 全屏）+ src/relations.mjs（中央关系表）' }
+      ],
+      features: ['网络']
+    },
+    {
+      id: 'm-bank', cat: 'modules', title: '题库：真题是终点，不是素材',
+      summary: '题库只收真题，每道题挂 3–5 个实际用到的知识点；题目 → 知识点 → 错题三向可跳。',
+      points: [
+        '「加入错题本」不复制文本：记住源题 id，题干 / 解析 / 选项都跟着题库更新。',
+        '题目与知识点的链接是「实际考察或用到的全部知识点」，不只是一个主考点。',
+        '卡片详情里的真题标签能反查题目，题目也能跳回卡片。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「提取练习」「跨情境表征」：换情境练同一概念，比同题重复更有效' },
+        { g: 'mid', ref: '本应用实现：src/bank.mjs（筛选 / 详情 / 加错题 / 回跳）+ data/bank_*.js' }
+      ],
+      features: ['题库']
+    },
+    {
+      id: 'm-stats', cat: 'modules', title: '统计：掌握度是加权，不是平均',
+      summary: '科目平均掌握度按卡片重要度加权（★1 = 1 … ★5 = 3），高重要度卡对「这科学得怎样」更有发言权。',
+      points: [
+        '记忆状态（新 / 学习中 / 复习中 / 已稳固）与掌握度是两件事：前者是调度状态，后者是提取质量。',
+        '趋势图看的是每次评分后的掌握度快照，不是间隔长度。',
+        '今日已学 / 待复习 / 未学新卡三个数字口径与学习页一致，不混入错题。'
+      ],
+      evidence: [
+        { g: 'mid', ref: '见「掌握度」「元认知」：单一平均会掩盖关键卡的薄弱' },
+        { g: 'mid', ref: '本应用实现：src/stats.mjs（掌握度加权 / 趋势 / 数据标签）' }
+      ],
+      features: ['统计']
+    },
+    {
+      id: 'm-act', cat: 'modules', title: '行动模块：从「想学」到「做了」',
+      summary: 'WOOP 定意图、习惯树管重复、专注链保证一次只做一件事、里程碑给中程目标——四个模块各自独立，只共享「今日」这一个时间概念。',
+      points: [
+        'WOOP：愿望 → 结果 → 障碍 → 计划，计划写成「如果 X，就 Y」，不写成「我要努力」。',
+        '习惯树按最小可行动作定义打卡，断了不惩罚、只记录。',
+        '专注链是连续的番茄段，断链从新的一段重新开始。',
+        '里程碑是月级目标，不参与每日调度。'
+      ],
+      evidence: [
+        { g: 'hi', ref: '见「WOOP」「执行意图」「习惯回路」三条：意图要落到 if-then，不落到决心' },
+        { g: 'mid', ref: '本应用实现：src/act.mjs / habit.mjs / focus.mjs / mile.mjs' }
+      ],
+      features: ['行动']
+    },
     // ---- 本版更新依据：T189 六项改动所依赖的结论（每条都写明出处） ----
     {
       id: 'low-cue', cat: 'release', title: '低线索优先：开放式回忆',

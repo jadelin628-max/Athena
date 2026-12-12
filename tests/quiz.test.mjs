@@ -520,9 +520,12 @@ test('源码契约：quiz.mjs 不能出现 export（不在构建 STRIP 集合内
   assert.ok(!/\.due\s*=[^=]/.test(src),
     'quiz.mjs 不得自行改到期时间：提前复习只能用 sched.mjs 的 markCardDueNow');
   assert.ok(!/applyRating\s*\(/.test(src),
-    '自测不得调用 applyRating：独立测试会话不写 DB.cards / 不改 FSRS');
-  assert.ok(!/pushRevlog\s*\(/.test(src),
-    '自测不得写评分日志（revlog）');
+    '自测不得调用 applyRating：不碰 stability / difficulty / lapses 这些记忆参数');
+  // T244：用户裁定「再来一次」要真记账——写一条评分日志 + 把到期时间提前，
+  // 但不改 FSRS 参数；困难 / 良好 / 简单三档仍完全不写排期。
+  assert.ok(/pushRevlog\s*\(/.test(src), '再来一次必须写评分日志（revlog）');
+  assert.ok(/markCardDueNow\s*\(/.test(src), '再来一次必须用 markCardDueNow 提前到期，而不是自己改 due');
+  assert.ok(/rr === 0/.test(src), '只有「再来一次」这一档才写排期');
   assert.ok(/markCardDueNow/.test(src), '入队必须调用既有「提前复习」接口');
   assert.ok(src.indexOf(BEGIN) >= 0 && src.indexOf(END) > src.indexOf(BEGIN), '标记块必须保留（单测靠它抽取）');
 

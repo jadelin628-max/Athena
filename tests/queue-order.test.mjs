@@ -171,7 +171,7 @@ test('接线：三处队列编排都读 queueOrder，设置页有对应选项', 
   assert.ok(hits.length >= 3, 'queueOrder 解析点不足 3 处：' + hits.length);
   assert.match(src, /const normal = queueOrderOf\(prefGet\('queueOrder'\)\) === 'new' \? segNew\.concat\(segReview\) : segReview\.concat\(segNew\);/);
   // R4：普通队列先算好，再由激活队列无条件排在前面
-  assert.match(src, /deck = mergeQueues\(activeIdsForUI, normal\);/);
+  assert.match(src, /deck = mergeQueues\(activeInSession, normal\);/);
   assert.match(src, /function interleaveByRetention\(ids\)/);
   assert.match(src, /normalQueueCompare\(a, b, ctx\)/);
   assert.match(src, /function reorderQueue\(\)/);

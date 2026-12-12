@@ -52,6 +52,40 @@
 
 ## 当前轮次
 
+### T244 队列徽标 / 重排扩容 / 自测记账 / 原理页新章（2026-12-05）
+
+- 状态: **completed**
+- 依据: 用户五点：①徽标只显示总数与剩余、不报位置；②重排队列会把整队列重新纳入；③自测「再来一次」改为写日志 + 改到期 + 卷内回炉；④自测重要度筛选是否接新体系；⑤原理页新增功能模块机制章节。
+
+### 一、徽标
+
+- `重点队列 N 张 · 剩余 M 张`；剩余 = 队列里「未学 + 已到期」的张数（`activeStudyIds`）。
+- 卡片上的「第 N/M 张 · 最高优先」改成「重点队列 · 最高优先」。
+
+### 二、重排扩容
+
+- 根因：`deck = mergeQueues(activeIdsForUI, normal)` 无条件把整条队列拼到队首，已学未到期的成员也被塞回会话。
+- 改为 `activeInSession`（交集）后再合并；`syncActiveIntoDeck` 只同步 `activeStudyIds()`。
+- 队列从此只影响排序、不扩容。
+
+### 三、自测记账（口径变更）
+
+- 「再来一次」→ `pushRevlog`（r=0）+ `markCardDueNow`，并把该题追加回 `quiz.qs` 末尾回炉（每题≤2 次）。
+- 仍禁止 `applyRating`（不碰 stability / difficulty / lapses）。
+- 契约测试 `tests/quiz.test.mjs` 由「不得写 revlog」改为「只有 r=0 写 revlog + 必须走 markCardDueNow」，并保留「不得调 applyRating」。
+
+### 四、自测重要度
+
+- `quizCardEntries` / `quizWrongEntries` 的 starOf 改走 `importanceStarOf()`，缺失回退 META。
+
+### 五、原理页
+
+- `KB_CATS` 增 `modules`（功能模块机制），`KB_ENTRIES` 增 7 条：学习会话 / 自测 / 错题本 / 知识网络 / 题库 / 统计 / 行动模块。每条含 summary、points、evidence（指回已有理论条目 + 代码位置）、features。
+
+### 六、闸门与版本
+
+`npm test` 562/562、`check` 全绿、`check:render` 4047 卡 / 0 问题；版本 **2.5.12** / `ms3-v167` / `?v=128`。
+
 ### T243 清缓存加固 / 网络边界 / 队列动态纳入（2026-12-05）
 
 - 状态: **completed**

@@ -33,9 +33,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = process.env.ATHENA_DATA_DIR
   ? path.resolve(process.env.ATHENA_DATA_DIR)
   : path.join(ROOT, 'data');
-const FILES = ['math3.js', 'econ.js', 'stats.js', 'politics.js', 'en.js', 'corp.js', 'inv.js', 'music.js', 'poem.js', 'py.js', 'mon.js', 'fsa.js', 'sishu.js', 'acct.js', 'clang.js', 'cppl.js', 'java.js', 'js.js', 'rust.js', 'ai.js', 'social.js', 'jp.js', 'kr.js', 'fr.js', 'es.js', 'wujing.js', 'xingce.js', 'shenlun.js'];
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'manifest.json'), 'utf8'));
+const FILES = manifest.subjects.map(id => id + '.js');
 // 题库数据（POC）：window.BANK.<subj>；其 tags 必须命中同名 data/<subj>.js 的真实卡 id
-const BANK_FILES = ['bank_math3.js', 'bank_econ.js', 'bank_stats.js'];
+const BANK_FILES = manifest.banks.map(id => 'bank_' + id + '.js');
 
 // t54：JYSG 真题册一本收 13 所院校的卷（t54 起统计真题从「仅北大光华-431」扩到 13 组），
 //   单一 need 无法覆盖；`oneOf` 的语义＝school 必须「同时命中某一组的全部关键词」，命中 0 组报一条 ERR 并点名。

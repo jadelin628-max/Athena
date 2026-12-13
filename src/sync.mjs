@@ -812,6 +812,7 @@
   function runExclusive(fn) {
     if (typeof fetch === 'undefined') return Promise.reject(new Error('当前环境不支持网络请求'));
     const p = syncChain.then(function () {
+      if (typeof deviceBackupLocked !== 'undefined' && deviceBackupLocked) throw new Error('正在恢复备份，请完成后再同步');
       if (!syncConfigured()) throw new Error('云同步未配置完整：请先在设置中填写 Token 与仓库名');
       return fn();
     });
@@ -961,16 +962,23 @@
 
   // —— 自动同步调度 ——
   let syncPushTimer = null;
+  function waitForSyncIdle() {
+    if (syncPushTimer) { clearTimeout(syncPushTimer); syncPushTimer = null; }
+    return syncChain;
+  }
   function scheduleSyncPush() {
+    if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
     const cfg = syncCfg();
     if (!cfg.enabled || !syncConfigured()) return;
     if (syncPushTimer) clearTimeout(syncPushTimer);
     syncPushTimer = setTimeout(function () {
       syncPushTimer = null;
+      if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
       runSync().catch(function () {});
     }, 30000); // 防抖 30s：连续评分合并为一次上传
   }
   function autoSyncOnLaunch() {
+    if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
     const cfg = syncCfg();
     if (!cfg.enabled || !syncConfigured()) return;
     runSync().then(function (summary) {

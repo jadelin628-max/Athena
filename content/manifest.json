@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "subjects": [
+    "math3",
+    "econ",
+    "stats",
+    "politics",
+    "en",
+    "corp",
+    "inv",
+    "music",
+    "poem",
+    "py",
+    "mon",
+    "fsa",
+    "sishu",
+    "acct",
+    "clang",
+    "cppl",
+    "java",
+    "js",
+    "rust",
+    "ai",
+    "social",
+    "jp",
+    "kr",
+    "fr",
+    "es",
+    "wujing",
+    "xingce",
+    "shenlun"
+  ],
+  "banks": [
+    "math3",
+    "econ",
+    "stats"
+  ]
+}

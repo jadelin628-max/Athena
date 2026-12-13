@@ -22,9 +22,10 @@
 
 - **统计页** `src/stats.mjs`：掌握度趋势、热力图、学习报告、未来负载预测、考试日展望；数据来自 `DB.log`（`counts` / `revlogs` / `daily` / `studyTime` / `quiz` 等，形状见 [`DATA_SCHEMA.md`](DATA_SCHEMA.md)）。
 - **自测** `src/quiz.mjs`：四维配置 `count`(1–50) / `cats` / `diff`(知识卡星标 ★1–★5) / `mastery`(0–100)，按来源分存 `DB.settings.quizCfg.{cards,wrong}`。
-  - **知识卡自测**：`quizBuildCardQueue` 抽卡 → 正面独立回忆 → 翻面看全 → 四档自评；题面 / 答案经 `buildQuestion()`，与学习页同一条提问路径。独立测试会话：**不写** `DB.cards` / revlog / 今日复习计数，不改 FSRS 参数、不改到期时间。**只有 Again 档**以 `source:'wrong'`（`from:'quiz'`）加入 `athena_active_queue_v1` 重点队列，学习页按既有 `mergeQueues` / `syncActiveIntoDeck` 排到队首；报告 = 自评回忆率 / 四档分布 / 章节表现 / 用时 / Again 清单。
-  - **错题自测**：`quizWrongCardCandidates` 抽错题 → 正面重做 → 翻面看解析 / 巧解 → 四档自评（不会 / 思路错 / 算错 / 会做对）。**不会 / 思路错**：本轮回炉一次，并在报告生成时用 `markCardDueNow` 提前到期（只改 due、不动记忆历史）；可勾选 `linked` 关联知识点卡加入 `athena_active_queue_v1` 重点队列（可选，不选也能继续）。报告 = 完全做对率 / 四档分布 / 章节表现 / 用时 / 回炉与提前到期 / 补卡清单。
-  - 两种来源都**不写评分日志**（`revlog`）、不改 FSRS 参数；知识卡自测只改重点队列，错题自测只改 `DB.wrongs[].due` 与重点队列（用户勾选时）。
+  - **知识卡自测**：经 `buildQuestion()` 呈现正面与完整答案。首答困难 / 良好 / 简单只记报告；首答 Again 先写评分日志并排到卷尾，最多回炉两次。回炉评到其他档，或连续三次 Again，由 `settleQuizCard()` 通过正常评分入口结算一次，并将早于今天结束的到期推到次日。提前结束时，未完成回炉按 Again 结算，未作答卡不评分；每次实际作答只记一条日志。
+  - **报告**：知识卡的总张数、四档分布、章节表现和自评回忆率只统计首答；回炉次数、回炉卡数及回炉后能独立想起的张数单列。提前结束同时显示未作答数。新记录标 `reportVersion: 2`，旧记录保留原值，不反推或重写历史计数。
+  - **错题自测**：不会 / 思路错回炉一次，报告生成时用 `markCardDueNow()` 提前到期；不改 FSRS 记忆参数、不写评分日志。只有用户勾选的关联知识点入重点队列。回炉不进入原题分母。
+  - **本地会话**：`athena_quiz_session_v1:<科目>:<cards|wrong>` 保存进度、已显示答案与待结算回炉。切换来源或科目分别保留，刷新后从自测入口恢复；离线时间不计用时。完成后的报告也可恢复，重复收尾不重复结算或计数。本地会话不进云同步；学习库中产生的评分日志和报告按既有路径同步。
 - **学习路径分流**：
   - 全局学科选择 + `queueOrder`（先复习 / 先新学，见 [`QUEUES.md`](QUEUES.md) §3）决定会话切段；
   - 建构会话的 `seed` 由 `constructStartCats()`（`BEGINNER` 声明的章，缺省 `ORDER` 前两章）经 `prereqOrder()` 前置拓扑排序得到（见 [`QUESTION.md`](QUESTION.md) §5），形成「初学走建构、常规走 FSRS 复习」的分流；
@@ -63,20 +64,33 @@ graduated / freshNew / goal / lapses / todayWrong / wrongDue / wrongAvg / wrongT
 
 `src/map.mjs` 承担两件事：
 
-1. **原理页**：学习科学 + 认知科学的可检索知识库（`KB_ENTRIES`，其中 `cat: 'release'` 是本版更新依据五条），条目标注研究者 / 年份 / 证据等级 🟢🟡⚠️；**证据分级照录，不编造研究**。
+1. **原理页**：学习科学 + 认知科学的可检索知识库（内容维护在 `content/principles.json`，其中 `cat: 'release'` 是本版更新依据五条），条目标注研究者 / 年份 / 证据等级；**证据分级照录，不编造研究**。
 2. **知识图谱 / 功能导航**：`buildMapPanel()` 以卡片正文与章节树渲染分块视图；功能清单里的每个 `{ label, nav }` 都是深链入口。关联网络的节点与边来自 `REL`（见 [`RELATIONS.md`](RELATIONS.md) §3）。
 
 **死链护栏**：`tests/map.test.mjs` 把导图里的 `nav` 取值与 `src/actions.mjs` 的 `case 'nav'` / `case 'module'` 取值集合对齐——导图里出现取不到的死值就转红。主要跳转：错题自测 `nav:'wrongQuiz'`、专注链 `nav:'actFocus'`、帮助页 `actHelpNavChip` 生成的 `actFocus` / `actPlan` / `actHabit`；「环境审计」类标签指 `actPlan`（内容已并入计划页）。
 
-## 5. 本地状态键一览（只落本地，不进云同步）
+## 5. 独立存储键一览
 
 | 键 | 内容 | 权威文档 |
 |---|---|---|
 | `athena_wrong_cause_v1` | 错因记录 | [`QUESTION.md`](QUESTION.md) |
 | `athena_view_state_v1` | L2 视图状态 | [`QUESTION.md`](QUESTION.md) |
+| `athena_quiz_session_v1:<科目>:<来源>` | 自测会话 | 本文 §2 |
 | `athena_construct_v1` | 建构会话 | [`QUESTION.md`](QUESTION.md) |
 | `athena_active_queue_v1` | 重点队列 | [`QUEUES.md`](QUEUES.md) §2 |
 | `athena_appearance_v1` | 外观偏好（含 16 项标签 / 卡面标签） | 本文 §3 |
 | `athena_act_v1` / `athena_habit_groups_v1` / `athena_focus_v1` / `athena_mile_v1` | 行动模块（WOOP / 习惯树 / 专注链 / 里程碑） | [`ACT.md`](ACT.md) |
 
-行动数据与学习库分键存储，**一律不得**写入 `*_formula_srs_v1`，也不要污染其 `updatedAt`（云同步、导入导出只认学习库键）。
+行动数据与学习库分键存储，不写入 `*_formula_srs_v1`；行动模块另走 `_act.json` 同步。上表的视图、错因、建构、重点队列、自测会话和外观状态只落本地。
+
+## 6. 完整设备备份与恢复
+
+设置 → 数据与同步提供「导出完整备份」「恢复备份」「下载恢复前副本」。完整备份覆盖学习、行动、偏好与未完成会话；同步凭据仅留本机。单科和全部科目学习备份仍可使用。
+
+恢复分为文件校验 → 内容与本机数量预览 → 用户确认 → 建立恢复前副本 → 恢复并逐项核对 → 重新载入。取消预览不覆盖数据；写入或核对失败回退，恢复中断后下次启动先继续回退。恢复完成后设置页可查看核对摘要。
+
+恢复后的自动同步暂停，用户核对后可手动同步；全部同步成功或重新开启自动同步后解除暂停。数据格式、白名单和恢复保障记录见 `DATA_SCHEMA.md`，执行边界见 `ARCHITECTURE.md`。
+
+## 首页今日任务
+
+首页优先展示当前学科的到期知识卡与错题，并分别进入学习页和错题页；其他科目有到期任务时按科目列出对应入口。知识卡与错题均无到期任务且今天已学时才显示完成提示。学习页和错题页保持一致的主要操作尺寸与键盘焦点样式。

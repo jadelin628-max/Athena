@@ -8,11 +8,12 @@
       const meta = subjectList()[sid];
       let db = null;
       try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
-      let due = 0, learned = 0, min = 0, mastery = null, has = false, wrongDue = 0;
+      let due = 0, learned = 0, min = 0, mastery = null, has = false, started = false, wrongDue = 0;
       if (db && db.cards) {
         has = true;
         Object.keys(db.cards).forEach(function (id) {
           const c = db.cards[id];
+          if (c && (c.state !== 'new' || c.reps > 0)) started = true;
           if ((c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
         });
         // 错题到期单独统计：与学习页「待复习」（仅知识卡）口径一致，主页分开展示
@@ -20,7 +21,7 @@
           const w = db.wrongs[wid];
           if (w.state === 'review' && w.due && w.due <= now) wrongDue++;
         });
-        learned = Object.keys((db.log && db.log.detail && db.log.detail[today]) || {}).length;
+        learned = Object.values((db.log && db.log.detail && db.log.detail[today]) || {}).filter(function (v) { return Number(v) > 0; }).length;
         min = Math.round(((db.log && db.log.studyTime && db.log.studyTime[today]) || 0) / 60000);
         // 实时掌握度：遍历卡片按当前稳定度即时计算（不再依赖每日快照；隐藏卡剔除）
         let sum = 0, cnt = 0;
@@ -31,7 +32,7 @@
         });
         mastery = cnt ? Math.round(sum / cnt) : 0;
       }
-      rows.push({ sid: sid, name: meta.name, short: meta.short, due: due, wrongDue: wrongDue, learned: learned, min: min, mastery: mastery, has: has, current: sid === currentSubjectId });
+      rows.push({ sid: sid, name: meta.name, short: meta.short, due: due, wrongDue: wrongDue, learned: learned, min: min, mastery: mastery, has: has, started: started, current: sid === currentSubjectId });
     });
     return rows;
   }
@@ -281,37 +282,52 @@
       if (typeof mileSync === 'function') mileSync(); // 观察者同步，顺手落新 Hit
       if (typeof mileRecentHit === 'function') {
         const m = mileRecentHit();
-        if (m) return { tag: m.tag, text: m.text, go: m.go || 'mile' };
+        if (m) return { tag: m.tag, text: m.text, go: m.go || 'mile', defId: m.defId };
       }
     } catch (e) {}
     return null;
   }
 
-  // 左栏：今日复习（知识卡 due，按科聚合）
+  // 跨科先等待学习库加载；同科直接进入对应模块。
+  function homeOpenSubject(sid, destination) {
+    const view = destination === 'wrong' ? 'wrong' : 'learn';
+    if (sid !== currentSubjectId) { switchSubject(sid, view); return; }
+    currentModule = view === 'wrong' ? 'wrong' : 'cards';
+    currentView = view;
+    renderApp();
+  }
+
+  function homeTaskButton(row, kind, primary) {
+    const count = kind === 'wrong' ? row.wrongDue : row.due;
+    const label = kind === 'wrong' ? '错题重做' : '知识卡复习';
+    const button = el('button', 'home-task-button' + (primary ? ' is-primary' : ''), label + ' · ' + count + ' 张');
+    button.type = 'button';
+    button.setAttribute('aria-label', (row.name || row.short) + ' · ' + label + ' ' + count + ' 张');
+    button.setAttribute('data-home-subject', row.sid);
+    button.setAttribute('data-home-task', kind);
+    button.addEventListener('click', function () { homeOpenSubject(row.sid, kind); });
+    return button;
+  }
+
+  // 有待复习或错题的其他科目均列出，可分别进入对应模块。
   function homeDueReviewPanel(rows) {
     const panel = el('div', 'home-panel home-due');
-    panel.appendChild(el('div', 'home-panel-title', '今日复习'));
-    const dueRows = rows.filter(function (r) { return (r.due || 0) > 0 || (r.wrongDue || 0) > 0; })
-      .sort(function (a, b) { return (b.due || 0) - (a.due || 0); });
+    panel.appendChild(el('div', 'home-panel-title', '其他待学习科目'));
+    const dueRows = rows.filter(function (r) { return !r.current && ((r.due || 0) > 0 || (r.wrongDue || 0) > 0); })
+      .sort(function (a, b) { return ((b.due || 0) + (b.wrongDue || 0)) - ((a.due || 0) + (a.wrongDue || 0)); });
     if (!dueRows.length) {
-      panel.appendChild(el('p', 'muted', '全库无待复习。可以预习新卡，或去习惯树/专注链走一圈。'));
+      panel.appendChild(el('p', 'muted', '其他科目暂时没有到期任务。'));
     } else {
       const list = el('div', 'home-due-list');
-      dueRows.slice(0, 8).forEach(function (r) {
-        const row = el('button', 'home-due-row');
+      dueRows.forEach(function (r) {
+        const row = el('div', 'home-due-row');
         row.appendChild(el('span', 'home-due-name', r.short || r.name));
-        const bits = [];
-        if (r.due) bits.push('待复习 ' + r.due);
-        if (r.wrongDue) bits.push('✗' + r.wrongDue);
-        row.appendChild(el('span', 'muted', bits.join(' · ')));
-        row.addEventListener('click', function () {
-          if (r.sid !== currentSubjectId) switchSubject(r.sid);
-          currentView = 'learn';
-          renderApp();
-        });
+        const actions = el('div', 'home-due-actions');
+        if (r.due) actions.appendChild(homeTaskButton(r, 'learn', false));
+        if (r.wrongDue) actions.appendChild(homeTaskButton(r, 'wrong', false));
+        row.appendChild(actions);
         list.appendChild(row);
       });
-      if (dueRows.length > 8) list.appendChild(el('div', 'muted home-due-more', '…共 ' + dueRows.length + ' 科有待复习'));
       panel.appendChild(list);
     }
     return panel;
@@ -383,7 +399,7 @@
     const hour = new Date().getHours();
     const hello = (hour < 5) ? '夜深了' : (hour < 11) ? '早上好' : (hour < 14) ? '中午好' : (hour < 18) ? '下午好' : '晚上好';
     const greet = el('div', 'home-greet');
-    greet.appendChild(el('h2', null, hello + '，今天也来几张卡？'));
+    greet.appendChild(el('h2', null, hello));
     const examDays = homeExamDays();
     if (examDays != null) greet.appendChild(el('span', 'badge home-exam', '距目标 ' + examDays + ' 天'));
     wrap.appendChild(greet);
@@ -400,37 +416,44 @@
     kpi('全库待复习', totalDue, '');
     kpi('错题待重做', totalWrong, '');
     kpi('今日已学', totalLearned, '');
-    kpi('专注', totalMin, ' 分钟');
+    kpi('应用前台', totalMin, ' 分钟');
     kpi('连续学习', streak, ' 天');
-    wrap.appendChild(kpis);
-
-    // 今日功成：全库无待复习且今天确实学过
-    if (totalDue === 0 && totalLearned > 0) {
-      wrap.appendChild(illus('all-clear'));
-      wrap.appendChild(el('p', 'muted', '今日所有科目的复习都已完成——好好休息，明天见。'));
-    }
-
-    // 继续学习 Hero
+    // 当前学科的复习与错题直达入口。
     const cur = rows.filter(function (r) { return r.current; })[0] || null;
     if (cur) {
-      const hero = el('button', 'home-hero');
+      const hero = el('section', 'home-hero');
       const left = el('div', 'home-hero-main');
-      left.appendChild(el('div', 'home-hero-title', (cur.has ? '继续学习' : '开始学习') + ' · ' + cur.short));
-      left.appendChild(el('div', 'muted', '待复习 ' + cur.due + ' · 今日已学 ' + cur.learned + ' · 掌握 ' + (cur.mastery != null ? cur.mastery + '%' : '—')));
+      left.appendChild(el('div', 'home-hero-eyebrow', '今天 · 当前学科'));
+      left.appendChild(el('h3', 'home-hero-title', cur.name));
+      left.appendChild(el('div', 'home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 张'));
       hero.appendChild(left);
-      hero.appendChild(el('span', 'home-hero-go', '进入 ▶'));
-      hero.addEventListener('click', function () {
-        if (cur.sid !== currentSubjectId) switchSubject(cur.sid); // 同科已加载：直接回学习页
-        currentView = 'learn';
-        renderApp();
-      });
+      const actions = el('div', 'home-hero-actions');
+      if (cur.due) actions.appendChild(homeTaskButton(cur, 'learn', true));
+      if (cur.wrongDue) actions.appendChild(homeTaskButton(cur, 'wrong', !cur.due));
+      if (!cur.due && !cur.wrongDue) {
+        const start = el('button', 'home-task-button is-primary', cur.started ? '继续学习' : '开始学习');
+        start.type = 'button'; start.setAttribute('data-home-subject', cur.sid); start.setAttribute('data-home-task', 'learn');
+        start.addEventListener('click', function () { homeOpenSubject(cur.sid, 'learn'); });
+        actions.appendChild(start);
+      }
+      hero.appendChild(actions);
       wrap.appendChild(hero);
     }
 
-    // 里程碑（最多 1 条最近解锁；点击查看深链或去里程碑时间线）
+    if (totalDue === 0 && totalWrong === 0 && totalLearned > 0) {
+      wrap.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
+    }
+
+    const cols = el('div', 'home-cols');
+    cols.appendChild(homeDueReviewPanel(rows));
     const sum = homeActionSummary();
+    cols.appendChild(homeActionPanel(sum));
+    wrap.appendChild(cols);
+    wrap.appendChild(kpis);
+
+    // 里程碑（最多 1 条最近解锁；点击查看深链或去里程碑时间线）
     const milestone = homePickMilestone(sum);
-    if (milestone) {
+    if (milestone && !(milestone.defId === 'mile_learn_allclear' && (totalDue || totalWrong))) {
       const m = el('button', 'home-milestone');
       m.appendChild(el('span', 'home-milestone-tag', milestone.tag));
       m.appendChild(el('span', 'home-milestone-text', milestone.text));
@@ -444,12 +467,6 @@
       });
       wrap.appendChild(m);
     }
-
-    // Today 双栏：左今日复习 · 右习惯/专注摘要（ACT §4）
-    const cols = el('div', 'home-cols');
-    cols.appendChild(homeDueReviewPanel(rows));
-    cols.appendChild(homeActionPanel(sum));
-    wrap.appendChild(cols);
 
     // 学科网格（分类切换：全部/学业/技能/语言/爱好，会话内状态）
     if (renderHome._cat === undefined) renderHome._cat = 'all';

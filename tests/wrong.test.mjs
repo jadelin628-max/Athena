@@ -387,6 +387,7 @@ function renderWrongToolbar(fnName) {
   const app = mkNode('div');
   const ctx = {
     DB: { wrongs: {} }, wrongDeck: [], wrongFrontier: 0, wrongPos: 0,
+    wrongEnsureBank() {},
     openWrongInput() {}, illus: () => mkNode('span'),
     // 2.1.7 起按钮图标是 SVG（src/home.mjs 的 UI_ICONS）：沙箱同样提供 icon()，与真实环境一致
     icon(name) { return mkNode('span'); },

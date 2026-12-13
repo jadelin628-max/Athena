@@ -1,0 +1,943 @@
+{
+  "BEGINNER": [
+    "lang",
+    "mem"
+  ],
+  "id": "js",
+  "group": "skill",
+  "name": "JavaScript 知识",
+  "short": "JavaScript",
+  "kind": "qa",
+  "CATS": {
+    "lang": "语言基础",
+    "mem": "变量作用域与内存",
+    "ref": "引用类型",
+    "fn": "函数",
+    "oop": "对象与原型",
+    "dom": "DOM",
+    "evt": "事件",
+    "err": "错误处理与调试",
+    "net": "异步与网络",
+    "mod": "模块与存储"
+  },
+  "DATA": [
+    {
+      "id": "ja01",
+      "cat": "lang",
+      "title": "变量声明：const、let 与 var",
+      "front": "怎么声明一个变量？三种关键字有什么区别？",
+      "back": "**const** 声明常量（绑定不可改）、**let** 声明可变量、**var** 是历史写法（函数作用域 + 提升，新代码不用）。\n~~~js\nconst name = 'Ada';     // 常量：不能再赋值\nlet age = 18;           // 变量：可以重新赋值\nage = 19;\n// var score = 0;      // 遗留写法，新代码避免\n~~~\n要点：默认写 const，需要重新赋值再改 let；块级作用域里 const/let 各自独立。陷阱：const 改属性合法（obj.x = 1），改绑定非法（obj = ...）。"
+    },
+    {
+      "id": "ja02",
+      "cat": "lang",
+      "title": "数据类型总览",
+      "front": "JavaScript 有哪些数据类型？",
+      "back": "七种**原始类型**：number、string、boolean、undefined、null、symbol、bigint；外加 **object**（对象、数组、函数、日期都是对象）。\n~~~js\nlet n = 42;            // number\nlet s = 'hi';          // string\nlet b = true;          // boolean\nlet u;                 // undefined：已声明未赋值\nlet z = null;          // null：主动赋值的\"没有对象\"\nlet o = { k: 1 };      // object\n~~~\n要点：原始类型按值传递、不可变；object 按引用。陷阱：typeof null 得到 object——历史 bug，判空要分开写。"
+    },
+    {
+      "id": "ja03",
+      "cat": "lang",
+      "title": "typeof 与类型判断",
+      "front": "怎么查一个值的类型？typeof 有什么坑？",
+      "back": "**typeof** 运算符返回类型字符串；数组与普通对象都得 object，null 也得 object。\n~~~js\ntypeof 42;             // 'number'\ntypeof 'hi';           // 'string'\ntypeof null;           // 'object'（历史 bug）\nArray.isArray([]);     // true：专门判数组\ntypeof (function () {}); // 'function'\n~~~\n要点：数组用 Array.isArray；精确分类可用 Object 原型上的 toString 方法。陷阱：typeof 判不出数组与 null 的真身。"
+    },
+    {
+      "id": "ja04",
+      "cat": "lang",
+      "title": "数字与精度",
+      "front": "JS 的数字有什么特点？0.1 加 0.2 等于 0.3 吗？",
+      "back": "JS 只有一种 number（双精度浮点）——**0.1 + 0.2 不精确等于 0.3**（二进制浮点通病）；大整数还有精度上限。\n~~~js\nconsole.log(0.1 + 0.2);       // 0.30000000000000004\nconsole.log(0.1 + 0.2 === 0.3); // false\nconsole.log(Number.isInteger(7)); // true\n~~~\n要点：金额计算用**整数分**或专用库；比较浮点看误差（Math.abs(a - b) 小于极小值）。陷阱：直接三等号比较两个算出来的浮点数几乎必挂。"
+    },
+    {
+      "id": "ja05",
+      "cat": "lang",
+      "title": "字符串与常用方法",
+      "front": "字符串怎么截取、查找、变换？",
+      "back": "字符串**不可变**——所有方法返回新串；常用：length、toUpperCase、includes、indexOf、slice、split、trim、replace。\n~~~js\nlet s = '  Hello  ';\nconsole.log(s.trim());        // 'Hello'\nconsole.log(s.slice(2, 5));   // 'llo'（含头不含尾）\nconsole.log('a,b'.split(',')); // ['a', 'b']\n~~~\n要点：要\"修改\"必须接住返回值（s = s.trim()）。陷阱：slice 的结束下标不含自己；indexOf 找不到得负一。"
+    },
+    {
+      "id": "ja06",
+      "cat": "lang",
+      "title": "模板字符串",
+      "front": "怎么优雅地把变量嵌进一段文字？",
+      "back": "**模板字符串**用反引号包住，变量写成「美元符 + 花括号 + 表达式」——支持换行与嵌入表达式，是现代拼串正解。\n~~~js\nlet name = 'Ada';\nlet age = 18;\n// 反引号字符串里写 Hello 后跟美元花括号 name\nlet s = 'Hello, ' + name;     // 旧写法：加号拼接\nconsole.log(s, age);\n~~~\n要点：多行文本直接回车；花括号里可放任意表达式。陷阱：反引号与普通引号不是一回事；旧加号拼接遇数字会隐式转字符串。"
+    },
+    {
+      "id": "ja07",
+      "cat": "lang",
+      "title": "布尔值与假值",
+      "front": "什么值算假？if 里可以直接写变量吗？",
+      "back": "假值只有这几个：false、0、空串、null、undefined、NaN——**其余全为真**（包括空数组与空对象）。\n~~~js\nif ('') { console.log('真'); } else { console.log('假'); }  // 假\nif ([]) { console.log('真'); }                              // 真！空数组为真\nlet count = 0;\nif (count) { /* 不会进 */ }\n~~~\n要点：判空字符串写 s === '' 或 !s；判空数组别用 !arr（恒假失败——空数组是真）。陷阱：0 与空串在布尔上下文为假，但不等于 false。"
+    },
+    {
+      "id": "ja08",
+      "cat": "lang",
+      "title": "相等：三等号与双等号",
+      "front": "两个等号和三个等号差在哪？该用哪个？",
+      "back": "**三等号（严格相等）**：类型不同直接不等，类型相同比值——**永远用它**；**双等号**会隐式转换再比，规则诡异。\n~~~js\nconsole.log(1 === '1');       // false\nconsole.log(1 == '1');        // true（隐式转换）\nconsole.log(null == undefined); // true\nconsole.log(null === undefined); // false\n~~~\n要点：默认三等号；判 null 或 undefined 可用双等号或空值合并。陷阱：空串等于零、NaN 与任何值（含自身）都不等。"
+    },
+    {
+      "id": "ja09",
+      "cat": "lang",
+      "title": "算术与类型转换陷阱",
+      "front": "为什么 1 + \"1\" 等于 \"11\"？怎么显式转换？",
+      "back": "加号**遇字符串就拼接**，减乘除始终是数学；显式转换用 Number、String、parseInt。\n~~~js\nconsole.log(1 + '1');         // '11'\nconsole.log(3 - '1');         // 2\nconsole.log(Number('12'));    // 12\nconsole.log(parseInt('12px', 10)); // 12\n~~~\n要点：从字符串解析整数记得传进制 10。陷阱：Number('') 得 0、Number('abc') 得 NaN；parseInt 会从头解析到非数字。"
+    },
+    {
+      "id": "ja10",
+      "cat": "lang",
+      "title": "条件语句与三元运算",
+      "front": "多档判断怎么写？赋值场景怎么简洁判断？",
+      "back": "**if / else if / else** 自上而下命中即停；**switch** 记得 break；**三元**（条件 ? 甲 : 乙）适合二选一赋值。\n~~~js\nlet score = 85;\nlet grade = score >= 90 ? 'A' : score >= 80 ? 'B' : 'C';\nif (score >= 60) {\n  console.log('及格');\n} else {\n  console.log('再练');\n}\n~~~\n要点：互斥档位用 if 链或 switch；独立检查用多个 if。陷阱：switch 少写 break 会贯穿到下一档。"
+    },
+    {
+      "id": "ja11",
+      "cat": "lang",
+      "title": "循环：for、for-of、for-in、while",
+      "front": "遍历数组和对象各用什么循环？",
+      "back": "**for** 经典计数；**for-of** 遍历元素（数组首选）；**for-in** 遍历键名（对象用）；**while** 条件为真就继续。\n~~~js\nlet arr = ['a', 'b'];\nfor (const x of arr) { console.log(x); }\nfor (const k in { n: 1 }) { console.log(k); }\nlet i = 0;\nwhile (i < 2) { i++; }\n~~~\n要点：for-of 取值、for-in 取键。陷阱：别用 for-in 遍历数组（会带上原型链键、顺序不稳）；for-in 里键是字符串。"
+    },
+    {
+      "id": "ja12",
+      "cat": "lang",
+      "title": "严格模式与注释",
+      "front": "怎么开启严格模式？注释怎么写？",
+      "back": "脚本或函数开头写 **use strict** 开启严格模式——禁用隐式全局、抛出更多错误，模块默认严格。\n~~~js\n'use strict';\n// 单行注释\n/* 块注释 */\nlet x = 1;\n// y = 2;   // 严格模式下直接报错（隐式全局被禁）\n~~~\n要点：新模块与 class 体自动严格；注释写\"为什么\"而不是复述代码。陷阱：严格模式 this 不再默认指向全局对象。"
+    },
+    {
+      "id": "ja13",
+      "cat": "mem",
+      "title": "词法作用域与作用域链",
+      "front": "变量在哪能被看见？查找顺序是怎样的？",
+      "back": "**词法作用域**：作用域由**书写位置**决定（内层可读外层），与谁调用无关；查找沿作用域链逐级向上。\n~~~js\nlet out = 1;\nfunction f() {\n  let inn = 2;\n  return out + inn;   // 先找 inn，再找外层 out\n}\nconsole.log(f());     // 3\n~~~\n要点：作用域在**定义时**锁定。陷阱：这与 this 的规则相反（this 在调用时确定）——两者别混。"
+    },
+    {
+      "id": "ja14",
+      "cat": "mem",
+      "title": "变量提升与暂时性死区",
+      "front": "为什么 var 能先用后声明，let 却报错？",
+      "back": "**var** 有变量提升（声明提前、值为 undefined）；**let/const** 有 **TDZ（暂时性死区）**——声明前访问直接抛错。\n~~~js\nconsole.log(typeof hoisted); // undefined（var 提升）\n// console.log(tdz);        // ReferenceError：TDZ\nlet tdz = 1;\n~~~\n要点：let/const 必须\"先声明后使用\"。陷阱：typeof 对 TDZ 变量也会抛错（与未定义变量不同）。"
+    },
+    {
+      "id": "ja15",
+      "cat": "mem",
+      "title": "null 与 undefined",
+      "front": "两个\"空值\"各是什么意思？怎么合并默认值？",
+      "back": "**undefined**：系统级未初始化（未赋值、无返回值、缺属性）；**null**：程序主动写的\"空对象\"。\n~~~js\nlet a;\nconsole.log(a);              // undefined\nlet b = null;\nconsole.log(b === null);     // true\nconsole.log(null == undefined); // true\nconsole.log(0 || '默认');     // '默认'（0 被当假值）\nconsole.log(0 ?? '默认');     // 0（空值合并只认 null/undefined）\n~~~\n要点：默认值用空值合并（两个问号），比逻辑或精确。陷阱：判空值要分别对 null 与 undefined 比较。"
+    },
+    {
+      "id": "ja16",
+      "cat": "mem",
+      "title": "复制与传参：值与引用",
+      "front": "把对象赋给另一个变量，改一个另一个会变吗？",
+      "back": "**原始类型按值**复制；**对象按引用**共享——两个名字指向同一对象，改属性双方可见。\n~~~js\nlet a = { n: 1 };\nlet b = a;\nb.n = 2;\nconsole.log(a.n);            // 2：同一对象\nlet c = Object.assign({}, a); // 浅拷贝：断开顶层引用\nc.n = 3;\nconsole.log(a.n);            // 2：原对象不动\n~~~\n要点：函数参数同规则——传对象，函数内改属性会作用到外面。陷阱：浅拷贝只复制一层，嵌套对象仍共享。"
+    },
+    {
+      "id": "ja17",
+      "cat": "mem",
+      "title": "垃圾回收与常见泄漏",
+      "front": "内存什么时候释放？为什么会内存泄漏？",
+      "back": "引擎用**可达性**判断生死：从根（全局、调用栈）摸得到就活着，摸不到就回收——开发者不手动 free。\n~~~js\nlet obj = { big: true };\nobj = null;   // 断开引用：下次回收可释放\n// 泄漏反例：定时器/监听器一直持有不用的对象\n~~~\n要点：组件卸载清定时器、移除不再需要的事件监听。陷阱：被遗忘的闭包或监听器会让对象一直可达，形成长期泄漏。"
+    },
+    {
+      "id": "ja18",
+      "cat": "mem",
+      "title": "执行上下文与调用栈",
+      "front": "JS 代码是怎么跑起来的？递归为什么会爆栈？",
+      "back": "引擎解析编译后在**调用栈**上执行：每调用一个函数压入一帧，返回弹出；栈深度有限。\n~~~js\nfunction a() { return b(); }\nfunction b() { return 1; }\nconsole.log(a());   // 1：a 压栈 → b 压栈 → b 弹出 → a 弹出\n// 无限递归会抛 RangeError: Maximum call stack size exceeded\n~~~\n要点：同步代码在一条栈上顺序跑完；异步回调另走事件循环（异步章）。陷阱：递归必须有出口，否则栈溢出。"
+    },
+    {
+      "id": "ja19",
+      "cat": "ref",
+      "title": "对象字面量与属性访问",
+      "front": "怎么创建对象？属性怎么读写？",
+      "back": "最常用**对象字面量**（花括号）；点语法读写属性，方括号可在键名为变量时用；键本质是字符串。\n~~~js\nlet user = { name: 'Ada', age: 18 };\nuser.name = 'A.';\nconsole.log(user['age']);     // 18\nlet key = 'name';\nconsole.log(user[key]);       // 'A.'\ndelete user.age;\n~~~\n要点：动态键用方括号；delete 删属性。陷阱：键加不加引号都是字符串（数字键会变字符串）。"
+    },
+    {
+      "id": "ja20",
+      "cat": "ref",
+      "title": "Array 创建与索引",
+      "front": "数组怎么创建？怎么取第一个和最后一个？",
+      "back": "数组是**有序、可变**的列表；**索引从 0 开始**，length 是长度；负索引不是原生标准（用 length 换算）。\n~~~js\nlet arr = ['a', 'b', 'c'];\nconsole.log(arr[0]);          // 'a'\nconsole.log(arr[arr.length - 1]); // 'c'\narr[1] = 'B';\nconsole.log(arr.length);      // 3\n~~~\n要点：稀疏赋值（arr[5] = x）会拉长数组。陷阱：越界读得 undefined 不报错；别用 for-in 遍历数组。"
+    },
+    {
+      "id": "ja21",
+      "cat": "ref",
+      "title": "Array 增删改",
+      "front": "数组怎么尾部追加、弹出、按索引删？",
+      "back": "**push/pop** 尾部进与出；**unshift/shift** 头部进与出；**splice** 任意位置删插改；**slice** 复制片段（不改原数组）。\n~~~js\nlet arr = ['b', 'c'];\narr.push('d');\narr.unshift('a');\nlet mid = arr.splice(1, 1);   // 从下标 1 删 1 个并返回\nlet copy = arr.slice(0);      // 复制整个数组\n~~~\n要点：splice 会改原数组，slice 返回新数组。陷阱：slice 含头不含尾；splice 第二参是删除个数不是结束下标。"
+    },
+    {
+      "id": "ja22",
+      "cat": "ref",
+      "title": "Array 迭代与变换",
+      "front": "想把每个元素变一变、过滤、求和——用什么方法？",
+      "back": "三板斧：**map**（变换出新数组）、**filter**（过滤子集）、**reduce**（聚成单值）；forEach 只遍历，some/every 断言。\n~~~js\nlet nums = [1, 2, 3];\nlet doubled = nums.map((n) => n * 2);     // [2, 4, 6]\nlet big = nums.filter((n) => n > 1);      // [2, 3]\nlet sum = nums.reduce((a, b) => a + b, 0); // 6\n~~~\n要点：map/filter/reduce 都返回新值、不改原数组。陷阱：forEach 无返回值；reduce 记得给初始值。"
+    },
+    {
+      "id": "ja23",
+      "cat": "ref",
+      "title": "String 方法速查",
+      "front": "查找、替换、切开字符串最常用的几个方法？",
+      "back": "includes 判包含、indexOf 找下标、slice 切片、split 切成数组、replace 替换（默认只换第一处）、trim 去空白。\n~~~js\nlet s = 'Hello, JS';\nconsole.log(s.includes('JS')); // true\nconsole.log(s.split(', '));    // ['Hello', 'JS']\nconsole.log(s.replace('JS', 'JS!')); // 'Hello, JS!'\n~~~\n要点：replace 传正则可全局替换；split 是文本分析起手式。陷阱：字符串方法都返回新串，原串不变。"
+    },
+    {
+      "id": "ja24",
+      "cat": "ref",
+      "title": "Date 基础",
+      "front": "怎么取当前时间、怎么创建指定日期？",
+      "back": "**Date** 表示时刻；new Date() 得当前时间，new Date(年, 月, 日) 创建指定日（**月份从 0 起**）。\n~~~js\nlet now = new Date();\nlet d = new Date(2026, 0, 15); // 2026-01-15（月份 0 = 一月）\nconsole.log(d.getFullYear());  // 2026\nconsole.log(now.getTime());    // 毫秒时间戳\n~~~\n要点：比较先后用 getTime 时间戳。陷阱：第二个参数月份从 0 开始——新手第一大坑。"
+    },
+    {
+      "id": "ja25",
+      "cat": "ref",
+      "title": "RegExp 入门",
+      "front": "正则怎么在字符串里查找和替换？",
+      "back": "**RegExp** 描述字符模式；test 判匹配、exec 取结果、字符串的 match/search/replace 可直接用。\n~~~js\nlet re = /\\d+/;               // 一个或多个数字\nconsole.log(re.test('a12'));  // true\nconsole.log('a12'.match(re)); // ['12']\nconsole.log('a12'.replace(/\\d/g, '#')); // 'a#'（g 全局）\n~~~\n要点：量词与字符类先掌握加号、星号、方括号、锚点。陷阱：replace 默认只替换第一处，要全局请加 g 修饰符。"
+    },
+    {
+      "id": "ja26",
+      "cat": "ref",
+      "title": "Map 与 Set",
+      "front": "键值对何时用 Map？去重用什么？",
+      "back": "**Map**：任意类型可作键、记住插入顺序、有 size；**Set**：值唯一，常用来去重。\n~~~js\nlet m = new Map();\nm.set('k', 1);\nconsole.log(m.get('k'), m.size); // 1 1\nlet uniq = new Set([1, 1, 2]);\nconsole.log([...uniq]);          // [1, 2]\n~~~\n要点：普通对象适合固定结构记录，Map 适合动态键值。陷阱：WeakMap 键必须是对象且不可遍历。"
+    },
+    {
+      "id": "ja27",
+      "cat": "ref",
+      "title": "JSON 序列化",
+      "front": "对象怎么变成字符串发给服务器？字符串怎么变回对象？",
+      "back": "**JSON.stringify** 把值序列化成 JSON 文本；**JSON.parse** 把 JSON 文本解析成值——前后端交换的标准格式。\n~~~js\nlet obj = { n: 1, ok: true };\nlet text = JSON.stringify(obj);\nlet back = JSON.parse(text);\nconsole.log(back.n);          // 1\n~~~\n要点：能序列化的只有可 JSON 化的结构（函数、undefined 会被丢掉）。陷阱：JSON 无注释、无 undefined；循环引用会抛错。"
+    },
+    {
+      "id": "ja28",
+      "cat": "ref",
+      "title": "Math 与 Number 工具",
+      "front": "取整、随机、四舍五入有哪些现成工具？",
+      "back": "**Math**：floor 向下、ceil 向上、round 四舍五入、random 随机、abs/max/min；**Number**：isInteger、toFixed。\n~~~js\nconsole.log(Math.floor(1.7));  // 1\nconsole.log(Math.round(1.5));  // 2\nconsole.log(Math.random());    // [0, 1)\nconsole.log((3.1416).toFixed(2)); // '3.14'\n~~~\n要点：random 含 0 不含 1；toFixed 返回**字符串**。陷阱：parseInt 是全局函数，toFixed 是数字实例方法。"
+    },
+    {
+      "id": "ja29",
+      "cat": "fn",
+      "title": "函数定义三形态",
+      "front": "函数声明、函数表达式、箭头函数怎么选？",
+      "back": "① **函数声明**有提升；② **函数表达式**赋值给变量、无提升；③ **箭头函数**简洁且无自己的 this。\n~~~js\nfunction add(a, b) { return a + b; }\nconst add2 = function (a, b) { return a + b; };\nconst add3 = (a, b) => a + b;\nconsole.log(add(1, 2), add2(1, 2), add3(1, 2));\n~~~\n要点：回调与短逻辑用箭头；对象方法慎用箭头（this 会指外层）。陷阱：箭头函数不能当构造器、没有 arguments。"
+    },
+    {
+      "id": "ja30",
+      "cat": "fn",
+      "title": "参数：默认值与剩余参数",
+      "front": "参数可以省略吗？参数个数不定怎么办？",
+      "back": "**默认值**让形参可省略；**剩余参数**（三个点 + 名字）把多余实参收成数组。\n~~~js\nfunction greet(name, punct = '!') {\n  return 'Hi ' + name + punct;\n}\nfunction sum(...nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}\nconsole.log(greet('Ada'), sum(1, 2, 3));\n~~~\n要点：默认值在形参后部；剩余参数必须是最后一个。陷阱：默认值是表达式时会在每次调用时求值。"
+    },
+    {
+      "id": "ja31",
+      "cat": "fn",
+      "title": "arguments 与 rest 的差别",
+      "front": "老代码里的 arguments 是什么？和 rest 什么关系？",
+      "back": "**arguments** 是普通函数内的类数组对象（有 length、无数组方法）；**rest** 是真数组，更现代。\n~~~js\nfunction f() {\n  console.log(arguments.length);\n}\nf(1, 2);\nconst g = (...args) => args.map((x) => x);\nconsole.log(g(1, 2));   // [1, 2]\n~~~\n要点：新代码一律 rest；箭头函数没有 arguments。陷阱：类数组不能直接 map/filter，要先转数组。"
+    },
+    {
+      "id": "ja32",
+      "cat": "fn",
+      "title": "箭头函数与 this",
+      "front": "箭头函数为什么常写在回调里？它的 this 是谁？",
+      "back": "箭头函数**没有自己的 this**，沿外层词法作用域继承——回调里保持外层 this 的利器；也不能用作对象方法。\n~~~js\nconst obj = {\n  n: 1,\n  bad() { [1].forEach(() => console.log(this.n)); } // 1：箭头继承外层\n};\nobj.bad();\n~~~\n要点：定时器、map/filter 回调里想拿外层 this 就用箭头。陷阱：对象方法写成箭头会导致 this 不是该对象。"
+    },
+    {
+      "id": "ja33",
+      "cat": "fn",
+      "title": "this 的四种绑定",
+      "front": "this 指向由什么决定？优先级如何？",
+      "back": "this 由**调用方式**决定：默认绑定（全局或 undefined）、隐式绑定（obj.m()）、显式绑定（call/bind）、new 绑定（新对象）。优先级：**new > 显式 > 隐式 > 默认**。\n~~~js\nconst o = {\n  v: 1,\n  get() { return this.v; }\n};\nconsole.log(o.get());       // 1：隐式\nconst g = o.get;\n// console.log(g());       // 默认绑定：this 丢了\nconsole.log(g.call(o));     // 1：显式\n~~~\n要点：方法被赋值给变量再调用，隐式绑定就丢了。陷阱：严格模式下默认绑定 this 是 undefined 不是全局。"
+    },
+    {
+      "id": "ja34",
+      "cat": "fn",
+      "title": "call、apply 与 bind",
+      "front": "怎么强制指定 this？三个方法差别在哪？",
+      "back": "**call(甲, 参数...)** 与 **apply(甲, [参数])** 立即调用并指定 this；**bind(甲)** 返回一个 this 被钉死的新函数。\n~~~js\nfunction hi(greet) { return greet + ' ' + this.name; }\nconst o = { name: 'Ada' };\nconsole.log(hi.call(o, 'Hello'));     // 'Hello Ada'\nconsole.log(hi.apply(o, ['Hello']));  // 'Hello Ada'\nconst hiAda = hi.bind(o);\nconsole.log(hiAda('Hi'));             // 'Hi Ada'\n~~~\n要点：参数列表用 call、参数数组用 apply；bind 适合预先绑好再传给事件。陷阱：bind 返回新函数，多次 bind 以第一次为准。"
+    },
+    {
+      "id": "ja35",
+      "cat": "fn",
+      "title": "闭包",
+      "front": "什么是闭包？循环里的经典坑是什么？",
+      "back": "内层函数\"记住\"外层函数的变量——**函数 + 词法环境**的组合即闭包；可做数据私有与状态保持。\n~~~js\nfunction makeCounter() {\n  let n = 0;\n  return () => ++n;\n}\nconst c = makeCounter();\nconsole.log(c(), c());  // 1 2\n~~~\n要点：计数器、模块模式都是闭包。陷阱：循环里用 var 创建的闭包共享同一变量——改用 let 每次迭代新绑定。"
+    },
+    {
+      "id": "ja36",
+      "cat": "fn",
+      "title": "高阶函数：接收或返回函数",
+      "front": "什么是高阶函数？和数组方法怎么配合？",
+      "back": "**高阶函数**接收或返回函数——函数是一等公民的体现；map/filter/reduce/forEach 都是高阶函数。\n~~~js\nconst withLog = (fn) => (x) => {\n  console.log('call', x);\n  return fn(x);\n};\nconst double = (n) => n * 2;\nconsole.log(withLog(double)(3));  // call 3 / 6\n~~~\n要点：把\"做什么\"当参数传入，代码更可复用。陷阱：回调里 return 写漏会变成 undefined 流进下游。"
+    },
+    {
+      "id": "ja37",
+      "cat": "oop",
+      "title": "对象创建方式",
+      "front": "创建对象有哪几种写法？各自适合什么场景？",
+      "back": "① **对象字面量**（单例首选）；② **构造函数 + new**；③ **class**（现代标配）；④ **Object.create**（指定原型）。\n~~~js\nconst a = { x: 1 };\nfunction Point(x) { this.x = x; }\nconst p = new Point(2);\nclass P { constructor(x) { this.x = x; } }\nconst q = new P(3);\nconsole.log(a.x, p.x, q.x);\n~~~\n要点：新代码用 class；字面量写配置对象。陷阱：忘记 new 时构造函数里的 this 会指错（严格模式报错更友好）。"
+    },
+    {
+      "id": "ja38",
+      "cat": "oop",
+      "title": "属性特性与方法定义",
+      "front": "对象方法怎么写？属性能\"只读\"吗？",
+      "back": "方法写在对象里即可；更细粒度控制用 **Object.defineProperty**（可设只读、不可枚举）；class 方法默认可枚举到原型上共享。\n~~~js\nconst o = {\n  name: 'Ada',\n  hello() { return 'hi ' + this.name; }\n};\nconsole.log(o.hello());\nObject.defineProperty(o, 'id', { value: 1, writable: false });\n// o.id = 2;  // 严格模式会失败\n~~~\n要点：共享行为挂原型/class 方法，数据挂实例。陷阱：defineProperty 默认不可写、不可枚举，和字面量属性不一样。"
+    },
+    {
+      "id": "ja39",
+      "cat": "oop",
+      "title": "原型与原型链",
+      "front": "对象没有定义的方法为什么能调用？查找顺序是怎样的？",
+      "back": "每个对象有内部原型链接——属性查找沿**原型链**逐级向上，直到找到或到达尽头；这实现了方法共享。\n~~~js\nconst o = { a: 1 };\nconsole.log(o.toString());   // 来自 Object 原型\nconsole.log(Object.getPrototypeOf(o) === Object.prototype); // true\n~~~\n要点：自身属性优先于原型属性（可遮蔽）。陷阱：在原型上改方法会影响所有实例；原型链尽头是 null。"
+    },
+    {
+      "id": "ja40",
+      "cat": "oop",
+      "title": "prototype 与 constructor",
+      "front": "函数身上的 prototype 是什么？和对象的原型什么关系？",
+      "back": "函数有 **prototype** 对象——用 new 创建的实例的原型指向它；prototype 上的 constructor 默认指回该函数。\n~~~js\nfunction Dog(name) { this.name = name; }\nDog.prototype.say = function () { return this.name + ' wang'; };\nconst d = new Dog('Xiao');\nconsole.log(d.say());                 // 'Xiao wang'\nconsole.log(Dog.prototype.constructor === Dog); // true\n~~~\n要点：实例共享 prototype 方法、各自持有实例属性。陷阱：整段替换 prototype 会弄丢 constructor，要手动补。"
+    },
+    {
+      "id": "ja41",
+      "cat": "oop",
+      "title": "继承：原型链与 class extends",
+      "front": "JS 怎么实现继承？class 继承的本质是什么？",
+      "back": "经典做法是**寄生组合式继承**（构造函数偷属性 + 原型链接方法）；**class extends** 是同一套原型继承的现代语法糖。\n~~~js\nclass Animal {\n  speak() { return '...'; }\n}\nclass Dog extends Animal {\n  speak() { return super.speak() + ' wang'; }\n}\nconsole.log(new Dog().speak()); // '... wang'\n~~~\n要点：extends 后必须先 super 再用 this。陷阱：class 继承仍然是原型链，不是 Java 那种复制式类。"
+    },
+    {
+      "id": "ja42",
+      "cat": "oop",
+      "title": "class 字段、静态与私有",
+      "front": "class 里怎么写字段、静态方法、私有成员？",
+      "back": "字段直接写在类体（自动挂实例）；**static** 是类自己的方法；**井号前缀**是真私有（外部不可读）。\n~~~js\nclass Counter {\n  static zero() { return new Counter(); }\n  #n = 0;\n  inc() { this.#n += 1; return this.#n; }\n}\nconsole.log(Counter.zero().inc()); // 1\n// Counter.zero().#n  // 语法错误：私有\n~~~\n要点：公共字段可写在 constructor 或类体；私有用井号。陷阱：静态成员属于类，实例上拿不到。"
+    },
+    {
+      "id": "ja43",
+      "cat": "oop",
+      "title": "Object.create 与对象拷贝",
+      "front": "想指定原型造对象？想复制一份对象？",
+      "back": "**Object.create(proto)** 以指定原型创建空对象；**Object.assign** 与展开语法做**浅拷贝**；深拷贝可用结构化克隆或专用库。\n~~~js\nconst proto = { hello() { return 'hi'; } };\nconst o = Object.create(proto);\nconsole.log(o.hello());          // 'hi'\nconst copy = { ...o, x: 1 };\nconsole.log(copy.x);             // 1\n~~~\n要点：浅拷贝只复制一层，嵌套对象仍共享。陷阱：Object.assign 会改写目标对象的第一个参数。"
+    },
+    {
+      "id": "ja44",
+      "cat": "oop",
+      "title": "属性检测与遍历",
+      "front": "怎么判断属性存在？怎么安全遍历？",
+      "back": "**in** 含原型链、**hasOwnProperty** 只看自身、**Object.keys** 得自身可枚举键数组；for-in 含原型可枚举键。\n~~~js\nconst o = { a: 1 };\nconsole.log('a' in o);                    // true\nconsole.log(o.hasOwnProperty('a'));       // true\nconsole.log('toString' in o);             // true（原型来）\nconsole.log(Object.keys(o));              // ['a']\n~~~\n要点：判\"自己有没有\"用 hasOwnProperty 或 Object.hasOwn。陷阱：for-in 可能遍历到原型链上的枚举属性。"
+    },
+    {
+      "id": "ja45",
+      "cat": "dom",
+      "title": "DOM 树与节点",
+      "front": "DOM 是什么？页面元素和 JS 对象什么关系？",
+      "back": "浏览器把 HTML 解析成**文档对象模型（DOM）**树——每个元素、文本都是节点，JS 通过节点 API 读改页面。\n~~~js\n// 假设页面有 <p id=\"t\">hi</p>\nconst el = document.getElementById('t');\nconsole.log(el.tagName);    // 'P'\nconsole.log(el.parentNode); // 父节点\nconsole.log(el.childNodes.length);\n~~~\n要点：DOM 是桥——脚本改节点，页面就变。陷阱：childNodes 混有文本空白节点，遍历子元素更常用 children。"
+    },
+    {
+      "id": "ja46",
+      "cat": "dom",
+      "title": "查询：querySelector 系列",
+      "front": "怎么按选择器找元素？返回的是什么？",
+      "back": "**querySelector** 按 CSS 选择器返回首个匹配；**querySelectorAll** 返回**静态**列表（不会随 DOM 变化自动更新）。\n~~~js\nconst one = document.querySelector('.title');\nconst many = document.querySelectorAll('.item');\nconsole.log(many.length);\nconst byId = document.getElementById('app');\n~~~\n要点：选择器写法与 CSS 一致，日常优先 querySelector。陷阱：querySelectorAll 得到的是 NodeList，不是数组（要用 forEach 或转数组）。"
+    },
+    {
+      "id": "ja47",
+      "cat": "dom",
+      "title": "创建、插入与删除节点",
+      "front": "怎么动态添加或移除一个元素？",
+      "back": "**createElement** 建元素、**append/prepend** 插子节点、**remove** 删掉自己、**replaceWith** 换节点。\n~~~js\nconst li = document.createElement('li');\nli.textContent = 'new item';\ndocument.querySelector('ul').append(li);\n// li.remove();   // 不再需要时移除\n~~~\n要点：先建好再插入，结构清晰。陷阱：不要用字符串拼 HTML 塞用户输入（见下一张）。"
+    },
+    {
+      "id": "ja48",
+      "cat": "dom",
+      "title": "textContent 与 innerHTML",
+      "front": "改元素里的文字和 HTML 各用什么？安全吗？",
+      "back": "**textContent** 只处理纯文本（安全、快）；**innerHTML** 会解析 HTML——插入未净化的用户输入就是 **XSS**。\n~~~js\nconst p = document.querySelector('p');\np.textContent = 'a < b';     // 原样显示，不当标签\n// p.innerHTML = userInput;  // 危险：用户可注入脚本\n~~~\n要点：默认 textContent；确需 HTML 先净化。陷阱：innerHTML 赋值会重建子节点，原有监听可能失效。"
+    },
+    {
+      "id": "ja49",
+      "cat": "dom",
+      "title": "classList 与样式",
+      "front": "怎么给元素加样式类？和直接改 style 什么关系？",
+      "back": "**classList** 的 add/remove/toggle/contains 管理类名（推荐）；**style** 写内联样式；类名进 CSS 保持结构与样式分离。\n~~~js\nconst el = document.querySelector('.box');\nel.classList.add('active');\nel.classList.toggle('hidden');\nel.classList.contains('active'); // true\nel.style.color = 'red';          // 内联，能不用就不用\n~~~\n要点：切换外观优先类名 + CSS。陷阱：style 里的属性是驼峰（backgroundColor 不是 background-color）。"
+    },
+    {
+      "id": "ja50",
+      "cat": "dom",
+      "title": "文档碎片与批量更新",
+      "front": "一次插入很多节点，怎么做才不卡？",
+      "back": "在**文档碎片（DocumentFragment）**里攒好节点再一次插入——只触发一次重排；或先摘离节点改完再挂回。\n~~~js\nconst frag = document.createDocumentFragment();\nfor (let i = 0; i < 3; i++) {\n  const li = document.createElement('li');\n  li.textContent = 'i' + i;\n  frag.append(li);\n}\ndocument.querySelector('ul').append(frag);\n~~~\n要点：循环里少碰文档主树。陷阱：碎片本身不显示，插入后子节点才可见。"
+    },
+    {
+      "id": "ja51",
+      "cat": "dom",
+      "title": "dataset 与自定义数据",
+      "front": "怎么在元素上存一点自定义数据，又不写进可见文本？",
+      "back": "HTML 属性 **data-*** 通过 **dataset** 读写（连字符名转驼峰）；适合存 id、状态等轻量元数据。\n~~~js\n// <button data-user-id=\"7\" data-ok=\"1\">x</button>\nconst btn = document.querySelector('button');\nconsole.log(btn.dataset.userId); // '7'（字符串）\nbtn.dataset.ok = '0';\n~~~\n要点：dataset 值永远是字符串，要数字自己转。陷阱：属性名 data-user-id 对应 dataset.userId。"
+    },
+    {
+      "id": "ja52",
+      "cat": "evt",
+      "title": "addEventListener 与移除",
+      "front": "怎么给按钮绑点击？和 onclick 什么区别？",
+      "back": "**addEventListener(类型, 处理函数, 选项)** 可挂多个处理器；赋值式 onclick 会覆盖旧的；移除必须是**同一函数引用**。\n~~~js\nfunction onClick() { console.log('hi'); }\nconst btn = document.querySelector('button');\nbtn.addEventListener('click', onClick);\nbtn.removeEventListener('click', onClick);\n~~~\n要点：具名函数才方便移除；once 选项可只触发一次。陷阱：传了新的箭头函数再 remove 会失效（不是同一引用）。"
+    },
+    {
+      "id": "ja53",
+      "cat": "evt",
+      "title": "事件流三阶段",
+      "front": "点一个嵌套按钮，监听器触发顺序是怎样的？",
+      "back": "**捕获**（自顶向下）→ **目标** → **冒泡**（自底向上）；默认在冒泡阶段处理，第三个参数可改捕获。\n~~~js\nouter.addEventListener('click', () => console.log('outer'), true);  // 捕获\ninner.addEventListener('click', () => console.log('inner'));\n// 点 inner：先 outer（捕获）再 inner（冒泡路径上的目标）\n~~~\n要点：委托依赖冒泡。陷阱：addEventListener 第三参 true 或 { capture: true } 才走捕获。"
+    },
+    {
+      "id": "ja54",
+      "cat": "evt",
+      "title": "事件对象",
+      "front": "处理函数里怎么知道点的是谁、怎么拿键盘按键？",
+      "back": "处理函数收到**事件对象**：**target**（实际触发元素）、**currentTarget**（绑监听的元素）、**type**、键盘事件的 **key**。\n~~~js\nlist.addEventListener('click', (e) => {\n  console.log(e.target.tagName);\n  console.log(e.currentTarget === list); // true\n});\n~~~\n要点：委托时看 target，防误判用 closest 向上找。陷阱：target 可能是内部子节点，不是你绑监听的那个元素。"
+    },
+    {
+      "id": "ja55",
+      "cat": "evt",
+      "title": "事件委托",
+      "front": "列表项很多、还会动态增删——监听怎么绑最省事？",
+      "back": "利用**冒泡**把监听挂在**父容器**上，用 target/closest 分发——子元素增删无需重绑，性能也更好。\n~~~js\ndocument.querySelector('ul').addEventListener('click', (e) => {\n  const li = e.target.closest('li');\n  if (!li) return;\n  console.log(li.textContent);\n});\n~~~\n要点：动态列表、导航分发都是委托主场。陷阱：closest 找不到返回 null，先判空。"
+    },
+    {
+      "id": "ja56",
+      "cat": "evt",
+      "title": "preventDefault 与 stopPropagation",
+      "front": "怎么阻止链接跳转？怎么不让事件传给父级？",
+      "back": "**preventDefault** 取消默认行为（如 a 跳转、表单提交）；**stopPropagation** 阻断传播——两者**互不影响**。\n~~~js\ndocument.querySelector('a').addEventListener('click', (e) => {\n  e.preventDefault();          // 不跳转\n  e.stopPropagation();         // 不冒泡到父级\n});\n~~~\n要点：要做\"自定义点击行为 + 保留默认\"就别 preventDefault。陷阱：阻止传播后父级委托失效，确认这是你要的。"
+    },
+    {
+      "id": "ja57",
+      "cat": "evt",
+      "title": "常用事件类型",
+      "front": "除了 click 还有哪些高频事件？",
+      "back": "鼠标：click、dblclick、mouseenter/leave；键盘：keydown/keyup；表单：input、change、submit；生命周期：DOMContentLoaded。\n~~~js\ndocument.addEventListener('DOMContentLoaded', () => {\n  // HTML 解析完即可操作 DOM\n});\ndocument.querySelector('input').addEventListener('input', (e) => {\n  console.log(e.target.value);\n});\n~~~\n要点：初始化代码放 DOMContentLoaded 或脚本放 body 末尾。陷阱：submit 不 preventDefault 会真的提交并刷新页面。"
+    },
+    {
+      "id": "ja58",
+      "cat": "err",
+      "title": "try / catch / finally",
+      "front": "出错的代码怎么包起来才不崩？finally 何时跑？",
+      "back": "**try** 放可能出错的代码，**catch** 捕获错误，**finally** 无论成败都执行（适合清理）。\n~~~js\ntry {\n  JSON.parse('{bad}');\n} catch (e) {\n  console.log('解析失败', e.message);\n} finally {\n  console.log('总会执行');\n}\n~~~\n要点：只包真正可能失败的语句。陷阱：空 catch 吞错——至少打日志；catch 参数就是 Error 实例。"
+    },
+    {
+      "id": "ja59",
+      "cat": "err",
+      "title": "throw 与内置 Error 类型",
+      "front": "怎么主动抛错？有哪些内置错误？",
+      "back": "**throw** 抛出任意值（惯例抛 Error）；常见类型：**TypeError**、**ReferenceError**、**SyntaxError**、**RangeError**。\n~~~js\nfunction setAge(n) {\n  if (n < 0) throw new RangeError('年龄不能为负');\n  return n;\n}\ntry { setAge(-1); } catch (e) { console.log(e.name, e.message); }\n~~~\n要点：Error 有 name、message、stack（定位用）。陷阱：throw 字符串会丢栈信息，别这么干。"
+    },
+    {
+      "id": "ja60",
+      "cat": "err",
+      "title": "自定义错误类",
+      "front": "想区分业务错误和系统错误，怎么扩展错误类型？",
+      "back": "**class 子类 extends Error** 自定义错误，按类型分流处理——网络错、校验错、业务错各有语义。\n~~~js\nclass ValidationError extends Error {\n  constructor(msg) {\n    super(msg);\n    this.name = 'ValidationError';\n  }\n}\ntry { throw new ValidationError('格式不对'); }\ncatch (e) {\n  if (e instanceof ValidationError) console.log('业务', e.message);\n}\n~~~\n要点：大项目给错误分类，catch 里按 instanceof 分支。陷阱：继承 Error 后 name 要手动改，否则仍是 Error。"
+    },
+    {
+      "id": "ja61",
+      "cat": "err",
+      "title": "console 调试家族",
+      "front": "除了 console.log 还有哪些调试输出？",
+      "back": "**log** 万能输出；**warn/error** 语义分级；**table** 表格看数组对象；**dir** 展开对象；**time/timeEnd** 测耗时。\n~~~js\nconsole.log('普通', { a: 1 });\nconsole.table([{ id: 1 }, { id: 2 }]);\nconsole.time('t');\n// ...一段代码\nconsole.timeEnd('t');\n~~~\n要点：打印调试是学习期最诚实的老师。陷阱：log 打的是引用快照——对象后续修改可能已变（要看最终值请拷贝一份）。"
+    },
+    {
+      "id": "ja62",
+      "cat": "err",
+      "title": "断点与调试流程",
+      "front": "log 太乱时怎么系统排查？",
+      "back": "浏览器开发者工具 **Sources** 面板设断点、单步、看作用域变量；配合调用栈定位\"谁调了谁\"。\n~~~js\nfunction buggy(n) {\n  debugger;   // 打开 DevTools 时会在此暂停（生产环境记得删）\n  return n * 2;\n}\nbuggy(21);\n~~~\n要点：复现 → 断点 → 看变量与调用栈 → 改一处再验。陷阱：debugger 语句若留在生产代码会拖慢甚至中断调试体验。"
+    },
+    {
+      "id": "ja63",
+      "cat": "net",
+      "title": "事件循环",
+      "front": "JS 单线程怎么处理异步？为什么 Promise 比 setTimeout 先跑？",
+      "back": "同步代码跑完 → 清空**微任务**（Promise 回调）→ 取一个**宏任务**（定时器、I/O）→ 再清微任务……如此循环。\n~~~js\nconsole.log('1 同步');\nsetTimeout(() => console.log('3 宏任务'), 0);\nPromise.resolve().then(() => console.log('2 微任务'));\n// 顺序：1 → 2 → 3\n~~~\n要点：微任务优先于下一个宏任务。陷阱：微任务里再排微任务会连着清空，可能拖住渲染。"
+    },
+    {
+      "id": "ja64",
+      "cat": "net",
+      "title": "定时器 setTimeout 与 setInterval",
+      "front": "怎么延迟执行？怎么按间隔重复？",
+      "back": "**setTimeout(fn, 毫秒)** 延迟一次；**setInterval** 间隔重复；都要 **clearTimeout/clearInterval** 清理。\n~~~js\nconst t = setTimeout(() => console.log('later'), 0);\nclearTimeout(t);\nlet n = 0;\nconst iv = setInterval(() => {\n  n += 1;\n  if (n >= 2) clearInterval(iv);\n}, 100);\n~~~\n要点：0 毫秒也是宏任务，不会插队微任务。陷阱：组件销毁不清定时器 = 常见泄漏。"
+    },
+    {
+      "id": "ja65",
+      "cat": "net",
+      "title": "Promise 三态",
+      "front": "Promise 是什么？三种状态如何流转？",
+      "back": "状态机：**pending → fulfilled** 或 **pending → rejected**，**结算后不可再改**；resolve/reject 触发转折。\n~~~js\nconst p = new Promise((resolve, reject) => {\n  resolve('ok');   // 或 reject('bad')\n});\np.then((v) => console.log(v));   // 'ok'\n~~~\n要点：then 看成功、catch 看失败。陷阱：executor 同步抛错会变成 reject；状态只结算一次。"
+    },
+    {
+      "id": "ja66",
+      "cat": "net",
+      "title": "Promise 链与组合",
+      "front": "怎么把多步异步串成流水线？怎么并行？",
+      "back": "**then 返回新 Promise**，可链式传递；组合：**all**（全成才成）、**race**（首个结束）、**allSettled**（全部落定）、**any**（首个成功）。\n~~~js\nPromise.resolve(1)\n  .then((x) => x + 1)\n  .then((x) => console.log(x)); // 2\nPromise.all([p1, p2]).then((vs) => console.log(vs));\n~~~\n要点：链尾要 catch。陷阱：all 里一个 reject 整链就 reject；想看全部结果用 allSettled。"
+    },
+    {
+      "id": "ja67",
+      "cat": "net",
+      "title": "async / await",
+      "front": "async/await 是什么？和 Promise 什么关系？",
+      "back": "**async 函数**自动返回 Promise；**await** 等待 Promise 结算并取出值——把异步写成同步风格（底层仍是微任务）。\n~~~js\nasync function load() {\n  const v = await Promise.resolve(1);\n  return v + 1;\n}\nload().then((x) => console.log(x)); // 2\n~~~\n要点：错误用 try/catch 包 await。陷阱：循环里连续 await 会串行；要并行先 Promise.all 再 await。"
+    },
+    {
+      "id": "ja68",
+      "cat": "net",
+      "title": "fetch 基础",
+      "front": "怎么发网络请求？为什么 404 不会进 catch？",
+      "back": "**fetch** 返回 Promise——只有**网络层失败**才 reject；HTTP 404/500 仍是 fulfilled，必须检查 **response.ok**。\n~~~js\nasync function get(url) {\n  const res = await fetch(url);\n  if (!res.ok) throw new Error('HTTP ' + res.status);\n  return res.json();\n}\n~~~\n要点：先 ok 再读 body。陷阱：res.json() 本身也是异步，要 await；跨域受同源策略与 CORS 约束。"
+    },
+    {
+      "id": "ja69",
+      "cat": "net",
+      "title": "JSON 请求与 POST",
+      "front": "怎么提交 JSON 数据给服务器？",
+      "back": "fetch 第二参配 **method/headers/body**：body 用 JSON.stringify；响应再 JSON.parse。\n~~~js\nasync function post(url, data) {\n  const res = await fetch(url, {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify(data)\n  });\n  return res.json();\n}\n~~~\n要点：请求头的 Content-Type 要与 body 格式一致。陷阱：body 不能直接塞对象；失败分支记得看 ok/status。"
+    },
+    {
+      "id": "ja70",
+      "cat": "net",
+      "title": "异步错误处理策略",
+      "front": "异步代码的错误怎么兜住？",
+      "back": "async 内用 try/catch；Promise 链尾 **catch**；全局可监听未处理拒绝事件做上报——统一收口、别吞错。\n~~~js\nasync function main() {\n  try {\n    await fetch('/api');\n  } catch (e) {\n    console.log('网络或解析失败', e.message);\n  }\n}\nmain();\n~~~\n要点：把\"可恢复\"与\"应上报\"分开处理。陷阱：忘记 await 会让 catch 接不到异步错误；空 catch 等于盲飞。"
+    },
+    {
+      "id": "ja71",
+      "cat": "mod",
+      "title": "ES 模块：import 与 export",
+      "front": "跨文件复用代码怎么导入导出？",
+      "back": "**export** 导出（具名或 default）；**import** 导入；模块有独立作用域，不污染全局。\n~~~js\n// math.js\n// export const add = (a, b) => a + b;\n// main.js\n// import { add } from './math.js';\nconsole.log('模块彼此隔离');\n~~~\n要点：具名导出可多个；默认导出每文件一个。陷阱：浏览器里模块脚本要 type=module；路径与扩展名写对。"
+    },
+    {
+      "id": "ja72",
+      "cat": "mod",
+      "title": "模块 vs 脚本",
+      "front": "type=module 的脚本和普通 script 差在哪？",
+      "back": "模块脚本：**默认严格模式**、独立作用域、**延迟执行**、走静态导入分析；普通脚本共享全局、可立即执行。\n~~~js\n// <script type=\"module\" src=\"app.js\"></script>\n// 模块内 this 不是 window，顶层变量不进全局\nconsole.log('module scope');\n~~~\n要点：现代项目默认模块。陷阱：模块跨域要 CORS；没有 type=module 时 import 会直接语法错误。"
+    },
+    {
+      "id": "ja73",
+      "cat": "mod",
+      "title": "可选链与空值合并",
+      "front": "深层属性可能不存在，怎么安全读取？怎么给默认值？",
+      "back": "**可选链（问号点）** 任一层为空则短路得 undefined；**空值合并（两个问号）** 只在 null/undefined 时取默认。\n~~~js\nconst user = { profile: null };\nconsole.log(user.profile?.city);     // undefined：不抛错\nconsole.log(user.profile?.city ?? '未知'); // '未知'\nconsole.log(0 ?? '默认');            // 0：零不是空\n~~~\n要点：深层可选数据的优雅读取组合。陷阱：可选链不能用在赋值左侧当\"存在才赋\"。"
+    },
+    {
+      "id": "ja74",
+      "cat": "mod",
+      "title": "localStorage",
+      "front": "怎么在浏览器里持久记住设置？",
+      "back": "**localStorage**：同源持久键值存——字符串 only，约 5MB；setItem/getItem/removeItem 或下标属性。\n~~~js\nlocalStorage.setItem('theme', 'dark');\nconsole.log(localStorage.getItem('theme')); // 'dark'\nlocalStorage.removeItem('theme');\n// 对象要 JSON.stringify 存、JSON.parse 取\n~~~\n要点：存偏好、草稿、轻量状态。陷阱：值永远是字符串；别放敏感信息（XSS 可读）。"
+    },
+    {
+      "id": "ja75",
+      "cat": "mod",
+      "title": "sessionStorage",
+      "front": "和 localStorage 什么差别？什么时候用它？",
+      "back": "**sessionStorage** 同源但**标签页会话级**——关了就清；API 与 localStorage 同款。\n~~~js\nsessionStorage.setItem('step', '2');\nconsole.log(sessionStorage.getItem('step'));\nsessionStorage.clear();\n~~~\n要点：向导步骤、单次会话草稿。陷阱：新开标签页是一套新的，不与旧页共享。"
+    },
+    {
+      "id": "ja76",
+      "cat": "mod",
+      "title": "cookie 对比与选择",
+      "front": "cookie、localStorage、sessionStorage 怎么选？",
+      "back": "**cookie**：随请求自动带给服务器（小、可设过期）；**localStorage**：持久、纯前端；**sessionStorage**：页签会话。\n~~~js\n// 纯前端状态用 storage；需要服务端读到的才用 cookie\nlocalStorage.setItem('tab', 'list');\n~~~\n要点：登录态现代方案多在 HttpOnly Cookie 或请求头令牌。陷阱：cookie 容量小且每次请求都可能带上，别乱存大对象。"
+    },
+    {
+      "id": "ja77",
+      "cat": "mod",
+      "title": "npm 与工程化概览",
+      "front": "前端项目为什么要装一堆工具？npm 是什么？",
+      "back": "**npm** 管理依赖（package.json + node_modules）；现代链还有**打包器**、**转译器**、开发服务器热更新。\n~~~js\n// package.json 里的 scripts 用 npm run <名> 执行\n// npm install 包名 --save-dev  // 开发期依赖\nconsole.log('工具链是地基，语言核心是上层');\n~~~\n要点：先打牢语言与 DOM，再进框架。陷阱：语义化版本的波浪号/插入符范围别看错；node_modules 勿手改。"
+    }
+  ],
+  "META": {
+    "ja01": [
+      5,
+      "语法·声明"
+    ],
+    "ja02": [
+      5,
+      "概念·类型"
+    ],
+    "ja03": [
+      4,
+      "语法·typeof"
+    ],
+    "ja04": [
+      4,
+      "陷阱·精度"
+    ],
+    "ja05": [
+      4,
+      "语法·字符串"
+    ],
+    "ja06": [
+      4,
+      "语法·模板串"
+    ],
+    "ja07": [
+      3,
+      "概念·假值"
+    ],
+    "ja08": [
+      5,
+      "陷阱·相等"
+    ],
+    "ja09": [
+      5,
+      "陷阱·类型转换"
+    ],
+    "ja10": [
+      4,
+      "语法·条件"
+    ],
+    "ja11": [
+      5,
+      "语法·循环"
+    ],
+    "ja12": [
+      3,
+      "规则·严格模式"
+    ],
+    "ja13": [
+      5,
+      "概念·作用域"
+    ],
+    "ja14": [
+      5,
+      "陷阱·提升TDZ"
+    ],
+    "ja15": [
+      4,
+      "概念·null undefined"
+    ],
+    "ja16": [
+      5,
+      "陷阱·引用传参"
+    ],
+    "ja17": [
+      3,
+      "概念·垃圾回收"
+    ],
+    "ja18": [
+      4,
+      "概念·调用栈"
+    ],
+    "ja19": [
+      4,
+      "语法·对象"
+    ],
+    "ja20": [
+      5,
+      "语法·数组"
+    ],
+    "ja21": [
+      5,
+      "语法·数组增删"
+    ],
+    "ja22": [
+      5,
+      "语法·map filter"
+    ],
+    "ja23": [
+      4,
+      "语法·字符串方法"
+    ],
+    "ja24": [
+      3,
+      "语法·Date"
+    ],
+    "ja25": [
+      3,
+      "语法·RegExp"
+    ],
+    "ja26": [
+      4,
+      "语法·Map Set"
+    ],
+    "ja27": [
+      4,
+      "语法·JSON"
+    ],
+    "ja28": [
+      3,
+      "语法·Math"
+    ],
+    "ja29": [
+      5,
+      "语法·函数定义"
+    ],
+    "ja30": [
+      4,
+      "语法·参数"
+    ],
+    "ja31": [
+      3,
+      "语法·rest"
+    ],
+    "ja32": [
+      5,
+      "概念·箭头this"
+    ],
+    "ja33": [
+      5,
+      "概念·this绑定"
+    ],
+    "ja34": [
+      4,
+      "语法·call bind"
+    ],
+    "ja35": [
+      5,
+      "概念·闭包"
+    ],
+    "ja36": [
+      4,
+      "概念·高阶函数"
+    ],
+    "ja37": [
+      4,
+      "语法·创建对象"
+    ],
+    "ja38": [
+      3,
+      "语法·属性"
+    ],
+    "ja39": [
+      5,
+      "概念·原型链"
+    ],
+    "ja40": [
+      5,
+      "概念·prototype"
+    ],
+    "ja41": [
+      5,
+      "概念·继承"
+    ],
+    "ja42": [
+      4,
+      "语法·class"
+    ],
+    "ja43": [
+      4,
+      "语法·拷贝"
+    ],
+    "ja44": [
+      3,
+      "语法·属性检测"
+    ],
+    "ja45": [
+      4,
+      "概念·DOM树"
+    ],
+    "ja46": [
+      5,
+      "语法·查询"
+    ],
+    "ja47": [
+      4,
+      "语法·节点操作"
+    ],
+    "ja48": [
+      5,
+      "陷阱·innerHTML"
+    ],
+    "ja49": [
+      4,
+      "语法·classList"
+    ],
+    "ja50": [
+      3,
+      "语法·文档碎片"
+    ],
+    "ja51": [
+      3,
+      "语法·dataset"
+    ],
+    "ja52": [
+      5,
+      "语法·监听"
+    ],
+    "ja53": [
+      5,
+      "概念·事件流"
+    ],
+    "ja54": [
+      4,
+      "语法·事件对象"
+    ],
+    "ja55": [
+      5,
+      "概念·委托"
+    ],
+    "ja56": [
+      4,
+      "语法·默认行为"
+    ],
+    "ja57": [
+      3,
+      "语法·常用事件"
+    ],
+    "ja58": [
+      5,
+      "语法·try catch"
+    ],
+    "ja59": [
+      4,
+      "语法·throw"
+    ],
+    "ja60": [
+      3,
+      "语法·自定义错误"
+    ],
+    "ja61": [
+      4,
+      "语法·console"
+    ],
+    "ja62": [
+      3,
+      "规则·调试"
+    ],
+    "ja63": [
+      5,
+      "概念·事件循环"
+    ],
+    "ja64": [
+      4,
+      "语法·定时器"
+    ],
+    "ja65": [
+      5,
+      "概念·Promise"
+    ],
+    "ja66": [
+      5,
+      "语法·Promise链"
+    ],
+    "ja67": [
+      5,
+      "语法·async await"
+    ],
+    "ja68": [
+      5,
+      "语法·fetch"
+    ],
+    "ja69": [
+      4,
+      "语法·POST"
+    ],
+    "ja70": [
+      4,
+      "规则·异步错误"
+    ],
+    "ja71": [
+      4,
+      "语法·import"
+    ],
+    "ja72": [
+      3,
+      "概念·模块脚本"
+    ],
+    "ja73": [
+      5,
+      "语法·可选链"
+    ],
+    "ja74": [
+      4,
+      "语法·localStorage"
+    ],
+    "ja75": [
+      3,
+      "语法·sessionStorage"
+    ],
+    "ja76": [
+      4,
+      "概念·存储选型"
+    ],
+    "ja77": [
+      2,
+      "概念·工程化"
+    ]
+  },
+  "HELP": [
+    {
+      "id": "jh01",
+      "title": "JS 适合做什么",
+      "body": "**网页的专用语言**——浏览器唯一直接执行的语言，动态弱类型脚本语言。\n场景三件套：网页交互（前端）、服务器（Node.js）、小程序/桌面应用——学会一门，三端可通用。\n特点：单线程 + 事件循环异步、动态类型——灵活但容易踩坑，本卡组按教材主线逐个排雷。"
+    },
+    {
+      "id": "jh02",
+      "title": "零成本环境：浏览器控制台",
+      "body": "浏览器按 **F12**（或右键检查）打开开发者工具，切到 **Console（控制台）**——现成的 JS 交互环境。\n敲一行 console.log('你好')，回车立即执行——**不需要安装任何东西**。\n控制台就是 REPL：试语法、看变量、查报错——学习全程开着它。"
+    },
+    {
+      "id": "jh03",
+      "title": "把 JS 接入网页",
+      "body": "两种方式：① 页面里直接写 script 标签；② 外部文件引用（script 的 src 属性指向 app.js）——**外部文件是正道**。\nscript 放 body 末尾或加 defer——页面元素就绪后再执行，避免找不到元素。\n验证：JS 里 console.log 一句，控制台看得到即通。"
+    },
+    {
+      "id": "jh04",
+      "title": "Node.js：脱离浏览器的 JS",
+      "body": "**Node.js = 装在电脑上的 JS 运行环境**——同一门语言，不用浏览器也能跑，还能读写文件、开服务器。\n安装后：终端敲 node hello.js 直接运行；敲 node 进入交互模式。\n附带 **npm**（包管理器）——JS 生态的万库之门。前端后端共用一套语言，正是 Node 的意义。"
+    },
+    {
+      "id": "jh05",
+      "title": "怎么读控制台报错",
+      "body": "控制台红色信息三段式：**错误类型 + 说明 + 出错位置**（点位置链接直达代码行）。\n最常见三兄弟：TypeError: x is not a function（把非函数当函数调了）、is not defined（名字拼错或未声明）、Cannot read properties of undefined（访问了不存在的东西的属性）。\n习惯：报错先读第一行，点行号跳过去——九成问题当场定位。"
+    },
+    {
+      "id": "jh06",
+      "title": "let 与 const：从第一天就别用 var",
+      "body": "现代 JS 只用两个：**const**（不会重新赋值的量——默认选它）与 **let**（会变的量）。**var 是历史遗留，别再用**。\n直觉法：先写 const，运行报错说要变，再改成 let——社区公认最佳实践。\n命名：驼峰式（userName），常量全大写下划线（MAX_SIZE）。"
+    },
+    {
+      "id": "jh07",
+      "title": "工具链总览：编辑器与生态",
+      "body": "**编辑器**：VS Code（对 JS 支持开箱即用，Live Server 插件可一键起本地服务器、保存即刷新）。\n**包管理**：npm；**打包器**（Vite 等）——把多文件项目压成浏览器友好的产物，框架时代再学。\n**兼容**：新语法老浏览器可能不认——现代开发用转译解决，初学期用最新 Chrome 即可。"
+    },
+    {
+      "id": "jh08",
+      "title": "JS 学习路径建议",
+      "body": "① 语言基础 + 变量作用域打底（控制台随手试每个知识点）；② **DOM 与事件**——动力来源：让网页真正动起来；③ 函数与异步是两道坎：函数写熟后再攻异步（定时器→Promise→await）；④ 原型与 class 理解\"对象从哪来\"，框架的根基。\n节奏参考：每天 10 张卡 + 每周一个小交互（todo 列表、图片切换）。\n铁律：JS 是「开着控制台学」的语言——每个卡片的示例都亲手敲一遍。"
+    }
+  ],
+  "REL": {},
+  "PITFALL": {
+    "ja08": "三等号与双等号混用是隐形炸弹——默认永远三等号；NaN 与任何值都不等，判 NaN 用 Number.isNaN。",
+    "ja09": "加号遇字符串变拼接：1 + \"1\" 得 \"11\"——拼数字先 Number() 或用模板字符串。",
+    "ja14": "var 提升 + 块作用域混用会读到意外的 undefined——let/const 必须先声明后使用。",
+    "ja16": "对象赋值只是共享引用——要隔离必须浅拷贝或深拷贝，直接赋值改一个动俩。",
+    "ja21": "splice 会改原数组、slice 不会；slice 含头不含尾，splice 第二参数是个数。",
+    "ja33": "this 由调用方式决定：方法取出再调用会丢 this——需要时 bind，或改用箭头保存外层。",
+    "ja35": "循环 + var + 闭包会共享同一变量终值——用 let 让每次迭代生成新绑定。",
+    "ja48": "innerHTML 插入用户内容就是 XSS——纯文本用 textContent，必须 HTML 时先净化。",
+    "ja56": "preventDefault 与 stopPropagation 是两件事，可分别使用；阻止冒泡会让父级委托失效。",
+    "ja68": "fetch 遇到 404/500 仍会 fulfilled——必须检查 response.ok，否则把错误页当数据解析。",
+    "ja73": "空值合并只认 null/undefined：0 与空串会被逻辑或误伤，要精确默认请用两个问号。"
+  },
+  "MNEM": {},
+  "ORDER": [
+    "lang",
+    "mem",
+    "ref",
+    "fn",
+    "oop",
+    "dom",
+    "evt",
+    "err",
+    "net",
+    "mod"
+  ]
+}

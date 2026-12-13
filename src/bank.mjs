@@ -738,6 +738,7 @@ function bankEnsureData(onDone) {
 // 单科题库按需加载：卡片详情要按标签索引题目，但首屏不加载 2 MB 题库。
 // 只加载当前学科的一个文件；失败也只尝试一次，由调用方显示空态。
 var bankSubjectAttempted = {};
+var bankSubjectLoading = {};
 /** 该科是否有题库文件（只有这三科有 bank_*.js）；无题库的科目不要调 bankEnsureSubject，否则 onDone 会被同步触发。 */
 function bankSubjectLoadable(subjectId) { return BANK_SUBJECT_ORDER.indexOf(subjectId) >= 0; }
 
@@ -745,12 +746,21 @@ function bankEnsureSubject(subjectId, onDone) {
   if (typeof document === 'undefined') return false;
   if (BANK_SUBJECT_ORDER.indexOf(subjectId) < 0) { if (onDone) onDone(); return false; }
   if (bankData(subjectId)) { if (onDone) onDone(); return false; }
+  if (bankSubjectLoading[subjectId]) {
+    if (onDone) bankSubjectLoading[subjectId].push(onDone);
+    return true;
+  }
   if (bankSubjectAttempted[subjectId]) return false;
   bankSubjectAttempted[subjectId] = true;
+  bankSubjectLoading[subjectId] = onDone ? [onDone] : [];
   var s = document.createElement('script');
   s.src = 'data/bank_' + subjectId + '.js';
   s.async = true;
-  s.onload = s.onerror = function () { if (onDone) onDone(); };
+  s.onload = s.onerror = function () {
+    var callbacks = bankSubjectLoading[subjectId] || [];
+    delete bankSubjectLoading[subjectId];
+    callbacks.forEach(function (callback) { try { callback(); } catch (e) {} });
+  };
   document.head.appendChild(s);
   return true;
 }
@@ -1073,7 +1083,7 @@ function bankItemNode(q) {
   for (var i = 0; i < Math.min(4, list.length); i++) {
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, list[i]) || list[i]);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · ' + list[i] + ' · 打开学习卡');
+    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 打开学习卡');
     tag.setAttribute('data-action', 'jump');
     tag.setAttribute('data-arg', list[i]);
     tags.appendChild(tag);
@@ -1177,7 +1187,7 @@ function bankDetailNode(q) {
     var tagParts = bankTagParts(q.subject, tags[j]);
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, tags[j]) || tagParts.id);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · ' + tagParts.id + ' · 打开学习卡');
+    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 打开学习卡');
     tag.setAttribute('data-action', 'jump');
     tag.setAttribute('data-arg', tags[j]);
     tagBox.appendChild(tag);

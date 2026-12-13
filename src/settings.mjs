@@ -792,8 +792,18 @@
 
     if (settingsTab === 'data') {
 
+    const deviceRow = el('div', 'setting-row');
+    deviceRow.appendChild(el('span', null, '完整设备备份'));
+    [['导出完整备份', 'exportdevice'], ['恢复备份', 'importdevice'], ['下载恢复前副本', 'backupbefore']].forEach(function (item) {
+      const button = el('button', 'btn' + (item[1] === 'importdevice' ? ' primary' : ''), item[0]);
+      button.setAttribute('data-action', item[1]); deviceRow.appendChild(button);
+    });
+    wrap.appendChild(deviceRow);
+    wrap.appendChild(el('p', 'muted', '包含全部学科学习记录、错题、行动数据、本地设置与未完成会话；不含同步账号凭据。恢复时先预览，确认后替换相应数据。'));
+    renderDeviceBackupStatus(wrap);
+
     const s2 = el('div', 'setting-row');
-    s2.appendChild(el('span', null, '备份 / 迁移进度'));
+    s2.appendChild(el('span', null, '当前学科学习库'));
     const exp = el('button', 'btn', '导出 JSON');
     exp.setAttribute('data-action', 'export');
     s2.appendChild(exp);
@@ -804,7 +814,7 @@
     wrap.appendChild(el('p', 'muted', '换设备或换网址（如本地→线上）时：先「导出」生成备份文件，再到新位置「导入」。'));
 
     const s2b = el('div', 'setting-row');
-    s2b.appendChild(el('span', null, '全部科目互通'));
+    s2b.appendChild(el('span', null, '全部科目学习库'));
     const expAll = el('button', 'btn', '导出全部');
     expAll.setAttribute('data-action', 'exportall');
     s2b.appendChild(expAll);
@@ -812,7 +822,7 @@
     impAll.setAttribute('data-action', 'importall');
     s2b.appendChild(impAll);
     wrap.appendChild(s2b);
-    wrap.appendChild(el('p', 'muted', '把四个学科的学习进度与统计打包成单个 JSON 文件，一键迁移到另一台设备或平台（手机 / 平板 / 电脑 / 网页版）。'));
+    wrap.appendChild(el('p', 'muted', '仅打包各科学习进度与统计。迁移行动、本地设置和会话时，请使用上方的完整设备备份。旧格式备份同样可先预览再恢复。'));
 
     // —— 云同步（GitHub 私仓）——
     const scfg = syncCfg();
@@ -820,7 +830,8 @@
     sSync.appendChild(el('span', null, '云同步 (GitHub)'));
     const autoCb = el('input', 'chk');
     autoCb.type = 'checkbox';
-    autoCb.checked = !!scfg.enabled;
+    const restoreSyncPaused = isDeviceBackupSyncPaused();
+    autoCb.checked = !!scfg.enabled && !restoreSyncPaused;
     const autoLabel = el('label', 'setting-check', '');
     autoLabel.appendChild(autoCb);
     autoLabel.appendChild(el('span', null, '自动同步（启动拉取 + 评分后防抖上传）'));
@@ -829,10 +840,12 @@
       const c = syncCfg();
       c.enabled = autoCb.checked;
       saveSyncCfg(c);
+      if (autoCb.checked) resumeDeviceBackupSync();
       toast(autoCb.checked ? '自动同步已开启' : '自动同步已关闭');
     });
     sSync.appendChild(autoLabel);
     wrap.appendChild(sSync);
+    if (restoreSyncPaused) wrap.appendChild(el('p', 'muted', '备份恢复后自动同步已暂停。请先核对恢复内容；「立即同步」会与现有云端合并，全部同步成功后解除暂停。重新开启自动同步也会解除暂停。'));
 
     const sSyncCfg = el('div', 'setting-row');
     const tokenInput = el('input', 'num');
@@ -876,6 +889,7 @@
       setSyncBusy(true);
       toast('同步中…');
       runSync().then(function (summary) {
+        if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '同步完成：云端更新 ' + summary.cloud.length + ' 科，本地更新 ' + summary.local.length + ' 科，双向合并 ' + summary.both.length + ' 科';
         if (summary.failed.length) msg += '，失败：' + summary.failed[0];
         toast(msg);
@@ -895,6 +909,7 @@
       setSyncBusy(true);
       toast('完全上传中…');
       forceUploadAll().then(function (summary) {
+        if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '完全上传完成：已覆盖 ' + summary.ok.length + ' 科';
         if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 科（本机无数据）';
         if (summary.failed.length) msg += '，失败：' + summary.failed[0];
@@ -914,6 +929,7 @@
       setSyncBusy(true);
       toast('完全下载中…');
       forceDownloadAll().then(function (summary) {
+        if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '完全下载完成：已覆盖 ' + summary.ok.length + ' 科';
         if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 科（云端无数据）';
         if (summary.failed.length) msg += '，失败：' + summary.failed[0];
@@ -932,7 +948,7 @@
           : ('（云端更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.cloud : 0) + ' / 本地更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.local : 0) + ' / 双向合并 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.both : 0) + ' 科）')) + (scfg.lastError ? '——上次错误：' + scfg.lastError : ''))
       : '尚未同步过。';
     note(last);
-    note('准备步骤：① 在 GitHub 新建一个【私有】仓库；② 创建 Fine-grained Token，仅勾选该仓库、权限 Contents: Read and write；③ 填入上方并「保存并验证」。同步把四科整库快照存入仓库 athena-sync/ 目录；合并式同步按卡片逐张取较新记录，多端同时打开不会互相覆盖。仅在检测到另一设备有本机未见的变化时才归档旧版，归档每科只保留最近 10 份，仓库不会无限膨胀。数据为明文 JSON，请确保仓库为私有。');
+    note('准备步骤：① 在 GitHub 新建一个【私有】仓库；② 创建 Fine-grained Token，仅勾选该仓库、权限 Contents: Read and write；③ 填入上方并「保存并验证」。同步将各学科学习库和行动数据存入仓库 athena-sync/ 目录；合并式同步按卡片逐张取较新记录。仅在检测到另一设备有本机未见的变化时才归档旧版，归档每科只保留最近 10 份。数据未加密，请确保仓库为私有。');
 
     }
 

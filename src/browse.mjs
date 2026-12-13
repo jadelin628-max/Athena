@@ -1,3 +1,4 @@
+    if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
     // 切科加载中：DATA 已是新科、DB 还是旧科，渲染会读不到卡片记录；等加载回调再渲染。
     if (typeof dbReadyForCurrent === 'function' && !dbReadyForCurrent()) return;
     const app = document.getElementById('app');
@@ -1010,7 +1011,7 @@
     wrap.appendChild(top);
 
     const meta = el('div', 'construct-meta');
-    meta.appendChild(el('span', 'construct-card-title', String(f.title || '').replace(/[`$]/g, '').trim()));
+    meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
     meta.appendChild(el('span', 'muted', '建构阶段 · 不评分 / 不记掌握度'));
     wrap.appendChild(meta);
 

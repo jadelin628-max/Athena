@@ -52,6 +52,179 @@ vm.runInNewContext(block + '\n' + [
 // vm 里造的对象跨 realm，deepStrictEqual 会因原型不同判不等——比较前统一转成本 realm 的普通值
 const clean = (v) => JSON.parse(JSON.stringify(v));
 
+// 执行真实自测控制器；只替换浏览器、存储和已单独对拍的调度入口。
+function quizRuntime(storage = new Map(), now = new Date(2026, 11, 12, 10).getTime(), db) {
+  let clock = now;
+  const calls = [];
+  const ctx = {
+    Date: class extends Date { constructor(...args) { super(...(args.length ? args : [clock])); } static now() { return clock; } },
+    localStorage: { getItem: k => storage.get(k) || null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
+    currentSubjectId: 'math3', currentModule: 'cards', quiz: null,
+    wrongEnsureBank() {}, wrongKnowledgeIds: w => w.linked || [],
+    wrongLiveView: w => ({ q: w.q || '', a: w.a || '', options: null }),
+    wrongRenderQuestion: (node, live) => { node.textContent = live.q; },
+    DATA: ['a', 'b'].map(id => ({ id, cat: 'c' })),
+    DB: db || { cards: Object.fromEntries(['a', 'b'].map(id => [id, { state: 'review', due: now, lastR: now - 86400000, ivl: 1, reps: 2 }])), wrongs: {}, settings: {}, log: { quiz: [], counts: {}, revlogs: [] } },
+    renderApp() {}, saveDB() {}, flushSave() {}, warnStorageFailure() {}, toast() {},
+    todayStr: () => new Date(clock).toLocaleDateString('en-CA')
+  };
+  ctx.card = id => ctx.DB.cards[id];
+  ctx.applyRating = (id, r) => { calls.push([id, r]); Object.assign(ctx.card(id), { due: clock + 60000, reps: ctx.card(id).reps + 1 }); };
+  ctx.pushRevlog = (id, r) => ctx.DB.log.revlogs.push({ cid: id, r: r + 1 });
+  ctx.settleCardDue = (c, ts) => { c.due = ts; };
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  ctx.quizActiveAdd = ids => ({ queued: Array.from(ids), already: [] });
+  return {
+    ctx, calls, storage,
+    start(ids = ['a']) {
+      ctx.quiz = { mode: 'cards', cfg: { diff: [1, 5], mastery: [0, 100], cats: [] }, qs: ids.map(id => ({ id, cat: 'c', revealed: false, done: false })), idx: 0, answers: [], pendingSettle: {}, settled: {}, startedAt: clock, recordAt: clock, qAt: clock, linkedAdded: [], linkedAlready: [], retryIds: {}, report: null };
+    },
+    rate(r) { ctx.quiz.qs[ctx.quiz.idx].revealed = true; ctx.doQuizRate(r); },
+    next() { ctx.quizNext(); },
+    advance(ms) { clock += ms; }
+  };
+}
+
+test('知识卡报告：首答十张与四次回炉分开，章节和首答回忆率不被回炉改写', () => {
+  const first = Array.from({ length: 10 }, (_, i) => ({ id: 'c' + i, cat: 'c', r: i < 4 ? 0 : 2 }));
+  const retries = first.slice(0, 4).map(a => ({ ...a, r: 2, retry: true }));
+  const rep = clean(sandbox.quizBuildCardReport({ answers: first.concat(retries), ms: 1000 }));
+  assert.equal(rep.total, 10);
+  assert.equal(rep.pct, 60);
+  assert.equal(rep.retryCount, 4);
+  assert.equal(rep.retryRecovered, 4);
+  assert.equal(rep.byCat[0].n, 10);
+  assert.equal(rep.weakIds.length, 4);
+});
+
+test('知识卡回炉：三次遗忘只结算一次，每次实际作答只记一条日志', () => {
+  const rt = quizRuntime(); rt.start();
+  rt.rate(0); rt.next(); rt.rate(0); rt.next(); rt.rate(0);
+  assert.equal(rt.calls.length, 1);
+  assert.equal(rt.ctx.DB.log.revlogs.length, 3);
+  assert.equal(rt.ctx.quiz.report.total, 1);
+  assert.equal(rt.ctx.quiz.report.retryCount, 2);
+  assert.equal(rt.ctx.card('a').lastR, rt.ctx.Date.now());
+  assert.equal(rt.ctx.card('a').ivlR, rt.ctx.card('a').ivl);
+  const end = new Date(rt.ctx.Date.now()); end.setHours(23, 59, 59, 999);
+  assert.ok(rt.ctx.card('a').due > end.getTime());
+  rt.ctx.finishQuiz();
+  assert.equal(rt.calls.length, 1);
+  assert.equal(rt.ctx.DB.log.quiz.length, 1);
+});
+
+test('知识卡首答良好不改排期，未作答不能点下一张跳过', () => {
+  const rt = quizRuntime(); rt.start();
+  rt.next(); assert.equal(rt.ctx.quiz.idx, 0);
+  const before = clean(rt.ctx.card('a'));
+  rt.rate(2);
+  assert.deepEqual(clean(rt.ctx.card('a')), before);
+  assert.equal(rt.ctx.DB.log.revlogs.length, 0);
+});
+
+test('提前结束：只结算已答遗忘卡，不给未答卡评分，重复结束不重复落账', () => {
+  const rt = quizRuntime(); rt.start(['a', 'b']); rt.rate(0);
+  const beforeB = clean(rt.ctx.card('b'));
+  rt.ctx.endQuiz(); rt.ctx.endQuiz();
+  assert.deepEqual(rt.calls, [['a', 0]]);
+  assert.equal(rt.ctx.DB.log.revlogs.length, 1);
+  assert.deepEqual(clean(rt.ctx.card('b')), beforeB);
+  assert.equal(rt.ctx.quiz.report.total, 1);
+  assert.equal(rt.ctx.quiz.report.unanswered, 1);
+  assert.equal(rt.ctx.DB.log.quiz.length, 1);
+});
+
+test('刷新及跨日：恢复未完成回炉，按恢复后的最终结果结算，报告不重复写入', () => {
+  const rt = quizRuntime(); rt.start(); rt.rate(0);
+  const nextDay = rt.ctx.Date.now() + 86400000;
+  const resumed = quizRuntime(rt.storage, nextDay, clean(rt.ctx.DB));
+  assert.equal(resumed.ctx.restoreQuizSession(), true);
+  resumed.next(); resumed.rate(2);
+  assert.deepEqual(resumed.calls, [['a', 2]]);
+  assert.equal(resumed.ctx.DB.log.revlogs.length, 2);
+  assert.equal(resumed.ctx.quiz.report.total, 1);
+  assert.equal(resumed.ctx.quiz.report.pct, 0);
+  assert.equal(resumed.ctx.quiz.report.retryRecovered, 1);
+  const end = new Date(nextDay); end.setHours(23, 59, 59, 999);
+  assert.ok(resumed.ctx.card('a').due > end.getTime());
+  const finished = quizRuntime(rt.storage, nextDay + 1000, clean(resumed.ctx.DB));
+  assert.equal(finished.ctx.restoreQuizSession(), true);
+  finished.ctx.finishQuiz();
+  assert.equal(finished.calls.length, 0);
+  assert.equal(finished.ctx.DB.log.quiz.length, 1);
+});
+
+test('切换来源和科目：本地自测快照隔离，损坏快照不会恢复', () => {
+  const rt = quizRuntime(); rt.start(); rt.rate(0); rt.ctx.quiz = null;
+  rt.ctx.currentModule = 'wrong'; assert.equal(rt.ctx.restoreQuizSession(), false);
+  rt.ctx.currentModule = 'cards'; rt.ctx.currentSubjectId = 'econ';
+  assert.equal(rt.ctx.restoreQuizSession(), false);
+  rt.ctx.currentSubjectId = 'math3'; assert.equal(rt.ctx.restoreQuizSession(), true);
+  for (const key of rt.storage.keys()) rt.storage.set(key, '{bad json');
+  rt.ctx.quiz = null; assert.equal(rt.ctx.restoreQuizSession(), false);
+});
+
+test('加载学习库：保留自测次日结算，仍修复普通学习卡的异常远期排期', () => {
+  const now = Date.now();
+  const end = new Date(now); end.setHours(23, 59, 59, 999);
+  const deferred = end.getTime() + 60000;
+  const ctx = { Date, DATA: [{ id: 'quiz' }, { id: 'broken' }], TARGET_S_DEFAULT: 90, GOAL_DEFAULT: '考试', currentSubjectId: 'math3',
+    refreshData() {}, saveDB() {}, storeQuizCfg: r => r || {}, storeQuizRecords: r => r || [] };
+  const store = fs.readFileSync(path.join(root, 'src/store.mjs'), 'utf8');
+  vm.runInNewContext(store.slice(store.indexOf('  function normalizeDB('), store.indexOf('  function dbReadyForCurrent(')), ctx);
+  ctx.normalizeDB({ cards: {
+    quiz: { state: 'relearning', lastR: now, due: deferred },
+    broken: { state: 'learning', lastR: now, due: now + 2 * 86400000 }
+  } });
+  assert.equal(ctx.DB.cards.quiz.due, deferred);
+  assert.ok(ctx.DB.cards.broken.due <= Date.now());
+});
+
+test('旧会话快照：学习库已经完成结算时不重放排期', () => {
+  const rt = quizRuntime(); rt.start(); rt.rate(0);
+  const stale = new Map(rt.storage);
+  rt.next(); rt.rate(2);
+  const resumed = quizRuntime(stale, rt.ctx.Date.now() + 1000, clean(rt.ctx.DB));
+  assert.equal(resumed.ctx.restoreQuizSession(), true);
+  resumed.ctx.endQuiz();
+  assert.equal(resumed.calls.length, 0);
+  assert.equal(resumed.ctx.DB.log.quiz.length, 1);
+});
+
+for (const rating of [1, 2, 3]) {
+  test('回炉最终评分 ' + rating + '：沿用对应评分，重复点击不重复结算', () => {
+    const rt = quizRuntime(); rt.start(); rt.rate(0); rt.next(); rt.rate(rating);
+    rt.ctx.doQuizRate(rating);
+    assert.deepEqual(rt.calls, [['a', rating]]);
+    assert.equal(rt.ctx.DB.log.revlogs.length, 2);
+    assert.equal(rt.ctx.DB.log.quiz[0].total, 1);
+    assert.equal(rt.ctx.DB.log.quiz[0].retryCount, 1);
+    assert.equal(rt.ctx.DB.log.quiz[0].reportVersion, 2);
+  });
+}
+
+test('错题最后一次回炉：评分后仍可选择补卡，点击结束后才生成报告', () => {
+  const rt = quizRuntime(); rt.start();
+  rt.ctx.currentModule = 'wrong'; rt.ctx.quiz.mode = 'wrong';
+  rt.ctx.DB.wrongs = { a: { q: '测试夹具', a: '参考内容', linked: ['b'], state: 'review', due: rt.ctx.Date.now() + 86400000 } };
+  rt.ctx.markCardDueNow = c => { c.due = rt.ctx.Date.now(); return true; };
+  rt.ctx.quiz.qs[0].revealed = true;
+  rt.ctx.doQuizWrongRate(0); rt.next();
+  rt.ctx.quiz.qs[1].revealed = true;
+  rt.ctx.doQuizWrongRate(0);
+  rt.ctx.renderQuizWrongCardQuestion = () => {};
+  rt.ctx.renderQuiz();
+  assert.equal(rt.ctx.quiz.report, null);
+  rt.ctx.doQuizWrongPick('b');
+  assert.equal(rt.ctx.quiz.qs[1].picks.b, true);
+  rt.ctx.endQuiz();
+  assert.equal(rt.ctx.quiz.report.total, 1);
+  assert.deepEqual(clean(rt.ctx.quiz.report.linked), ['b']);
+  assert.equal(rt.calls.length, 0);
+  assert.equal(rt.ctx.DB.log.revlogs.length, 0);
+});
+
 // sched.mjs（既有「提前复习」接口）在浏览器里共享 config.mjs 的 DAY/dayStart 与 fsrs-core 的函数；
 // 单测同样注入全局后再动态加载——与 tests/sched.test.mjs 同款。
 globalThis.DAY = 86400000;

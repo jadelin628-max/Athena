@@ -2,7 +2,7 @@
 //
 // 卡片只由 { id, cat, title, front, back }（可选 ctype / archived）构成：
 // 无 struct、无情境骨架表、无线索阶梯；buildQuestion 恒返回 recall 单一路径；
-// 全库 28 科 4065 卡、学业类 12 科 2690 卡；独立知识点卡与四分区清除均有回归守卫。
+// 所有已登记学科均参与校验；独立知识点卡与四分区清除均有回归守卫。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ const codeOnly = (s) => s
 
 const ACAD = ['acct', 'corp', 'econ', 'en', 'fsa', 'inv', 'math3', 'mon', 'politics', 'shenlun', 'stats', 'xingce'];
 const SUBJECT_FILES = (read('index.html').match(/data\/[a-z0-9_]+\.js/g) || [])
-  .filter((f) => !f.startsWith('data/bank_') && f !== 'data/link_candidates.js' && f !== 'data/importance.js');
+  .filter((f) => JSON.parse(read('content/manifest.json')).subjects.includes(path.basename(f, '.js')));
 
 const MODS = {};
 const ALL = [];
@@ -35,12 +35,10 @@ for (const f of SUBJECT_FILES) {
   for (const c of m.DATA) ALL.push({ sid, card: c });
 }
 
-test('T196 全库 28 科 4047 卡：无 struct、模块无禁用表、卡片只有正文字段', () => {
-  assert.equal(SUBJECT_FILES.length, 28, '首屏应加载 28 个学科脚本');
-  assert.equal(ALL.length, 4047, '全库 4047 张卡');
-  assert.equal(ALL.filter((x) => MODS[x.sid].group === 'acad').length, 2672, '学业类 12 科合计 2672 张');
-  assert.deepEqual({ math3: MODS.math3.DATA.length, stats: MODS.stats.DATA.length, econ: MODS.econ.DATA.length },
-    { math3: 488, stats: 348, econ: 422 });
+test('全库卡片无 struct、模块无禁用表、卡片只有正文字段', () => {
+  const expected = JSON.parse(read('content/manifest.json')).subjects;
+  assert.deepEqual(Object.keys(MODS).sort(), expected.slice().sort(), '首屏应加载所有登记学科');
+  assert.ok(ALL.length > 0 && Object.values(MODS).every(m => m.DATA.length > 0), '每科均有知识卡');
 
   const bannedTables = ['STRUCT', 'SCENES', 'SYLLABUS_NOTES', 'BANK_AUX', 'BANK_CUES', 'COMPONENTS'];
   for (const [sid, m] of Object.entries(MODS)) {

@@ -4,10 +4,17 @@
 
 | 脚本 | 作用 | 命令 |
 |---|---|---|
+| `check_pilot_ui.mjs` | 综合界面流程：自由回忆 / 错题两阶段 / 建构 / 队列与外观（Node ≥22） | `npm run check-pilot-ui` |
+| `check_backup_ui.mjs` | 备份 / 恢复真实界面：预览、取消、核对、旧格式、失败与中断回退（独立临时浏览器，Node ≥22） | `npm run check:backup` |
+| `check_quiz_ui.mjs` | 自测真实操作：首答 / 回炉 / 提前结束 / 刷新恢复 / 手机布局（Node ≥22；独立临时浏览器） | `npm run check:quiz` |
+| `verify-refs.mjs` | 现行文档本地 Markdown 链接检查 | `npm run verify-refs` |
 | `check_data.mjs` | 数据完整性 & 内容不变量（结构 + 正文泄漏内部编号 + `**`/`$` 未闭合） | `node tools/check_data.mjs` |
 | `check_render.mjs` | 渲染不变量：headless Chrome 跑真实 `renderTex`+KaTeX，断言 0 katex-error / 0 字面 `**` / 0 残留 LaTeX 命令 | `node tools/check_render.mjs` |
 | `check_version.mjs` | 版本标记一致性七处（app.js VERSION+CHANGELOG / sw.js / index.html ?v= / package.json / tauri.conf.json / dist/app.js） | `node tools/check_version.mjs` |
 | `build.mjs` | 零依赖构建：按固定顺序拼接 `src/*.mjs` → 根目录 `app.js`；`--check` 只校验同步、不写盘 | `node tools/build.mjs` / `npm run build:check` |
+| `check_home_ui.mjs` | 首页任务直达、跨科切换、错题完成提示与移动端布局的浏览器检查 | `npm run check:home` |
+| `check_wrong_flow_ui.mjs` | 真题进入错题后的自测、回炉、补卡及重做检查 | `npm run check:wrong-flow` |
+| `build-content.mjs` | JSON 内容源生成浏览器离线脚本，`--check` 核对是否同步 | `node tools/build-content.mjs` |
 | `build-tauri.mjs` | 把运行时文件同步到 `dist/`，供 Tauri 桌面版打包（`npm run build` 已串接） | `node tools/build-tauri.mjs` |
 | `changelog.mjs` | 由 `src/app.mjs` 的 `CHANGELOG` 数组生成根目录 `CHANGELOG.md`；`--check` 校验一致性 | `node tools/changelog.mjs` |
 | `athena-cli.mjs` | 终端数据编辑 CLI（阶段 A：Git 即数据库） | `node tools/athena-cli.mjs` |
@@ -18,7 +25,7 @@
 
 ## 何时跑
 
-- **改任何 `data/*.js` 之后**：`node tools/check_data.mjs` + `node tools/check_render.mjs`
+- **改 `content/` 内容之后**：`npm run build` + `node tools/check_data.mjs` + `node tools/check_render.mjs`；生成的数据脚本不可手改。
 - **改 `app.js` 渲染逻辑之后**：`node tools/check_render.mjs`
 - **升版本号之后**：`node tools/check_version.mjs`
 

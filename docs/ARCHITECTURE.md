@@ -10,7 +10,7 @@
 ```mermaid
 flowchart LR
   subgraph 静态内容
-    D["data/*.js\nwindow.SUBJECTS\n+ data/bank_*.js\nwindow.BANK"]
+    C["content/ JSON\n学科 / 真题 / 原理"] --> G["tools/build-content.mjs"] --> D["data/*.js\n浏览器离线内容"]
   end
   subgraph 构建
     B["tools/build.mjs"]
@@ -35,7 +35,7 @@ flowchart LR
 - **零 npm 运行时依赖**：浏览器直接加载 `index.html` → `data/*.js` → `app.js`。
 - **源码拼接**：`src/*.mjs` 不是 ESM 运行单元，而是 IIFE 内片段；带 `export` 的纯函数模块在拼接时剥离 `export` 行（见 `tools/build.mjs` 的 `stripExports`），以便 `tests/*.mjs` 以 ESM 方式单独 import 对拍。
 - **构建工具契约**：`tools/build.mjs` 是纯函数模块（`buildProduct` / `buildBody` / `runCli`），`import` 它零副作用，仅在做主模块时执行 CLI（`invokedDirectly` 守卫）；`tests/build.test.mjs` 因此可直接 import 拼装逻辑做对拍。
-- **生成物**：`app.js`、`CHANGELOG.md`、`dist/` 不可手改。
+- **生成物**：`app.js`、`CHANGELOG.md`、`dist/` 和由 `content/` 生成的学科、题库及原理脚本不可手改；`data/importance.js` 等派生索引由各自工具生成。
 - **行动模块规格**：`docs/ACT.md`（WOOP 主干计划 / 习惯树 / 专注链 / 过程反馈红线）。
 
 ## 设计系统（2.0）
@@ -63,28 +63,34 @@ flowchart LR
 | # | 模块 | 职责 |
 |---|---|---|
 | 1 | `config.mjs` | 全局常量：`GOAL_DEFAULT` / `TARGET_S_DEFAULT` / `DAY` / `dayStart`（须最先） |
-| 2 | `app.mjs` | IIFE 开头、`VERSION`、`CHANGELOG` 数组、`bootKatex` / `splitAnswerBlocks`（卡面分段） |
-| 3 | `fsrs-core.mjs` | FSRS-6 公式层：权重 `FW`、R(t,S)、间隔、D/S 更新（export 供对拍） |
-| 4 | `sched.mjs` | 学习/重学/复习步进状态机 `applySchedRating`（知识卡；export） |
-| 5 | `interleave.mjs` | 交错/辨析聚类 `interleaveRelated`（export） |
-| 6 | `store.mjs` | 学科切换、DB 读写、sanitize、导入导出、自建卡/覆盖 |
-| 7 | `render.mjs` | `renderTex` / `renderProse` / KaTeX 与代码块 `~~~` |
-| 8 | `learn.mjs` | **共享学习核心**（文件名易误导）：会话键、掌握度/毕业、评分 `applyRating`、记忆模块 `memoryBox`、`renderApp`/`renderSubnav`/`renderDock` 壳层 |
-| 9 | `browse.mjs` | **知识卡学习页 + 卡面编辑**（易误导）：`buildSession`/`renderLearn`/`renderLearnCard`/`doRate`、内置卡编辑弹窗 |
-| 10 | `wrong.mjs` | 错题本（录入、重做、浏览、统计）；错题调度 export |
-| 11 | `quiz.mjs` | **帮助 + 浏览列表 + 自测**（易误导）：`renderHelp` / `renderBrowse` / `renderQuiz` |
-| 12 | `bank.mjs` | **题库 POC**：真题浏览（范围恒等于全局学科选择器；题型/知识点/难度（≥）/年份·卷**四组自绘下拉** + 关键字筛选）与详情、徽标「院校 · 年度 · 题号」、选项 (A)–(D) 与「答案：X」标识、一键入错题；徽标/标签/筛选器选项/选项/答案一律经 `texEl`（KaTeX）渲染；数据读 `window.BANK.<subj>`（export 纯函数 `bank*`） |
-| 13 | `settings.mjs` | 设置、更新日志 UI |
-| 14 | `stats.mjs` | 统计、负载预测、考试日展望（export） |
-| 15 | `map.mjs` | 原理页（学习科学 + 认知科学）+ 知识图谱 |
-| 16 | `home.mjs` | **Today 主页**：双栏（左今日复习 due / 右习惯·专注摘要）、里程碑 1 条、快捷入口、学科网格、每日精选 |
-| 17 | `sync.mjs` | GitHub 云同步合并 `mergeDb`/`runSync`（export） |
-| 18 | `act.mjs` | **行动·计划**：WOOP 主干（P=如果-那么，外部提示并入障碍）、RSIP 设计手册帮助（export 纯校验可测） |
-| 19 | `habit.mjs` | **行动·习惯树**：RSIP 层级/每日检查/组 minK/内化/强化（export `evaluateHabitDay` 等） |
-| 20 | `focus.mjs` | **行动·专注链**：CTDP 神圣座位 `#N`/下必为例/预约 15 分/侦查/继位；四级（unit→group→corps→army）严格逐级归属、番号最小空缺复用、层级由**树杈引导 + 番号 + 名称**表达（t41 起无彩色/字号/文字标层级规则，风味开启时番号升级为中文序数层级名）、剩余时间悬浮提醒（export 纯函数） |
-| 21 | `mile.mjs` | **行动·里程碑**：条件 + 解锁时间 +「这说明…」+ 深链；Def 是代码常量、Hit 记录进云（export 纯函数） |
-| 22 | `network.mjs` | **知识网络**（一级模块）：Canvas 2D/3D 关系图。2D 为「前置深度环 × 章节扇区」径向布局，3D 为球面力导向 + 透视投影；显著度 = 入度 + 前置后代数；关系按 `REL_TAG_META.vizColor` 着色、有向边画箭头、对称边虚线；悬停高亮邻居、点击跳 `jumpToCard`、图例过滤、章节筛选、2D/3D 切换与自转；纯函数在 `BEGIN/END TESTABLE network` 块（`tests/network.test.mjs`） |
-| 23 | `actions.mjs` | 事件总线 `handleAction`、主题/抽屉/学科下拉、导入导出、`initApp`；键盘刷卡：Space/Enter 显示答案、1-4 评分、←/→ 切卡（learn→goback/gofront，wrong→wgoback/wgofront，输入框焦点不触发） |
+| 2 | `relations.mjs` | 中央关系词表、方向与类型语义、关系校验（export） |
+| 3 | `importance.mjs` | 读取并解释静态重要度表，不在浏览器重算 |
+| 4 | `app.mjs` | IIFE 开头、`VERSION`、`CHANGELOG` 数组、`bootKatex` / `splitAnswerBlocks`（卡面分段） |
+| 5 | `fsrs-core.mjs` | FSRS-6 公式层：权重 `FW`、R(t,S)、间隔、D/S 更新（export 供对拍） |
+| 6 | `sched.mjs` | 学习/重学/复习步进状态机 `applySchedRating`（知识卡；export） |
+| 7 | `interleave.mjs` | 交错/辨析聚类 `interleaveRelated`（export） |
+| 8 | `question.mjs` | 所有知识卡统一的自由回忆题面与完整答案路径（export） |
+| 9 | `queues.mjs` | 重点队列、来源权重、重要度纳入与本地队列偏好（export） |
+| 10 | `construct.mjs` | 初学建构会话与阶段推进，只落本地状态（export） |
+| 11 | `store.mjs` | 学科切换、DB 读写、sanitize、导入导出、自建卡/覆盖 |
+| 12 | `backup.mjs` | 完整设备备份、旧格式预览、两份存储核对、恢复保障与同步暂停（export 备份核心） |
+| 13 | `render.mjs` | `renderTex` / `renderProse` / KaTeX 与代码块 `~~~` |
+| 14 | `learn.mjs` | **共享学习核心**（文件名易误导）：会话键、掌握度/毕业、评分 `applyRating`、记忆模块 `memoryBox`、`renderApp`/`renderSubnav`/`renderDock` 壳层 |
+| 15 | `browse.mjs` | **知识卡学习页 + 卡面编辑**（易误导）：`buildSession`/`renderLearn`/`renderLearnCard`/`doRate`、内置卡编辑弹窗 |
+| 16 | `wrong.mjs` | 错题本（录入、重做、浏览、统计）；错题调度 export |
+| 17 | `quiz.mjs` | **帮助 + 浏览列表 + 自测**（易误导）：`renderHelp` / `renderBrowse` / `renderQuiz` |
+| 18 | `bank.mjs` | **题库 POC**：真题浏览（范围恒等于全局学科选择器；题型/知识点/难度（≥）/年份·卷**四组自绘下拉** + 关键字筛选）与详情、徽标「院校 · 年度 · 题号」、选项 (A)–(D) 与「答案：X」标识、一键入错题；徽标/标签/筛选器选项/选项/答案一律经 `texEl`（KaTeX）渲染；数据读 `window.BANK.<subj>`（export 纯函数 `bank*`） |
+| 19 | `settings.mjs` | 设置、更新日志 UI |
+| 20 | `stats.mjs` | 统计、负载预测、考试日展望（export） |
+| 21 | `map.mjs` | 原理页（学习科学 + 认知科学）+ 知识图谱 |
+| 22 | `home.mjs` | **Today 主页**：当前科知识卡和错题分别直达；其他有到期任务的学科分列直达；习惯·专注摘要、全库统计、里程碑、快捷入口、学科网格和每日精选 |
+| 23 | `sync.mjs` | GitHub 云同步合并 `mergeDb`/`runSync`（export） |
+| 24 | `act.mjs` | **行动·计划**：WOOP 主干（P=如果-那么，外部提示并入障碍）、RSIP 设计手册帮助（export 纯校验可测） |
+| 25 | `habit.mjs` | **行动·习惯树**：RSIP 层级/每日检查/组 minK/内化/强化（export `evaluateHabitDay` 等） |
+| 26 | `focus.mjs` | **行动·专注链**：CTDP 神圣座位 `#N`/下必为例/预约 15 分/侦查/继位；四级（unit→group→corps→army）严格逐级归属、番号最小空缺复用、层级由**树杈引导 + 番号 + 名称**表达（t41 起无彩色/字号/文字标层级规则，风味开启时番号升级为中文序数层级名）、剩余时间悬浮提醒（export 纯函数） |
+| 27 | `mile.mjs` | **行动·里程碑**：条件 + 解锁时间 +「这说明…」+ 深链；Def 是代码常量、Hit 记录进云（export 纯函数） |
+| 28 | `network.mjs` | **知识网络**（一级模块）：Canvas 2D/3D 关系图。2D 为「前置深度环 × 章节扇区」径向布局，3D 为球面力导向 + 透视投影；显著度 = 入度 + 前置后代数；关系按 `REL_TAG_META.vizColor` 着色、有向边画箭头、对称边虚线；悬停高亮邻居、点击跳 `jumpToCard`、图例过滤、章节筛选、2D/3D 切换与自转；纯函数在 `BEGIN/END TESTABLE network` 块（`tests/network.test.mjs`） |
+| 29 | `actions.mjs` | 事件总线 `handleAction`、主题/抽屉/学科下拉、导入导出、`initApp`；键盘刷卡：Space/Enter 显示答案、1-4 评分、←/→ 切卡（learn→goback/gofront，wrong→wgoback/wgofront，输入框焦点不触发） |
 
 **知识网络（T210 / T211）**：`src/network.mjs` 不新增静态数据，运行时读 `DATA` + `REL` 建图；节点指标 `netMetrics`（入度/前置深度/后代数 → score）、关联拆分 `netRelations`（入边/出边，自环剔除）、布局 `netLayout2D`（径向）/`netLayout3D`（球面力导向）、投影 `netProject3D` 均为纯函数；画布层只做绘制与交互。
 
@@ -127,6 +133,14 @@ flowchart LR
 **键隔离红线**：`athena_act_v1` / `athena_habit_groups_v1` / `athena_focus_v1` / `athena_mile_v1` 一律**不得**写入 `*_formula_srs_v1`（云同步、导入导出亦只认学习库键）。
 
 IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失则回退 IDB。写入走 `saveDB` → 100ms 合并 `flushSave`。规范化（`normalizeDB`）会补默认字段、拒收 NaN、修远期 due、删孤儿卡，并以 `saveDB(true)` 回写（**不**刷新 `updatedAt`，避免污染云同步新旧判断）。
+
+## 完整备份与恢复（`backup.mjs`）
+
+- 设置页的数据与同步栏提供完整设备备份；原单科及全部科目备份入口保留，导入统一先预览再确认。
+- 格式、覆盖键与恢复语义见 `DATA_SCHEMA.md` 的导出格式；业务数据仍留在各自本地键，不改变云同步边界。
+- 恢复先等待正在执行的同步完成，再结算当前学习计时、落盘并排空延迟备用存储写入；恢复期间禁止旧内存保存、定时重绘和新的同步任务写回。
+- IndexedDB 同一事务写入学习库镜像与恢复前副本。随后替换本地存储，逐键核对两份存储，再标记完成；失败回退，启动时先处理未完成恢复，再加载学习库。
+- 完成后重新载入以清除各模块内存缓存，自动同步保持暂停；设置页显示核对摘要并可下载恢复前副本。备份与副本不包含同步账号凭据。
 
 ## 云同步（`sync.mjs`）
 
@@ -173,10 +187,10 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - **结构**：`src/quiz.mjs` 的 `BEGIN/END TESTABLE quiz core helpers` 纯函数块（配置净化、筛题、组卡、判定、报告、日志聚合、候选、入队），其后是接 DB 与 DOM 的适配层、配置面板与视图。纯函数一律穿过适配层读写 `DB`，所以测试可脱离浏览器对拍。
 - **四维配置**：`count`（1–50）/ `cats`（章节）/ `diff`（**知识卡难度标签 ★1–★5**：`QUIZ_DIFF_MIN = 1`、`QUIZ_DIFF_MAX = 5`；缺省空档位 `QUIZ_DEFAULT_DIFF = 3`）/ `mastery`（掌握度 %，0–100）；按来源（知识卡 `cards` / 错题 `wrong`）分别落 `DB.settings.quizCfg.{cards,wrong}`，读写即 `storeQuizCfg` 的不动点（见 `DATA_SCHEMA.md`）。
 - **难度口径（t19 起）**：`diff` 取知识卡星标——`quizStarNorm` 与 `learn.mjs` 的 `starText` 同规则；知识卡走 `quizCardCandidates` 的 `starOf`，错题取关联卡 `wrongs[].linked[0]` 的星标、未关联按 `QUIZ_DEFAULT_DIFF` 兜底（`quizWrongCardCandidates`）。FSRS 记忆难度 D **既不参与筛选、也不在卡面展示**；配置页难度行写作「难度范围（★）」+ 提示「知识卡难度标签（★1–★5，取自卡片星标）」，报告筛选范围行同口径。
-- **知识卡自测（现行）**：`quizBuildCardQueue(entries, cfg, rnd)` 只抽卡、不生成题面 / 选项；渲染时 `renderQuizCardQuestion` 用 `buildQuestion()` 取题面与答案，与学习页共用同一条提问路径。流程 = 正面 → 独立回忆 → 翻面看全 → 四档自评（Again / Hard / Good / Easy）。**独立测试会话**：不写 `DB.cards` / revlog / 今日复习计数，不改 FSRS 参数、不改到期时间。
-- **Again → 重点队列**：`quizBuildCardReport` 只把 `r === 0` 收进 `weakIds`；`finishQuiz` 经 `quizActiveAdd(..., 'quiz')` 用 `queueAdd(source:'wrong', weight: SOURCE_WEIGHT.wrong, from:'quiz')` 写入 `athena_active_queue_v1`，**不新增来源档位**、不改四档权重。`activeQueueSeen` 故意保持旧值，交给 `renderLearn` 的 `syncActiveQueueForUI` 把新卡并入 deck；学习页评分后 `doRate` 自动出队。
-- **错题自测（卡片形式）**：`quizWrongCardCandidates` 抽错题元数据 → `quizBuildCardQueue` → `renderQuizWrongCardQuestion` 正面题面、翻面解析 / 巧解、四档自评（不会 / 思路错 / 算错 / 会做对）。不会 / 思路错：同题回炉一次（`quiz.retryIds` 去重）并 `quizEnqueue` + `markCardDueNow` 提前到期；可选 `linked` 知识点卡经 `quizActiveAdd(..., 'quiz-wrong:<wid>')` 入重点队列。报告 = 完全做对率 / 四档分布 / 章节 / 用时 / 回炉与补卡。
-- **报告**：知识卡 = 自评回忆率（良好 + 简单）/ 四档分布 / 章节表现 / 用时 / Again 清单；错题 = 完全做对率（会做对）/ 四档分布 / 章节表现 / 用时 / 回炉与提前到期 / 补卡清单。
+- **知识卡自测**：与学习页共用 `buildQuestion()`。首答遗忘先记录日志，卷尾最多回炉两次；回炉结束通过 `settleQuizCard()` 结算一次。连续三次遗忘或提前结束尚未完成的回炉，按遗忘结算；未作答卡不评分。到期推过评分日结束时，存储层保留这一合法排期。
+- **首答报告**：总数、四档分布、章节表现及自评回忆率只取首答；回炉结果单列。日志形状见 `DATA_SCHEMA.md`，流程见 `MODULES.md` §2。
+- **错题自测**：不会 / 思路错回炉一次并在收尾时提前到期，可选关联知识点入重点队列；不改记忆参数、不写评分日志。
+- **本地恢复**：`athena_quiz_session_v1:<科目>:<来源>` 保存会话。刷新后进入自测即可恢复；来源和科目隔离。评分库先落盘、会话快照后落盘；恢复旧快照时，已更新过的卡不重放排期。报告以会话固定时间戳去重。
 - **未到期卡的「立即重学」入口在 `browse.mjs`（不在 `quiz.mjs`）**：`browseRelearnEligible(c)` 判 `review`/`learning`/`relearning` 且 `due` 在未来；`decorateBrowseRelearn(list)` 给每张合格卡补一行 `⏰ 立即重学`（原定时间提示 + 提前复习不重置记忆历史），并包装 `buildBrowseList` 使初级视图与局部重绘都走同一路径；装饰抛错时只丢入口，绝不让浏览列表整体崩掉。
 
 ## 题库（`bank.mjs` · POC）
@@ -241,15 +255,9 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 | `node --test tests/…` | FSRS 对拍、交错、调度状态机、错题、同步、预测、习惯/专注/里程碑、题库、自测、构建产物（`package.json` 的 `test` 脚本列全 22 个文件，含 `tests/map.test.mjs`、`tests/card-content.test.mjs`、`tests/queue-order.test.mjs`、`tests/queue-prereq.test.mjs`、`tests/render-bullets.test.mjs`） | 改调度/同步/题库/自测/构建 |
 | `node --test tests/bank.test.mjs`（题库答案护栏） | 数学三非卡片派生题（**385 条** = 选择题 148 + 填空/解答 237）的答案被悄悄改写（选择题字母不一致 / 填空与解答题结论锚点丢失）、新增 math3 题没同步补进期望表、选择题选项数不为 4 | 改 `data/bank_math3.js` 或增删 math3 题 |
 
-**版本七处（现行 2.4.3）**：
-- 应用源：`VERSION` 在 `src/app.mjs:8`（`const VERSION = '2.4.3';`）；`CHANGELOG` 数组开在 `src/app.mjs:11`、`v` 首条在 `src/app.mjs:12`。
-- 缓存戳：`index.html:11-13` 的 `manifest.webmanifest` / `icons/favicon.png` / `icons/apple-touch-icon.png` 三处 `?v=91`（须一致；`style.css` 无戳）。
-- 离线缓存：`VERSION` 在 `sw.js:5`（`ms3-v130`）——与应用版本是两套体系，不作强相等判定，但每次发版须手动 +1（`tools/check_version.mjs` 只发提示、不判失败）。
-- 元数据：`version` 在 `package.json:3` 与 `src-tauri/tauri.conf.json:4`（均 `2.4.3`）。
-- 日志与规则：`CHANGELOG.md` 首条 `## v2.4.3（2026-11）`（全 128 条，由 `tools/changelog.mjs` 生成）；枚举七处见 `tools/check_version.mjs:6-12`、内部一致性规则见 `tools/check_version.mjs:16-18`。
-- 产物：`app.js` 与 `dist/` 由唯一权威构建（T116 / t43）同步——文档任务不跑 `npm run build`、不改版本七处。
+**版本与生成物**：版本位置、构建方式及检查命令以 `BUILD.md` 为准；应用版本、缓存版本和资源缓存戳由对应检查核对。
 
-**题库答案护栏（t30 起 · 第一波终值）**：`tests/fixtures/bank-answer-manifest.json` 是一份**人工逐题转录**的数学三期望答案表（`_meta.provenance` 明确「手工转录、不得由脚本从数据生成」；`_meta.sources` **18 份来源册**、`evidence` **10 条**含 `backup/scratch/bank-fix2/text/*.txt:行`），**385 条期望 = `kind: 'choice'` 148 条记字母 + `kind: 'fill'` 237 条记源解析末式/关键结论锚点**（与 `BANK.math3` 的全部非卡片派生题一一对应）。守卫在 `tests/bank.test.mjs:731-771`（口径注释 `:726-730`），三条断言：① 期望表 id 集合与 `BANK.math3.questions`（`origin !== 'card'`）的 id 集合 `deepEqual`（新增/删除题必须显式补表，否则转红）；② `choice` → `assert.equal(options.length, 4)` 且正文答案字母（`letterOf()`，`:717` 三条正则，与界面侧 `bankChoiceLetter`（`src/bank.mjs:513`）同口径）与期望表一致；③ `fill` → `assert.equal(options.length, 0)` 且 `answer` 含期望锚点（`indexOf(want.anchor) >= 0`）。负向对照（改 1 题字母 / 改锚点必红；仅内容类改动放行）见 `backup/scratch/bank-fix2/`，独立复核见 `backup/scratch/verify-vision2/t31-report.md`。**边界**：期望表只覆盖 math3 线（385 条）；`econ` 179 条 / `stats` 173 条手写真题的答案尚无人工转录表，卡片派生题（math3 169 / econ 161 / stats 201）改由「卡片例题逐题同源」对拍块把关（`tests/bank.test.mjs:97`（stats，期望由 `cardEntryIds` 现算）/`:594-686`（math3 + econ，期望值表 `T49_CARDS` `:581`）），扩表属 2.2.0 后续批次（见 `docs/refs/2.2.0-PLAN.md` §1.2 Q4c/Q6）。 **T160/T161（2.2.2）**：统计科做题面整治后卡片派生题 167 → **201**、真题侧 90 → **170**，三科派生合计 **544**、真题侧合计 **525**；`tests/bank.test.mjs` 的 `cardRows` / `yearRows` 与 `MIN_QUESTIONS.stats` 已同批上调（510→544 / 445→525 / 257→330），题库总量 **1069 题**。
+**题库答案护栏**：`tests/fixtures/bank-answer-manifest.json` 为数学三人工核对的答案期望表，`tests/bank.test.mjs` 检查题目集合、选择题字母与非选择题答案锚点。微观、统计的独立人工答案期望表待后续内容批次补齐。
 
 完整闸门命令、版本七处与「改 X 跑 Y」见 [`docs/BUILD.md`](BUILD.md)。
 

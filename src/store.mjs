@@ -156,8 +156,9 @@
       });
     });
   }
+  const idbPendingWrites = new Set();
   function idbSet(key, value) {
-    return idbOpen().then(function (db) {
+    const write = idbOpen().then(function (db) {
       return new Promise(function (resolve, reject) {
         const tx = db.transaction('kv', 'readwrite');
         tx.objectStore('kv').put(value, key);
@@ -165,6 +166,14 @@
         tx.onerror = function () { reject(tx.error); db.close(); };
       });
     }).catch(function () {});
+    idbPendingWrites.add(write);
+    write.then(function () { idbPendingWrites.delete(write); });
+    return write;
+  }
+
+  async function prepareStoreForBackup() {
+    if (idbBackupTimer) { clearTimeout(idbBackupTimer); idbBackupTimer = null; }
+    await Promise.all(Array.from(idbPendingWrites));
   }
 
   // ===== BEGIN TESTABLE pref scope helpers =====
@@ -535,7 +544,11 @@
       if (typeof c.stab === 'number' && !isFinite(c.stab)) delete c.stab;
       if (typeof c.diff === 'number' && !isFinite(c.diff)) delete c.diff;
       if ((c.state === 'learning' || c.state === 'relearning')) {
-        if (badDue || c.due > Date.now() + 3600000) c.due = Date.now();
+        // 自测回炉可推至评分日结束后一分；这条合法排期不按损坏数据拉回今天。
+        const quizEnd = new Date(c.lastR);
+        quizEnd.setHours(23, 59, 59, 999);
+        const quizDeferred = Number.isFinite(c.lastR) && c.due === quizEnd.getTime() + 60000;
+        if (badDue || (c.due > Date.now() + 3600000 && !quizDeferred)) c.due = Date.now();
       } else if (c.state === 'review' && badDue) {
         c.due = Date.now();
       }
@@ -695,6 +708,7 @@
   let saveKeepTimestamp = false; // 本次落盘是否保留原 updatedAt（加载时的规范化回写不算数据修改）
   let idbBackupTimer = null;
   function flushSave() {
+    if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
     if (!DB || !saveDirty) return; // 无待写内容：不落盘、不刷新时间戳（纯刷新页面不应冒充数据修改）
     saveDirty = false;
     saveFlushScheduled = false;
@@ -717,6 +731,7 @@
   }
   // keepTimestamp=true：加载时的规范化回写，保留原 updatedAt（不算数据修改）
   function saveDB(keepTimestamp) {
+    if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
     saveKeepTimestamp = !!keepTimestamp;
     saveDirty = true;
     if (saveFlushScheduled) return;

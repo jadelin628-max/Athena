@@ -907,6 +907,15 @@ mark.hl {
 .map-modal-close:hover { background: var(--accent-weak); color: var(--text); }
 
 /* 版本号 */
+.backup-dialog { width: min(640px, calc(100vw - 32px)); max-height: 86vh; overflow: auto; box-sizing: border-box; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.backup-dialog::backdrop { background: rgba(16, 20, 38, .5); }
+.backup-summary { width: 100%; border-collapse: collapse; font-size: 14px; }
+.backup-summary th, .backup-summary td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+.backup-summary th:not(:first-child), .backup-summary td:not(:first-child) { text-align: right; }
+.backup-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.backup-result:empty { display: none; }
+.backup-result { overflow-wrap: anywhere; }
+
 .app-version { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; padding-bottom: 6px; opacity: .8; }
 
 /* 常见陷阱 */
@@ -3663,3 +3672,49 @@ body.net-fauxfull .network-view { position: fixed; inset: 0; z-index: 120; }
    保留可滚动与圆角，只压缩内边距；公式本身仍居中。 */
 .kx-block { padding: 8px 14px; margin: 10px 0; }
 .kx-block .katex-display { margin: 2px 0; }
+
+/* 今日入口：先看当前任务，再浏览其他科目和行动摘要。 */
+.home-wrap { gap: 18px; }
+.home-greet h2 { font-size: clamp(22px, 2.3vw, 28px); }
+.home-hero {
+  display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
+  gap: 22px; padding: clamp(20px, 3vw, 30px); color: var(--text);
+  background: linear-gradient(135deg, var(--card) 0%, color-mix(in srgb, var(--accent) 9%, var(--card)) 100%);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  box-shadow: var(--shadow-sm); cursor: default;
+}
+.home-hero-main { min-width: min(100%, 220px); }
+.home-hero-eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .06em; margin-bottom: 8px; }
+.home-hero-title { margin: 0 0 7px; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; }
+.home-hero-summary { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.home-hero-actions, .home-due-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.home-task-button {
+  min-height: 44px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
+}
+.home-task-button:hover { border-color: var(--accent); color: var(--accent); }
+.home-task-button.is-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.home-task-button.is-primary:hover { filter: brightness(.93); }
+.home-task-button:focus-visible, .home-act-block:focus-visible, .home-card:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.home-all-clear { margin: -4px 0 0; color: var(--muted); font-size: 14px; }
+.home-due-row { cursor: default; flex-wrap: wrap; }
+.home-due-row:hover { border-color: var(--border); }
+.home-due-actions { margin-left: auto; justify-content: flex-end; }
+.home-due-actions .home-task-button { min-height: 40px; padding: 8px 10px; font-size: 12px; }
+.home-panel-title { font-size: 14px; letter-spacing: .01em; }
+.home-kpis .stat-kpi strong { font-size: 20px; }
+/* 学习和错题的主要操作保持一致的尺寸与焦点状态。 */
+.learn-wrap .controls .btn, .learn-wrap .retry-controls .btn,
+.learn-wrap .verdict-controls .btn { min-height: 44px; border-radius: 10px; }
+.learn-wrap .rating .btn { min-height: 44px; border-radius: 10px; }
+.learn-wrap .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .home-wrap { gap: 14px; }
+  .home-hero { align-items: stretch; gap: 16px; padding: 20px; }
+  .home-hero-actions { width: 100%; }
+  .home-hero-actions .home-task-button { flex: 1 1 145px; }
+  .home-due-row { align-items: flex-start; }
+  .home-due-actions { width: 100%; margin-left: 0; justify-content: flex-start; }
+}

@@ -49,6 +49,50 @@
     return out;
   }
 
+  // 源题标签只作可选补卡候选，不改变错题记录及关联卡的调度。
+  function wrongKnowledgeIds(w) {
+    const ids = [];
+    const add = function (id) {
+      if (DATA.some(function (f) { return f.id === id; }) && ids.indexOf(id) < 0) ids.push(id);
+    };
+    ((w && w.linked) || []).forEach(add);
+    const live = wrongLiveView(w);
+    const source = live.bid && wrongBankQuestion(live.bid);
+    ((source && source.tags) || []).forEach(function (tag) {
+      const parts = bankTagParts(source.subject || currentSubjectId, tag);
+      if (parts.subject === currentSubjectId) add(parts.id);
+    });
+    return ids;
+  }
+
+  function wrongEnsureBank() {
+    const sid = currentSubjectId;
+    const hasSource = Object.values((DB && DB.wrongs) || {}).some(function (w) {
+      return w && Array.isArray(w.linked) && w.linked.some(function (id) { return String(id).indexOf('bank:') === 0; });
+    });
+    if (!hasSource) return false;
+    if (!bankSubjectLoadable(sid) || bankData(sid)) return false;
+    return bankEnsureSubject(sid, function () {
+      wrongBankIndex = null;
+      if (currentSubjectId === sid && currentModule === 'wrong') renderApp();
+    });
+  }
+
+  function wrongRenderQuestion(node, live, showAnswer) {
+    renderTex(node, live.q || '（无题面）');
+    if (live.bid && !live.live) node.appendChild(el('p', 'muted', '题库原题暂不可用，显示保存的题干；选择题选项可能不完整。'));
+    if (!live.options) return;
+    const list = el('div', 'bank-options wrong-options');
+    live.options.forEach(function (opt, i) {
+      const letter = 'ABCD'[i];
+      const row = el('div', 'bank-option' + (showAnswer && letter === live.letter ? ' is-answer' : ''));
+      row.appendChild(el('span', 'bank-option-letter', '(' + letter + ')'));
+      row.appendChild(texEl('span', 'bank-option-text', opt));
+      list.appendChild(row);
+    });
+    node.appendChild(list);
+  }
+
   // 回溯源题：切到题库并展开该题（bank.mjs 的 bankOpenFromWrong 负责跨科切换与定位）
   function openWrongSource(wid) {
     const w = DB.wrongs && DB.wrongs[wid];
@@ -228,7 +272,7 @@
       if (!id || ids.indexOf(id) >= 0 || !DATA.some(function (f) { return f.id === id; })) return;
       ids.push(id);
     };
-    const linked = (w && w.linked) || [];
+    const linked = wrongKnowledgeIds(w);
     linked.forEach(push);
     const lc = linkCandidatesOf(currentSubjectId);
     linked.forEach(function (id) {
@@ -308,6 +352,10 @@
   // 来源模式由 currentModule === 'wrong' 派生，错题版只是换一套候选（错题）与题面方向。
 
   function renderWrongLearn() {
+    if (wrongEnsureBank()) {
+      document.getElementById('app').appendChild(el('p', 'muted', '正在加载题库中的错题内容…'));
+      return;
+    }
     wrongBankIndex = null;
     const app = document.getElementById('app');
     const total = Object.keys(DB.wrongs || {}).length;
@@ -348,9 +396,9 @@
     //（浏览位置停在已重做题上时仍可回看，← 可从完成页退回最后一题）
     if (wrongFrontier >= wrongDeck.length && wrongPos >= wrongFrontier) {
       const wrap = el('div', 'center-card');
-      wrap.appendChild(el('h2', null, '错题本轮完成'));
+      wrap.appendChild(el('h2', null, '当前没有待重做的错题'));
       wrap.appendChild(illus('wrong-done'));
-      wrap.appendChild(el('p', 'muted', '本轮错题已做完——按排期到期的错题会自动重现。'));
+      wrap.appendChild(el('p', 'muted', '到期的错题会自动出现在这里；新加入的错题通常从次日开始重做。'));
       app.appendChild(wrap);
       return;
     }
@@ -414,19 +462,7 @@
     const live = wrongLiveView(w);
     const cardEl = el('div', 'card');
     const qBox = el('div', 'front');
-    renderTex(qBox, live.q);
-    // 选择题：题库有选项就一并显示，错题本里也能看到完整题面（原来只剩题干，选项全丢）
-    if (live.options) {
-      const ol = el('div', 'bank-options wrong-options');
-      live.options.forEach(function (opt, i) {
-        const letter = 'ABCD'[i];
-        const row = el('div', 'bank-option' + (letter === live.letter ? ' is-answer' : ''));
-        row.appendChild(el('span', 'bank-option-letter', '(' + letter + ')'));
-        row.appendChild(texEl('span', 'bank-option-text', opt));
-        ol.appendChild(row);
-      });
-      qBox.appendChild(ol);
-    }
+    wrongRenderQuestion(qBox, live, view.answer);
     cardEl.appendChild(qBox);
 
     // 翻面一次显示完整答案（题库联动时用源题的最新答案）。
@@ -455,12 +491,13 @@
       cardEl.appendChild(srcBar);
     }
     cardEl.appendChild(wrongNotesBox(wid, view.answer ? '' : ' hidden'));
-    if (w.linked && w.linked.length) {
+    const knowledgeIds = wrongKnowledgeIds(w);
+    if (knowledgeIds.length) {
       // 关联知识点会在题面上直接告知「考什么」；只在显示解析（已完成独立尝试）
       // 或完成重提取后才展开；回看已重做题同样展开。
       const rb = el('div', 'rel-box' + (view.rel ? '' : ' hidden'));
       rb.appendChild(el('div', 'mini-label', '关联知识点'));
-      w.linked.forEach(function (id) {
+      knowledgeIds.forEach(function (id) {
         const f = DATA.find(function (x) { return x.id === id; });
         if (!f) return;
         const chip = texEl('button', 'chip rel-chip', f.title);
@@ -722,6 +759,10 @@
   }
 
   function renderWrongBrowse() {
+    if (wrongEnsureBank()) {
+      document.getElementById('app').appendChild(el('p', 'muted', '正在加载题库中的错题内容…'));
+      return;
+    }
     wrongBankIndex = null;
     const app = document.getElementById('app');
     const ids = Object.keys(DB.wrongs || {});

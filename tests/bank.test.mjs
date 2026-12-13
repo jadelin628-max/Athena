@@ -55,6 +55,58 @@ const SUBJECTS = sandbox.window.SUBJECTS;
 
 const BANKS = ['math3', 'econ', 'stats'];
 
+test('数三极限真题：三倍角与二阶余项推导保持正确', () => {
+  const qs = BANK.math3.questions;
+  const q1 = qs.find(q => q.id === 'm3-2011-1');
+  const q15 = qs.find(q => q.id === 'm3-2011-15');
+  // 与题面所需恒等式独立数值对拍，防止把倍角展开中的系数写错。
+  for (const x of [0.13, -0.2, 0.7]) {
+    assert.ok(Math.abs(3 * Math.sin(x) - Math.sin(3 * x) - 4 * Math.sin(x) ** 3) < 1e-12);
+  }
+  assert.ok(q1.answer.includes('4\\sin^3x'));
+  assert.ok(q15.answer.includes('x+o(x^2)'));
+  assert.ok(q15.tags.includes('lim06') && q15.tags.includes('tay02'));
+  assert.ok(!q15.tags.includes('tay01') && !q15.tags.includes('lim07'));
+  const q2 = qs.find(q => q.id === 'm3-2011-2');
+  assert.ok(q2.tags.includes('ext01'));
+  assert.ok(!q2.tags.includes('lim01'));
+});
+
+test('题库审订：级数题的反例、比较判别与选项保持一致', () => {
+  const q = id => BANK.math3.questions.find(x => x.id === id);
+  const a = n => (2 + (-1) ** n) / n ** 2;
+  assert.ok(a(4) > a(3), '收敛级数反例必须确实不是单调递减');
+  assert.ok(q('m3-2013-4').answer.includes('a_4=3/16>a_3=1/9'));
+  assert.ok(q('m3-2015-4').options[0].includes('3^n'));
+  assert.ok(q('m3-2015-4').answer.includes('1/3<1'));
+  assert.ok(q('m3-2015-4').answer.includes('2/\\ln(2m)'));
+  assert.ok(q('m3-2019-4').answer.includes('|u_nv_n|'));
+  assert.ok(q('m3-2019-4').answer.includes('n|u_n|'));
+  assert.ok(!q('m3-2019-4').answer.includes('u_{n-1}'));
+});
+
+test('题库审订：矩阵奇异情形逐一比较右端，统计极端观测的区间端点正确', () => {
+  const q = BANK.math3.questions.find(x => x.id === 'm3-2022-6');
+  assert.ok(q.answer.includes('右端对应分量分别为 $2,4$'));
+  assert.ok(q.answer.includes('第一、二行相同'));
+  assert.ok(q.answer.includes('第一、三行相同'));
+  const st = BANK.stats.questions.find(x => x.id === 'st-2020-7');
+  assert.ok(st.answer.includes('$p_U=1$'));
+  assert.ok(st.answer.includes('$p_L=(\\alpha/2)^{1/(2n)}$'));
+  assert.ok(!st.answer.includes('功效低于精确法'));
+});
+
+test('题库关联：实对称矩阵、判敛与垄断要素需求关联到实际用到的知识', () => {
+  const q = (sid, id) => BANK[sid].questions.find(x => x.id === id);
+  assert.ok(q('math3', 'm3-2013-6').tags.includes('ln06'));
+  assert.ok(q('math3', 'm3-2016-4').tags.includes('ext15'));
+  const econ = q('econ', 'ec-2006-14');
+  assert.ok(econ.tags.includes('rv14'));
+  assert.ok(!econ.tags.includes('rv15'), '产品垄断不应套用完全竞争产品市场的要素需求');
+  for (const id of ['mk30', 'mk34', 'mk31']) assert.ok(!econ.tags.includes(id));
+  assert.ok(econ.answer.includes('不能断定边际收益产品严格递减'));
+});
+
 // ---------------------------------------------------------- 期望值一律从数据派生（t25）
 // t19 逐题溯源审计后：移除 m3-2019-6（题干实为 2013 年第 5 题、题源标注不实）与 m3-2019-13
 // （矩阵元素在来源文字层不可还原）→ math3 14 / econ 15 / stats 16 = 45，
@@ -678,9 +730,7 @@ test('数据文件不得硬编码题型星级（避免频率被人工固化）',
   for (const sid of BANKS) {
     const bank = BANK[sid];
     for (const t of bank.types) assert.equal(t.star, undefined, sid + ' 题型 ' + t.key + ' 不应带 star 字段');
-    const src = read('data/bank_' + sid + '.js');
-    const starCount = (src.match(/star:/g) || []).length;
-    assert.equal(starCount, bank.questions.length, sid + ' 数据文件里 star 出现次数应等于题数（仅题目难度）');
+    assert.ok(bank.questions.every(q => Number.isFinite(q.star)), sid + ' 每道题应有难度星级');
   }
 });
 
@@ -903,7 +953,8 @@ test('数据加载契约（T180）：题库按需加载、首屏 defer、sw.js �
   }
   assert.match(bank, /function bankEnsureData\(onDone\)/, 'bank.mjs 必须按需注入题库脚本');
   assert.match(bank, /bankLoadAttempted/, '按需加载必须只尝试一次，避免某文件缺失时死循环');
-  assert.equal((html.match(/<script defer src=/g) || []).length, 31, '28 个学科 + link_candidates.js + importance.js + app.js 都要 defer');
+  assert.equal((html.match(/<script defer src=/g) || []).length, JSON.parse(read('content/manifest.json')).subjects.length + 4, '学科、索引、原理数据及 app 都要 defer');
+  assert.ok(html.includes('<script defer src="data/principles.js"></script>') && sw.includes("'./data/principles.js'"), '原理数据应随应用离线加载');
   assert.ok(!html.includes('data/bank_skeletons.js') && !sw.includes('bank_skeletons.js'),
     '骨架表已从首屏与离线清单移除');
   assert.match(sw, /const VERSION = 'ms3-v\d+';/, 'sw.js VERSION 必须是合法的 ms3-vN 缓存戳');

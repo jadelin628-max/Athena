@@ -123,7 +123,7 @@
 
     const ov = el('div', 'stat-overview');
     const kpi = function (label, val, unit) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label + (unit || ''))); ov.appendChild(c); };
-    kpi('专注时长', fmtStudyMs(studyMs), '');
+    kpi('应用前台时长', fmtStudyMs(studyMs), '');
     kpi('新学', n, ' 张');
     kpi('复习', r, ' 张');
     kpi('错题重做', w, ' 道');
@@ -132,7 +132,7 @@
     kpi('掌握度变化', deltaTxt, '');
     box.appendChild(ov);
     box.appendChild(el('p', 'muted', (function () {
-      let base = '窗口：近 ' + days + ' 天。学习时长自 v1.16.0、新学/复习/错题分类计数自 v1.17.0 起记录，更早时段的聚合不完整。';
+      let base = '窗口：近 ' + days + ' 天。应用前台时长包含页面可见期间，并非专注链完成时长；时长自 v1.16.0、新学/复习/错题分类计数自 v1.17.0 起记录，更早时段的聚合不完整。';
       if (n + r > 0) base += ' 遗忘率 = 「再来一次」÷ 总评分——FSRS 期望保留率 90%，约 10% 为设计工作点（偏高=挫败区，偏低=间隔偏保守）。';
       return base;
     })()));
@@ -378,7 +378,7 @@
       qov.appendChild(qkpi('入队张数', qWin.queued + ' 张'));
       qCard.appendChild(qov);
       qCard.appendChild(el('p', 'muted', '全部历史：' + qAll.n + ' 次 · ' + qAll.totalQ + ' 张 · 自评正确率 ' + (qAll.acc == null ? '—' : qAll.acc + '%') + '（知识卡 ' + qAll.byMode.cards.n + ' 次 / 错题 ' + qAll.byMode.wrong.n + ' 次）'));
-      qCard.appendChild(el('p', 'muted', '知识卡自测：抽卡自评，回忆率＝良好＋简单；只有「再来一次」的卡进入学习页重点队列。错题自测：按不会 / 思路错 / 算错 / 会做对自评；不会 / 思路错回炉并提前到期，可选关联知识点卡入重点队列。两者都不写评分日志、不改 FSRS 参数。'));
+      qCard.appendChild(el('p', 'muted', '知识卡自测：抽卡自评，回忆率＝良好＋简单；只有「再来一次」的卡进入学习页重点队列。错题自测：按不会 / 思路错 / 算错 / 会做对自评；不会 / 思路错回炉并提前到期，可选关联知识点卡入重点队列。知识卡首答与回炉分别统计；遗忘卡按回炉最终结果结算。错题自测不写评分日志。新记录只按首答计数，历史记录保留原统计口径。'));
     }
     wrap.appendChild(qCard);
     if (qAll.n) {

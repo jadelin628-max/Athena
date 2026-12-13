@@ -4509,11 +4509,13 @@
       const fromId = inhSel.value;
       modal.remove();
       focusApply(function (s) {
-        return focusCreateMainChain(s, {
+        const result = focusCreateMainChain(s, {
           mode: mode,
           fromChainId: mode === 'inherit' ? fromId : null,
           seatNote: note.value
         }, Date.now());
+        if (result.ok && result.chain) result.state.activeId = result.chain.id;
+        return result;
       }, '已创建主链');
     });
     const cancel = el('button', 'btn', '取消');

@@ -35,6 +35,7 @@
   }
 
   function handleAction(action, arg) {
+    if (typeof deviceBackupLocked !== 'undefined' && deviceBackupLocked) return;
     switch (action) {
       case 'nav':
         closeDrawer();
@@ -373,11 +374,7 @@
       case 'importjson': {
         pickJsonFile(function (text) {
           try {
-            importDB(text);
-            buildSession(0);
-            currentView = 'learn';
-            renderApp();
-            toast('导入成功');
+            previewDeviceBackup(text);
           } catch (err) {
             toast(err.message || '导入失败');
           }
@@ -393,22 +390,24 @@
       case 'importall': {
         pickJsonFile(function (text) {
           try {
-            let data;
-            try { data = JSON.parse(text); } catch (e) { throw new Error('不是有效的 JSON 文件'); }
-            const n = importAllSubjects(data);
-            if (n === 0) throw new Error('文件中没有可导入的科目');
-            loadDBAsync().then(function () {
-              buildSession(0);
-              currentView = 'learn';
-              renderApp();
-              toast('已导入全部科目（' + n + ' 个）');
-            });
+            previewDeviceBackup(text);
           } catch (err) {
             toast(err.message || '导入失败');
           }
         });
         break;
       }
+      case 'exportdevice':
+        exportDeviceBackup().catch(function (err) { toast(err.message || '备份导出失败'); });
+        break;
+      case 'importdevice':
+        pickJsonFile(function (text) {
+          try { previewDeviceBackup(text); } catch (err) { toast(err.message || '无法读取备份'); }
+        });
+        break;
+      case 'backupbefore':
+        downloadDeviceRecoveryBackup().catch(function (err) { toast(err.message || '无法下载恢复前副本'); });
+        break;
       case 'resetall':
         if (confirm('确定要清空全部学习进度吗？（知识卡与错题的记忆安排、统计一并归零，便于重新测试）')) {
           DB.cards = {};
@@ -604,6 +603,7 @@
   // 配合合并式同步（sync.mjs mergeDb），多端同时打开不会互相覆盖
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
+    if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
     const c = syncCfg();
     if (c.enabled && syncConfigured() && Date.now() - (c.lastSyncAt || 0) > 5 * 60000) {
       runSync().catch(function () {});
@@ -753,18 +753,23 @@
       } else if (badge) badge.remove();
     }
   }
-  function switchSubject(id) {
-    if (id === currentSubjectId || !setSubject(id)) return;
+  function switchSubject(id, destination) {
+    if (id === currentSubjectId || !subjectList()[id]) return;
+    // 先保存旧科待写数据，避免切科后写入目标科的键。
+    if (typeof flushSave === 'function') flushSave();
+    if (!setSubject(id)) return;
     const target = id;
     // 题库跟随全局学科（t17）：切学科前记住是否正停留在题库，加载完成后原样回到题库看新学科题目
     const wasBank = (typeof currentView !== 'undefined' && currentView === 'bank');
     resetSessionState(); // 统一会话重置（deck/浏览过滤/导图/错题队列一次清干净）
-    currentModule = 'cards';
+    const nextView = destination === 'wrong' ? 'wrong' : (wasBank ? 'bank' : 'learn');
+    currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
     loadDBAsync().then(function () {
       // 竞态防护：等待期间用户又切到了别的学科时，放弃这次过期的加载结果
       if (currentSubjectId !== target) return;
       if (!loadSession()) buildSession(0);
-      currentView = wasBank ? 'bank' : 'learn';
+      currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
+      currentView = nextView;
       renderApp();
     });
   }
@@ -975,7 +980,8 @@
   }
 
   // ---------------- 启动 ----------------
-  function initApp() {
+  async function initApp() {
+    const backupRecovered = await recoverDeviceBackupOnBoot();
     applyTheme();
     // T190 第 6 条：沉浸模式也归入全局外观偏好，启动时按保存值恢复，不再只在本次会话内有效。
     if (typeof loadAppearance === 'function' && loadAppearance().immersive) {
@@ -986,17 +992,27 @@
     try { saved = localStorage.getItem(SUBJECT_KEY); } catch (e) {}
     setSubject(saved);
     migrateLegacy();
-    loadDBAsync().then(function () {
+    return loadDBAsync().then(function () {
       if (!loadSession()) buildSession(0);
       currentView = 'home'; // 启动落仪表盘主页；「继续学习」一键进入上次学科
       currentModule = 'cards';
       renderApp();
+      if (backupRecovered) toast('上次恢复未完成，已回退到恢复前数据');
       setTimeout(maybeShowCountdownPopup, 350);
       setTimeout(autoSyncOnLaunch, 1200); // 启动自动同步（等首屏渲染完成后再联网比对）
     });
   }
 
-  initApp();
+  initApp().catch(function (err) {
+    const app = document.getElementById('app');
+    app.textContent = err.message || '数据加载失败，请重新载入后重试';
+    const retry = el('button', 'btn primary', '重新载入');
+    retry.addEventListener('click', function () { location.reload(); }); app.appendChild(retry);
+    const backup = el('button', 'btn', '下载恢复前副本');
+    backup.addEventListener('click', function () {
+      downloadDeviceRecoveryBackup().catch(function (error) { toast(error.message || '副本暂不可用，请稍后重试'); });
+    }); app.appendChild(backup);
+  });
   bootKatex(0);
 
   // ---------------- 自检钩子（?selftest=1 时全量渲染校验，供 tools/check_render.mjs 使用；正常使用零影响） ----------------

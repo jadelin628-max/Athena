@@ -531,7 +531,7 @@
       kind: 'learn',
       rule: function (s) { return mileFlag(s, 'learn', 'allClearToday'); },
       hint: '全库无待复习，且今天确实学过',
-      meaning: '这说明今天可以安心收工——该做的都做完了。',
+      meaning: '这说明目前到期的知识卡和错题已完成，之后到期的任务会再出现。',
       go: 'learn'
     }
   ];
@@ -787,7 +787,7 @@
       if (typeof subjectList === 'function') {
         const reviewDates = {};
         const dayReviews = {};
-        let totalDue = 0, totalToday = 0;
+        let totalDue = 0, totalWrongDue = 0, totalToday = 0;
         Object.keys(subjectList() || {}).forEach(function (sid) {
           let db = null;
           try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
@@ -806,6 +806,10 @@
             snap.learn.subjectsCleared += 1;
           }
           totalDue += due;
+          Object.keys(db.wrongs || {}).forEach(function (id) {
+            const w = db.wrongs[id];
+            if (w && w.state === 'review' && w.due && w.due <= t) totalWrongDue += 1;
+          });
           const daily = (db.log && db.log.daily) || {};
           Object.keys(daily).forEach(function (d) {
             const v = Number(daily[d]) || 0;
@@ -815,8 +819,8 @@
               dayReviews[d] = (dayReviews[d] || 0) + v;
             }
           });
-          const todayCount = Number(daily[today]) || 0;
-          totalToday += todayCount;
+          const detail = (db.log && db.log.detail && db.log.detail[today]) || {};
+          totalToday += Object.values(detail).filter(function (v) { return Number(v) > 0; }).length;
           const study = (db.log && db.log.studyTime) || {};
           Object.keys(study).forEach(function (d) {
             const mins = Math.round((Number(study[d]) || 0) / 60000);
@@ -827,7 +831,7 @@
           if (dayReviews[d] > snap.learn.maxDailyReviews) snap.learn.maxDailyReviews = dayReviews[d];
         });
         snap.learn.reviewStreak = mileConsecutiveStreak(reviewDates, today);
-        snap.learn.allClearToday = (totalDue === 0 && totalToday > 0);
+        snap.learn.allClearToday = (totalDue === 0 && totalWrongDue === 0 && totalToday > 0);
       }
     } catch (e) {}
 

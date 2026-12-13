@@ -83,7 +83,7 @@
     // 「今天已学习 X 张」按去重卡片统计（DB.log.detail 记录每个卡 id 只出现一次），而不是每次评分累加
     const det = (DB.log && DB.log.detail && DB.log.detail[t]) || null;
     if (det && typeof det === 'object') {
-      const keys = Object.keys(det).filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
+      const keys = Object.keys(det).filter(function (id) { return Number(det[id]) > 0 && DATA.some(function (f) { return f.id === id; }); });
       return keys.length;
     }
     return (DB.log && DB.log.daily && DB.log.daily[t]) || 0;
@@ -192,7 +192,7 @@
     return s;
   }
   function scheduleText(c) {
-    if ((c.state === 'learning' || c.state === 'relearning')) return '再作答几次（答「简单」）后进入间隔记忆';
+    if ((c.state === 'learning' || c.state === 'relearning')) return '这张卡会按学习安排再次出现，请按实际回忆情况评分';
     return '间隔 ' + c.ivl + ' 天后再复习';
   }
   function masteryDeltaText() {

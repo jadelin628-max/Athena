@@ -33,9 +33,9 @@
 
 **重要度按科目类型分权重**（T237）：`data/importance.js` 现在覆盖全部 28 科，每科带 `g`（acad / skill / lang / hobby）与 `w`（该科实际权重）。学业·有题库沿用五维（真题 30% / PageRank 30% / 关联 15% / 类型 15% / 章节 10%）；其余科目没有「考频」这一维，按性质重新分配——学业·无题库 38/15/15/32、技能 36/14/20/30（程序卡权重 1.0）、语言 30/15/15/40、兴趣 45/20/15/20。预置签名 `seedSigOf()` = 关系表 `relSig` + 重要度签名 `imp:<张数>:<最高分>`，两者任一变化即重排；没有关系精简表的 25 科只靠 `imp` 签名，不再因为「读不到候选表」而永远不预置。
 
-**知识卡自测的 Again** 复用 `wrong` 的最高权重 4 入队（条目 `from: 'quiz'` 溯源），**不新增来源档位**、不改四档权重；只有 Again 入队，Hard / Good / Easy 只记自测报告。**错题自测的关联知识点卡**同样以 `wrong` 权重 4 入队（条目 `from: 'quiz-wrong:<错题 id>'`），只有用户勾选的卡入队，不选也能继续。知识卡自测不写 `DB.cards` / revlog / 到期时间；错题自测不改 `stability` / `difficulty` / `lapses` / revlog，只会把「不会 / 思路错」的错题 `due` 提前（`markCardDueNow`）。入队后在学习页按正常评分，评分后由 `doRate` 出队。
+**知识卡自测的首答 Again** 复用 `wrong` 的最高权重 4 入队（`from: 'quiz'`），不新增来源档位。首答与回炉分开统计，日志与结算规则见 `MODULES.md` §2。回炉完成的卡今天不再重复复习，但重点身份保留，到期后仍优先安排。**错题自测的关联知识点卡**同样以 `wrong` 权重 4 入队（`from: 'quiz-wrong:<错题 id>'`），只有用户勾选的卡入队；错题的不会 / 思路错通过 `markCardDueNow()` 提前到期，不改记忆参数。
 
-- `data/link_candidates.js` 的精简表仍保留 `relSig`，只作为「关系是否变化」的签名：`activeQueueEnsure()` 在签名变化时重算重要度条目，`activeQueueReseed()` 可随时重算，两者都**保留用户手动条目**（`user` / `wrong`）。不再按入度预置 foundation，也不再读候选分数。评分后该卡出队，用户自选的「加入重点 / 移出重点」写同一份本地状态。
+- `data/link_candidates.js` 的精简表仍保留 `relSig`，只作为「关系是否变化」的签名：`activeQueueEnsure()` 在签名变化时重算重要度条目，`activeQueueReseed()` 可随时重算，两者都**保留用户手动条目**（`user` / `wrong`）。不再按入度预置 foundation，也不再读候选分数。评分后保留重点身份，用户自选的「加入重点 / 移出重点」写同一份本地状态。
 - **`prioritizeActive(deck, activeIds, start)`**：在 `surfaceDue()` / `reorderQueue()` 之后压实 `athena_active_queue_v1` 的优先级，重排后 `saveSession()` 落盘。
 - **只落本地**，不进 `DB.cards` / 云同步载荷 / FSRS 输入；不影响卡片数量、`F()` 签名、校验基线。
 

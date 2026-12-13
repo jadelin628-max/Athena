@@ -75,7 +75,7 @@ tag 词表只在 `src/relations.mjs` 的 `REL_TAG_META` 定义，每个 tag 声�
 
 1. **交错练习**：`src/interleave.mjs` 的 `buildClusters()` 只用 `discrimTagMap()` 返回的对称辨析 tag 做并查集聚类，簇内相邻出现；其余 tag 不进簇，避免方法母卡 / 理论母卡击穿簇上限。
 2. **重点队列**：T232 起只保留「错题 / 重要度 / 自选」三条来源，foundation 与 exam 两条按入度 / 考频预置的自动路径已停用。`data/link_candidates.js` 的候选分数不再入队，只留 `relSig` 作为关系变化签名；`seededSig` 变化时重算重要度条目并保留手动条目（见 `QUEUES.md` §2）。`src/queues.mjs` 的 `queueRelInDegree()` 仍按中央表口径统计入度，供审计与关系建议使用。
-3. **知识网络可视化（准备中）**：中央表为每个 tag 提供 `vizColor`，补镜像后的双向图与边上的 `src` 溯源字段已就绪；`src/map.mjs` 目前仍是**章节树 + 列表式关联 chip**，节点-边网络图尚未实现。新功能应直接以 `REL` 为边集、按 tag 的 `symmetric` 决定画无向线或有向箭头，并在图例里说明 `前置` 的「后继 → 前置」方向。
+3. **知识网络可视化**：`src/network.mjs` 提供 2D、3D 和树状视图，使用当前学科活动卡与 `REL` 关系边。支持章节与关系过滤、节点定位、全屏及详情查看；中央表提供关系语义与颜色，图例说明「后继 → 前置」方向。网络是查阅与探索入口，不生成卡片内容、不修改调度。
 
 ## 4. 相关静态表（数据形状见 DATA_SCHEMA.md）
 

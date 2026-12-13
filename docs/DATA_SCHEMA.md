@@ -3,7 +3,14 @@
 > 现行设计原则以 [`docs/PRINCIPLES.md`](PRINCIPLES.md) 为唯一活口径；应用领域总索引见 [`AGENTS.md`](../AGENTS.md) §2。本文件只保留**现行数据形状**。
 > 历史派单、实测基线与过程记录不作为现行依据，也不在本文留痕。
 
-> 写卡、改科、动 DB 字段前读本文。事实源：`data/*.js` 的 return 形状 + `src/store.mjs` 的 `defaultCard` / `defaultWrongCard` / `normalizeDB`。渲染写法见文末「渲染文本约定」；算法见 `QUEUES.md` / `PRINCIPLES.md` §5；内容范围见本文「内容范围与编写口径」。
+> 写卡、改科、动 DB 字段前读本文。静态内容的唯一维护源是 `content/` 下的 JSON；运行时数据形状与 `src/store.mjs` 的 `defaultCard` / `defaultWrongCard` / `normalizeDB` 共同构成事实源。渲染写法见文末「渲染文本约定」。
+
+## 内容维护与生成
+
+- `content/subjects/<科目>.json` 保存学科元数据、知识卡、关系、例题、陷阱、口诀和帮助；`content/banks/<科目>.json` 保存题型和真题；`content/principles.json` 保存原理条目。`content/manifest.json` 登记学科和题库。
+- 使用 UTF-8 编辑 JSON；公式中的反斜杠遵循 JSON 转义（例如 `\\sin`）。编辑前按项目约定备份，保留已有科目、卡片和题目 ID，避免既有学习记录失去对应。
+- `npm run build` 将 JSON 生成 `data/<科目>.js`、`data/bank_<科目>.js`、`data/principles.js`，再构建应用及桌面目录。生成脚本只供离线浏览器读取，**不要直接编辑**；`npm run build:check` 和 `npm run check` 检查内容与产物是否一致。
+- 用户进度、错题、设置与行动数据仍由应用本地存储和既有同步机制管理，不与静态内容 JSON 混写。内容迁移不会重置学习数据。
 
 ## 内容范围与编写口径
 
@@ -34,9 +41,9 @@
 
 ---
 
-## 学科模块形状（`data/<file>.js`）
+## 学科模块形状（`content/subjects/<科目>.json`）
 
-每个文件注册 `window.SUBJECTS.<id> = (function () { … return {…} })();`。
+构建后每个运行时脚本注册 `window.SUBJECTS.<id>`；下列字段与 JSON 数据一致。
 
 ### return 字段
 
@@ -111,19 +118,18 @@
 
 **仅真实真题**；无真题不配例题；一道真题可跨卡复用。
 
-### 文件头惯例
+### 学科登记
 
-- 大文件用 `const R = String.raw` + `R\`…\`` 写含反斜杠/TeX 的正文。
-- 工厂：`const F = (id, cat, title, front, back) => ({ id, cat, title, front, back });`
-- `index.html` 与 `tools/check_data.mjs` 的 `FILES` 列表都登记了全部数据文件——**新增学科要改两处**。
+- 运行时卡片仍通过五参工厂 `F(id, cat, title, front, back)` 生成，另保留可选的 `ctype` / `archived` 字段。
+- 新增学科需要更新 `content/manifest.json`、`index.html`、`sw.js`、数据校验清单和学科图标映射；运行构建及数据检查。
 
 当前 28 科 id：`math3 econ stats politics en corp inv music poem py mon fsa sishu acct clang cppl java js rust ai social jp kr fr es wujing xingce shenlun`。
 
 > **公考两科（2.3.0 新增）**：`xingce`（行政职业能力测验 / 行测）与 `shenlun`（申论）均 `group:'acad'` / `kind:'qa'`，按用户裁定**暂不配 `EXAMPLE`，也不建 `bank_*.js` 题库**。卡片层无独立标签字段：关联走 `REL`、常见陷阱走 `PITFALL`、技巧口诀走 `MNEM`、考查方式走 `META[id][1]`，且只给重点与易混卡配（覆盖约 30–50%）。内容按国考/省考通用大纲与主流备考共识编写，不引教材页码、不编政策文号与年份数据。
 
-## 题库数据（`data/bank_*.js` · `window.BANK`）
+## 题库数据（`content/banks/*.json` → `window.BANK`）
 
-题库是**独立于学科数据**的第二套静态内容：`data/bank_math3.js` / `data/bank_econ.js` / `data/bank_stats.js`，各自写入 `window.BANK.<subj>`（与 `window.SUBJECTS.<id>` 并列，互不污染），读取方是 `src/bank.mjs`。**T180 起首屏不再加载**：`index.html` 已移除对应脚本，改由 `bankEnsureData()` 首次进入题库时并行动态注入；`sw.js` 的 `APP_ASSETS` 仍预缓存三者。新增题库文件要同改 `BANK_SUBJECT_ORDER` 与 `sw.js`。
+题库独立于学科知识卡维护；构建产物 `data/bank_<科目>.js` 写入 `window.BANK.<subj>`，由 `src/bank.mjs` 按需加载，`sw.js` 预缓存以支持离线使用。新增题库需更新内容清单、`BANK_SUBJECT_ORDER` 和 `sw.js`。
 
 ### 顶层形状
 
@@ -266,17 +272,21 @@
 | `mastery` / `metrics` | 当日快照 |
 | `newIntro` | `{ ids: string[] }` **已引入新卡并集**（非「今日」；今日引入数在 `counts[date].intro`） |
 
-`revlogs` 单条（`pushRevlog`）：`{ t, cid, r, st, ivl, k }`——时间戳 / 卡 id / 评分 1–4 / 评分前状态编码（new=0, learning=1, review=2, relearning=3）/ 本次间隔 / 类型 `k`：知识卡 `'k'`、错题重做 `'w'`。对齐 FSRS 优化器复习日志。
+`revlogs` 单条（`pushRevlog`）：`{ t, cid, r, st, ivl, k }`——时间戳 / 卡 id / 评分 1–4 / 评分前状态编码（new=0, learning=1, review=2, relearning=3）/ 本次间隔 / 类型 `k`：知识卡 `'k'`、错题重做 `'w'`、知识卡自测 `'q'`。对齐 FSRS 优化器复习日志。
 
 `quiz` 单条（`quizSaveRecord`）：`{ t, mode, total, correct, pct, ms, msAvg, predicted, gap, verdict, byCat, weak, queued, diff, mastery, cats }`——本场开始时刻 / 来源 `'cards' | 'wrong'` / 题数 / 答对 / 正确率 % / 总用时 ms / 每题均时 / 预测掌握度 % / 差距 `pct - predicted` / 档位 / 逐章 `[{ c, n, ok }]` / 表现差入队 id / 入队张数 / 本场配置（难度区间＝知识卡星标 ★1–★5 · 掌握度区间 · 章节；`diff` 记的是**本场筛选区间**，历史记录保留写入当时的旧值、不被迁移回写）。
 
 - **存储层只校验、不解释**：`storedQuizRecordValid` 只要求「普通对象且 `t` 为有限数」（时间戳是云同步去重键），其余字段一律原样保留——存储层二次解释只会在将来加字段时静默丢数据。
 - 加载与导入两条路径都过 `storeQuizRecords`：非法元素**单独丢弃**（不整块清空）、逐条深拷贝（导入后不与来源共享引用）、超限只留最新。
 
+新自测报告追加 `reportVersion: 2`、`plannedCount`、`unanswered`、`retryCount`、`retryCards`、`retryRecovered`。知识卡的 `total/correct/pct/byCat/counts` 只统计首答；回炉次数与恢复张数单列。`t` 使用会话固定记录时间，重复收尾不重复落账。旧记录不改写。
+
+自测会话保存在本地键 `athena_quiz_session_v1:<科目>:<cards|wrong>`，形状为 `{ v: 1, savedAt, session }`；不进入学习库或云同步。会话包含题目进度、首答/回炉标记、待结算卡和完成报告。恢复时校验题目存在性、容器、评分与索引，损坏快照不恢复。
+
 ### normalizeDB 自愈规则（读旧数据必知）
 
 - 缺字段补默认；数值字段非有限 → 丢弃/拒收。
-- 学习/重学卡 `due` 缺失或写到 >1h 之后 → 改为「即刻到期」。
+- 学习/重学卡 `due` 缺失或写到 >1h 之后 → 改为「即刻到期」；自测结算精确推至评分日结束后一分的合法排期保留。
 - 静态 `DATA` 中已不存在的 `cards` id → 删除（孤儿）。
 - 规范化回写 **保留** 原 `updatedAt`。
 
@@ -332,6 +342,19 @@
 |---|---|
 | 单科 | `{ format: 'formula-memory', version: 2, subject, db }` |
 | 全科 | `{ format: 'athena-all-backup', version: 1, subjects: { [sid]: db } }` |
+| 完整设备 | `{ format: 'athena-device-backup', version: 1, exportedAt, appVersion, storage: { [key]: string } }` |
+
+### 完整设备备份与恢复
+
+- `storage` 白名单以 `src/backup.mjs` 的 `deviceBackupKeys()` 为准：各科学习库、学习会话、两类自测会话；行动、习惯检查、习惯组、专注、里程碑；全局学习偏好、外观、建构、重点队列及移出偏好、错因、视图与学习过程记录。
+- 值为原键存储的字符串（JSON 容器在校验后规范化序列化）；学习库业务字段完整透传，保留自测日志来源 `q`、零新卡上限和自建内容等。导出前先落盘，并优先采用较新的 IndexedDB 学习库。
+- `athena_sync` 同步账号配置、缓存、无关站点键及恢复控制记录不进入文件；不从文件恢复这些键。完整备份的恢复替换全部白名单项，文件中缺少的对应项清除。
+- 旧单科、全部科目、裸学习库或科目映射只替换对应学科，并清除这些科目的旧学习/自测会话；行动、全局设置与其他科目保留。未知格式、版本、科目、键或非法容器拒绝，预览不写入恢复数据。
+- 预览显示备份时间、范围、学习库/已开始学习卡/错题/评分记录/自测报告/WOOP/习惯/专注单元/里程碑与本地设置会话数量，并与本机比较；确认后才恢复。
+- IndexedDB 的 `kv` 中 `athena_device_restore_v1` 保存唯一一份恢复保障记录：`{ v: 1, phase, at, keys, beforeLocal, beforeMirror, pauseBefore, receipt }`。`phase` 为 `applying / complete / rolled-back`，该记录不进入备份文件或云同步。替换本地数据前必须先持久保存副本与目标学习库镜像；核对失败回退两份存储；启动发现 `applying` 时先继续回退，失败则停止加载数据。
+- 完整恢复要求 IndexedDB 可用；恢复前副本建立失败时不覆盖本地数据。完成后的核对摘要保留在 `receipt`，恢复前副本可单独下载。
+- 本地控制键 `athena_backup_restore_in_progress_v1` 标记尚未完成的恢复，不进入备份或云同步。恢复中断且 IndexedDB 暂不可读、保障记录缺失或不可识别时，启动停止加载数据并提供重试及下载恢复前副本入口；已完成或已回退的恢复仅清理遗留标记。
+- 本地控制键 `athena_backup_sync_pause_v1` 表示恢复后的自动同步暂停，不进入备份或云同步。手动同步全部成功，或用户重新开启自动同步时解除暂停；同步凭据保持本机原值。
 
 ## 渲染文本约定（卡面）
 

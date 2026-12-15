@@ -116,8 +116,11 @@
     };
   }
 
+  let focusUidSerial = 0;
   function focusUid(prefix) {
-    return (prefix || 'fc') + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    // 同一毫秒内批量创建时，序号避免随机值碰撞；随机部分仍区分不同页面会话。
+    focusUidSerial += 1;
+    return (prefix || 'fc') + '_' + Date.now() + '_' + Math.floor(Math.random() * 4294967296) + '_' + focusUidSerial;
   }
 
   function focusClampMinutes(v) {

@@ -1908,6 +1908,29 @@ test('focusNextSeq / focusMaxSeq：同层最小空缺，sanitize 收敛历史计
   assert.equal(focusNextSeq(focusDefaultState(), 'group'), 1);
 });
 
+test('同一时刻随机数相同时，连续创建编制仍使用不同标识', () => {
+  const originalNow = Date.now;
+  const originalRandom = Math.random;
+  try {
+    Date.now = () => 123456;
+    Math.random = () => 0.42;
+    let st = focusSetPlanMode(focusDefaultState(), true).state;
+    const parent = focusCreateOrg(st, { level: 'corps', name: 'C' }, NOW);
+    assert.equal(parent.ok, true);
+    st = parent.state;
+    const first = focusCreateOrg(st, { level: 'group', name: 'G1', parentId: parent.org.id }, NOW);
+    assert.equal(first.ok, true, first.reason);
+    st = first.state;
+    const second = focusCreateOrg(st, { level: 'group', name: 'G2', parentId: parent.org.id }, NOW);
+    assert.equal(second.ok, true, second.reason);
+    assert.equal(new Set([parent.org.id, first.org.id, second.org.id]).size, 3);
+    assert.deepEqual([first.org.seq, second.org.seq], [1, 2]);
+  } finally {
+    Date.now = originalNow;
+    Math.random = originalRandom;
+  }
+});
+
 test('删除编制后同层复用最小空缺号：级联删除同时回收多级', () => {
   let st = focusSetPlanMode(focusDefaultState(), true).state;
   const c = focusCreateOrg(st, { level: 'corps', name: 'C' }, NOW);

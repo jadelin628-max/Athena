@@ -542,7 +542,8 @@ function importanceDetail(id, sid) {
   const CHANGELOG = [
     { v: '2.7.0-alpha.2', date: '2026-12', items: [
       'Linear 风格界面成为应用的唯一界面，首页、学习和行动页面无需额外参数即可使用。',
-      '保留旧测试网址及已安装主屏幕应用的启动兼容，学习记录、行动数据和外观偏好继续沿用。'
+      '保留旧测试网址及已安装主屏幕应用的启动兼容，学习记录、行动数据和外观偏好继续沿用。',
+      '修复同一时刻批量创建专注链编制时，随机标识可能碰撞并导致创建失败的问题。'
     ] },
     { v: '2.7.0-alpha.1', date: '2026-12', items: [
       '推出 Linear 风格实验界面：重新设计首页、学习卡片、题库、统计、设置与行动页面，并改进手机与横屏布局；在网址后添加 ?ui=linear 可进入测试。',
@@ -17425,8 +17426,11 @@ function bankDetailNode(q) {
     };
   }
 
+  let focusUidSerial = 0;
   function focusUid(prefix) {
-    return (prefix || 'fc') + '_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    // 同一毫秒内批量创建时，序号避免随机值碰撞；随机部分仍区分不同页面会话。
+    focusUidSerial += 1;
+    return (prefix || 'fc') + '_' + Date.now() + '_' + Math.floor(Math.random() * 4294967296) + '_' + focusUidSerial;
   }
 
   function focusClampMinutes(v) {

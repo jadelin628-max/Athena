@@ -45,7 +45,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (!health || health.service !== 'athena-content-editor' || !health.ready) throw error;
       console.log('内容编辑服务已在运行。');
     }
-    console.log('Athena 本机预览：http://127.0.0.1:8080/index.html?ui=linear');
+    console.log('Athena 本机预览：http://127.0.0.1:8080/');
     console.log('设置 → 数据与同步 → 本机内容编辑器。结束时按 Ctrl+C。');
   } catch (error) {
     preview.close(); editor.close();

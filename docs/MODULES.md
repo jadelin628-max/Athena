@@ -20,7 +20,7 @@
 
 ## 2. 统计页与学习路径分流
 
-实验界面的趋势图在标题旁显示最新值与实际记录范围；没有记录时明确显示暂无数据，未来负载单独标为预测。
+趋势图在标题旁显示最新值与实际记录范围；没有记录时明确显示暂无数据，未来负载单独标为预测。
 
 统计页仅展示当前学科的数据，按概览、自测、预测、趋势、日历与分布切换，切换支持键盘。学习卡的记忆信息展示掌握度和调度状态；已有复习状态时展示可提取性、稳定性与难度，评分记录默认折叠。
 
@@ -44,7 +44,7 @@
   theme: 'light'|'dark', immersive: true|false, sidebarCollapsed: true|false }
 ```
 
-- `sidebarCollapsed` 记录实验界面桌面侧栏的展开状态，旧数据默认展开；中等屏幕自动收起及其临时展开不覆盖桌面偏好。
+- `sidebarCollapsed` 记录桌面侧栏的展开状态，旧数据默认展开；中等屏幕自动收起及其临时展开不覆盖桌面偏好。
 - **不按科目、不进云同步**。`loadAppearance()` / `saveAppearance()` / `appearanceSanitize()` 负责运行时偏好读取、写入和净化；实验入口在渲染前只读预取侧栏状态以避免闪动。旧档无该键时从 `prefGet('cardBadges')` 与旧 `THEME_KEY` 迁移。
 - `applyTheme()` 以该键为真源，旧主题键只作兼容写入；`initApp()` 按 `immersive` 恢复沉浸模式。顶栏主题按钮、沉浸按钮、Esc 退出、设置页开关**全部**写 `saveAppearance()`，不出现第二处直接改主题偏好的路径。
 - `cardBadges` 已从 `PREF_OVERLAP_KEYS` 移出，不再有本课 / 全局作用域；`prefDefaults()` / `prefSanitizeGlobal()` 里保留该键只为迁移旧存档。
@@ -57,7 +57,7 @@ graduated / freshNew / goal / lapses / todayWrong / wrongDue / wrongAvg / wrongT
 ```
 
 - `STATS_TAG_DEFAULT` 7 项、`STATS_TAG_MINIMAL = ['todayReviewed','due']`。
-- `statsTagsShown()` / `statsTagOn()` 是学习页与错题页统计条的**唯一读取口径**；数据由 `statsTagValues()` 统一生成，视觉上以图标、简短名称和数值排列，可通过横向滚动或“查看更多数据”按钮查看，完整含义保留在读屏说明和悬停提示中。设置页 `#stats-tag-config` 逐项勾选并提供两个预设，实验学习页从卡片的更多操作进入，默认界面保留数据条设置按钮。实验界面根据屏宽和选中项数自动选择单行或双行；可用触摸、箭头按钮或键盘切换，在数据条上的手势不会触发卡片翻页。
+- `statsTagsShown()` / `statsTagOn()` 是学习页与错题页统计条的**唯一读取口径**；数据由 `statsTagValues()` 统一生成，视觉上以图标、简短名称和数值排列，可通过横向滚动或“查看更多数据”按钮查看，完整含义保留在读屏说明和悬停提示中。设置页 `#stats-tag-config` 逐项勾选并提供两个预设，学习页可从卡片的更多操作进入。数据条根据屏宽和选中项数自动选择单行或双行；可用触摸、箭头按钮或键盘切换，在数据条上的手势不会触发卡片翻页。
 
 ### 卡面标签 `cardBadges`
 

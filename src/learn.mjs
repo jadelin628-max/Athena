@@ -590,7 +590,7 @@
       // 键盘收起动画尚未结束时，即使输入框失焦也避免弹窗跳动。
       if (!modal && root.hasAttribute('data-modal-viewport')) modal = document.querySelector('.map-modal');
       const shrunk = view.height > 0 && window.innerHeight - view.height > 100;
-      if (root.dataset.ui !== 'linear' || !modal || !shrunk || view.scale > 1.05) {
+      if (!modal || !shrunk || view.scale > 1.05) {
         root.removeAttribute('data-modal-viewport');
         ['top', 'left', 'width', 'height'].forEach(function (k) { root.style.removeProperty('--modal-vv-' + k); });
         return;
@@ -713,7 +713,7 @@
       ? [['wrong', '重做'], ['wrongQuiz', '自测'], ['wrongBrowse', '浏览'], ['wrongStats', '统计']]
       : currentModule === 'act'
         ? [['actFocus', '专注链'], ['actPlan', '计划'], ['actHabit', '习惯树'], ['actHelp', '帮助']]
-        : [['learn', document.documentElement.dataset && document.documentElement.dataset.ui === 'linear' ? '卡片' : '学习'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '向导']];
+        : [['learn', '卡片'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '向导']];
     const icons = currentModule === 'wrong'
       ? { wrong: 'wrong', wrongQuiz: 'pencil', wrongBrowse: 'search', wrongStats: 'chart' }
       : currentModule === 'act'
@@ -793,7 +793,7 @@
     }).filter(Boolean).forEach(function (m) {
       const b = el('button', 'dock-btn' + (shellId === m.id ? ' active' : ''));
       b.appendChild(icon(m.icon));
-      b.appendChild(document.createTextNode(m.id === 'home' && document.documentElement.dataset.ui === 'linear' ? '今日' : m.label));
+      b.appendChild(document.createTextNode(m.id === 'home' ? '今日' : m.label));
       b.setAttribute('data-shell', m.id);
       b.setAttribute('data-action', m.action);
       b.setAttribute('data-arg', m.arg);

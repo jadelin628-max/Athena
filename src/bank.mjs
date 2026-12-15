@@ -947,10 +947,10 @@ var bankSelectOpen = null; // 同一时刻只展开一个下拉（{field, trigge
 var bankSelectDismissBound = false;
 var bankKeyboardReturnKey = null;
 
-// 实验外观的弹层按可见空间选择向上或向下，并避开吸顶导航与底栏。
+// 弹层按可见空间选择向上或向下，并避开吸顶导航与底栏。
 function bankPositionSelect(trigger, menu) {
   if (typeof window === 'undefined' || typeof document === 'undefined' ||
-      !document.documentElement || !document.documentElement.dataset || document.documentElement.dataset.ui !== 'linear' ||
+      !document.documentElement ||
       !trigger || !menu || !trigger.getBoundingClientRect || !menu.style) return;
   var view = window.visualViewport;
   var top = view ? view.offsetTop : 0;

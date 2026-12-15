@@ -30,7 +30,7 @@
 | `npm run check:backup` | 完整备份、预览取消、恢复、旧格式、写入失败回退与启动恢复的真实浏览器检查 | 改备份 / 恢复 / 存储边界后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:editor` | 隔离副本下的内容编辑、公式预览与移动端浏览器检查 | 改本机内容编辑器后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:home` | 首页当前科与跨科任务入口、错题完成提示和移动布局 | 改首页或切科跳转后（Node ≥22，需 Chrome/Edge） |
-| `npm run check:linear` | 实验界面的首页任务状态、收起侧栏、学习与评分、题库筛选/重试/返回位置、错题闭环、行动计时、移动布局和离线重新打开 | 改实验样式或应用壳层后（Node ≥22，需 Chrome/Edge） |
+| `npm run check:linear` | 现行界面的首页任务状态、收起侧栏、学习与评分、题库筛选/重试/返回位置、错题闭环、行动计时、移动布局和离线重新打开 | 改界面样式或应用壳层后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:experience` | 独立浏览器实际点击学习、题库、错题、行动、外观和手机控件，覆盖旋转、模拟安全区与短视口 | 改导航、数据条或行动悬浮层后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:wrong-flow` | 从真实题库加入错题、刷新、自测、回炉、报告、补卡与重做的完整界面检查 | 改题库 / 错题 / 自测连接后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:quiz` | 真实浏览器自测首答 / 回炉 / 提前结束 / 刷新恢复 / 手机宽度检查 | 改自测界面与结算后（Node ≥22，需 Chrome/Edge） |

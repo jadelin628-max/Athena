@@ -52,9 +52,9 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 
 ## 版本
 
-当前 **v2.7.0-alpha.1**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 **v2.7.0-alpha.2**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
-新版界面可通过 [Linear 实验界面](https://jadelin628-max.github.io/Athena/?ui=linear) 测试；不带参数时仍使用原有界面。两种界面使用相同的本地学习数据。本机内容编辑器需要在项目所在电脑启动，不能直接在静态网站上修改仓库内容。
+[打开 Athena](https://jadelin628-max.github.io/Athena/) 即可使用 Linear 风格界面；旧测试网址与已安装主屏幕应用仍可使用，学习数据继续保留。本机内容编辑器需要在项目所在电脑启动，不能直接在静态网站上修改仓库内容。
 
 ## 许可证
 

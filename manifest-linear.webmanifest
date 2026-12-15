@@ -1,6 +1,6 @@
 {
-  "name": "Athena · 实验界面",
-  "short_name": "Athena 试用",
+  "name": "Athena · 考研知识点记忆",
+  "short_name": "Athena",
   "description": "把考点拆成卡片，抽一张、背一张、对一张。基于主动回忆与间隔重复的考研记忆工具（数三 / 微观 / 统计 / 政治）",
   "lang": "zh-CN",
   "start_url": "./index.html?ui=linear",

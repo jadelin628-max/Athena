@@ -636,7 +636,7 @@
     else t = localStorage.getItem(THEME_KEY) || 'light';
     document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute('content', t === 'dark' ? (document.documentElement.dataset.ui === 'linear' ? '#191B21' : '#191D26') : '#FFFFFF');
+    if (themeColor) themeColor.setAttribute('content', t === 'dark' ? '#191B21' : '#FFFFFF');
   }
   document.getElementById('themeToggle').addEventListener('click', function () {
     const cur = document.documentElement.getAttribute('data-theme');
@@ -647,9 +647,8 @@
     applyTheme();
   });
 
-  // 实验侧栏只改变布局；偏好沿用现有的全局外观键并随设备备份。
+  // 侧栏只改变布局；偏好沿用现有的全局外观键并随设备备份。
   function setupLinearSidebar() {
-    if (document.documentElement.dataset.ui !== 'linear') return;
     const toggle = document.getElementById('sidebarCollapse');
     const sidebar = document.getElementById('sidebar');
     if (!toggle || !sidebar) return;
@@ -981,7 +980,7 @@
 
   function cmdItems() {
     return [
-      { label: document.documentElement.dataset.ui === 'linear' ? '今日' : '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
+      { label: '今日', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
       { label: '学习 · 知识卡', hint: 'learn', run: function () { currentModule = 'cards'; currentView = 'learn'; renderApp(); } },
       { label: '学习 · 浏览', hint: 'browse', run: function () { currentModule = 'cards'; currentView = 'browse'; renderApp(); } },
       { label: '学习 · 自测', hint: 'quiz', run: function () { currentModule = 'cards'; currentView = 'quiz'; if (quiz && quiz.mode === 'wrong') quiz = null; renderApp(); } },

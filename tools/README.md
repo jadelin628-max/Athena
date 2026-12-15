@@ -13,7 +13,7 @@
 | `check_version.mjs` | 版本标记一致性七处（app.js VERSION+CHANGELOG / sw.js / index.html ?v= / package.json / tauri.conf.json / dist/app.js） | `node tools/check_version.mjs` |
 | `build.mjs` | 零依赖构建：按固定顺序拼接 `src/*.mjs` → 根目录 `app.js`；`--check` 只校验同步、不写盘 | `node tools/build.mjs` / `npm run build:check` |
 | `check_home_ui.mjs` | 首页任务直达、跨科切换、错题完成提示与移动端布局的浏览器检查 | `npm run check:home` |
-| `check_home_ui.mjs --linear` / `check_experience_ui.mjs --linear` / `check_wrong_flow_ui.mjs --linear` | 实验外观的双主题、屏幕适配、离线加载与真实操作 | `npm run check:linear` |
+| `check_home_ui.mjs` / `check_experience_ui.mjs` / `check_wrong_flow_ui.mjs` | 现行界面的双主题、屏幕适配、离线加载与真实操作 | `npm run check:linear` |
 | `check_experience_ui.mjs` | 独立浏览器实际点击主要学习与行动流程，检查手机布局和控件遮挡 | `npm run check:experience` |
 | `check_wrong_flow_ui.mjs` | 真题进入错题后的自测、回炉、补卡及重做检查 | `npm run check:wrong-flow` |
 | `check_content_editor_ui.mjs` | 使用隔离副本检查卡片和真题编辑、公式预览及移动端布局 | `npm run check:editor` |

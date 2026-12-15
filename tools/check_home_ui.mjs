@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { buildProduct } from './build.mjs';
 
-const LINEAR = process.argv.includes('--linear');
+const LINEAR = true;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -114,7 +114,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main(){
   const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');
-  const server=await startServer(),url=`http://127.0.0.1:${server.address().port}/index.html${LINEAR ? '?ui=linear' : ''}`;
+  const server=await startServer(),url=`http://127.0.0.1:${server.address().port}/index.html`;
   // 部分 Windows 沙箱临时目录包含特殊字符，Chromium 的 CacheStorage 会在其中报内部错误。
   // 探针配置仍与用户浏览器隔离，放在工作区的临时目录以真实验证离线缓存。
   const profileRoot=path.join(ROOT,'backup','scratch');
@@ -138,9 +138,14 @@ async function main(){
 
     await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await cdp.send('Page.navigate',{url});
     await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
-    ok(await cdp.evalExpr("document.documentElement.dataset.ui") === (LINEAR ? 'linear' : undefined), LINEAR ? '实验界面显式启用' : '默认界面不启用实验层');
+    ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&!!document.querySelector('.today-workspace')"),'不带参数时默认使用新界面');
     const manifest = await cdp.evalExpr("(async()=>{const link=document.querySelector('link[rel=manifest]');const m=await(await fetch(link.href)).json();return {href:link.href,start:new URL(m.start_url,link.href).searchParams.get('ui'),display:m.display}})()");
-    ok(LINEAR ? manifest.href.includes('manifest-linear.webmanifest')&&manifest.start==='linear'&&manifest.display==='standalone' : !manifest.href.includes('manifest-linear.webmanifest')&&!manifest.start,'主屏幕启动地址与当前外观一致');
+    ok(manifest.href.includes('manifest.webmanifest')&&!manifest.start&&manifest.display==='standalone','主屏幕使用默认启动地址');
+    for (const query of ['?ui=linear','?ui=classic']) {
+      await cdp.send('Page.navigate',{url:url+query});await poll('location.search==='+JSON.stringify(query)+"&&!!(window.__homeCheck&&document.querySelector('.today-workspace'))");
+      ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'"),'旧网址 '+query+' 仍进入新界面');
+    }
+    await cdp.send('Page.navigate',{url});await poll("!location.search&&!!(window.__homeCheck&&document.querySelector('.today-workspace'))");
     await cdp.evalExpr("window.__homeCheck.seed('wrong')");
     ok(await cdp.evalExpr("document.querySelector('.home-hero-summary').textContent.includes("+JSON.stringify(LINEAR ? '错题待重做 1 道' : '错题待重做 1 张')+")&&!document.querySelector('.home-all-clear')"),'只有错题到期时显示任务且不误报完成');
     ok(await cdp.evalExpr(primaryContrast)>=4.5,'浅色主按钮文字对比度达 4.5:1');
@@ -306,10 +311,11 @@ async function main(){
       await cdp.send('Network.emulateNetworkConditions', {offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
       await cdp.send('Page.navigate',{url});
       await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
-      ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&getComputedStyle(document.documentElement).getPropertyValue('--linear-rail').trim()!==''"),'离线重新打开后实验界面与样式仍可用');
+      ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&getComputedStyle(document.documentElement).getPropertyValue('--linear-rail').trim()!==''"),'离线重新打开后新界面与样式仍可用');
       ok(await cdp.evalExpr("!!window.ATHENA_GUIDES?.subjects?.math3&&window.ATHENA_HELP?.topics?.some(t=>t.id==='help-start')"),'离线时学科向导与帮助数据均可用');
       ok(await cdp.evalExpr("Promise.all(['empty-focus-tree.png','empty-help-search.png'].map(n=>fetch('./assets/'+n).then(r=>r.ok&&r.headers.get('content-type').includes('image/')))).then(rs=>rs.every(Boolean))"),'两张新增空状态插画可离线加载');
-      ok(await cdp.evalExpr("fetch(document.querySelector('link[rel=manifest]').href).then(r=>r.json()).then(m=>new URL(m.start_url,location.href).searchParams.get('ui')==='linear')"),'离线时实验主屏幕启动清单可用');
+      ok(await cdp.evalExpr("fetch(document.querySelector('link[rel=manifest]').href).then(r=>r.json()).then(m=>!new URL(m.start_url,location.href).searchParams.has('ui'))"),'离线时默认主屏幕启动清单可用');
+      ok(await cdp.evalExpr("fetch('./manifest-linear.webmanifest').then(r=>r.json()).then(m=>new URL(m.start_url,location.href).searchParams.get('ui')==='linear'&&m.id==='./index.html?ui=linear')"),'旧主屏幕应用的启动地址和标识仍可离线使用');
       await cdp.send('Network.emulateNetworkConditions', {offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
     }
     console.log(`首页界面检查：${checks} 项通过。`);

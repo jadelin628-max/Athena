@@ -25,10 +25,8 @@
     const head = el('div', 'chart-head');
     head.appendChild(el('span', 'chart-title', title));
     if (items.length) head.appendChild(el('span', 'chart-pill', items[items.length - 1].value + (unit || '')));
-    if (document.documentElement.dataset.ui === 'linear') {
-      const range = items.length ? items[0].label + ' — ' + items[items.length - 1].label : '暂无记录';
-      head.appendChild(el('span', 'chart-range', range));
-    }
+    const range = items.length ? items[0].label + ' — ' + items[items.length - 1].label : '暂无记录';
+    head.appendChild(el('span', 'chart-range', range));
     box.appendChild(head);
     if (items.length < 2) { box.appendChild(illus('empty-stats')); box.appendChild(el('p', 'muted', items.length ? '数据积累中——每天打开应用记录一次，几天后显示趋势。' : '暂无数据，产生学习记录后可查看趋势。')); return box; }
     const W = 680, H = 150, pad = 30;

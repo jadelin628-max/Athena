@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { buildProduct } from './build.mjs';
 
-const LINEAR = process.argv.includes('--linear');
+const LINEAR = true;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -93,7 +93,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 
 async function main(){
- const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');const server=await startServer();const url=`http://127.0.0.1:${server.address().port}/index.html${LINEAR ? '?ui=linear' : ''}`;
+ const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');const server=await startServer();const url=`http://127.0.0.1:${server.address().port}/index.html`;
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'athena-flow-ui-'));const proc=spawn(chrome,['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--disable-extensions','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore',windowsHide:true});let cdp,checks=0;
  const ok=(v,label)=>{assert.ok(v,label);console.log('PASS '+label);checks++;};
  try{

@@ -118,7 +118,7 @@ const SNAP = `(function(){var q=function(s){return document.querySelector(s);};v
   pickNext:!!q('[data-action="wpicknext"]'),
   pickSummary:(q('.wrong-pick-summary')||{}).textContent||'',
   statsTags:(function(){var a=document.querySelectorAll('.stats-bar .stat'),r=[];for(var i=0;i<a.length;i++)r.push(a[i].textContent||'');return r.join('|');})(),
-  statsCfg:!!q('.stats-bar-config'),
+  statsCfg:!!q('.learn-more [data-action="statstagcfg"]'),
   rawTex:(function(){var b=q('.back');return b?(b.textContent||'').indexOf('$')>=0:false;})(),
   badgeCfgTab:(function(){var a=document.querySelectorAll('.settings-wrap > .chips .chip'),r=[];for(var i=0;i<a.length;i++)r.push(a[i].textContent||'');return r.join('|');})()
 };})()`;
@@ -745,7 +745,7 @@ async function main() {
     // 9.1 答案区一次完整呈现 back 正文，没有模块分块 DOM
     s = await cdp.evalExpr(SNAP);
     ok(/重点队列|今日新学/.test(s.statsTags), 'T190 第 6 条：顶部统计条按勾选显示数据标签');
-    ok(s.statsCfg, '统计条齿轮可直达「界面与外观」设置');
+    ok(s.statsCfg, '卡片更多菜单提供顶部数据标签设置');
     ok(await cdp.evalExpr(click('[data-action="reveal"]')), '可点开答案');
     await sleep(420);
     const answer = await cdp.evalExpr(`(function(){var q=function(s){return document.querySelector(s);};return {
@@ -808,8 +808,9 @@ async function main() {
     ok(pq.first === 'lim03', 'T190 第 5 条：到期吸附后仍按权重把重点卡压在待学区最前：' + pq.first);
     ok(/重点队列/.test(pq.activeLabel) && /\d+\s*\/\s*\d+/.test(pq.activeValue), '统计条也能看到重点队列总数与剩余数');
 
-    // 9.4 统计条齿轮 → 外观页，勾掉一项后真的不再显示
-    ok(await cdp.evalExpr(click('.stats-bar-config')), '统计条齿轮可点');
+    // 9.4 更多菜单 → 外观页，勾掉一项后真的不再显示
+    ok(await cdp.evalExpr(click('.learn-more-trigger')), '卡片更多菜单可打开');
+    ok(await cdp.evalExpr(click('.learn-more [data-action="statstagcfg"]')), '顶部数据标签设置入口可点');
     await sleep(400);
     const appPage = await cdp.evalExpr(`(function(){var q=function(s){return document.querySelector(s);};return {
       box:!!q('#stats-tag-config'),

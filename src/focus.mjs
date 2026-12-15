@@ -3179,18 +3179,18 @@
     });
     clearAllRow.appendChild(clearAllBtn);
     clearAllRow.appendChild(el('span', 'muted', '清空全部任务链并留档；预约链不动'));
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const more = el('details', 'focus-more');
       more.appendChild(el('summary', null, '更多操作'));
       more.appendChild(clearAllRow); wrap.appendChild(more);
-    } else wrap.appendChild(clearAllRow);
+    }
 
     const chain = focusActiveChain(st) || st.chains[0];
     if (!chain) return;
 
     const seat = el('div', 'act-panel focus-seat');
     const seatHead = el('div', 'focus-seat-head');
-    seatHead.appendChild(el('h3', null, document.documentElement.dataset.ui === 'linear' ? '当前链' : '神圣座位'));
+    seatHead.appendChild(el('h3', null, '当前链'));
     const isResChain = chain.role === 'reserve';
     const tierTxt = isResChain ? '预约链' : (chain.tier === FOCUS_TIER_MAIN ? '主链' : '普通链');
     seatHead.appendChild(el('span', 'focus-tier-badge' + (chain.tier === FOCUS_TIER_MAIN && !isResChain ? ' elite' : ''), tierTxt));
@@ -3288,9 +3288,8 @@
       });
       precPanel.appendChild(ul);
     }
-    if (document.documentElement.dataset.ui === 'linear') seat.appendChild(precPanel);
+    seat.appendChild(precPanel);
     wrap.appendChild(seat);
-    if (document.documentElement.dataset.ui !== 'linear') wrap.appendChild(precPanel);
 
     // 倒计时 + 时间到自动弹出完成度询问
     if (chain.status === 'running' || chain.status === 'scouting' || chain.status === 'reserved') {
@@ -3351,7 +3350,7 @@
     statusBox.appendChild(el('div', 'focus-task-text', cur.taskText || '（无任务内容）'));
     const clock = el('div', 'focus-clock' + (canDone ? ' done' : ''), canDone ? '时间到' : focusFmtClock(remain));
     clock.id = 'focusClock';
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const ring = el('div', 'focus-timer-ring');
       ring.style.setProperty('--focus-progress', Math.max(0, Math.min(100, (1 - remain / (cur.plannedMin * 60000)) * 100)) + '%');
       const inner = el('div', 'focus-timer-inner');
@@ -3359,7 +3358,7 @@
       inner.appendChild(clock);
       inner.appendChild(el('span', 'focus-timer-duration', '本单元 ' + cur.plannedMin + ' 分钟'));
       ring.appendChild(inner); statusBox.appendChild(ring);
-    } else statusBox.appendChild(clock);
+    }
 
     const runBtns = el('div', 'focus-btns');
     if (isScout) {
@@ -3623,7 +3622,7 @@
     if (title) title.textContent = String(info.title || '');
     if (clock) {
       clock.textContent = String(info.clock || '');
-      clock.style.display = ui.collapsed && document.documentElement.dataset.ui !== 'linear' ? 'none' : '';
+      clock.style.display = '';
     }
     if (meta) {
       const parts = [String(info.subtitle || '')];

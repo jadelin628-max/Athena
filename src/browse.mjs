@@ -148,12 +148,6 @@
       }
     });
     bar.appendChild(next); requestAnimationFrame(updateStatsScrollControls);
-    if (document.documentElement.dataset.ui !== 'linear') {
-      const cfg = el('button', 'icon-btn stats-bar-config');
-      cfg.setAttribute('data-action', 'statstagcfg'); cfg.setAttribute('title', '自定义顶部数据标签');
-      cfg.setAttribute('aria-label', '自定义顶部数据标签'); cfg.appendChild(icon('sliders'));
-      bar.appendChild(cfg);
-    }
     return bar;
   }
   function statsBar() { return renderStatsBar(statsTagsShown()); }
@@ -1606,7 +1600,7 @@
     cfgBtn.appendChild(icon('sliders'));
     cfgBtn.appendChild(el('span', 'sr-only', '数据标签'));
     acts.appendChild(cfgBtn);
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const more = el('details', 'learn-more');
       const trigger = el('summary', 'icon-btn learn-more-trigger');
       trigger.setAttribute('aria-label', '卡片更多操作'); trigger.setAttribute('title', '更多操作'); trigger.appendChild(icon('more'));
@@ -1687,8 +1681,7 @@
         ? '已记录' + (lastRatingUndo && lastRatingUndo.id === id ? ' · ' + ['再来一次', '困难', '良好', '简单'][lastRatingUndo.rating] : '')
           + (lastMasteryDelta == null ? '' : '　' + masteryDeltaText()) + ' · ' + fmtPreview(Math.max(0, st.due - Date.now())) + '后再复习'
         : '这是已复习过的卡片，点「回到当前卡片」继续。';
-      cardEl.appendChild(el('div', 'hint muted', document.documentElement.dataset.ui === 'linear' ? feedback
-        : (pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。')));
+      cardEl.appendChild(el('div', 'hint muted', feedback));
     }
 
     // 笔记模块置于真题/相关知识点模块之前
@@ -1707,17 +1700,13 @@
     notesBox.appendChild(notes);
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
     const memory = memoryBox(id, reviewed ? '' : ' hidden');
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
       support.appendChild(el('summary', null, '笔记与关联资料'));
       support.appendChild(notesBox);
       if (extras) support.appendChild(extras);
       support.appendChild(memory);
       cardEl.appendChild(support);
-    } else {
-      cardEl.appendChild(notesBox);
-      if (extras) cardEl.appendChild(extras);
-      cardEl.appendChild(memory);
     }
 
     wrap.appendChild(cardEl);
@@ -1756,7 +1745,7 @@
         b.setAttribute('title', sub + ' · 下次约 ' + prev);
         b.setAttribute('aria-label', label + '：' + sub + '，下次约 ' + prev);
         const rateLabel = el('span', 'rate-label');
-        if (document.documentElement.dataset.ui === 'linear') rateLabel.appendChild(el('span', 'rate-key', String(r + 1)));
+        rateLabel.appendChild(el('span', 'rate-key', String(r + 1)));
         rateLabel.appendChild(document.createTextNode(label)); b.appendChild(rateLabel);
         b.appendChild(el('small', 'rate-prev', prev));
         rating.appendChild(b);

@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.7.0-alpha.1';
+  const VERSION = '2.7.0-alpha.2';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.7.0-alpha.2', date: '2026-12', items: [
+      'Linear 风格界面成为应用的唯一界面，首页、学习和行动页面无需额外参数即可使用。',
+      '保留旧测试网址及已安装主屏幕应用的启动兼容，学习记录、行动数据和外观偏好继续沿用。'
+    ] },
     { v: '2.7.0-alpha.1', date: '2026-12', items: [
       '推出 Linear 风格实验界面：重新设计首页、学习卡片、题库、统计、设置与行动页面，并改进手机与横屏布局；在网址后添加 ?ui=linear 可进入测试。',
       '新增按学科切换的学习向导与应用帮助导航，原理页聚焦认知科学；常用机制通过就近问号查看，统计分栏展示当前学科数据。',
@@ -4753,7 +4757,7 @@ function renderDeviceBackupStatus(container) {
       // 键盘收起动画尚未结束时，即使输入框失焦也避免弹窗跳动。
       if (!modal && root.hasAttribute('data-modal-viewport')) modal = document.querySelector('.map-modal');
       const shrunk = view.height > 0 && window.innerHeight - view.height > 100;
-      if (root.dataset.ui !== 'linear' || !modal || !shrunk || view.scale > 1.05) {
+      if (!modal || !shrunk || view.scale > 1.05) {
         root.removeAttribute('data-modal-viewport');
         ['top', 'left', 'width', 'height'].forEach(function (k) { root.style.removeProperty('--modal-vv-' + k); });
         return;
@@ -4876,7 +4880,7 @@ function renderDeviceBackupStatus(container) {
       ? [['wrong', '重做'], ['wrongQuiz', '自测'], ['wrongBrowse', '浏览'], ['wrongStats', '统计']]
       : currentModule === 'act'
         ? [['actFocus', '专注链'], ['actPlan', '计划'], ['actHabit', '习惯树'], ['actHelp', '帮助']]
-        : [['learn', document.documentElement.dataset && document.documentElement.dataset.ui === 'linear' ? '卡片' : '学习'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '向导']];
+        : [['learn', '卡片'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '向导']];
     const icons = currentModule === 'wrong'
       ? { wrong: 'wrong', wrongQuiz: 'pencil', wrongBrowse: 'search', wrongStats: 'chart' }
       : currentModule === 'act'
@@ -4956,7 +4960,7 @@ function renderDeviceBackupStatus(container) {
     }).filter(Boolean).forEach(function (m) {
       const b = el('button', 'dock-btn' + (shellId === m.id ? ' active' : ''));
       b.appendChild(icon(m.icon));
-      b.appendChild(document.createTextNode(m.id === 'home' && document.documentElement.dataset.ui === 'linear' ? '今日' : m.label));
+      b.appendChild(document.createTextNode(m.id === 'home' ? '今日' : m.label));
       b.setAttribute('data-shell', m.id);
       b.setAttribute('data-action', m.action);
       b.setAttribute('data-arg', m.arg);
@@ -5129,12 +5133,6 @@ function renderDeviceBackupStatus(container) {
       }
     });
     bar.appendChild(next); requestAnimationFrame(updateStatsScrollControls);
-    if (document.documentElement.dataset.ui !== 'linear') {
-      const cfg = el('button', 'icon-btn stats-bar-config');
-      cfg.setAttribute('data-action', 'statstagcfg'); cfg.setAttribute('title', '自定义顶部数据标签');
-      cfg.setAttribute('aria-label', '自定义顶部数据标签'); cfg.appendChild(icon('sliders'));
-      bar.appendChild(cfg);
-    }
     return bar;
   }
   function statsBar() { return renderStatsBar(statsTagsShown()); }
@@ -6587,7 +6585,7 @@ function renderDeviceBackupStatus(container) {
     cfgBtn.appendChild(icon('sliders'));
     cfgBtn.appendChild(el('span', 'sr-only', '数据标签'));
     acts.appendChild(cfgBtn);
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const more = el('details', 'learn-more');
       const trigger = el('summary', 'icon-btn learn-more-trigger');
       trigger.setAttribute('aria-label', '卡片更多操作'); trigger.setAttribute('title', '更多操作'); trigger.appendChild(icon('more'));
@@ -6668,8 +6666,7 @@ function renderDeviceBackupStatus(container) {
         ? '已记录' + (lastRatingUndo && lastRatingUndo.id === id ? ' · ' + ['再来一次', '困难', '良好', '简单'][lastRatingUndo.rating] : '')
           + (lastMasteryDelta == null ? '' : '　' + masteryDeltaText()) + ' · ' + fmtPreview(Math.max(0, st.due - Date.now())) + '后再复习'
         : '这是已复习过的卡片，点「回到当前卡片」继续。';
-      cardEl.appendChild(el('div', 'hint muted', document.documentElement.dataset.ui === 'linear' ? feedback
-        : (pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。')));
+      cardEl.appendChild(el('div', 'hint muted', feedback));
     }
 
     // 笔记模块置于真题/相关知识点模块之前
@@ -6688,17 +6685,13 @@ function renderDeviceBackupStatus(container) {
     notesBox.appendChild(notes);
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
     const memory = memoryBox(id, reviewed ? '' : ' hidden');
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
       support.appendChild(el('summary', null, '笔记与关联资料'));
       support.appendChild(notesBox);
       if (extras) support.appendChild(extras);
       support.appendChild(memory);
       cardEl.appendChild(support);
-    } else {
-      cardEl.appendChild(notesBox);
-      if (extras) cardEl.appendChild(extras);
-      cardEl.appendChild(memory);
     }
 
     wrap.appendChild(cardEl);
@@ -6737,7 +6730,7 @@ function renderDeviceBackupStatus(container) {
         b.setAttribute('title', sub + ' · 下次约 ' + prev);
         b.setAttribute('aria-label', label + '：' + sub + '，下次约 ' + prev);
         const rateLabel = el('span', 'rate-label');
-        if (document.documentElement.dataset.ui === 'linear') rateLabel.appendChild(el('span', 'rate-key', String(r + 1)));
+        rateLabel.appendChild(el('span', 'rate-key', String(r + 1)));
         rateLabel.appendChild(document.createTextNode(label)); b.appendChild(rateLabel);
         b.appendChild(el('small', 'rate-prev', prev));
         rating.appendChild(b);
@@ -10681,10 +10674,10 @@ var bankSelectOpen = null; // 同一时刻只展开一个下拉（{field, trigge
 var bankSelectDismissBound = false;
 var bankKeyboardReturnKey = null;
 
-// 实验外观的弹层按可见空间选择向上或向下，并避开吸顶导航与底栏。
+// 弹层按可见空间选择向上或向下，并避开吸顶导航与底栏。
 function bankPositionSelect(trigger, menu) {
   if (typeof window === 'undefined' || typeof document === 'undefined' ||
-      !document.documentElement || !document.documentElement.dataset || document.documentElement.dataset.ui !== 'linear' ||
+      !document.documentElement ||
       !trigger || !menu || !trigger.getBoundingClientRect || !menu.style) return;
   var view = window.visualViewport;
   var top = view ? view.offsetTop : 0;
@@ -12117,10 +12110,8 @@ function bankDetailNode(q) {
     const head = el('div', 'chart-head');
     head.appendChild(el('span', 'chart-title', title));
     if (items.length) head.appendChild(el('span', 'chart-pill', items[items.length - 1].value + (unit || '')));
-    if (document.documentElement.dataset.ui === 'linear') {
-      const range = items.length ? items[0].label + ' — ' + items[items.length - 1].label : '暂无记录';
-      head.appendChild(el('span', 'chart-range', range));
-    }
+    const range = items.length ? items[0].label + ' — ' + items[items.length - 1].label : '暂无记录';
+    head.appendChild(el('span', 'chart-range', range));
     box.appendChild(head);
     if (items.length < 2) { box.appendChild(illus('empty-stats')); box.appendChild(el('p', 'muted', items.length ? '数据积累中——每天打开应用记录一次，几天后显示趋势。' : '暂无数据，产生学习记录后可查看趋势。')); return box; }
     const W = 680, H = 150, pad = 30;
@@ -13107,108 +13098,6 @@ function bankDetailNode(q) {
     return best;
   }
 
-  // ---------------- 每日精选：每日一句 / 语言每日一句 / 爱好每日小知识 ----------------
-  // 按日期确定性轮换；刷新按钮随机换一条并记在会话内（换日自动回到轮换值）
-  const homeSlots = { quote: null, lang: null, fact: null };
-
-  function pickDaily(pool, key) {
-    if (!pool.length) return null;
-    const base = Math.floor(Date.now() / DAY) % pool.length;
-    const i = (typeof homeSlots[key] === 'number' && homeSlots[key] < pool.length) ? homeSlots[key] : base;
-    return { item: pool[i], i: i };
-  }
-  function refreshDaily(pool, key) {
-    if (!pool.length) return;
-    const base = Math.floor(Date.now() / DAY) % pool.length;
-    const cur = (typeof homeSlots[key] === 'number' && homeSlots[key] < pool.length) ? homeSlots[key] : base;
-    homeSlots[key] = (cur + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
-    renderApp();
-  }
-
-  // 每日一句池：古诗词 + 四书全文首句
-  function quotePool() {
-    const pool = [];
-    ['poem', 'sishu'].forEach(function (sid) {
-      const mod = subjectList()[sid];
-      ((mod && mod.DATA) || []).forEach(function (c) {
-        if (c && String(c.back).length > 10) pool.push({ sid: sid, id: c.id, title: c.title, text: String(c.back) });
-      });
-    });
-    return pool;
-  }
-
-  // 语言每日一句池：语言科的 SENTENCES（t 原文 / n 译文 / lang 朗读 locale）
-  function langPool() {
-    const pool = [];
-    Object.keys(subjectList()).forEach(function (sid) {
-      const mod = subjectList()[sid];
-      if (!mod || mod.group !== 'lang' || !mod.SENTENCES) return;
-      mod.SENTENCES.forEach(function (s) {
-        if (s && s.t && s.n) pool.push({ sid: sid, name: mod.short, lang: s.lang || 'en-US', text: s.t, note: s.n });
-      });
-    });
-    return pool;
-  }
-
-  // 爱好每日小知识池：直接取爱好科知识卡的标题 + 正文首句，点击进入具体卡片。
-  function factPool() {
-    const pool = [];
-    function plain(s) {
-      return String(s || '').replace(/\$[^$]*\$/g, '').replace(/\*\*/g, '').replace(/[`>#]/g, '').replace(/\s+/g, ' ').trim();
-    }
-    Object.keys(subjectList()).forEach(function (sid) {
-      const mod = subjectList()[sid];
-      if (!mod || mod.group !== 'hobby' || !Array.isArray(mod.DATA)) return;
-      mod.DATA.forEach(function (c) {
-        if (!c || c.archived || !c.title || !c.back) return;
-        const body = plain(c.back);
-        const first = body.split(/[。；！？]/)[0].slice(0, 72).trim();
-        if (first.length < 8) return;
-        pool.push({ sid: sid, name: mod.short, id: c.id, text: c.title + '：' + first });
-      });
-    });
-    return pool;
-  }
-
-  // 语言句朗读（独立于学习页的 speakCardText：这里显式指定 locale）
-  function speakSentence(text, lang) {
-    if (!('speechSynthesis' in window)) return;
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = lang || 'en-US';
-    u.rate = 0.85;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  }
-
-  // 可刷新的每日卡：卡片本体可点击跳转，右上角 ↻ 换一条（语言卡另有 🔊 朗读）
-  function dailyCard(opts) {
-    const box = el('div', 'home-quote-box');
-    const card = el('button', 'home-quote');
-    if (opts.tag) card.appendChild(el('span', 'home-quote-tag', opts.tag));
-    card.appendChild(el('div', 'home-quote-text', opts.text));
-    if (opts.sub) card.appendChild(el('div', 'muted', opts.sub));
-    card.addEventListener('click', opts.onOpen);
-    box.appendChild(card);
-    const acts = el('div', 'home-quote-actions');
-    if (opts.onSpeak) {
-      const sp = el('button', 'home-speak');
-      sp.appendChild(icon('speak'));
-      sp.type = 'button';
-      sp.title = '朗读';
-      sp.setAttribute('aria-label', '朗读');
-      sp.addEventListener('click', function (e) { e.stopPropagation(); opts.onSpeak(); });
-      acts.appendChild(sp);
-    }
-    const rf = el('button', 'home-refresh', '↻');
-    rf.type = 'button';
-    rf.title = '换一条';
-    rf.setAttribute('aria-label', '换一条');
-    rf.addEventListener('click', function (e) { e.stopPropagation(); opts.onRefresh(); });
-    acts.appendChild(rf);
-    box.appendChild(acts);
-    return box;
-  }
-
   // ---------------- 功能入口线稿图标（currentColor 单色，随文字颜色自适应） ----------------
   const UI_ICONS = {
     home: '<path d="M3.5 11 L12 3.5 L20.5 11"/><path d="M6 9.5 V20 H18 V9.5"/><path d="M10 20 V14.5 H14 V20"/>',
@@ -13332,175 +13221,7 @@ function bankDetailNode(q) {
     renderApp();
   }
 
-  function homeTaskButton(row, kind, primary) {
-    const count = kind === 'wrong' ? row.wrongDue : row.due;
-    const label = kind === 'wrong' ? '错题重做' : '知识卡复习';
-    const button = el('button', 'home-task-button' + (primary ? ' is-primary' : ''));
-    button.appendChild(icon(kind === 'wrong' ? 'wrong' : 'deck'));
-    button.appendChild(document.createTextNode(label + ' · ' + count + ' 张'));
-    button.type = 'button';
-    button.setAttribute('aria-label', (row.name || row.short) + ' · ' + label + ' ' + count + ' 张');
-    button.setAttribute('data-home-subject', row.sid);
-    button.setAttribute('data-home-task', kind);
-    button.addEventListener('click', function () { homeOpenSubject(row.sid, kind); });
-    return button;
-  }
-
-  // 有待复习或错题的其他科目均列出，可分别进入对应模块。
-  function homeDueReviewPanel(rows) {
-    const panel = el('div', 'home-panel home-due');
-    panel.appendChild(el('div', 'home-panel-title', '其他待学习科目'));
-    const dueRows = rows.filter(function (r) { return !r.current && ((r.due || 0) > 0 || (r.wrongDue || 0) > 0); })
-      .sort(function (a, b) { return ((b.due || 0) + (b.wrongDue || 0)) - ((a.due || 0) + (a.wrongDue || 0)); });
-    if (!dueRows.length) {
-      panel.appendChild(el('p', 'muted', '其他科目暂时没有到期任务。'));
-    } else {
-      const list = el('div', 'home-due-list');
-      dueRows.forEach(function (r) {
-        const row = el('div', 'home-due-row');
-        row.appendChild(el('span', 'home-due-name', r.short || r.name));
-        const actions = el('div', 'home-due-actions');
-        if (r.due) actions.appendChild(homeTaskButton(r, 'learn', false));
-        if (r.wrongDue) actions.appendChild(homeTaskButton(r, 'wrong', false));
-        row.appendChild(actions);
-        list.appendChild(row);
-      });
-      panel.appendChild(list);
-    }
-    return panel;
-  }
-
-  // 右栏：习惯树 + 专注链摘要
-  function homeActionPanel(sum) {
-    const panel = el('div', 'home-panel home-action');
-    panel.appendChild(el('div', 'home-panel-title', '习惯 · 专注'));
-
-    const h = sum.habit;
-    const hBox = el('button', 'home-act-block');
-    const hTitle = el('div', 'home-act-name'); hTitle.appendChild(icon('habit')); hTitle.appendChild(document.createTextNode('习惯树')); hBox.appendChild(hTitle);
-    if (h.has) {
-      hBox.appendChild(el('div', 'muted', '树上 ' + h.total + ' · 今日 ' + h.done + '/' + h.total + ' · 待检 ' + h.due));
-      const slot = h.canAdd
-        ? ('入树名额 ' + h.addedToday + '/' + h.addLimit + '（今日仍可入树）')
-        : ('入树名额 ' + h.addedToday + '/' + h.addLimit + '（今日已用完）');
-      hBox.appendChild(el('div', 'muted', slot + (h.library ? ' · 库 ' + h.library : '')));
-    } else {
-      hBox.appendChild(el('div', 'muted', '尚未启用习惯树'));
-    }
-    hBox.addEventListener('click', function () {
-      currentModule = 'act';
-      currentView = 'actHabit';
-      renderApp();
-    });
-    panel.appendChild(hBox);
-
-    const f = sum.focus;
-    const fBox = el('button', 'home-act-block');
-    const fTitle = el('div', 'home-act-name'); fTitle.appendChild(icon('act')); fTitle.appendChild(document.createTextNode('专注链')); fBox.appendChild(fTitle);
-    if (f.has) {
-      const label = (typeof focusWorkLabel === 'function') ? focusWorkLabel(f.work) : ('#' + f.work);
-      const stMap = { running: '专注中', scouting: '侦查中', reserved: '预约中', awaiting_verdict: '待裁决', cleared: '已清空', idle: '空闲', none: '—' };
-      let line = f.tier ? (f.tier + ' ' + label) : ('链 ' + f.chains);
-      line += ' · ' + (stMap[f.status] || f.status);
-      fBox.appendChild(el('div', 'muted', line));
-      if (f.status === 'reserved' && f.reserveMs > 0) {
-        const mins = Math.ceil(f.reserveMs / 60000);
-        fBox.appendChild(el('div', 'muted', '预约剩余约 ' + mins + ' 分钟——尽快就座'));
-      } else if (f.status === 'running') {
-        fBox.appendChild(el('div', 'muted', '完成本单元可记 ' + (typeof focusWorkLabel === 'function' ? focusWorkLabel(f.work + 1) : ('#' + (f.work + 1)))));
-      }
-    } else {
-      fBox.appendChild(el('div', 'muted', '尚未创建专注链'));
-    }
-    fBox.addEventListener('click', function () {
-      currentModule = 'act';
-      currentView = 'actFocus';
-      renderApp();
-    });
-    panel.appendChild(fBox);
-    return panel;
-  }
-
-  function homeQuickEntries() {
-    const section = el('section', 'home-shortcuts');
-    const title = el('div', 'home-section-heading');
-    title.appendChild(el('h3', null, '学习工具'));
-    section.appendChild(title);
-    const grid = el('div', 'home-shortcut-grid');
-    const entries = [
-      ['deck', '知识卡片', 'nav', 'learn'],
-      ['pencil', '自测', 'nav', 'quiz'],
-      ['bank', '题库', 'nav', 'bank'],
-      ['wrong', '错题本', 'module', 'wrong'],
-      ['graph', '知识网络', 'nav', 'network'],
-      ['chart', '学习统计', 'nav', 'statistics']
-    ];
-    entries.filter(function (item) { return document.documentElement.dataset.ui !== 'linear' || item[3] !== 'learn'; }).forEach(function (item) {
-      const b = el('button', 'home-shortcut'); b.type = 'button';
-      b.setAttribute('data-action', item[2]); b.setAttribute('data-arg', item[3]);
-      b.setAttribute('data-home-entry', item[3]);
-      const emblem = el('span', 'home-shortcut-icon'); emblem.appendChild(icon(item[0]));
-      b.appendChild(emblem); b.appendChild(el('span', 'home-shortcut-label', item[1]));
-      grid.appendChild(b);
-    });
-    section.appendChild(grid); return section;
-  }
-
-  function homeOpenCard(sid, id) {
-    if (sid !== currentSubjectId) { switchSubject(sid, 'browse', function () { jumpToCard(id); }); return; }
-    currentModule = 'cards'; currentView = 'browse'; jumpToCard(id);
-  }
-
-  // 正式外观保留每日精选；实验首页只显示学习任务与直接工具。
-  function homeDailyHighlights(wrap) {
-    // 每日精选：每日一句 + 语言每日一句 + 爱好每日小知识
-    const qPool = quotePool();
-    const q = pickDaily(qPool, 'quote');
-    if (q) {
-      wrap.appendChild(el('h3', null, '每日精选'));
-      wrap.appendChild(dailyCard({
-        text: '「' + (q.item.text.split('。')[0]) + '。」',
-        sub: '—— ' + q.item.title,
-        onOpen: function () {
-          homeOpenCard(q.item.sid, q.item.id);
-        },
-        onRefresh: function () { refreshDaily(qPool, 'quote'); }
-      }));
-      const lPool = langPool();
-      const s = pickDaily(lPool, 'lang');
-      const fPool = factPool();
-      const f = pickDaily(fPool, 'fact');
-      if (s || f) {
-        const duo = el('div', 'home-duo');
-        if (s) {
-          duo.appendChild(dailyCard({
-            tag: '每日一句 · ' + s.item.name,
-            text: s.item.text,
-            sub: s.item.note,
-            onOpen: function () {
-              homeOpenSubject(s.item.sid, 'learn');
-            },
-            onSpeak: function () { speakSentence(s.item.text, s.item.lang); },
-            onRefresh: function () { refreshDaily(lPool, 'lang'); }
-          }));
-        }
-        if (f) {
-          duo.appendChild(dailyCard({
-            tag: '每日小知识 · ' + f.item.name,
-            text: f.item.text,
-            onOpen: function () {
-              homeOpenCard(f.item.sid, f.item.id);
-            },
-            onRefresh: function () { refreshDaily(fPool, 'fact'); }
-          }));
-        }
-        wrap.appendChild(duo);
-      }
-    }
-
-  }
-
-  // 实验首页：以当前学科为主任务，跨科待办与全科摘要各自保持清晰的统计口径。
+  // 首页：以当前学科为主任务，跨科待办与全科摘要各自保持清晰的统计口径。
   function renderTodayWorkspace(app) {
     const rows = homeSubjectRows();
     const cur = rows.find(function (r) { return r.current; });
@@ -13659,136 +13380,7 @@ function bankDetailNode(q) {
     renderHome._t = setTimeout(function () {
       if (currentView === 'home') renderApp();
     }, 60000);
-    if (document.documentElement.dataset.ui === 'linear') { renderTodayWorkspace(app); return; }
-    const wrap = el('div', 'home-wrap');
-
-    // 问候 + 倒计时
-    const hello = '今日学习';
-    const greet = el('div', 'home-greet');
-    greet.appendChild(el('h2', null, hello));
-    const examDays = homeExamDays();
-    if (examDays != null) greet.appendChild(el('span', 'badge home-exam', '距目标 ' + examDays + ' 天'));
-    wrap.appendChild(greet);
-
-    // 今日概览 KPI
-    const rows = homeSubjectRows();
-    const totalDue = rows.reduce(function (a, r) { return a + (r.due || 0); }, 0);
-    const totalWrong = rows.reduce(function (a, r) { return a + (r.wrongDue || 0); }, 0);
-    const totalLearned = rows.reduce(function (a, r) { return a + (r.learned || 0); }, 0);
-    const totalMin = rows.reduce(function (a, r) { return a + (r.min || 0); }, 0);
-    const streak = homeStreak();
-    const kpis = el('div', 'stat-overview home-kpis');
-    const kpi = function (label, val, unit) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label + (unit || ''))); kpis.appendChild(c); };
-    kpi('全库待复习', totalDue, '');
-    kpi('错题待重做', totalWrong, '');
-    kpi('今日已学', totalLearned, '');
-    kpi('应用前台', totalMin, ' 分钟');
-    kpi('连续学习', streak, ' 天');
-    // 当前学科的复习与错题直达入口。
-    const cur = rows.filter(function (r) { return r.current; })[0] || null;
-    if (cur) {
-      const hero = el('section', 'home-hero');
-      const left = el('div', 'home-hero-main');
-      left.appendChild(el('div', 'home-hero-eyebrow', '今天 · 当前学科'));
-      left.appendChild(el('h3', 'home-hero-title', cur.name));
-      left.appendChild(el('div', 'home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 张'));
-      hero.appendChild(left);
-      const actions = el('div', 'home-hero-actions');
-      if (cur.due) actions.appendChild(homeTaskButton(cur, 'learn', true));
-      if (cur.wrongDue) actions.appendChild(homeTaskButton(cur, 'wrong', !cur.due));
-      if (!cur.due && (!cur.wrongDue || document.documentElement.dataset.ui === 'linear')) {
-        const start = el('button', 'home-task-button' + (cur.wrongDue ? '' : ' is-primary'));
-        start.appendChild(icon('deck')); start.appendChild(document.createTextNode(cur.started ? '继续学习' : '开始学习'));
-        start.type = 'button'; start.setAttribute('data-home-subject', cur.sid); start.setAttribute('data-home-task', 'learn');
-        start.addEventListener('click', function () { homeOpenSubject(cur.sid, 'learn'); });
-        actions.appendChild(start);
-      }
-      hero.appendChild(actions);
-      wrap.appendChild(hero);
-    }
-
-    if (totalDue === 0 && totalWrong === 0 && totalLearned > 0) {
-      wrap.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
-    }
-
-    const currentStats = stats();
-    const snapshot = el('section', 'home-snapshot');
-    const items = [
-      ['deck', '知识卡片', currentStats.total + ' 张'],
-      ['chart', '平均掌握', currentStats.avg + '%'],
-      ['star', '重点队列', activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张']
-    ];
-    items.forEach(function (item) {
-      const cell = el('div', 'home-snapshot-item');
-      const emblem = el('span', 'home-snapshot-icon'); emblem.appendChild(icon(item[0])); cell.appendChild(emblem);
-      const info = el('div', 'home-snapshot-info'); info.appendChild(el('span', 'home-snapshot-label', item[1])); info.appendChild(el('strong', null, item[2])); cell.appendChild(info); snapshot.appendChild(cell);
-    });
-    wrap.appendChild(snapshot);
-    wrap.appendChild(homeQuickEntries());
-    wrap.appendChild(kpis);
-
-    const cols = el('div', 'home-cols');
-    cols.appendChild(homeDueReviewPanel(rows));
-    const sum = homeActionSummary();
-    cols.appendChild(homeActionPanel(sum));
-    wrap.appendChild(cols);
-
-    // 里程碑（最多 1 条最近解锁；点击查看深链或去里程碑时间线）
-    const milestone = homePickMilestone(sum);
-    if (milestone && !(milestone.defId === 'mile_learn_allclear' && (totalDue || totalWrong))) {
-      const m = el('button', 'home-milestone');
-      m.appendChild(el('span', 'home-milestone-tag', milestone.tag));
-      m.appendChild(el('span', 'home-milestone-text', milestone.text));
-      m.addEventListener('click', function () {
-        if (typeof mileGo === 'function') mileGo(milestone.go || 'mile');
-        else {
-          currentModule = 'act';
-          currentView = milestone.go || 'actHabit';
-          renderApp();
-        }
-      });
-      wrap.appendChild(m);
-    }
-
-    // 学科网格（分类切换：全部/学业/技能/语言/爱好，会话内状态）
-    if (renderHome._cat === undefined) renderHome._cat = 'all';
-    const CAT_LABELS = { acad: '学业类', skill: '技能类', lang: '语言类', hobby: '爱好类' };
-    const catChips = el('div', 'chips home-cats');
-    [['all', '全部'], ['acad', '学业类'], ['skill', '技能类'], ['lang', '语言类'], ['hobby', '爱好类']].forEach(function (c) {
-      if (c[0] !== 'all' && !rows.some(function (r) { return (subjectList()[r.sid].group || 'acad') === c[0]; })) return; // 空分组不显示
-      const chip = el('button', 'chip' + (renderHome._cat === c[0] ? ' active' : ''), c[1]);
-      chip.addEventListener('click', function () { renderHome._cat = c[0]; renderApp(); });
-      catChips.appendChild(chip);
-    });
-    wrap.appendChild(catChips);
-    const cat = renderHome._cat;
-    wrap.appendChild(el('h3', null, cat === 'all' ? '全部学科' : CAT_LABELS[cat]));
-    const grid = el('div', 'home-grid');
-    rows.filter(function (r) { return cat === 'all' || (subjectList()[r.sid].group || 'acad') === cat; }).forEach(function (r) {
-      const card = el('button', 'home-card' + (r.current ? ' current' : ''));
-      const url = subjectIconUrl(r.sid);
-      if (url) {
-        const img = document.createElement('img');
-        img.src = url;
-        img.className = 'home-card-icon';
-        img.alt = '';
-        card.appendChild(img);
-      }
-      // 2.1.7：学科图标统一走 assets/subject_icon/*.svg（src/store.mjs 的 SUBJECT_ICON_URLS），
-      // 数据里不再有 icon 字段，也不再需要 emoji 兜底。
-      card.appendChild(el('div', 'home-card-name', r.short));
-      card.appendChild(el('div', 'muted', (r.mastery != null ? '掌握 ' + r.mastery + '%' : '尚未开始') + (r.due ? ' · 待复习 ' + r.due : '')));
-      if (r.current) card.appendChild(el('span', 'home-card-now', '继续'));
-      card.addEventListener('click', function () {
-        homeOpenSubject(r.sid, 'learn');
-      });
-      grid.appendChild(card);
-    });
-    wrap.appendChild(grid);
-
-    if (document.documentElement.dataset.ui !== 'linear') homeDailyHighlights(wrap);
-
-    app.appendChild(wrap);
+    renderTodayWorkspace(app);
   }
 
   // ---------------- 云同步（GitHub 私仓后端，本地优先、尽力而为） ----------------
@@ -20896,18 +20488,18 @@ function bankDetailNode(q) {
     });
     clearAllRow.appendChild(clearAllBtn);
     clearAllRow.appendChild(el('span', 'muted', '清空全部任务链并留档；预约链不动'));
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const more = el('details', 'focus-more');
       more.appendChild(el('summary', null, '更多操作'));
       more.appendChild(clearAllRow); wrap.appendChild(more);
-    } else wrap.appendChild(clearAllRow);
+    }
 
     const chain = focusActiveChain(st) || st.chains[0];
     if (!chain) return;
 
     const seat = el('div', 'act-panel focus-seat');
     const seatHead = el('div', 'focus-seat-head');
-    seatHead.appendChild(el('h3', null, document.documentElement.dataset.ui === 'linear' ? '当前链' : '神圣座位'));
+    seatHead.appendChild(el('h3', null, '当前链'));
     const isResChain = chain.role === 'reserve';
     const tierTxt = isResChain ? '预约链' : (chain.tier === FOCUS_TIER_MAIN ? '主链' : '普通链');
     seatHead.appendChild(el('span', 'focus-tier-badge' + (chain.tier === FOCUS_TIER_MAIN && !isResChain ? ' elite' : ''), tierTxt));
@@ -21005,9 +20597,8 @@ function bankDetailNode(q) {
       });
       precPanel.appendChild(ul);
     }
-    if (document.documentElement.dataset.ui === 'linear') seat.appendChild(precPanel);
+    seat.appendChild(precPanel);
     wrap.appendChild(seat);
-    if (document.documentElement.dataset.ui !== 'linear') wrap.appendChild(precPanel);
 
     // 倒计时 + 时间到自动弹出完成度询问
     if (chain.status === 'running' || chain.status === 'scouting' || chain.status === 'reserved') {
@@ -21068,7 +20659,7 @@ function bankDetailNode(q) {
     statusBox.appendChild(el('div', 'focus-task-text', cur.taskText || '（无任务内容）'));
     const clock = el('div', 'focus-clock' + (canDone ? ' done' : ''), canDone ? '时间到' : focusFmtClock(remain));
     clock.id = 'focusClock';
-    if (document.documentElement.dataset.ui === 'linear') {
+    {
       const ring = el('div', 'focus-timer-ring');
       ring.style.setProperty('--focus-progress', Math.max(0, Math.min(100, (1 - remain / (cur.plannedMin * 60000)) * 100)) + '%');
       const inner = el('div', 'focus-timer-inner');
@@ -21076,7 +20667,7 @@ function bankDetailNode(q) {
       inner.appendChild(clock);
       inner.appendChild(el('span', 'focus-timer-duration', '本单元 ' + cur.plannedMin + ' 分钟'));
       ring.appendChild(inner); statusBox.appendChild(ring);
-    } else statusBox.appendChild(clock);
+    }
 
     const runBtns = el('div', 'focus-btns');
     if (isScout) {
@@ -21340,7 +20931,7 @@ function bankDetailNode(q) {
     if (title) title.textContent = String(info.title || '');
     if (clock) {
       clock.textContent = String(info.clock || '');
-      clock.style.display = ui.collapsed && document.documentElement.dataset.ui !== 'linear' ? 'none' : '';
+      clock.style.display = '';
     }
     if (meta) {
       const parts = [String(info.subtitle || '')];
@@ -26050,7 +25641,7 @@ function bankDetailNode(q) {
     else t = localStorage.getItem(THEME_KEY) || 'light';
     document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute('content', t === 'dark' ? (document.documentElement.dataset.ui === 'linear' ? '#191B21' : '#191D26') : '#FFFFFF');
+    if (themeColor) themeColor.setAttribute('content', t === 'dark' ? '#191B21' : '#FFFFFF');
   }
   document.getElementById('themeToggle').addEventListener('click', function () {
     const cur = document.documentElement.getAttribute('data-theme');
@@ -26061,9 +25652,8 @@ function bankDetailNode(q) {
     applyTheme();
   });
 
-  // 实验侧栏只改变布局；偏好沿用现有的全局外观键并随设备备份。
+  // 侧栏只改变布局；偏好沿用现有的全局外观键并随设备备份。
   function setupLinearSidebar() {
-    if (document.documentElement.dataset.ui !== 'linear') return;
     const toggle = document.getElementById('sidebarCollapse');
     const sidebar = document.getElementById('sidebar');
     if (!toggle || !sidebar) return;
@@ -26395,7 +25985,7 @@ function bankDetailNode(q) {
 
   function cmdItems() {
     return [
-      { label: document.documentElement.dataset.ui === 'linear' ? '今日' : '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
+      { label: '今日', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
       { label: '学习 · 知识卡', hint: 'learn', run: function () { currentModule = 'cards'; currentView = 'learn'; renderApp(); } },
       { label: '学习 · 浏览', hint: 'browse', run: function () { currentModule = 'cards'; currentView = 'browse'; renderApp(); } },
       { label: '学习 · 自测', hint: 'quiz', run: function () { currentModule = 'cards'; currentView = 'quiz'; if (quiz && quiz.mode === 'wrong') quiz = null; renderApp(); } },

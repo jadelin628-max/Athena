@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { buildProduct } from './build.mjs';
 
-const LINEAR = process.argv.includes('--linear');
+const LINEAR = true;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -90,7 +90,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 
 async function main(){
- const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');const server=await startServer();const url=`http://127.0.0.1:${server.address().port}/index.html${LINEAR ? '?ui=linear' : ''}`;
+ const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');const server=await startServer();const url=`http://127.0.0.1:${server.address().port}/index.html`;
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'athena-experience-ui-'));const proc=spawn(chrome,['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--disable-extensions','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore',windowsHide:true});let cdp,checks=0;
  const ok=(v,label)=>{assert.ok(v,label);console.log('PASS '+label);checks++;};
  try{
@@ -126,7 +126,7 @@ async function main(){
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
  await cdp.send('Page.navigate',{url});await poll("!!document.querySelector('.home-wrap')");
- ok(await cdp.evalExpr("document.documentElement.dataset.ui") === (LINEAR ? 'linear' : undefined), LINEAR ? '实验界面显式启用' : '默认界面不启用实验层');
+ ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&!!document.querySelector('.today-workspace')"),'默认地址进入新界面');
  await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
  ok(await cdp.evalExpr('visualViewport.scale>=1.9'),'手机页面支持放大至 200%');
  await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});

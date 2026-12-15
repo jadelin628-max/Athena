@@ -102,7 +102,12 @@ async function main(){
    await cdp.evalExpr(`(()=>{const all=[...document.querySelectorAll(${JSON.stringify(selector)})];const e=all.find(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility!=='hidden'&&!x.disabled});if(e)e.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});})()`);
    // 触摸滚动惯性可能继续改变元素坐标，等待其结束后再点击。
    await sleep(500);
-   const point=await cdp.evalExpr(`(()=>{const all=[...document.querySelectorAll(${JSON.stringify(selector)})];const e=all.find(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility!=='hidden'&&!x.disabled});if(!e)return null;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return {x,y,hit:!!hit&&(hit===e||e.contains(hit)),outer:hit?hit.outerHTML.slice(0,180):'', rect:r.toJSON(), cs:{position:getComputedStyle(e).position, transform:getComputedStyle(e.closest('.rating')||e).transform, bottom:getComputedStyle(e.closest('.rating')||e).bottom, dock:getComputedStyle(document.documentElement).getPropertyValue('--dock-h')}}})()`);
+   let point;
+   for (let attempt=0;attempt<8;attempt++) {
+    point=await cdp.evalExpr(`(()=>{const all=[...document.querySelectorAll(${JSON.stringify(selector)})];const e=all.find(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility!=='hidden'&&!x.disabled});if(!e)return null;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return {x,y,hit:!!hit&&(hit===e||e.contains(hit)),target:e.outerHTML.slice(0,180),level:e.closest('.focus-tree-row')?.dataset.level,outer:hit?hit.outerHTML.slice(0,180):'', rect:r.toJSON(), cs:{position:getComputedStyle(e).position, transform:getComputedStyle(e.closest('.rating')||e).transform, bottom:getComputedStyle(e.closest('.rating')||e).bottom, dock:getComputedStyle(document.documentElement).getPropertyValue('--dock-h')}}})()`);
+    if(point&&point.hit)break;
+    await sleep(200);
+   }
    if(!point||!point.hit){console.log('BLOCKED',selector,point, 'VIEW', await cdp.evalExpr("document.querySelector('#app')?.innerText.slice(0,400)"));throw Error('元素不可点击 '+selector)}
    await cdp.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x,y:point.y});await cdp.send('Input.dispatchMouseEvent',{type:'mousePressed',x:point.x,y:point.y,button:'left',clickCount:1});await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x,y:point.y,button:'left',clickCount:1});
    console.log('PASS 实际点击 '+selector);checks++;
@@ -121,10 +126,40 @@ async function main(){
   const dir=path.join(ROOT,'backup/scratch/linear-modules');fs.mkdirSync(dir,{recursive:true});
   const shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(shot.data,'base64'));
  };
+ const fill=async(sel,value)=>ok(await cdp.evalExpr(`(()=>{const x=document.querySelector(${JSON.stringify(sel)});if(!x)return false;x.value=${JSON.stringify(value)};x.dispatchEvent(new Event('input',{bubbles:true}));return true})()`),'填写 '+sel);
  const clickText=async text=>{
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--focus-only')) {
+  await cdp.send('Page.navigate',{url});await poll("!!document.querySelector('.home-wrap')");
+  await click('[data-shell="act"]');await click('.act-tabs .chip:nth-child(2)');await click('.act-section-head .chip');await clickText('＋ 计划任务');
+  await cdp.evalExpr("(()=>{const s=document.querySelector('.habit-modal select');s.value='army';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await fill('.habit-modal input:not([type])','测试计划节点');await clickText('创建');
+  await click('.focus-tree-row[data-level="army"] .focus-tree-menu-trigger');await clickText('＋子级');
+  await fill('.habit-modal input:not([type])','测试下级任务');await cdp.evalExpr("document.querySelector('.habit-modal .wrong-input-btns .primary').click()");
+  if (!await cdp.evalExpr("!!document.querySelector('.focus-tree-row[data-level=corps]')")) await click('.focus-tree-row[data-level="army"] .focus-tree-fold-level');
+  await click('.focus-tree-row[data-level="corps"] .focus-tree-menu-trigger');await key('Escape');await click('.focus-tree-row[data-level="corps"] .focus-tree-menu-trigger');
+  ok(await cdp.evalExpr("[...document.querySelectorAll('.focus-tree-menu:not([open]) > .focus-tree-acts')].every(e=>getComputedStyle(e).display==='none')"),'未展开节点的菜单项不会占位或获取焦点');
+  await snap('focus-tree-menu-mobile');
+  try { await clickText('＋子级'); } catch (error) {
+   await snap('focus-menu-blocked');
+   console.log('MENU DIAGNOSTICS', await cdp.evalExpr("(()=>{const b=document.querySelector('.focus-tree-row[data-level=corps] .focus-tree-acts button'),r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return {rect:r.toJSON(),stack:document.elementsFromPoint(x,y).slice(0,8).map(e=>({tag:e.tagName,cls:e.className,z:getComputedStyle(e).zIndex,pos:getComputedStyle(e).position})),ancestors:[b,b.parentElement,b.parentElement.parentElement,b.closest('.focus-tree-row')].map(e=>({cls:e.className,rect:e.getBoundingClientRect().toJSON(),z:getComputedStyle(e).zIndex,pos:getComputedStyle(e).position,overflow:getComputedStyle(e).overflow}))}})()"));
+   throw error;
+  }
+  await fill('.habit-modal input:not([type])','测试任务组');await cdp.evalExpr("document.querySelector('.habit-modal .wrong-input-btns .primary').click()");
+  if (!await cdp.evalExpr("!!document.querySelector('.focus-tree-row[data-level=group]')")) await click('.focus-tree-row[data-level="corps"] .focus-tree-fold-level');
+  ok(await cdp.evalExpr("['army','corps','group'].every((level,i)=>Number(document.querySelector('.focus-tree-row[data-level='+level+']').dataset.depth)===i)"),'三个编制层级与菜单操作可用');
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:568,deviceScaleFactor:1,mobile:true});
+  await click('.focus-tree-row[data-level="group"] .focus-tree-menu-trigger');
+  ok(await cdp.evalExpr("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.focus-tree-row[data-level=group] .focus-tree-menu-trigger').getBoundingClientRect().width>=40"),'320 宽三级节点菜单不溢出且触控区足够');
+  await cdp.evalExpr("window.confirm=()=>false");await click('.focus-tree-row[data-level="group"] .focus-tree-acts .danger');
+  ok(await cdp.evalExpr("!!document.querySelector('.focus-tree-row[data-level=group]')"),'小屏菜单底部操作可点击，取消删除不改变任务');
+  await clickText('＋子级');
+  ok(await cdp.evalExpr("document.querySelector('.habit-modal').textContent.includes('任务组之下是单元')"),'任务组下级仍遵循专注单元的创建规则');
+  await clickText('知道了');
+  console.log('FOCUS COMPLETED',checks);return;
+ }
  await cdp.send('Page.navigate',{url});await poll("!!document.querySelector('.home-wrap')");
  ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&!!document.querySelector('.today-workspace')"),'默认地址进入新界面');
  await cdp.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
@@ -148,7 +183,7 @@ async function main(){
  await poll(barsAligned);ok(true,'横屏旋转后评分栏仍与底栏对齐');
  ok(await cdp.evalExpr("document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.querySelector('.dock')).display==='flex'"),'iPhone 横屏显示移动导航且页面无横向溢出');
  ok(await cdp.evalExpr("(()=>{const buttons=[...document.querySelectorAll('.rating .btn.rate')],a=buttons[0].getBoundingClientRect(),b=buttons.at(-1).getBoundingClientRect();return a.left>=20&&b.right<=innerWidth-20})()"),'横屏评分按钮避开两侧模拟安全区');
- await click('[data-dock-more]');await sleep(320);
+ await click('#menuToggle');await sleep(320);
  ok(await cdp.evalExpr("(()=>{const s=getComputedStyle(document.querySelector('.drawer'));return parseFloat(s.paddingLeft)>=20&&parseFloat(s.paddingBottom)>=34})()"),'横屏导航抽屉避开侧面与底部安全区');
  await click('#drawerBackdrop');
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}});
@@ -161,14 +196,14 @@ async function main(){
   await click('[data-home-subject="math3"][data-home-task="learn"]');await poll("!!document.querySelector('[data-action=gofront]')");
   ok(await cdp.evalExpr("document.querySelector('.learn-wrap .hint').textContent.includes('已记录')&&document.querySelector('[data-action=gofront]').textContent.includes('下一张')&&!document.querySelector('[data-action=undo]')"),'刷新后恢复已评分状态且不显示失效的撤销');
   await poll("!!document.querySelector('[data-action=gofront]')");await click('[data-action="gofront"]');
-  await poll("!!document.querySelector('[data-action=goback]')&&document.querySelectorAll('.stats-page').length>1");
+  await poll("!!document.querySelector('[data-action=goback]')&&document.querySelectorAll('.stats-track .stat').length>4");
   for (const width of [320,375,390,430]) {
    await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
-   ok(await cdp.evalExpr("(()=>{const t=document.querySelector('.stats-track'),r=t.getBoundingClientRect(),items=[...t.querySelectorAll('.stats-page:first-child .stat')];return items.length===4&&items.every(e=>{const b=e.getBoundingClientRect(),l=e.querySelector('.stat-label'),v=e.querySelector('.stat-value');return b.left>=r.left-1&&b.right<=r.right+1&&l.scrollWidth<=l.clientWidth+1&&v.scrollWidth<=v.clientWidth+1})})()"),width+' 宽数据条每屏完整显示四项');
+   ok(await cdp.evalExpr("(()=>{const t=document.querySelector('.stats-track'),items=[...t.querySelectorAll('.stat')],a=items[0].getBoundingClientRect();return items.length>4&&items.every(e=>Math.abs(e.getBoundingClientRect().top-a.top)<1)&&getComputedStyle(document.querySelector('.stats-scroll-next')).display==='none'})()"),width+' 宽数据标签单行排列且隐藏移动滚动按钮');
    ok(await cdp.evalExpr("[...document.querySelectorAll('.stats-track .stat')].every(e=>{const l=e.querySelector('.stat-label'),v=e.querySelector('.stat-value');return l.scrollWidth<=l.clientWidth+1&&v.scrollWidth<=v.clientWidth+1})"),width+' 宽各页数据标签与数值不截断');
   }
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  ok(await cdp.evalExpr("(()=>{const t=document.querySelector('.stats-track'),r=t.getBoundingClientRect();return [...t.querySelectorAll('.stat')].filter(e=>{const b=e.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1}).length>=7})()"),'390 像素同时展示默认七项数据');
+  ok(await cdp.evalExpr("(()=>{const t=document.querySelector('.stats-track');return t.scrollWidth>t.clientWidth&&t.querySelectorAll('.stat').length>=7})()"),'390 像素可横向查看全部默认数据');
   await openStatsSettings();await poll("!!document.querySelector('#stats-tag-config > .chips .chip')");
   await click('#stats-tag-config > .chips .chip:nth-child(2)');await click('[data-settings-tab="study"]');await click('[data-shell="cards"]');
   await poll("document.querySelectorAll('.stats-track .stat').length===16");
@@ -204,7 +239,7 @@ async function main(){
    ok(await cdp.evalExpr("(()=>{const a=[...document.querySelectorAll('.stats-track .stat')].map(e=>e.getBoundingClientRect());return a.length===3&&a.every(r=>Math.abs(r.top-a[0].top)<1)})()"),width+' 宽三项数据自动排列为一行');
   }
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:844,deviceScaleFactor:1,mobile:true});
-  ok(await cdp.evalExpr("(()=>{const a=[...document.querySelectorAll('.stats-track .stat')].map(e=>e.getBoundingClientRect());return a.some(r=>r.top>a[0].top)})()"),'较窄屏幕三项数据自动分两行');
+  ok(await cdp.evalExpr("(()=>{const a=[...document.querySelectorAll('.stats-track .stat')].map(e=>e.getBoundingClientRect());return a.every(r=>Math.abs(r.top-a[0].top)<1)})()"),'较窄屏幕三项数据仍保持一行');
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await openStatsSettings();await click('#stats-tag-config > .chips .chip:nth-child(1)');
   await poll("!!localStorage.getItem('athena_appearance_v1')");
@@ -228,6 +263,8 @@ async function main(){
 
  await click('[data-action="nav"][data-arg="bank"]');await poll("!!document.querySelector('[data-action=bankAddWrong][data-arg=m3-2026-1]')");
  if (LINEAR) {
+  const listOptions = await cdp.evalExpr("[...document.querySelectorAll('[data-bank-id=\"m3-2026-1\"] .bank-options-preview .bank-option-text')].map(e=>e.getAttribute('data-tex'))");
+  ok(listOptions.length===4&&await cdp.evalExpr("!document.querySelector('[data-bank-id=\"m3-2026-1\"] .bank-options-preview .is-answer')&&!document.querySelector('[data-bank-id=\"m3-2026-1\"] [data-answer-letter]')"),'题库列表显示四个选项但不提前标记答案');
   for (const width of [320,375,390,430]) {
    await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:700,deviceScaleFactor:1,mobile:true});
    ok(await cdp.evalExpr("(()=>{const f=[...document.querySelectorAll('.bank-filter')],a=f[0].getBoundingClientRect(),b=f[1].getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth&&Math.abs(a.top-b.top)<1&&f.every(x=>x.querySelector('.bank-select').getBoundingClientRect().height>=44)})()"),width+' 宽题库双列筛选可见且热区足够');
@@ -276,6 +313,7 @@ async function main(){
   ok(Math.abs((await cdp.evalExpr('window.scrollY'))-bankScroll)<5,'返回题库时恢复原列表滚动位置');
   await click('[data-action="bankOpen"][data-arg="m3-2026-1"]');await poll("!!document.querySelector('.bank-detail-body')");
   ok(await cdp.evalExpr("document.documentElement.scrollWidth<=innerWidth&&!!document.querySelector('.bank-stem-detail')"),'手机题目详情正常显示');
+  ok(JSON.stringify(await cdp.evalExpr("[...document.querySelectorAll('.bank-detail-body .bank-option-text')].map(e=>e.getAttribute('data-tex'))"))===JSON.stringify(listOptions)&&await cdp.evalExpr("document.querySelectorAll('.bank-detail-body .is-answer').length===1"),'列表选项与详情一致，正确答案只在详情标记');
   await click('[data-action="bankBack"]');await poll("!!document.querySelector('[data-action=bankAddWrong][data-arg=m3-2026-1]')");
  }
  await click('[data-action="bankAddWrong"][data-arg="m3-2026-1"]');await click('[data-shell="wrong"]');await poll("!!document.querySelector('[data-action=nav][data-arg=wrongQuiz]')");
@@ -296,7 +334,6 @@ async function main(){
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
  ok(await cdp.evalExpr("(()=>{const r=document.querySelector('.map-modal-card').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})()"),'横屏计划弹窗可滚动且未越出视口');
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}});
- const fill=async(sel,value)=>ok(await cdp.evalExpr(`(()=>{const x=document.querySelector(${JSON.stringify(sel)});if(!x)return false;x.value=${JSON.stringify(value)};x.dispatchEvent(new Event('input',{bubbles:true}));return true})()`),'填写 '+sel);
  if (LINEAR) {
   await cdp.evalExpr("(()=>{const v=visualViewport;document.querySelector('.woop-modal textarea').focus({preventScroll:true});Object.defineProperty(v,'height',{configurable:true,value:320});Object.defineProperty(v,'offsetTop',{configurable:true,value:20});v.dispatchEvent(new Event('resize'))})()");
   await sleep(120);
@@ -341,7 +378,7 @@ async function main(){
  }
  for(const width of [320,390,430,744]){await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});ok(await cdp.evalExpr('document.documentElement.scrollWidth<=innerWidth'),width+' 宽专注页面无横向溢出')}
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
- await click('[data-dock-more]');await sleep(320);await click('[data-action="nav"][data-arg="settings"]');ok(await cdp.evalExpr("document.querySelector('#drawer').hasAttribute('inert')"),'关闭侧边菜单后立即停止拦截点击');
+ await click('#menuToggle');await sleep(320);await click('[data-action="nav"][data-arg="settings"]');ok(await cdp.evalExpr("document.querySelector('#drawer').hasAttribute('inert')"),'关闭侧边菜单后立即停止拦截点击');
  if (LINEAR) {
   await cdp.evalExpr('window.scrollTo(0,0)');await sleep(100);await snap('settings-mobile');
   ok(await cdp.evalExpr("document.querySelectorAll('.settings-tabs [aria-pressed=true]').length===1&&document.querySelector('[data-settings-tab=study]').getAttribute('aria-pressed')==='true'"),'设置分类标明当前选中项');
@@ -370,10 +407,14 @@ async function main(){
   }
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  }
- await click('.stats-scroll-next');await poll("document.querySelector('.stats-track').scrollLeft>0");ok(true,'实际点击更多数据可滚动');
+ await click('.focus-reminder-close');ok(await cdp.evalExpr("!document.querySelector('.focus-reminder')&&parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--focus-reminder-space'))===0"),'隐藏专注提醒后恢复内容空间');
+ await cdp.send('Emulation.setDeviceMetricsOverride',{width:800,height:844,deviceScaleFactor:1,mobile:false});
+ await poll("!document.querySelector('.stats-scroll-next').hidden");
+ await click('.stats-scroll-next');await poll("document.querySelector('.stats-track').scrollLeft>0");ok(true,'桌面实际点击更多数据可滚动');
+ await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await click('#themeToggle');ok(await cdp.evalExpr("document.documentElement.getAttribute('data-theme')==='dark'"),'深色主题可切换');
  ok(await cdp.evalExpr("document.querySelector('meta[name=theme-color]').content==="+JSON.stringify(LINEAR ? '#191B21' : '#191D26')+"&&getComputedStyle(document.documentElement).colorScheme==='dark'"),'系统控件与浏览器主题色跟随深色模式');
- await click('[data-dock-more]');await sleep(320);await click('#drawer [data-action="nav"][data-arg="statistics"]');ok(await cdp.evalExpr("!!document.querySelector('.dock-btn.active[data-dock-more]')"),'统计页与底栏状态一致');
+ await click('#menuToggle');await sleep(320);await click('#drawer [data-action="nav"][data-arg="statistics"]');ok(await cdp.evalExpr("!!document.querySelector('#menuToggle.is-current[aria-current=page]')&&!document.querySelector('[data-dock-more]')"),'统计页由顶部菜单标记，底栏没有重复入口');
  if (LINEAR) {
   await cdp.evalExpr('window.scrollTo(0,0)');await sleep(100);await snap('statistics-dark-mobile');
   for (const width of [320,390,430]) {await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});ok(await cdp.evalExpr('document.documentElement.scrollWidth<=innerWidth'),width+' 宽统计页无横向溢出');}
@@ -381,9 +422,8 @@ async function main(){
   await click('[data-report-period="week"]');ok(await cdp.evalExpr("document.querySelector('[data-report-period=week]').getAttribute('aria-pressed')==='true'"),'统计周期切换可用并标明选中状态');
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  }
- await click('.focus-reminder-close');ok(await cdp.evalExpr("!document.querySelector('.focus-reminder')&&parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--focus-reminder-space'))===0"),'隐藏专注提醒后恢复内容空间');
  if (LINEAR) {
-  await click('[data-dock-more]');await sleep(320);await click('#drawer [data-action="nav"][data-arg="settings"]');
+  await click('#menuToggle');await sleep(320);await click('#drawer [data-action="nav"][data-arg="settings"]');
   await cdp.evalExpr('window.scrollTo(0,0)');await sleep(220);await snap('settings-dark-mobile');
   ok(await cdp.evalExpr("document.documentElement.getAttribute('data-theme')==='dark'&&document.documentElement.scrollWidth<=innerWidth&&!!document.querySelector('.settings-tabs .chip.active')"),'深色设置页可用且无横向溢出');
   ok(await cdp.evalExpr(contrast('.settings-tabs .chip.active'))>=4.5,'深色设置选中项文字对比度达 4.5:1');
@@ -430,9 +470,27 @@ async function main(){
   if(await cdp.evalExpr("document.documentElement.getAttribute('data-theme')==='dark'")) await click('#themeToggle');
   await cdp.evalExpr('window.scrollTo(0,0)');await sleep(180);await snap('focus-tree-mobile');
   await click('.act-section-head .chip');await clickText('＋ 计划任务');
+  await cdp.evalExpr("(()=>{const s=document.querySelector('.habit-modal select');s.value='army';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await fill('.habit-modal input:not([type])','测试计划节点');await clickText('创建');
   await poll("document.querySelector('.focus-tree-row[data-kind=org]')?.textContent.includes('测试计划节点')");
   ok(await cdp.evalExpr("document.querySelector('.focus-tree-summary-item:nth-child(3) strong').textContent==='1'&&!document.querySelector('.focus-tree-empty')"),'创建计划后状态树更新真实计数并显示节点');
+  ok(await cdp.evalExpr("(()=>{const r=document.querySelector('.focus-tree-row[data-kind=org]');return r.dataset.level==='army'&&r.querySelector('.focus-tree-caption').textContent.includes('0 个下级')&&!r.querySelector('.focus-tree-menu').open})()"),'状态树展示节点层级与真实下级数量，操作默认收起');
+  await click('.focus-tree-row[data-kind="org"] .focus-tree-menu-trigger');
+  ok(await cdp.evalExpr("document.querySelector('.focus-tree-menu').open&&!![...document.querySelectorAll('.focus-tree-menu button')].find(b=>b.textContent==='＋子级')"),'节点菜单可打开并保留添加子级操作');
+  await clickText('＋子级');await fill('.habit-modal input:not([type])','测试下级任务');
+  await cdp.evalExpr("document.querySelector('.habit-modal .wrong-input-btns .primary').click()");
+  await poll("document.querySelector('.focus-tree-row[data-kind=org] .focus-tree-caption')?.textContent.includes('1 个下级')");
+  if (!await cdp.evalExpr("!!document.querySelector('.focus-tree-row[data-level=corps]')")) await click('.focus-tree-row[data-level="army"] .focus-tree-fold-level');
+  await poll("!!document.querySelector('.focus-tree-row[data-level=corps]')");
+  ok(await cdp.evalExpr("(()=>{const p=document.querySelector('.focus-tree-row[data-level=army]'),c=document.querySelector('.focus-tree-row[data-level=corps]');return p.dataset.depth==='0'&&c.dataset.depth==='1'&&c.querySelector('.focus-tree-label').textContent.includes('测试下级任务')&&c.querySelector('.focus-tree-guide').textContent.length>p.querySelector('.focus-tree-guide').textContent.length})()"),'添加子级后树形引导和层级关系正确');
+  await click('.focus-tree-row[data-level="corps"] .focus-tree-menu-trigger');await key('Escape');
+  ok(await cdp.evalExpr("!document.querySelector('.focus-tree-row[data-level=corps] .focus-tree-menu').open&&document.activeElement.matches('.focus-tree-row[data-level=corps] .focus-tree-menu-trigger')"),'键盘关闭节点菜单后焦点返回入口');
+  await click('.focus-tree-row[data-level="corps"] .focus-tree-menu-trigger');await clickText('＋子级');
+  await fill('.habit-modal input:not([type])','测试任务组');await cdp.evalExpr("document.querySelector('.habit-modal .wrong-input-btns .primary').click()");
+  await poll("document.querySelector('.focus-tree-row[data-level=corps] .focus-tree-caption')?.textContent.includes('1 个下级')");
+  if (!await cdp.evalExpr("!!document.querySelector('.focus-tree-row[data-level=group]')")) await click('.focus-tree-row[data-level="corps"] .focus-tree-fold-level');
+  await poll("!!document.querySelector('.focus-tree-row[data-level=group]')");
+  ok(await cdp.evalExpr("(()=>{const rows=['army','corps','group'].map(l=>document.querySelector('.focus-tree-row[data-level='+l+']'));return rows.every((r,i)=>Number(r.dataset.depth)===i)&&rows[2].querySelector('.focus-tree-label').textContent.includes('测试任务组')})()"),'集团、群、组按真实三级关系显示');
   await click('.focus-tree-row[data-kind="org"] .focus-tree-label');
   ok(await cdp.evalExpr("document.querySelector('.focus-tree-row[data-kind=org]').getAttribute('aria-expanded')==='true'&&!!document.querySelector('.focus-tree-expand-panel')"),'状态树节点可触摸展开详情');
   await cdp.evalExpr("document.querySelector('.focus-tree-row[data-kind=org]').focus()");await key('Enter');

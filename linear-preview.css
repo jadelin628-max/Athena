@@ -343,7 +343,7 @@ html[data-ui="linear"] .bank-select-menu.opens-up { top: auto; bottom: calc(100%
   html[data-ui="linear"] .bank-reset { margin-left: auto; }
 }
 
-/* 手机数据条按四项一屏排列；手势或箭头翻页，不截断信息。 */
+/* 手机数据条保留横向滑动空间，不截断信息。 */
 @media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
   html[data-ui="linear"] .stats-bar { align-items: center; gap: 2px; padding: 5px 6px; }
   html[data-ui="linear"] .stats-track {
@@ -351,11 +351,6 @@ html[data-ui="linear"] .bank-select-menu.opens-up { top: auto; bottom: calc(100%
     scroll-snap-type: x mandatory; scrollbar-width: none;
   }
   html[data-ui="linear"] .stats-track::-webkit-scrollbar { height: 0; }
-  html[data-ui="linear"] .stats-page {
-    display: grid; flex: 0 0 100%; min-width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, 30px);
-    scroll-snap-align: start; scroll-snap-stop: always;
-  }
   html[data-ui="linear"] .stats-track .stat {
     min-width: 0; min-height: 30px; padding: 2px 4px; gap: 4px;
     border-right: 1px solid var(--linear-line);
@@ -389,10 +384,6 @@ html[data-ui="linear"][data-modal-viewport] .map-modal {
 @media (max-width: 360px) {
   html[data-ui="linear"] .stats-track .stat[data-stat-key="active"] { padding-left: 1px; padding-right: 1px; gap: 2px; }
   html[data-ui="linear"] .stats-track .stat[data-stat-key="active"] .stat-label { font-size: 11px; }
-}
-
-@media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
-  html[data-ui="linear"] .stats-bar.is-compact .stats-page { grid-template-rows: 30px; }
 }
 
 /* 设计稿工作区：导航、今日任务与阅读区共用相同的几何和层级。 */
@@ -593,12 +584,10 @@ html[data-ui="linear"] .focus-prec h3 { margin: 0; font-size: 13px; }
   html[data-ui="linear"] .knowledge-card-view.rating-open { padding-bottom: calc(var(--dock-h, 58px) + 150px); }
 }
 @media (min-width: 390px) and (max-width: 767px) {
-  html[data-ui="linear"] .stats-page { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 42px; }
   html[data-ui="linear"] .stats-track .stat { justify-content: center; text-align: center; padding: 2px; }
   html[data-ui="linear"] .stats-track .stat-icon { display: none; }
   html[data-ui="linear"] .stats-track .stat-info { align-items: center; }
   html[data-ui="linear"] .stats-track .stat-label { font-size: 12px; }
-  html[data-ui="linear"] .stats-bar.is-compact .stats-page { grid-template-rows: 42px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-ui="linear"] :is(.home-wrap, .learn-wrap) { animation: none; }
@@ -665,10 +654,6 @@ html[data-ui="linear"] .sidebar-btn[data-shell="settings"] { order: 12; }
 .memory-box .chart-line { stroke-width: 2.5; }
 .revlog-box > summary { min-height: 44px; padding: 12px 0; color: var(--text-muted); cursor: pointer; }
 
-@media (min-width: 390px) and (max-width: 767px) {
-  html[data-ui="linear"] .stats-page { flex-basis: 50%; min-width: 50%; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, 30px); }
-  html[data-ui="linear"] .stats-bar.is-compact .stats-page { flex-basis: 100%; min-width: 100%; grid-template-rows: 42px; }
-}
 @media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
   /* 固定的翻面/评分操作栏之上为页脚留出空间。 */
   html[data-ui="linear"] #app:has(.knowledge-card-view .controls:not(.hidden)) > .app-version { margin-bottom: 72px; }
@@ -693,16 +678,6 @@ html[data-ui="linear"] #app > :is(.learn-top, .stats-bar, .learn-wrap, .act-wrap
 }
 html[data-ui="linear"] .today-workspace { max-width: var(--workspace-content-max); }
 html[data-ui="linear"] .stats-bar[hidden] { display: none; }
-
-/* 稀疏的数据一行显示；较多数据仍以两行分页，保留触摸与键盘滚动。 */
-@media (min-width: 390px) and (max-width: 767px) {
-  html[data-ui="linear"] .stats-bar[data-count="3"] .stats-page,
-  html[data-ui="linear"] .stats-bar[data-count="4"] .stats-page {
-    flex-basis: 100%; min-width: 100%; grid-template-rows: 42px;
-  }
-  html[data-ui="linear"] .stats-bar[data-count="3"] .stats-page { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html[data-ui="linear"] .stats-bar[data-count="4"] .stats-page { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 
 /* 帮助目录使用原生下拉控件；问号本体缩小，扩展透明触控区。 */
 .app-help-layout { display: flex; flex-direction: column; gap: 12px; }
@@ -747,4 +722,77 @@ html[data-ui="linear"] .focus-heat-cell { width: 16px; height: 16px; }
   html[data-ui="linear"] .focus-trend-grid { grid-template-columns: 1fr; }
   html[data-ui="linear"] .focus-heat[data-weeks="26"] .focus-heat-grid { grid-template-rows: repeat(7, 12px); grid-auto-columns: 12px; gap: 3px; }
   html[data-ui="linear"] .focus-heat[data-weeks="26"] .focus-heat-cell { width: 12px; height: 12px; }
+}
+
+/* 数据始终排成单行；触屏直接滑动，桌面保留翻页按钮。 */
+html[data-ui="linear"] .stats-track { flex-wrap: nowrap; scroll-snap-type: x proximity; }
+html[data-ui="linear"] .stats-track .stat { flex: 0 0 auto; scroll-snap-align: start; }
+html[data-ui="linear"] #menuToggle.is-current { color: var(--accent); background: var(--accent-weak); }
+@media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  html[data-ui="linear"] .stats-bar { padding: 4px 0; }
+  html[data-ui="linear"] .stats-track .stat,
+  html[data-ui="linear"] .stats-track .stat:nth-child(even) {
+    flex: 0 0 auto; min-width: 82px; min-height: 42px; padding: 3px 10px;
+    border-right: 1px solid var(--linear-line); justify-content: center; text-align: center;
+  }
+  html[data-ui="linear"] .stats-track .stat:last-child { border-right: 0; }
+  html[data-ui="linear"] .stats-track .stat-info { align-items: center; gap: 2px; }
+  html[data-ui="linear"] .stats-track .stat-icon { display: none; }
+  html[data-ui="linear"] .stats-scroll-next { display: none; }
+  html[data-ui="linear"] .knowledge-card-view .learn-top { align-items: center; margin-bottom: 0; }
+  html[data-ui="linear"] .knowledge-card-view .learn-meta { margin-top: 2px; }
+}
+
+/* 列表中的选项与详情使用同一公式渲染，列表不标识答案。 */
+html[data-ui="linear"] .bank-options-preview {
+  margin: 10px 0 2px; padding: 9px 12px; gap: 5px;
+  border: 1px solid var(--linear-line); border-radius: 9px; background: var(--bg-sunken);
+}
+html[data-ui="linear"] .bank-options-preview .bank-option { min-width: 0; line-height: 1.55; }
+html[data-ui="linear"] .bank-options-preview .bank-option-letter { color: var(--text-muted); }
+
+/* 状态树：层级引导、摘要与按需操作组成一行，详情独立展开。 */
+html[data-ui="linear"] .act-wrap .act-tabs { gap: 5px; padding: 4px; border: 1px solid var(--linear-line); border-radius: 11px; background: var(--bg-sunken); width: fit-content; max-width: 100%; }
+html[data-ui="linear"] .act-wrap .act-tabs .chip { border-color: transparent; box-shadow: none; }
+html[data-ui="linear"] .focus-tree { position: relative; gap: 3px; padding: 12px; overflow: visible; }
+html[data-ui="linear"] .focus-tree-row { position: relative; flex-wrap: nowrap; gap: 6px; min-height: 58px; padding: 6px 8px; }
+html[data-ui="linear"] .focus-tree-row:has(.focus-tree-menu[open]) { z-index: 5; }
+html[data-ui="linear"] .focus-tree-row[data-kind="root"] { min-height: 52px; margin-top: 6px; }
+html[data-ui="linear"] .focus-tree-guide { margin-right: 0; color: var(--text-muted); opacity: .8; }
+html[data-ui="linear"] .focus-tree-row .focus-tree-fold-level { border-color: transparent; background: transparent; }
+html[data-ui="linear"] .focus-tree-row .focus-tree-fold-level::before {
+  width: 8px; height: 8px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  background: transparent; clip-path: none; transform: rotate(45deg);
+}
+html[data-ui="linear"] .focus-tree-row .focus-tree-fold-level[data-collapsed="1"]::before { margin-top: 0; margin-left: -3px; transform: rotate(-45deg); }
+html[data-ui="linear"] .focus-tree-main { flex: 1 1 0; min-width: 0; flex-wrap: wrap; gap: 2px 8px; }
+html[data-ui="linear"] .focus-tree-label { flex: 0 1 auto; max-width: 100%; }
+html[data-ui="linear"] .focus-tree-caption { flex: 1 0 100%; min-width: 0; color: var(--text-muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+html[data-ui="linear"] .focus-tree-state { background: var(--bg-sunken); }
+html[data-ui="linear"] .focus-tree-menu { position: relative; flex: 0 0 40px; width: 40px; }
+html[data-ui="linear"] .focus-tree-menu-trigger { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--text-muted); cursor: pointer; list-style: none; }
+html[data-ui="linear"] .focus-tree-menu-trigger::-webkit-details-marker { display: none; }
+html[data-ui="linear"] .focus-tree-menu-trigger:hover,
+html[data-ui="linear"] .focus-tree-menu[open] .focus-tree-menu-trigger { color: var(--accent); background: var(--accent-weak); }
+html[data-ui="linear"] .focus-tree-menu-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+html[data-ui="linear"] .focus-tree-menu-trigger .ui-icon { width: 18px; height: 18px; }
+html[data-ui="linear"] .focus-tree-menu .focus-tree-acts {
+  position: absolute; top: calc(100% + 3px); right: 0; z-index: 8; display: flex; flex-direction: column;
+  align-items: stretch; gap: 3px; width: min(230px, calc(100vw - 42px)); max-width: none;
+  padding: 6px; border: 1px solid var(--linear-line); border-radius: 10px;
+  background: var(--bg-elevated); box-shadow: 0 12px 32px rgba(25, 32, 55, .16);
+}
+html[data-ui="linear"] .focus-tree-menu:not([open]) > .focus-tree-acts { display: none; }
+html[data-ui="linear"] .focus-tree-menu .focus-tree-acts .btn { justify-content: flex-start; min-height: 40px; text-align: left; }
+html[data-ui="linear"] .focus-tree-menu .focus-tree-hint { padding: 2px 8px 6px; }
+html[data-ui="linear"] .focus-tree-expand-panel { margin: 2px 0 8px; box-shadow: none; }
+@media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  html[data-ui="linear"] .focus-tree { padding: 8px; }
+  html[data-ui="linear"] .focus-tree-row { gap: 3px; padding: 5px 4px; }
+  html[data-ui="linear"] .focus-tree-row:has(.focus-tree-menu[open]) { align-items: flex-start; }
+  html[data-ui="linear"] .focus-tree-menu .focus-tree-acts {
+    position: relative; top: auto; right: auto; margin: 3px 0 0 calc(40px - min(230px, 100vw - 42px)); box-shadow: none;
+  }
+  html[data-ui="linear"] .focus-tree-label { white-space: normal; overflow-wrap: anywhere; }
+  html[data-ui="linear"] .focus-tree-menu-trigger { width: 40px; height: 40px; }
 }

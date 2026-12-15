@@ -782,7 +782,7 @@
     queueShellGeometry();
   }
 
-  // 移动端底部 Dock：主页、学习、错题、行动与更多；其他页面归入更多。
+  // 移动端底部 Dock：主页、学习、错题、行动；其他页面从顶部菜单进入。
   function renderDock() {
     const dock = document.getElementById('dock');
     if (!dock) return;
@@ -800,15 +800,14 @@
       if (m.accent) b.setAttribute('data-accent', m.accent);
       dock.appendChild(b);
     });
-    // 非底栏页面归入「更多」，保留当前导航位置并可打开完整菜单。
+    // 非底栏页面在顶部菜单标识当前位置。
     const moreActive = ['home', 'cards', 'wrong', 'act'].indexOf(shellId) < 0;
-    const more = el('button', 'dock-btn' + (moreActive ? ' active' : ''));
-    more.type = 'button'; more.setAttribute('data-dock-more', '');
-    more.setAttribute('aria-label', '更多导航');
-    if (moreActive) more.setAttribute('aria-current', 'true');
-    more.appendChild(icon('more')); more.appendChild(document.createTextNode('更多'));
-    more.addEventListener('click', function () { openDrawer(); });
-    dock.appendChild(more);
+    const menu = document.getElementById('menuToggle');
+    if (menu) {
+      menu.classList.toggle('is-current', moreActive);
+      if (moreActive) menu.setAttribute('aria-current', 'page');
+      else menu.removeAttribute('aria-current');
+    }
     // 实测 Dock 高度写入 CSS 变量：吸附评分栏贴着 Dock 顶对齐（无缝、不留缝、不遮挡）
     queueShellGeometry();
     highlightShell();

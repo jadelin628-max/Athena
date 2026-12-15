@@ -3911,7 +3911,6 @@ header { background: color-mix(in srgb, var(--bg-elevated) 92%, transparent); }
 /* 数据条：每项保留名称与数值，横向滚动避免移动端挤占卡面。 */
 .stats-bar { display:flex; align-items:stretch; gap:4px; padding:6px 7px; min-width:0; }
 .stats-track { display:flex; flex:1 1 auto; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:var(--border) transparent; gap:2px; padding-bottom:3px; }
-.stats-page { display: contents; }
 .stats-track::-webkit-scrollbar { height:3px; }
 .stats-track::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
 .stats-bar .stat { display:flex; align-items:center; gap:7px; flex:0 0 auto; min-width:91px; margin:0; padding:5px 9px; border:0; border-right:1px solid var(--border); border-radius:0; }

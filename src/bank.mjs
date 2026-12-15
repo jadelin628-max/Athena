@@ -1166,6 +1166,18 @@ function bankItemNode(q) {
   var stem = texEl('div', 'bank-stem', q.stem);
   main.appendChild(stem);
 
+  // 列表展示完整选项，答案与正确项标记只在详情中显示。
+  if (Array.isArray(q.options) && q.options.length) {
+    var choices = el('div', 'bank-options bank-options-preview');
+    q.options.forEach(function (option, index) {
+      var choice = el('div', 'bank-option');
+      choice.appendChild(el('span', 'bank-option-letter', '(' + String.fromCharCode(65 + index) + ')'));
+      choice.appendChild(texEl('span', 'bank-option-text', option));
+      choices.appendChild(choice);
+    });
+    main.appendChild(choices);
+  }
+
   var tags = el('div', 'bank-tag-row');
   var list = q.tags || [];
   for (var i = 0; i < Math.min(4, list.length); i++) {

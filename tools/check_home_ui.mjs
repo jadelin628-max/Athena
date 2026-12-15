@@ -163,7 +163,7 @@ async function main(){
       await cdp.evalExpr('window.__homeCheck.home()');
       await click('[data-home-entry="'+entry+'"]');
       await poll('window.__homeCheck.info().view==='+JSON.stringify(view));
-      const selector = shell === 'more' ? '.dock-btn.active[data-dock-more]' : '.dock-btn.active[data-shell='+shell+']';
+      const selector = shell === 'more' ? '#menuToggle.is-current' : '.dock-btn.active[data-shell='+shell+']';
       ok(await cdp.evalExpr('!!document.querySelector('+JSON.stringify(selector)+')'), '入口 '+entry+' 与底栏选中状态一致');
       if (['bank','wrong','statistics'].includes(entry)) {
         await sleep(180);
@@ -173,7 +173,7 @@ async function main(){
       }
 
       if (entry === 'network') {
-        await click('[data-dock-more]');
+        await click('#menuToggle');
         ok(await cdp.evalExpr("document.getElementById('drawer').classList.contains('open')"),'移动端更多入口打开完整导航');
         await click('#drawerBackdrop');
       }
@@ -239,7 +239,9 @@ async function main(){
     await sleep(120);
     ok(await cdp.evalExpr(LINEAR ? "document.querySelector('.stats-bar').getBoundingClientRect().height<=76&&!document.querySelector('.stats-bar-config')" : "!!document.querySelector('.stats-bar-config')"),'手机数据条紧凑并保留正确的设置入口');
     ok(await cdp.evalExpr("[...document.querySelectorAll('.stats-track .stat')].every(x=>x.querySelector('.stat-icon svg')&&x.querySelector('.stat-label')&&x.querySelector('.stat-value')&&x.getAttribute('aria-label')===x.title)"),'数据项保留图标、名称、数值及完整读屏说明');
-    if (LINEAR) await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:844,deviceScaleFactor:1,mobile:true});
+    ok(await cdp.evalExpr("getComputedStyle(document.querySelector('.stats-scroll-next')).display==='none'&&document.querySelectorAll('.dock-btn').length===4"),'手机隐藏数据滚动按钮，底栏只保留四个入口');
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:800,height:844,deviceScaleFactor:1,mobile:false});
+    await poll("!document.querySelector('.stats-scroll-next').hidden");
     await click('.stats-scroll-next'); await sleep(450);
     ok(await cdp.evalExpr("document.querySelector('.stats-track').scrollLeft>0"),'更多数据按钮能滚动数据条');
     if (LINEAR) await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});

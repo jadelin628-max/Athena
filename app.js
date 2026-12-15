@@ -536,10 +536,15 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.7.0-alpha.2';
+  const VERSION = '2.7.0-alpha.3';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.7.0-alpha.3', date: '2026-12', items: [
+      '学习数据条改为单行横向滚动：手机使用滑动，桌面保留滚动按钮；精简底部导航并调整卡片信息间距。',
+      '题库列表直接展示选择题的完整选项，答案仍在题目详情中查看。',
+      '重新设计专注链状态树，按实际层级展示节点、状态与任务摘要，常用操作收进节点菜单，并保留原有计划与编制规则。'
+    ] },
     { v: '2.7.0-alpha.2', date: '2026-12', items: [
       'Linear 风格界面成为应用的唯一界面，首页、学习和行动页面无需额外参数即可使用。',
       '保留旧测试网址及已安装主屏幕应用的启动兼容，学习记录、行动数据和外观偏好继续沿用。',
@@ -4950,7 +4955,7 @@ function renderDeviceBackupStatus(container) {
     queueShellGeometry();
   }
 
-  // 移动端底部 Dock：主页、学习、错题、行动与更多；其他页面归入更多。
+  // 移动端底部 Dock：主页、学习、错题、行动；其他页面从顶部菜单进入。
   function renderDock() {
     const dock = document.getElementById('dock');
     if (!dock) return;
@@ -4968,15 +4973,14 @@ function renderDeviceBackupStatus(container) {
       if (m.accent) b.setAttribute('data-accent', m.accent);
       dock.appendChild(b);
     });
-    // 非底栏页面归入「更多」，保留当前导航位置并可打开完整菜单。
+    // 非底栏页面在顶部菜单标识当前位置。
     const moreActive = ['home', 'cards', 'wrong', 'act'].indexOf(shellId) < 0;
-    const more = el('button', 'dock-btn' + (moreActive ? ' active' : ''));
-    more.type = 'button'; more.setAttribute('data-dock-more', '');
-    more.setAttribute('aria-label', '更多导航');
-    if (moreActive) more.setAttribute('aria-current', 'true');
-    more.appendChild(icon('more')); more.appendChild(document.createTextNode('更多'));
-    more.addEventListener('click', function () { openDrawer(); });
-    dock.appendChild(more);
+    const menu = document.getElementById('menuToggle');
+    if (menu) {
+      menu.classList.toggle('is-current', moreActive);
+      if (moreActive) menu.setAttribute('aria-current', 'page');
+      else menu.removeAttribute('aria-current');
+    }
     // 实测 Dock 高度写入 CSS 变量：吸附评分栏贴着 Dock 顶对齐（无缝、不留缝、不遮挡）
     queueShellGeometry();
     highlightShell();
@@ -5093,7 +5097,7 @@ function renderDeviceBackupStatus(container) {
     track.setAttribute('aria-label', '学习数据，可横向滚动查看');
     track.tabIndex = 0;
     const values = statsTagValues();
-    let page = null; let pageSize = 0; let metricCount = 0;
+    let metricCount = 0;
     keys.forEach(function (key) {
       const text = values[key]; const spec = STATS_METRIC_VIEW[key];
       if (!text || !spec) return;
@@ -5107,13 +5111,8 @@ function renderDeviceBackupStatus(container) {
       info.appendChild(el('span', 'stat-label', spec[1]));
       info.appendChild(el('strong', 'stat-value', value));
       item.appendChild(info);
-      if (!page || pageSize === 4) {
-        page = el('div', 'stats-page'); track.appendChild(page); pageSize = 0;
-      }
-      page.appendChild(item); pageSize++; metricCount++;
+      track.appendChild(item); metricCount++;
     });
-    bar.classList.toggle('is-compact', metricCount <= 2);
-    bar.setAttribute('data-count', String(metricCount));
     if (!metricCount) bar.hidden = true;
     bar.appendChild(track);
     const next = el('button', 'icon-btn stats-scroll-next'); next.type = 'button';
@@ -10893,6 +10892,18 @@ function bankItemNode(q) {
 
   var stem = texEl('div', 'bank-stem', q.stem);
   main.appendChild(stem);
+
+  // 列表展示完整选项，答案与正确项标记只在详情中显示。
+  if (Array.isArray(q.options) && q.options.length) {
+    var choices = el('div', 'bank-options bank-options-preview');
+    q.options.forEach(function (option, index) {
+      var choice = el('div', 'bank-option');
+      choice.appendChild(el('span', 'bank-option-letter', '(' + String.fromCharCode(65 + index) + ')'));
+      choice.appendChild(texEl('span', 'bank-option-text', option));
+      choices.appendChild(choice);
+    });
+    main.appendChild(choices);
+  }
 
   var tags = el('div', 'bank-tag-row');
   var list = q.tags || [];
@@ -20729,7 +20740,7 @@ function bankDetailNode(q) {
   }
 
   // t41：层次徽标 chip 的元素渲染入口已删除，本区段不再有 chip 代码。
-  // 行内层级信息只剩行标题一处（focusOrgLabel / focusUnitLabel）；单元类型另由行上方的 .focus-unit-type-tag 承担。
+  // 行标题使用 focusOrgLabel / focusUnitLabel；单元类型由行上方的 .focus-unit-type-tag 承担。
 
   // ---------------- UI：悬浮提醒（任意视图可见的剩余时间） ----------------
 
@@ -21232,7 +21243,7 @@ function bankDetailNode(q) {
     function focusRowInteractive(target) {
       const t = target || null;
       if (!t || typeof t.closest !== 'function') return false;
-      return !!t.closest('button, input, select, textarea, a, label, option');
+      return !!t.closest('button, input, select, textarea, a, label, option, summary, details');
     }
 
     // 行 = button 语义：role/tabindex/aria-expanded，Enter / Space 与鼠标点击等效
@@ -21327,6 +21338,30 @@ function bankDetailNode(q) {
       return tag;
     }
 
+    // 操作收进原生菜单，保持节点行精简，键盘和触屏均可使用。
+    function focusTreeActionMenu(label) {
+      const menu = el('details', 'focus-tree-menu');
+      const trigger = el('summary', 'focus-tree-menu-trigger');
+      trigger.setAttribute('aria-label', '更多操作：' + label);
+      trigger.setAttribute('title', '更多操作');
+      trigger.appendChild(icon('more'));
+      menu.appendChild(trigger);
+      const actions = el('div', 'focus-tree-acts');
+      menu.appendChild(actions);
+      menu.addEventListener('toggle', function () {
+        if (!menu.open) return;
+        tree.querySelectorAll('.focus-tree-menu[open]').forEach(function (other) {
+          if (other !== menu) other.open = false;
+        });
+      });
+      menu.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.open) {
+          event.preventDefault(); event.stopPropagation(); menu.open = false; trigger.focus();
+        }
+      });
+      return { menu: menu, actions: actions };
+    }
+
     rows.forEach(function (r, idx) {
       const gd = guides[idx] || { text: '', depth: 0 };
       const expanded = focusIsExpanded(r);
@@ -21348,6 +21383,7 @@ function bankDetailNode(q) {
 
       // t27：点行即展开详情（role=button + tabindex + aria-expanded，Enter/Space 等效）
       focusBindRowExpand(row, r);
+      if (r.kind !== 'root') row.setAttribute('aria-label', '第 ' + (Number(r.depth) + 1) + ' 层，' + r.label);
 
       // 树杈引导线：父级竖线 + 同级分支（├ / └），纯字符、与颜色无关。
       // t27：data-chain = 逐层「还有下文」位串（1/0），data-span = 列数（= chars），data-indent = 步长缩进，
@@ -21365,6 +21401,7 @@ function bankDetailNode(q) {
       if (r.kind === 'unit' || r.kind === 'org') {
         const cb = el('input', 'focus-tree-check');
         cb.type = 'checkbox';
+        cb.setAttribute('aria-label', '选择 ' + r.label);
         cb.checked = !!focusUiState.selected[r.id];
         cb.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -21407,10 +21444,15 @@ function bankDetailNode(q) {
         // 「计划层 / 已完成层次」只用文字区分（不得用颜色或图标）
         const stateTag = focusOrgStateLabel(r.org);
         if (stateTag) main.appendChild(el('span', 'focus-tree-state', stateTag));
+        const levelName = (st.settings.levelNames || {})[r.level] || (r.visual && r.visual.name) || r.level;
+        const aggregate = r.aggregates || focusOrgAggregates(st, r.id);
+        const info = [levelName, focusNextLevelCount(st, r.id) + ' 个下级', aggregate.unitCount + ' 个单元'];
+        if (aggregate.unitCount) info.push(focusFmtDur(aggregate.totalMin));
+        main.appendChild(el('span', 'focus-tree-caption', info.join(' · ')));
         row.appendChild(main);
 
-        // 树内操作（非「新建」大按钮）
-        const act = el('div', 'focus-tree-acts');
+        const actionMenu = focusTreeActionMenu(r.label);
+        const act = actionMenu.actions;
         const addChild = el('button', 'btn small', '＋子级');
         addChild.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -21453,7 +21495,7 @@ function bankDetailNode(q) {
           focusApply(function (s) { return focusDeleteOrg(s, r.id, Date.now()); }, '已删除');
         });
         act.appendChild(del);
-        row.appendChild(act);
+        row.appendChild(actionMenu.menu);
       } else if (r.kind === 'unit') {
         row.draggable = true;
         row.addEventListener('dragstart', function () {
@@ -21476,16 +21518,18 @@ function bankDetailNode(q) {
         // 主行两段式第一段（label 是单一真源）：风味关 = 番号 `#N` + 名称；风味开 = `第82任务单元 · 名称`
         // t41：类型改由行上方 .focus-unit-type-tag 承担（行内不再重复类型/层次徽标）
         main.appendChild(focusTreeLabelEl(r.label));
+        main.appendChild(el('span', 'focus-tree-caption', focusFmtDur(u.actualMin) + ' · 完成度 ' + focusClampPct(u.completion) + '%'));
         row.appendChild(main);
 
-        const act = el('div', 'focus-tree-acts');
+        const actionMenu = focusTreeActionMenu(r.label);
+        const act = actionMenu.actions;
         const editName = el('button', 'btn small', '改名');
         editName.addEventListener('click', function (e) {
           e.stopPropagation();
           focusOpenRenameUnitModal(u);
         });
         act.appendChild(editName);
-        row.appendChild(act);
+        row.appendChild(actionMenu.menu);
       } else {
         // T157：伪根（未编入 / 已编入）也要能展开下级 —— 先补多选框占位格，再挂与编制行
         // 同口径的折叠键，最后才是标题；两格宽度与编制行的 checkbox + 折叠键一致，列对齐。
@@ -25729,12 +25773,16 @@ function bankDetailNode(q) {
     const b = document.getElementById('drawerBackdrop');
     if (d) { d.removeAttribute('inert'); d.setAttribute('aria-hidden', 'false'); d.classList.add('open'); }
     if (b) b.classList.add('open');
+    const toggle = document.getElementById('menuToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
   }
   function closeDrawer() {
     const d = document.getElementById('drawer');
     const b = document.getElementById('drawerBackdrop');
     if (d) { d.classList.remove('open'); d.setAttribute('inert', ''); d.setAttribute('aria-hidden', 'true'); }
     if (b) b.classList.remove('open');
+    const toggle = document.getElementById('menuToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
   }
   const menuBtn = document.getElementById('menuToggle');
   if (menuBtn) {

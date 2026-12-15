@@ -2097,9 +2097,9 @@ test('t41 层次徽标 chip 已整体删除：纯函数 / 元素函数 / 设置�
   const sanitized = focusSanitizeState({ settings: stale });
   assert.equal(TAG_KEY in sanitized.settings, false, 'sanitize 仍输出层次徽标开关');
   assert.equal(sanitized.settings.flavor, false, '旧数据静默忽略该键后，其余字段仍应正常');
-  // 3) 渲染端不再有 chip 挂载点与计数调用（行内层级信息只剩行标题一处）
+  // 3) 旧徽标不复活；节点摘要可以使用真实的下级计数。
   assert.equal(srcText.indexOf('main.appendChild(' + BADGE_FN), -1, 'src 又出现 chip 挂载点');
-  assert.equal(srcText.indexOf('focusNextLevelCount(st, r.id)'), -1, 'src 又出现 chip 专用的下级计数调用');
+  assert.match(srcText, /focusNextLevelCount\(st, r\.id\) \+ ' 个下级'/, '节点摘要应使用实际下级计数');
 });
 
 test('树行带显式层级 + 树杈引导链（单元行 level=unit）', () => {

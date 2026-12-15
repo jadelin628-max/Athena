@@ -57,7 +57,7 @@ graduated / freshNew / goal / lapses / todayWrong / wrongDue / wrongAvg / wrongT
 ```
 
 - `STATS_TAG_DEFAULT` 7 项、`STATS_TAG_MINIMAL = ['todayReviewed','due']`。
-- `statsTagsShown()` / `statsTagOn()` 是学习页与错题页统计条的**唯一读取口径**；数据由 `statsTagValues()` 统一生成，视觉上以图标、简短名称和数值排列，可通过横向滚动或“查看更多数据”按钮查看，完整含义保留在读屏说明和悬停提示中。设置页 `#stats-tag-config` 逐项勾选并提供两个预设，学习页可从卡片的更多操作进入。数据条根据屏宽和选中项数自动选择单行或双行；可用触摸、箭头按钮或键盘切换，在数据条上的手势不会触发卡片翻页。
+- `statsTagsShown()` / `statsTagOn()` 是学习页与错题页统计条的**唯一读取口径**；数据由 `statsTagValues()` 统一生成，以简短名称和数值排成单行，完整含义保留在读屏说明和悬停提示中。设置页 `#stats-tag-config` 逐项勾选并提供两个预设，学习页可从卡片的更多操作进入。手机通过触摸滑动查看，桌面溢出时显示滚动按钮；数据条支持键盘操作，条内手势不会触发卡片翻页。
 
 ### 卡面标签 `cardBadges`
 

@@ -1887,11 +1887,21 @@ test('选择题标识：选项 (A)–(D) 前缀 + 答案区「答案：X」+ 正
     assert.equal(BANK[sid].questions.filter((q) => (q.options || []).length).length, 0, sid + ' 现无选择题（行为不变）');
   }
 
-  // ③ 视图：详情页逐题渲染 (A)–(D) 前缀、正确项 is-answer、答案区显式标识且在散文之前
+  // ③ 列表展示所有选项，但不能泄露正确项或答案；详情保留完整答案标识。
   resetBankFilter();
   const listed = renderTree('math3');
-  assert.equal(byClass(listed, 'bank-option-letter').length, 0, '列表卡不应渲染选项字母（选项只在详情页）');
+  const previews = byClass(listed, 'bank-options-preview');
+  assert.equal(previews.length, choiceRows.length, '每道选择题在列表显示选项');
+  assert.equal(byClass(listed, 'bank-option-letter').length, choiceRows.length * 4, '列表显示所有选项字母');
+  assert.equal(byClass(listed, 'is-answer').length, 0, '列表不标记正确选项');
   assert.equal(byClass(listed, 'bank-answer-letter').length, 0, '列表卡不应渲染答案标识');
+  const listItems = byClass(listed, 'bank-item');
+  for (const q of choiceRows) {
+    const item = listItems.find((n) => n.getAttribute('data-bank-id') === q.id);
+    assert.ok(item, q.id + ' 应在列表中');
+    const options = byClass(item, 'bank-option-text');
+    assert.deepEqual(options.map((n) => n.getAttribute('data-tex')), Array.from(q.options), q.id + ' 列表选项应与原题一致');
+  }
   for (const q of choiceRows) {
     const letter = manifest.answers[q.id].a;
     setViewState('bankOpen = ' + JSON.stringify(q.id) + ';');

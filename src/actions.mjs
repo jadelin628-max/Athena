@@ -720,12 +720,16 @@
     const b = document.getElementById('drawerBackdrop');
     if (d) { d.removeAttribute('inert'); d.setAttribute('aria-hidden', 'false'); d.classList.add('open'); }
     if (b) b.classList.add('open');
+    const toggle = document.getElementById('menuToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
   }
   function closeDrawer() {
     const d = document.getElementById('drawer');
     const b = document.getElementById('drawerBackdrop');
     if (d) { d.classList.remove('open'); d.setAttribute('inert', ''); d.setAttribute('aria-hidden', 'true'); }
     if (b) b.classList.remove('open');
+    const toggle = document.getElementById('menuToggle');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
   }
   const menuBtn = document.getElementById('menuToggle');
   if (menuBtn) {

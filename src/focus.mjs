@@ -3419,7 +3419,7 @@
   }
 
   // t41：层次徽标 chip 的元素渲染入口已删除，本区段不再有 chip 代码。
-  // 行内层级信息只剩行标题一处（focusOrgLabel / focusUnitLabel）；单元类型另由行上方的 .focus-unit-type-tag 承担。
+  // 行标题使用 focusOrgLabel / focusUnitLabel；单元类型由行上方的 .focus-unit-type-tag 承担。
 
   // ---------------- UI：悬浮提醒（任意视图可见的剩余时间） ----------------
 
@@ -3922,7 +3922,7 @@
     function focusRowInteractive(target) {
       const t = target || null;
       if (!t || typeof t.closest !== 'function') return false;
-      return !!t.closest('button, input, select, textarea, a, label, option');
+      return !!t.closest('button, input, select, textarea, a, label, option, summary, details');
     }
 
     // 行 = button 语义：role/tabindex/aria-expanded，Enter / Space 与鼠标点击等效
@@ -4017,6 +4017,30 @@
       return tag;
     }
 
+    // 操作收进原生菜单，保持节点行精简，键盘和触屏均可使用。
+    function focusTreeActionMenu(label) {
+      const menu = el('details', 'focus-tree-menu');
+      const trigger = el('summary', 'focus-tree-menu-trigger');
+      trigger.setAttribute('aria-label', '更多操作：' + label);
+      trigger.setAttribute('title', '更多操作');
+      trigger.appendChild(icon('more'));
+      menu.appendChild(trigger);
+      const actions = el('div', 'focus-tree-acts');
+      menu.appendChild(actions);
+      menu.addEventListener('toggle', function () {
+        if (!menu.open) return;
+        tree.querySelectorAll('.focus-tree-menu[open]').forEach(function (other) {
+          if (other !== menu) other.open = false;
+        });
+      });
+      menu.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && menu.open) {
+          event.preventDefault(); event.stopPropagation(); menu.open = false; trigger.focus();
+        }
+      });
+      return { menu: menu, actions: actions };
+    }
+
     rows.forEach(function (r, idx) {
       const gd = guides[idx] || { text: '', depth: 0 };
       const expanded = focusIsExpanded(r);
@@ -4038,6 +4062,7 @@
 
       // t27：点行即展开详情（role=button + tabindex + aria-expanded，Enter/Space 等效）
       focusBindRowExpand(row, r);
+      if (r.kind !== 'root') row.setAttribute('aria-label', '第 ' + (Number(r.depth) + 1) + ' 层，' + r.label);
 
       // 树杈引导线：父级竖线 + 同级分支（├ / └），纯字符、与颜色无关。
       // t27：data-chain = 逐层「还有下文」位串（1/0），data-span = 列数（= chars），data-indent = 步长缩进，
@@ -4055,6 +4080,7 @@
       if (r.kind === 'unit' || r.kind === 'org') {
         const cb = el('input', 'focus-tree-check');
         cb.type = 'checkbox';
+        cb.setAttribute('aria-label', '选择 ' + r.label);
         cb.checked = !!focusUiState.selected[r.id];
         cb.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -4097,10 +4123,15 @@
         // 「计划层 / 已完成层次」只用文字区分（不得用颜色或图标）
         const stateTag = focusOrgStateLabel(r.org);
         if (stateTag) main.appendChild(el('span', 'focus-tree-state', stateTag));
+        const levelName = (st.settings.levelNames || {})[r.level] || (r.visual && r.visual.name) || r.level;
+        const aggregate = r.aggregates || focusOrgAggregates(st, r.id);
+        const info = [levelName, focusNextLevelCount(st, r.id) + ' 个下级', aggregate.unitCount + ' 个单元'];
+        if (aggregate.unitCount) info.push(focusFmtDur(aggregate.totalMin));
+        main.appendChild(el('span', 'focus-tree-caption', info.join(' · ')));
         row.appendChild(main);
 
-        // 树内操作（非「新建」大按钮）
-        const act = el('div', 'focus-tree-acts');
+        const actionMenu = focusTreeActionMenu(r.label);
+        const act = actionMenu.actions;
         const addChild = el('button', 'btn small', '＋子级');
         addChild.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -4143,7 +4174,7 @@
           focusApply(function (s) { return focusDeleteOrg(s, r.id, Date.now()); }, '已删除');
         });
         act.appendChild(del);
-        row.appendChild(act);
+        row.appendChild(actionMenu.menu);
       } else if (r.kind === 'unit') {
         row.draggable = true;
         row.addEventListener('dragstart', function () {
@@ -4166,16 +4197,18 @@
         // 主行两段式第一段（label 是单一真源）：风味关 = 番号 `#N` + 名称；风味开 = `第82任务单元 · 名称`
         // t41：类型改由行上方 .focus-unit-type-tag 承担（行内不再重复类型/层次徽标）
         main.appendChild(focusTreeLabelEl(r.label));
+        main.appendChild(el('span', 'focus-tree-caption', focusFmtDur(u.actualMin) + ' · 完成度 ' + focusClampPct(u.completion) + '%'));
         row.appendChild(main);
 
-        const act = el('div', 'focus-tree-acts');
+        const actionMenu = focusTreeActionMenu(r.label);
+        const act = actionMenu.actions;
         const editName = el('button', 'btn small', '改名');
         editName.addEventListener('click', function (e) {
           e.stopPropagation();
           focusOpenRenameUnitModal(u);
         });
         act.appendChild(editName);
-        row.appendChild(act);
+        row.appendChild(actionMenu.menu);
       } else {
         // T157：伪根（未编入 / 已编入）也要能展开下级 —— 先补多选框占位格，再挂与编制行
         // 同口径的折叠键，最后才是标题；两格宽度与编制行的 checkbox + 折叠键一致，列对齐。

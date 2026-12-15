@@ -107,7 +107,7 @@
     track.setAttribute('aria-label', '学习数据，可横向滚动查看');
     track.tabIndex = 0;
     const values = statsTagValues();
-    let page = null; let pageSize = 0; let metricCount = 0;
+    let metricCount = 0;
     keys.forEach(function (key) {
       const text = values[key]; const spec = STATS_METRIC_VIEW[key];
       if (!text || !spec) return;
@@ -121,13 +121,8 @@
       info.appendChild(el('span', 'stat-label', spec[1]));
       info.appendChild(el('strong', 'stat-value', value));
       item.appendChild(info);
-      if (!page || pageSize === 4) {
-        page = el('div', 'stats-page'); track.appendChild(page); pageSize = 0;
-      }
-      page.appendChild(item); pageSize++; metricCount++;
+      track.appendChild(item); metricCount++;
     });
-    bar.classList.toggle('is-compact', metricCount <= 2);
-    bar.setAttribute('data-count', String(metricCount));
     if (!metricCount) bar.hidden = true;
     bar.appendChild(track);
     const next = el('button', 'icon-btn stats-scroll-next'); next.type = 'button';

@@ -23,8 +23,7 @@
     const app = document.getElementById('app');
     const wrap = el('div', 'principles-wrap kb-wrap');
 
-    wrap.appendChild(el('h2', null, '知识库 · 原理与依据'));
-    wrap.appendChild(el('p', 'muted', '可检索条目库：每条写明研究者/年份/期刊或来源，并标证据分级（高 / 中 / 争议·社区方法）。界面不堆长科普，细节只在这里。最上方「本版更新依据」收录这一版界面与提问方式改动背后的结论。'));
+    wrap.appendChild(el('h2', null, '认知科学 · 原理与依据'));
 
     const search = el('input', 'search kb-search');
     search.type = 'search';

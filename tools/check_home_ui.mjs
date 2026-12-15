@@ -7,12 +7,12 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { buildProduct } from './build.mjs';
 
+const LINEAR = process.argv.includes('--linear');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -50,13 +50,14 @@ function startServer() {
         if (learned) db.log.detail[todayStr()]={[id]:1};
         return db;
       };
-      DB=data('math3',mode==='both',mode==='wrong'||mode==='both',true);saveDB();flushSave();
+      DB=data('math3',mode==='both'||mode==='learn',mode==='wrong'||mode==='both',mode!=='empty');saveDB();flushSave();
       if(mode==='others') ids.slice(0,10).forEach((sid,i)=>localStorage.setItem(sid+'_formula_srs_v1',JSON.stringify(data(sid,i!==0,i===0,false))));
       currentView='home';currentModule='cards';renderApp();
       return ids;
     },
     info(){return {subject:currentSubjectId,view:currentView,module:currentModule,ready:dbReadyForCurrent(),wrong:!!DB.wrongs.fixture};},
-    home(){currentView='home';currentModule='cards';renderApp();}
+    home(){currentView='home';renderApp();},
+    study(){DB.settings.dailyNew=10;currentView='learn';currentModule='cards';buildSession(0);renderApp();}
   };`;
   const product = buildProduct().replace(/\}\)\(\);\s*$/, probe + '\n})();');
   assert.ok(product.includes('window.__homeCheck'), '测试钩子必须仅注入探针服务的产物');
@@ -113,8 +114,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main(){
   const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');
-  const server=await startServer(),url=`http://127.0.0.1:${server.address().port}/index.html`;
-  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'athena-home-ui-'));
+  const server=await startServer(),url=`http://127.0.0.1:${server.address().port}/index.html${LINEAR ? '?ui=linear' : ''}`;
+  // 部分 Windows 沙箱临时目录包含特殊字符，Chromium 的 CacheStorage 会在其中报内部错误。
+  // 探针配置仍与用户浏览器隔离，放在工作区的临时目录以真实验证离线缓存。
+  const profileRoot=path.join(ROOT,'backup','scratch');
+  fs.mkdirSync(profileRoot,{recursive:true});
+  const profile=fs.mkdtempSync(path.join(profileRoot,'athena-home-ui-'));
   const proc=spawn(chrome,['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--disable-extensions','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore',windowsHide:true});
   let cdp,checks=0;const ok=(v,label)=>{assert.ok(v,label);console.log('PASS '+label);checks++;};
   try {
@@ -123,24 +128,95 @@ async function main(){
     cdp=new CDP(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await cdp.send('Page.enable');await cdp.send('Runtime.enable');
     const poll=async expr=>{for(let i=0;i<160;i++){try{if(await cdp.evalExpr(expr))return;}catch{}await sleep(100);}throw new Error('等待超时：'+expr);};
     const click=async selector=>ok(await cdp.evalExpr(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return false;e.click();return true;})()`),'点击 '+selector);
+    const out=path.join(ROOT,LINEAR ? 'backup/scratch/linear-experiment' : 'backup/scratch/home-today-2026-12-12');fs.mkdirSync(out,{recursive:true});
+    const primaryContrast = `(()=>{
+      const e=document.querySelector('.home-task-button.is-primary');if(!e)return 0;
+      const c=getComputedStyle(e),parse=x=>(x.match(/[0-9.]+/g)||[]).slice(0,3).map(Number);
+      const lum=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+      const a=lum(parse(c.color)),b=lum(parse(c.backgroundColor));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    })()`;
+
     await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await cdp.send('Page.navigate',{url});
     await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
+    ok(await cdp.evalExpr("document.documentElement.dataset.ui") === (LINEAR ? 'linear' : undefined), LINEAR ? '实验界面显式启用' : '默认界面不启用实验层');
+    const manifest = await cdp.evalExpr("(async()=>{const link=document.querySelector('link[rel=manifest]');const m=await(await fetch(link.href)).json();return {href:link.href,start:new URL(m.start_url,link.href).searchParams.get('ui'),display:m.display}})()");
+    ok(LINEAR ? manifest.href.includes('manifest-linear.webmanifest')&&manifest.start==='linear'&&manifest.display==='standalone' : !manifest.href.includes('manifest-linear.webmanifest')&&!manifest.start,'主屏幕启动地址与当前外观一致');
     await cdp.evalExpr("window.__homeCheck.seed('wrong')");
-    ok(await cdp.evalExpr("document.querySelector('.home-hero-summary').textContent.includes('错题待重做 1 张')&&!document.querySelector('.home-all-clear')"),'只有错题到期时显示任务且不误报完成');
+    ok(await cdp.evalExpr("document.querySelector('.home-hero-summary').textContent.includes("+JSON.stringify(LINEAR ? '错题待重做 1 道' : '错题待重做 1 张')+")&&!document.querySelector('.home-all-clear')"),'只有错题到期时显示任务且不误报完成');
+    ok(await cdp.evalExpr(primaryContrast)>=4.5,'浅色主按钮文字对比度达 4.5:1');
     await click('[data-home-subject="math3"][data-home-task="wrong"]');
     ok(await cdp.evalExpr("window.__homeCheck.info().view==='wrong'&&window.__homeCheck.info().module==='wrong'"),'当前科错题入口进入错题模块');
+    await cdp.evalExpr('window.__homeCheck.home()');
+    if (LINEAR) {
+      ok(await cdp.evalExpr("document.querySelector('.today-hero .is-primary').textContent==='去重做'&&!!document.querySelector('.today-hero [data-home-task=learn]')"),'仅错题到期时优先重做并保留学习入口');
+      ok(await cdp.evalExpr("!document.querySelector('.today-subjects').open"),'全部学科默认收起');
+      await cdp.evalExpr("document.querySelector('.today-subjects').open=true");
+    }
+    await click('.home-card.current');
+    ok(await cdp.evalExpr("window.__homeCheck.info().view==='learn'&&window.__homeCheck.info().module==='cards'&&document.querySelector('.dock-btn.active[data-shell=cards]')"),'首页当前学科入口同时切换页面和导航');
+    for (const [entry, view, shell] of [['learn','learn','cards'],['quiz','quiz','cards'],['bank','bank','cards'],['wrong','wrong','wrong'],['network','network','more'],['statistics','statistics','more']].filter(x => !LINEAR || ['quiz','bank'].includes(x[0]))) {
+      await cdp.evalExpr('window.__homeCheck.home()');
+      await click('[data-home-entry="'+entry+'"]');
+      await poll('window.__homeCheck.info().view==='+JSON.stringify(view));
+      const selector = shell === 'more' ? '.dock-btn.active[data-dock-more]' : '.dock-btn.active[data-shell='+shell+']';
+      ok(await cdp.evalExpr('!!document.querySelector('+JSON.stringify(selector)+')'), '入口 '+entry+' 与底栏选中状态一致');
+      if (['bank','wrong','statistics'].includes(entry)) {
+        await sleep(180);
+        ok(await cdp.evalExpr('document.documentElement.scrollWidth<=innerWidth'),'移动端 '+entry+' 页面没有横向溢出');
+        const viewShot=await cdp.send('Page.captureScreenshot',{format:'png'});
+        fs.writeFileSync(path.join(out,'view-'+entry+'-mobile.png'),Buffer.from(viewShot.data,'base64'));
+      }
+
+      if (entry === 'network') {
+        await click('[data-dock-more]');
+        ok(await cdp.evalExpr("document.getElementById('drawer').classList.contains('open')"),'移动端更多入口打开完整导航');
+        await click('#drawerBackdrop');
+      }
+
+    }
+
+    await cdp.evalExpr("window.__homeCheck.seed('wrong')");
+    if (LINEAR) {
+      ok(await cdp.evalExpr("!document.querySelector('.home-quote')&&!document.querySelector('[data-home-entry=learn]')"),'实验首页移除每日精选与重复入口');
+      ok(await cdp.evalExpr("!!document.querySelector('[data-home-subject=math3][data-home-task=learn]')&&!!document.querySelector('[data-home-subject=math3][data-home-task=wrong]')"),'只有错题到期时仍能直接学习新卡');
+      await click('[data-home-subject="math3"][data-home-task="learn"]');
+      ok(await cdp.evalExpr("window.__homeCheck.info().view==='learn'&&window.__homeCheck.info().module==='cards'"),'主任务的学习入口可用');
+    } else {
+      await click('.home-quote');
+      await poll("window.__homeCheck.info().view==='browse'&&window.__homeCheck.info().ready");
+      ok(await cdp.evalExpr("window.__homeCheck.info().module==='cards'&&!!document.querySelector('.browse-item [data-action=btoggle]')&&!!document.querySelector('.dock-btn.active[data-shell=cards]')"),'每日精选跨学科跳转浏览并同步导航');
+    }
     await cdp.evalExpr("window.__homeCheck.seed('both')");
     ok(await cdp.evalExpr("!!document.querySelector('[data-home-subject=math3][data-home-task=learn]')&&!!document.querySelector('[data-home-subject=math3][data-home-task=wrong]')"),'当前科知识卡与错题分别提供入口');
+    if (LINEAR) ok(await cdp.evalExpr("document.querySelector('.today-hero .is-primary').textContent==='开始学习'&&document.querySelector('.today-hero-secondary').textContent.includes('1 道错题')"),'两种任务均到期时以卡片为主并显示错题数量');
+    if (LINEAR) {
+      await cdp.evalExpr("window.__homeCheck.seed('learn')");
+      ok(await cdp.evalExpr("document.querySelector('.today-task-title').textContent.includes('1 张知识卡待复习')&&document.querySelector('.today-hero .is-primary').textContent==='开始学习'&&!document.querySelector('.today-hero-secondary')"),'仅知识卡到期时突出学习入口');
+      await cdp.evalExpr("window.__homeCheck.seed('empty')");
+      ok(await cdp.evalExpr("document.querySelector('.today-task-title').textContent==='暂无到期任务'&&!document.querySelector('.home-all-clear')&&!!document.querySelector('[data-home-task=learn]')"),'未学习且无到期任务不误报今日完成');
+    }
     const ids=await cdp.evalExpr("window.__homeCheck.seed('others')");
     ok(await cdp.evalExpr("document.querySelectorAll('.home-due-row').length===10"),'超过八个待学习科目时全部显示');
     ok(await cdp.evalExpr("!document.querySelector('.home-all-clear')"),'其他科仍有待办时不显示全部完成');
     ok(await cdp.evalExpr('document.documentElement.scrollWidth<=390'),'390 像素视口没有横向溢出');
-    const out=path.join(ROOT,'backup/scratch/home-today-2026-12-12');fs.mkdirSync(out,{recursive:true});
+    if (LINEAR) ok(await cdp.evalExpr("[...document.querySelectorAll('.today-count')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})"),'跨科任务入口触控区至少 44 像素');
+    for (const width of [320, 360, 375, 430]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+      ok(await cdp.evalExpr('document.documentElement.scrollWidth<=innerWidth'),width+' 像素首页没有横向溢出');
+      if (LINEAR) ok(await cdp.evalExpr("[...document.querySelectorAll('.home-shortcut')].every(e=>e.scrollWidth<=e.clientWidth+1)"),width+' 像素首页工具标签不溢出');
+    }
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+
     await sleep(500);let shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'home-mobile.png'),Buffer.from(shot.data,'base64'));
     await cdp.send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
     shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'home-desktop.png'),Buffer.from(shot.data,'base64'));
+    await cdp.evalExpr('window.scrollTo(0, 500)');await sleep(120);
+    ok(await cdp.evalExpr("(()=>{const h=document.querySelector('header').getBoundingClientRect(),s=document.querySelector('.sidebar').getBoundingClientRect();return Math.abs(h.top)<2&&Math.abs(s.top)<2})()"),'桌面滚动时顶栏与侧栏保持可见');
+    await cdp.evalExpr('window.scrollTo(0, 0)');
     await cdp.evalExpr("document.documentElement.setAttribute('data-theme','dark')");
+    await sleep(220);
     ok(await cdp.evalExpr("document.documentElement.scrollWidth<=1440&&getComputedStyle(document.querySelector('.home-hero')).color!==getComputedStyle(document.querySelector('.home-hero')).backgroundColor"),'深色主题下首页可显示且无横向溢出');
+    ok(await cdp.evalExpr(primaryContrast)>=4.5,'深色主按钮文字对比度达 4.5:1');
     shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'home-dark-desktop.png'),Buffer.from(shot.data,'base64'));
     await click(`[data-home-subject="${ids[0]}"][data-home-task="wrong"]`);
     await poll(`window.__homeCheck.info().subject===${JSON.stringify(ids[0])}&&window.__homeCheck.info().view==='wrong'&&window.__homeCheck.info().ready`);
@@ -150,7 +226,109 @@ async function main(){
     ok(await cdp.evalExpr("window.__homeCheck.info().module==='cards'"),'跨科知识卡入口进入目标科学习页');
     await cdp.evalExpr("window.__homeCheck.seed('clear')");
     ok(await cdp.evalExpr("!!document.querySelector('.home-all-clear')&&!document.querySelector('.home-due-row')"),'所有到期任务完成后显示完成提示和空状态');
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await cdp.evalExpr("document.documentElement.setAttribute('data-theme','light')");
+    await cdp.evalExpr('window.__homeCheck.study()');
+    await poll("!!document.querySelector('.learn-wrap .card > .front')");
+    await poll("!!document.querySelector('.stats-track .stat')");
+    await sleep(120);
+    ok(await cdp.evalExpr(LINEAR ? "document.querySelector('.stats-bar').getBoundingClientRect().height<=76&&!document.querySelector('.stats-bar-config')" : "!!document.querySelector('.stats-bar-config')"),'手机数据条紧凑并保留正确的设置入口');
+    ok(await cdp.evalExpr("[...document.querySelectorAll('.stats-track .stat')].every(x=>x.querySelector('.stat-icon svg')&&x.querySelector('.stat-label')&&x.querySelector('.stat-value')&&x.getAttribute('aria-label')===x.title)"),'数据项保留图标、名称、数值及完整读屏说明');
+    if (LINEAR) await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:844,deviceScaleFactor:1,mobile:true});
+    await click('.stats-scroll-next'); await sleep(450);
+    ok(await cdp.evalExpr("document.querySelector('.stats-track').scrollLeft>0"),'更多数据按钮能滚动数据条');
+    if (LINEAR) await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    ok(await cdp.evalExpr(LINEAR ? "!!document.querySelector('.learn-more-menu [data-action=statstagcfg]')" : "!!document.querySelector('.stats-bar-config')"),'滚动后设置入口保持可用');
+
+    await click('.controls [data-action="reveal"]');
+    await poll("!!document.querySelector('.learn-wrap .card > .back:not(.hidden)')");
+    const aligned = `(()=>{const f=document.querySelector('.learn-wrap .card > .front').getBoundingClientRect(),b=document.querySelector('.learn-wrap .card > .back').getBoundingClientRect();return Math.abs(f.left-b.left)<1&&Math.abs(f.right-b.right)<1})()`;
+    ok(await cdp.evalExpr(aligned),'手机端题面与答案共用内容宽度');
+    ok(await cdp.evalExpr("(()=>{const p=document.querySelector('.front .ans-para:not(.ans-label-row):not(.ans-list)');return !p||getComputedStyle(p).textIndent==='0px'})()"),'题面普通段落顶格对齐');
+    await sleep(220);
+    ok(await cdp.evalExpr("(()=>{const r=document.querySelector('.rating:not(.hidden)'),d=document.querySelector('.dock');if(!r||!d)return false;return r.getBoundingClientRect().bottom<=d.getBoundingClientRect().top+1})()"),'手机端评分栏不遮挡底栏');
+    for (const width of [320, 390]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+      ok(await cdp.evalExpr("[...document.querySelectorAll('.rating:not(.hidden) .btn.rate')].every(b=>b.scrollWidth<=b.clientWidth+1)"),width+' 像素评分文字不溢出');
+    }
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:744,height:1024,deviceScaleFactor:1,mobile:true});
+    await sleep(100);
+    ok(await cdp.evalExpr("(()=>{const r=document.querySelector('.rating:not(.hidden)'),d=document.querySelector('.dock');return r&&d&&r.getBoundingClientRect().bottom<=d.getBoundingClientRect().top+1})()"),'平板竖屏评分栏不遮挡底栏');
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'learn-mobile.png'),Buffer.from(shot.data,'base64'));
+    await cdp.send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+    ok(await cdp.evalExpr(aligned),'桌面端题面与答案共用内容宽度');
+    shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'learn-desktop.png'),Buffer.from(shot.data,'base64'));
+    if (LINEAR) {
+      const realClick = async selector => {
+        const p = await cdp.evalExpr(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,hit:e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}})()`);
+        assert.ok(p.hit, selector + ' 被其他元素遮挡');
+        await cdp.send('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1});
+        await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1});
+      };
+      await realClick('#sidebarCollapse');
+      ok(await cdp.evalExpr("(()=>{const s=document.querySelector('#sidebar'),b=document.querySelector('#sidebarCollapse');return s.getBoundingClientRect().width<=72&&b.getAttribute('aria-expanded')==='false'&&b.title==='展开侧边栏'&&[...s.querySelectorAll('.sidebar-btn')].every(x=>x.title)})()"),'实际点击收起侧栏，图标保留提示与无障碍名称');
+      ok(await cdp.evalExpr("document.querySelector('.rating').getBoundingClientRect().left>=document.querySelector('#sidebar').getBoundingClientRect().right-1"),'桌面评分栏不遮住收起的侧边栏');
+      shot=await cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'learn-collapsed-desktop.png'),Buffer.from(shot.data,'base64'));
+      await realClick('#sidebar [data-shell=wrong]');
+      ok(await cdp.evalExpr("window.__homeCheck.info().module==='wrong'&&!!document.querySelector('#sidebar [data-shell=wrong].active')"),'收起状态的导航图标可使用且保持选中');
+      await cdp.send('Page.navigate',{url});await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
+      ok(await cdp.evalExpr("document.documentElement.dataset.sidebar==='collapsed'&&document.querySelector('#sidebarCollapse').getAttribute('aria-expanded')==='false'"),'刷新后侧栏收起状态保留');
+      await realClick('#sidebarCollapse');
+      ok(await cdp.evalExpr("!document.documentElement.dataset.sidebar&&document.querySelector('#sidebarCollapse').getAttribute('aria-expanded')==='true'&&document.querySelector('#sidebar').getBoundingClientRect().width>=200"),'可重新展开侧栏');
+      ok(await cdp.evalExpr("JSON.parse(localStorage.getItem('athena_appearance_v1')).sidebarCollapsed===false"),'侧栏状态写入既有全局外观偏好');
+      await cdp.send('Emulation.setDeviceMetricsOverride',{width:900,height:900,deviceScaleFactor:1,mobile:false}); await sleep(120);
+      ok(await cdp.evalExpr("document.querySelector('#sidebar').getBoundingClientRect().width<=68&&!JSON.parse(localStorage.getItem('athena_appearance_v1')).sidebarCollapsed"),'中屏自动收起侧栏不覆盖偏好');
+      await cdp.send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false}); await sleep(120);
+      ok(await cdp.evalExpr("document.querySelector('#sidebar').getBoundingClientRect().width>=200"),'回到宽屏恢复侧栏偏好');
+      await realClick('#workspaceCommand'); await poll("!!document.querySelector('.cmd-input')");
+      await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      ok(await cdp.evalExpr("!document.querySelector('.cmd-palette')&&document.activeElement.id==='workspaceCommand'"),'命令面板 Escape 关闭并恢复焦点');
+    }
+    if (LINEAR) {
+      // 主页面通常在 load 后注册；探针主动等待，避免慢速环境下检查早于 load。
+      const workerReady = await cdp.evalExpr("Promise.race([navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(() => navigator.serviceWorker.ready).then(() => true),new Promise(r=>setTimeout(()=>r(false),20000))])");
+      if (!workerReady) {
+        const workerState = await cdp.evalExpr("navigator.serviceWorker.getRegistration().then(r=>({installing:r?.installing?.state,waiting:r?.waiting?.state,active:r?.active?.state,controller:!!navigator.serviceWorker.controller}))");
+        throw new Error('离线服务启动超时：' + JSON.stringify(workerState));
+      }
+      await poll("!!navigator.serviceWorker.controller");
+      await poll("caches.match('./linear-preview.css').then(Boolean)");
+      await poll("caches.match('./manifest-linear.webmanifest').then(Boolean)");
+      await poll("caches.match('./data/subject-guides.js').then(Boolean)");
+      await poll("caches.match('./data/app-help.js').then(Boolean)");
+      await poll("caches.match('./assets/empty-focus-tree.png').then(Boolean)");
+      await poll("caches.match('./assets/empty-help-search.png').then(Boolean)");
+      await cdp.send('Network.enable');
+      await cdp.send('Network.emulateNetworkConditions', {offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+      await cdp.send('Page.navigate',{url});
+      await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
+      ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&getComputedStyle(document.documentElement).getPropertyValue('--linear-rail').trim()!==''"),'离线重新打开后实验界面与样式仍可用');
+      ok(await cdp.evalExpr("!!window.ATHENA_GUIDES?.subjects?.math3&&window.ATHENA_HELP?.topics?.some(t=>t.id==='help-start')"),'离线时学科向导与帮助数据均可用');
+      ok(await cdp.evalExpr("Promise.all(['empty-focus-tree.png','empty-help-search.png'].map(n=>fetch('./assets/'+n).then(r=>r.ok&&r.headers.get('content-type').includes('image/')))).then(rs=>rs.every(Boolean))"),'两张新增空状态插画可离线加载');
+      ok(await cdp.evalExpr("fetch(document.querySelector('link[rel=manifest]').href).then(r=>r.json()).then(m=>new URL(m.start_url,location.href).searchParams.get('ui')==='linear')"),'离线时实验主屏幕启动清单可用');
+      await cdp.send('Network.emulateNetworkConditions', {offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    }
     console.log(`首页界面检查：${checks} 项通过。`);
-  }finally{try{cdp?.ws.close();}catch{}proc.kill();await new Promise(r=>server.close(r));if(path.dirname(path.resolve(profile))===path.resolve(os.tmpdir())&&path.basename(profile).startsWith('athena-home-ui-')){try{fs.rmSync(profile,{recursive:true,force:true});}catch{}}}
+  } finally {
+    try { cdp?.ws.close(); } catch {}
+    proc.kill();
+    if (proc.exitCode === null && proc.signalCode === null) {
+      await new Promise(resolve => {
+        const timer = setTimeout(resolve, 4000);
+        proc.once('exit', function () { clearTimeout(timer); resolve(); });
+      });
+    }
+    await new Promise(resolve => server.close(resolve));
+    if (path.dirname(path.resolve(profile)) === path.resolve(profileRoot) && path.basename(profile).startsWith('athena-home-ui-')) {
+      for (let attempt = 0; attempt < 10; attempt++) {
+        try { fs.rmSync(profile, { recursive: true, force: true }); break; }
+        catch (error) { if (attempt === 9) console.warn('无法清理临时浏览器目录：' + profile); else await sleep(250); }
+      }
+    }
+  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

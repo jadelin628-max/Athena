@@ -1,0 +1,53 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+import {createEditor} from './content-editor.mjs';
+const candidates=[process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/google-chrome','/usr/bin/chromium'];
+const chrome=candidates.find(p=>p&&fs.existsSync(p));assert.ok(chrome,'找不到 Chrome/Edge');
+const base=fs.mkdtempSync(path.join(os.tmpdir(),'athena-editor-ui-'));
+fs.mkdirSync(path.join(base,'content','subjects'),{recursive:true});fs.mkdirSync(path.join(base,'content','banks'),{recursive:true});
+for(const sid of ['math3','stats'])fs.copyFileSync(path.join('content','subjects',sid+'.json'),path.join(base,'content','subjects',sid+'.json'));
+fs.copyFileSync('content/banks/math3.json',path.join(base,'content','banks','math3.json'));
+fs.writeFileSync(path.join(base,'content','manifest.json'),JSON.stringify({schemaVersion:1,subjects:['math3','stats'],banks:['math3']}));
+const {server,token}=createEditor(base);await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const launcher=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(`<a id="launch" href="http://127.0.0.1:${server.address().port}/open?theme=dark">打开编辑器</a>`)});
+await new Promise(r=>launcher.listen(0,'127.0.0.1',r));
+const profile=path.join(base,'profile'),proc=spawn(chrome,['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore',windowsHide:true});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let ws;
+try{
+ let port;for(let i=0;i<100;i++){try{port=fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0].trim();if(port)break}catch{}await sleep(100)}assert.ok(port,'浏览器启动失败');
+ const tabs=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json(),target=tabs.find(t=>t.type==='page');ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});let seq=0,onPageLoad=null;const pending=new Map();
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.method==='Page.loadEventFired'&&onPageLoad){const f=onPageLoad;onPageLoad=null;f()}if(pending.has(m.id)){const {resolve,reject,timer}=pending.get(m.id);pending.delete(m.id);clearTimeout(timer);m.error?reject(Error(m.error.message)):resolve(m.result)}};
+ const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;const timer=setTimeout(()=>{pending.delete(id);reject(Error('浏览器命令超时：'+method))},15000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}))});
+ const waitPageLoad=()=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>{onPageLoad=null;reject(Error('页面加载超时'))},15000);onPageLoad=()=>{clearTimeout(timer);resolve()}});
+ const expr=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+ const poll=async expression=>{for(let i=0;i<200;i++){try{if(await expr(expression))return}catch{}await sleep(100)}throw Error('等待超时：'+expression)};
+ await call('Page.enable');await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ let pageLoaded=waitPageLoad();await call('Page.navigate',{url:`http://127.0.0.1:${launcher.address().port}/`});await pageLoaded;
+ assert.equal(await expr(`fetch('http://127.0.0.1:${server.address().port}/health').then(r=>r.json()).then(x=>x.ready)`),true);
+ pageLoaded=waitPageLoad();await expr("document.getElementById('launch').click()");await pageLoaded;
+ try { await poll("document.querySelectorAll('#rows tr').length>0"); }
+ catch (error) { console.error('编辑器加载诊断：',await expr("({title:document.title,notice:document.querySelector('#notice')?.textContent,subjectCount:document.querySelectorAll('#subject option').length})")); throw error; }
+ console.log('PASS 本机应用入口检查服务并通过浏览器导航打开编辑器');
+ assert.equal(await expr("document.documentElement.getAttribute('data-theme')"),'dark');
+ assert.equal(await expr("document.getElementById('importance').tagName"),'OUTPUT');
+ assert.equal(await expr("document.querySelectorAll('select#importance').length"),0);console.log('PASS 重要度显示计算结果，不提供手动星级选择');
+ await expr("document.getElementById('editorTheme').click()");assert.equal(await expr("document.documentElement.getAttribute('data-theme')"),'light');console.log('PASS 编辑器继承主题并可切换');
+ assert.ok(await expr('document.documentElement.scrollWidth<=innerWidth'));console.log('PASS 编辑器移动宽度无横向溢出');
+ await expr("document.getElementById('new').click()");
+ const values={id:'ui-test-card',title:'界面测试卡',front:'测试问题？',back:'公式 $x^2$。',phrase:'界面测试'};
+ await expr(`(()=>{for(const [id,value] of Object.entries(${JSON.stringify(values)})){const e=document.getElementById(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}))}})()`);
+ assert.ok(await expr("!!document.querySelector('#backPreview .katex')"));await expr("document.getElementById('form').requestSubmit()");await poll("document.getElementById('notice').textContent.includes('已保存')");
+ assert.ok(JSON.parse(fs.readFileSync(path.join(base,'content/subjects/math3.json'),'utf8')).DATA.some(c=>c.id==='ui-test-card'));console.log('PASS 卡片公式预览与保存');
+ pageLoaded=waitPageLoad();await call('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/bank#${token}`});await pageLoaded;await poll("document.querySelectorAll('#rows tr').length>0");
+ assert.equal(await expr("document.documentElement.getAttribute('data-theme')"),'light');await expr("document.getElementById('editorTheme').click()");assert.equal(await expr("document.documentElement.getAttribute('data-theme')"),'dark');
+ assert.ok(await expr('document.documentElement.scrollWidth<=innerWidth'));await expr("document.querySelector('#rows tr').click()");assert.ok(await expr("!!document.querySelector('#stemPreview .katex')"));
+ const file=path.join(base,'content/banks/math3.json'),before=JSON.parse(fs.readFileSync(file,'utf8')).questions[0];
+ await expr("(()=>{const e=document.getElementById('answer');e.value+=' 测试';e.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('form').requestSubmit()})()");await poll("document.getElementById('notice').textContent.includes('已保存')");
+ const after=JSON.parse(fs.readFileSync(file,'utf8')).questions[0];assert.deepEqual(after.src,before.src);assert.deepEqual(after.options,before.options);assert.deepEqual(after.tags,before.tags);assert.equal(after.answer,before.answer+' 测试');console.log('PASS 真题编辑保留出处、选项与知识点');
+ pageLoaded=waitPageLoad();await call('Page.reload');await pageLoaded;await poll("document.querySelectorAll('#rows tr').length>0");assert.equal(await expr("document.documentElement.getAttribute('data-theme')"),'dark');console.log('PASS 刷新后保留主题并继续使用编辑器');
+ console.log('编辑器界面检查通过。');
+}finally{try{ws?.close()}catch{}proc.kill();await Promise.all([new Promise(r=>server.close(r)),new Promise(r=>launcher.close(r))]);if(path.dirname(path.resolve(base))===path.resolve(os.tmpdir())&&path.basename(base).startsWith('athena-editor-ui-')){try{fs.rmSync(base,{recursive:true,force:true})}catch{}}}

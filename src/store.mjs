@@ -217,7 +217,7 @@
   const STATS_TAG_DEFS = [
     { key: 'todayReviewed', label: '今日已学张数', tip: '今天评过分的去重卡片数' },
     { key: 'todayNew', label: '今日新学', tip: '今天第一次进入复习规划的卡' },
-    { key: 'todayMin', label: '今日学习时长', tip: '今天累计在前台学习的分钟数' },
+    { key: 'todayMin', label: '今日前台时长', tip: '今天应用处于前台的累计分钟数' },
     { key: 'due', label: '待复习', tip: '已到期等待复习的卡' },
     { key: 'incompleteNew', label: '未学完新卡', tip: '已进入学习步进但还没毕业的卡' },
     { key: 'total', label: '卡片总计', tip: '当前科目的知识点总数' },
@@ -255,7 +255,8 @@
       cardBadges: sanitizeCardBadges(r.cardBadges),
       statsTags: sanitizeStatsTags(r.statsTags),
       theme: r.theme === 'dark' ? 'dark' : 'light',
-      immersive: !!r.immersive
+      immersive: !!r.immersive,
+      sidebarCollapsed: r.sidebarCollapsed === true
     };
   }
 

@@ -50,6 +50,9 @@ test('T190 第 6 条：顶部数据条标签是独立白名单，外观偏好净
   assert.deepEqual(Array.from(app.statsTags), ['due']);
   assert.equal(app.theme, 'dark');
   assert.equal(app.immersive, true);
+  assert.equal(app.sidebarCollapsed, false, '旧偏好默认展开');
+  assert.equal(sandbox.appearanceSanitize({ sidebarCollapsed: true }).sidebarCollapsed, true);
+  assert.equal(sandbox.appearanceSanitize({ sidebarCollapsed: 'true' }).sidebarCollapsed, false, '非法值不导致意外收起');
   assert.equal(app.junk, undefined, '未知字段不进外观偏好');
 });
 

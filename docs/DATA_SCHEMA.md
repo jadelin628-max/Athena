@@ -7,9 +7,14 @@
 
 ## 内容维护与生成
 
-- `content/subjects/<科目>.json` 保存学科元数据、知识卡、关系、例题、陷阱、口诀和帮助；`content/banks/<科目>.json` 保存题型和真题；`content/principles.json` 保存原理条目。`content/manifest.json` 登记学科和题库。
+- 运行 `npm run preview` 可构建并同时启动本机应用和内容编辑器；如只需要编辑器，运行 `npm run content:editor`。从「设置 → 数据与同步 → 本机内容编辑器」或终端显示的地址打开，可通过表格和表单维护知识卡及题库真题。卡片正反面、题干、选项和解析提供公式预览（仅预览 `$…$` / `$$…$$`，完整排版以应用为准）。地址包含访问凭证，不要分享；完成后关闭终端。从应用入口进入时沿用应用的明暗主题，编辑器内也可切换；服务未就绪时入口提供说明与重新检测。保存会备份原文件至 `backup/content-editor/`，并检查文件是否被其他操作修改。编辑器的卡片重要度为只读计算结果；内容修改后显示待重算，不提供手动赋星。删除前检查关联引用；删除卡片或题目可能使已有学习记录或错题失去对应。题目必须对照真实题源填写，题型、知识关系等其他内容仍需编辑 JSON。
+- 保存后先执行 `npm run build`，再执行 `node tools/build-importance.mjs` 重算重要度，然后再次执行 `npm run build` 同步桌面产物，最后执行 `npm test`、`npm run check`、`npm run check:render`；仅保存不会更新应用。
+- 重要度生成时记录学科和题库内容签名；编辑器按实际内容比对，避免仅因文件时间变化而误报。统计科的签名还包含数三题库，便于识别跨科真题引用变化。
+
+- `content/subjects/<科目>.json` 保存学科元数据、知识卡、关系、例题、陷阱、口诀和学科文章；`content/banks/<科目>.json` 保存题型和真题；`content/principles.json` 保存原理条目；`content/app-help.json` 保存应用使用帮助；`content/subject-guides.json` 保存各学科向导。`content/manifest.json` 登记学科和题库。
+- 每个学科的向导须包含 `prerequisites`、`start`、`path`、`method`、`pitfalls` 与至少一项带 HTTPS 地址的 `resources`；可用 `books` 补充推荐书名，适合考试的学科可填写 `exam`。新增学科时必须同步编写向导，构建会检查登记学科与向导一一对应及必填项。考试信息须注明适用范围并以当年官方通知为准。
 - 使用 UTF-8 编辑 JSON；公式中的反斜杠遵循 JSON 转义（例如 `\\sin`）。编辑前按项目约定备份，保留已有科目、卡片和题目 ID，避免既有学习记录失去对应。
-- `npm run build` 将 JSON 生成 `data/<科目>.js`、`data/bank_<科目>.js`、`data/principles.js`，再构建应用及桌面目录。生成脚本只供离线浏览器读取，**不要直接编辑**；`npm run build:check` 和 `npm run check` 检查内容与产物是否一致。
+- `npm run build` 将 JSON 生成 `data/<科目>.js`、`data/bank_<科目>.js`、`data/principles.js`、`data/app-help.js` 和 `data/subject-guides.js`，再构建应用及桌面目录。生成脚本只供离线浏览器读取，**不要直接编辑**；`npm run build:check` 和 `npm run check` 检查内容与产物是否一致。
 - 用户进度、错题、设置与行动数据仍由应用本地存储和既有同步机制管理，不与静态内容 JSON 混写。内容迁移不会重置学习数据。
 
 ## 内容范围与编写口径
@@ -56,7 +61,7 @@
 | `kind` | 否 | `'formula' \| 'qa'`（默认 formula） | 公式科 vs 背诵科 UI |
 | `CATS` | 是 | `{ [catKey]: 显示名 }` | 章节 |
 | `DATA` | 是 | Card[] | 知识卡 |
-| `META` | 是 | `{ [id]: [importance 1-5, 检索短语] }` | 每张 DATA 卡必须有 |
+| `META` | 是 | `{ [id]: [备用星级 1-5, 检索短语] }` | 每张 DATA 卡必须有；重要度以 `data/importance.js` 算法结果为准，缺结果时才回退备用星级 |
 | `ORDER` | 是 | string[] | 章节推荐顺序（catKey） |
 | `REL` | 否 | `{ [id]: {to, tag}[] }` | 关联；tag 词表与判定规则见 `docs/RELATIONS.md` §2（12 类：前置 / 先修 / 组成 / 理论 / 方法 / 应用 / 同类 / 对比 / 等价变换 / 逆运算 / 上位 / 下位，另加反向读法 `延伸` 与已弃用的 `相关`）。**`前置` 有调度含义（2.2.0 · T155）**：推送新学卡时按「前置未学完的卡不先于其前置」做稳定拓扑分层，因此 `前置` 只标真正的先修关系；教材顺序用 `先修`，不计入调度（互标成环会被收成同层，见 `docs/ARCHITECTURE.md` §调度「新卡前置优先」） |
 | `EXAMPLE` | 否 | `{ [id]: Ex \| Ex[] }` | 真题例题（仅 formula 类有） |
@@ -89,7 +94,7 @@
 - **题目相关内容留在题库**：真题题面、解法、陷阱、提示、年份题号、题型标签都放在 `data/bank_*.js` 与 `EXAMPLE` / `PITFALL` / `MNEM` 静态表中，供题库页 / 错题页查阅，不复制进 `front` / `back`（见 `PRINCIPLES.md` §3、`CARD-STANDARD.md` §5）。
 - **卡片不渲染例题文本（T200）**：卡片详情不再显示 `EXAMPLE` 的题面/解析，改为按题目 `tags` 索引 `bank_*.js` 的相关题，点击进入题库详情；题库题目上的知识点标签点击回到学习卡片浏览页。`EXAMPLE` 静态表只保留为题库派生题的溯源与再生成源（`tools/bank-cv.mjs`），不进入卡片界面。
 - **独立流程卡**：3 条完整通用流程拆成独立程序卡，显式标 `ctype: 'procedure'`，并以 `方法` 边连回原卡；写跨题目通用的动作顺序，与概念卡一样参与正常调度，不含具体题目、数值、年份或题号。
-- 全库 **4036 卡**（全部在用，0 归档），学业类 12 科 **2661 卡**。T221 起，归档卡按「重复 / 无效 / 超纲」彻底删除，`F(...)` 定义、`META`、`REL` 与题库 tags 同步清理；`archived` 字段仍保留为临时隐藏机制，但当前没有卡使用。所有卡统一经 `buildQuestion()`，差异只在正文本身，不存在有/无结构两套分支（见 `QUESTION.md` §7）。
+- 卡片统一经 `buildQuestion()`；卡片数量随内容变化，以数据检查结果为准。
 - **`archived: true`（历史机制）**：T205 及以前用它在保留重复卡的同时隐藏旧卡；T221 改为「考纲内且无替代 → 恢复；重复/无效/超纲 → 物理删除」，删除时同步重映射题库 tags。`refreshData()` 仍保留 `.filter(f => !f.archived)`，用于将来临时隐藏。
 
 **模块 `return` 保留的静态表**（题目相关内容一律不进卡片正文）：
@@ -98,7 +103,7 @@
 |---|---|
 | `DATA` | 知识卡数组，元素形状见上 |
 | `CATS` / `ORDER` | 章节字典 / 章节推荐顺序 |
-| `META` | `{ [id]: [importance 1-5, 检索短语] }`，每张 `DATA` 卡必须有 |
+| `META` | `{ [id]: [备用星级 1-5, 检索短语] }`，每张 `DATA` 卡必须有；实际重要度优先读取计算结果 |
 | `REL` | 关联边 `{ [id]: { to, tag }[] }`，tag 词表见 `RELATIONS.md` |
 | `EXAMPLE` | 真题例题（仅 formula 类有） |
 | `PITFALL` / `MNEM` | 陷阱短文 / 记忆口诀 |

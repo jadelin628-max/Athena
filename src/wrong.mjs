@@ -303,32 +303,9 @@
   // 错题重做页统计条：T190 第 6 条，与学习页共用同一份可勾选数据标签。
   // 只显示与错题有关的那些项；用户没勾就一项都不显示，齿轮仍可直达设置。
   function wrongStatsBar() {
-    const bar = el('div', 'stats-bar');
-    const keys = ['wrongDue', 'todayWrong', 'wrongAvg', 'wrongTotal'].filter(statsTagOn);
-    keys.forEach(function (key) {
-      const text = statsTagText(key);
-      if (text) bar.appendChild(el('span', 'stat', text));
-    });
-    // 兼容旧版口径：未勾选错题专属项时，仍给出最基本的四项，避免数据条空白。
-    if (!keys.length) {
-      const now = Date.now();
-      const all = Object.keys(DB.wrongs || {});
-      const dueN = all.filter(function (wid) { const w = DB.wrongs[wid]; return w.state === 'review' && w.due <= now; }).length;
-      const t = todayStr();
-      const doneToday = (DB.log && DB.log.counts && DB.log.counts[t] && DB.log.counts[t].w) || 0;
-      const mSum = all.reduce(function (a, wid) { return a + wrongMastery(wid).pct; }, 0);
-      bar.appendChild(el('span', 'stat', '待重做 ' + dueN + ' 张'));
-      bar.appendChild(el('span', 'stat', '今日已重做 ' + doneToday + ' 张'));
-      bar.appendChild(el('span', 'stat', '平均掌握 ' + (all.length ? Math.round(mSum / all.length) : 0) + '%'));
-      bar.appendChild(el('span', 'stat', '总计 ' + all.length));
-    }
-    const cfg = el('button', 'icon-btn stats-bar-config');
-    cfg.setAttribute('data-action', 'statstagcfg');
-    cfg.setAttribute('title', '自定义这条数据条显示哪些数据');
-    cfg.setAttribute('aria-label', '自定义顶部数据标签');
-    cfg.appendChild(icon('sliders'));
-    bar.appendChild(cfg);
-    return bar;
+    const allowed = ['wrongDue', 'todayWrong', 'wrongAvg', 'wrongTotal'];
+    const selected = allowed.filter(statsTagOn);
+    return renderStatsBar(selected.length ? selected : allowed);
   }
 
   function buildWrongSession() {
@@ -359,7 +336,7 @@
     wrongBankIndex = null;
     const app = document.getElementById('app');
     const total = Object.keys(DB.wrongs || {}).length;
-    const tb = el('div', 'learn-top');
+    const tb = el('div', 'learn-top wrong-toolbar');
     // 左上角：移动端首屏即可点到（t28；热区由 style.css 的 `.learn-top .btn.small` 统一给出，不再内联）
     const add = el('button', 'btn small primary');
     add.appendChild(icon('plus'));
@@ -442,7 +419,7 @@
     const w = DB.wrongs[wid];
     const reviewed = wrongPos < wrongFrontier;
     const view = wrongPhaseView(wrongPhase, reviewed);
-    const wrap = el('div', 'learn-wrap');
+    const wrap = el('div', 'learn-wrap wrong-learn');
 
     const top = el('div', 'learn-top');
     top.appendChild(el('span', 'badge', '错题'));
@@ -766,7 +743,7 @@
     wrongBankIndex = null;
     const app = document.getElementById('app');
     const ids = Object.keys(DB.wrongs || {});
-    const tb = el('div', 'learn-top');
+    const tb = el('div', 'learn-top wrong-toolbar');
     // 左上角：与重做视图同款（t28；热区同上，由 style.css 统一，不再内联）
     const add = el('button', 'btn small primary');
     add.appendChild(icon('plus'));
@@ -785,7 +762,7 @@
       return;
     }
 
-    const list = el('div', 'browse-list');
+    const list = el('div', 'browse-list wrong-list');
     ids.forEach(function (wid) {
       const w = DB.wrongs[wid];
       const m = wrongMastery(wid);
@@ -885,8 +862,8 @@
 
   function renderWrongStats() {
     const app = document.getElementById('app');
-    const wrap = el('div', 'principles-wrap');
-    wrap.appendChild(el('h2', null, '错题统计'));
+    const wrap = el('div', 'principles-wrap stats-view wrong-stats-view');
+    wrap.appendChild(el('h2', 'workspace-title', '错题统计'));
 
     const ids = Object.keys(DB.wrongs || {});
     if (!ids.length) {

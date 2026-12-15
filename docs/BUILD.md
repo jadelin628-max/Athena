@@ -8,6 +8,7 @@
 - `npm run build` 先用 `tools/build-content.mjs` 把 `content/` 中的 JSON 生成浏览器离线脚本，再由 `tools/build.mjs` 拼接 `src/*.mjs` 并由 `tools/build-tauri.mjs` 同步到 `dist/`。
 - `src/*.mjs` 里带 `export` 的纯函数模块，拼接时由 `stripExports` 剥离 `export` 行，便于 `tests/*.mjs` 以 ESM 单独 import 对拍；`app.js` 是普通 `<script>`，**不是** `type="module"`，产物里残留顶层 `export` 会直接 `SyntaxError` 白屏。
 - `npm run build:check`：校验内容脚本及 `app.js` 与各自源文件是否同步；`npm run build:tauri` 是 `npm run build` 的显式别名。
+- `npm run preview`：先构建，再在本机启动应用预览和内容编辑服务；终端关闭后服务停止。若编辑器已在运行，预览会复用它。
 - `npm run changelog`：由 `src/app.mjs` 的 `CHANGELOG` 数组生成 `CHANGELOG.md`；`node tools/changelog.mjs --check` 只校验同步。
 
 **生成物禁改**：`app.js`、`CHANGELOG.md`、`dist/` 以及由 `content/` 生成的学科、题库、原理脚本一律由源生成，改源后跑对应生成命令。
@@ -27,7 +28,10 @@
 | `npm run check-pilot-ui` | 综合界面探针（学习自由回忆、建构、错题两阶段、重点队列、外观与统计） | 改对应界面后（Node ≥22，需 Chrome/Edge） |
 | `npm run verify-refs` | 现行文档本地 Markdown 链接是否断链（不含取证资料） | 改文档、发版前 |
 | `npm run check:backup` | 完整备份、预览取消、恢复、旧格式、写入失败回退与启动恢复的真实浏览器检查 | 改备份 / 恢复 / 存储边界后（Node ≥22，需 Chrome/Edge） |
+| `npm run check:editor` | 隔离副本下的内容编辑、公式预览与移动端浏览器检查 | 改本机内容编辑器后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:home` | 首页当前科与跨科任务入口、错题完成提示和移动布局 | 改首页或切科跳转后（Node ≥22，需 Chrome/Edge） |
+| `npm run check:linear` | 实验界面的首页任务状态、收起侧栏、学习与评分、题库筛选/重试/返回位置、错题闭环、行动计时、移动布局和离线重新打开 | 改实验样式或应用壳层后（Node ≥22，需 Chrome/Edge） |
+| `npm run check:experience` | 独立浏览器实际点击学习、题库、错题、行动、外观和手机控件，覆盖旋转、模拟安全区与短视口 | 改导航、数据条或行动悬浮层后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:wrong-flow` | 从真实题库加入错题、刷新、自测、回炉、报告、补卡与重做的完整界面检查 | 改题库 / 错题 / 自测连接后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:quiz` | 真实浏览器自测首答 / 回炉 / 提前结束 / 刷新恢复 / 手机宽度检查 | 改自测界面与结算后（Node ≥22，需 Chrome/Edge） |
 
@@ -39,6 +43,7 @@
 | 改了 | 必跑 |
 |---|---|
 | `src/*.mjs` | `npm run build` → `npm test` |
+| 本机内容编辑器（`tools/content-editor*`、`tools/bank-editor.html`、`tools/editor-*`） | `npm test` + `npm run check:editor` |
 | `src/backup.mjs`、备份入口或恢复边界 | 另加 `npm run check:backup` |
 | `src/home.mjs`、首页入口或切科跳转 | 另加 `npm run check:home` |
 | `src/quiz.mjs` | 另加 `npm run check:quiz` |
@@ -69,10 +74,10 @@
 | 桌面版元数据 | `src-tauri/tauri.conf.json` 的 `version` | — |
 | 产物 | `app.js` / `dist/` | 由唯一权威构建同步 |
 
-`tools/check_version.mjs` 枚举七处并做内部一致性校验；`sw.js` 缓存戳只发提示、不判失败。SemVer：`patch`=修，`minor`=功能，`major`=破坏。
+`tools/check_version.mjs` 枚举七处并做内部一致性校验；`sw.js` 缓存戳只发提示、不判失败。SemVer：`patch`=修，`minor`=功能，`major`=破坏；预发布版使用 `2.7.0-alpha.1` 形式，并在更新日志与发布记录中明确标注。
 
 ## 5. 新增模块 / 学科的同改点
 
 - **新增 `src/` 模块**：`tools/build.mjs` 的 `ORDER` + `stripExports` 列表 + [`ARCHITECTURE.md`](ARCHITECTURE.md) 的拼接顺序表 + `index.html`（若是数据文件）——四处同改。只加文件不登记 `ORDER`，产物里就缺这段代码；登记了 `ORDER` 却漏进 `stripExports`，产物残留顶层 `export` 会白屏。
-- **新增学科**：`index.html` 加载清单 + `tools/check_data.mjs` 的 `FILES` + `sw.js` 的 `APP_ASSETS`（data 文件与学科 SVG 两处）+ `src/store.mjs` 的 `SUBJECT_ICON_URLS`。
+- **新增学科**：`content/manifest.json` 和学科 JSON + `content/subject-guides.json` 中的完整向导 + `index.html` 加载清单 + `tools/check_data.mjs` 的 `FILES` + `sw.js` 的 `APP_ASSETS`（data 文件与学科 SVG 两处）+ `src/store.mjs` 的 `SUBJECT_ICON_URLS`。向导字段与校验见 [`DATA_SCHEMA.md`](DATA_SCHEMA.md)。
 - **新增题库文件**：`src/bank.mjs` 的 `BANK_SUBJECT_ORDER` + `sw.js` 的 `APP_ASSETS`（题库首屏不加载，进题库视图时按需动态注入）。

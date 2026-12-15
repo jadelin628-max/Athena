@@ -20,6 +20,10 @@
 
 ## 2. 统计页与学习路径分流
 
+实验界面的趋势图在标题旁显示最新值与实际记录范围；没有记录时明确显示暂无数据，未来负载单独标为预测。
+
+统计页仅展示当前学科的数据，按概览、自测、预测、趋势、日历与分布切换，切换支持键盘。学习卡的记忆信息展示掌握度和调度状态；已有复习状态时展示可提取性、稳定性与难度，评分记录默认折叠。
+
 - **统计页** `src/stats.mjs`：掌握度趋势、热力图、学习报告、未来负载预测、考试日展望；数据来自 `DB.log`（`counts` / `revlogs` / `daily` / `studyTime` / `quiz` 等，形状见 [`DATA_SCHEMA.md`](DATA_SCHEMA.md)）。
 - **自测** `src/quiz.mjs`：四维配置 `count`(1–50) / `cats` / `diff`(知识卡星标 ★1–★5) / `mastery`(0–100)，按来源分存 `DB.settings.quizCfg.{cards,wrong}`。
   - **知识卡自测**：经 `buildQuestion()` 呈现正面与完整答案。首答困难 / 良好 / 简单只记报告；首答 Again 先写评分日志并排到卷尾，最多回炉两次。回炉评到其他档，或连续三次 Again，由 `settleQuizCard()` 通过正常评分入口结算一次，并将早于今天结束的到期推到次日。提前结束时，未完成回炉按 Again 结算，未作答卡不评分；每次实际作答只记一条日志。
@@ -37,10 +41,11 @@
 
 ```
 { v: 1, cardBadges: ['cat', …], statsTags: ['todayReviewed', …],
-  theme: 'light'|'dark', immersive: true|false }
+  theme: 'light'|'dark', immersive: true|false, sidebarCollapsed: true|false }
 ```
 
-- **不按科目、不进云同步**。`loadAppearance()` / `saveAppearance()` / `appearanceSanitize()` 是唯一读写入口；旧档无该键时从 `prefGet('cardBadges')` 与旧 `THEME_KEY` 迁移。
+- `sidebarCollapsed` 记录实验界面桌面侧栏的展开状态，旧数据默认展开；中等屏幕自动收起及其临时展开不覆盖桌面偏好。
+- **不按科目、不进云同步**。`loadAppearance()` / `saveAppearance()` / `appearanceSanitize()` 负责运行时偏好读取、写入和净化；实验入口在渲染前只读预取侧栏状态以避免闪动。旧档无该键时从 `prefGet('cardBadges')` 与旧 `THEME_KEY` 迁移。
 - `applyTheme()` 以该键为真源，旧主题键只作兼容写入；`initApp()` 按 `immersive` 恢复沉浸模式。顶栏主题按钮、沉浸按钮、Esc 退出、设置页开关**全部**写 `saveAppearance()`，不出现第二处直接改主题偏好的路径。
 - `cardBadges` 已从 `PREF_OVERLAP_KEYS` 移出，不再有本课 / 全局作用域；`prefDefaults()` / `prefSanitizeGlobal()` 里保留该键只为迁移旧存档。
 
@@ -52,7 +57,7 @@ graduated / freshNew / goal / lapses / todayWrong / wrongDue / wrongAvg / wrongT
 ```
 
 - `STATS_TAG_DEFAULT` 7 项、`STATS_TAG_MINIMAL = ['todayReviewed','due']`。
-- `statsTagsShown()` / `statsTagOn()` 是学习页与错题页统计条的**唯一读取口径**，`statsTagText()` 负责取值；设置页 `#stats-tag-config` 逐项勾选并提供两个预设，齿轮动作 `statstagcfg` 直达。
+- `statsTagsShown()` / `statsTagOn()` 是学习页与错题页统计条的**唯一读取口径**；数据由 `statsTagValues()` 统一生成，视觉上以图标、简短名称和数值排列，可通过横向滚动或“查看更多数据”按钮查看，完整含义保留在读屏说明和悬停提示中。设置页 `#stats-tag-config` 逐项勾选并提供两个预设，实验学习页从卡片的更多操作进入，默认界面保留数据条设置按钮。实验界面根据屏宽和选中项数自动选择单行或双行；可用触摸、箭头按钮或键盘切换，在数据条上的手势不会触发卡片翻页。
 
 ### 卡面标签 `cardBadges`
 
@@ -60,12 +65,18 @@ graduated / freshNew / goal / lapses / todayWrong / wrongDue / wrongAvg / wrongT
 - `sanitizeCardBadges(raw)`：非数组回退默认全集、只认白名单字符串、去重保序、空数组合法。`cardBadgesShown()` / `badgeOn(key)` 是唯一读取口径。
 - **只影响显示**，不进队列、评分、FSRS 输入，也不新增独立本地键。
 
+### 专注提醒与移动端操作
+
+专注或预约提醒显示在导航下方。移动端根据提醒实际高度为内容预留空间；收起时重新计算，关闭或任务结束后恢复原有空间，避免遮挡学习数据和操作按钮。
+
 ## 4. 导图层
 
 `src/map.mjs` 承担两件事：
 
-1. **原理页**：学习科学 + 认知科学的可检索知识库（内容维护在 `content/principles.json`，其中 `cat: 'release'` 是本版更新依据五条），条目标注研究者 / 年份 / 证据等级；**证据分级照录，不编造研究**。
+1. **原理页**：学习科学 + 认知科学的可检索知识库（内容维护在 `content/principles.json`，其中 `cat: 'release'` 是五条学习科学依据），条目标注研究者 / 年份 / 证据等级；**证据分级照录，不编造研究**。
 2. **知识图谱 / 功能导航**：`buildMapPanel()` 以卡片正文与章节树渲染分块视图；功能清单里的每个 `{ label, nav }` 都是深链入口。关联网络的节点与边来自 `REL`（见 [`RELATIONS.md`](RELATIONS.md) §3）。
+
+应用操作与机制在独立帮助导航中维护，相关位置通过问号提供简述和对应条目链接；学科的前备知识、起步方法和资源在各科向导中维护。两者的数据格式见 [`DATA_SCHEMA.md`](DATA_SCHEMA.md)。
 
 **死链护栏**：`tests/map.test.mjs` 把导图里的 `nav` 取值与 `src/actions.mjs` 的 `case 'nav'` / `case 'module'` 取值集合对齐——导图里出现取不到的死值就转红。主要跳转：错题自测 `nav:'wrongQuiz'`、专注链 `nav:'actFocus'`、帮助页 `actHelpNavChip` 生成的 `actFocus` / `actPlan` / `actHabit`；「环境审计」类标签指 `actPlan`（内容已并入计划页）。
 
@@ -94,3 +105,5 @@ graduated / freshNew / goal / lapses / todayWrong / wrongDue / wrongAvg / wrongT
 ## 首页今日任务
 
 首页优先展示当前学科的到期知识卡与错题，并分别进入学习页和错题页；其他科目有到期任务时按科目列出对应入口。知识卡与错题均无到期任务且今天已学时才显示完成提示。学习页和错题页保持一致的主要操作尺寸与键盘焦点样式。
+
+实验首页按当前科待办、其他学科待办、全科概览和今日行动组织内容；平均掌握度与重点队列只描述当前科。全部学科按分类展开，自测和题库保留在学习工具区。实验学习页在评分后显示实际安排及单步撤销；回看历史卡使用「回到当前卡片」。

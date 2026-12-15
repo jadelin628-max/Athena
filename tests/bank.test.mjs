@@ -953,7 +953,7 @@ test('数据加载契约（T180）：题库按需加载、首屏 defer、sw.js �
   }
   assert.match(bank, /function bankEnsureData\(onDone\)/, 'bank.mjs 必须按需注入题库脚本');
   assert.match(bank, /bankLoadAttempted/, '按需加载必须只尝试一次，避免某文件缺失时死循环');
-  assert.equal((html.match(/<script defer src=/g) || []).length, JSON.parse(read('content/manifest.json')).subjects.length + 4, '学科、索引、原理数据及 app 都要 defer');
+  assert.equal((html.match(/<script defer src=/g) || []).length, JSON.parse(read('content/manifest.json')).subjects.length + 6, '学科、索引、原理、向导、帮助及 app 都要 defer');
   assert.ok(html.includes('<script defer src="data/principles.js"></script>') && sw.includes("'./data/principles.js'"), '原理数据应随应用离线加载');
   assert.ok(!html.includes('data/bank_skeletons.js') && !sw.includes('bank_skeletons.js'),
     '骨架表已从首屏与离线清单移除');

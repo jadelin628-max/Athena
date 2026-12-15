@@ -13,7 +13,12 @@
 | `check_version.mjs` | 版本标记一致性七处（app.js VERSION+CHANGELOG / sw.js / index.html ?v= / package.json / tauri.conf.json / dist/app.js） | `node tools/check_version.mjs` |
 | `build.mjs` | 零依赖构建：按固定顺序拼接 `src/*.mjs` → 根目录 `app.js`；`--check` 只校验同步、不写盘 | `node tools/build.mjs` / `npm run build:check` |
 | `check_home_ui.mjs` | 首页任务直达、跨科切换、错题完成提示与移动端布局的浏览器检查 | `npm run check:home` |
+| `check_home_ui.mjs --linear` / `check_experience_ui.mjs --linear` / `check_wrong_flow_ui.mjs --linear` | 实验外观的双主题、屏幕适配、离线加载与真实操作 | `npm run check:linear` |
+| `check_experience_ui.mjs` | 独立浏览器实际点击主要学习与行动流程，检查手机布局和控件遮挡 | `npm run check:experience` |
 | `check_wrong_flow_ui.mjs` | 真题进入错题后的自测、回炉、补卡及重做检查 | `npm run check:wrong-flow` |
+| `check_content_editor_ui.mjs` | 使用隔离副本检查卡片和真题编辑、公式预览及移动端布局 | `npm run check:editor` |
+| `content-editor.mjs` | 本机知识卡与题库表格编辑、公式预览，保存前备份并检查并发更改 | `npm run content:editor` |
+| `preview.mjs` | 仅本机访问的应用预览，并启动或复用内容编辑服务 | `npm run preview` |
 | `build-content.mjs` | JSON 内容源生成浏览器离线脚本，`--check` 核对是否同步 | `node tools/build-content.mjs` |
 | `build-tauri.mjs` | 把运行时文件同步到 `dist/`，供 Tauri 桌面版打包（`npm run build` 已串接） | `node tools/build-tauri.mjs` |
 | `changelog.mjs` | 由 `src/app.mjs` 的 `CHANGELOG` 数组生成根目录 `CHANGELOG.md`；`--check` 校验一致性 | `node tools/changelog.mjs` |
@@ -26,7 +31,7 @@
 ## 何时跑
 
 - **改 `content/` 内容之后**：`npm run build` + `node tools/check_data.mjs` + `node tools/check_render.mjs`；生成的数据脚本不可手改。
-- **改 `app.js` 渲染逻辑之后**：`node tools/check_render.mjs`
+- **改 `src/` 渲染逻辑之后**：先运行 `npm run build`，再运行 `node tools/check_render.mjs`
 - **升版本号之后**：`node tools/check_version.mjs`
 
 三者全绿才算改完。

@@ -226,9 +226,9 @@
       head.appendChild(el('span', 'chart-pill', last.m + '%'));
     }
     wrap.appendChild(head);
-    wrap.appendChild(el('div', 'chart-label muted', '每次评分后的掌握度 · 虚线为目标 100%'));
+    head.appendChild(contextHelp('help-memory', '曲线记录每次评分后的掌握度；虚线表示目标 100%。'));
     if (hist.length < 2) {
-      wrap.appendChild(el('p', 'muted chart-empty', '数据积累中——学习 2 次后显示趋势。'));
+      wrap.appendChild(el('p', 'muted chart-empty', hist.length ? '已有 1 条记录，再评分一次后显示趋势。' : '暂无评分记录。'));
       return wrap;
     }
     const minT = hist[0].t;
@@ -285,15 +285,25 @@
   function memoryBox(id, hiddenClass) {
     const c = card(id);
     const box = el('div', 'memory-box' + (hiddenClass || ''));
-    box.appendChild(el('div', 'memory-badge', '记忆'));
-    box.appendChild(el('div', 'memory-sched muted', nextReviewText(c)));
+    const head = el('div', 'memory-head');
+    head.appendChild(el('div', 'memory-badge', '记忆状态')); head.appendChild(contextHelp('help-memory'));
+    box.appendChild(head);
+    box.appendChild(el('div', 'memory-sched', nextReviewText(c)));
+    const metrics = el('div', 'memory-metrics');
+    const m = mastery(id);
+    const metric = function (label, value, progress) {
+      const cell = el('div', 'memory-metric'); cell.appendChild(el('span', null, label)); cell.appendChild(el('strong', null, value));
+      if (progress != null) { const bar = el('span', 'memory-meter'); bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',label); bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100'); bar.setAttribute('aria-valuenow',String(progress)); const fill=el('i'); fill.style.width=progress+'%'; bar.appendChild(fill); cell.appendChild(bar); }
+      metrics.appendChild(cell);
+    };
+    metric('掌握度', m.pct + '%', m.pct);
     if (c.state === 'review') {
-      const h = cardHalflife(c);
-      const targetText = targetLinked()
-        ? ('目标：稳至' + goalTitle() + '(≥' + Math.round(TARGET_CONFIDENCE * 100) + '%) · 距' + goalTitle() + ' ' + countdownDays() + ' 天')
-        : ('目标 S_N=' + Math.round(targetS()) + ' 天');
-      box.appendChild(el('div', 'memory-fsrs muted', '难度 ' + (c.diff || 5).toFixed(1) + ' · 稳定性 S=' + (c.stab || 0).toFixed(1) + ' 天 · ' + targetText + (isGraduated(c) ? ' · ✔已毕业' : '')));
+      const r = currentR(id);
+      metric('可提取性', r == null ? '—' : r + '%', r);
+      metric('稳定性', typeof c.stab === 'number' ? c.stab.toFixed(1) + ' 天' : '—', null);
+      metric('难度', typeof c.diff === 'number' ? c.diff.toFixed(1) + ' / 10' : '—', null);
     }
+    box.appendChild(metrics);
     box.appendChild(svgMasteryTrend(id));
     box.appendChild(revlogList(id));
     return box;
@@ -302,16 +312,16 @@
   // 评分记录时间线（读 DB.log.revlogs 中本卡的条目，倒序显示最近 10 条）
   function revlogList(cid) {
     const all = ((DB.log && Array.isArray(DB.log.revlogs)) ? DB.log.revlogs : []).filter(function (e) { return e.cid === cid; });
-    const box = el('div', 'revlog-box');
+    const box = el('details', 'revlog-box');
+    box.appendChild(el('summary', 'revlog-title', '评分记录' + (all.length ? ' · ' + all.length + ' 次' : '')));
     if (!all.length) {
-      box.appendChild(el('div', 'revlog-empty muted', '评分记录：暂无（v1.44.0 起记录）'));
+      box.appendChild(el('div', 'revlog-empty muted', '暂无评分记录'));
       return box;
     }
     const ordered = all.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     const RATING_LABELS = ['再来一次', '困难', '良好', '简单'];
     const WRONG_LABELS = ['不会', '思路错', '算错', '会做对'];
     const STATE_LABELS = { 0: '新学', 1: '学习中', 2: '复习', 3: '重学' };
-    box.appendChild(el('div', 'revlog-title muted', '评分记录（共 ' + all.length + ' 次）'));
     ordered.slice(0, 10).forEach(function (e) {
       const row = el('div', 'revlog-row');
       const d = new Date(e.t || 0);
@@ -553,7 +563,7 @@
     wrongDeck = []; wrongFrontier = 0; wrongPos = 0; wrongExpanded = {}; wrongJumpId = null;
     // 题库（bank.mjs）：题型/知识点/难度/年份·卷/搜索/详情状态（科目范围随全局学科选择器，无需复位）
     bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = '';
-    bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false;
+    bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false; bankListScrollY = 0;
     // 知识网络：切学科/重置会话时回到默认视角，避免沿用上一科的章节过滤
     if (typeof netResetState === 'function') netResetState();
   }
@@ -564,6 +574,56 @@
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
+  }
+
+  // 软件键盘可能只缩小可视视口；输入弹窗随可见区域调整，不干预双指缩放。
+  function observeModalViewport() {
+    const view = window.visualViewport;
+    if (!view || typeof view.addEventListener !== 'function') return;
+    let queued = false;
+    function sync() {
+      queued = false;
+      const root = document.documentElement;
+      const active = document.activeElement;
+      const isText = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+      let modal = isText && typeof active.closest === 'function' ? active.closest('.map-modal') : null;
+      // 键盘收起动画尚未结束时，即使输入框失焦也避免弹窗跳动。
+      if (!modal && root.hasAttribute('data-modal-viewport')) modal = document.querySelector('.map-modal');
+      const shrunk = view.height > 0 && window.innerHeight - view.height > 100;
+      if (root.dataset.ui !== 'linear' || !modal || !shrunk || view.scale > 1.05) {
+        root.removeAttribute('data-modal-viewport');
+        ['top', 'left', 'width', 'height'].forEach(function (k) { root.style.removeProperty('--modal-vv-' + k); });
+        return;
+      }
+      root.setAttribute('data-modal-viewport', '');
+      root.style.setProperty('--modal-vv-top', Math.max(0, view.offsetTop) + 'px');
+      root.style.setProperty('--modal-vv-left', Math.max(0, view.offsetLeft) + 'px');
+      root.style.setProperty('--modal-vv-width', view.width + 'px');
+      root.style.setProperty('--modal-vv-height', view.height + 'px');
+    }
+    function queue() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(sync);
+    }
+    document.addEventListener('focusin', queue);
+    document.addEventListener('focusout', queue);
+    view.addEventListener('resize', queue);
+    view.addEventListener('scroll', queue);
+    window.addEventListener('resize', queue);
+  }
+
+  // 行动模块共用浮层外壳；各业务仍自行负责内容、保存和关闭后的状态。
+  function createModalShell(modalClass, cardClass, onDismiss) {
+    const modal = el('div', 'map-modal' + (modalClass ? ' ' + modalClass : ''));
+    const backdrop = el('div', 'map-modal-backdrop');
+    backdrop.addEventListener('click', function () {
+      modal.remove();
+      if (onDismiss) onDismiss();
+    });
+    modal.appendChild(backdrop);
+    const card = el('div', 'map-modal-card' + (cardClass ? ' ' + cardClass : ''));
+    return { modal: modal, card: card };
   }
 
   function texEl(tag, cls, text) {
@@ -602,6 +662,7 @@
     { id: 'mile', label: '里程碑', icon: 'mile', action: 'nav', arg: 'mile', accent: '2' },
     { id: 'stats', label: '统计', icon: 'chart', action: 'nav', arg: 'statistics' },
     { id: 'principle', label: '原理', icon: 'cap', action: 'nav', arg: 'principle' },
+    { id: 'appHelp', label: '帮助', icon: 'help', action: 'nav', arg: 'appHelp' },
     { id: 'settings', label: '设置', icon: 'sliders', action: 'nav', arg: 'settings' }
   ];
 
@@ -611,6 +672,7 @@
     if (currentView === 'settings') return 'settings';
     if (currentView === 'statistics') return 'stats';
     if (currentView === 'principle') return 'principle';
+    if (currentView === 'appHelp') return 'appHelp';
     if (currentView === 'mile') return 'mile';
     if (currentView === 'network') return 'network';
     if (currentView === 'bank') return 'cards';
@@ -622,8 +684,15 @@
   function highlightShell() {
     const id = shellModuleId();
     document.querySelectorAll('[data-shell]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-shell') === id);
+      const active = b.getAttribute('data-shell') === id;
+      b.classList.toggle('active', active);
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    const location = document.querySelector('.workspace-location');
+    if (location) {
+      const names = { home: '今日', cards: '学习', wrong: '错题本', network: '知识网络', stats: '统计', act: '行动', mile: '里程碑', principle: '原理', appHelp: '帮助', settings: '设置' };
+      location.textContent = names[id] || '';
+    }
   }
 
   // 渲染二级导航（随一级界面切换）；吸顶定位紧贴 sticky header 下方，
@@ -633,7 +702,7 @@
     if (!sub) return;
     sub.innerHTML = '';
     // 主页/设置/原理/里程碑无二级导航（里程碑筛选在页内）
-    if (currentView === 'home' || currentView === 'settings' || currentView === 'principle' || currentView === 'mile' || currentView === 'network') {
+    if (currentView === 'home' || currentView === 'settings' || currentView === 'principle' || currentView === 'appHelp' || currentView === 'mile' || currentView === 'network') {
       sub.style.top = '0px';
       document.documentElement.style.setProperty('--chrome-h', '0px');
       highlightShell();
@@ -644,7 +713,7 @@
       ? [['wrong', '重做'], ['wrongQuiz', '自测'], ['wrongBrowse', '浏览'], ['wrongStats', '统计']]
       : currentModule === 'act'
         ? [['actFocus', '专注链'], ['actPlan', '计划'], ['actHabit', '习惯树'], ['actHelp', '帮助']]
-        : [['learn', '学习'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '帮助']];
+        : [['learn', document.documentElement.dataset && document.documentElement.dataset.ui === 'linear' ? '卡片' : '学习'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '向导']];
     const icons = currentModule === 'wrong'
       ? { wrong: 'wrong', wrongQuiz: 'pencil', wrongBrowse: 'search', wrongStats: 'chart' }
       : currentModule === 'act'
@@ -677,7 +746,43 @@
     }
   }
 
-  // 移动端底部 Dock：ACT 四项（主页/学习/错题/行动）；统计与设置在抽屉
+  // 视口旋转、字体加载和安全区变化都可能改变壳层高度；不必重绘内容。
+  let shellGeometryQueued = false;
+  function syncShellGeometry() {
+    const header = document.querySelector('header');
+    const sub = document.getElementById('subnav');
+    const dock = document.getElementById('dock');
+    const headerH = header ? header.offsetHeight : 0;
+    const hasSubnav = sub && sub.childElementCount > 0;
+    if (sub) sub.style.top = (hasSubnav ? headerH : 0) + 'px';
+    const root = document.documentElement;
+    const chrome = (hasSubnav ? headerH + sub.offsetHeight : 0) + 'px';
+    const dockH = (dock ? dock.offsetHeight : 0) + 'px';
+    if (root.style.getPropertyValue('--chrome-h') !== chrome) root.style.setProperty('--chrome-h', chrome);
+    if (root.style.getPropertyValue('--dock-h') !== dockH) root.style.setProperty('--dock-h', dockH);
+    root.style.setProperty('--app-header-height', headerH + 'px');
+    root.style.setProperty('--app-subnav-height', (hasSubnav ? sub.offsetHeight : 0) + 'px');
+    if (typeof focusReminderEl !== 'undefined' && focusReminderEl && typeof focusReminderPlace === 'function') focusReminderPlace(focusReminderEl);
+  }
+  function queueShellGeometry() {
+    if (shellGeometryQueued) return;
+    shellGeometryQueued = true;
+    requestAnimationFrame(function () {
+      shellGeometryQueued = false;
+      syncShellGeometry();
+    });
+  }
+  function observeShellGeometry() {
+    window.addEventListener('resize', queueShellGeometry);
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(queueShellGeometry);
+      [document.querySelector('header'), document.getElementById('subnav'), document.getElementById('dock')]
+        .forEach(function (node) { if (node) observer.observe(node); });
+    }
+    queueShellGeometry();
+  }
+
+  // 移动端底部 Dock：主页、学习、错题、行动与更多；其他页面归入更多。
   function renderDock() {
     const dock = document.getElementById('dock');
     if (!dock) return;
@@ -688,16 +793,24 @@
     }).filter(Boolean).forEach(function (m) {
       const b = el('button', 'dock-btn' + (shellId === m.id ? ' active' : ''));
       b.appendChild(icon(m.icon));
-      b.appendChild(document.createTextNode(m.label));
+      b.appendChild(document.createTextNode(m.id === 'home' && document.documentElement.dataset.ui === 'linear' ? '今日' : m.label));
+      b.setAttribute('data-shell', m.id);
       b.setAttribute('data-action', m.action);
       b.setAttribute('data-arg', m.arg);
       if (m.accent) b.setAttribute('data-accent', m.accent);
       dock.appendChild(b);
     });
+    // 非底栏页面归入「更多」，保留当前导航位置并可打开完整菜单。
+    const moreActive = ['home', 'cards', 'wrong', 'act'].indexOf(shellId) < 0;
+    const more = el('button', 'dock-btn' + (moreActive ? ' active' : ''));
+    more.type = 'button'; more.setAttribute('data-dock-more', '');
+    more.setAttribute('aria-label', '更多导航');
+    if (moreActive) more.setAttribute('aria-current', 'true');
+    more.appendChild(icon('more')); more.appendChild(document.createTextNode('更多'));
+    more.addEventListener('click', function () { openDrawer(); });
+    dock.appendChild(more);
     // 实测 Dock 高度写入 CSS 变量：吸附评分栏贴着 Dock 顶对齐（无缝、不留缝、不遮挡）
-    requestAnimationFrame(function () {
-      document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px');
-    });
+    queueShellGeometry();
     highlightShell();
   }
 

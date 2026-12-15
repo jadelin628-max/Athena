@@ -25,6 +25,19 @@ for (const [kind, ids] of [['subjects', manifest.subjects], ['banks', manifest.b
 const principles = read('principles.json');
 if (!Array.isArray(principles.categories) || !Array.isArray(principles.entries)) throw new Error('原理数据无效');
 files.set('data/principles.js', '/* 由 content/principles.json 生成，请勿手改。 */\nwindow.ATHENA_PRINCIPLES=JSON.parse(' + JSON.stringify(JSON.stringify(principles)) + ');\n');
+const guides = read('subject-guides.json');
+if (guides.schemaVersion !== 1 || !guides.subjects || typeof guides.subjects !== 'object') throw new Error('学科向导数据无效');
+const requiredGuideFields = ['prerequisites','start','path','method','pitfalls'];
+for (const id of manifest.subjects) {
+  const guide = guides.subjects[id];
+  if (!guide || requiredGuideFields.some(key => typeof guide[key] !== 'string' || !guide[key].trim()) || !Array.isArray(guide.resources) || !guide.resources.length || guide.resources.some(r => !r.title || !/^https:\/\//.test(r.url || ''))) throw new Error('缺少完整学科向导：' + id);
+  if (guide.books != null && (!Array.isArray(guide.books) || guide.books.some(title => typeof title !== 'string' || !title.trim()))) throw new Error('学科向导的推荐书籍无效：' + id);
+}
+if (Object.keys(guides.subjects).some(id => !manifest.subjects.includes(id))) throw new Error('学科向导包含未登记的学科');
+files.set('data/subject-guides.js', '/* 由 content/subject-guides.json 生成，请勿手改。 */\nwindow.ATHENA_GUIDES=JSON.parse(' + JSON.stringify(JSON.stringify(guides)) + ');\n');
+const help = read('app-help.json');
+if (help.schemaVersion !== 1 || !Array.isArray(help.topics) || new Set(help.topics.map(t => t.id)).size !== help.topics.length || help.topics.some(t => !t.id || !t.title || !t.summary || !Array.isArray(t.points))) throw new Error('帮助导航数据无效');
+files.set('data/app-help.js', '/* 由 content/app-help.json 生成，请勿手改。 */\nwindow.ATHENA_HELP=JSON.parse(' + JSON.stringify(JSON.stringify(help)) + ');\n');
 let drift = false;
 for (const [name, product] of files) {
   const file = path.join(ROOT, name);

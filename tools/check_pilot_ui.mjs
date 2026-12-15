@@ -593,6 +593,19 @@ async function main() {
     // 可回退：设置页切回建构，进度仍在
     ok(await cdp.evalExpr(click('[data-shell="settings"]')), '能进设置页');
     await sleep(350);
+    ok(await cdp.evalExpr("(function(){var b=[...document.querySelectorAll('.settings-wrap button')].find(x=>x.textContent==='数据与同步');if(!b)return false;b.click();return true})()"), '可打开数据与同步设置');
+    await sleep(150);
+    ok(await cdp.evalExpr("(function(){var a=document.querySelector('#content-editor-entry a');if(!a)return false;var u=new URL(a.href),t=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';return u.origin==='http://127.0.0.1:17846' && u.pathname==='/open' && u.searchParams.get('theme')===t && a.target==='_blank'})()"), '内容编辑器入口指向本机服务并传递主题');
+    ok(await cdp.evalExpr("(function(){var t=document.getElementById('themeToggle'),a=document.querySelector('#content-editor-entry a');t.click();a.addEventListener('click',function(e){e.preventDefault()},{once:true});a.click();var expected=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light',ok=new URL(a.href).searchParams.get('theme')===expected;t.click();return ok})()"), '切换主题后编辑器入口使用最新主题');
+    // 服务探测可能已失败：入口会正常打开帮助，而不是留在设置页。
+    if (await cdp.evalExpr("!document.querySelector('.settings-wrap')")) {
+      ok(await cdp.evalExpr("document.querySelector('.app-help-detail')?.textContent.includes('本机内容编辑器')"), '编辑服务未就绪时显示启动帮助');
+      ok(await cdp.evalExpr(click('[data-shell="settings"]')), '从编辑器帮助返回设置');
+      await sleep(350);
+    }
+
+    ok(await cdp.evalExpr("(function(){var b=[...document.querySelectorAll('.settings-wrap button')].find(x=>x.textContent==='学习偏好');if(!b)return false;b.click();return true})()"), '可返回学习设置');
+    await sleep(150);
     ok(await cdp.evalExpr("!!document.querySelector('.construct-mode-seg')"), '设置页提供科目级「学习路径」开关');
     ok(await cdp.evalExpr(click('[data-action="cmode"][data-arg="construct"]')), '可切回初学建构');
     await sleep(350);
@@ -678,10 +691,10 @@ async function main() {
     const kbList = await cdp.evalExpr(
       "(function(){var a=document.querySelectorAll('.kb-item'),r=[];for(var i=0;i<a.length;i++)r.push(a[i].textContent||'');return r.join('|');})()"
     );
-    ok(/本版更新依据/.test(kbCats) && kbCats.indexOf('本版更新依据') === 0,
-      'T189 第 4 条：原理页新增并置顶「本版更新依据」');
-    ['低线索优先', '两条路径', '无关的数据', '错在哪里'].forEach(function (t) {
-      ok(kbList.indexOf(t) >= 0, '原理页收录本版结论：' + t);
+    ok(/学习科学依据/.test(kbCats) && kbCats.indexOf('学习科学依据') === 0,
+      '原理页置顶学习科学依据');
+    ['主动回忆', '专业知识反转', '认知负荷', '学习判断'].forEach(function (t) {
+      ok(kbList.indexOf(t) >= 0, '原理页收录相关研究：' + t);
     });
     let allKb = '';
     for (let i = 0; i < 5; i++) {
@@ -693,7 +706,7 @@ async function main() {
       '低线索结论写明两条核实过的实验出处');
     ok(/Kalyuga/.test(allKb) && /Harp & Mayer 1998/.test(allKb),
       '路径分流与界面精简各有核实过的出处');
-    ok(/不给线索、开放式主动回忆/.test(allKb), '本版做法句写明自由回忆是唯一提取方式');
+    ok(/开放式回忆/.test(allKb) && !/本版：|重点队列/.test(allKb), '原理条目聚焦认知科学，操作方法归入帮助');
     ok(!/展开一级表征线索/.test(allKb), '原理页不再描述线索阶梯');
 
     // 8.4 统计页：两条路径各看各的口径
@@ -706,7 +719,7 @@ async function main() {
       cfg:!!q('[data-action="pathcfg"]')
     };})()`);
     ok(ps.box && ps.kpis >= 3, 'T189 第 5 条：统计页有学习路径总览与关键数字');
-    ok(/提取练习/.test(ps.text) && /共 \d+ 科/.test(ps.text), '标明当前路径与全科分布');
+    ok(/提取练习/.test(ps.text) && !/共 \d+ 科/.test(ps.text) && !(await cdp.evalExpr("!!document.querySelector('.path-subject-row')")), '只展示当前学科路径');
     ok(ps.cfg, '统计页能直达学习路径设置');
     await setConstructMode('construct');
     await reload();
@@ -715,7 +728,7 @@ async function main() {
     const pc = await cdp.evalExpr("(function(){var e=document.querySelector('.path-overview');return e?e.textContent:'';})()");
     ok(/建构中/.test(pc), '切到建构模式后统计页随之改口径');
     ok(/起步章已走完/.test(pc) && /建构完成度/.test(pc), '建构模式改看阶段进度，而非今日复习数');
-    ok(/两套口径不混算/.test(pc), '明确说明建构与提取统计不混算');
+    ok(await cdp.evalExpr("!!document.querySelector('.path-overview .context-help')"), '路径口径通过就近帮助说明');
 
     // ---------------- ⑨ T190 七条问题的界面实测 ----------------
     // 8.2 把卡面标签改成了「精简」，这里恢复全选，才能测重点队列名次徽标。
@@ -788,11 +801,12 @@ async function main() {
     const pq = await cdp.evalExpr(`(function(){var q=function(s){return document.querySelector(s);};return {
       badge:(q('.active-queue-badge')||{}).textContent||'',
       first:(function(){try{var d=JSON.parse(localStorage.getItem('math3_formula_session_v2')||'{}');return (d.deck||[])[d.frontier||0];}catch(e){return '';}})(),
-      stats:(q('.stats-bar')||{}).textContent||''
+      activeValue:(q('[data-stat-key="active"] .stat-value')||{}).textContent||'',
+      activeLabel:(q('[data-stat-key="active"]')||{}).title||''
     };})()`);
     ok(/重点队列 \d+ 张 · 剩余 \d+ 张/.test(pq.badge) && !/第/.test(pq.badge), '重点队列显示总数与剩余数：' + pq.badge);
     ok(pq.first === 'lim03', 'T190 第 5 条：到期吸附后仍按权重把重点卡压在待学区最前：' + pq.first);
-    ok(/重点队列/.test(pq.stats), '统计条也能看到重点队列剩余数');
+    ok(/重点队列/.test(pq.activeLabel) && /\d+\s*\/\s*\d+/.test(pq.activeValue), '统计条也能看到重点队列总数与剩余数');
 
     // 9.4 统计条齿轮 → 外观页，勾掉一项后真的不再显示
     ok(await cdp.evalExpr(click('.stats-bar-config')), '统计条齿轮可点');

@@ -3179,21 +3179,23 @@
     });
     clearAllRow.appendChild(clearAllBtn);
     clearAllRow.appendChild(el('span', 'muted', '清空全部任务链并留档；预约链不动'));
-    wrap.appendChild(clearAllRow);
+    if (document.documentElement.dataset.ui === 'linear') {
+      const more = el('details', 'focus-more');
+      more.appendChild(el('summary', null, '更多操作'));
+      more.appendChild(clearAllRow); wrap.appendChild(more);
+    } else wrap.appendChild(clearAllRow);
 
     const chain = focusActiveChain(st) || st.chains[0];
     if (!chain) return;
 
     const seat = el('div', 'act-panel focus-seat');
     const seatHead = el('div', 'focus-seat-head');
-    seatHead.appendChild(el('h3', null, '神圣座位'));
+    seatHead.appendChild(el('h3', null, document.documentElement.dataset.ui === 'linear' ? '当前链' : '神圣座位'));
     const isResChain = chain.role === 'reserve';
     const tierTxt = isResChain ? '预约链' : (chain.tier === FOCUS_TIER_MAIN ? '主链' : '普通链');
     seatHead.appendChild(el('span', 'focus-tier-badge' + (chain.tier === FOCUS_TIER_MAIN && !isResChain ? ' elite' : ''), tierTxt));
+    if (isResChain) seatHead.appendChild(contextHelp('ctdp', '预约链只计数、不编制；其他链预约成功并在窗口内就座后计数增加。'));
     seat.appendChild(seatHead);
-    if (isResChain) {
-      seat.appendChild(el('div', 'act-hint', '预约链自动存在：其他链「预约」成功并窗口内就座则 +1；违规则从零开始。仅计数，不编制，无独立预约/侦查。'));
-    }
 
     const noteRow = el('div', 'focus-note-row');
     noteRow.appendChild(el('div', 'muted', '触发说明'));
@@ -3271,7 +3273,6 @@
       statusBox.appendChild(idleBtns);
     }
     seat.appendChild(statusBox);
-    wrap.appendChild(seat);
 
     // 判例（保留）；链状态面板已按要求去除
     const precPanel = el('div', 'act-panel focus-prec');
@@ -3287,7 +3288,9 @@
       });
       precPanel.appendChild(ul);
     }
-    wrap.appendChild(precPanel);
+    if (document.documentElement.dataset.ui === 'linear') seat.appendChild(precPanel);
+    wrap.appendChild(seat);
+    if (document.documentElement.dataset.ui !== 'linear') wrap.appendChild(precPanel);
 
     // 倒计时 + 时间到自动弹出完成度询问
     if (chain.status === 'running' || chain.status === 'scouting' || chain.status === 'reserved') {
@@ -3304,6 +3307,8 @@
         if (plan.action === 'none') { focusClearTick(); return; }
         if (plan.action === 'countdown') {
           clock.textContent = focusFmtClock(plan.remainMs);
+          const ring = clock.closest('.focus-timer-ring');
+          if (ring && ch.current && ch.current.plannedMin > 0) ring.style.setProperty('--focus-progress', Math.max(0, Math.min(100, (1 - plan.remainMs / (ch.current.plannedMin * 60000)) * 100)) + '%');
           return;
         }
         if (plan.action === 'expired') {
@@ -3346,7 +3351,15 @@
     statusBox.appendChild(el('div', 'focus-task-text', cur.taskText || '（无任务内容）'));
     const clock = el('div', 'focus-clock' + (canDone ? ' done' : ''), canDone ? '时间到' : focusFmtClock(remain));
     clock.id = 'focusClock';
-    statusBox.appendChild(clock);
+    if (document.documentElement.dataset.ui === 'linear') {
+      const ring = el('div', 'focus-timer-ring');
+      ring.style.setProperty('--focus-progress', Math.max(0, Math.min(100, (1 - remain / (cur.plannedMin * 60000)) * 100)) + '%');
+      const inner = el('div', 'focus-timer-inner');
+      inner.appendChild(el('span', 'focus-timer-label', canDone ? '已到时间' : isScout ? '侦查中' : '专注中'));
+      inner.appendChild(clock);
+      inner.appendChild(el('span', 'focus-timer-duration', '本单元 ' + cur.plannedMin + ' 分钟'));
+      ring.appendChild(inner); statusBox.appendChild(ring);
+    } else statusBox.appendChild(clock);
 
     const runBtns = el('div', 'focus-btns');
     if (isScout) {
@@ -3462,7 +3475,12 @@
   function focusReminderPlace(box) {
     if (!box) return;
     const top = (focusReminderChromeBottom() + 12) + 'px';
-    try { box.style.setProperty('top', top, 'important'); } catch (e) { box.style.top = top; }
+    try {
+      box.style.setProperty('top', top, 'important');
+      const mobile = typeof matchMedia === 'function' && matchMedia('(max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse)').matches;
+      box.style.setProperty('left', mobile ? '8px' : 'auto', 'important');
+      box.style.setProperty('right', mobile ? '8px' : '14px', 'important');
+    } catch (e) { box.style.top = top; }
   }
 
   function focusReminderEnsure() {
@@ -3528,6 +3546,7 @@
     const close = el('button', 'focus-reminder-close', '×');
     close.type = 'button';
     close.title = '本次不显示（下一个专注单元自动恢复）';
+    close.setAttribute('aria-label', '本次隐藏专注提醒');
     close.addEventListener('click', function (e) {
       e.stopPropagation();
       const ui = focusReminderUiState();
@@ -3581,6 +3600,7 @@
     if (!show) {
       if (focusReminderEl && focusReminderEl.parentNode) focusReminderEl.parentNode.removeChild(focusReminderEl);
       focusReminderEl = null;
+      if (document.documentElement) document.documentElement.style.setProperty('--focus-reminder-space', '0px');
       return { visible: false, rendered: false, info: info };
     }
     const box = focusReminderEnsure();
@@ -3592,6 +3612,8 @@
     box.setAttribute('data-key', String(info.key || ''));
     box.setAttribute('data-collapsed', ui.collapsed ? '1' : '0');
     box.classList.toggle('is-collapsed', !!ui.collapsed);
+    const fold = box.querySelector('.focus-reminder-fold');
+    if (fold) { fold.setAttribute('aria-expanded', ui.collapsed ? 'false' : 'true'); fold.setAttribute('aria-label', ui.collapsed ? '展开专注提醒' : '收起专注提醒'); }
     box.classList.toggle('is-expired', !!info.expired);
     const mark = box.querySelector('.focus-reminder-level');
     const title = box.querySelector('.focus-reminder-title');
@@ -3601,7 +3623,7 @@
     if (title) title.textContent = String(info.title || '');
     if (clock) {
       clock.textContent = String(info.clock || '');
-      clock.style.display = ui.collapsed ? 'none' : '';
+      clock.style.display = ui.collapsed && document.documentElement.dataset.ui !== 'linear' ? 'none' : '';
     }
     if (meta) {
       const parts = [String(info.subtitle || '')];
@@ -3612,6 +3634,10 @@
       if (info.expired) parts.push('已到点，可完成');
       meta.textContent = parts.filter(function (x) { return !!x; }).join(' · ');
       meta.style.display = ui.collapsed ? 'none' : '';
+    }
+    if (document.documentElement) {
+      const space = (box.offsetHeight + 12) + 'px';
+      if (document.documentElement.style.getPropertyValue('--focus-reminder-space') !== space) document.documentElement.style.setProperty('--focus-reminder-space', space);
     }
     return { visible: true, rendered: true, info: info };
   }
@@ -3720,7 +3746,9 @@
   function focusRenderTree(wrap, st, now) {
     // 计划模式开关
     const modeRow = el('div', 'act-section-head');
-    modeRow.appendChild(el('h3', null, '状态 · 竖列树'));
+    const treeTitle = el('h3', null, '状态树');
+    treeTitle.appendChild(contextHelp('ctdp', '按层级查看任务编制；计划模式可创建计划层，满足条件后转正。'));
+    modeRow.appendChild(treeTitle);
     const modeBtn = el('button', 'chip' + (st.planMode ? ' active' : ''), st.planMode ? '计划模式：开' : '计划模式：关');
     modeBtn.addEventListener('click', function () {
       focusApply(function (s) { return focusSetPlanMode(s, !s.planMode); });
@@ -3728,9 +3756,15 @@
     modeRow.appendChild(modeBtn);
     wrap.appendChild(modeRow);
 
-    if (st.planMode) {
-      wrap.appendChild(el('div', 'act-hint', '计划模式：可创建高层次任务；须手动填充至少一个下级，完成后可「转正」为正式层次。'));
-    }
+    // 只汇总当前真实数据，不把预约链计数当成已完成任务单元。
+    const summary = el('div', 'focus-tree-summary');
+    const allUnits = (st.units || []).filter(Boolean);
+    const allOrgs = (st.orgs || []).filter(Boolean);
+    [['任务单元', allUnits.length], ['已编入', allUnits.filter(function (u) { return !!u.orgId; }).length], ['计划中', allOrgs.filter(focusOrgPending).length]].forEach(function (item) {
+      const metric = el('div', 'focus-tree-summary-item');
+      metric.appendChild(el('span', null, item[0])); metric.appendChild(el('strong', null, String(item[1]))); summary.appendChild(metric);
+    });
+    wrap.appendChild(summary);
 
     // 计划摘要（合并自原计划页）——两条口径都给：旧 state.plans + 运行期真正的计划层 orgs
     const dueSoon = focusPlanDueSoon(st, now);
@@ -3849,10 +3883,8 @@
       });
       filterRow2.appendChild(chip);
     });
+    if (viewReserve) filterRow2.appendChild(contextHelp('ctdp', '预约链仅计数，不支持编制操作。'));
     wrap.appendChild(filterRow2);
-    if (viewReserve) {
-      wrap.appendChild(el('div', 'act-hint', '预约链仅计数，不支持编制操作。'));
-    }
 
     const rows = focusTreeRows(st, {
       expanded: focusUiState.foldOpen,
@@ -3865,10 +3897,11 @@
     // style.css（t28 落地视觉）；行上只写 data-depth / data-indent，不写各行不同的 padding 数字。
     tree.style.setProperty('--focus-tree-indent', FOCUS_TREE_INDENT_PX + 'px');
     tree.setAttribute('data-indent-step', String(FOCUS_TREE_INDENT_PX));
-    if (!rows.length) {
-      tree.appendChild(illus('empty-focus'));
-      tree.appendChild(el('p', 'muted', '暂无数据。完成专注单元后会出现在「未编入」。' + (st.planMode ? '点上方「＋ 计划任务」创建高层次。' : '开启计划模式后可创建高层次任务。')));
-    }
+    const filteredUnits = allUnits.filter(function (u) {
+      return (!focusUiState.chainFilter || String(u.chainId) === String(focusUiState.chainFilter)) &&
+        (focusUiState.assignFilter === 'all' || (focusUiState.assignFilter === 'assigned' ? !!u.orgId : !u.orgId));
+    });
+    if (!rows.length && (allUnits.length || allOrgs.length)) tree.appendChild(el('p', 'muted', '此筛选下暂无任务。'));
 
     const guides = focusTreeGuides(rows);
 
@@ -4147,6 +4180,8 @@
         row.appendChild(el('span', 'focus-tree-check-slot'));
         row.appendChild(focusTreeFoldKeyEl(r));
         row.appendChild(el('span', 'focus-tree-root', r.label));
+        const count = focusUiState.assignFilter === 'assigned' ? filteredUnits.length : filteredUnits.filter(function (u) { return !u.orgId; }).length;
+        row.appendChild(el('span', 'focus-tree-root-count', count + ' 项'));
       }
       // t41：单元类型标签渲染在该单元行**上方**（同一 tree 容器内的独立元素，左缘与所属行对齐）
       if (r.kind === 'unit') tree.appendChild(focusUnitTypeTagEl(r.unit, r.depth, st.settings));
@@ -4154,6 +4189,14 @@
       // 第二段：展开后追加一行字段面板（主行右侧按钮驱动；面板是树的兄弟节点，不打断树杈结构）
       if (expanded && r.kind !== 'root') tree.appendChild(focusTreeExpandPanelEl(st, r, now));
     });
+    if (!allUnits.length && !allOrgs.length) {
+      const empty = el('div', 'focus-tree-empty');
+      const illustration = el('img', 'focus-tree-illustration'); illustration.src = 'assets/empty-focus-tree.png'; illustration.alt = ''; illustration.loading = 'lazy'; empty.appendChild(illustration);
+      empty.appendChild(el('p', null, '暂无任务单元'));
+      const go = el('button', 'btn small', '开始专注');
+      go.type = 'button'; go.addEventListener('click', function () { focusUiState.tab = 'seat'; renderApp(); });
+      empty.appendChild(go); tree.appendChild(empty);
+    }
     wrap.appendChild(tree);
   }
 
@@ -4169,17 +4212,15 @@
     }
 
     const head = el('div', 'act-section-head');
-    head.appendChild(el('h3', null, '归档 · 已清空的历史链编制'));
+    const heading = el('h3', null, '归档 · 已清空的历史链编制');
+    heading.appendChild(contextHelp('ctdp', '计划逾期未转正或手动清空链时，相关编制会归档；归档仅供查看。'));
+    head.appendChild(heading);
     wrap.appendChild(head);
-    wrap.appendChild(el('div', 'act-hint',
-      '计划任务过截止日期仍未转正 ⇒ 该计划的编制（计划节点 + 所有下级 + 已编入单元）整体移出并归档；'
-      + '逾期结算会把该计划归属的链整条清空（链上含「未编入」在内的任务一并移出并留档），其他链与预约链不动；'
-      + '计划下没有已编入单元时回退到当前座位链。手动「清空所有链」也在这里留一条记录。归档只读。'));
 
     if (!all.length) {
       const empty = el('div', 'act-panel');
       empty.appendChild(illus('empty-focus'));
-      empty.appendChild(el('p', null, '还没有归档。计划逾期未转正后，被清空的编制会出现在这里。'));
+      empty.appendChild(el('p', null, '还没有归档。'));
       wrap.appendChild(empty);
       return;
     }
@@ -4345,6 +4386,7 @@
 
     const heat = el('div', 'act-panel focus-heat chart-card');
     const weeks = focusHeatExpanded ? 26 : 8;
+    heat.setAttribute('data-weeks', String(weeks));
     const hd = focusHeatData(st, now, weeks);
     const today = hd.today;
 
@@ -4361,6 +4403,7 @@
       focusHeatExpanded ? '完整视图 · 近 ' + weeks + ' 周' : '预览 · 近 ' + weeks + ' 周（可展开更完整）'));
 
     const grid = el('div', 'focus-heat-grid');
+    grid.tabIndex = 0; grid.setAttribute('role', 'region'); grid.setAttribute('aria-label', '专注热力图，可横向滚动');
     hd.cells.forEach(function (c) {
       const cell = el('div', 'focus-heat-cell');
       cell.setAttribute('data-lv', String(c.lv));
@@ -4389,6 +4432,7 @@
     const sumMin = series.reduce(function (a, x) { return a + x.minutes; }, 0);
     const avgVals = series.filter(function (x) { return x.avgCompletion != null; }).map(function (x) { return x.avgCompletion; });
     const avgOfAvg = avgVals.length ? Math.round(avgVals.reduce(function (a, b) { return a + b; }, 0) / avgVals.length) : null;
+    const trendGrid = el('div', 'focus-trend-grid');
 
     // 图 1 · 专注时间（柱）
     const tMin = el('div', 'act-panel focus-trend chart-card');
@@ -4408,7 +4452,7 @@
       bars.appendChild(col);
     });
     tMin.appendChild(bars);
-    wrap.appendChild(tMin);
+    trendGrid.appendChild(tMin);
 
     // 图 2 · 完成度（折线 + 点）
     const tAvg = el('div', 'act-panel focus-trend chart-card');
@@ -4461,17 +4505,14 @@
     }));
     compWrap.appendChild(csvg);
     tAvg.appendChild(compWrap);
-    wrap.appendChild(tAvg);
+    trendGrid.appendChild(tAvg);
+    wrap.appendChild(trendGrid);
   }
 
   // ---------------- UI：弹窗 ----------------
   function focusOpenMainChainModal() {
     const st = loadFocus();
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '创建主链'));
     card.appendChild(el('p', 'muted', '同一时间只能有一个主链。可重新创建，或从现有普通链继承工作量。'));
     const modeSel = el('select', 'wrong-input');
@@ -4529,11 +4570,7 @@
 
   function focusOpenCreateModal(normalOnly) {
     const st = loadFocus();
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '新建专注链'));
     const tierSel = el('select', 'wrong-input');
     if (!normalOnly && !focusMainChain(st)) {
@@ -4583,11 +4620,7 @@
   }
 
   function focusOpenStartModal(chain, st, forceKind) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     const isScout = forceKind === 'scout';
     card.appendChild(el('h3', null, isScout ? '开始侦查任务' : '就座 · 开始单元'));
     card.appendChild(el('div', 'muted', '任务内容（必填）'));
@@ -4634,11 +4667,7 @@
     // 同一时刻最多一个完成度弹窗：先移除既有的（防重复叠加、防旧弹窗盖住输入）
     const dup = document.querySelector('.map-modal.focus-complete-modal');
     if (dup) dup.remove();
-    const modal = el('div', 'map-modal habit-modal focus-complete-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal focus-complete-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '完成单元 · 记录完成度'));
     card.appendChild(el('p', 'muted', '记录是否达成原定，以及完成度（0–100%）。将计入每日均完成度趋势。'));
     card.appendChild(el('div', 'muted', '是否达成原定'));
@@ -4686,11 +4715,7 @@
   }
 
   function focusOpenPromoteModal(chain, st) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '侦查转正'));
     card.appendChild(el('p', 'muted', '选择正式类型。转正后与一般单元相同。'));
     const typeSel = el('select', 'wrong-input');
@@ -4720,11 +4745,7 @@
   }
 
   function focusOpenSeatModal(chain) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '神圣座位 · 触发说明'));
     const note = el('input', 'wrong-input');
     note.value = chain.seatNote || '';
@@ -4745,11 +4766,7 @@
   }
 
   function focusOpenSuspiciousModal(chain) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '标记可疑行为'));
     const input = el('input', 'wrong-input');
     input.placeholder = '例如：起身刷了手机短视频';
@@ -4773,11 +4790,7 @@
   // 计划模式：创建高层次任务（根级或挂在合法父级下）
   function focusOpenPlanTaskModal(st) {
     if (!st.planMode) { toast('请先开启计划模式'); return; }
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '新建计划任务'));
     card.appendChild(el('p', 'muted', '层次严格逐级归属：组 → 群 → 集团；须填充至少一个下级后才能「转正」为正式层次。'));
 
@@ -4865,11 +4878,7 @@
   // 树内：给某节点加子级（计划模式）；子级层次由父级显式层次决定，可设最小下级数与截止日期
   function focusOpenInlineChildModal(parentOrg, st) {
     const childLevel = focusChildLevelOf(parentOrg.level);   // 组→单元、群→组、集团→群
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '添加子级 · ' + focusOrgLabel(parentOrg, st.settings)));
     if (!childLevel || !focusIsOrgLevel(childLevel)) {
       card.appendChild(el('p', 'muted', '任务组之下是单元，由专注完成生成，不在此创建。'));
@@ -4948,11 +4957,7 @@
     // 免计划组合（2.2.0）：成员全为已完成节点时无需计划模式，产物为「已完成层次」
     const ready = focusCombineReadiness(st, ids);
     const freeCombine = !st.planMode && ready.allDone;
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '组合到新' + levelName));
     card.appendChild(el('p', 'muted', '将 ' + units.length + ' 个单元、' + orgs.length + ' 个下级节点组合为新' + levelName + '。'));
     if (!st.planMode) {
@@ -5058,11 +5063,7 @@
     if (keys.length > 1) { toast('所选层次不一致，请分别移动'); return; }
     const level = keys[0];
     const wantParent = focusParentLevelOf(level);
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '移动到…'));
     card.appendChild(el('p', 'muted',
       '所选 ' + (st.settings.levelNames[level] || level) + ' 只能编入' +
@@ -5099,11 +5100,7 @@
   }
 
   function focusOpenRenameOrgModal(org) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '改名 · ' + focusSeqLabel(org.level, org.seq)));
     const name = el('input', 'wrong-input');
     name.value = org.name || '';
@@ -5124,11 +5121,7 @@
   }
 
   function focusOpenRenameUnitModal(unit) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '改名 · ' + focusSeqLabel('unit', unit.seq)));
     const name = el('input', 'wrong-input');
     name.value = unit.name || unit.taskText || '';

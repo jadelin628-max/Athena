@@ -36,6 +36,7 @@
 
   function handleAction(action, arg) {
     if (typeof deviceBackupLocked !== 'undefined' && deviceBackupLocked) return;
+    if (action === 'nav' && arg === 'actHelp') { openAppHelp('m-act'); return; }
     switch (action) {
       case 'nav':
         closeDrawer();
@@ -288,13 +289,16 @@
         else break;
         bankOpen = null; // 改筛选即回到列表，避免详情页与筛选条件不一致
         renderApp();
+        if (typeof bankRestoreFilterFocus === 'function') bankRestoreFilterFocus(key);
         break;
       }
       case 'bankOpen': {
         const q = bankQuestionById(arg);
         if (!q) break;
+        bankListScrollY = window.scrollY || 0;
         bankOpen = q.id;
         renderApp();
+        window.scrollTo(0, 0);
         break;
       }
       case 'bankJump': {
@@ -334,6 +338,12 @@
       }
       case 'bankBack':
         bankOpen = null;
+        renderApp();
+        requestAnimationFrame(function () { window.scrollTo(0, bankListScrollY); });
+        break;
+      case 'bankRetry':
+        bankLoadAttempted = false;
+        bankLoadFailed = {};
         renderApp();
         break;
       case 'bankAddWrong': {
@@ -511,6 +521,9 @@
     // 输入焦点守卫：在输入框/文本域里打字（如错题录入弹窗）绝不能触发刷卡评分
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    // 交互控件和可滚动数据条的按键属于控件本身，不能变成翻卡或显示答案。
+    if (t && typeof t.closest === 'function' && t.closest('button, a, [role="button"], .stats-track')) return;
+    if (t && inScrollable(t)) return;
     const isLearn = currentView === 'learn';
     // ←/→ 切卡（上一张/下一张·回到当前）。与 1-4 评分、Space/Enter 显示答案互不占用；
     // 带 Ctrl/Meta/Alt 时放行，不劫持浏览器/系统快捷键。
@@ -566,11 +579,14 @@
   }
   document.addEventListener('touchstart', function (e) {
     if (currentView !== 'learn') return;
-    if (e.touches.length === 1) touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, scroll: inScrollable(e.target), locked: false };
+    if (e.touches.length !== 1) { touchStart = null; return; }
+    const isStats = e.target && typeof e.target.closest === 'function' && e.target.closest('.stats-track');
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, scroll: !!isStats || inScrollable(e.target), locked: false };
   }, { passive: true });
   // 滑动过程中一旦出现明显纵向位移（页面/长答案滚动），锁定本次触摸为「滚动」，结束后不再翻页
   document.addEventListener('touchmove', function (e) {
     if (currentView !== 'learn' || !touchStart || touchStart.locked) return;
+    if (e.touches.length !== 1) { touchStart = null; return; }
     const t = e.touches[0];
     const dx = t.clientX - touchStart.x;
     const dy = t.clientY - touchStart.y;
@@ -578,6 +594,7 @@
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (currentView !== 'learn' || !touchStart) return;
+    if (e.touches.length || !e.changedTouches.length) { touchStart = null; return; }
     const d = document.getElementById('drawer');
     if (d && d.classList.contains('open')) { touchStart = null; return; } // 抽屉打开时不触发翻页
     const dx = e.changedTouches[0].clientX - touchStart.x;
@@ -590,6 +607,7 @@
     if (dx < 0 && pos < frontier) handleAction('gofront');
     else if (dx > 0 && pos > 0) handleAction('goback');
   }, { passive: true });
+  document.addEventListener('touchcancel', function () { touchStart = null; }, { passive: true });
 
   // iOS/移动端稳定性：切后台或关页前先结算学习计时、再强制落盘，避免合并写尚未 flush 就丢进度
   // （两个监听按注册顺序执行：先 settleStudyTime 记账，后 flushSave 写盘，顺序不可换）
@@ -617,6 +635,8 @@
     if (typeof loadAppearance === 'function') t = loadAppearance().theme;
     else t = localStorage.getItem(THEME_KEY) || 'light';
     document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', t === 'dark' ? (document.documentElement.dataset.ui === 'linear' ? '#191B21' : '#191D26') : '#FFFFFF');
   }
   document.getElementById('themeToggle').addEventListener('click', function () {
     const cur = document.documentElement.getAttribute('data-theme');
@@ -626,6 +646,64 @@
     if (typeof saveAppearance === 'function') saveAppearance({ theme: next });
     applyTheme();
   });
+
+  // 实验侧栏只改变布局；偏好沿用现有的全局外观键并随设备备份。
+  function setupLinearSidebar() {
+    if (document.documentElement.dataset.ui !== 'linear') return;
+    const toggle = document.getElementById('sidebarCollapse');
+    const sidebar = document.getElementById('sidebar');
+    if (!toggle || !sidebar) return;
+    const nav = sidebar.querySelector('.sidebar-nav');
+    const homeLabel = nav.querySelector('[data-shell="home"] span');
+    const wrongLabel = nav.querySelector('[data-shell="wrong"] span');
+    const networkLabel = nav.querySelector('[data-shell="network"] span');
+    if (homeLabel) homeLabel.textContent = '今日';
+    if (wrongLabel) wrongLabel.textContent = '错题本';
+    if (networkLabel) networkLabel.textContent = '知识网络';
+    [['home', '今日'], ['network', '知识网络']].forEach(function (item) {
+      const button = document.querySelector('#drawer [data-action="nav"][data-arg="' + item[0] + '"]');
+      if (button && button.lastChild && button.lastChild.nodeType === 3) button.lastChild.nodeValue = ' ' + item[1];
+    });
+    const learningGroup = el('span', 'sidebar-group sidebar-learning-group', '学习空间');
+    const actionGroup = el('span', 'sidebar-group sidebar-action-group', '行动与成长');
+    nav.appendChild(learningGroup); nav.appendChild(actionGroup);
+    const location = el('span', 'workspace-location'); location.setAttribute('aria-live', 'polite');
+    document.querySelector('header .brand').appendChild(location);
+    const cmd = el('button', 'workspace-command'); cmd.type = 'button'; cmd.id = 'workspaceCommand';
+    cmd.setAttribute('aria-label', '打开命令面板'); cmd.appendChild(icon('search'));
+    cmd.appendChild(el('span', null, '命令'));
+    cmd.appendChild(el('kbd', null, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'));
+    cmd.addEventListener('click', openCmdPalette);
+    const headerNav = document.querySelector('header nav');
+    headerNav.insertBefore(cmd, document.getElementById('themeToggle'));
+    const compact = window.matchMedia('(min-width: 768px) and (max-width: 1023px) and (min-height: 501px)');
+    let preferred = !!loadAppearance().sidebarCollapsed;
+    let temporary = null;
+    function update(collapsed) {
+      if (collapsed) document.documentElement.dataset.sidebar = 'collapsed';
+      else delete document.documentElement.dataset.sidebar;
+      const label = collapsed ? '展开侧边栏' : '收起侧边栏';
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      sidebar.querySelectorAll('.sidebar-btn').forEach(function (button) {
+        const text = button.querySelector('span');
+        if (collapsed && text) button.setAttribute('title', text.textContent.trim());
+        else button.removeAttribute('title');
+      });
+    }
+    function applyWidth() { update(compact.matches ? (temporary === null ? true : temporary) : preferred); }
+    applyWidth();
+    const onWidthChange = function () { temporary = null; applyWidth(); };
+    if (compact.addEventListener) compact.addEventListener('change', onWidthChange);
+    else if (compact.addListener) compact.addListener(onWidthChange);
+    toggle.addEventListener('click', function () {
+      const collapsed = document.documentElement.dataset.sidebar !== 'collapsed';
+      if (compact.matches) temporary = collapsed;
+      else { preferred = collapsed; saveAppearance({ sidebarCollapsed: collapsed }); }
+      update(collapsed);
+    });
+  }
 
   // 沉浸模式：顶栏按钮、退出按钮、Esc 与设置页共用一份全局外观偏好
   const setImmersive = function (on) {
@@ -641,13 +719,13 @@
   function openDrawer() {
     const d = document.getElementById('drawer');
     const b = document.getElementById('drawerBackdrop');
-    if (d) d.classList.add('open');
+    if (d) { d.removeAttribute('inert'); d.setAttribute('aria-hidden', 'false'); d.classList.add('open'); }
     if (b) b.classList.add('open');
   }
   function closeDrawer() {
     const d = document.getElementById('drawer');
     const b = document.getElementById('drawerBackdrop');
-    if (d) d.classList.remove('open');
+    if (d) { d.classList.remove('open'); d.setAttribute('inert', ''); d.setAttribute('aria-hidden', 'true'); }
     if (b) b.classList.remove('open');
   }
   const menuBtn = document.getElementById('menuToggle');
@@ -668,6 +746,8 @@
     }
     if (e.key === 'Escape') {
       if (cmdPalette) { closeCmdPalette(); return; }
+      // 已展开的题库菜单由自身的 Escape 处理，不连带退出沉浸模式。
+      if (typeof bankSelectOpen !== 'undefined' && bankSelectOpen) return;
       if (typeof setImmersive === 'function') setImmersive(false);
       else document.body.classList.remove('immersive');
       closeDrawer(); const cm = document.querySelector('.countdown-modal'); if (cm) cm.remove();
@@ -753,7 +833,7 @@
       } else if (badge) badge.remove();
     }
   }
-  function switchSubject(id, destination) {
+  function switchSubject(id, destination, onReady) {
     if (id === currentSubjectId || !subjectList()[id]) return;
     // 先保存旧科待写数据，避免切科后写入目标科的键。
     if (typeof flushSave === 'function') flushSave();
@@ -761,8 +841,9 @@
     const target = id;
     // 题库跟随全局学科（t17）：切学科前记住是否正停留在题库，加载完成后原样回到题库看新学科题目
     const wasBank = (typeof currentView !== 'undefined' && currentView === 'bank');
+    const scopedView = ['help', 'statistics'].indexOf(currentView) >= 0 ? currentView : null;
     resetSessionState(); // 统一会话重置（deck/浏览过滤/导图/错题队列一次清干净）
-    const nextView = destination === 'wrong' ? 'wrong' : (wasBank ? 'bank' : 'learn');
+    const nextView = destination === 'wrong' ? 'wrong' : destination === 'browse' ? 'browse' : destination === 'learn' ? 'learn' : (wasBank ? 'bank' : (scopedView || 'learn'));
     currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
     loadDBAsync().then(function () {
       // 竞态防护：等待期间用户又切到了别的学科时，放弃这次过期的加载结果
@@ -771,6 +852,7 @@
       currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
       currentView = nextView;
       renderApp();
+      if (typeof onReady === 'function') onReady();
     });
   }
   function renderSubjectDropdown() {
@@ -895,11 +977,17 @@
   let cmdPalette = null;
   let cmdQuery = '';
   let cmdIndex = 0;
+  let cmdReturnFocus = null;
 
   function cmdItems() {
     return [
-      { label: '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
+      { label: document.documentElement.dataset.ui === 'linear' ? '今日' : '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
       { label: '学习 · 知识卡', hint: 'learn', run: function () { currentModule = 'cards'; currentView = 'learn'; renderApp(); } },
+      { label: '学习 · 浏览', hint: 'browse', run: function () { currentModule = 'cards'; currentView = 'browse'; renderApp(); } },
+      { label: '学习 · 自测', hint: 'quiz', run: function () { currentModule = 'cards'; currentView = 'quiz'; if (quiz && quiz.mode === 'wrong') quiz = null; renderApp(); } },
+      { label: '学习 · 题库', hint: 'bank', run: function () { currentModule = 'cards'; currentView = 'bank'; renderApp(); } },
+      { label: '学习 · 学科向导', hint: 'help', run: function () { currentModule = 'cards'; currentView = 'help'; renderApp(); } },
+      { label: '帮助导航', hint: 'appHelp', run: function () { openAppHelp('help-start'); } },
       { label: '知识网络', hint: 'network', run: function () { currentModule = 'network'; currentView = 'network'; renderApp(); } },
       { label: '错题本', hint: 'wrong', run: function () { currentModule = 'wrong'; currentView = 'wrong'; renderApp(); } },
       { label: '行动 · 专注链', hint: 'actFocus', run: function () { currentModule = 'act'; currentView = 'actFocus'; renderApp(); } },
@@ -927,6 +1015,8 @@
     if (cmdPalette) { cmdPalette.remove(); cmdPalette = null; }
     cmdQuery = '';
     cmdIndex = 0;
+    const previous = cmdReturnFocus; cmdReturnFocus = null;
+    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
   }
 
   function runCmd(it) {
@@ -950,11 +1040,12 @@
       row.addEventListener('click', function () { runCmd(it); });
       list.appendChild(row);
     });
-    if (!items.length) list.appendChild(el('div', 'cmd-empty', '无匹配命令'));
+    if (!items.length) list.appendChild(el('div', 'cmd-empty', '没有匹配的命令，请换个关键词'));
   }
 
   function openCmdPalette() {
     if (cmdPalette) return;
+    cmdReturnFocus = document.activeElement;
     cmdPalette = el('div', 'cmd-palette');
     const backdrop = el('div', 'map-modal-backdrop');
     backdrop.addEventListener('click', closeCmdPalette);
@@ -969,7 +1060,7 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); cmdIndex = Math.min(cmdIndex + 1, Math.max(0, items.length - 1)); renderCmdList(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIndex = Math.max(cmdIndex - 1, 0); renderCmdList(); }
       else if (e.key === 'Enter') { e.preventDefault(); runCmd(items[cmdIndex]); }
-      else if (e.key === 'Escape') { e.preventDefault(); closeCmdPalette(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCmdPalette(); }
     });
     box.appendChild(input);
     box.appendChild(el('div', 'cmd-list'));
@@ -981,8 +1072,11 @@
 
   // ---------------- 启动 ----------------
   async function initApp() {
+    observeShellGeometry();
+    observeModalViewport();
     const backupRecovered = await recoverDeviceBackupOnBoot();
     applyTheme();
+    setupLinearSidebar();
     // T190 第 6 条：沉浸模式也归入全局外观偏好，启动时按保存值恢复，不再只在本次会话内有效。
     if (typeof loadAppearance === 'function' && loadAppearance().immersive) {
       document.body.classList.add('immersive');

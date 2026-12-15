@@ -210,7 +210,7 @@
   function renderSettings() {
     const app = document.getElementById('app');
     const wrap = el('div', 'settings-wrap');
-    wrap.appendChild(el('h2', null, '设置'));
+    wrap.appendChild(el('h2', 'workspace-title', '设置'));
     const brand = illus('brand-settings');
     brand.classList.add('settings-brand-illus');
     wrap.appendChild(brand);
@@ -219,9 +219,14 @@
     // T190 第 6 条：所有「看起来怎么样」的设置集中到「界面与外观」，与学习偏好并列；
     // 这一页不分科目、不设本课/全局作用域，一律全局生效。
     let settingsTab = renderSettings._tab || 'study';
-    const tabs = el('div', 'chips');
+    const tabs = el('div', 'chips settings-tabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', '设置分类');
     [['study', '学习偏好'], ['appearance', '界面与外观'], ['act', '行动'], ['data', '数据与同步'], ['about', '关于']].forEach(function (t) {
       const b = el('button', 'chip' + (settingsTab === t[0] ? ' active' : ''), t[1]);
+      b.type = 'button';
+      b.setAttribute('data-settings-tab', t[0]);
+      b.setAttribute('aria-pressed', settingsTab === t[0] ? 'true' : 'false');
       b.addEventListener('click', function () { renderSettings._tab = t[0]; renderApp(); });
       tabs.appendChild(b);
     });
@@ -255,8 +260,9 @@
       return box;
     };
     const secTitle = function (text, sub) {
-      wrap.appendChild(el('h3', null, text));
-      if (sub) wrap.appendChild(el('p', 'muted', sub));
+      const heading = el('h3', null, text);
+      if (sub) heading.appendChild(contextHelp('help-study-settings', sub));
+      wrap.appendChild(heading);
     };
 
     // ═══ 本课设置（仅当前科目）═══
@@ -273,6 +279,7 @@
       const prog = progressOf(cst, sid);
       const row = el('div', 'setting-row');
       row.appendChild(el('span', null, '学习路径'));
+      row.appendChild(contextHelp('help-path'));
       const seg = el('div', 'construct-mode-seg');
       [['初学建构', 'construct'], ['提取练习', 'retrieval']].forEach(function (pair) {
         const active = (pair[1] === 'construct') === isConstruct;
@@ -284,9 +291,7 @@
       });
       row.appendChild(seg);
       pathBox.appendChild(row);
-      pathBox.appendChild(el('p', 'muted', isConstruct
-        ? '本科现在走「初学建构」：起步章按读懂 → 解释 → 补全 → 辨别 → 独立回想推进，不打分、不显示掌握度、不计入今日复习数。建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）。'
-        : '本科现在走「提取练习」（到期复习 + 重点队列）。切到「初学建构」会另开一套会话，原有队列与学习进度保持不动；科目之间互不影响。'));
+      if (isConstruct) pathBox.appendChild(el('p', 'muted', '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）'));
       if (isConstruct) {
         const extra = el('div', 'construct-settings-extra');
         if (graduateEligible(cst, sid)) {
@@ -448,8 +453,8 @@
         });
         r.appendChild(input);
       }
+      if (item.note) r.appendChild(contextHelp('help-study-settings', item.note));
       wrap.appendChild(r);
-      if (item.note) wrap.appendChild(el('p', 'muted', item.note));
     }
 
     const subjItems = overlapItems.filter(function (it) { return prefScope(it.key) === 'subject'; });
@@ -521,8 +526,9 @@
       const tagSection = function (opt) {
         const box = el('div', 'badge-config appearance-box');
         box.setAttribute('id', opt.id);
-        box.appendChild(el('h3', null, opt.title));
-        box.appendChild(el('p', 'muted', opt.note));
+        const heading = el('h3', null, opt.title);
+        heading.appendChild(contextHelp('help-display', opt.note));
+        box.appendChild(heading);
         const current = opt.current();
         const commit = function (keys, label) {
           saveAppearance(opt.patch(keys));
@@ -626,16 +632,16 @@
       saveActSettings({ habit: { manualLevelKeepRatio: v } });
       toast('手动强化后内化保留 ' + Math.round(v * 100) + '%');
     }));
+    rKeep.appendChild(contextHelp('rsip', '手动强化后的内化进度按设置比例保留；每日可用次数也可调整。'));
     wrap.appendChild(rKeep);
-    wrap.appendChild(el('p', 'muted', '手动强化每日仅 1 次、1 个习惯，且内化按比例保留（默认 50%）——比自动强化代价更高，表述更严。'));
 
     const rFail = actRow('失败内化惩罚');
     rFail.appendChild(actNum(habitCfg.failInternalizePenalty, 0, 100, 1, '习惯失败时内化扣减点数（0 = 不扣，进度不丢）', function (v) {
       saveActSettings({ habit: { failInternalizePenalty: v } });
       toast(v === 0 ? '失败不再扣内化' : '失败内化惩罚已设为 −' + v);
     }));
+    rFail.appendChild(contextHelp('rsip', '习惯失败时按设置扣减内化进度；设为 0 则不额外扣减。'));
     wrap.appendChild(rFail);
-    wrap.appendChild(el('p', 'muted', '失败回库时内化进度不会清零；此项是额外扣减（默认 15）。设 0 则完全保留。'));
 
     const rAuto = el('div', 'setting-row');
     rAuto.appendChild(el('span', null, '零点自动结算'));
@@ -770,8 +776,8 @@
       typeWrap.appendChild(input);
     });
     rTypes.appendChild(typeWrap);
+    rTypes.appendChild(contextHelp('ctdp', '任务层次严格逐级归属；可修改名称，三三制只是创建向导的建议。'));
     wrap.appendChild(rTypes);
-    wrap.appendChild(el('p', 'muted', '层次（严格逐级归属）：' + actFocusLevelOrder().map(function (k) { return focusCfg.levelNames[k] || k; }).join(' → ') + '（番号 # ● ▲ ◆）；类型：专注 / 突击 / 生活 / 计划 / 侦查。名称可改，番号不变。三三制为创建向导建议模板（每组 3 子），不强制。'));
 
     wrap.appendChild(el('h3', null, '重置'));
     const rReset = el('div', 'setting-row danger-row');
@@ -779,18 +785,59 @@
     const actReset = el('button', 'btn danger', '备份并清空');
     actReset.title = '清空习惯树 / 计划 / 专注链；不动学习库';
     actReset.addEventListener('click', function () {
-      if (!confirm('确定要重置行动模块吗？\n\n将备份并清空：\n· 习惯树与 WOOP 计划\n· 习惯组配置与检查状态\n· 专注链、判例与编制\n\n学习库（知识卡/错题/统计）不会被改动。\n备份 JSON 会下载到本机，并保留最近一份在本地。')) return;
+      if (!confirm('确定要重置行动模块吗？\n\n将备份并清空：\n· 习惯树与 WOOP 计划\n· 习惯组配置与检查状态\n· 专注链、判例与编制\n\n学习库（知识卡/错题/统计）不会被改动。\n备份 JSON 会下载到本机，并保留最近一份在本地。\n\n如已开启云同步，下次同步可能重新合并云端行动数据。')) return;
       resetActModule();
       toast('行动模块已重置（备份已下载）');
       renderApp();
     });
     rReset.appendChild(actReset);
+    rReset.appendChild(contextHelp('help-backup', '重置只影响行动数据；云端已有行动数据可能在下次同步时重新合并。'));
     wrap.appendChild(rReset);
-    wrap.appendChild(el('p', 'muted', '重置只影响行动数据（athena_act / habit_groups / focus / habit_state），不碰任何学科的学习库。若已开启云同步，下次同步会把云端行动数据合并回来——彻底清空云端请先重置再「完全上传」。'));
 
     }
 
     if (settingsTab === 'data') {
+
+    const contentEditorRow = el('div', 'setting-row');
+    contentEditorRow.id = 'content-editor-entry';
+    contentEditorRow.appendChild(el('span', null, '本机内容编辑器'));
+    const editorLink = el('a', 'btn', '打开编辑器');
+    const editorStatus = el('span', 'editor-service-status', '检查本机服务…');
+    editorStatus.setAttribute('role', 'status');
+    const editorRetry = el('button', 'btn small editor-service-retry', '重新检测');
+    editorRetry.type = 'button';
+    editorRetry.hidden = true;
+    let editorReady = null;
+    const editorUrl = function () { return 'http://127.0.0.1:17846/open?theme=' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'); };
+    editorLink.href = editorUrl();
+    editorLink.addEventListener('click', function (event) {
+      editorLink.href = editorUrl();
+      if (editorReady === null) { event.preventDefault(); return; }
+      if (editorReady === false) { event.preventDefault(); openAppHelp('help-editor'); }
+    });
+    editorLink.target = '_blank';
+    editorLink.rel = 'noopener noreferrer';
+    contentEditorRow.appendChild(editorLink);
+    contentEditorRow.appendChild(editorStatus);
+    contentEditorRow.appendChild(editorRetry);
+    contentEditorRow.appendChild(contextHelp('help-editor'));
+    wrap.appendChild(contentEditorRow);
+    const probeEditor = function () {
+      editorReady = null;
+      editorStatus.textContent = '检查本机服务…';
+      editorRetry.hidden = true;
+      const controller = new AbortController();
+      const probeTimer = setTimeout(function () { controller.abort(); }, 2500);
+      fetch('http://127.0.0.1:17846/health', { signal: controller.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('not ready'); return r.json(); }).then(function (info) {
+        editorReady = !!(info && info.service === 'athena-content-editor' && info.ready);
+        editorStatus.textContent = editorReady ? '已连接' : '服务未就绪';
+      }).catch(function () { editorReady = false; editorStatus.textContent = '未连接 · 点击查看启动方法'; }).finally(function () {
+        clearTimeout(probeTimer);
+        editorRetry.hidden = editorReady !== false;
+      });
+    };
+    editorRetry.addEventListener('click', probeEditor);
+    probeEditor();
 
     const deviceRow = el('div', 'setting-row');
     deviceRow.appendChild(el('span', null, '完整设备备份'));
@@ -798,8 +845,8 @@
       const button = el('button', 'btn' + (item[1] === 'importdevice' ? ' primary' : ''), item[0]);
       button.setAttribute('data-action', item[1]); deviceRow.appendChild(button);
     });
+    deviceRow.appendChild(contextHelp('help-backup', '完整备份包含学习、行动、设置和未完成会话；不包含同步凭据。'));
     wrap.appendChild(deviceRow);
-    wrap.appendChild(el('p', 'muted', '包含全部学科学习记录、错题、行动数据、本地设置与未完成会话；不含同步账号凭据。恢复时先预览，确认后替换相应数据。'));
     renderDeviceBackupStatus(wrap);
 
     const s2 = el('div', 'setting-row');
@@ -810,8 +857,8 @@
     const imp = el('button', 'btn primary', '导入 JSON');
     imp.setAttribute('data-action', 'importjson');
     s2.appendChild(imp);
+    s2.appendChild(contextHelp('help-backup', '当前学科的学习库可导出后在其他设备或网址导入。'));
     wrap.appendChild(s2);
-    wrap.appendChild(el('p', 'muted', '换设备或换网址（如本地→线上）时：先「导出」生成备份文件，再到新位置「导入」。'));
 
     const s2b = el('div', 'setting-row');
     s2b.appendChild(el('span', null, '全部科目学习库'));
@@ -821,8 +868,8 @@
     const impAll = el('button', 'btn primary', '导入全部');
     impAll.setAttribute('data-action', 'importall');
     s2b.appendChild(impAll);
+    s2b.appendChild(contextHelp('help-backup', '全部科目学习库只包含学习进度与统计；迁移行动和设置请使用完整设备备份。'));
     wrap.appendChild(s2b);
-    wrap.appendChild(el('p', 'muted', '仅打包各科学习进度与统计。迁移行动、本地设置和会话时，请使用上方的完整设备备份。旧格式备份同样可先预览再恢复。'));
 
     // —— 云同步（GitHub 私仓）——
     const scfg = syncCfg();
@@ -844,6 +891,7 @@
       toast(autoCb.checked ? '自动同步已开启' : '自动同步已关闭');
     });
     sSync.appendChild(autoLabel);
+    sSync.appendChild(contextHelp('help-backup', '使用 GitHub 私有仓库同步；数据未加密，需配置有读写权限的 Token。'));
     wrap.appendChild(sSync);
     if (restoreSyncPaused) wrap.appendChild(el('p', 'muted', '备份恢复后自动同步已暂停。请先核对恢复内容；「立即同步」会与现有云端合并，全部同步成功后解除暂停。重新开启自动同步也会解除暂停。'));
 
@@ -940,15 +988,14 @@
       }).finally(function () { setSyncBusy(false); });
     });
     sSyncBtns.appendChild(downBtn);
+    sSyncBtns.appendChild(contextHelp('help-backup', '完全上传或下载会单向覆盖数据；执行前请核对被覆盖的一端。'));
     wrap.appendChild(sSyncBtns);
-    wrap.appendChild(el('p', 'muted', '「完全上传 / 完全下载」为单向全覆盖（跳过合并）：上传以本机为准覆盖云端，下载以云端为准覆盖本机。覆盖前被覆盖侧会自动归档到 athena-sync/archive/（每科约保留 10 份），但对侧独有的新进度仍会被覆盖。日常多端请用「立即同步」（合并式）。'));
     const last = scfg.lastSyncAt
       ? ('上次同步：' + new Date(scfg.lastSyncAt).toLocaleString() + (scfg.lastSyncSummary && scfg.lastSyncSummary.force
           ? ('（' + (scfg.lastSyncSummary.force === 'upload' ? '完全上传' : '完全下载') + '：覆盖 ' + (scfg.lastSyncSummary.ok || 0) + ' 科，失败 ' + (scfg.lastSyncSummary.failed || 0) + ' 科）')
           : ('（云端更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.cloud : 0) + ' / 本地更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.local : 0) + ' / 双向合并 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.both : 0) + ' 科）')) + (scfg.lastError ? '——上次错误：' + scfg.lastError : ''))
       : '尚未同步过。';
     note(last);
-    note('准备步骤：① 在 GitHub 新建一个【私有】仓库；② 创建 Fine-grained Token，仅勾选该仓库、权限 Contents: Read and write；③ 填入上方并「保存并验证」。同步将各学科学习库和行动数据存入仓库 athena-sync/ 目录；合并式同步按卡片逐张取较新记录。仅在检测到另一设备有本机未见的变化时才归档旧版，归档每科只保留最近 10 份。数据未加密，请确保仓库为私有。');
 
     }
 
@@ -960,8 +1007,8 @@
     cc.setAttribute('data-action', 'clearcache');
     cc.setAttribute('title', '清除 Service Worker 与全部缓存后自动刷新，用于移动端测试最新版本');
     s8.appendChild(cc);
+    s8.appendChild(contextHelp('help-start', '看不到更新时可清除静态缓存并重新加载；学习进度不会因此清除。'));
     wrap.appendChild(s8);
-    wrap.appendChild(el('p', 'muted', '移动端看不到最新版本时使用：清除浏览器缓存（Service Worker + 静态资源缓存）后重新加载，不丢学习进度。'));
 
     const s3 = el('div', 'setting-row danger-row');
     s3.appendChild(el('span', null, '重置全部学习进度'));
@@ -976,7 +1023,6 @@
     tog.setAttribute('data-action', 'togglog');
     s5.appendChild(tog);
     wrap.appendChild(s5);
-    wrap.appendChild(el('p', 'muted', '记录每个版本的修改内容，当前版本高亮。'));
 
     const cl = el('div', 'changelog-body hidden');
     CHANGELOG.forEach(function (entry) {

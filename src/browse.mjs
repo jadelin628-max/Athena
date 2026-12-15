@@ -13,6 +13,7 @@
     else if (currentView === 'bank') renderBank();
     else if (currentView === 'statistics') renderStatistics();
     else if (currentView === 'help') renderHelp();
+    else if (currentView === 'appHelp') renderAppHelp();
     else if (currentView === 'wrong') renderWrongLearn();
     else if (currentView === 'wrongBrowse') renderWrongBrowse();
     else if (currentView === 'wrongStats') renderWrongStats();
@@ -27,6 +28,7 @@
     });
     const homeBtn = document.getElementById('homeBtn');
     if (homeBtn) homeBtn.classList.toggle('active', currentView === 'home');
+    if (typeof simplifyExplanations === 'function') simplifyExplanations(app);
     renderSubnav();
     renderDock();
     const vf = el('div', 'app-version');
@@ -39,7 +41,7 @@
 
   // T190 第 6 条：更上方那条「今天已学习 x 张」也是可勾选的数据标签。
   // 学习页与错题页共用同一份清单与同一份全局偏好（statsTagOn），选项比旧版多一倍。
-  function statsTagText(key) {
+  function statsTagValues() {
     const s = stats();
     const t = todayStr();
     const counts = (DB.log && DB.log.counts && DB.log.counts[t]) || {};
@@ -48,7 +50,7 @@
     const map = {
       todayReviewed: '今天已学习 ' + todayReviewed() + ' 张',
       todayNew: '今日新学 ' + DATA.filter(function (f) { return card(f.id).firstLearn === t; }).length + ' 张',
-      todayMin: '今日已学 ' + todayStudyMin() + ' 分钟',
+      todayMin: '今日前台 ' + todayStudyMin() + ' 分钟',
       due: '待复习 ' + s.due + ' 张',
       incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
       total: '总计 ' + s.total,
@@ -67,24 +69,94 @@
         : 0) + '%',
       wrongTotal: '错题总计 ' + wrongAll.length + ' 道'
     };
-    return map[key] || '';
+    return map;
   }
 
-  function statsBar() {
-    const bar = el('div', 'stats-bar');
-    statsTagsShown().forEach(function (key) {
-      const text = statsTagText(key);
-      if (text) bar.appendChild(el('span', 'stat', text));
+  function statsTagText(key) { return statsTagValues()[key] || ''; }
+
+  // 精简视觉标签保留完整说明供读屏和悬停；所有值仍由同一快照生成。
+  const STATS_METRIC_VIEW = {
+    todayReviewed: ['check', '今日已学', '今天已学习'], todayNew: ['plus', '今日新学', '今日新学'],
+    todayMin: ['clock', '前台时长', '今日前台'], due: ['clock', '待复习', '待复习'],
+    incompleteNew: ['refresh', '学习中新卡', '未学完新卡'], total: ['layers', '卡片总数', '总计'],
+    active: ['star', '重点总/剩', '重点队列'], avg: ['chart', '平均掌握', '平均掌握'],
+    graduated: ['check', '已稳固', '已稳固'], freshNew: ['deck', '未学新卡', '未学新卡'],
+    goal: ['calendar', '距目标', '距目标'], lapses: ['refresh', '累计遗忘', '累计遗忘'],
+    todayWrong: ['check', '今日错题', '今日重做错题'], wrongDue: ['wrong', '到期错题', '到期错题'],
+    wrongAvg: ['chart', '错题掌握', '错题平均掌握'], wrongTotal: ['layers', '错题总数', '错题总计']
+  };
+  function updateStatsScrollControls() {
+    document.querySelectorAll('.stats-bar').forEach(function (bar) {
+      const track = bar.querySelector('.stats-track'); const next = bar.querySelector('.stats-scroll-next');
+      if (!track || !next) return;
+      const overflow = track.scrollWidth > track.clientWidth + 1;
+      next.hidden = !overflow;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      track.classList.toggle('has-more', overflow && !atEnd);
+      track.classList.toggle('has-before', overflow && track.scrollLeft > 1);
+      const label = atEnd ? '回到数据开头' : '查看更多数据';
+      next.setAttribute('aria-label', label); next.setAttribute('title', label);
+      next.classList.toggle('is-end', atEnd);
     });
-    // 数据条自己也是「界面与外观」的一部分：留一个齿轮直达对应设置。
-    const cfg = el('button', 'icon-btn stats-bar-config');
-    cfg.setAttribute('data-action', 'statstagcfg');
-    cfg.setAttribute('title', '自定义这条数据条显示哪些数据');
-    cfg.setAttribute('aria-label', '自定义顶部数据标签');
-    cfg.appendChild(icon('sliders'));
-    bar.appendChild(cfg);
+  }
+  window.addEventListener('resize', updateStatsScrollControls);
+  function renderStatsBar(keys) {
+    const bar = el('div', 'stats-bar');
+    const track = el('div', 'stats-track');
+    track.setAttribute('role', 'region');
+    track.setAttribute('aria-label', '学习数据，可横向滚动查看');
+    track.tabIndex = 0;
+    const values = statsTagValues();
+    let page = null; let pageSize = 0; let metricCount = 0;
+    keys.forEach(function (key) {
+      const text = values[key]; const spec = STATS_METRIC_VIEW[key];
+      if (!text || !spec) return;
+      let value = text.slice(spec[2].length).trim();
+      if (key === 'active') value = activeIdsForUI.length + ' / ' + activeStudyCount();
+      const item = el('span', 'stat');
+      item.setAttribute('data-stat-key', key); item.setAttribute('title', text);
+      item.setAttribute('role', 'group'); item.setAttribute('aria-label', text);
+      const mark = el('span', 'stat-icon'); mark.appendChild(icon(spec[0])); item.appendChild(mark);
+      const info = el('span', 'stat-info');
+      info.appendChild(el('span', 'stat-label', spec[1]));
+      info.appendChild(el('strong', 'stat-value', value));
+      item.appendChild(info);
+      if (!page || pageSize === 4) {
+        page = el('div', 'stats-page'); track.appendChild(page); pageSize = 0;
+      }
+      page.appendChild(item); pageSize++; metricCount++;
+    });
+    bar.classList.toggle('is-compact', metricCount <= 2);
+    bar.setAttribute('data-count', String(metricCount));
+    if (!metricCount) bar.hidden = true;
+    bar.appendChild(track);
+    const next = el('button', 'icon-btn stats-scroll-next'); next.type = 'button';
+    next.hidden = true; next.setAttribute('aria-label', '查看更多数据'); next.setAttribute('title', '查看更多数据');
+    next.appendChild(icon('chevron'));
+    next.addEventListener('click', function () {
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else track.scrollBy({ left: Math.max(80, track.clientWidth * .8), behavior: 'smooth' });
+    });
+    track.addEventListener('scroll', updateStatsScrollControls, { passive: true });
+    track.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        track.scrollBy({ left: (event.key === 'ArrowRight' ? 1 : -1) * track.clientWidth, behavior: 'smooth' });
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        track.scrollTo({ left: event.key === 'Home' ? 0 : track.scrollWidth, behavior: 'smooth' });
+      }
+    });
+    bar.appendChild(next); requestAnimationFrame(updateStatsScrollControls);
+    if (document.documentElement.dataset.ui !== 'linear') {
+      const cfg = el('button', 'icon-btn stats-bar-config');
+      cfg.setAttribute('data-action', 'statstagcfg'); cfg.setAttribute('title', '自定义顶部数据标签');
+      cfg.setAttribute('aria-label', '自定义顶部数据标签'); cfg.appendChild(icon('sliders'));
+      bar.appendChild(cfg);
+    }
     return bar;
   }
+  function statsBar() { return renderStatsBar(statsTagsShown()); }
 
   // ---------------- T181 试点：本地提取信号 ----------------
   // C9 裁定「新增状态首版只落本地」：云同步载荷是整份 DB，写进 DB.cards / DB.wrongs
@@ -1247,6 +1319,7 @@
     if (!f) return;
     const ov = (DB.cardOverrides && DB.cardOverrides[id]) || {};
     const meta = metaOf(id);
+    const computedStar = typeof importanceStarOf === 'function' ? importanceStarOf(id, currentSubjectId) : 0;
 
     const modal = el('div', 'map-modal');
     const backdrop = el('div', 'map-modal-backdrop');
@@ -1283,10 +1356,11 @@
       const opt = document.createElement('option');
       opt.value = String(n);
       opt.textContent = '★'.repeat(n);
-      if (n === (meta[0] || 3)) opt.selected = true;
+      if (n === (computedStar || meta[0] || 3)) opt.selected = true;
       starSel.appendChild(opt);
     });
-    box.appendChild(wrongField('重要度', starSel));
+    starSel.disabled = !!computedStar;
+    box.appendChild(wrongField(computedStar ? '重要度（按内容库计算）' : '备用星标（暂无计算结果）', starSel));
 
     const hiddenCb = el('input', 'chk');
     hiddenCb.type = 'checkbox';
@@ -1301,7 +1375,7 @@
     save.addEventListener('click', function () {
       saveCardOverride(id, {
         title: title.value, front: front.value, back: back.value,
-        cat: catSel.value, star: Number(starSel.value),
+        cat: catSel.value, star: computedStar ? ov.star : Number(starSel.value),
         hidden: hiddenCb.checked
       });
       closeEditModal();
@@ -1469,7 +1543,7 @@
     const f = DATA.find(function (x) { return x.id === id; });
     const reviewed = pos < frontier;
     const q = currentTask(id, f);
-    const wrap = el('div', 'learn-wrap');
+    const wrap = el('div', 'learn-wrap knowledge-card-view');
 
     // ===== T189 第 3 条：卡面上方拆成「数据标签」与「图标操作」两栏 =====
     // 左边只放用户勾选的数据，右边一律线稿图标；文字退到 title / aria-label / 屏幕阅读器。
@@ -1532,6 +1606,31 @@
     cfgBtn.appendChild(icon('sliders'));
     cfgBtn.appendChild(el('span', 'sr-only', '数据标签'));
     acts.appendChild(cfgBtn);
+    if (document.documentElement.dataset.ui === 'linear') {
+      const more = el('details', 'learn-more');
+      const trigger = el('summary', 'icon-btn learn-more-trigger');
+      trigger.setAttribute('aria-label', '卡片更多操作'); trigger.setAttribute('title', '更多操作'); trigger.appendChild(icon('more'));
+      more.appendChild(trigger);
+      const menu = el('div', 'learn-more-menu');
+      const editMore = el('button', 'icon-btn learn-more-item'); editMore.type = 'button';
+      editMore.appendChild(icon('pencil')); editMore.appendChild(el('span', null, '编辑卡片'));
+      editMore.addEventListener('click', function () { more.open = false; openCardEdit(id); }); menu.appendChild(editMore);
+      const cfgMore = el('button', 'icon-btn learn-more-item'); cfgMore.type = 'button';
+      cfgMore.appendChild(icon('sliders')); cfgMore.appendChild(el('span', null, '卡面数据标签'));
+      cfgMore.setAttribute('data-action', 'badgecfg'); menu.appendChild(cfgMore);
+      const statsMore = el('button', 'icon-btn learn-more-item'); statsMore.type = 'button';
+      statsMore.appendChild(icon('chart')); statsMore.appendChild(el('span', null, '顶部数据标签'));
+      statsMore.setAttribute('data-action', 'statstagcfg'); menu.appendChild(statsMore);
+      const addMore = el('button', 'icon-btn learn-more-item'); addMore.type = 'button';
+      addMore.appendChild(icon('plus')); addMore.appendChild(el('span', null, '录入知识点'));
+      addMore.addEventListener('click', function () { more.open = false; openCardInput(); }); menu.appendChild(addMore);
+      const queueMore = el('button', 'icon-btn learn-more-item'); queueMore.type = 'button';
+      queueMore.appendChild(icon('refresh')); queueMore.appendChild(el('span', null, '重排队列'));
+      queueMore.addEventListener('click', function () { more.open = false; rebuildQueue(); }); menu.appendChild(queueMore);
+      more.appendChild(menu);
+      more.addEventListener('keydown', function (e) { if (e.key === 'Escape' && more.open) { e.preventDefault(); e.stopPropagation(); more.open = false; trigger.focus(); } });
+      acts.appendChild(more);
+    }
     top.appendChild(acts);
     wrap.appendChild(top);
 
@@ -1584,8 +1683,12 @@
     // 卡片正面不再渲染「先独立回忆，再点『显示答案』…」提示（按用户要求删除）。
     // 已复习卡片的状态说明仍保留 —— 那是「答案已展示，点『回到当前卡片』继续」这类操作指引。
     if (reviewed) {
-      cardEl.appendChild(el('div', 'hint muted',
-        pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。'));
+      const feedback = pendingAdvance
+        ? '已记录' + (lastRatingUndo && lastRatingUndo.id === id ? ' · ' + ['再来一次', '困难', '良好', '简单'][lastRatingUndo.rating] : '')
+          + (lastMasteryDelta == null ? '' : '　' + masteryDeltaText()) + ' · ' + fmtPreview(Math.max(0, st.due - Date.now())) + '后再复习'
+        : '这是已复习过的卡片，点「回到当前卡片」继续。';
+      cardEl.appendChild(el('div', 'hint muted', document.documentElement.dataset.ui === 'linear' ? feedback
+        : (pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。')));
     }
 
     // 笔记模块置于真题/相关知识点模块之前
@@ -1602,12 +1705,20 @@
       notesTimer = setTimeout(saveDB, 400);
     });
     notesBox.appendChild(notes);
-    cardEl.appendChild(notesBox);
-
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
-    if (extras) cardEl.appendChild(extras);
-
-    cardEl.appendChild(memoryBox(id, reviewed ? '' : ' hidden'));
+    const memory = memoryBox(id, reviewed ? '' : ' hidden');
+    if (document.documentElement.dataset.ui === 'linear') {
+      const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
+      support.appendChild(el('summary', null, '笔记与关联资料'));
+      support.appendChild(notesBox);
+      if (extras) support.appendChild(extras);
+      support.appendChild(memory);
+      cardEl.appendChild(support);
+    } else {
+      cardEl.appendChild(notesBox);
+      if (extras) cardEl.appendChild(extras);
+      cardEl.appendChild(memory);
+    }
 
     wrap.appendChild(cardEl);
 
@@ -1617,7 +1728,7 @@
       back.setAttribute('data-action', 'goback');
       nav.appendChild(back);
     }
-    if (reviewed && lastRatingUndo) {
+    if (reviewed && lastRatingUndo && lastRatingUndo.id === id) {
       const undo = el('button', 'btn small', '↩ 撤销评分');
       undo.setAttribute('data-action', 'undo');
       nav.appendChild(undo);
@@ -1644,7 +1755,9 @@
         b.setAttribute('data-arg', String(r));
         b.setAttribute('title', sub + ' · 下次约 ' + prev);
         b.setAttribute('aria-label', label + '：' + sub + '，下次约 ' + prev);
-        b.appendChild(el('span', null, label));
+        const rateLabel = el('span', 'rate-label');
+        if (document.documentElement.dataset.ui === 'linear') rateLabel.appendChild(el('span', 'rate-key', String(r + 1)));
+        rateLabel.appendChild(document.createTextNode(label)); b.appendChild(rateLabel);
         b.appendChild(el('small', 'rate-prev', prev));
         rating.appendChild(b);
       };
@@ -1676,6 +1789,8 @@
     if (hintEl) hintEl.classList.remove('hidden');
     const nb = app.querySelector('.notes-box');
     if (nb) nb.classList.remove('hidden');
+    const support = app.querySelector('.learn-support');
+    if (support) support.classList.remove('hidden');
     const mem = app.querySelector('.memory-box');
     if (mem) mem.classList.remove('hidden');
     app.querySelector('.controls').classList.add('hidden');
@@ -1698,6 +1813,7 @@
     // 撤销快照：卡片状态 + 今日统计计数，供评分后单步回退
     lastRatingUndo = {
       id: id,
+      rating: r,
       card: JSON.parse(JSON.stringify(card(id))),
       dailyBefore: (DB.log && DB.log.daily && DB.log.daily[todayStr()]) || 0,
       detailBefore: (DB.log && DB.log.detail && DB.log.detail[todayStr()] && DB.log.detail[todayStr()][id]) || 0

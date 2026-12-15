@@ -42,21 +42,31 @@ flowchart LR
 
 | Token | 亮色 | 用途 |
 |---|---|---|
-| `--bg` / `--bg-elevated` / `--bg-sunken` | `#F7F8FA` / `#FFF` / `#EEF0F3` | 层级 |
-| `--accent` / `--accent-2` | `#3B82F6` 蓝 / `#D4537E` 粉 | 学习 / 行动·里程碑 |
-| 字体 | 系统栈 + PingFang SC（`fonts/inter-*.woff2` 拉丁） | UI 13–14 / 正文 15 |
+| `--bg` / `--bg-elevated` / `--bg-sunken` | `#F7F8FB` / `#FFF` / `#F0F2F6` | 层级 |
+| `--accent` / `--accent-2` | `#3565C8` 蓝 / `#B14874` 粉 | 学习 / 行动·里程碑 |
+| 字体 | 系统栈 + PingFang SC（`fonts/inter-*.woff2` 拉丁） | UI 14 / 正文 15–16 |
 
-布局：桌面左侧栏；iOS 底栏 + safe-area；Today 双栏；`Ctrl/⌘+K` 命令面板。空态插画 `assets/empty-*.webp`。
+浅色以中性白和浅蓝粉作表面，蓝色用于学习操作，粉色用于重点与行动；深色主题沿用相同层级与独立对比色。知识卡、导航、数据条和本机内容编辑器共享字号、控件与表面样式。
+
+壳层的安全区由 `--safe-inset-*` 统一读取设备值；顶栏、二级导航和底栏尺寸随布局变化重新测量，评分栏跟随底栏。矮横屏触屏设备使用移动导航。行动模块的计划、习惯和专注弹窗共用外壳组件；浮层、按钮和主要内容面板复用表面、圆角与阴影变量；手机输入控件至少 16px，保留页面缩放。主题切换同步浏览器主题色和原生控件配色。
+
+**实验界面**：在应用地址后加 `?ui=linear` 可使用 `linear-preview.css`；去掉参数回到默认界面。实验层复用现有状态与数据，首页用 `renderTodayWorkspace()` 将当前科学习、跨科待办和全科摘要分开呈现；全部学科按需展开。桌面侧栏可收起，中等屏幕临时收起不覆盖偏好；手机保留底栏及安全区。学习卡片保留完整问答与四档评分，笔记和关联资料按需展开，手机低频操作放入更多菜单。数据条根据屏宽和显示项数量选择单行或两行；更多数据可触摸或使用箭头和键盘翻页。专注链计时环按实际经过时间更新，清空入口收在更多操作中。题库筛选支持键盘，详情返回保留列表位置，加载失败可重试。输入弹窗在软键盘缩小可视区域时随之调整。实验外观采用独立启动清单，主屏幕入口保留 `ui=linear`。样式随应用预缓存并复制到桌面构建；修改共享组件时应同时检查两种外观。
+
+**向导与帮助**：`content/subject-guides.json` 是学科向导的维护源，`content/app-help.json` 是应用使用方法与机制的维护源，构建生成离线数据脚本。向导随当前学科切换；帮助导航通过搜索与下拉目录选择主题，就近问号可显示简述并跳到对应条目。`content/principles.json` 保留认知科学与学习理论。统计按当前学科展示，并通过概览、自测、预测、趋势、日历、分布切换模块。实验界面的状态树以真实任务、编入与计划数量展示摘要，原有层级与专注链规则不变。
+
+**内容编辑器重要度**：卡片星级读取计算出的 `data/importance.js`，而非编辑器人工设定；`tools/importance-signature.mjs` 对学科及相关题库的实际内容计算签名，用于提示计算结果是否过期。旧 `META` 星级保留作兼容回退。
+
+布局：桌面左侧栏；移动端五项底栏（主页、学习、错题、行动、更多）与安全区；首页提供当前学科任务、卡片数、平均掌握度、重点队列和图标入口。学习工具跳转后同步更新当前导航状态。`Ctrl/⌘+K` 打开命令面板。空态插画保存在 `assets/` 并包含在离线缓存中。
 
 ### 卡面文本层（T201，Linear 层次）
 
 - **分段**：`splitAnswerBlocks()`（`src/app.mjs` 的 TESTABLE 块）把正文切成 `point`（①/（1）分点）、`label`（`定义：/条件：/易混：/适用条件：` 等短标签）、`para`（段落）三类，空行与长句再做二级细分。T206 起 `ANS_LABELS` 补齐学科标签（易混/易错/条件/适用/含义/对比/前提/边界/推导/结论/性质/判定/方法/记忆等 90 余词，多字词排在单字词前）；标签必须**裸写**或**成对加粗**（`**定义**：`），`**关键结论：…**` 这类整句加粗不算标签，避免吞掉开头 `**` 造成收尾落单。
 - **渲染**：`renderInto()` 支持 `$…$ / $$…$$`（KaTeX）、`**加粗**`、`*斜体*`、`__下划线__`、`==高亮==`，以及 `\textbf / \underline / \textit` 等文本命令；标签块把「标签」拆成 `.ans-label`（等宽、字距放宽、accent 色），其余走 `.ans-label-body`。
-- **样式**：`.ans-point` 悬挂缩进（折行对齐正文首字、首字符用 accent 色）；`.ans-section` 左侧 2px 规 + 极浅渐变底；`.kx-block` 公式块独立成面（`--bg-sunken` + 1px 边）；`.front` 用 display 字族、16.5px/1.7、略紧字距，与 `.back` 的 16px/1.9 阅读节奏区分。
+- **样式**：`.ans-point` 悬挂缩进（折行对齐正文首字、首字符用 accent 色）；`.ans-section` 左侧 2px 规 + 极浅渐变底；`.kx-block` 公式块独立成面（`--bg-sunken` + 1px 边）；学习卡片正反面共用内容宽度，普通段落顶格，分点保留层级；正面 17–19px，答案 16px，移动端按宽度调整。
 - **数据侧**：内联 `。适用：` 这类标签在数据清洗时规范成行首分段（一次完成，渲染层不再猜）；公式卡只留公式本体（见 `CARD-STANDARD.md` §5）。
 - **书写约定（T202 第二轮）**：① 每张卡的首句若是定义/结论/分点标题，用 `**…**` 加粗（6–20 字的「…：」标题或 10–40 字的定义句）；② `①②③` 分点各占一行，不在同一行连写；③ 警示语（易错/注意/陷阱）只在整句自洽时用 `==…==` 高亮，且 `==` 不得落进 `$…$`（`check_data` 已加 `==` 成对与「公式内」两条校验）。
 
-**图标与 emoji 政策（2.1.7 起）**：UI 文案里**不得再出现 emoji**（含 ✅❌➕🔊📚🌳 这类在多数系统下渲染成彩色 emoji 的码位）。承担图标职责的用 `src/home.mjs:176` 起的 `UI_ICONS` + `icon(name)`——24×24 单色手绘线稿、`viewBox="0 0 24 24"`、class `ui-icon`、`aria-hidden="true"`；渲染写法是「`appendChild(icon('plus'))` + `appendChild(document.createTextNode(' 文案'))`」（范例 `src/learn.mjs:642-643`），图标名清单：`home / deck / wrong / search / pencil / chart / graph / cap / sliders / help / act / habit / mile / bank / plus / speak / check / cross / archive`。学科图标走 `src/store.mjs` 的 `SUBJECT_ICON_URLS`（`subjectIconUrl(id)` → `assets/subject_icon/icon-<id>.svg`），**数据文件不再带 `icon` 字段**（见 `DATA_SCHEMA.md`）。不承担语义的装饰前缀直接删掉（留文字）；排版符号与纯文字字形不属于 emoji，照旧可用：`→ ← ⇒ ↔ … – — ↻`、`★ ☆ ✓ ✔ ✗ ☰`、乐谱 `♭ ♯ ♮ ♩ ♬`。校验方式：`python backup/scratch/focusplan/verify-emoji-clean.py`（扫 `src/ data/ index.html style.css sw.js`，只放行上面的 KEEP 集；代码注释不计入）。
+**图标与 emoji 政策（2.1.7 起）**：UI 文案里**不得再出现 emoji**（含 ✅❌➕🔊📚🌳 这类在多数系统下渲染成彩色 emoji 的码位）。承担图标职责的用 `src/home.mjs:176` 起的 `UI_ICONS` + `icon(name)`——24×24 单色手绘线稿、`viewBox="0 0 24 24"`、class `ui-icon`、`aria-hidden="true"`；渲染写法是「`appendChild(icon('plus'))` + `appendChild(document.createTextNode(' 文案'))`」（范例 `src/learn.mjs:642-643`），图标名清单：`home / deck / wrong / search / more / pencil / chart / graph / cap / sliders / help / act / habit / mile / bank / plus / speak / check / cross / archive`。学科图标走 `src/store.mjs` 的 `SUBJECT_ICON_URLS`（`subjectIconUrl(id)` → `assets/subject_icon/icon-<id>.svg`），**数据文件不再带 `icon` 字段**（见 `DATA_SCHEMA.md`）。不承担语义的装饰前缀直接删掉（留文字）；排版符号与纯文字字形不属于 emoji，照旧可用：`→ ← ⇒ ↔ … – — ↻`、`★ ☆ ✓ ✔ ✗ ☰`、乐谱 `♭ ♯ ♮ ♩ ♬`。校验方式：`python backup/scratch/focusplan/verify-emoji-clean.py`（扫 `src/ data/ index.html style.css sw.js`，只放行上面的 KEEP 集；代码注释不计入）。
 
 ## `src/` 拼接顺序（`tools/build.mjs` `ORDER`）
 
@@ -112,7 +122,7 @@ flowchart LR
 
 `index.html` 按固定列表加载 28 个 `data/*.js`（`math3`…`wujing`，末尾追加 `xingce` / `shenlun`，全清单见 `DATA_SCHEMA.md`），最后加载 `app.js`。每个数据文件写入 `window.SUBJECTS.<id>`。**T180**：这 29 个脚本统一带 `defer`——浏览器并行下载、HTML 解析不再被 4.55 MB 数据阻塞，执行顺序仍按文档顺序（defer 保序），学科注册先于 `app.js` 的关系不变。新增学科须四处同改：`index.html` 加载清单、`tools/check_data.mjs` 的 `FILES`、`sw.js` 的 `APP_ASSETS`（data 文件与学科 SVG 两处）、`src/store.mjs` 的 `SUBJECT_ICON_URLS`。
 
-- **题库数据另成一套（T180 起按需加载）**：三个 `data/bank_*.js` 共 2.06 MB，各自写入 `window.BANK.<subj>`（与 `window.SUBJECTS.<id>` 并列，互不污染；形状见 `DATA_SCHEMA.md`）。**首屏不再加载**：`index.html` 已移除这三条同步脚本，改由 `src/bank.mjs` 的 `bankEnsureData()` 在首次进入题库视图时并行动态注入（`bankLoadAttempted` 保证只尝试一次，某个文件缺失时交给原空态、不死循环）；`renderBank()` 未加载时先显示「题库数据加载中…」，`onload` 后经 `renderApp()` 重渲染。三个文件仍在 `sw.js` 的 `APP_ASSETS` 预缓存清单里，**离线进题库照常可用**。新增题库文件要**两处同改**：`src/bank.mjs` 的 `BANK_SUBJECT_ORDER` + `sw.js` 的 `APP_ASSETS`。
+- **题库数据另成一套**：三个 `data/bank_*.js` 各自写入 `window.BANK.<subj>`，不在首屏加载。进入题库时 `bankEnsureData()` 并行请求尚未载入的数据；未加载、当前科目没有题库、筛选无结果和请求失败分别展示不同状态，失败可手动重试。文件仍由 Service Worker 预缓存。新增题库文件要同步 `src/bank.mjs` 的 `BANK_SUBJECT_ORDER` 与 `sw.js` 的 `APP_ASSETS`。
 - **Service Worker 缓存策略（T180）**：导航仍网络优先（骨架要新）；`app.js` / `style.css` / `data/*.js` / 图标等静态资源改为**缓存优先 + 后台更新**（stale-while-revalidate）——命中缓存即刻返回，网络请求只把新版本写回缓存、不阻塞渲染。原来一律网络优先，在线刷新时 30+ 个文件仍要逐个回源。发版时 `sw.js` 的 `VERSION` 必须 bump：`activate` 会清掉所有不含新版本号的缓存并重新预缓存，所以缓存优先不会让用户停在旧数据上（这也意味着**同一版本内改静态资源必须同步 bump `ms3-vN`**）。
 - `store.setSubject(id)` 切换当前科：绑定 `CATS` / `DATA` / `META` / `EXAMPLE` / `REL` / …，写 `localStorage` 记住上次科目。
 - `refreshData()` 把静态卡 + 用户覆盖（`cardOverrides`，可 hidden）+ 自建卡（`custom`）合成当前展示用 `DATA`；`archived` 卡与孤儿 id 会被排除/清理。

@@ -650,7 +650,7 @@ test('T190 第 6 条源码级反证：统计条标签可定制、外观设置单
     '外观偏好落在独立全局键，不分科目');
   assert.ok(store.includes('function statsTagOn(') && store.includes('STATS_TAG_DEFS'),
     '顶部数据条有独立的白名单与读取口径');
-  assert.ok(browse.includes('function statsTagText(') && browse.includes('statsTagsShown().forEach'),
+  assert.ok(browse.includes('function statsTagText(') && browse.includes('renderStatsBar(statsTagsShown())'),
     '学习页统计条逐项按勾选渲染，不再是写死六项');
   assert.ok(browse.includes("'statstagcfg'") && actions.includes("case 'statstagcfg'"),
     '统计条齿轮能直达外观设置');
@@ -696,17 +696,15 @@ test('T189 第 5 条源码级反证：统计页按学习路径分流，不与提
   assert.ok(stats.includes('function renderPathOverview()')
     && stats.includes("wrap.appendChild(el('h3', null, '学习路径'))"),
     '统计页顶部有独立的学习路径总览');
-  assert.ok(stats.includes("modeOf(st, id) === 'construct'")
-    && stats.includes('progressOf(st, sid)')
+  assert.ok(stats.includes('progressOf(st, sid)')
     && stats.includes('subjectState(st, sid)'),
     '按科目读建构状态与阶段进度，不是写死文案');
-  assert.ok(stats.includes('graduateEligible(st, sid)') && stats.includes('sub.graduatedAt'),
-    '毕业确认与已毕业迁移都有对应呈现');
-  assert.ok(stats.includes('两套口径不混算') && stats.includes('没有换算成掌握度或稳定性'),
-    '明确写出建构期与毕业后的统计口径，避免把 0 张当成故障');
+  assert.ok(stats.includes('graduateEligible(st, sid)') && stats.includes("contextHelp('help-path')"),
+    '毕业确认和学习路径说明仍可访问');
   const begin = stats.indexOf('function renderPathOverview()');
   const end = stats.indexOf('function renderStatistics()');
   const block = stats.slice(begin, end);
+  assert.ok(!block.includes('path-subject-list') && !block.includes('Object.keys(subjectList())'), '当前科统计不混入其他学科');
   assert.ok(!/applyRating|saveDB|DB\.cards\s*=|stability\s*=|markReviewed/.test(block),
     '总览只读状态，绝不写卡片状态或换算稳定性');
   assert.ok(actions.includes("case 'pathcfg'")

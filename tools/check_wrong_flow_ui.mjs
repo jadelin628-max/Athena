@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { buildProduct } from './build.mjs';
 
+const LINEAR = process.argv.includes('--linear');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
@@ -92,7 +93,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 
 async function main(){
- const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');const server=await startServer();const url=`http://127.0.0.1:${server.address().port}/index.html`;
+ const chrome=findChrome();assert.ok(chrome,'找不到 Chrome/Edge');const server=await startServer();const url=`http://127.0.0.1:${server.address().port}/index.html${LINEAR ? '?ui=linear' : ''}`;
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'athena-flow-ui-'));const proc=spawn(chrome,['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--disable-extensions','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore',windowsHide:true});let cdp,checks=0;
  const ok=(v,label)=>{assert.ok(v,label);console.log('PASS '+label);checks++;};
  try{
@@ -102,11 +103,12 @@ async function main(){
   const click=async selector=>ok(await cdp.evalExpr(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return false;e.click();return true})()`),'点击 '+selector);
   const clickText=async label=>ok(await cdp.evalExpr(`(()=>{const e=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)});if(!e)return false;e.click();return true})()`),'点击 '+label);
   const load=async()=>{await cdp.send('Page.navigate',{url});await poll("!!(window.__quizCheck&&document.querySelector('.home-wrap'))")};
-  await load();ok(await cdp.evalExpr("document.querySelector('.home-hero-actions button').textContent==='开始学习'"),'新学科显示开始学习');
-  await click('.home-hero-actions button');await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
+  const homeStart=LINEAR ? '[data-home-subject="math3"][data-home-task="learn"]' : '.home-hero-actions button';
+  await load();ok(await cdp.evalExpr(`document.querySelector(${JSON.stringify(homeStart)}).textContent==='开始学习'`),'新学科显示开始学习');
+  await click(homeStart);await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
   await click('[data-action="undo"]');await click('[data-action="nav"][data-arg="home"]');
   ok(await cdp.evalExpr("window.__quizCheck.info().rows.find(r=>r.sid==='math3').learned===0&&!document.querySelector('.home-all-clear')"),'撤销唯一评分后不会误记今日已学');
-  await click('.home-hero-actions button');await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
+  await click(homeStart);await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
   await click('[data-action="nav"][data-arg="bank"]');await poll("!!document.querySelector('[data-action=bankAddWrong][data-arg=m3-2026-1]')");
   await click('[data-action="bankAddWrong"][data-arg="m3-2026-1"]');await load();
   await click('[data-shell="wrong"]');
@@ -135,10 +137,27 @@ async function main(){
   await click('[data-shell="settings"]');await clickText('初学建构');await click('[data-shell="cards"]');
   ok(await cdp.evalExpr("!!document.querySelector('.construct-card-title[data-tex]')"),'建构标题通过公式渲染器输出');
   await click('[data-shell="principle"]');
-  ok(await cdp.evalExpr("[...document.querySelectorAll('.kb-item')].filter(b=>b.textContent==='学习会话：三条队列怎么合成一条').length===1"),'原理模块条目不重复');
-  await clickText('学习会话：三条队列怎么合成一条');
-  ok(await cdp.evalExpr("[...document.querySelectorAll('.kb-features button')].every(b=>b.textContent.trim())"),'原理模块入口均显示名称');
+  ok(await cdp.evalExpr("![...document.querySelectorAll('.kb-item')].some(b=>b.textContent==='学习会话：三条队列怎么合成一条')"),'原理页不再混入应用使用说明');
+  await click('[data-shell="appHelp"]');
+  ok(await cdp.evalExpr("(()=>{const s=document.querySelector('.app-help-directory');const o=[...s.options].find(x=>x.textContent==='学习会话：三条队列怎么合成一条');if(!o)return false;s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return true})()"),'通过下拉目录选择学习会话帮助');
+  ok(await cdp.evalExpr("document.querySelector('.app-help-detail').textContent.includes('重点队列')&&[...document.querySelectorAll('.app-help-actions button')].every(b=>b.textContent.trim())"),'帮助导航包含学习机制与可用入口');
   ok(await cdp.evalExpr('document.documentElement.scrollWidth<=390'),'移动宽度无横向溢出');console.log(`题库到错题闭环：${checks} 项通过。`);
- }finally{try{cdp?.ws.close()}catch{}proc.kill();await new Promise(r=>server.close(r));if(path.dirname(path.resolve(profile))===path.resolve(os.tmpdir())&&path.basename(profile).startsWith('athena-flow-ui-')){try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}}
+ } finally {
+    try { cdp?.ws.close(); } catch {}
+    proc.kill();
+    if (proc.exitCode === null && proc.signalCode === null) {
+      await new Promise(resolve => {
+        const timer = setTimeout(resolve, 4000);
+        proc.once('exit', function () { clearTimeout(timer); resolve(); });
+      });
+    }
+    await new Promise(resolve => server.close(resolve));
+    if (path.dirname(path.resolve(profile)) === path.resolve(os.tmpdir()) && path.basename(profile).startsWith('athena-flow-ui-')) {
+      for (let attempt = 0; attempt < 10; attempt++) {
+        try { fs.rmSync(profile, { recursive: true, force: true }); break; }
+        catch (error) { if (attempt === 9) console.warn('无法清理临时浏览器目录：' + profile); else await sleep(250); }
+      }
+    }
+  }
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

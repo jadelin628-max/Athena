@@ -536,10 +536,17 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.6.0';
+  const VERSION = '2.7.0-alpha.1';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.7.0-alpha.1', date: '2026-12', items: [
+      '推出 Linear 风格实验界面：重新设计首页、学习卡片、题库、统计、设置与行动页面，并改进手机与横屏布局；在网址后添加 ?ui=linear 可进入测试。',
+      '新增按学科切换的学习向导与应用帮助导航，原理页聚焦认知科学；常用机制通过就近问号查看，统计分栏展示当前学科数据。',
+      '新增本机内容编辑器，支持知识卡和真题维护、公式预览与保存前备份；重要度显示计算结果，内容改变后提示重新计算。',
+      '优化自适应学习数据条、专注链状态树、移动端筛选和输入弹层；新增适配明暗主题的空状态插图并支持离线使用。',
+      '这是供测试的预发布版；保留现有学习数据格式和 FSRS-6 调度，内容编辑器需要在项目所在电脑启动本地服务。'
+    ] },
     { v: '2.6.0', date: '2026-12', items: [
       '新增完整设备备份与恢复：覆盖各科学习、错题、行动、偏好及会话；恢复前预览并保存副本，写入失败或中断时回退，恢复后暂停自动同步以便核对。',
       '首页突出当前学科及其他科目的到期知识卡与错题入口；错题自测恢复完整选择题选项，修复提前显示答案、回炉报告数量与知识点补卡关联。',
@@ -2756,7 +2763,7 @@ function constructEnsure(sid, seedIds, t) {
   const STATS_TAG_DEFS = [
     { key: 'todayReviewed', label: '今日已学张数', tip: '今天评过分的去重卡片数' },
     { key: 'todayNew', label: '今日新学', tip: '今天第一次进入复习规划的卡' },
-    { key: 'todayMin', label: '今日学习时长', tip: '今天累计在前台学习的分钟数' },
+    { key: 'todayMin', label: '今日前台时长', tip: '今天应用处于前台的累计分钟数' },
     { key: 'due', label: '待复习', tip: '已到期等待复习的卡' },
     { key: 'incompleteNew', label: '未学完新卡', tip: '已进入学习步进但还没毕业的卡' },
     { key: 'total', label: '卡片总计', tip: '当前科目的知识点总数' },
@@ -2794,7 +2801,8 @@ function constructEnsure(sid, seedIds, t) {
       cardBadges: sanitizeCardBadges(r.cardBadges),
       statsTags: sanitizeStatsTags(r.statsTags),
       theme: r.theme === 'dark' ? 'dark' : 'light',
-      immersive: !!r.immersive
+      immersive: !!r.immersive,
+      sidebarCollapsed: r.sidebarCollapsed === true
     };
   }
 
@@ -4381,9 +4389,9 @@ function renderDeviceBackupStatus(container) {
       head.appendChild(el('span', 'chart-pill', last.m + '%'));
     }
     wrap.appendChild(head);
-    wrap.appendChild(el('div', 'chart-label muted', '每次评分后的掌握度 · 虚线为目标 100%'));
+    head.appendChild(contextHelp('help-memory', '曲线记录每次评分后的掌握度；虚线表示目标 100%。'));
     if (hist.length < 2) {
-      wrap.appendChild(el('p', 'muted chart-empty', '数据积累中——学习 2 次后显示趋势。'));
+      wrap.appendChild(el('p', 'muted chart-empty', hist.length ? '已有 1 条记录，再评分一次后显示趋势。' : '暂无评分记录。'));
       return wrap;
     }
     const minT = hist[0].t;
@@ -4440,15 +4448,25 @@ function renderDeviceBackupStatus(container) {
   function memoryBox(id, hiddenClass) {
     const c = card(id);
     const box = el('div', 'memory-box' + (hiddenClass || ''));
-    box.appendChild(el('div', 'memory-badge', '记忆'));
-    box.appendChild(el('div', 'memory-sched muted', nextReviewText(c)));
+    const head = el('div', 'memory-head');
+    head.appendChild(el('div', 'memory-badge', '记忆状态')); head.appendChild(contextHelp('help-memory'));
+    box.appendChild(head);
+    box.appendChild(el('div', 'memory-sched', nextReviewText(c)));
+    const metrics = el('div', 'memory-metrics');
+    const m = mastery(id);
+    const metric = function (label, value, progress) {
+      const cell = el('div', 'memory-metric'); cell.appendChild(el('span', null, label)); cell.appendChild(el('strong', null, value));
+      if (progress != null) { const bar = el('span', 'memory-meter'); bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',label); bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100'); bar.setAttribute('aria-valuenow',String(progress)); const fill=el('i'); fill.style.width=progress+'%'; bar.appendChild(fill); cell.appendChild(bar); }
+      metrics.appendChild(cell);
+    };
+    metric('掌握度', m.pct + '%', m.pct);
     if (c.state === 'review') {
-      const h = cardHalflife(c);
-      const targetText = targetLinked()
-        ? ('目标：稳至' + goalTitle() + '(≥' + Math.round(TARGET_CONFIDENCE * 100) + '%) · 距' + goalTitle() + ' ' + countdownDays() + ' 天')
-        : ('目标 S_N=' + Math.round(targetS()) + ' 天');
-      box.appendChild(el('div', 'memory-fsrs muted', '难度 ' + (c.diff || 5).toFixed(1) + ' · 稳定性 S=' + (c.stab || 0).toFixed(1) + ' 天 · ' + targetText + (isGraduated(c) ? ' · ✔已毕业' : '')));
+      const r = currentR(id);
+      metric('可提取性', r == null ? '—' : r + '%', r);
+      metric('稳定性', typeof c.stab === 'number' ? c.stab.toFixed(1) + ' 天' : '—', null);
+      metric('难度', typeof c.diff === 'number' ? c.diff.toFixed(1) + ' / 10' : '—', null);
     }
+    box.appendChild(metrics);
     box.appendChild(svgMasteryTrend(id));
     box.appendChild(revlogList(id));
     return box;
@@ -4457,16 +4475,16 @@ function renderDeviceBackupStatus(container) {
   // 评分记录时间线（读 DB.log.revlogs 中本卡的条目，倒序显示最近 10 条）
   function revlogList(cid) {
     const all = ((DB.log && Array.isArray(DB.log.revlogs)) ? DB.log.revlogs : []).filter(function (e) { return e.cid === cid; });
-    const box = el('div', 'revlog-box');
+    const box = el('details', 'revlog-box');
+    box.appendChild(el('summary', 'revlog-title', '评分记录' + (all.length ? ' · ' + all.length + ' 次' : '')));
     if (!all.length) {
-      box.appendChild(el('div', 'revlog-empty muted', '评分记录：暂无（v1.44.0 起记录）'));
+      box.appendChild(el('div', 'revlog-empty muted', '暂无评分记录'));
       return box;
     }
     const ordered = all.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
     const RATING_LABELS = ['再来一次', '困难', '良好', '简单'];
     const WRONG_LABELS = ['不会', '思路错', '算错', '会做对'];
     const STATE_LABELS = { 0: '新学', 1: '学习中', 2: '复习', 3: '重学' };
-    box.appendChild(el('div', 'revlog-title muted', '评分记录（共 ' + all.length + ' 次）'));
     ordered.slice(0, 10).forEach(function (e) {
       const row = el('div', 'revlog-row');
       const d = new Date(e.t || 0);
@@ -4708,7 +4726,7 @@ function renderDeviceBackupStatus(container) {
     wrongDeck = []; wrongFrontier = 0; wrongPos = 0; wrongExpanded = {}; wrongJumpId = null;
     // 题库（bank.mjs）：题型/知识点/难度/年份·卷/搜索/详情状态（科目范围随全局学科选择器，无需复位）
     bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = '';
-    bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false;
+    bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false; bankListScrollY = 0;
     // 知识网络：切学科/重置会话时回到默认视角，避免沿用上一科的章节过滤
     if (typeof netResetState === 'function') netResetState();
   }
@@ -4719,6 +4737,56 @@ function renderDeviceBackupStatus(container) {
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
+  }
+
+  // 软件键盘可能只缩小可视视口；输入弹窗随可见区域调整，不干预双指缩放。
+  function observeModalViewport() {
+    const view = window.visualViewport;
+    if (!view || typeof view.addEventListener !== 'function') return;
+    let queued = false;
+    function sync() {
+      queued = false;
+      const root = document.documentElement;
+      const active = document.activeElement;
+      const isText = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable);
+      let modal = isText && typeof active.closest === 'function' ? active.closest('.map-modal') : null;
+      // 键盘收起动画尚未结束时，即使输入框失焦也避免弹窗跳动。
+      if (!modal && root.hasAttribute('data-modal-viewport')) modal = document.querySelector('.map-modal');
+      const shrunk = view.height > 0 && window.innerHeight - view.height > 100;
+      if (root.dataset.ui !== 'linear' || !modal || !shrunk || view.scale > 1.05) {
+        root.removeAttribute('data-modal-viewport');
+        ['top', 'left', 'width', 'height'].forEach(function (k) { root.style.removeProperty('--modal-vv-' + k); });
+        return;
+      }
+      root.setAttribute('data-modal-viewport', '');
+      root.style.setProperty('--modal-vv-top', Math.max(0, view.offsetTop) + 'px');
+      root.style.setProperty('--modal-vv-left', Math.max(0, view.offsetLeft) + 'px');
+      root.style.setProperty('--modal-vv-width', view.width + 'px');
+      root.style.setProperty('--modal-vv-height', view.height + 'px');
+    }
+    function queue() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(sync);
+    }
+    document.addEventListener('focusin', queue);
+    document.addEventListener('focusout', queue);
+    view.addEventListener('resize', queue);
+    view.addEventListener('scroll', queue);
+    window.addEventListener('resize', queue);
+  }
+
+  // 行动模块共用浮层外壳；各业务仍自行负责内容、保存和关闭后的状态。
+  function createModalShell(modalClass, cardClass, onDismiss) {
+    const modal = el('div', 'map-modal' + (modalClass ? ' ' + modalClass : ''));
+    const backdrop = el('div', 'map-modal-backdrop');
+    backdrop.addEventListener('click', function () {
+      modal.remove();
+      if (onDismiss) onDismiss();
+    });
+    modal.appendChild(backdrop);
+    const card = el('div', 'map-modal-card' + (cardClass ? ' ' + cardClass : ''));
+    return { modal: modal, card: card };
   }
 
   function texEl(tag, cls, text) {
@@ -4757,6 +4825,7 @@ function renderDeviceBackupStatus(container) {
     { id: 'mile', label: '里程碑', icon: 'mile', action: 'nav', arg: 'mile', accent: '2' },
     { id: 'stats', label: '统计', icon: 'chart', action: 'nav', arg: 'statistics' },
     { id: 'principle', label: '原理', icon: 'cap', action: 'nav', arg: 'principle' },
+    { id: 'appHelp', label: '帮助', icon: 'help', action: 'nav', arg: 'appHelp' },
     { id: 'settings', label: '设置', icon: 'sliders', action: 'nav', arg: 'settings' }
   ];
 
@@ -4766,6 +4835,7 @@ function renderDeviceBackupStatus(container) {
     if (currentView === 'settings') return 'settings';
     if (currentView === 'statistics') return 'stats';
     if (currentView === 'principle') return 'principle';
+    if (currentView === 'appHelp') return 'appHelp';
     if (currentView === 'mile') return 'mile';
     if (currentView === 'network') return 'network';
     if (currentView === 'bank') return 'cards';
@@ -4777,8 +4847,15 @@ function renderDeviceBackupStatus(container) {
   function highlightShell() {
     const id = shellModuleId();
     document.querySelectorAll('[data-shell]').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-shell') === id);
+      const active = b.getAttribute('data-shell') === id;
+      b.classList.toggle('active', active);
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    const location = document.querySelector('.workspace-location');
+    if (location) {
+      const names = { home: '今日', cards: '学习', wrong: '错题本', network: '知识网络', stats: '统计', act: '行动', mile: '里程碑', principle: '原理', appHelp: '帮助', settings: '设置' };
+      location.textContent = names[id] || '';
+    }
   }
 
   // 渲染二级导航（随一级界面切换）；吸顶定位紧贴 sticky header 下方，
@@ -4788,7 +4865,7 @@ function renderDeviceBackupStatus(container) {
     if (!sub) return;
     sub.innerHTML = '';
     // 主页/设置/原理/里程碑无二级导航（里程碑筛选在页内）
-    if (currentView === 'home' || currentView === 'settings' || currentView === 'principle' || currentView === 'mile' || currentView === 'network') {
+    if (currentView === 'home' || currentView === 'settings' || currentView === 'principle' || currentView === 'appHelp' || currentView === 'mile' || currentView === 'network') {
       sub.style.top = '0px';
       document.documentElement.style.setProperty('--chrome-h', '0px');
       highlightShell();
@@ -4799,7 +4876,7 @@ function renderDeviceBackupStatus(container) {
       ? [['wrong', '重做'], ['wrongQuiz', '自测'], ['wrongBrowse', '浏览'], ['wrongStats', '统计']]
       : currentModule === 'act'
         ? [['actFocus', '专注链'], ['actPlan', '计划'], ['actHabit', '习惯树'], ['actHelp', '帮助']]
-        : [['learn', '学习'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '帮助']];
+        : [['learn', document.documentElement.dataset && document.documentElement.dataset.ui === 'linear' ? '卡片' : '学习'], ['browse', '浏览'], ['quiz', '自测'], ['bank', '题库'], ['statistics', '统计'], ['help', '向导']];
     const icons = currentModule === 'wrong'
       ? { wrong: 'wrong', wrongQuiz: 'pencil', wrongBrowse: 'search', wrongStats: 'chart' }
       : currentModule === 'act'
@@ -4832,7 +4909,43 @@ function renderDeviceBackupStatus(container) {
     }
   }
 
-  // 移动端底部 Dock：ACT 四项（主页/学习/错题/行动）；统计与设置在抽屉
+  // 视口旋转、字体加载和安全区变化都可能改变壳层高度；不必重绘内容。
+  let shellGeometryQueued = false;
+  function syncShellGeometry() {
+    const header = document.querySelector('header');
+    const sub = document.getElementById('subnav');
+    const dock = document.getElementById('dock');
+    const headerH = header ? header.offsetHeight : 0;
+    const hasSubnav = sub && sub.childElementCount > 0;
+    if (sub) sub.style.top = (hasSubnav ? headerH : 0) + 'px';
+    const root = document.documentElement;
+    const chrome = (hasSubnav ? headerH + sub.offsetHeight : 0) + 'px';
+    const dockH = (dock ? dock.offsetHeight : 0) + 'px';
+    if (root.style.getPropertyValue('--chrome-h') !== chrome) root.style.setProperty('--chrome-h', chrome);
+    if (root.style.getPropertyValue('--dock-h') !== dockH) root.style.setProperty('--dock-h', dockH);
+    root.style.setProperty('--app-header-height', headerH + 'px');
+    root.style.setProperty('--app-subnav-height', (hasSubnav ? sub.offsetHeight : 0) + 'px');
+    if (typeof focusReminderEl !== 'undefined' && focusReminderEl && typeof focusReminderPlace === 'function') focusReminderPlace(focusReminderEl);
+  }
+  function queueShellGeometry() {
+    if (shellGeometryQueued) return;
+    shellGeometryQueued = true;
+    requestAnimationFrame(function () {
+      shellGeometryQueued = false;
+      syncShellGeometry();
+    });
+  }
+  function observeShellGeometry() {
+    window.addEventListener('resize', queueShellGeometry);
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(queueShellGeometry);
+      [document.querySelector('header'), document.getElementById('subnav'), document.getElementById('dock')]
+        .forEach(function (node) { if (node) observer.observe(node); });
+    }
+    queueShellGeometry();
+  }
+
+  // 移动端底部 Dock：主页、学习、错题、行动与更多；其他页面归入更多。
   function renderDock() {
     const dock = document.getElementById('dock');
     if (!dock) return;
@@ -4843,16 +4956,24 @@ function renderDeviceBackupStatus(container) {
     }).filter(Boolean).forEach(function (m) {
       const b = el('button', 'dock-btn' + (shellId === m.id ? ' active' : ''));
       b.appendChild(icon(m.icon));
-      b.appendChild(document.createTextNode(m.label));
+      b.appendChild(document.createTextNode(m.id === 'home' && document.documentElement.dataset.ui === 'linear' ? '今日' : m.label));
+      b.setAttribute('data-shell', m.id);
       b.setAttribute('data-action', m.action);
       b.setAttribute('data-arg', m.arg);
       if (m.accent) b.setAttribute('data-accent', m.accent);
       dock.appendChild(b);
     });
+    // 非底栏页面归入「更多」，保留当前导航位置并可打开完整菜单。
+    const moreActive = ['home', 'cards', 'wrong', 'act'].indexOf(shellId) < 0;
+    const more = el('button', 'dock-btn' + (moreActive ? ' active' : ''));
+    more.type = 'button'; more.setAttribute('data-dock-more', '');
+    more.setAttribute('aria-label', '更多导航');
+    if (moreActive) more.setAttribute('aria-current', 'true');
+    more.appendChild(icon('more')); more.appendChild(document.createTextNode('更多'));
+    more.addEventListener('click', function () { openDrawer(); });
+    dock.appendChild(more);
     // 实测 Dock 高度写入 CSS 变量：吸附评分栏贴着 Dock 顶对齐（无缝、不留缝、不遮挡）
-    requestAnimationFrame(function () {
-      document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px');
-    });
+    queueShellGeometry();
     highlightShell();
   }
 
@@ -4873,6 +4994,7 @@ function renderDeviceBackupStatus(container) {
     else if (currentView === 'bank') renderBank();
     else if (currentView === 'statistics') renderStatistics();
     else if (currentView === 'help') renderHelp();
+    else if (currentView === 'appHelp') renderAppHelp();
     else if (currentView === 'wrong') renderWrongLearn();
     else if (currentView === 'wrongBrowse') renderWrongBrowse();
     else if (currentView === 'wrongStats') renderWrongStats();
@@ -4887,6 +5009,7 @@ function renderDeviceBackupStatus(container) {
     });
     const homeBtn = document.getElementById('homeBtn');
     if (homeBtn) homeBtn.classList.toggle('active', currentView === 'home');
+    if (typeof simplifyExplanations === 'function') simplifyExplanations(app);
     renderSubnav();
     renderDock();
     const vf = el('div', 'app-version');
@@ -4899,7 +5022,7 @@ function renderDeviceBackupStatus(container) {
 
   // T190 第 6 条：更上方那条「今天已学习 x 张」也是可勾选的数据标签。
   // 学习页与错题页共用同一份清单与同一份全局偏好（statsTagOn），选项比旧版多一倍。
-  function statsTagText(key) {
+  function statsTagValues() {
     const s = stats();
     const t = todayStr();
     const counts = (DB.log && DB.log.counts && DB.log.counts[t]) || {};
@@ -4908,7 +5031,7 @@ function renderDeviceBackupStatus(container) {
     const map = {
       todayReviewed: '今天已学习 ' + todayReviewed() + ' 张',
       todayNew: '今日新学 ' + DATA.filter(function (f) { return card(f.id).firstLearn === t; }).length + ' 张',
-      todayMin: '今日已学 ' + todayStudyMin() + ' 分钟',
+      todayMin: '今日前台 ' + todayStudyMin() + ' 分钟',
       due: '待复习 ' + s.due + ' 张',
       incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
       total: '总计 ' + s.total,
@@ -4927,24 +5050,94 @@ function renderDeviceBackupStatus(container) {
         : 0) + '%',
       wrongTotal: '错题总计 ' + wrongAll.length + ' 道'
     };
-    return map[key] || '';
+    return map;
   }
 
-  function statsBar() {
-    const bar = el('div', 'stats-bar');
-    statsTagsShown().forEach(function (key) {
-      const text = statsTagText(key);
-      if (text) bar.appendChild(el('span', 'stat', text));
+  function statsTagText(key) { return statsTagValues()[key] || ''; }
+
+  // 精简视觉标签保留完整说明供读屏和悬停；所有值仍由同一快照生成。
+  const STATS_METRIC_VIEW = {
+    todayReviewed: ['check', '今日已学', '今天已学习'], todayNew: ['plus', '今日新学', '今日新学'],
+    todayMin: ['clock', '前台时长', '今日前台'], due: ['clock', '待复习', '待复习'],
+    incompleteNew: ['refresh', '学习中新卡', '未学完新卡'], total: ['layers', '卡片总数', '总计'],
+    active: ['star', '重点总/剩', '重点队列'], avg: ['chart', '平均掌握', '平均掌握'],
+    graduated: ['check', '已稳固', '已稳固'], freshNew: ['deck', '未学新卡', '未学新卡'],
+    goal: ['calendar', '距目标', '距目标'], lapses: ['refresh', '累计遗忘', '累计遗忘'],
+    todayWrong: ['check', '今日错题', '今日重做错题'], wrongDue: ['wrong', '到期错题', '到期错题'],
+    wrongAvg: ['chart', '错题掌握', '错题平均掌握'], wrongTotal: ['layers', '错题总数', '错题总计']
+  };
+  function updateStatsScrollControls() {
+    document.querySelectorAll('.stats-bar').forEach(function (bar) {
+      const track = bar.querySelector('.stats-track'); const next = bar.querySelector('.stats-scroll-next');
+      if (!track || !next) return;
+      const overflow = track.scrollWidth > track.clientWidth + 1;
+      next.hidden = !overflow;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      track.classList.toggle('has-more', overflow && !atEnd);
+      track.classList.toggle('has-before', overflow && track.scrollLeft > 1);
+      const label = atEnd ? '回到数据开头' : '查看更多数据';
+      next.setAttribute('aria-label', label); next.setAttribute('title', label);
+      next.classList.toggle('is-end', atEnd);
     });
-    // 数据条自己也是「界面与外观」的一部分：留一个齿轮直达对应设置。
-    const cfg = el('button', 'icon-btn stats-bar-config');
-    cfg.setAttribute('data-action', 'statstagcfg');
-    cfg.setAttribute('title', '自定义这条数据条显示哪些数据');
-    cfg.setAttribute('aria-label', '自定义顶部数据标签');
-    cfg.appendChild(icon('sliders'));
-    bar.appendChild(cfg);
+  }
+  window.addEventListener('resize', updateStatsScrollControls);
+  function renderStatsBar(keys) {
+    const bar = el('div', 'stats-bar');
+    const track = el('div', 'stats-track');
+    track.setAttribute('role', 'region');
+    track.setAttribute('aria-label', '学习数据，可横向滚动查看');
+    track.tabIndex = 0;
+    const values = statsTagValues();
+    let page = null; let pageSize = 0; let metricCount = 0;
+    keys.forEach(function (key) {
+      const text = values[key]; const spec = STATS_METRIC_VIEW[key];
+      if (!text || !spec) return;
+      let value = text.slice(spec[2].length).trim();
+      if (key === 'active') value = activeIdsForUI.length + ' / ' + activeStudyCount();
+      const item = el('span', 'stat');
+      item.setAttribute('data-stat-key', key); item.setAttribute('title', text);
+      item.setAttribute('role', 'group'); item.setAttribute('aria-label', text);
+      const mark = el('span', 'stat-icon'); mark.appendChild(icon(spec[0])); item.appendChild(mark);
+      const info = el('span', 'stat-info');
+      info.appendChild(el('span', 'stat-label', spec[1]));
+      info.appendChild(el('strong', 'stat-value', value));
+      item.appendChild(info);
+      if (!page || pageSize === 4) {
+        page = el('div', 'stats-page'); track.appendChild(page); pageSize = 0;
+      }
+      page.appendChild(item); pageSize++; metricCount++;
+    });
+    bar.classList.toggle('is-compact', metricCount <= 2);
+    bar.setAttribute('data-count', String(metricCount));
+    if (!metricCount) bar.hidden = true;
+    bar.appendChild(track);
+    const next = el('button', 'icon-btn stats-scroll-next'); next.type = 'button';
+    next.hidden = true; next.setAttribute('aria-label', '查看更多数据'); next.setAttribute('title', '查看更多数据');
+    next.appendChild(icon('chevron'));
+    next.addEventListener('click', function () {
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else track.scrollBy({ left: Math.max(80, track.clientWidth * .8), behavior: 'smooth' });
+    });
+    track.addEventListener('scroll', updateStatsScrollControls, { passive: true });
+    track.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        track.scrollBy({ left: (event.key === 'ArrowRight' ? 1 : -1) * track.clientWidth, behavior: 'smooth' });
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        track.scrollTo({ left: event.key === 'Home' ? 0 : track.scrollWidth, behavior: 'smooth' });
+      }
+    });
+    bar.appendChild(next); requestAnimationFrame(updateStatsScrollControls);
+    if (document.documentElement.dataset.ui !== 'linear') {
+      const cfg = el('button', 'icon-btn stats-bar-config');
+      cfg.setAttribute('data-action', 'statstagcfg'); cfg.setAttribute('title', '自定义顶部数据标签');
+      cfg.setAttribute('aria-label', '自定义顶部数据标签'); cfg.appendChild(icon('sliders'));
+      bar.appendChild(cfg);
+    }
     return bar;
   }
+  function statsBar() { return renderStatsBar(statsTagsShown()); }
 
   // ---------------- T181 试点：本地提取信号 ----------------
   // C9 裁定「新增状态首版只落本地」：云同步载荷是整份 DB，写进 DB.cards / DB.wrongs
@@ -6107,6 +6300,7 @@ function renderDeviceBackupStatus(container) {
     if (!f) return;
     const ov = (DB.cardOverrides && DB.cardOverrides[id]) || {};
     const meta = metaOf(id);
+    const computedStar = typeof importanceStarOf === 'function' ? importanceStarOf(id, currentSubjectId) : 0;
 
     const modal = el('div', 'map-modal');
     const backdrop = el('div', 'map-modal-backdrop');
@@ -6143,10 +6337,11 @@ function renderDeviceBackupStatus(container) {
       const opt = document.createElement('option');
       opt.value = String(n);
       opt.textContent = '★'.repeat(n);
-      if (n === (meta[0] || 3)) opt.selected = true;
+      if (n === (computedStar || meta[0] || 3)) opt.selected = true;
       starSel.appendChild(opt);
     });
-    box.appendChild(wrongField('重要度', starSel));
+    starSel.disabled = !!computedStar;
+    box.appendChild(wrongField(computedStar ? '重要度（按内容库计算）' : '备用星标（暂无计算结果）', starSel));
 
     const hiddenCb = el('input', 'chk');
     hiddenCb.type = 'checkbox';
@@ -6161,7 +6356,7 @@ function renderDeviceBackupStatus(container) {
     save.addEventListener('click', function () {
       saveCardOverride(id, {
         title: title.value, front: front.value, back: back.value,
-        cat: catSel.value, star: Number(starSel.value),
+        cat: catSel.value, star: computedStar ? ov.star : Number(starSel.value),
         hidden: hiddenCb.checked
       });
       closeEditModal();
@@ -6329,7 +6524,7 @@ function renderDeviceBackupStatus(container) {
     const f = DATA.find(function (x) { return x.id === id; });
     const reviewed = pos < frontier;
     const q = currentTask(id, f);
-    const wrap = el('div', 'learn-wrap');
+    const wrap = el('div', 'learn-wrap knowledge-card-view');
 
     // ===== T189 第 3 条：卡面上方拆成「数据标签」与「图标操作」两栏 =====
     // 左边只放用户勾选的数据，右边一律线稿图标；文字退到 title / aria-label / 屏幕阅读器。
@@ -6392,6 +6587,31 @@ function renderDeviceBackupStatus(container) {
     cfgBtn.appendChild(icon('sliders'));
     cfgBtn.appendChild(el('span', 'sr-only', '数据标签'));
     acts.appendChild(cfgBtn);
+    if (document.documentElement.dataset.ui === 'linear') {
+      const more = el('details', 'learn-more');
+      const trigger = el('summary', 'icon-btn learn-more-trigger');
+      trigger.setAttribute('aria-label', '卡片更多操作'); trigger.setAttribute('title', '更多操作'); trigger.appendChild(icon('more'));
+      more.appendChild(trigger);
+      const menu = el('div', 'learn-more-menu');
+      const editMore = el('button', 'icon-btn learn-more-item'); editMore.type = 'button';
+      editMore.appendChild(icon('pencil')); editMore.appendChild(el('span', null, '编辑卡片'));
+      editMore.addEventListener('click', function () { more.open = false; openCardEdit(id); }); menu.appendChild(editMore);
+      const cfgMore = el('button', 'icon-btn learn-more-item'); cfgMore.type = 'button';
+      cfgMore.appendChild(icon('sliders')); cfgMore.appendChild(el('span', null, '卡面数据标签'));
+      cfgMore.setAttribute('data-action', 'badgecfg'); menu.appendChild(cfgMore);
+      const statsMore = el('button', 'icon-btn learn-more-item'); statsMore.type = 'button';
+      statsMore.appendChild(icon('chart')); statsMore.appendChild(el('span', null, '顶部数据标签'));
+      statsMore.setAttribute('data-action', 'statstagcfg'); menu.appendChild(statsMore);
+      const addMore = el('button', 'icon-btn learn-more-item'); addMore.type = 'button';
+      addMore.appendChild(icon('plus')); addMore.appendChild(el('span', null, '录入知识点'));
+      addMore.addEventListener('click', function () { more.open = false; openCardInput(); }); menu.appendChild(addMore);
+      const queueMore = el('button', 'icon-btn learn-more-item'); queueMore.type = 'button';
+      queueMore.appendChild(icon('refresh')); queueMore.appendChild(el('span', null, '重排队列'));
+      queueMore.addEventListener('click', function () { more.open = false; rebuildQueue(); }); menu.appendChild(queueMore);
+      more.appendChild(menu);
+      more.addEventListener('keydown', function (e) { if (e.key === 'Escape' && more.open) { e.preventDefault(); e.stopPropagation(); more.open = false; trigger.focus(); } });
+      acts.appendChild(more);
+    }
     top.appendChild(acts);
     wrap.appendChild(top);
 
@@ -6444,8 +6664,12 @@ function renderDeviceBackupStatus(container) {
     // 卡片正面不再渲染「先独立回忆，再点『显示答案』…」提示（按用户要求删除）。
     // 已复习卡片的状态说明仍保留 —— 那是「答案已展示，点『回到当前卡片』继续」这类操作指引。
     if (reviewed) {
-      cardEl.appendChild(el('div', 'hint muted',
-        pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。'));
+      const feedback = pendingAdvance
+        ? '已记录' + (lastRatingUndo && lastRatingUndo.id === id ? ' · ' + ['再来一次', '困难', '良好', '简单'][lastRatingUndo.rating] : '')
+          + (lastMasteryDelta == null ? '' : '　' + masteryDeltaText()) + ' · ' + fmtPreview(Math.max(0, st.due - Date.now())) + '后再复习'
+        : '这是已复习过的卡片，点「回到当前卡片」继续。';
+      cardEl.appendChild(el('div', 'hint muted', document.documentElement.dataset.ui === 'linear' ? feedback
+        : (pendingAdvance ? masteryDeltaText() + '，' + scheduleText(st) + '，点击「下一张」继续。' : '这是你已复习过的卡片（答案已展示），点「回到当前卡片」继续。')));
     }
 
     // 笔记模块置于真题/相关知识点模块之前
@@ -6462,12 +6686,20 @@ function renderDeviceBackupStatus(container) {
       notesTimer = setTimeout(saveDB, 400);
     });
     notesBox.appendChild(notes);
-    cardEl.appendChild(notesBox);
-
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
-    if (extras) cardEl.appendChild(extras);
-
-    cardEl.appendChild(memoryBox(id, reviewed ? '' : ' hidden'));
+    const memory = memoryBox(id, reviewed ? '' : ' hidden');
+    if (document.documentElement.dataset.ui === 'linear') {
+      const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
+      support.appendChild(el('summary', null, '笔记与关联资料'));
+      support.appendChild(notesBox);
+      if (extras) support.appendChild(extras);
+      support.appendChild(memory);
+      cardEl.appendChild(support);
+    } else {
+      cardEl.appendChild(notesBox);
+      if (extras) cardEl.appendChild(extras);
+      cardEl.appendChild(memory);
+    }
 
     wrap.appendChild(cardEl);
 
@@ -6477,7 +6709,7 @@ function renderDeviceBackupStatus(container) {
       back.setAttribute('data-action', 'goback');
       nav.appendChild(back);
     }
-    if (reviewed && lastRatingUndo) {
+    if (reviewed && lastRatingUndo && lastRatingUndo.id === id) {
       const undo = el('button', 'btn small', '↩ 撤销评分');
       undo.setAttribute('data-action', 'undo');
       nav.appendChild(undo);
@@ -6504,7 +6736,9 @@ function renderDeviceBackupStatus(container) {
         b.setAttribute('data-arg', String(r));
         b.setAttribute('title', sub + ' · 下次约 ' + prev);
         b.setAttribute('aria-label', label + '：' + sub + '，下次约 ' + prev);
-        b.appendChild(el('span', null, label));
+        const rateLabel = el('span', 'rate-label');
+        if (document.documentElement.dataset.ui === 'linear') rateLabel.appendChild(el('span', 'rate-key', String(r + 1)));
+        rateLabel.appendChild(document.createTextNode(label)); b.appendChild(rateLabel);
         b.appendChild(el('small', 'rate-prev', prev));
         rating.appendChild(b);
       };
@@ -6536,6 +6770,8 @@ function renderDeviceBackupStatus(container) {
     if (hintEl) hintEl.classList.remove('hidden');
     const nb = app.querySelector('.notes-box');
     if (nb) nb.classList.remove('hidden');
+    const support = app.querySelector('.learn-support');
+    if (support) support.classList.remove('hidden');
     const mem = app.querySelector('.memory-box');
     if (mem) mem.classList.remove('hidden');
     app.querySelector('.controls').classList.add('hidden');
@@ -6558,6 +6794,7 @@ function renderDeviceBackupStatus(container) {
     // 撤销快照：卡片状态 + 今日统计计数，供评分后单步回退
     lastRatingUndo = {
       id: id,
+      rating: r,
       card: JSON.parse(JSON.stringify(card(id))),
       dailyBefore: (DB.log && DB.log.daily && DB.log.daily[todayStr()]) || 0,
       detailBefore: (DB.log && DB.log.detail && DB.log.detail[todayStr()] && DB.log.detail[todayStr()][id]) || 0
@@ -7007,32 +7244,9 @@ function renderDeviceBackupStatus(container) {
   // 错题重做页统计条：T190 第 6 条，与学习页共用同一份可勾选数据标签。
   // 只显示与错题有关的那些项；用户没勾就一项都不显示，齿轮仍可直达设置。
   function wrongStatsBar() {
-    const bar = el('div', 'stats-bar');
-    const keys = ['wrongDue', 'todayWrong', 'wrongAvg', 'wrongTotal'].filter(statsTagOn);
-    keys.forEach(function (key) {
-      const text = statsTagText(key);
-      if (text) bar.appendChild(el('span', 'stat', text));
-    });
-    // 兼容旧版口径：未勾选错题专属项时，仍给出最基本的四项，避免数据条空白。
-    if (!keys.length) {
-      const now = Date.now();
-      const all = Object.keys(DB.wrongs || {});
-      const dueN = all.filter(function (wid) { const w = DB.wrongs[wid]; return w.state === 'review' && w.due <= now; }).length;
-      const t = todayStr();
-      const doneToday = (DB.log && DB.log.counts && DB.log.counts[t] && DB.log.counts[t].w) || 0;
-      const mSum = all.reduce(function (a, wid) { return a + wrongMastery(wid).pct; }, 0);
-      bar.appendChild(el('span', 'stat', '待重做 ' + dueN + ' 张'));
-      bar.appendChild(el('span', 'stat', '今日已重做 ' + doneToday + ' 张'));
-      bar.appendChild(el('span', 'stat', '平均掌握 ' + (all.length ? Math.round(mSum / all.length) : 0) + '%'));
-      bar.appendChild(el('span', 'stat', '总计 ' + all.length));
-    }
-    const cfg = el('button', 'icon-btn stats-bar-config');
-    cfg.setAttribute('data-action', 'statstagcfg');
-    cfg.setAttribute('title', '自定义这条数据条显示哪些数据');
-    cfg.setAttribute('aria-label', '自定义顶部数据标签');
-    cfg.appendChild(icon('sliders'));
-    bar.appendChild(cfg);
-    return bar;
+    const allowed = ['wrongDue', 'todayWrong', 'wrongAvg', 'wrongTotal'];
+    const selected = allowed.filter(statsTagOn);
+    return renderStatsBar(selected.length ? selected : allowed);
   }
 
   function buildWrongSession() {
@@ -7063,7 +7277,7 @@ function renderDeviceBackupStatus(container) {
     wrongBankIndex = null;
     const app = document.getElementById('app');
     const total = Object.keys(DB.wrongs || {}).length;
-    const tb = el('div', 'learn-top');
+    const tb = el('div', 'learn-top wrong-toolbar');
     // 左上角：移动端首屏即可点到（t28；热区由 style.css 的 `.learn-top .btn.small` 统一给出，不再内联）
     const add = el('button', 'btn small primary');
     add.appendChild(icon('plus'));
@@ -7146,7 +7360,7 @@ function renderDeviceBackupStatus(container) {
     const w = DB.wrongs[wid];
     const reviewed = wrongPos < wrongFrontier;
     const view = wrongPhaseView(wrongPhase, reviewed);
-    const wrap = el('div', 'learn-wrap');
+    const wrap = el('div', 'learn-wrap wrong-learn');
 
     const top = el('div', 'learn-top');
     top.appendChild(el('span', 'badge', '错题'));
@@ -7470,7 +7684,7 @@ function renderDeviceBackupStatus(container) {
     wrongBankIndex = null;
     const app = document.getElementById('app');
     const ids = Object.keys(DB.wrongs || {});
-    const tb = el('div', 'learn-top');
+    const tb = el('div', 'learn-top wrong-toolbar');
     // 左上角：与重做视图同款（t28；热区同上，由 style.css 统一，不再内联）
     const add = el('button', 'btn small primary');
     add.appendChild(icon('plus'));
@@ -7489,7 +7703,7 @@ function renderDeviceBackupStatus(container) {
       return;
     }
 
-    const list = el('div', 'browse-list');
+    const list = el('div', 'browse-list wrong-list');
     ids.forEach(function (wid) {
       const w = DB.wrongs[wid];
       const m = wrongMastery(wid);
@@ -7589,8 +7803,8 @@ function renderDeviceBackupStatus(container) {
 
   function renderWrongStats() {
     const app = document.getElementById('app');
-    const wrap = el('div', 'principles-wrap');
-    wrap.appendChild(el('h2', null, '错题统计'));
+    const wrap = el('div', 'principles-wrap stats-view wrong-stats-view');
+    wrap.appendChild(el('h2', 'workspace-title', '错题统计'));
 
     const ids = Object.keys(DB.wrongs || {});
     if (!ids.length) {
@@ -7794,16 +8008,150 @@ function renderDeviceBackupStatus(container) {
 
   // ===== END TESTABLE wrong linkage helpers =====
 
-  // ---------------- 帮助栏目：本科目的指导与答疑文章（检索用，不参与学习调度） ----------------
+  // ---------------- 学科向导与应用帮助：均不参与学习调度 ----------------
   let helpState = { open: {} };
+  let appHelpState = { selected: 'help-start', query: '' };
+  const appHelpExtra = {};
+
+  function openAppHelp(id) {
+    appHelpState.selected = id || 'help-start'; appHelpState.query = '';
+    currentView = 'appHelp';
+    if (typeof closeDrawer === 'function') closeDrawer();
+    renderApp();
+  }
+
+  function helpTopic(id) {
+    const list = (window.ATHENA_HELP && window.ATHENA_HELP.topics) || [];
+    return list.find(function (t) { return t.id === id; }) || list[0];
+  }
+
+  function contextHelp(id, text) {
+    const topic = helpTopic(id);
+    const box = el('details', 'context-help');
+    const trigger = el('summary', 'context-help-trigger', '?');
+    trigger.setAttribute('aria-label', '了解' + (topic ? topic.title : '此项'));
+    box.appendChild(trigger);
+    const panel = el('div', 'context-help-popover');
+    panel.setAttribute('role', 'group');
+    panel.appendChild(el('strong', null, topic ? topic.title : '说明'));
+    const brief = text || (topic && topic.summary) || '';
+    panel.appendChild(el('p', null, brief.length > 110 ? brief.slice(0, 107) + '…' : brief));
+    const more = el('button', 'context-help-more', '更多'); more.type = 'button';
+    more.addEventListener('click', function () { openAppHelp(id); }); panel.appendChild(more);
+    box.appendChild(panel);
+    box.addEventListener('toggle', function () {
+      if (box.open) {
+        document.querySelectorAll('details.context-help[open]').forEach(function (other) { if (other !== box) other.open = false; });
+        const r = trigger.getBoundingClientRect();
+        const width = Math.min(320, window.innerWidth - 24);
+        panel.style.width = width + 'px';
+        panel.style.left = Math.max(12, Math.min(window.innerWidth - width - 12, r.left)) + 'px';
+        const height = panel.getBoundingClientRect().height;
+        panel.style.top = Math.max(12, Math.min(window.innerHeight - height - 12, r.bottom + 8)) + 'px';
+      }
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.open) { e.preventDefault(); e.stopPropagation(); box.open = false; trigger.focus(); } });
+    return box;
+  }
+
+  if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.context-help[open]').forEach(function (box) { if (!box.contains(e.target)) box.open = false; });
+  });
+
+  function helpTopicForView() {
+    if (currentView === 'settings') {
+      const tab = (typeof renderSettings === 'function' && renderSettings._tab) || 'study';
+      return tab === 'act' ? 'm-act' : tab === 'data' ? 'help-backup' : tab === 'study' ? 'help-study-settings' : 'help-display';
+    }
+    const map = { learn:'m-learn', browse:'m-learn', quiz:'m-quiz', bank:'m-bank', statistics:'m-stats', wrong:'m-wrong', wrongBrowse:'m-wrong', wrongStats:'m-wrong', network:'m-net', actFocus:'ctdp', actPlan:'m-act', actHabit:'rsip', settings:'help-display', home:'help-start', mile:'m-act' };
+    return map[currentView] || 'help-start';
+  }
+
+  // 长篇操作说明收进就近问号；状态、错误、风险和必须作出的决定仍直接显示。
+  function simplifyExplanations(root) {
+    if (!root || currentView === 'appHelp' || currentView === 'help' || currentView === 'principle') return;
+    root.querySelectorAll('p.muted, .act-hint').forEach(function (p) {
+      const text = p.textContent.trim();
+      if (text.length < 60 || p.querySelector('button,a,input,select,textarea') || /^全部历史|^当前|^今日|^目标日期/.test(text) || /失败|无法|错误|异常|警告|风险|覆盖|不可撤销|删除|清空|请确认|尚无|暂无|没有|加载中|未完成|剩余|不支持/.test(text)) return;
+      const id = /备份|恢复|导入|导出|同步/.test(text) ? 'help-backup'
+        : /预测|未来负载/.test(text) ? 'help-forecast'
+        : /习惯树|内化|入树/.test(text) ? 'rsip'
+        : /专注链|预约窗/.test(text) ? 'ctdp'
+        : /初学建构|学习路径/.test(text) ? 'help-path'
+        : /掌握度|稳定性|可提取|FSRS/.test(text) ? 'help-memory' : helpTopicForView();
+      const list = appHelpExtra[id] || (appHelpExtra[id] = []);
+      if (list.indexOf(text) < 0) list.push(text);
+      const previous = p.previousElementSibling;
+      if (previous && /^H[2-4]$/.test(previous.tagName)) { previous.appendChild(contextHelp(id, text)); p.remove(); }
+      else { const row = el('div', 'inline-explanation'); row.appendChild(contextHelp(id, text)); p.replaceWith(row); }
+    });
+  }
+
+  function renderAppHelp() {
+    const app = document.getElementById('app');
+    const wrap = el('div', 'app-help-wrap');
+    wrap.appendChild(el('h2', 'workspace-title', '帮助导航'));
+    const search = el('input', 'search app-help-search'); search.type = 'search'; search.placeholder = '搜索使用方法与机制'; search.value = appHelpState.query;
+    wrap.appendChild(search);
+    const layout = el('div', 'app-help-layout');
+    const directory = el('select', 'app-help-directory'); directory.setAttribute('aria-label', '帮助目录');
+    const detail = el('article', 'app-help-detail');
+    layout.appendChild(directory); layout.appendChild(detail); wrap.appendChild(layout);
+    function draw() {
+      directory.innerHTML = ''; detail.innerHTML = '';
+      const query = appHelpState.query.trim().toLowerCase();
+      const topics = ((window.ATHENA_HELP && window.ATHENA_HELP.topics) || []).filter(function (t) { return !query || [t.title,t.summary,(t.points || []).join(' '),(appHelpExtra[t.id] || []).join(' ')].join(' ').toLowerCase().indexOf(query) >= 0; });
+      detail.classList.toggle('app-help-empty', !topics.length);
+      if (!topics.length) {
+        const empty = el('option', null, '没有匹配的帮助条目'); empty.value = ''; directory.appendChild(empty); directory.disabled = true;
+        const illustration = el('img', 'app-help-illustration'); illustration.src = 'assets/empty-help-search.png'; illustration.alt = ''; illustration.loading = 'lazy'; detail.appendChild(illustration);
+        detail.appendChild(el('p', 'muted', '没有匹配的帮助条目。')); return;
+      }
+      directory.disabled = false;
+      if (!topics.some(function (t) { return t.id === appHelpState.selected; })) appHelpState.selected = topics[0].id;
+      topics.forEach(function (t) {
+        const option = el('option', null, t.title); option.value = t.id; directory.appendChild(option);
+      });
+      directory.value = appHelpState.selected;
+      const topic = topics.find(function (t) { return t.id === appHelpState.selected; });
+      detail.appendChild(el('h3', null, topic.title)); detail.appendChild(el('p', 'app-help-summary', topic.summary));
+      const points = el('ul', 'app-help-points'); (topic.points || []).forEach(function (p) { points.appendChild(el('li', null, p)); }); detail.appendChild(points);
+      const extras = appHelpExtra[topic.id] || [];
+      if (extras.length) { const more = el('details', 'app-help-supplement'); more.appendChild(el('summary', null, '页面补充说明')); extras.forEach(function (t) { more.appendChild(el('p', null, t)); }); detail.appendChild(more); }
+      if (topic.id === 'm-act' && typeof renderActHelp === 'function') {
+        const actionGuide = el('details', 'app-help-supplement'); actionGuide.appendChild(el('summary', null, '行动模块详细步骤'));
+        const content = el('div', 'act-help-content'); renderActHelp(content); actionGuide.appendChild(content); detail.appendChild(actionGuide);
+      }
+      if (topic.features && topic.features.length) {
+        const actions = el('div', 'chips app-help-actions');
+        topic.features.forEach(function (f) { if (!f.nav || f.nav === 'actHelp') return; const b=el('button','chip',f.label); b.type='button'; b.setAttribute('data-action','nav'); b.setAttribute('data-arg',f.nav); actions.appendChild(b); });
+        detail.appendChild(actions);
+      }
+    }
+    directory.addEventListener('change', function () { appHelpState.selected = directory.value; draw(); });
+    search.addEventListener('input', function () { appHelpState.query = search.value; draw(); });
+    draw(); app.appendChild(wrap);
+  }
 
   function renderHelp() {
     if (!helpState.open) helpState.open = {};
+    if (helpState.subject !== currentSubjectId) { helpState.subject = currentSubjectId; helpState.q = ''; helpState.open = {}; }
     const app = document.getElementById('app');
     app.innerHTML = ''; // 搜索/展开会直接重入本函数：先清容器，避免 DOM 叠加
     const wrap = el('div', 'help-wrap');
-    wrap.appendChild(el('h2', null, '帮助 · ' + (BASE_SUBJ ? BASE_SUBJ.name : '')));
-    wrap.appendChild(el('p', 'muted', '本科目的学习方法、环境准备与常见疑问——供检索查阅，不进入学习队列与统计。'));
+    wrap.appendChild(el('h2', 'workspace-title', '学科向导 · ' + (BASE_SUBJ ? BASE_SUBJ.name : '')));
+    const guide = window.ATHENA_GUIDES && window.ATHENA_GUIDES.subjects[currentSubjectId];
+    if (guide) {
+      const guideGrid = el('div', 'subject-guide-grid');
+      [['前备知识','prerequisites'],['如何起步','start'],['学习路径','path'],['推荐方法','method'],['常见误区与注意事项','pitfalls'],['考试类型与分值','exam']].forEach(function (pair) {
+        if (!guide[pair[1]]) return;
+        const section = el('section', 'subject-guide-section'); section.appendChild(el('h3', null, pair[0])); section.appendChild(el('p', null, guide[pair[1]])); guideGrid.appendChild(section);
+      });
+      const refs = el('section', 'subject-guide-section'); refs.appendChild(el('h3', null, '推荐书籍与课程'));
+      (guide.books || []).forEach(function (title) { refs.appendChild(el('div', 'subject-guide-book', title)); });
+      (guide.resources || []).forEach(function (r) { const a = el('a', 'subject-guide-resource', r.title); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; refs.appendChild(a); });
+      guideGrid.appendChild(refs); wrap.appendChild(guideGrid);
+    } else wrap.appendChild(el('p', 'muted', '本学科的向导尚未配置。'));
 
     const search = el('input', 'help-search');
     search.type = 'search';
@@ -7811,19 +8159,19 @@ function renderDeviceBackupStatus(container) {
     search.value = helpState.q || '';
     search.addEventListener('input', function () {
       helpState.q = search.value;
-      renderHelp();
+      renderApp();
       const box = document.querySelector('.help-search');
       if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
     });
     wrap.appendChild(search);
 
-    const arts = (BASE_SUBJ && BASE_SUBJ.HELP) || [];
+    const arts = ((BASE_SUBJ && BASE_SUBJ.HELP) || []).filter(function (a) { return !/朗读.*按钮|本科目卡片怎么用/.test(a.title); });
     const q = (helpState.q || '').trim().toLowerCase();
     const list = arts.filter(function (a) {
       return !q || a.title.toLowerCase().indexOf(q) !== -1 || String(a.body).toLowerCase().indexOf(q) !== -1;
     });
     if (!arts.length) {
-      wrap.appendChild(el('p', 'muted', '本学科暂无帮助文章。'));
+      search.classList.add('hidden');
     } else if (!list.length) {
       wrap.appendChild(el('p', 'muted', '没有匹配「' + helpState.q + '」的文章。'));
     }
@@ -7835,7 +8183,7 @@ function renderDeviceBackupStatus(container) {
       head.appendChild(el('span', 'help-arrow', helpState.open[a.id] ? '▾' : '▸'));
       head.addEventListener('click', function () {
         helpState.open[a.id] = !helpState.open[a.id];
-        renderHelp();
+        renderApp();
       });
       item.appendChild(head);
       if (helpState.open[a.id]) {
@@ -10086,7 +10434,7 @@ function bankOpenFromWrong(q) {
 // 题库没有页内学科选择器，切学科只能走顶部全局选择器，这里把它指出来。
 function bankSubjectEmpty() {
   var labels = [];
-  var ids = bankAvailableSubjects();
+  var ids = BANK_SUBJECT_ORDER;
   for (var i = 0; i < ids.length; i++) {
     labels.push((BANK_SUBJECT_META[ids[i]] || {}).label || ids[i]);
   }
@@ -10095,29 +10443,34 @@ function bankSubjectEmpty() {
 }
 
 // T180：题库数据按需加载 —— 三个 bank 文件共 2.06 MB，index.html 已移出首屏。
-// 首次进入题库视图时并行注入三个脚本；sw.js 预缓存清单仍含这三个文件，离线从缓存读。
-// onload / onerror 都计入完成，且只尝试一次：某个文件缺失时不会反复注入造成死循环，
-// 由下方原有空态接手，不会把界面卡在「加载中」。
+// 进入题库时并行加载尚缺的脚本；失败显示重试入口，不自动循环请求。
 var bankLoadAttempted = false;
+var bankLoadPending = false;
+var bankLoadFailed = {};
+var bankListScrollY = 0;
 function bankEnsureData(onDone) {
-  if (typeof document === 'undefined' || bankLoadAttempted) return false;
+  if (typeof document === 'undefined' || bankLoadAttempted || bankLoadPending) return false;
   bankLoadAttempted = true;
-  var left = BANK_SUBJECT_ORDER.length;
+  bankLoadPending = true;
+  var missing = BANK_SUBJECT_ORDER.filter(function (sid) { return !bankData(sid); });
+  var left = missing.length;
   var settled = false;
+  if (!left) { bankLoadPending = false; if (onDone) onDone(); return false; }
   var finish = function () {
     left -= 1;
     if (left > 0 || settled) return;
     settled = true;
+    bankLoadPending = false;
     try { onDone(); } catch (e) {}
   };
-  for (var i = 0; i < BANK_SUBJECT_ORDER.length; i++) {
+  missing.forEach(function (sid) {
     var s = document.createElement('script');
-    s.src = 'data/bank_' + BANK_SUBJECT_ORDER[i] + '.js';
+    s.src = 'data/bank_' + sid + '.js';
     s.async = true;
-    s.onload = finish;
-    s.onerror = finish;
+    s.onload = function () { delete bankLoadFailed[sid]; finish(); };
+    s.onerror = function () { bankLoadFailed[sid] = true; finish(); };
     document.head.appendChild(s);
-  }
+  });
   return true;
 }
 
@@ -10226,19 +10579,27 @@ function renderBank() {
   // 每次重渲染都重建筛选控件，旧弹层节点已随 innerHTML 丢弃，展开态同步归零
   bankSelectOpen = null;
   var available = bankAvailableSubjects();
-  if (!available.length && !bankLoadAttempted) {
+  var sid = bankCurrentSubjectId();
+  if (sid && !bankData(sid) && !bankLoadAttempted) {
     // 三个脚本并行拉取；完成后由 renderApp 按当前视图重渲染（若用户已切走也不会强制回题库）
     bankEnsureData(function () { renderApp(); });
     app.appendChild(el('div', 'bank-empty', '题库数据加载中…'));
     return app;
   }
-  if (!available.length) {
-    var empty = el('div', 'bank-empty', '题库数据未加载（data/bank_*.js）。');
+  if (sid && !bankData(sid) && bankLoadPending) {
+    app.appendChild(el('div', 'bank-empty', '题库数据加载中…'));
+    return app;
+  }
+  if (sid && !bankData(sid)) {
+    var empty = el('div', 'bank-empty bank-load-error');
+    empty.appendChild(el('p', null, '题库加载失败，请检查网络后重试。'));
+    var retry = el('button', 'btn', '重新加载题库'); retry.type = 'button';
+    retry.setAttribute('data-action', 'bankRetry'); empty.appendChild(retry);
     app.appendChild(empty);
     return app;
   }
   // 学科范围恒等于全局学科选择器：三科外不出筛选区，也不残留上一科的题目
-  if (!bankCurrentSubjectId()) {
+  if (!sid) {
     app.appendChild(bankSubjectEmpty());
     return app;
   }
@@ -10296,7 +10657,7 @@ function bankHitLine(hits, total) {
 // 标题行：图标 + 「题库 · 真题」+ 当前学科（学科由顶部全局学科选择器决定，页内不再重复选择）
 function bankHeader() {
   var head = el('div', 'bank-head');
-  var title = el('div', 'bank-title');
+  var title = el('div', 'bank-title workspace-title');
   if (typeof icon === 'function') title.appendChild(icon('bank'));
   title.appendChild(el('span', 'bank-title-text', '题库 · 真题'));
   head.appendChild(title);
@@ -10318,6 +10679,30 @@ function bankHeader() {
 // 展开/收起、选择后关闭、点控件外关闭、Esc 关闭都在本模块收口。
 var bankSelectOpen = null; // 同一时刻只展开一个下拉（{field, trigger, menu}）
 var bankSelectDismissBound = false;
+var bankKeyboardReturnKey = null;
+
+// 实验外观的弹层按可见空间选择向上或向下，并避开吸顶导航与底栏。
+function bankPositionSelect(trigger, menu) {
+  if (typeof window === 'undefined' || typeof document === 'undefined' ||
+      !document.documentElement || !document.documentElement.dataset || document.documentElement.dataset.ui !== 'linear' ||
+      !trigger || !menu || !trigger.getBoundingClientRect || !menu.style) return;
+  var view = window.visualViewport;
+  var top = view ? view.offsetTop : 0;
+  var bottom = view ? view.offsetTop + view.height : window.innerHeight;
+  ['header', '.subnav'].forEach(function (selector) {
+    var node = document.querySelector(selector);
+    if (node && node.offsetHeight) top = Math.max(top, node.getBoundingClientRect().bottom);
+  });
+  var dock = document.getElementById('dock');
+  if (dock && dock.offsetHeight) bottom = Math.min(bottom, dock.getBoundingClientRect().top);
+  var rect = trigger.getBoundingClientRect();
+  var below = Math.max(0, bottom - rect.bottom - 12);
+  var above = Math.max(0, rect.top - top - 12);
+  var wanted = Math.min(menu.scrollHeight || 280, 280);
+  var up = below < wanted && above > below;
+  menu.classList.toggle('opens-up', up);
+  menu.style.maxHeight = Math.floor(up ? above : below) + 'px';
+}
 
 function bankCloseSelect() {
   if (!bankSelectOpen) return;
@@ -10327,8 +10712,19 @@ function bankCloseSelect() {
   if (menu) {
     menu.className = 'bank-select-menu';
     menu.setAttribute('aria-hidden', 'true');
+    if (menu.style) menu.style.maxHeight = '';
   }
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+// 键盘或辅助技术选择后，列表会重渲染；焦点回到对应的筛选按钮。
+function bankRestoreFilterFocus(key) {
+  if (bankKeyboardReturnKey !== key) { bankKeyboardReturnKey = null; return; }
+  bankKeyboardReturnKey = null;
+  var trigger = document.getElementById('bank-filter-' + key);
+  if (trigger && typeof trigger.focus === 'function') {
+    try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
+  }
 }
 
 function bankOpenSelect(field, trigger, menu) {
@@ -10337,6 +10733,7 @@ function bankOpenSelect(field, trigger, menu) {
   menu.className = 'bank-select-menu is-open';
   menu.setAttribute('aria-hidden', 'false');
   trigger.setAttribute('aria-expanded', 'true');
+  bankPositionSelect(trigger, menu);
 }
 
 // 文档级关闭：点击落在控件之外 → 收起；Esc → 收起并把焦点还给 trigger（只绑定一次）
@@ -10344,6 +10741,16 @@ function bankBindSelectDismiss() {
   if (bankSelectDismissBound) return;
   if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
   bankSelectDismissBound = true;
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    var reposition = function () {
+      if (bankSelectOpen) bankPositionSelect(bankSelectOpen.trigger, bankSelectOpen.menu);
+    };
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, { passive: true });
+    if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+      window.visualViewport.addEventListener('resize', reposition);
+    }
+  }
   document.addEventListener('click', function (ev) {
     if (!bankSelectOpen) return;
     var t = ev && ev.target;
@@ -10365,6 +10772,7 @@ function bankFilterField(labelText, key, options, current) {
   var id = 'bank-filter-' + key;
   var lab = el('label', 'bank-filter-label', labelText);
   lab.setAttribute('for', id);
+  lab.setAttribute('id', id + '-label');
   field.appendChild(lab);
 
   var value = bankSelectValue(options, current);
@@ -10378,13 +10786,18 @@ function bankFilterField(labelText, key, options, current) {
   trigger.setAttribute('data-arg', key + '=' + value); // 供调试/测试观察当前筛选参数
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
-  trigger.setAttribute('aria-label', labelText);
-  trigger.appendChild(texEl('span', 'bank-select-text', label));
+  trigger.setAttribute('aria-controls', id + '-list');
+  trigger.setAttribute('aria-labelledby', id + '-label ' + id + '-value');
+  var currentText = texEl('span', 'bank-select-text', label);
+  currentText.setAttribute('id', id + '-value');
+  trigger.appendChild(currentText);
   trigger.appendChild(el('span', 'bank-select-caret', '▾'));
   field.appendChild(trigger);
 
   var menu = el('div', 'bank-select-menu');
   menu.setAttribute('role', 'listbox');
+  menu.setAttribute('id', id + '-list');
+  menu.setAttribute('aria-label', labelText);
   menu.setAttribute('data-bank-menu', key);
   menu.setAttribute('aria-hidden', 'true');
   for (var i = 0; i < options.length; i++) {
@@ -10404,7 +10817,10 @@ function bankFilterField(labelText, key, options, current) {
     op.setAttribute('data-arg', key + '=' + v); // 派发口径与旧 change 的 key+'='+value 一致
     op.setAttribute('data-action', 'bankFilter');
     op.setAttribute('aria-selected', v === value ? 'true' : 'false');
-    op.addEventListener('click', function () { bankCloseSelect(); }); // 选择后关闭（状态改写仍归 actions.mjs）
+    op.addEventListener('click', function (event) {
+      bankKeyboardReturnKey = event && event.detail === 0 ? key : null;
+      bankCloseSelect();
+    }); // 选择后关闭（状态改写仍归 actions.mjs）
     menu.appendChild(op);
   }
   field.appendChild(menu);
@@ -10412,6 +10828,26 @@ function bankFilterField(labelText, key, options, current) {
   trigger.addEventListener('click', function () {
     if (bankSelectOpen && bankSelectOpen.menu === menu) { bankCloseSelect(); return; }
     bankOpenSelect(field, trigger, menu);
+  });
+  trigger.addEventListener('keydown', function (event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (!bankSelectOpen || bankSelectOpen.menu !== menu) bankOpenSelect(field, trigger, menu);
+    var selected = menu.querySelector('[role="option"][aria-selected="true"]');
+    var fallback = menu.querySelector('[role="option"]');
+    if (selected || fallback) (selected || fallback).focus();
+  });
+  menu.addEventListener('keydown', function (event) {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) < 0) return;
+    var choices = Array.prototype.slice.call(menu.querySelectorAll('button[role="option"]'));
+    if (!choices.length) return;
+    var index = choices.indexOf(document.activeElement);
+    if (event.key === 'Home') index = 0;
+    else if (event.key === 'End') index = choices.length - 1;
+    else if (event.key === 'ArrowDown') index = Math.min(choices.length - 1, index + 1);
+    else index = Math.max(0, index < 0 ? choices.length - 1 : index - 1);
+    event.preventDefault();
+    choices[index].focus();
   });
   bankBindSelectDismiss();
   return field;
@@ -10819,7 +11255,7 @@ function bankDetailNode(q) {
   function renderSettings() {
     const app = document.getElementById('app');
     const wrap = el('div', 'settings-wrap');
-    wrap.appendChild(el('h2', null, '设置'));
+    wrap.appendChild(el('h2', 'workspace-title', '设置'));
     const brand = illus('brand-settings');
     brand.classList.add('settings-brand-illus');
     wrap.appendChild(brand);
@@ -10828,9 +11264,14 @@ function bankDetailNode(q) {
     // T190 第 6 条：所有「看起来怎么样」的设置集中到「界面与外观」，与学习偏好并列；
     // 这一页不分科目、不设本课/全局作用域，一律全局生效。
     let settingsTab = renderSettings._tab || 'study';
-    const tabs = el('div', 'chips');
+    const tabs = el('div', 'chips settings-tabs');
+    tabs.setAttribute('role', 'group');
+    tabs.setAttribute('aria-label', '设置分类');
     [['study', '学习偏好'], ['appearance', '界面与外观'], ['act', '行动'], ['data', '数据与同步'], ['about', '关于']].forEach(function (t) {
       const b = el('button', 'chip' + (settingsTab === t[0] ? ' active' : ''), t[1]);
+      b.type = 'button';
+      b.setAttribute('data-settings-tab', t[0]);
+      b.setAttribute('aria-pressed', settingsTab === t[0] ? 'true' : 'false');
       b.addEventListener('click', function () { renderSettings._tab = t[0]; renderApp(); });
       tabs.appendChild(b);
     });
@@ -10864,8 +11305,9 @@ function bankDetailNode(q) {
       return box;
     };
     const secTitle = function (text, sub) {
-      wrap.appendChild(el('h3', null, text));
-      if (sub) wrap.appendChild(el('p', 'muted', sub));
+      const heading = el('h3', null, text);
+      if (sub) heading.appendChild(contextHelp('help-study-settings', sub));
+      wrap.appendChild(heading);
     };
 
     // ═══ 本课设置（仅当前科目）═══
@@ -10882,6 +11324,7 @@ function bankDetailNode(q) {
       const prog = progressOf(cst, sid);
       const row = el('div', 'setting-row');
       row.appendChild(el('span', null, '学习路径'));
+      row.appendChild(contextHelp('help-path'));
       const seg = el('div', 'construct-mode-seg');
       [['初学建构', 'construct'], ['提取练习', 'retrieval']].forEach(function (pair) {
         const active = (pair[1] === 'construct') === isConstruct;
@@ -10893,9 +11336,7 @@ function bankDetailNode(q) {
       });
       row.appendChild(seg);
       pathBox.appendChild(row);
-      pathBox.appendChild(el('p', 'muted', isConstruct
-        ? '本科现在走「初学建构」：起步章按读懂 → 解释 → 补全 → 辨别 → 独立回想推进，不打分、不显示掌握度、不计入今日复习数。建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）。'
-        : '本科现在走「提取练习」（到期复习 + 重点队列）。切到「初学建构」会另开一套会话，原有队列与学习进度保持不动；科目之间互不影响。'));
+      if (isConstruct) pathBox.appendChild(el('p', 'muted', '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）'));
       if (isConstruct) {
         const extra = el('div', 'construct-settings-extra');
         if (graduateEligible(cst, sid)) {
@@ -11057,8 +11498,8 @@ function bankDetailNode(q) {
         });
         r.appendChild(input);
       }
+      if (item.note) r.appendChild(contextHelp('help-study-settings', item.note));
       wrap.appendChild(r);
-      if (item.note) wrap.appendChild(el('p', 'muted', item.note));
     }
 
     const subjItems = overlapItems.filter(function (it) { return prefScope(it.key) === 'subject'; });
@@ -11130,8 +11571,9 @@ function bankDetailNode(q) {
       const tagSection = function (opt) {
         const box = el('div', 'badge-config appearance-box');
         box.setAttribute('id', opt.id);
-        box.appendChild(el('h3', null, opt.title));
-        box.appendChild(el('p', 'muted', opt.note));
+        const heading = el('h3', null, opt.title);
+        heading.appendChild(contextHelp('help-display', opt.note));
+        box.appendChild(heading);
         const current = opt.current();
         const commit = function (keys, label) {
           saveAppearance(opt.patch(keys));
@@ -11235,16 +11677,16 @@ function bankDetailNode(q) {
       saveActSettings({ habit: { manualLevelKeepRatio: v } });
       toast('手动强化后内化保留 ' + Math.round(v * 100) + '%');
     }));
+    rKeep.appendChild(contextHelp('rsip', '手动强化后的内化进度按设置比例保留；每日可用次数也可调整。'));
     wrap.appendChild(rKeep);
-    wrap.appendChild(el('p', 'muted', '手动强化每日仅 1 次、1 个习惯，且内化按比例保留（默认 50%）——比自动强化代价更高，表述更严。'));
 
     const rFail = actRow('失败内化惩罚');
     rFail.appendChild(actNum(habitCfg.failInternalizePenalty, 0, 100, 1, '习惯失败时内化扣减点数（0 = 不扣，进度不丢）', function (v) {
       saveActSettings({ habit: { failInternalizePenalty: v } });
       toast(v === 0 ? '失败不再扣内化' : '失败内化惩罚已设为 −' + v);
     }));
+    rFail.appendChild(contextHelp('rsip', '习惯失败时按设置扣减内化进度；设为 0 则不额外扣减。'));
     wrap.appendChild(rFail);
-    wrap.appendChild(el('p', 'muted', '失败回库时内化进度不会清零；此项是额外扣减（默认 15）。设 0 则完全保留。'));
 
     const rAuto = el('div', 'setting-row');
     rAuto.appendChild(el('span', null, '零点自动结算'));
@@ -11379,8 +11821,8 @@ function bankDetailNode(q) {
       typeWrap.appendChild(input);
     });
     rTypes.appendChild(typeWrap);
+    rTypes.appendChild(contextHelp('ctdp', '任务层次严格逐级归属；可修改名称，三三制只是创建向导的建议。'));
     wrap.appendChild(rTypes);
-    wrap.appendChild(el('p', 'muted', '层次（严格逐级归属）：' + actFocusLevelOrder().map(function (k) { return focusCfg.levelNames[k] || k; }).join(' → ') + '（番号 # ● ▲ ◆）；类型：专注 / 突击 / 生活 / 计划 / 侦查。名称可改，番号不变。三三制为创建向导建议模板（每组 3 子），不强制。'));
 
     wrap.appendChild(el('h3', null, '重置'));
     const rReset = el('div', 'setting-row danger-row');
@@ -11388,18 +11830,59 @@ function bankDetailNode(q) {
     const actReset = el('button', 'btn danger', '备份并清空');
     actReset.title = '清空习惯树 / 计划 / 专注链；不动学习库';
     actReset.addEventListener('click', function () {
-      if (!confirm('确定要重置行动模块吗？\n\n将备份并清空：\n· 习惯树与 WOOP 计划\n· 习惯组配置与检查状态\n· 专注链、判例与编制\n\n学习库（知识卡/错题/统计）不会被改动。\n备份 JSON 会下载到本机，并保留最近一份在本地。')) return;
+      if (!confirm('确定要重置行动模块吗？\n\n将备份并清空：\n· 习惯树与 WOOP 计划\n· 习惯组配置与检查状态\n· 专注链、判例与编制\n\n学习库（知识卡/错题/统计）不会被改动。\n备份 JSON 会下载到本机，并保留最近一份在本地。\n\n如已开启云同步，下次同步可能重新合并云端行动数据。')) return;
       resetActModule();
       toast('行动模块已重置（备份已下载）');
       renderApp();
     });
     rReset.appendChild(actReset);
+    rReset.appendChild(contextHelp('help-backup', '重置只影响行动数据；云端已有行动数据可能在下次同步时重新合并。'));
     wrap.appendChild(rReset);
-    wrap.appendChild(el('p', 'muted', '重置只影响行动数据（athena_act / habit_groups / focus / habit_state），不碰任何学科的学习库。若已开启云同步，下次同步会把云端行动数据合并回来——彻底清空云端请先重置再「完全上传」。'));
 
     }
 
     if (settingsTab === 'data') {
+
+    const contentEditorRow = el('div', 'setting-row');
+    contentEditorRow.id = 'content-editor-entry';
+    contentEditorRow.appendChild(el('span', null, '本机内容编辑器'));
+    const editorLink = el('a', 'btn', '打开编辑器');
+    const editorStatus = el('span', 'editor-service-status', '检查本机服务…');
+    editorStatus.setAttribute('role', 'status');
+    const editorRetry = el('button', 'btn small editor-service-retry', '重新检测');
+    editorRetry.type = 'button';
+    editorRetry.hidden = true;
+    let editorReady = null;
+    const editorUrl = function () { return 'http://127.0.0.1:17846/open?theme=' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'); };
+    editorLink.href = editorUrl();
+    editorLink.addEventListener('click', function (event) {
+      editorLink.href = editorUrl();
+      if (editorReady === null) { event.preventDefault(); return; }
+      if (editorReady === false) { event.preventDefault(); openAppHelp('help-editor'); }
+    });
+    editorLink.target = '_blank';
+    editorLink.rel = 'noopener noreferrer';
+    contentEditorRow.appendChild(editorLink);
+    contentEditorRow.appendChild(editorStatus);
+    contentEditorRow.appendChild(editorRetry);
+    contentEditorRow.appendChild(contextHelp('help-editor'));
+    wrap.appendChild(contentEditorRow);
+    const probeEditor = function () {
+      editorReady = null;
+      editorStatus.textContent = '检查本机服务…';
+      editorRetry.hidden = true;
+      const controller = new AbortController();
+      const probeTimer = setTimeout(function () { controller.abort(); }, 2500);
+      fetch('http://127.0.0.1:17846/health', { signal: controller.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('not ready'); return r.json(); }).then(function (info) {
+        editorReady = !!(info && info.service === 'athena-content-editor' && info.ready);
+        editorStatus.textContent = editorReady ? '已连接' : '服务未就绪';
+      }).catch(function () { editorReady = false; editorStatus.textContent = '未连接 · 点击查看启动方法'; }).finally(function () {
+        clearTimeout(probeTimer);
+        editorRetry.hidden = editorReady !== false;
+      });
+    };
+    editorRetry.addEventListener('click', probeEditor);
+    probeEditor();
 
     const deviceRow = el('div', 'setting-row');
     deviceRow.appendChild(el('span', null, '完整设备备份'));
@@ -11407,8 +11890,8 @@ function bankDetailNode(q) {
       const button = el('button', 'btn' + (item[1] === 'importdevice' ? ' primary' : ''), item[0]);
       button.setAttribute('data-action', item[1]); deviceRow.appendChild(button);
     });
+    deviceRow.appendChild(contextHelp('help-backup', '完整备份包含学习、行动、设置和未完成会话；不包含同步凭据。'));
     wrap.appendChild(deviceRow);
-    wrap.appendChild(el('p', 'muted', '包含全部学科学习记录、错题、行动数据、本地设置与未完成会话；不含同步账号凭据。恢复时先预览，确认后替换相应数据。'));
     renderDeviceBackupStatus(wrap);
 
     const s2 = el('div', 'setting-row');
@@ -11419,8 +11902,8 @@ function bankDetailNode(q) {
     const imp = el('button', 'btn primary', '导入 JSON');
     imp.setAttribute('data-action', 'importjson');
     s2.appendChild(imp);
+    s2.appendChild(contextHelp('help-backup', '当前学科的学习库可导出后在其他设备或网址导入。'));
     wrap.appendChild(s2);
-    wrap.appendChild(el('p', 'muted', '换设备或换网址（如本地→线上）时：先「导出」生成备份文件，再到新位置「导入」。'));
 
     const s2b = el('div', 'setting-row');
     s2b.appendChild(el('span', null, '全部科目学习库'));
@@ -11430,8 +11913,8 @@ function bankDetailNode(q) {
     const impAll = el('button', 'btn primary', '导入全部');
     impAll.setAttribute('data-action', 'importall');
     s2b.appendChild(impAll);
+    s2b.appendChild(contextHelp('help-backup', '全部科目学习库只包含学习进度与统计；迁移行动和设置请使用完整设备备份。'));
     wrap.appendChild(s2b);
-    wrap.appendChild(el('p', 'muted', '仅打包各科学习进度与统计。迁移行动、本地设置和会话时，请使用上方的完整设备备份。旧格式备份同样可先预览再恢复。'));
 
     // —— 云同步（GitHub 私仓）——
     const scfg = syncCfg();
@@ -11453,6 +11936,7 @@ function bankDetailNode(q) {
       toast(autoCb.checked ? '自动同步已开启' : '自动同步已关闭');
     });
     sSync.appendChild(autoLabel);
+    sSync.appendChild(contextHelp('help-backup', '使用 GitHub 私有仓库同步；数据未加密，需配置有读写权限的 Token。'));
     wrap.appendChild(sSync);
     if (restoreSyncPaused) wrap.appendChild(el('p', 'muted', '备份恢复后自动同步已暂停。请先核对恢复内容；「立即同步」会与现有云端合并，全部同步成功后解除暂停。重新开启自动同步也会解除暂停。'));
 
@@ -11549,15 +12033,14 @@ function bankDetailNode(q) {
       }).finally(function () { setSyncBusy(false); });
     });
     sSyncBtns.appendChild(downBtn);
+    sSyncBtns.appendChild(contextHelp('help-backup', '完全上传或下载会单向覆盖数据；执行前请核对被覆盖的一端。'));
     wrap.appendChild(sSyncBtns);
-    wrap.appendChild(el('p', 'muted', '「完全上传 / 完全下载」为单向全覆盖（跳过合并）：上传以本机为准覆盖云端，下载以云端为准覆盖本机。覆盖前被覆盖侧会自动归档到 athena-sync/archive/（每科约保留 10 份），但对侧独有的新进度仍会被覆盖。日常多端请用「立即同步」（合并式）。'));
     const last = scfg.lastSyncAt
       ? ('上次同步：' + new Date(scfg.lastSyncAt).toLocaleString() + (scfg.lastSyncSummary && scfg.lastSyncSummary.force
           ? ('（' + (scfg.lastSyncSummary.force === 'upload' ? '完全上传' : '完全下载') + '：覆盖 ' + (scfg.lastSyncSummary.ok || 0) + ' 科，失败 ' + (scfg.lastSyncSummary.failed || 0) + ' 科）')
           : ('（云端更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.cloud : 0) + ' / 本地更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.local : 0) + ' / 双向合并 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.both : 0) + ' 科）')) + (scfg.lastError ? '——上次错误：' + scfg.lastError : ''))
       : '尚未同步过。';
     note(last);
-    note('准备步骤：① 在 GitHub 新建一个【私有】仓库；② 创建 Fine-grained Token，仅勾选该仓库、权限 Contents: Read and write；③ 填入上方并「保存并验证」。同步将各学科学习库和行动数据存入仓库 athena-sync/ 目录；合并式同步按卡片逐张取较新记录。仅在检测到另一设备有本机未见的变化时才归档旧版，归档每科只保留最近 10 份。数据未加密，请确保仓库为私有。');
 
     }
 
@@ -11569,8 +12052,8 @@ function bankDetailNode(q) {
     cc.setAttribute('data-action', 'clearcache');
     cc.setAttribute('title', '清除 Service Worker 与全部缓存后自动刷新，用于移动端测试最新版本');
     s8.appendChild(cc);
+    s8.appendChild(contextHelp('help-start', '看不到更新时可清除静态缓存并重新加载；学习进度不会因此清除。'));
     wrap.appendChild(s8);
-    wrap.appendChild(el('p', 'muted', '移动端看不到最新版本时使用：清除浏览器缓存（Service Worker + 静态资源缓存）后重新加载，不丢学习进度。'));
 
     const s3 = el('div', 'setting-row danger-row');
     s3.appendChild(el('span', null, '重置全部学习进度'));
@@ -11585,7 +12068,6 @@ function bankDetailNode(q) {
     tog.setAttribute('data-action', 'togglog');
     s5.appendChild(tog);
     wrap.appendChild(s5);
-    wrap.appendChild(el('p', 'muted', '记录每个版本的修改内容，当前版本高亮。'));
 
     const cl = el('div', 'changelog-body hidden');
     CHANGELOG.forEach(function (entry) {
@@ -11635,8 +12117,12 @@ function bankDetailNode(q) {
     const head = el('div', 'chart-head');
     head.appendChild(el('span', 'chart-title', title));
     if (items.length) head.appendChild(el('span', 'chart-pill', items[items.length - 1].value + (unit || '')));
+    if (document.documentElement.dataset.ui === 'linear') {
+      const range = items.length ? items[0].label + ' — ' + items[items.length - 1].label : '暂无记录';
+      head.appendChild(el('span', 'chart-range', range));
+    }
     box.appendChild(head);
-    if (items.length < 2) { box.appendChild(illus('empty-stats')); box.appendChild(el('p', 'muted', '数据积累中——每天打开应用记录一次，几天后显示趋势。')); return box; }
+    if (items.length < 2) { box.appendChild(illus('empty-stats')); box.appendChild(el('p', 'muted', items.length ? '数据积累中——每天打开应用记录一次，几天后显示趋势。' : '暂无数据，产生学习记录后可查看趋势。')); return box; }
     const W = 680, H = 150, pad = 30;
     const vals = items.map(function (i) { return i.value; });
     let mn = (fixedMax != null) ? 0 : Math.min.apply(null, vals);
@@ -11698,6 +12184,9 @@ function bankDetailNode(q) {
     const chips = el('div', 'chips');
     REPORT_PERIODS.forEach(function (p) {
       const b = el('button', 'chip' + (reportPeriod === p[0] ? ' active' : ''), p[1]);
+      b.type = 'button';
+      b.setAttribute('data-report-period', p[0]);
+      b.setAttribute('aria-pressed', reportPeriod === p[0] ? 'true' : 'false');
       b.addEventListener('click', function () { reportPeriod = p[0]; renderApp(); });
       chips.appendChild(b);
     });
@@ -11741,11 +12230,6 @@ function bankDetailNode(q) {
     kpi('学习天数', activeDays + '/' + days, '');
     kpi('掌握度变化', deltaTxt, '');
     box.appendChild(ov);
-    box.appendChild(el('p', 'muted', (function () {
-      let base = '窗口：近 ' + days + ' 天。应用前台时长包含页面可见期间，并非专注链完成时长；时长自 v1.16.0、新学/复习/错题分类计数自 v1.17.0 起记录，更早时段的聚合不完整。';
-      if (n + r > 0) base += ' 遗忘率 = 「再来一次」÷ 总评分——FSRS 期望保留率 90%，约 10% 为设计工作点（偏高=挫败区，偏低=间隔偏保守）。';
-      return base;
-    })()));
     return box;
   }
 
@@ -11886,7 +12370,6 @@ function bankDetailNode(q) {
     const box = el('div', 'stat-card path-overview');
     const st = constructRead();
     const sid = currentSubjectId;
-    const allIds = Object.keys(subjectList());
     const sub = subjectState(st, sid);
     const isConstruct = sub.mode === 'construct';
     const prog = progressOf(st, sid);
@@ -11898,6 +12381,7 @@ function bankDetailNode(q) {
     head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
     head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
       isConstruct ? '建构中' : '按间隔复习'));
+    head.appendChild(contextHelp('help-path'));
     box.appendChild(head);
 
     const kpi = function (label, val) {
@@ -11920,43 +12404,23 @@ function bankDetailNode(q) {
     box.appendChild(ov);
 
     if (isConstruct) {
-      box.appendChild(el('p', 'muted', '这一科正在按「读懂 → 解释 → 补全 → 辨别 → 独立回想」搭结构：起步章全部走完五个阶段、每张卡连续 ' + INDEPENDENT_TARGET + ' 次不靠提示独立成功，再由你确认，才算建构完成。'));
-      box.appendChild(el('p', 'muted', '建构阶段不打分、不换算掌握度，也不计入今日复习数。下面的学习报告、负载预测、记忆趋势与学习日历统计的仍是提取练习历史；建构进度以上面四个数字为准，两套口径不混算。'));
       if (graduateEligible(st, sid)) {
         const g = el('button', 'btn small primary', '完成建构，转入提取练习');
         g.setAttribute('data-action', 'cgraduate');
         box.appendChild(g);
       }
-    } else if (sub.graduatedAt) {
-      box.appendChild(el('p', 'muted', '这一科已于 ' + pathDateText(sub.graduatedAt) + ' 完成初学建构并转入提取练习。建构时的独立成功没有换算成掌握度或稳定性，下面的数字从转入之后的评分开始累计，属于正常现象。'));
-    } else {
-      box.appendChild(el('p', 'muted', '这一科走的是常规的到期复习 + 重点队列；下面的学习报告、负载预测、记忆趋势与学习日历都按评分记录统计。'));
     }
-
-    const constructIds = allIds.filter(function (id) { return modeOf(st, id) === 'construct'; });
-    const graduatedIds = allIds.filter(function (id) { return subjectState(st, id).graduatedAt > 0; });
-    if (constructIds.length) {
-      const list = el('div', 'path-subject-list');
-      constructIds.forEach(function (id) {
-        const p = progressOf(st, id);
-        const row = el('div', 'path-subject-row');
-        row.appendChild(el('span', null, (subjectList()[id] && subjectList()[id].name) || id));
-        row.appendChild(el('span', 'muted', '初学建构 · ' + p.done + '/' + p.total + '（' + p.pct + '%）'));
-        list.appendChild(row);
-      });
-      box.appendChild(list);
-    }
-    box.appendChild(el('p', 'muted', '共 ' + allIds.length + ' 科：' + constructIds.length + ' 科建构中、' + graduatedIds.length + ' 科已建构毕业、其余 ' + Math.max(0, allIds.length - constructIds.length - graduatedIds.length) + ' 科走提取练习。路径按科目独立，切换不影响已积累的复习记录。'));
     const cfg = el('button', 'btn small', '在设置里切换学习路径');
     cfg.setAttribute('data-action', 'pathcfg');
     box.appendChild(cfg);
     return box;
   }
 
+  let statisticsTab = 'overview';
   function renderStatistics() {
     const app = document.getElementById('app');
-    const wrap = el('div', 'principles-wrap');
-    wrap.appendChild(el('h2', null, '学习统计'));
+    const wrap = el('div', 'principles-wrap stats-view');
+    wrap.appendChild(el('h2', 'workspace-title', '学习统计'));
 
     const s = stats();
     const sc = stateCounts();
@@ -11977,7 +12441,7 @@ function bankDetailNode(q) {
     const qWin = quizLogStats(DB.log && DB.log.quiz, Date.now() - qDays * DAY);
     const qCard = el('div', 'stat-card');
     if (!qAll.n) {
-      qCard.appendChild(el('p', 'muted', '还没有自测记录——二级功能栏「自测」（卡片模块）按范围抽卡，正面回忆、翻面自评；错题模块的「自测」按范围抽错题，正面重做、翻面看解析、四档自评。做完给出回忆率 / 完全做对率 / 章节表现 / 用时与入队清单。'));
+      qCard.appendChild(el('p', 'muted', '暂无自测记录。'));
     } else {
       const qkpi = function (label, val) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label)); return c; };
       const qov = el('div', 'stat-overview');
@@ -11988,7 +12452,6 @@ function bankDetailNode(q) {
       qov.appendChild(qkpi('入队张数', qWin.queued + ' 张'));
       qCard.appendChild(qov);
       qCard.appendChild(el('p', 'muted', '全部历史：' + qAll.n + ' 次 · ' + qAll.totalQ + ' 张 · 自评正确率 ' + (qAll.acc == null ? '—' : qAll.acc + '%') + '（知识卡 ' + qAll.byMode.cards.n + ' 次 / 错题 ' + qAll.byMode.wrong.n + ' 次）'));
-      qCard.appendChild(el('p', 'muted', '知识卡自测：抽卡自评，回忆率＝良好＋简单；只有「再来一次」的卡进入学习页重点队列。错题自测：按不会 / 思路错 / 算错 / 会做对自评；不会 / 思路错回炉并提前到期，可选关联知识点卡入重点队列。知识卡首答与回炉分别统计；遗忘卡按回炉最终结果结算。错题自测不写评分日志。新记录只按首答计数，历史记录保留原统计口径。'));
     }
     wrap.appendChild(qCard);
     if (qAll.n) {
@@ -12008,7 +12471,6 @@ function bankDetailNode(q) {
     tg.appendChild(sparkTrend('平均掌握度（存储强度·%）', mSeries('avg'), '#378ADD', '%', 100));
     tg.appendChild(sparkTrend('待复习数量', mSeries('due'), '#D4537E', ''));
     wrap.appendChild(tg);
-    wrap.appendChild(el('p', 'muted', '每天打开应用自动记录一次指标（掌握度按存储强度），积累几天后即可看趋势。'));
 
     // —— 学习日历热力图（紧凑 8 周 · 可展开 26 周 + 汇总）——
     wrap.appendChild(el('h3', null, '学习日历'));
@@ -12082,7 +12544,6 @@ function bankDetailNode(q) {
       sum.appendChild(el('b', null, peak + ' 张'));
       hb.appendChild(sum);
     }
-    hb.appendChild(el('p', 'muted', '颜色深浅表示当天学习张数（按本窗口最高日等比划分）；点击有记录的格子可查看当日明细。'));
     wrap.appendChild(hb);
 
     if (heatSel) {
@@ -12107,7 +12568,6 @@ function bankDetailNode(q) {
           list.appendChild(row);
         });
         det.appendChild(list);
-        det.appendChild(el('p', 'muted', '点击知识点可跳转到浏览页查看完整卡片。'));
       } else {
         det.appendChild(el('p', 'muted', '当天复习 ' + selCnt + ' 张。单卡明细从本次更新后开始记录，历史日期的明细暂未保留。'));
       }
@@ -12148,6 +12608,56 @@ function bankDetailNode(q) {
     });
     wrap.appendChild(cc);
 
+    const sections = [
+      ['overview', '概览'], ['quiz', '自测'], ['forecast', '预测'],
+      ['trend', '趋势'], ['calendar', '日历'], ['distribution', '分布']
+    ];
+    const topicMap = { overview:'help-path', quiz:'m-quiz', forecast:'help-forecast', trend:'m-stats', calendar:'m-stats', distribution:'m-stats' };
+    const sectionMap = {};
+    sections.forEach(function (pair) { const part=el('section','stats-section'); part.id='stats-section-'+pair[0]; part.setAttribute('role','tabpanel'); sectionMap[pair[0]]=part; });
+    let group = 'overview';
+    while (wrap.children.length > 1) {
+      const child = wrap.children[1];
+      if (child.tagName === 'H3') {
+        const title = child.textContent;
+        if (title.indexOf('自测统计') === 0) group = 'quiz';
+        else if (title.indexOf('未来负载') === 0) group = 'forecast';
+        else if (title.indexOf('记忆趋势') === 0) group = 'trend';
+        else if (title.indexOf('学习日历') === 0) group = 'calendar';
+        else if (title.indexOf('记忆状态') === 0) group = 'distribution';
+        const summary = group === 'calendar' ? '颜色深浅表示学习张数；点击有记录的日期可查看明细。'
+          : group === 'trend' ? '每天打开应用时记录一次指标；积累数据后显示趋势。'
+          : title.indexOf('学习报告') === 0 ? '前台时长统计页面可见时间，较早记录可能不完整。' : null;
+        child.appendChild(contextHelp(title.indexOf('学习报告') === 0 ? 'm-stats' : topicMap[group], summary));
+      }
+      sectionMap[group].appendChild(child);
+    }
+    const tabs = el('div', 'statistics-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '统计模块');
+    function selectTab(id) {
+      statisticsTab = id;
+      sections.forEach(function (pair) {
+        const button = tabs.querySelector('[data-stat-tab="' + pair[0] + '"]');
+        button.classList.toggle('active', pair[0] === id); button.setAttribute('aria-selected', String(pair[0] === id));
+        button.tabIndex = pair[0] === id ? 0 : -1;
+        sectionMap[pair[0]].hidden = pair[0] !== id;
+      });
+    }
+    sections.forEach(function (pair) {
+      const b=el('button','statistics-tab',pair[1]); b.type='button'; b.id='stats-tab-'+pair[0]; b.setAttribute('role','tab'); b.setAttribute('data-stat-tab',pair[0]); b.setAttribute('aria-controls','stats-section-'+pair[0]); sectionMap[pair[0]].setAttribute('aria-labelledby',b.id);
+      b.addEventListener('click',function(){selectTab(pair[0]);}); tabs.appendChild(b);
+      b.addEventListener('keydown', function (e) {
+        const index = sections.findIndex(function (item) { return item[0] === pair[0]; });
+        let next = index;
+        if (e.key === 'ArrowRight') next = (index + 1) % sections.length;
+        else if (e.key === 'ArrowLeft') next = (index + sections.length - 1) % sections.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = sections.length - 1;
+        else return;
+        e.preventDefault(); e.stopPropagation(); selectTab(sections[next][0]); tabs.querySelector('[data-stat-tab="'+sections[next][0]+'"]').focus();
+      });
+    });
+    wrap.appendChild(tabs); sections.forEach(function (pair) { wrap.appendChild(sectionMap[pair[0]]); });
+    selectTab(statisticsTab);
     app.appendChild(wrap);
   }
 
@@ -12176,8 +12686,7 @@ function bankDetailNode(q) {
     const app = document.getElementById('app');
     const wrap = el('div', 'principles-wrap kb-wrap');
 
-    wrap.appendChild(el('h2', null, '知识库 · 原理与依据'));
-    wrap.appendChild(el('p', 'muted', '可检索条目库：每条写明研究者/年份/期刊或来源，并标证据分级（高 / 中 / 争议·社区方法）。界面不堆长科普，细节只在这里。最上方「本版更新依据」收录这一版界面与提问方式改动背后的结论。'));
+    wrap.appendChild(el('h2', null, '认知科学 · 原理与依据'));
 
     const search = el('input', 'search kb-search');
     search.type = 'search';
@@ -12706,9 +13215,15 @@ function bankDetailNode(q) {
     deck: '<rect x="4" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8.5 4.5 H18 A2 2 0 0 1 20 6.5 V16"/>',
     wrong: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9 L15 15 M15 9 L9 15"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 L20.5 20.5"/>',
+    more: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+    chevron: '<path d="M9 5 L16 12 L9 19"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2 V12 L15.5 14"/>',
+    calendar: '<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5 V7 M16 3.5 V7 M4 10 H20"/>',
+    layers: '<path d="M12 4 L20 8 L12 12 L4 8 Z M4 12 L12 16 L20 12 M4 16 L12 20 L20 16"/>',
+    refresh: '<path d="M19.5 10 A7.5 7.5 0 0 0 6.2 7.1 L4.5 9 M4.5 5.5 V9 H8 M4.5 14 A7.5 7.5 0 0 0 17.8 16.9 L19.5 15 M19.5 18.5 V15 H16"/>',
+
     pencil: '<path d="M4 20 L5.2 15.4 L16 4.6 A2.1 2.1 0 0 1 19 7.6 L8.2 18.4 Z"/><path d="M14.5 6.1 L17.5 9.1"/>',
     chart: '<path d="M5 20 V11 M12 20 V4.5 M19 20 V14"/><path d="M3 20.5 H21"/>',
-    graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17.5" r="2.4"/><path d="M7.8 8.8 L10.7 15.4 M16.3 7.5 L13.4 15.5 M8.2 6.8 L15.8 6.2"/>',
     graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17.5" r="2.4"/><path d="M7.8 8.8 L10.7 15.4 M16.3 7.5 L13.4 15.5 M8.2 6.8 L15.8 6.2"/>',
     cap: '<path d="M2.5 9.5 L12 4.5 L21.5 9.5 L12 14.5 Z"/><path d="M6.5 11.8 V16.2 C6.5 17.8 17.5 17.8 17.5 16.2 V11.8"/><path d="M21.5 9.5 V14.5"/>',
     sliders: '<path d="M4 7 H20 M4 12 H20 M4 17 H20"/><circle cx="9.5" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="10.5" cy="17" r="2.1"/>',
@@ -12820,7 +13335,9 @@ function bankDetailNode(q) {
   function homeTaskButton(row, kind, primary) {
     const count = kind === 'wrong' ? row.wrongDue : row.due;
     const label = kind === 'wrong' ? '错题重做' : '知识卡复习';
-    const button = el('button', 'home-task-button' + (primary ? ' is-primary' : ''), label + ' · ' + count + ' 张');
+    const button = el('button', 'home-task-button' + (primary ? ' is-primary' : ''));
+    button.appendChild(icon(kind === 'wrong' ? 'wrong' : 'deck'));
+    button.appendChild(document.createTextNode(label + ' · ' + count + ' 张'));
     button.type = 'button';
     button.setAttribute('aria-label', (row.name || row.short) + ' · ' + label + ' ' + count + ' 张');
     button.setAttribute('data-home-subject', row.sid);
@@ -12860,7 +13377,7 @@ function bankDetailNode(q) {
 
     const h = sum.habit;
     const hBox = el('button', 'home-act-block');
-    hBox.appendChild(el('div', 'home-act-name', '习惯树'));
+    const hTitle = el('div', 'home-act-name'); hTitle.appendChild(icon('habit')); hTitle.appendChild(document.createTextNode('习惯树')); hBox.appendChild(hTitle);
     if (h.has) {
       hBox.appendChild(el('div', 'muted', '树上 ' + h.total + ' · 今日 ' + h.done + '/' + h.total + ' · 待检 ' + h.due));
       const slot = h.canAdd
@@ -12879,7 +13396,7 @@ function bankDetailNode(q) {
 
     const f = sum.focus;
     const fBox = el('button', 'home-act-block');
-    fBox.appendChild(el('div', 'home-act-name', '专注链'));
+    const fTitle = el('div', 'home-act-name'); fTitle.appendChild(icon('act')); fTitle.appendChild(document.createTextNode('专注链')); fBox.appendChild(fTitle);
     if (f.has) {
       const label = (typeof focusWorkLabel === 'function') ? focusWorkLabel(f.work) : ('#' + f.work);
       const stMap = { running: '专注中', scouting: '侦查中', reserved: '预约中', awaiting_verdict: '待裁决', cleared: '已清空', idle: '空闲', none: '—' };
@@ -12904,6 +13421,235 @@ function bankDetailNode(q) {
     return panel;
   }
 
+  function homeQuickEntries() {
+    const section = el('section', 'home-shortcuts');
+    const title = el('div', 'home-section-heading');
+    title.appendChild(el('h3', null, '学习工具'));
+    section.appendChild(title);
+    const grid = el('div', 'home-shortcut-grid');
+    const entries = [
+      ['deck', '知识卡片', 'nav', 'learn'],
+      ['pencil', '自测', 'nav', 'quiz'],
+      ['bank', '题库', 'nav', 'bank'],
+      ['wrong', '错题本', 'module', 'wrong'],
+      ['graph', '知识网络', 'nav', 'network'],
+      ['chart', '学习统计', 'nav', 'statistics']
+    ];
+    entries.filter(function (item) { return document.documentElement.dataset.ui !== 'linear' || item[3] !== 'learn'; }).forEach(function (item) {
+      const b = el('button', 'home-shortcut'); b.type = 'button';
+      b.setAttribute('data-action', item[2]); b.setAttribute('data-arg', item[3]);
+      b.setAttribute('data-home-entry', item[3]);
+      const emblem = el('span', 'home-shortcut-icon'); emblem.appendChild(icon(item[0]));
+      b.appendChild(emblem); b.appendChild(el('span', 'home-shortcut-label', item[1]));
+      grid.appendChild(b);
+    });
+    section.appendChild(grid); return section;
+  }
+
+  function homeOpenCard(sid, id) {
+    if (sid !== currentSubjectId) { switchSubject(sid, 'browse', function () { jumpToCard(id); }); return; }
+    currentModule = 'cards'; currentView = 'browse'; jumpToCard(id);
+  }
+
+  // 正式外观保留每日精选；实验首页只显示学习任务与直接工具。
+  function homeDailyHighlights(wrap) {
+    // 每日精选：每日一句 + 语言每日一句 + 爱好每日小知识
+    const qPool = quotePool();
+    const q = pickDaily(qPool, 'quote');
+    if (q) {
+      wrap.appendChild(el('h3', null, '每日精选'));
+      wrap.appendChild(dailyCard({
+        text: '「' + (q.item.text.split('。')[0]) + '。」',
+        sub: '—— ' + q.item.title,
+        onOpen: function () {
+          homeOpenCard(q.item.sid, q.item.id);
+        },
+        onRefresh: function () { refreshDaily(qPool, 'quote'); }
+      }));
+      const lPool = langPool();
+      const s = pickDaily(lPool, 'lang');
+      const fPool = factPool();
+      const f = pickDaily(fPool, 'fact');
+      if (s || f) {
+        const duo = el('div', 'home-duo');
+        if (s) {
+          duo.appendChild(dailyCard({
+            tag: '每日一句 · ' + s.item.name,
+            text: s.item.text,
+            sub: s.item.note,
+            onOpen: function () {
+              homeOpenSubject(s.item.sid, 'learn');
+            },
+            onSpeak: function () { speakSentence(s.item.text, s.item.lang); },
+            onRefresh: function () { refreshDaily(lPool, 'lang'); }
+          }));
+        }
+        if (f) {
+          duo.appendChild(dailyCard({
+            tag: '每日小知识 · ' + f.item.name,
+            text: f.item.text,
+            onOpen: function () {
+              homeOpenCard(f.item.sid, f.item.id);
+            },
+            onRefresh: function () { refreshDaily(fPool, 'fact'); }
+          }));
+        }
+        wrap.appendChild(duo);
+      }
+    }
+
+  }
+
+  // 实验首页：以当前学科为主任务，跨科待办与全科摘要各自保持清晰的统计口径。
+  function renderTodayWorkspace(app) {
+    const rows = homeSubjectRows();
+    const cur = rows.find(function (r) { return r.current; });
+    const sum = homeActionSummary();
+    const totalDue = rows.reduce(function (n, r) { return n + r.due; }, 0);
+    const totalWrong = rows.reduce(function (n, r) { return n + r.wrongDue; }, 0);
+    const totalLearned = rows.reduce(function (n, r) { return n + r.learned; }, 0);
+    const totalMin = rows.reduce(function (n, r) { return n + r.min; }, 0);
+    const wrap = el('div', 'home-wrap today-workspace');
+    const heading = el('div', 'today-heading home-greet');
+    heading.appendChild(el('h2', null, '今日学习'));
+    const date = new Date();
+    const dateText = (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日  ' + ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][date.getDay()];
+    const dateBox = el('div', 'today-date', dateText);
+    const exam = homeExamDays();
+    if (exam != null) dateBox.appendChild(el('span', 'today-exam', '距目标 ' + exam + ' 天'));
+    heading.appendChild(dateBox);
+    wrap.appendChild(heading);
+
+    const grid = el('div', 'today-layout');
+    const main = el('div', 'today-main');
+    const aside = el('aside', 'today-aside');
+    if (cur) {
+      const hero = el('section', 'today-hero home-hero');
+      const body = el('div', 'today-hero-body');
+      body.appendChild(el('div', 'today-subject', cur.name));
+      const taskTitle = cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
+      body.appendChild(el('h3', 'today-task-title home-hero-title', taskTitle));
+      const summary = el('span', 'sr-only home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 道');
+      body.appendChild(summary);
+      const action = function (kind, label, primary) {
+        const b = el('button', 'home-task-button today-action' + (primary ? ' is-primary' : ''), label);
+        b.type = 'button'; b.setAttribute('data-home-subject', cur.sid); b.setAttribute('data-home-task', kind);
+        b.addEventListener('click', function () { homeOpenSubject(cur.sid, kind); });
+        return b;
+      };
+      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
+      if (cur.wrongDue && !cur.due) body.appendChild(action('learn', cur.started ? '继续学习' : '开始学习', false));
+      hero.appendChild(body);
+      if (cur.due && cur.wrongDue) {
+        const second = el('div', 'today-hero-secondary');
+        second.appendChild(el('span', null, cur.wrongDue + ' 道错题待重做'));
+        second.appendChild(action('wrong', '去重做', false));
+        hero.appendChild(second);
+      }
+      main.appendChild(hero);
+    }
+    if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
+    const current = stats();
+    const snapshot = el('div', 'today-snapshot home-snapshot');
+    snapshot.setAttribute('aria-label', '本学科概览');
+    snapshot.appendChild(el('span', 'today-snapshot-caption', '本学科'));
+    snapshot.appendChild(el('span', null, current.total + ' 张知识卡'));
+    snapshot.appendChild(el('span', null, '平均掌握度 ' + current.avg + '%'));
+    snapshot.appendChild(el('span', null, '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张'));
+    main.appendChild(snapshot);
+
+    const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
+      .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });
+    if (dueRows.length) {
+      const due = el('section', 'today-due home-due');
+      const dueHeading = el('div', 'today-section-heading');
+      dueHeading.appendChild(el('h3', null, '其他学科待办'));
+      dueHeading.appendChild(el('span', 'muted', dueRows.length + ' 门学科'));
+      due.appendChild(dueHeading);
+      const header = el('div', 'today-due-head');
+      ['学科', '待复习', '待重做'].forEach(function (x) { header.appendChild(el('span', null, x)); });
+      due.appendChild(header);
+      const list = el('div', 'home-due-list');
+      dueRows.forEach(function (row) {
+        const line = el('div', 'today-due-row home-due-row');
+        const name = el('div', 'today-due-name');
+        const url = subjectIconUrl(row.sid);
+        if (url) { const img = document.createElement('img'); img.src = url; img.alt = ''; name.appendChild(img); }
+        name.appendChild(el('span', 'home-due-name', row.short || row.name)); line.appendChild(name);
+        ['learn', 'wrong'].forEach(function (kind) {
+          const count = kind === 'learn' ? row.due : row.wrongDue;
+          if (!count) { line.appendChild(el('span', 'today-empty-count', '—')); return; }
+          const b = el('button', 'today-count', count + (kind === 'learn' ? ' 张' : ' 道') + ' ↗');
+          b.type = 'button'; b.setAttribute('data-home-subject', row.sid); b.setAttribute('data-home-task', kind);
+          b.setAttribute('aria-label', row.name + (kind === 'learn' ? '待复习 ' : '待重做 ') + count + (kind === 'learn' ? ' 张' : ' 道'));
+          b.addEventListener('click', function () { homeOpenSubject(row.sid, kind); }); line.appendChild(b);
+        });
+        list.appendChild(line);
+      });
+      due.appendChild(list); main.appendChild(due);
+    }
+
+    const subjects = el('details', 'today-subjects');
+    subjects.open = !!renderHome._subjectsOpen;
+    subjects.addEventListener('toggle', function () { renderHome._subjectsOpen = subjects.open; });
+    subjects.appendChild(el('summary', null, '全部学科'));
+    const groups = [['acad', '学业类'], ['skill', '技能类'], ['lang', '语言类'], ['hobby', '爱好类']];
+    groups.forEach(function (group) {
+      const members = rows.filter(function (r) { return (subjectList()[r.sid].group || 'acad') === group[0]; });
+      if (!members.length) return;
+      const section = el('section', 'today-subject-group'); section.appendChild(el('h4', null, group[1]));
+      const cards = el('div', 'home-grid');
+      members.forEach(function (r) {
+        const card = el('button', 'home-card' + (r.current ? ' current' : ''));
+        card.type = 'button';
+        const url = subjectIconUrl(r.sid);
+        if (url) { const img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'home-card-icon'; card.appendChild(img); }
+        card.appendChild(el('span', 'home-card-name', r.short || r.name));
+        card.appendChild(el('span', 'muted', r.mastery != null ? '掌握 ' + r.mastery + '%' : '尚未开始'));
+        card.addEventListener('click', function () { homeOpenSubject(r.sid, 'learn'); }); cards.appendChild(card);
+      });
+      section.appendChild(cards); subjects.appendChild(section);
+    });
+    main.appendChild(subjects);
+
+    const overview = el('section', 'today-overview');
+    overview.appendChild(el('h3', null, '全科概览'));
+    const big = el('div', 'today-overview-big');
+    [['今日已学', totalLearned, '张'], ['前台时长', totalMin, '分钟']].forEach(function (item) {
+      const cell = el('div', 'today-overview-cell'); cell.appendChild(el('span', null, item[0]));
+      const value = el('strong', null, String(item[1])); value.appendChild(el('small', null, ' ' + item[2])); cell.appendChild(value); big.appendChild(cell);
+    });
+    overview.appendChild(big);
+    [['知识卡待复习', totalDue + ' 张'], ['错题待重做', totalWrong + ' 道'], ['连续学习', homeStreak() + ' 天']].forEach(function (item) {
+      const line = el('div', 'today-overview-line'); line.appendChild(el('span', null, item[0])); line.appendChild(el('strong', null, item[1])); overview.appendChild(line);
+    });
+    aside.appendChild(overview);
+    const actionPanel = el('section', 'today-side-section'); actionPanel.appendChild(el('h3', null, '今日行动'));
+    const actionLine = function (name, glyph, detail, view) {
+      const b = el('button', 'today-side-link'); b.type = 'button';
+      b.appendChild(icon(glyph)); b.appendChild(el('span', null, name)); b.appendChild(el('span', 'today-side-value', detail)); b.appendChild(icon('chevron'));
+      b.addEventListener('click', function () { currentModule = 'act'; currentView = view; renderApp(); }); actionPanel.appendChild(b);
+    };
+    actionLine('习惯树', 'habit', sum.habit.has ? '已完成 ' + sum.habit.done + ' / ' + sum.habit.total : '尚未启用', 'actHabit');
+    const statuses = { running: '专注中', scouting: '侦查中', reserved: '预约中', awaiting_verdict: '待裁决', cleared: '已清空', idle: '空闲', none: '空闲' };
+    actionLine('专注链', 'clock', statuses[sum.focus.status] || '空闲', 'actFocus');
+    aside.appendChild(actionPanel);
+    const milestone = homePickMilestone(sum);
+    if (milestone && !(milestone.defId === 'mile_learn_allclear' && (totalDue || totalWrong))) {
+      const b = el('button', 'today-milestone'); b.type = 'button';
+      b.appendChild(el('span', null, milestone.tag)); b.appendChild(el('strong', null, milestone.text));
+      b.addEventListener('click', function () { if (typeof mileGo === 'function') mileGo(milestone.go || 'mile'); }); aside.appendChild(b);
+    }
+    const tools = el('section', 'today-side-section today-tools'); tools.appendChild(el('h3', null, '学习工具'));
+    [['pencil', '自测', 'quiz'], ['bank', '题库', 'bank']].forEach(function (item) {
+      const b = el('button', 'today-side-link home-shortcut'); b.type = 'button';
+      b.setAttribute('data-action', 'nav'); b.setAttribute('data-arg', item[2]); b.setAttribute('data-home-entry', item[2]);
+      b.appendChild(icon(item[0])); b.appendChild(el('span', 'home-shortcut-label', item[1])); b.appendChild(icon('chevron')); tools.appendChild(b);
+    });
+    aside.appendChild(tools);
+    grid.appendChild(main); grid.appendChild(aside); wrap.appendChild(grid); app.appendChild(wrap);
+  }
+
   function renderHome() {
     const app = document.getElementById('app');
     // 主页计数读各科磁盘快照：先把当前科的待写内容落盘（100ms 防抖窗口内的评分不丢），
@@ -12913,11 +13659,11 @@ function bankDetailNode(q) {
     renderHome._t = setTimeout(function () {
       if (currentView === 'home') renderApp();
     }, 60000);
+    if (document.documentElement.dataset.ui === 'linear') { renderTodayWorkspace(app); return; }
     const wrap = el('div', 'home-wrap');
 
     // 问候 + 倒计时
-    const hour = new Date().getHours();
-    const hello = (hour < 5) ? '夜深了' : (hour < 11) ? '早上好' : (hour < 14) ? '中午好' : (hour < 18) ? '下午好' : '晚上好';
+    const hello = '今日学习';
     const greet = el('div', 'home-greet');
     greet.appendChild(el('h2', null, hello));
     const examDays = homeExamDays();
@@ -12950,8 +13696,9 @@ function bankDetailNode(q) {
       const actions = el('div', 'home-hero-actions');
       if (cur.due) actions.appendChild(homeTaskButton(cur, 'learn', true));
       if (cur.wrongDue) actions.appendChild(homeTaskButton(cur, 'wrong', !cur.due));
-      if (!cur.due && !cur.wrongDue) {
-        const start = el('button', 'home-task-button is-primary', cur.started ? '继续学习' : '开始学习');
+      if (!cur.due && (!cur.wrongDue || document.documentElement.dataset.ui === 'linear')) {
+        const start = el('button', 'home-task-button' + (cur.wrongDue ? '' : ' is-primary'));
+        start.appendChild(icon('deck')); start.appendChild(document.createTextNode(cur.started ? '继续学习' : '开始学习'));
         start.type = 'button'; start.setAttribute('data-home-subject', cur.sid); start.setAttribute('data-home-task', 'learn');
         start.addEventListener('click', function () { homeOpenSubject(cur.sid, 'learn'); });
         actions.appendChild(start);
@@ -12964,12 +13711,27 @@ function bankDetailNode(q) {
       wrap.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
     }
 
+    const currentStats = stats();
+    const snapshot = el('section', 'home-snapshot');
+    const items = [
+      ['deck', '知识卡片', currentStats.total + ' 张'],
+      ['chart', '平均掌握', currentStats.avg + '%'],
+      ['star', '重点队列', activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张']
+    ];
+    items.forEach(function (item) {
+      const cell = el('div', 'home-snapshot-item');
+      const emblem = el('span', 'home-snapshot-icon'); emblem.appendChild(icon(item[0])); cell.appendChild(emblem);
+      const info = el('div', 'home-snapshot-info'); info.appendChild(el('span', 'home-snapshot-label', item[1])); info.appendChild(el('strong', null, item[2])); cell.appendChild(info); snapshot.appendChild(cell);
+    });
+    wrap.appendChild(snapshot);
+    wrap.appendChild(homeQuickEntries());
+    wrap.appendChild(kpis);
+
     const cols = el('div', 'home-cols');
     cols.appendChild(homeDueReviewPanel(rows));
     const sum = homeActionSummary();
     cols.appendChild(homeActionPanel(sum));
     wrap.appendChild(cols);
-    wrap.appendChild(kpis);
 
     // 里程碑（最多 1 条最近解锁；点击查看深链或去里程碑时间线）
     const milestone = homePickMilestone(sum);
@@ -13018,66 +13780,13 @@ function bankDetailNode(q) {
       card.appendChild(el('div', 'muted', (r.mastery != null ? '掌握 ' + r.mastery + '%' : '尚未开始') + (r.due ? ' · 待复习 ' + r.due : '')));
       if (r.current) card.appendChild(el('span', 'home-card-now', '继续'));
       card.addEventListener('click', function () {
-        if (r.sid !== currentSubjectId) switchSubject(r.sid);
-        currentView = 'learn';
-        renderApp();
+        homeOpenSubject(r.sid, 'learn');
       });
       grid.appendChild(card);
     });
     wrap.appendChild(grid);
 
-    // 每日精选：每日一句 + 语言每日一句 + 爱好每日小知识
-    const qPool = quotePool();
-    const q = pickDaily(qPool, 'quote');
-    if (q) {
-      wrap.appendChild(el('h3', null, '每日精选'));
-      wrap.appendChild(dailyCard({
-        text: '「' + (q.item.text.split('。')[0]) + '。」',
-        sub: '—— ' + q.item.title,
-        onOpen: function () {
-          switchSubject(q.item.sid);
-          currentView = 'browse';
-          renderApp();
-          setTimeout(function () { jumpToCard(q.item.id); }, 350);
-        },
-        onRefresh: function () { refreshDaily(qPool, 'quote'); }
-      }));
-      const lPool = langPool();
-      const s = pickDaily(lPool, 'lang');
-      const fPool = factPool();
-      const f = pickDaily(fPool, 'fact');
-      if (s || f) {
-        const duo = el('div', 'home-duo');
-        if (s) {
-          duo.appendChild(dailyCard({
-            tag: '每日一句 · ' + s.item.name,
-            text: s.item.text,
-            sub: s.item.note,
-            onOpen: function () {
-              switchSubject(s.item.sid);
-              currentView = 'learn';
-              renderApp();
-            },
-            onSpeak: function () { speakSentence(s.item.text, s.item.lang); },
-            onRefresh: function () { refreshDaily(lPool, 'lang'); }
-          }));
-        }
-        if (f) {
-          duo.appendChild(dailyCard({
-            tag: '每日小知识 · ' + f.item.name,
-            text: f.item.text,
-            onOpen: function () {
-              switchSubject(f.item.sid);
-              currentView = 'browse';
-              renderApp();
-              setTimeout(function () { jumpToCard(f.item.id); }, 350);
-            },
-            onRefresh: function () { refreshDaily(fPool, 'fact'); }
-          }));
-        }
-        wrap.appendChild(duo);
-      }
-    }
+    if (document.documentElement.dataset.ui !== 'linear') homeDailyHighlights(wrap);
 
     app.appendChild(wrap);
   }
@@ -14271,15 +14980,9 @@ function bankDetailNode(q) {
   function actRenderWoopModal() {
     const old = document.querySelector('.map-modal.woop-modal');
     if (old) old.remove();
-    const modal = el('div', 'map-modal woop-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () {
-      const m = document.querySelector('.map-modal.woop-modal');
-      if (m) m.remove();
+    const { modal, card } = createModalShell('woop-modal', 'wrong-input-card', function () {
       actWoopDraft = null;
     });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
 
     const STEPS = [
       { key: 'wish', label: 'W · 愿望', title: '愿望（Wish）', ph: '用一两句写下对你真正重要的愿望…' },
@@ -14535,6 +15238,7 @@ function bankDetailNode(q) {
   // ---------------- 帮助子页：RSIP 设计手册（V2-E） ----------------
   // 界面少长科普；科学细节/依据走知识库短链，口径与 map.mjs 一致。
   function actOpenKb(entryId) {
+    if (window.ATHENA_HELP && window.ATHENA_HELP.topics.some(function (t) { return t.id === entryId; })) { openAppHelp(entryId); return; }
     // 与 map.mjs 同 IIFE 作用域：直接选中条目后进知识库
     try { kbSel = String(entryId); } catch (e) {}
     currentView = 'principle';
@@ -16842,11 +17546,7 @@ function bankDetailNode(q) {
       return;
     }
 
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     const titleText = isEdit ? '编辑习惯' : (isLibraryOnly ? '新建习惯（习惯库）' : '入树 · 新习惯');
     card.appendChild(el('h3', null, titleText));
 
@@ -20196,21 +20896,23 @@ function bankDetailNode(q) {
     });
     clearAllRow.appendChild(clearAllBtn);
     clearAllRow.appendChild(el('span', 'muted', '清空全部任务链并留档；预约链不动'));
-    wrap.appendChild(clearAllRow);
+    if (document.documentElement.dataset.ui === 'linear') {
+      const more = el('details', 'focus-more');
+      more.appendChild(el('summary', null, '更多操作'));
+      more.appendChild(clearAllRow); wrap.appendChild(more);
+    } else wrap.appendChild(clearAllRow);
 
     const chain = focusActiveChain(st) || st.chains[0];
     if (!chain) return;
 
     const seat = el('div', 'act-panel focus-seat');
     const seatHead = el('div', 'focus-seat-head');
-    seatHead.appendChild(el('h3', null, '神圣座位'));
+    seatHead.appendChild(el('h3', null, document.documentElement.dataset.ui === 'linear' ? '当前链' : '神圣座位'));
     const isResChain = chain.role === 'reserve';
     const tierTxt = isResChain ? '预约链' : (chain.tier === FOCUS_TIER_MAIN ? '主链' : '普通链');
     seatHead.appendChild(el('span', 'focus-tier-badge' + (chain.tier === FOCUS_TIER_MAIN && !isResChain ? ' elite' : ''), tierTxt));
+    if (isResChain) seatHead.appendChild(contextHelp('ctdp', '预约链只计数、不编制；其他链预约成功并在窗口内就座后计数增加。'));
     seat.appendChild(seatHead);
-    if (isResChain) {
-      seat.appendChild(el('div', 'act-hint', '预约链自动存在：其他链「预约」成功并窗口内就座则 +1；违规则从零开始。仅计数，不编制，无独立预约/侦查。'));
-    }
 
     const noteRow = el('div', 'focus-note-row');
     noteRow.appendChild(el('div', 'muted', '触发说明'));
@@ -20288,7 +20990,6 @@ function bankDetailNode(q) {
       statusBox.appendChild(idleBtns);
     }
     seat.appendChild(statusBox);
-    wrap.appendChild(seat);
 
     // 判例（保留）；链状态面板已按要求去除
     const precPanel = el('div', 'act-panel focus-prec');
@@ -20304,7 +21005,9 @@ function bankDetailNode(q) {
       });
       precPanel.appendChild(ul);
     }
-    wrap.appendChild(precPanel);
+    if (document.documentElement.dataset.ui === 'linear') seat.appendChild(precPanel);
+    wrap.appendChild(seat);
+    if (document.documentElement.dataset.ui !== 'linear') wrap.appendChild(precPanel);
 
     // 倒计时 + 时间到自动弹出完成度询问
     if (chain.status === 'running' || chain.status === 'scouting' || chain.status === 'reserved') {
@@ -20321,6 +21024,8 @@ function bankDetailNode(q) {
         if (plan.action === 'none') { focusClearTick(); return; }
         if (plan.action === 'countdown') {
           clock.textContent = focusFmtClock(plan.remainMs);
+          const ring = clock.closest('.focus-timer-ring');
+          if (ring && ch.current && ch.current.plannedMin > 0) ring.style.setProperty('--focus-progress', Math.max(0, Math.min(100, (1 - plan.remainMs / (ch.current.plannedMin * 60000)) * 100)) + '%');
           return;
         }
         if (plan.action === 'expired') {
@@ -20363,7 +21068,15 @@ function bankDetailNode(q) {
     statusBox.appendChild(el('div', 'focus-task-text', cur.taskText || '（无任务内容）'));
     const clock = el('div', 'focus-clock' + (canDone ? ' done' : ''), canDone ? '时间到' : focusFmtClock(remain));
     clock.id = 'focusClock';
-    statusBox.appendChild(clock);
+    if (document.documentElement.dataset.ui === 'linear') {
+      const ring = el('div', 'focus-timer-ring');
+      ring.style.setProperty('--focus-progress', Math.max(0, Math.min(100, (1 - remain / (cur.plannedMin * 60000)) * 100)) + '%');
+      const inner = el('div', 'focus-timer-inner');
+      inner.appendChild(el('span', 'focus-timer-label', canDone ? '已到时间' : isScout ? '侦查中' : '专注中'));
+      inner.appendChild(clock);
+      inner.appendChild(el('span', 'focus-timer-duration', '本单元 ' + cur.plannedMin + ' 分钟'));
+      ring.appendChild(inner); statusBox.appendChild(ring);
+    } else statusBox.appendChild(clock);
 
     const runBtns = el('div', 'focus-btns');
     if (isScout) {
@@ -20479,7 +21192,12 @@ function bankDetailNode(q) {
   function focusReminderPlace(box) {
     if (!box) return;
     const top = (focusReminderChromeBottom() + 12) + 'px';
-    try { box.style.setProperty('top', top, 'important'); } catch (e) { box.style.top = top; }
+    try {
+      box.style.setProperty('top', top, 'important');
+      const mobile = typeof matchMedia === 'function' && matchMedia('(max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse)').matches;
+      box.style.setProperty('left', mobile ? '8px' : 'auto', 'important');
+      box.style.setProperty('right', mobile ? '8px' : '14px', 'important');
+    } catch (e) { box.style.top = top; }
   }
 
   function focusReminderEnsure() {
@@ -20545,6 +21263,7 @@ function bankDetailNode(q) {
     const close = el('button', 'focus-reminder-close', '×');
     close.type = 'button';
     close.title = '本次不显示（下一个专注单元自动恢复）';
+    close.setAttribute('aria-label', '本次隐藏专注提醒');
     close.addEventListener('click', function (e) {
       e.stopPropagation();
       const ui = focusReminderUiState();
@@ -20598,6 +21317,7 @@ function bankDetailNode(q) {
     if (!show) {
       if (focusReminderEl && focusReminderEl.parentNode) focusReminderEl.parentNode.removeChild(focusReminderEl);
       focusReminderEl = null;
+      if (document.documentElement) document.documentElement.style.setProperty('--focus-reminder-space', '0px');
       return { visible: false, rendered: false, info: info };
     }
     const box = focusReminderEnsure();
@@ -20609,6 +21329,8 @@ function bankDetailNode(q) {
     box.setAttribute('data-key', String(info.key || ''));
     box.setAttribute('data-collapsed', ui.collapsed ? '1' : '0');
     box.classList.toggle('is-collapsed', !!ui.collapsed);
+    const fold = box.querySelector('.focus-reminder-fold');
+    if (fold) { fold.setAttribute('aria-expanded', ui.collapsed ? 'false' : 'true'); fold.setAttribute('aria-label', ui.collapsed ? '展开专注提醒' : '收起专注提醒'); }
     box.classList.toggle('is-expired', !!info.expired);
     const mark = box.querySelector('.focus-reminder-level');
     const title = box.querySelector('.focus-reminder-title');
@@ -20618,7 +21340,7 @@ function bankDetailNode(q) {
     if (title) title.textContent = String(info.title || '');
     if (clock) {
       clock.textContent = String(info.clock || '');
-      clock.style.display = ui.collapsed ? 'none' : '';
+      clock.style.display = ui.collapsed && document.documentElement.dataset.ui !== 'linear' ? 'none' : '';
     }
     if (meta) {
       const parts = [String(info.subtitle || '')];
@@ -20629,6 +21351,10 @@ function bankDetailNode(q) {
       if (info.expired) parts.push('已到点，可完成');
       meta.textContent = parts.filter(function (x) { return !!x; }).join(' · ');
       meta.style.display = ui.collapsed ? 'none' : '';
+    }
+    if (document.documentElement) {
+      const space = (box.offsetHeight + 12) + 'px';
+      if (document.documentElement.style.getPropertyValue('--focus-reminder-space') !== space) document.documentElement.style.setProperty('--focus-reminder-space', space);
     }
     return { visible: true, rendered: true, info: info };
   }
@@ -20737,7 +21463,9 @@ function bankDetailNode(q) {
   function focusRenderTree(wrap, st, now) {
     // 计划模式开关
     const modeRow = el('div', 'act-section-head');
-    modeRow.appendChild(el('h3', null, '状态 · 竖列树'));
+    const treeTitle = el('h3', null, '状态树');
+    treeTitle.appendChild(contextHelp('ctdp', '按层级查看任务编制；计划模式可创建计划层，满足条件后转正。'));
+    modeRow.appendChild(treeTitle);
     const modeBtn = el('button', 'chip' + (st.planMode ? ' active' : ''), st.planMode ? '计划模式：开' : '计划模式：关');
     modeBtn.addEventListener('click', function () {
       focusApply(function (s) { return focusSetPlanMode(s, !s.planMode); });
@@ -20745,9 +21473,15 @@ function bankDetailNode(q) {
     modeRow.appendChild(modeBtn);
     wrap.appendChild(modeRow);
 
-    if (st.planMode) {
-      wrap.appendChild(el('div', 'act-hint', '计划模式：可创建高层次任务；须手动填充至少一个下级，完成后可「转正」为正式层次。'));
-    }
+    // 只汇总当前真实数据，不把预约链计数当成已完成任务单元。
+    const summary = el('div', 'focus-tree-summary');
+    const allUnits = (st.units || []).filter(Boolean);
+    const allOrgs = (st.orgs || []).filter(Boolean);
+    [['任务单元', allUnits.length], ['已编入', allUnits.filter(function (u) { return !!u.orgId; }).length], ['计划中', allOrgs.filter(focusOrgPending).length]].forEach(function (item) {
+      const metric = el('div', 'focus-tree-summary-item');
+      metric.appendChild(el('span', null, item[0])); metric.appendChild(el('strong', null, String(item[1]))); summary.appendChild(metric);
+    });
+    wrap.appendChild(summary);
 
     // 计划摘要（合并自原计划页）——两条口径都给：旧 state.plans + 运行期真正的计划层 orgs
     const dueSoon = focusPlanDueSoon(st, now);
@@ -20866,10 +21600,8 @@ function bankDetailNode(q) {
       });
       filterRow2.appendChild(chip);
     });
+    if (viewReserve) filterRow2.appendChild(contextHelp('ctdp', '预约链仅计数，不支持编制操作。'));
     wrap.appendChild(filterRow2);
-    if (viewReserve) {
-      wrap.appendChild(el('div', 'act-hint', '预约链仅计数，不支持编制操作。'));
-    }
 
     const rows = focusTreeRows(st, {
       expanded: focusUiState.foldOpen,
@@ -20882,10 +21614,11 @@ function bankDetailNode(q) {
     // style.css（t28 落地视觉）；行上只写 data-depth / data-indent，不写各行不同的 padding 数字。
     tree.style.setProperty('--focus-tree-indent', FOCUS_TREE_INDENT_PX + 'px');
     tree.setAttribute('data-indent-step', String(FOCUS_TREE_INDENT_PX));
-    if (!rows.length) {
-      tree.appendChild(illus('empty-focus'));
-      tree.appendChild(el('p', 'muted', '暂无数据。完成专注单元后会出现在「未编入」。' + (st.planMode ? '点上方「＋ 计划任务」创建高层次。' : '开启计划模式后可创建高层次任务。')));
-    }
+    const filteredUnits = allUnits.filter(function (u) {
+      return (!focusUiState.chainFilter || String(u.chainId) === String(focusUiState.chainFilter)) &&
+        (focusUiState.assignFilter === 'all' || (focusUiState.assignFilter === 'assigned' ? !!u.orgId : !u.orgId));
+    });
+    if (!rows.length && (allUnits.length || allOrgs.length)) tree.appendChild(el('p', 'muted', '此筛选下暂无任务。'));
 
     const guides = focusTreeGuides(rows);
 
@@ -21164,6 +21897,8 @@ function bankDetailNode(q) {
         row.appendChild(el('span', 'focus-tree-check-slot'));
         row.appendChild(focusTreeFoldKeyEl(r));
         row.appendChild(el('span', 'focus-tree-root', r.label));
+        const count = focusUiState.assignFilter === 'assigned' ? filteredUnits.length : filteredUnits.filter(function (u) { return !u.orgId; }).length;
+        row.appendChild(el('span', 'focus-tree-root-count', count + ' 项'));
       }
       // t41：单元类型标签渲染在该单元行**上方**（同一 tree 容器内的独立元素，左缘与所属行对齐）
       if (r.kind === 'unit') tree.appendChild(focusUnitTypeTagEl(r.unit, r.depth, st.settings));
@@ -21171,6 +21906,14 @@ function bankDetailNode(q) {
       // 第二段：展开后追加一行字段面板（主行右侧按钮驱动；面板是树的兄弟节点，不打断树杈结构）
       if (expanded && r.kind !== 'root') tree.appendChild(focusTreeExpandPanelEl(st, r, now));
     });
+    if (!allUnits.length && !allOrgs.length) {
+      const empty = el('div', 'focus-tree-empty');
+      const illustration = el('img', 'focus-tree-illustration'); illustration.src = 'assets/empty-focus-tree.png'; illustration.alt = ''; illustration.loading = 'lazy'; empty.appendChild(illustration);
+      empty.appendChild(el('p', null, '暂无任务单元'));
+      const go = el('button', 'btn small', '开始专注');
+      go.type = 'button'; go.addEventListener('click', function () { focusUiState.tab = 'seat'; renderApp(); });
+      empty.appendChild(go); tree.appendChild(empty);
+    }
     wrap.appendChild(tree);
   }
 
@@ -21186,17 +21929,15 @@ function bankDetailNode(q) {
     }
 
     const head = el('div', 'act-section-head');
-    head.appendChild(el('h3', null, '归档 · 已清空的历史链编制'));
+    const heading = el('h3', null, '归档 · 已清空的历史链编制');
+    heading.appendChild(contextHelp('ctdp', '计划逾期未转正或手动清空链时，相关编制会归档；归档仅供查看。'));
+    head.appendChild(heading);
     wrap.appendChild(head);
-    wrap.appendChild(el('div', 'act-hint',
-      '计划任务过截止日期仍未转正 ⇒ 该计划的编制（计划节点 + 所有下级 + 已编入单元）整体移出并归档；'
-      + '逾期结算会把该计划归属的链整条清空（链上含「未编入」在内的任务一并移出并留档），其他链与预约链不动；'
-      + '计划下没有已编入单元时回退到当前座位链。手动「清空所有链」也在这里留一条记录。归档只读。'));
 
     if (!all.length) {
       const empty = el('div', 'act-panel');
       empty.appendChild(illus('empty-focus'));
-      empty.appendChild(el('p', null, '还没有归档。计划逾期未转正后，被清空的编制会出现在这里。'));
+      empty.appendChild(el('p', null, '还没有归档。'));
       wrap.appendChild(empty);
       return;
     }
@@ -21362,6 +22103,7 @@ function bankDetailNode(q) {
 
     const heat = el('div', 'act-panel focus-heat chart-card');
     const weeks = focusHeatExpanded ? 26 : 8;
+    heat.setAttribute('data-weeks', String(weeks));
     const hd = focusHeatData(st, now, weeks);
     const today = hd.today;
 
@@ -21378,6 +22120,7 @@ function bankDetailNode(q) {
       focusHeatExpanded ? '完整视图 · 近 ' + weeks + ' 周' : '预览 · 近 ' + weeks + ' 周（可展开更完整）'));
 
     const grid = el('div', 'focus-heat-grid');
+    grid.tabIndex = 0; grid.setAttribute('role', 'region'); grid.setAttribute('aria-label', '专注热力图，可横向滚动');
     hd.cells.forEach(function (c) {
       const cell = el('div', 'focus-heat-cell');
       cell.setAttribute('data-lv', String(c.lv));
@@ -21406,6 +22149,7 @@ function bankDetailNode(q) {
     const sumMin = series.reduce(function (a, x) { return a + x.minutes; }, 0);
     const avgVals = series.filter(function (x) { return x.avgCompletion != null; }).map(function (x) { return x.avgCompletion; });
     const avgOfAvg = avgVals.length ? Math.round(avgVals.reduce(function (a, b) { return a + b; }, 0) / avgVals.length) : null;
+    const trendGrid = el('div', 'focus-trend-grid');
 
     // 图 1 · 专注时间（柱）
     const tMin = el('div', 'act-panel focus-trend chart-card');
@@ -21425,7 +22169,7 @@ function bankDetailNode(q) {
       bars.appendChild(col);
     });
     tMin.appendChild(bars);
-    wrap.appendChild(tMin);
+    trendGrid.appendChild(tMin);
 
     // 图 2 · 完成度（折线 + 点）
     const tAvg = el('div', 'act-panel focus-trend chart-card');
@@ -21478,17 +22222,14 @@ function bankDetailNode(q) {
     }));
     compWrap.appendChild(csvg);
     tAvg.appendChild(compWrap);
-    wrap.appendChild(tAvg);
+    trendGrid.appendChild(tAvg);
+    wrap.appendChild(trendGrid);
   }
 
   // ---------------- UI：弹窗 ----------------
   function focusOpenMainChainModal() {
     const st = loadFocus();
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '创建主链'));
     card.appendChild(el('p', 'muted', '同一时间只能有一个主链。可重新创建，或从现有普通链继承工作量。'));
     const modeSel = el('select', 'wrong-input');
@@ -21546,11 +22287,7 @@ function bankDetailNode(q) {
 
   function focusOpenCreateModal(normalOnly) {
     const st = loadFocus();
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '新建专注链'));
     const tierSel = el('select', 'wrong-input');
     if (!normalOnly && !focusMainChain(st)) {
@@ -21600,11 +22337,7 @@ function bankDetailNode(q) {
   }
 
   function focusOpenStartModal(chain, st, forceKind) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     const isScout = forceKind === 'scout';
     card.appendChild(el('h3', null, isScout ? '开始侦查任务' : '就座 · 开始单元'));
     card.appendChild(el('div', 'muted', '任务内容（必填）'));
@@ -21651,11 +22384,7 @@ function bankDetailNode(q) {
     // 同一时刻最多一个完成度弹窗：先移除既有的（防重复叠加、防旧弹窗盖住输入）
     const dup = document.querySelector('.map-modal.focus-complete-modal');
     if (dup) dup.remove();
-    const modal = el('div', 'map-modal habit-modal focus-complete-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal focus-complete-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '完成单元 · 记录完成度'));
     card.appendChild(el('p', 'muted', '记录是否达成原定，以及完成度（0–100%）。将计入每日均完成度趋势。'));
     card.appendChild(el('div', 'muted', '是否达成原定'));
@@ -21703,11 +22432,7 @@ function bankDetailNode(q) {
   }
 
   function focusOpenPromoteModal(chain, st) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '侦查转正'));
     card.appendChild(el('p', 'muted', '选择正式类型。转正后与一般单元相同。'));
     const typeSel = el('select', 'wrong-input');
@@ -21737,11 +22462,7 @@ function bankDetailNode(q) {
   }
 
   function focusOpenSeatModal(chain) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '神圣座位 · 触发说明'));
     const note = el('input', 'wrong-input');
     note.value = chain.seatNote || '';
@@ -21762,11 +22483,7 @@ function bankDetailNode(q) {
   }
 
   function focusOpenSuspiciousModal(chain) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '标记可疑行为'));
     const input = el('input', 'wrong-input');
     input.placeholder = '例如：起身刷了手机短视频';
@@ -21790,11 +22507,7 @@ function bankDetailNode(q) {
   // 计划模式：创建高层次任务（根级或挂在合法父级下）
   function focusOpenPlanTaskModal(st) {
     if (!st.planMode) { toast('请先开启计划模式'); return; }
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '新建计划任务'));
     card.appendChild(el('p', 'muted', '层次严格逐级归属：组 → 群 → 集团；须填充至少一个下级后才能「转正」为正式层次。'));
 
@@ -21882,11 +22595,7 @@ function bankDetailNode(q) {
   // 树内：给某节点加子级（计划模式）；子级层次由父级显式层次决定，可设最小下级数与截止日期
   function focusOpenInlineChildModal(parentOrg, st) {
     const childLevel = focusChildLevelOf(parentOrg.level);   // 组→单元、群→组、集团→群
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '添加子级 · ' + focusOrgLabel(parentOrg, st.settings)));
     if (!childLevel || !focusIsOrgLevel(childLevel)) {
       card.appendChild(el('p', 'muted', '任务组之下是单元，由专注完成生成，不在此创建。'));
@@ -21965,11 +22674,7 @@ function bankDetailNode(q) {
     // 免计划组合（2.2.0）：成员全为已完成节点时无需计划模式，产物为「已完成层次」
     const ready = focusCombineReadiness(st, ids);
     const freeCombine = !st.planMode && ready.allDone;
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '组合到新' + levelName));
     card.appendChild(el('p', 'muted', '将 ' + units.length + ' 个单元、' + orgs.length + ' 个下级节点组合为新' + levelName + '。'));
     if (!st.planMode) {
@@ -22075,11 +22780,7 @@ function bankDetailNode(q) {
     if (keys.length > 1) { toast('所选层次不一致，请分别移动'); return; }
     const level = keys[0];
     const wantParent = focusParentLevelOf(level);
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '移动到…'));
     card.appendChild(el('p', 'muted',
       '所选 ' + (st.settings.levelNames[level] || level) + ' 只能编入' +
@@ -22116,11 +22817,7 @@ function bankDetailNode(q) {
   }
 
   function focusOpenRenameOrgModal(org) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '改名 · ' + focusSeqLabel(org.level, org.seq)));
     const name = el('input', 'wrong-input');
     name.value = org.name || '';
@@ -22141,11 +22838,7 @@ function bankDetailNode(q) {
   }
 
   function focusOpenRenameUnitModal(unit) {
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     card.appendChild(el('h3', null, '改名 · ' + focusSeqLabel('unit', unit.seq)));
     const name = el('input', 'wrong-input');
     name.value = unit.name || unit.taskText || '';
@@ -24757,6 +25450,7 @@ function bankDetailNode(q) {
 
   function handleAction(action, arg) {
     if (typeof deviceBackupLocked !== 'undefined' && deviceBackupLocked) return;
+    if (action === 'nav' && arg === 'actHelp') { openAppHelp('m-act'); return; }
     switch (action) {
       case 'nav':
         closeDrawer();
@@ -25009,13 +25703,16 @@ function bankDetailNode(q) {
         else break;
         bankOpen = null; // 改筛选即回到列表，避免详情页与筛选条件不一致
         renderApp();
+        if (typeof bankRestoreFilterFocus === 'function') bankRestoreFilterFocus(key);
         break;
       }
       case 'bankOpen': {
         const q = bankQuestionById(arg);
         if (!q) break;
+        bankListScrollY = window.scrollY || 0;
         bankOpen = q.id;
         renderApp();
+        window.scrollTo(0, 0);
         break;
       }
       case 'bankJump': {
@@ -25055,6 +25752,12 @@ function bankDetailNode(q) {
       }
       case 'bankBack':
         bankOpen = null;
+        renderApp();
+        requestAnimationFrame(function () { window.scrollTo(0, bankListScrollY); });
+        break;
+      case 'bankRetry':
+        bankLoadAttempted = false;
+        bankLoadFailed = {};
         renderApp();
         break;
       case 'bankAddWrong': {
@@ -25232,6 +25935,9 @@ function bankDetailNode(q) {
     // 输入焦点守卫：在输入框/文本域里打字（如错题录入弹窗）绝不能触发刷卡评分
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    // 交互控件和可滚动数据条的按键属于控件本身，不能变成翻卡或显示答案。
+    if (t && typeof t.closest === 'function' && t.closest('button, a, [role="button"], .stats-track')) return;
+    if (t && inScrollable(t)) return;
     const isLearn = currentView === 'learn';
     // ←/→ 切卡（上一张/下一张·回到当前）。与 1-4 评分、Space/Enter 显示答案互不占用；
     // 带 Ctrl/Meta/Alt 时放行，不劫持浏览器/系统快捷键。
@@ -25287,11 +25993,14 @@ function bankDetailNode(q) {
   }
   document.addEventListener('touchstart', function (e) {
     if (currentView !== 'learn') return;
-    if (e.touches.length === 1) touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, scroll: inScrollable(e.target), locked: false };
+    if (e.touches.length !== 1) { touchStart = null; return; }
+    const isStats = e.target && typeof e.target.closest === 'function' && e.target.closest('.stats-track');
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, scroll: !!isStats || inScrollable(e.target), locked: false };
   }, { passive: true });
   // 滑动过程中一旦出现明显纵向位移（页面/长答案滚动），锁定本次触摸为「滚动」，结束后不再翻页
   document.addEventListener('touchmove', function (e) {
     if (currentView !== 'learn' || !touchStart || touchStart.locked) return;
+    if (e.touches.length !== 1) { touchStart = null; return; }
     const t = e.touches[0];
     const dx = t.clientX - touchStart.x;
     const dy = t.clientY - touchStart.y;
@@ -25299,6 +26008,7 @@ function bankDetailNode(q) {
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (currentView !== 'learn' || !touchStart) return;
+    if (e.touches.length || !e.changedTouches.length) { touchStart = null; return; }
     const d = document.getElementById('drawer');
     if (d && d.classList.contains('open')) { touchStart = null; return; } // 抽屉打开时不触发翻页
     const dx = e.changedTouches[0].clientX - touchStart.x;
@@ -25311,6 +26021,7 @@ function bankDetailNode(q) {
     if (dx < 0 && pos < frontier) handleAction('gofront');
     else if (dx > 0 && pos > 0) handleAction('goback');
   }, { passive: true });
+  document.addEventListener('touchcancel', function () { touchStart = null; }, { passive: true });
 
   // iOS/移动端稳定性：切后台或关页前先结算学习计时、再强制落盘，避免合并写尚未 flush 就丢进度
   // （两个监听按注册顺序执行：先 settleStudyTime 记账，后 flushSave 写盘，顺序不可换）
@@ -25338,6 +26049,8 @@ function bankDetailNode(q) {
     if (typeof loadAppearance === 'function') t = loadAppearance().theme;
     else t = localStorage.getItem(THEME_KEY) || 'light';
     document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', t === 'dark' ? (document.documentElement.dataset.ui === 'linear' ? '#191B21' : '#191D26') : '#FFFFFF');
   }
   document.getElementById('themeToggle').addEventListener('click', function () {
     const cur = document.documentElement.getAttribute('data-theme');
@@ -25347,6 +26060,64 @@ function bankDetailNode(q) {
     if (typeof saveAppearance === 'function') saveAppearance({ theme: next });
     applyTheme();
   });
+
+  // 实验侧栏只改变布局；偏好沿用现有的全局外观键并随设备备份。
+  function setupLinearSidebar() {
+    if (document.documentElement.dataset.ui !== 'linear') return;
+    const toggle = document.getElementById('sidebarCollapse');
+    const sidebar = document.getElementById('sidebar');
+    if (!toggle || !sidebar) return;
+    const nav = sidebar.querySelector('.sidebar-nav');
+    const homeLabel = nav.querySelector('[data-shell="home"] span');
+    const wrongLabel = nav.querySelector('[data-shell="wrong"] span');
+    const networkLabel = nav.querySelector('[data-shell="network"] span');
+    if (homeLabel) homeLabel.textContent = '今日';
+    if (wrongLabel) wrongLabel.textContent = '错题本';
+    if (networkLabel) networkLabel.textContent = '知识网络';
+    [['home', '今日'], ['network', '知识网络']].forEach(function (item) {
+      const button = document.querySelector('#drawer [data-action="nav"][data-arg="' + item[0] + '"]');
+      if (button && button.lastChild && button.lastChild.nodeType === 3) button.lastChild.nodeValue = ' ' + item[1];
+    });
+    const learningGroup = el('span', 'sidebar-group sidebar-learning-group', '学习空间');
+    const actionGroup = el('span', 'sidebar-group sidebar-action-group', '行动与成长');
+    nav.appendChild(learningGroup); nav.appendChild(actionGroup);
+    const location = el('span', 'workspace-location'); location.setAttribute('aria-live', 'polite');
+    document.querySelector('header .brand').appendChild(location);
+    const cmd = el('button', 'workspace-command'); cmd.type = 'button'; cmd.id = 'workspaceCommand';
+    cmd.setAttribute('aria-label', '打开命令面板'); cmd.appendChild(icon('search'));
+    cmd.appendChild(el('span', null, '命令'));
+    cmd.appendChild(el('kbd', null, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'));
+    cmd.addEventListener('click', openCmdPalette);
+    const headerNav = document.querySelector('header nav');
+    headerNav.insertBefore(cmd, document.getElementById('themeToggle'));
+    const compact = window.matchMedia('(min-width: 768px) and (max-width: 1023px) and (min-height: 501px)');
+    let preferred = !!loadAppearance().sidebarCollapsed;
+    let temporary = null;
+    function update(collapsed) {
+      if (collapsed) document.documentElement.dataset.sidebar = 'collapsed';
+      else delete document.documentElement.dataset.sidebar;
+      const label = collapsed ? '展开侧边栏' : '收起侧边栏';
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+      toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      sidebar.querySelectorAll('.sidebar-btn').forEach(function (button) {
+        const text = button.querySelector('span');
+        if (collapsed && text) button.setAttribute('title', text.textContent.trim());
+        else button.removeAttribute('title');
+      });
+    }
+    function applyWidth() { update(compact.matches ? (temporary === null ? true : temporary) : preferred); }
+    applyWidth();
+    const onWidthChange = function () { temporary = null; applyWidth(); };
+    if (compact.addEventListener) compact.addEventListener('change', onWidthChange);
+    else if (compact.addListener) compact.addListener(onWidthChange);
+    toggle.addEventListener('click', function () {
+      const collapsed = document.documentElement.dataset.sidebar !== 'collapsed';
+      if (compact.matches) temporary = collapsed;
+      else { preferred = collapsed; saveAppearance({ sidebarCollapsed: collapsed }); }
+      update(collapsed);
+    });
+  }
 
   // 沉浸模式：顶栏按钮、退出按钮、Esc 与设置页共用一份全局外观偏好
   const setImmersive = function (on) {
@@ -25362,13 +26133,13 @@ function bankDetailNode(q) {
   function openDrawer() {
     const d = document.getElementById('drawer');
     const b = document.getElementById('drawerBackdrop');
-    if (d) d.classList.add('open');
+    if (d) { d.removeAttribute('inert'); d.setAttribute('aria-hidden', 'false'); d.classList.add('open'); }
     if (b) b.classList.add('open');
   }
   function closeDrawer() {
     const d = document.getElementById('drawer');
     const b = document.getElementById('drawerBackdrop');
-    if (d) d.classList.remove('open');
+    if (d) { d.classList.remove('open'); d.setAttribute('inert', ''); d.setAttribute('aria-hidden', 'true'); }
     if (b) b.classList.remove('open');
   }
   const menuBtn = document.getElementById('menuToggle');
@@ -25389,6 +26160,8 @@ function bankDetailNode(q) {
     }
     if (e.key === 'Escape') {
       if (cmdPalette) { closeCmdPalette(); return; }
+      // 已展开的题库菜单由自身的 Escape 处理，不连带退出沉浸模式。
+      if (typeof bankSelectOpen !== 'undefined' && bankSelectOpen) return;
       if (typeof setImmersive === 'function') setImmersive(false);
       else document.body.classList.remove('immersive');
       closeDrawer(); const cm = document.querySelector('.countdown-modal'); if (cm) cm.remove();
@@ -25474,7 +26247,7 @@ function bankDetailNode(q) {
       } else if (badge) badge.remove();
     }
   }
-  function switchSubject(id, destination) {
+  function switchSubject(id, destination, onReady) {
     if (id === currentSubjectId || !subjectList()[id]) return;
     // 先保存旧科待写数据，避免切科后写入目标科的键。
     if (typeof flushSave === 'function') flushSave();
@@ -25482,8 +26255,9 @@ function bankDetailNode(q) {
     const target = id;
     // 题库跟随全局学科（t17）：切学科前记住是否正停留在题库，加载完成后原样回到题库看新学科题目
     const wasBank = (typeof currentView !== 'undefined' && currentView === 'bank');
+    const scopedView = ['help', 'statistics'].indexOf(currentView) >= 0 ? currentView : null;
     resetSessionState(); // 统一会话重置（deck/浏览过滤/导图/错题队列一次清干净）
-    const nextView = destination === 'wrong' ? 'wrong' : (wasBank ? 'bank' : 'learn');
+    const nextView = destination === 'wrong' ? 'wrong' : destination === 'browse' ? 'browse' : destination === 'learn' ? 'learn' : (wasBank ? 'bank' : (scopedView || 'learn'));
     currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
     loadDBAsync().then(function () {
       // 竞态防护：等待期间用户又切到了别的学科时，放弃这次过期的加载结果
@@ -25492,6 +26266,7 @@ function bankDetailNode(q) {
       currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
       currentView = nextView;
       renderApp();
+      if (typeof onReady === 'function') onReady();
     });
   }
   function renderSubjectDropdown() {
@@ -25616,11 +26391,17 @@ function bankDetailNode(q) {
   let cmdPalette = null;
   let cmdQuery = '';
   let cmdIndex = 0;
+  let cmdReturnFocus = null;
 
   function cmdItems() {
     return [
-      { label: '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
+      { label: document.documentElement.dataset.ui === 'linear' ? '今日' : '主页', hint: 'Today', run: function () { currentModule = 'cards'; currentView = 'home'; renderApp(); } },
       { label: '学习 · 知识卡', hint: 'learn', run: function () { currentModule = 'cards'; currentView = 'learn'; renderApp(); } },
+      { label: '学习 · 浏览', hint: 'browse', run: function () { currentModule = 'cards'; currentView = 'browse'; renderApp(); } },
+      { label: '学习 · 自测', hint: 'quiz', run: function () { currentModule = 'cards'; currentView = 'quiz'; if (quiz && quiz.mode === 'wrong') quiz = null; renderApp(); } },
+      { label: '学习 · 题库', hint: 'bank', run: function () { currentModule = 'cards'; currentView = 'bank'; renderApp(); } },
+      { label: '学习 · 学科向导', hint: 'help', run: function () { currentModule = 'cards'; currentView = 'help'; renderApp(); } },
+      { label: '帮助导航', hint: 'appHelp', run: function () { openAppHelp('help-start'); } },
       { label: '知识网络', hint: 'network', run: function () { currentModule = 'network'; currentView = 'network'; renderApp(); } },
       { label: '错题本', hint: 'wrong', run: function () { currentModule = 'wrong'; currentView = 'wrong'; renderApp(); } },
       { label: '行动 · 专注链', hint: 'actFocus', run: function () { currentModule = 'act'; currentView = 'actFocus'; renderApp(); } },
@@ -25648,6 +26429,8 @@ function bankDetailNode(q) {
     if (cmdPalette) { cmdPalette.remove(); cmdPalette = null; }
     cmdQuery = '';
     cmdIndex = 0;
+    const previous = cmdReturnFocus; cmdReturnFocus = null;
+    if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
   }
 
   function runCmd(it) {
@@ -25671,11 +26454,12 @@ function bankDetailNode(q) {
       row.addEventListener('click', function () { runCmd(it); });
       list.appendChild(row);
     });
-    if (!items.length) list.appendChild(el('div', 'cmd-empty', '无匹配命令'));
+    if (!items.length) list.appendChild(el('div', 'cmd-empty', '没有匹配的命令，请换个关键词'));
   }
 
   function openCmdPalette() {
     if (cmdPalette) return;
+    cmdReturnFocus = document.activeElement;
     cmdPalette = el('div', 'cmd-palette');
     const backdrop = el('div', 'map-modal-backdrop');
     backdrop.addEventListener('click', closeCmdPalette);
@@ -25690,7 +26474,7 @@ function bankDetailNode(q) {
       if (e.key === 'ArrowDown') { e.preventDefault(); cmdIndex = Math.min(cmdIndex + 1, Math.max(0, items.length - 1)); renderCmdList(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); cmdIndex = Math.max(cmdIndex - 1, 0); renderCmdList(); }
       else if (e.key === 'Enter') { e.preventDefault(); runCmd(items[cmdIndex]); }
-      else if (e.key === 'Escape') { e.preventDefault(); closeCmdPalette(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeCmdPalette(); }
     });
     box.appendChild(input);
     box.appendChild(el('div', 'cmd-list'));
@@ -25702,8 +26486,11 @@ function bankDetailNode(q) {
 
   // ---------------- 启动 ----------------
   async function initApp() {
+    observeShellGeometry();
+    observeModalViewport();
     const backupRecovered = await recoverDeviceBackupOnBoot();
     applyTheme();
+    setupLinearSidebar();
     // T190 第 6 条：沉浸模式也归入全局外观偏好，启动时按保存值恢复，不再只在本次会话内有效。
     if (typeof loadAppearance === 'function' && loadAppearance().immersive) {
       document.body.classList.add('immersive');

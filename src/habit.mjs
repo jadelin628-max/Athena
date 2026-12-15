@@ -1991,11 +1991,7 @@
       return;
     }
 
-    const modal = el('div', 'map-modal habit-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () { modal.remove(); });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
+    const { modal, card } = createModalShell('habit-modal', 'wrong-input-card');
     const titleText = isEdit ? '编辑习惯' : (isLibraryOnly ? '新建习惯（习惯库）' : '入树 · 新习惯');
     card.appendChild(el('h3', null, titleText));
 

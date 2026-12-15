@@ -196,15 +196,9 @@
   function actRenderWoopModal() {
     const old = document.querySelector('.map-modal.woop-modal');
     if (old) old.remove();
-    const modal = el('div', 'map-modal woop-modal');
-    const backdrop = el('div', 'map-modal-backdrop');
-    backdrop.addEventListener('click', function () {
-      const m = document.querySelector('.map-modal.woop-modal');
-      if (m) m.remove();
+    const { modal, card } = createModalShell('woop-modal', 'wrong-input-card', function () {
       actWoopDraft = null;
     });
-    modal.appendChild(backdrop);
-    const card = el('div', 'map-modal-card wrong-input-card');
 
     const STEPS = [
       { key: 'wish', label: 'W · 愿望', title: '愿望（Wish）', ph: '用一两句写下对你真正重要的愿望…' },
@@ -460,6 +454,7 @@
   // ---------------- 帮助子页：RSIP 设计手册（V2-E） ----------------
   // 界面少长科普；科学细节/依据走知识库短链，口径与 map.mjs 一致。
   function actOpenKb(entryId) {
+    if (window.ATHENA_HELP && window.ATHENA_HELP.topics.some(function (t) { return t.id === entryId; })) { openAppHelp(entryId); return; }
     // 与 map.mjs 同 IIFE 作用域：直接选中条目后进知识库
     try { kbSel = String(entryId); } catch (e) {}
     currentView = 'principle';

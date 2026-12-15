@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { importanceSignature } from './importance-signature.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 有题库的学业科目：五维全用，真题频次是主信号
@@ -125,6 +126,7 @@ function pagerank(ids, rel, d = 0.85, iters = 100) {
 }
 
 const cross = crossFreq();
+const mathBankForSignature = load('math3').B;
 const out = { v: 2, weights: W, weightsByGroup: W_BY_GROUP, subjects: {} };
 for (const sid of SUBS) {
   const { S, B } = load(sid);
@@ -184,7 +186,7 @@ for (const sid of SUBS) {
       f: r.f, d: r.d, t: r.ctype
     };
   });
-  out.subjects[sid] = { n: ids.length, m: Math.round(maxBase * 1000) / 1000, g: group, w: w, cards };
+  out.subjects[sid] = { n: ids.length, m: Math.round(maxBase * 1000) / 1000, g: group, w: w, inputHash: importanceSignature(S, B, sid === 'stats' ? mathBankForSignature : null), cards };
   const dist = {};
   Object.values(cards).forEach((c) => { dist[c.k] = (dist[c.k] || 0) + 1; });
   console.log(sid, '(' + group + (hasBank ? '·有题库' : '·无题库') + ')', '卡', ids.length, '星级分布', JSON.stringify(dist));

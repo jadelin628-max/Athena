@@ -4,16 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Athena 考研记忆：把考点拆成卡片，抽一张、背一张、对一张。数三 / 微观 / 统计 / 政治。">
-  <meta name="theme-color" content="#3B82F6">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Athena">
-  <link rel="manifest" href="manifest.webmanifest?v=134">
-  <link rel="icon" type="image/png" href="icons/favicon.png?v=134">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=134">
+  <link rel="manifest" href="manifest.webmanifest?v=158">
+  <link rel="icon" type="image/png" href="icons/favicon.png?v=158">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=158">
   <title>Athena · 考研知识点记忆</title>
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    if (new URLSearchParams(location.search).get('ui') === 'linear') {
+      document.documentElement.dataset.ui = 'linear';
+      const manifest = document.querySelector('link[rel="manifest"]');
+      if (manifest) manifest.setAttribute('href', manifest.getAttribute('href').replace('manifest.webmanifest', 'manifest-linear.webmanifest'));
+      try {
+        const appearance = JSON.parse(localStorage.getItem('athena_appearance_v1') || '{}');
+        if (appearance.sidebarCollapsed === true) document.documentElement.dataset.sidebar = 'collapsed';
+      } catch (e) { /* 私密浏览不可读时保留展开状态 */ }
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="linear-preview.css">
 </head>
 <body>
 
@@ -22,6 +34,9 @@
     <div class="sidebar-brand">
       <span class="brand-mark">A</span>
       <span class="brand-name">Athena</span>
+      <button class="sidebar-collapse" id="sidebarCollapse" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="收起侧边栏" title="收起侧边栏">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9 4.5 V19.5 M15.5 9 L12.5 12 L15.5 15"/></svg>
+      </button>
     </div>
     <nav class="sidebar-nav">
       <button class="sidebar-btn" data-shell="home" data-action="nav" data-arg="home" type="button">
@@ -56,12 +71,15 @@
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 L12 4.5 L21.5 9.5 L12 14.5 Z"/><path d="M6.5 11.8 V16.2 C6.5 17.8 17.5 17.8 17.5 16.2 V11.8"/><path d="M21.5 9.5 V14.5"/></svg>
         <span>原理</span>
       </button>
+      <button class="sidebar-btn" data-shell="appHelp" data-action="nav" data-arg="appHelp" type="button">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.9 1.9c-.9.7-1.5 1.2-1.5 2.3M12 16.6v.5"/></svg>
+        <span>帮助</span>
+      </button>
       <button class="sidebar-btn" data-shell="settings" data-action="nav" data-arg="settings" type="button">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20"/><circle cx="9.5" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="10.5" cy="17" r="2.1"/></svg>
         <span>设置</span>
       </button>
     </nav>
-    <div class="sidebar-foot"><span class="foot-light">亮色蓝粉</span><span class="foot-dark">暗色蓝粉</span> · 2.0</div>
   </aside>
 
   <header>
@@ -88,7 +106,7 @@
   <button class="icon-btn" id="immersiveExit" title="退出沉浸" aria-label="退出沉浸"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18"/><path d="M18 6 L6 18"/></svg></button>
 
   <div class="drawer-backdrop" id="drawerBackdrop" data-action="menuclose"></div>
-  <nav class="drawer" id="drawer" aria-label="导航菜单">
+  <nav class="drawer" id="drawer" aria-label="导航菜单" aria-hidden="true" inert>
     <div class="drawer-head">菜单</div>
     <button class="nav-btn drawer-item" data-action="nav" data-arg="home"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 L12 3.5 L20.5 11"/><path d="M6 9.5 V20 H18 V9.5"/><path d="M10 20 V14.5 H14 V20"/></svg> 主页</button>
     <button class="nav-btn drawer-item" data-action="module" data-arg="cards"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7.5" width="12.5" height="12.5" rx="2"/><path d="M8.5 4.5 H18 A2 2 0 0 1 20 6.5 V16"/></svg> 学习</button>
@@ -98,6 +116,7 @@
     <button class="nav-btn drawer-item" data-action="nav" data-arg="mile"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20 V4"/><path d="M7 5 H18 L15 9 L18 13 H7"/><path d="M5 20 H12"/></svg> 里程碑</button>
     <button class="nav-btn drawer-item" data-action="nav" data-arg="statistics"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20 V11 M12 20 V4.5 M19 20 V14"/><path d="M3 20.5 H21"/></svg> 统计</button>
     <button class="nav-btn drawer-item" data-action="nav" data-arg="principle"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5 L12 4.5 L21.5 9.5 L12 14.5 Z"/><path d="M6.5 11.8 V16.2 C6.5 17.8 17.5 17.8 17.5 16.2 V11.8"/><path d="M21.5 9.5 V14.5"/></svg> 原理</button>
+    <button class="nav-btn drawer-item" data-shell="appHelp" data-action="nav" data-arg="appHelp"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.9 1.9c-.9.7-1.5 1.2-1.5 2.3M12 16.6v.5"/></svg> 帮助</button>
     <button class="nav-btn drawer-item" data-action="nav" data-arg="settings"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20"/><circle cx="9.5" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="10.5" cy="17" r="2.1"/></svg> 设置</button>
     <div class="drawer-foot">Athena · 综合自我提升</div>
   </nav>
@@ -138,6 +157,8 @@
   <script defer src="data/shenlun.js"></script>
   <script defer src="data/link_candidates.js"></script>
   <script defer src="data/principles.js"></script>
+  <script defer src="data/subject-guides.js"></script>
+  <script defer src="data/app-help.js"></script>
   <!-- 题库（POC）：data/bank_*.js 共 2.06 MB，T180 起由 src/bank.mjs 在进题库视图时按需注入，
        首屏不再加载；sw.js 仍把三个文件放进预缓存清单，离线进入题库照常可用。 -->
   <script defer src="data/importance.js"></script>

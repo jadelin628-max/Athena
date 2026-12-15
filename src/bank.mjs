@@ -700,7 +700,7 @@ function bankOpenFromWrong(q) {
 // 题库没有页内学科选择器，切学科只能走顶部全局选择器，这里把它指出来。
 function bankSubjectEmpty() {
   var labels = [];
-  var ids = bankAvailableSubjects();
+  var ids = BANK_SUBJECT_ORDER;
   for (var i = 0; i < ids.length; i++) {
     labels.push((BANK_SUBJECT_META[ids[i]] || {}).label || ids[i]);
   }
@@ -709,29 +709,34 @@ function bankSubjectEmpty() {
 }
 
 // T180：题库数据按需加载 —— 三个 bank 文件共 2.06 MB，index.html 已移出首屏。
-// 首次进入题库视图时并行注入三个脚本；sw.js 预缓存清单仍含这三个文件，离线从缓存读。
-// onload / onerror 都计入完成，且只尝试一次：某个文件缺失时不会反复注入造成死循环，
-// 由下方原有空态接手，不会把界面卡在「加载中」。
+// 进入题库时并行加载尚缺的脚本；失败显示重试入口，不自动循环请求。
 var bankLoadAttempted = false;
+var bankLoadPending = false;
+var bankLoadFailed = {};
+var bankListScrollY = 0;
 function bankEnsureData(onDone) {
-  if (typeof document === 'undefined' || bankLoadAttempted) return false;
+  if (typeof document === 'undefined' || bankLoadAttempted || bankLoadPending) return false;
   bankLoadAttempted = true;
-  var left = BANK_SUBJECT_ORDER.length;
+  bankLoadPending = true;
+  var missing = BANK_SUBJECT_ORDER.filter(function (sid) { return !bankData(sid); });
+  var left = missing.length;
   var settled = false;
+  if (!left) { bankLoadPending = false; if (onDone) onDone(); return false; }
   var finish = function () {
     left -= 1;
     if (left > 0 || settled) return;
     settled = true;
+    bankLoadPending = false;
     try { onDone(); } catch (e) {}
   };
-  for (var i = 0; i < BANK_SUBJECT_ORDER.length; i++) {
+  missing.forEach(function (sid) {
     var s = document.createElement('script');
-    s.src = 'data/bank_' + BANK_SUBJECT_ORDER[i] + '.js';
+    s.src = 'data/bank_' + sid + '.js';
     s.async = true;
-    s.onload = finish;
-    s.onerror = finish;
+    s.onload = function () { delete bankLoadFailed[sid]; finish(); };
+    s.onerror = function () { bankLoadFailed[sid] = true; finish(); };
     document.head.appendChild(s);
-  }
+  });
   return true;
 }
 
@@ -840,19 +845,27 @@ function renderBank() {
   // 每次重渲染都重建筛选控件，旧弹层节点已随 innerHTML 丢弃，展开态同步归零
   bankSelectOpen = null;
   var available = bankAvailableSubjects();
-  if (!available.length && !bankLoadAttempted) {
+  var sid = bankCurrentSubjectId();
+  if (sid && !bankData(sid) && !bankLoadAttempted) {
     // 三个脚本并行拉取；完成后由 renderApp 按当前视图重渲染（若用户已切走也不会强制回题库）
     bankEnsureData(function () { renderApp(); });
     app.appendChild(el('div', 'bank-empty', '题库数据加载中…'));
     return app;
   }
-  if (!available.length) {
-    var empty = el('div', 'bank-empty', '题库数据未加载（data/bank_*.js）。');
+  if (sid && !bankData(sid) && bankLoadPending) {
+    app.appendChild(el('div', 'bank-empty', '题库数据加载中…'));
+    return app;
+  }
+  if (sid && !bankData(sid)) {
+    var empty = el('div', 'bank-empty bank-load-error');
+    empty.appendChild(el('p', null, '题库加载失败，请检查网络后重试。'));
+    var retry = el('button', 'btn', '重新加载题库'); retry.type = 'button';
+    retry.setAttribute('data-action', 'bankRetry'); empty.appendChild(retry);
     app.appendChild(empty);
     return app;
   }
   // 学科范围恒等于全局学科选择器：三科外不出筛选区，也不残留上一科的题目
-  if (!bankCurrentSubjectId()) {
+  if (!sid) {
     app.appendChild(bankSubjectEmpty());
     return app;
   }
@@ -910,7 +923,7 @@ function bankHitLine(hits, total) {
 // 标题行：图标 + 「题库 · 真题」+ 当前学科（学科由顶部全局学科选择器决定，页内不再重复选择）
 function bankHeader() {
   var head = el('div', 'bank-head');
-  var title = el('div', 'bank-title');
+  var title = el('div', 'bank-title workspace-title');
   if (typeof icon === 'function') title.appendChild(icon('bank'));
   title.appendChild(el('span', 'bank-title-text', '题库 · 真题'));
   head.appendChild(title);
@@ -932,6 +945,30 @@ function bankHeader() {
 // 展开/收起、选择后关闭、点控件外关闭、Esc 关闭都在本模块收口。
 var bankSelectOpen = null; // 同一时刻只展开一个下拉（{field, trigger, menu}）
 var bankSelectDismissBound = false;
+var bankKeyboardReturnKey = null;
+
+// 实验外观的弹层按可见空间选择向上或向下，并避开吸顶导航与底栏。
+function bankPositionSelect(trigger, menu) {
+  if (typeof window === 'undefined' || typeof document === 'undefined' ||
+      !document.documentElement || !document.documentElement.dataset || document.documentElement.dataset.ui !== 'linear' ||
+      !trigger || !menu || !trigger.getBoundingClientRect || !menu.style) return;
+  var view = window.visualViewport;
+  var top = view ? view.offsetTop : 0;
+  var bottom = view ? view.offsetTop + view.height : window.innerHeight;
+  ['header', '.subnav'].forEach(function (selector) {
+    var node = document.querySelector(selector);
+    if (node && node.offsetHeight) top = Math.max(top, node.getBoundingClientRect().bottom);
+  });
+  var dock = document.getElementById('dock');
+  if (dock && dock.offsetHeight) bottom = Math.min(bottom, dock.getBoundingClientRect().top);
+  var rect = trigger.getBoundingClientRect();
+  var below = Math.max(0, bottom - rect.bottom - 12);
+  var above = Math.max(0, rect.top - top - 12);
+  var wanted = Math.min(menu.scrollHeight || 280, 280);
+  var up = below < wanted && above > below;
+  menu.classList.toggle('opens-up', up);
+  menu.style.maxHeight = Math.floor(up ? above : below) + 'px';
+}
 
 function bankCloseSelect() {
   if (!bankSelectOpen) return;
@@ -941,8 +978,19 @@ function bankCloseSelect() {
   if (menu) {
     menu.className = 'bank-select-menu';
     menu.setAttribute('aria-hidden', 'true');
+    if (menu.style) menu.style.maxHeight = '';
   }
   if (trigger) trigger.setAttribute('aria-expanded', 'false');
+}
+
+// 键盘或辅助技术选择后，列表会重渲染；焦点回到对应的筛选按钮。
+function bankRestoreFilterFocus(key) {
+  if (bankKeyboardReturnKey !== key) { bankKeyboardReturnKey = null; return; }
+  bankKeyboardReturnKey = null;
+  var trigger = document.getElementById('bank-filter-' + key);
+  if (trigger && typeof trigger.focus === 'function') {
+    try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
+  }
 }
 
 function bankOpenSelect(field, trigger, menu) {
@@ -951,6 +999,7 @@ function bankOpenSelect(field, trigger, menu) {
   menu.className = 'bank-select-menu is-open';
   menu.setAttribute('aria-hidden', 'false');
   trigger.setAttribute('aria-expanded', 'true');
+  bankPositionSelect(trigger, menu);
 }
 
 // 文档级关闭：点击落在控件之外 → 收起；Esc → 收起并把焦点还给 trigger（只绑定一次）
@@ -958,6 +1007,16 @@ function bankBindSelectDismiss() {
   if (bankSelectDismissBound) return;
   if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
   bankSelectDismissBound = true;
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    var reposition = function () {
+      if (bankSelectOpen) bankPositionSelect(bankSelectOpen.trigger, bankSelectOpen.menu);
+    };
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, { passive: true });
+    if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+      window.visualViewport.addEventListener('resize', reposition);
+    }
+  }
   document.addEventListener('click', function (ev) {
     if (!bankSelectOpen) return;
     var t = ev && ev.target;
@@ -979,6 +1038,7 @@ function bankFilterField(labelText, key, options, current) {
   var id = 'bank-filter-' + key;
   var lab = el('label', 'bank-filter-label', labelText);
   lab.setAttribute('for', id);
+  lab.setAttribute('id', id + '-label');
   field.appendChild(lab);
 
   var value = bankSelectValue(options, current);
@@ -992,13 +1052,18 @@ function bankFilterField(labelText, key, options, current) {
   trigger.setAttribute('data-arg', key + '=' + value); // 供调试/测试观察当前筛选参数
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
-  trigger.setAttribute('aria-label', labelText);
-  trigger.appendChild(texEl('span', 'bank-select-text', label));
+  trigger.setAttribute('aria-controls', id + '-list');
+  trigger.setAttribute('aria-labelledby', id + '-label ' + id + '-value');
+  var currentText = texEl('span', 'bank-select-text', label);
+  currentText.setAttribute('id', id + '-value');
+  trigger.appendChild(currentText);
   trigger.appendChild(el('span', 'bank-select-caret', '▾'));
   field.appendChild(trigger);
 
   var menu = el('div', 'bank-select-menu');
   menu.setAttribute('role', 'listbox');
+  menu.setAttribute('id', id + '-list');
+  menu.setAttribute('aria-label', labelText);
   menu.setAttribute('data-bank-menu', key);
   menu.setAttribute('aria-hidden', 'true');
   for (var i = 0; i < options.length; i++) {
@@ -1018,7 +1083,10 @@ function bankFilterField(labelText, key, options, current) {
     op.setAttribute('data-arg', key + '=' + v); // 派发口径与旧 change 的 key+'='+value 一致
     op.setAttribute('data-action', 'bankFilter');
     op.setAttribute('aria-selected', v === value ? 'true' : 'false');
-    op.addEventListener('click', function () { bankCloseSelect(); }); // 选择后关闭（状态改写仍归 actions.mjs）
+    op.addEventListener('click', function (event) {
+      bankKeyboardReturnKey = event && event.detail === 0 ? key : null;
+      bankCloseSelect();
+    }); // 选择后关闭（状态改写仍归 actions.mjs）
     menu.appendChild(op);
   }
   field.appendChild(menu);
@@ -1026,6 +1094,26 @@ function bankFilterField(labelText, key, options, current) {
   trigger.addEventListener('click', function () {
     if (bankSelectOpen && bankSelectOpen.menu === menu) { bankCloseSelect(); return; }
     bankOpenSelect(field, trigger, menu);
+  });
+  trigger.addEventListener('keydown', function (event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (!bankSelectOpen || bankSelectOpen.menu !== menu) bankOpenSelect(field, trigger, menu);
+    var selected = menu.querySelector('[role="option"][aria-selected="true"]');
+    var fallback = menu.querySelector('[role="option"]');
+    if (selected || fallback) (selected || fallback).focus();
+  });
+  menu.addEventListener('keydown', function (event) {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) < 0) return;
+    var choices = Array.prototype.slice.call(menu.querySelectorAll('button[role="option"]'));
+    if (!choices.length) return;
+    var index = choices.indexOf(document.activeElement);
+    if (event.key === 'Home') index = 0;
+    else if (event.key === 'End') index = choices.length - 1;
+    else if (event.key === 'ArrowDown') index = Math.min(choices.length - 1, index + 1);
+    else index = Math.max(0, index < 0 ? choices.length - 1 : index - 1);
+    event.preventDefault();
+    choices[index].focus();
   });
   bankBindSelectDismiss();
   return field;

@@ -41,7 +41,8 @@
 `app.js` 由 `src/` 拼接生成（需 Node ≥ 18，零 npm 依赖）。推荐用 npm 脚本（`package.json` 仅作任务入口，无需 `npm install`）：
 
 ```bash
-npm run build         # 重新生成 app.js 并同步桌面版 dist/（等价 node tools/build.mjs + build-tauri）
+npm run build         # 生成离线内容和 app.js，并同步桌面版 dist/
+npm run preview       # 构建并启动本机预览与内容编辑服务
 npm test              # 单元测试（FSRS 对拍 / 交错 / 调度状态机 / 错题调度 / 云同步 / 负载预测）
 npm run check         # 数据完整性 + 版本一致性（含 tauri/dist）+ CHANGELOG/app.js 同步校验
 npm run check:render  # 渲染不变量（需 Chrome/Edge）
@@ -51,8 +52,14 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 
 ## 版本
 
-当前 **v2.6.0**。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 **v2.7.0-alpha.1**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+
+新版界面可通过 [Linear 实验界面](https://jadelin628-max.github.io/Athena/?ui=linear) 测试；不带参数时仍使用原有界面。两种界面使用相同的本地学习数据。本机内容编辑器需要在项目所在电脑启动，不能直接在静态网站上修改仓库内容。
 
 ## 许可证
 
 [MIT](LICENSE)
+
+## 本机内容编辑
+
+在项目所在电脑运行 `npm run preview`，打开终端显示的本机地址，然后从「设置 → 数据与同步 → 本机内容编辑器」进入；也可以单独运行 `npm run content:editor`，使用终端给出的地址。编辑器支持查找、新增或编辑知识卡和题库真题，并预览公式。服务只在启动它的电脑上可用；关闭终端后会停止。保存后的构建与检查步骤见[内容维护说明](docs/DATA_SCHEMA.md#内容维护与生成)。

@@ -25,8 +25,12 @@
     const head = el('div', 'chart-head');
     head.appendChild(el('span', 'chart-title', title));
     if (items.length) head.appendChild(el('span', 'chart-pill', items[items.length - 1].value + (unit || '')));
+    if (document.documentElement.dataset.ui === 'linear') {
+      const range = items.length ? items[0].label + ' — ' + items[items.length - 1].label : '暂无记录';
+      head.appendChild(el('span', 'chart-range', range));
+    }
     box.appendChild(head);
-    if (items.length < 2) { box.appendChild(illus('empty-stats')); box.appendChild(el('p', 'muted', '数据积累中——每天打开应用记录一次，几天后显示趋势。')); return box; }
+    if (items.length < 2) { box.appendChild(illus('empty-stats')); box.appendChild(el('p', 'muted', items.length ? '数据积累中——每天打开应用记录一次，几天后显示趋势。' : '暂无数据，产生学习记录后可查看趋势。')); return box; }
     const W = 680, H = 150, pad = 30;
     const vals = items.map(function (i) { return i.value; });
     let mn = (fixedMax != null) ? 0 : Math.min.apply(null, vals);
@@ -88,6 +92,9 @@
     const chips = el('div', 'chips');
     REPORT_PERIODS.forEach(function (p) {
       const b = el('button', 'chip' + (reportPeriod === p[0] ? ' active' : ''), p[1]);
+      b.type = 'button';
+      b.setAttribute('data-report-period', p[0]);
+      b.setAttribute('aria-pressed', reportPeriod === p[0] ? 'true' : 'false');
       b.addEventListener('click', function () { reportPeriod = p[0]; renderApp(); });
       chips.appendChild(b);
     });
@@ -131,11 +138,6 @@
     kpi('学习天数', activeDays + '/' + days, '');
     kpi('掌握度变化', deltaTxt, '');
     box.appendChild(ov);
-    box.appendChild(el('p', 'muted', (function () {
-      let base = '窗口：近 ' + days + ' 天。应用前台时长包含页面可见期间，并非专注链完成时长；时长自 v1.16.0、新学/复习/错题分类计数自 v1.17.0 起记录，更早时段的聚合不完整。';
-      if (n + r > 0) base += ' 遗忘率 = 「再来一次」÷ 总评分——FSRS 期望保留率 90%，约 10% 为设计工作点（偏高=挫败区，偏低=间隔偏保守）。';
-      return base;
-    })()));
     return box;
   }
 
@@ -276,7 +278,6 @@
     const box = el('div', 'stat-card path-overview');
     const st = constructRead();
     const sid = currentSubjectId;
-    const allIds = Object.keys(subjectList());
     const sub = subjectState(st, sid);
     const isConstruct = sub.mode === 'construct';
     const prog = progressOf(st, sid);
@@ -288,6 +289,7 @@
     head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
     head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
       isConstruct ? '建构中' : '按间隔复习'));
+    head.appendChild(contextHelp('help-path'));
     box.appendChild(head);
 
     const kpi = function (label, val) {
@@ -310,43 +312,23 @@
     box.appendChild(ov);
 
     if (isConstruct) {
-      box.appendChild(el('p', 'muted', '这一科正在按「读懂 → 解释 → 补全 → 辨别 → 独立回想」搭结构：起步章全部走完五个阶段、每张卡连续 ' + INDEPENDENT_TARGET + ' 次不靠提示独立成功，再由你确认，才算建构完成。'));
-      box.appendChild(el('p', 'muted', '建构阶段不打分、不换算掌握度，也不计入今日复习数。下面的学习报告、负载预测、记忆趋势与学习日历统计的仍是提取练习历史；建构进度以上面四个数字为准，两套口径不混算。'));
       if (graduateEligible(st, sid)) {
         const g = el('button', 'btn small primary', '完成建构，转入提取练习');
         g.setAttribute('data-action', 'cgraduate');
         box.appendChild(g);
       }
-    } else if (sub.graduatedAt) {
-      box.appendChild(el('p', 'muted', '这一科已于 ' + pathDateText(sub.graduatedAt) + ' 完成初学建构并转入提取练习。建构时的独立成功没有换算成掌握度或稳定性，下面的数字从转入之后的评分开始累计，属于正常现象。'));
-    } else {
-      box.appendChild(el('p', 'muted', '这一科走的是常规的到期复习 + 重点队列；下面的学习报告、负载预测、记忆趋势与学习日历都按评分记录统计。'));
     }
-
-    const constructIds = allIds.filter(function (id) { return modeOf(st, id) === 'construct'; });
-    const graduatedIds = allIds.filter(function (id) { return subjectState(st, id).graduatedAt > 0; });
-    if (constructIds.length) {
-      const list = el('div', 'path-subject-list');
-      constructIds.forEach(function (id) {
-        const p = progressOf(st, id);
-        const row = el('div', 'path-subject-row');
-        row.appendChild(el('span', null, (subjectList()[id] && subjectList()[id].name) || id));
-        row.appendChild(el('span', 'muted', '初学建构 · ' + p.done + '/' + p.total + '（' + p.pct + '%）'));
-        list.appendChild(row);
-      });
-      box.appendChild(list);
-    }
-    box.appendChild(el('p', 'muted', '共 ' + allIds.length + ' 科：' + constructIds.length + ' 科建构中、' + graduatedIds.length + ' 科已建构毕业、其余 ' + Math.max(0, allIds.length - constructIds.length - graduatedIds.length) + ' 科走提取练习。路径按科目独立，切换不影响已积累的复习记录。'));
     const cfg = el('button', 'btn small', '在设置里切换学习路径');
     cfg.setAttribute('data-action', 'pathcfg');
     box.appendChild(cfg);
     return box;
   }
 
+  let statisticsTab = 'overview';
   function renderStatistics() {
     const app = document.getElementById('app');
-    const wrap = el('div', 'principles-wrap');
-    wrap.appendChild(el('h2', null, '学习统计'));
+    const wrap = el('div', 'principles-wrap stats-view');
+    wrap.appendChild(el('h2', 'workspace-title', '学习统计'));
 
     const s = stats();
     const sc = stateCounts();
@@ -367,7 +349,7 @@
     const qWin = quizLogStats(DB.log && DB.log.quiz, Date.now() - qDays * DAY);
     const qCard = el('div', 'stat-card');
     if (!qAll.n) {
-      qCard.appendChild(el('p', 'muted', '还没有自测记录——二级功能栏「自测」（卡片模块）按范围抽卡，正面回忆、翻面自评；错题模块的「自测」按范围抽错题，正面重做、翻面看解析、四档自评。做完给出回忆率 / 完全做对率 / 章节表现 / 用时与入队清单。'));
+      qCard.appendChild(el('p', 'muted', '暂无自测记录。'));
     } else {
       const qkpi = function (label, val) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label)); return c; };
       const qov = el('div', 'stat-overview');
@@ -378,7 +360,6 @@
       qov.appendChild(qkpi('入队张数', qWin.queued + ' 张'));
       qCard.appendChild(qov);
       qCard.appendChild(el('p', 'muted', '全部历史：' + qAll.n + ' 次 · ' + qAll.totalQ + ' 张 · 自评正确率 ' + (qAll.acc == null ? '—' : qAll.acc + '%') + '（知识卡 ' + qAll.byMode.cards.n + ' 次 / 错题 ' + qAll.byMode.wrong.n + ' 次）'));
-      qCard.appendChild(el('p', 'muted', '知识卡自测：抽卡自评，回忆率＝良好＋简单；只有「再来一次」的卡进入学习页重点队列。错题自测：按不会 / 思路错 / 算错 / 会做对自评；不会 / 思路错回炉并提前到期，可选关联知识点卡入重点队列。知识卡首答与回炉分别统计；遗忘卡按回炉最终结果结算。错题自测不写评分日志。新记录只按首答计数，历史记录保留原统计口径。'));
     }
     wrap.appendChild(qCard);
     if (qAll.n) {
@@ -398,7 +379,6 @@
     tg.appendChild(sparkTrend('平均掌握度（存储强度·%）', mSeries('avg'), '#378ADD', '%', 100));
     tg.appendChild(sparkTrend('待复习数量', mSeries('due'), '#D4537E', ''));
     wrap.appendChild(tg);
-    wrap.appendChild(el('p', 'muted', '每天打开应用自动记录一次指标（掌握度按存储强度），积累几天后即可看趋势。'));
 
     // —— 学习日历热力图（紧凑 8 周 · 可展开 26 周 + 汇总）——
     wrap.appendChild(el('h3', null, '学习日历'));
@@ -472,7 +452,6 @@
       sum.appendChild(el('b', null, peak + ' 张'));
       hb.appendChild(sum);
     }
-    hb.appendChild(el('p', 'muted', '颜色深浅表示当天学习张数（按本窗口最高日等比划分）；点击有记录的格子可查看当日明细。'));
     wrap.appendChild(hb);
 
     if (heatSel) {
@@ -497,7 +476,6 @@
           list.appendChild(row);
         });
         det.appendChild(list);
-        det.appendChild(el('p', 'muted', '点击知识点可跳转到浏览页查看完整卡片。'));
       } else {
         det.appendChild(el('p', 'muted', '当天复习 ' + selCnt + ' 张。单卡明细从本次更新后开始记录，历史日期的明细暂未保留。'));
       }
@@ -538,6 +516,56 @@
     });
     wrap.appendChild(cc);
 
+    const sections = [
+      ['overview', '概览'], ['quiz', '自测'], ['forecast', '预测'],
+      ['trend', '趋势'], ['calendar', '日历'], ['distribution', '分布']
+    ];
+    const topicMap = { overview:'help-path', quiz:'m-quiz', forecast:'help-forecast', trend:'m-stats', calendar:'m-stats', distribution:'m-stats' };
+    const sectionMap = {};
+    sections.forEach(function (pair) { const part=el('section','stats-section'); part.id='stats-section-'+pair[0]; part.setAttribute('role','tabpanel'); sectionMap[pair[0]]=part; });
+    let group = 'overview';
+    while (wrap.children.length > 1) {
+      const child = wrap.children[1];
+      if (child.tagName === 'H3') {
+        const title = child.textContent;
+        if (title.indexOf('自测统计') === 0) group = 'quiz';
+        else if (title.indexOf('未来负载') === 0) group = 'forecast';
+        else if (title.indexOf('记忆趋势') === 0) group = 'trend';
+        else if (title.indexOf('学习日历') === 0) group = 'calendar';
+        else if (title.indexOf('记忆状态') === 0) group = 'distribution';
+        const summary = group === 'calendar' ? '颜色深浅表示学习张数；点击有记录的日期可查看明细。'
+          : group === 'trend' ? '每天打开应用时记录一次指标；积累数据后显示趋势。'
+          : title.indexOf('学习报告') === 0 ? '前台时长统计页面可见时间，较早记录可能不完整。' : null;
+        child.appendChild(contextHelp(title.indexOf('学习报告') === 0 ? 'm-stats' : topicMap[group], summary));
+      }
+      sectionMap[group].appendChild(child);
+    }
+    const tabs = el('div', 'statistics-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '统计模块');
+    function selectTab(id) {
+      statisticsTab = id;
+      sections.forEach(function (pair) {
+        const button = tabs.querySelector('[data-stat-tab="' + pair[0] + '"]');
+        button.classList.toggle('active', pair[0] === id); button.setAttribute('aria-selected', String(pair[0] === id));
+        button.tabIndex = pair[0] === id ? 0 : -1;
+        sectionMap[pair[0]].hidden = pair[0] !== id;
+      });
+    }
+    sections.forEach(function (pair) {
+      const b=el('button','statistics-tab',pair[1]); b.type='button'; b.id='stats-tab-'+pair[0]; b.setAttribute('role','tab'); b.setAttribute('data-stat-tab',pair[0]); b.setAttribute('aria-controls','stats-section-'+pair[0]); sectionMap[pair[0]].setAttribute('aria-labelledby',b.id);
+      b.addEventListener('click',function(){selectTab(pair[0]);}); tabs.appendChild(b);
+      b.addEventListener('keydown', function (e) {
+        const index = sections.findIndex(function (item) { return item[0] === pair[0]; });
+        let next = index;
+        if (e.key === 'ArrowRight') next = (index + 1) % sections.length;
+        else if (e.key === 'ArrowLeft') next = (index + sections.length - 1) % sections.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = sections.length - 1;
+        else return;
+        e.preventDefault(); e.stopPropagation(); selectTab(sections[next][0]); tabs.querySelector('[data-stat-tab="'+sections[next][0]+'"]').focus();
+      });
+    });
+    wrap.appendChild(tabs); sections.forEach(function (pair) { wrap.appendChild(sectionMap[pair[0]]); });
+    selectTab(statisticsTab);
     app.appendChild(wrap);
   }
 

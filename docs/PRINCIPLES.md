@@ -1,7 +1,7 @@
 # Athena 设计原则（唯一活口径）
 
 > 状态：**现行**。本文件是全项目设计决策的唯一依据：新增功能、内容批次、数据形状或提问方式的改动，一律先对照本文件；冲突时以本文件为准。
-> 依据：认知科学文献（分档与出处见 §1、§2）与原理页「本版更新依据」五条（`content/principles.json` 中 `cat: 'release'`）。
+> 依据：认知科学文献（分档与出处见 §1、§2）与原理页「学习科学依据」五条（`content/principles.json` 中 `cat: 'release'`）。
 > 生效日期：2026-11-27。
 
 ---
@@ -60,11 +60,11 @@
 
 | 条目 | 结论 | 关键出处 |
 | --- | --- | --- |
-| 低线索优先：开放式回忆 | 题面线索越多，这一次提取对长期保持的贡献越小 | Carpenter & DeLosh 2006, *Memory & Cognition* 34(2) 268–276；Kang, McDermott & Roediger 2007；Roediger & Karpicke 2006（测试效应） |
-| 专家按深层原理组织知识，新手按题面表面特征组织 | 卡面正文写成跨情境的通用陈述，不照抄题面；一卡只讲一个知识点 | Chi, Feltovich & Glaser 1981, *Cognitive Science* 5(2) 121–152；Sweller 1988（认知负荷与图式） |
-| 支架要渐隐，两条路径不共用一把尺 | 对新手有效的详细支架，对已有基础的人会变成冗余负担 | Kalyuga, Ayres, Chandler & Sweller 2003（知识反转效应）；Wood, Bruner & Ross 1976；Bjork & Bjork 2011 |
-| 卡面上无关的数据也会挤掉注意力 | 有趣但与当前任务无关的信息，损害要点回忆与迁移 | Harp & Mayer 1998, *JEP* 90(3) 414–434（诱人细节）；Sweller 1988（外在认知负荷） |
-| 错在哪里，比错了更重要 | 先独立尝试、再看答案自判、最后按错因补练 | Dunlosky et al. 2013, *PSPI*；Carpenter & DeLosh 2006 |
+| 提取线索与主动回忆 | 题面线索越多，这一次提取对长期保持的贡献越小 | Carpenter & DeLosh 2006, *Memory & Cognition* 34(2) 268–276；Kang, McDermott & Roediger 2007；Roediger & Karpicke 2006（测试效应） |
+| 专家与新手的知识组织 | 卡面正文写成跨情境的通用陈述，不照抄题面；一卡只讲一个知识点 | Chi, Feltovich & Glaser 1981, *Cognitive Science* 5(2) 121–152；Sweller 1988（认知负荷与图式） |
+| 支架渐隐与专业知识反转 | 对新手有效的详细支架，对已有基础的人会变成冗余负担 | Kalyuga, Ayres, Chandler & Sweller 2003（知识反转效应）；Wood, Bruner & Ross 1976；Bjork & Bjork 2011 |
+| 无关细节与认知负荷 | 有趣但与当前任务无关的信息，损害要点回忆与迁移 | Harp & Mayer 1998, *JEP* 90(3) 414–434（诱人细节）；Sweller 1988（外在认知负荷） |
+| 错误反馈与学习判断 | 先独立尝试、再看答案自判、最后按错因补练 | Dunlosky et al. 2013, *PSPI*；Carpenter & DeLosh 2006 |
 
 ---
 

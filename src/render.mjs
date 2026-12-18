@@ -16,9 +16,31 @@
       }
       if (!part) return;
       const isAnswer = !!(el.classList && (el.classList.contains('back') || el.classList.contains('answer-body') || el.classList.contains('browse-a') || el.classList.contains('net-card-back') || el.classList.contains('map-back')));
-      renderProse(el, isAnswer ? normalizeAnswerText(part) : part);
+      if (el.classList && (el.classList.contains('bank-answer') || el.classList.contains('bank-alt-answer'))) {
+        renderBankAnswer(el, part);
+      } else {
+        renderProse(el, isAnswer ? normalizeAnswerText(part) : part);
+      }
     });
     fitAnswerLabels(el);
+  }
+  function renderBankAnswer(host, text) {
+    splitBankAnswer(text).forEach(function (block) {
+      const row = document.createElement('div');
+      row.className = block.label ? 'bank-answer-part' : 'bank-answer-intro';
+      if (block.label) {
+        const label = document.createElement('span');
+        label.className = 'bank-answer-part-label';
+        label.textContent = block.label;
+        row.appendChild(label);
+      }
+      const body = document.createElement('div');
+      body.className = 'bank-answer-part-body';
+      if (typeof window.katex !== 'undefined' && window.katex.render) renderInto(body, block.content);
+      else body.textContent = plainFallback(block.content);
+      row.appendChild(body);
+      host.appendChild(row);
+    });
   }
   // 二级标签列宽对齐：同一次渲染内所有「标签 + 正文」共用最宽标签的列宽。
   // 元素可能还没挂到文档（宽度为 0），所以下一帧再量一次。

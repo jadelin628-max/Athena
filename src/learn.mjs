@@ -490,19 +490,24 @@
   // ---------------- 评分日志（FSRS 训练数据地基） ----------------
   // 每次评分记一条 {t, cid, r(1-4), st(评分前状态), ivl(本次调度间隔), k(类型)}——
   // 对齐 FSRS 优化器的复习日志格式：将来数据量足够时可用复习历史训练个人化参数。
-  // 只增不删（上限 4 万条防 localStorage 溢出，超限裁最旧）；同步合并按去重并集。
+  // 撤销评分会移除对应记录并保留撤销标记；上限 4 万条，跨设备合并尊重撤销。
+  let lastRevlogTimestamp = 0;
   function pushRevlog(cid, ratingIdx, stateBefore, ivlAfter, kind) {
     if (!DB || !DB.log) return;
     if (!Array.isArray(DB.log.revlogs)) DB.log.revlogs = [];
-    DB.log.revlogs.push({
-      t: Date.now(),
+    const previous = DB.log.revlogs.length ? Number(DB.log.revlogs[DB.log.revlogs.length - 1].t) || 0 : 0;
+    lastRevlogTimestamp = Math.max(Date.now(), lastRevlogTimestamp + 1, previous + 1);
+    const entry = {
+      t: lastRevlogTimestamp,
       cid: cid,
       r: ratingIdx + 1, // FSRS 四档：1=Again … 4=Easy
       st: stateBefore === 'new' ? 0 : (stateBefore === 'learning' ? 1 : (stateBefore === 'relearning' ? 3 : 2)),
       ivl: (typeof ivlAfter === 'number' && isFinite(ivlAfter)) ? Math.round(ivlAfter) : 0,
       k: kind || 'k'
-    });
+    };
+    DB.log.revlogs.push(entry);
     if (DB.log.revlogs.length > 40000) DB.log.revlogs.splice(0, DB.log.revlogs.length - 40000);
+    return entry;
   }
 
   // 预览：选择某个评分档后，距下次复习/重现的时长（用克隆卡跑一遍正版逻辑，不动真实数据）
@@ -538,16 +543,17 @@
   let mapScale = 1;
   let mapTx = 0, mapTy = 0;
   let mapDragMoved = false;
-  // 题库（bank.mjs）会话状态：题型/知识点/难度/年份·卷/搜索/详情/只看未入错题。
+  // 题库（bank.mjs）会话状态：题型/知识点/难度/年份·卷/频率/搜索/详情/只看未入错题。
   // 科目范围不在这里——t17 起题库恒等于全局学科选择器（currentSubjectId）；
-  // 频率维度（bankTypeStar）与页内科目（bankSubject）已随页内科目卡/频率筛选一起下线。
+  // 频率按当前科题型在题库内出现的实际次数计算。
   // ⚠️ 所有 src/*.mjs 拼在同一个 IIFE 里，bank.mjs 内不得重复声明这些变量。
   let bankType = 'all';
   let bankTag = 'all';
   let bankStar = 'all';
+  let bankFrequency = 'all';
   let bankYear = ''; // t14：年份/卷（'' = 全部；同一年有多份来源时值为 '年份|来源'）
   let bankQuery = '';
-  let bankSort = 'year';      // 题库列表排序键：year / no / star
+  let bankSort = 'year';      // 题库列表排序键：year / no / star / frequency
   let bankSortDir = 'desc';   // desc（倒序）/ asc（正序）
   let bankOpen = null;
   let bankOnlyWrong = false;
@@ -561,8 +567,8 @@
     mapCat = null; mapSel = null; mapScale = 1; mapTx = 0; mapTy = 0; mapDragMoved = false; heatSel = null;
     browseCat = 'all'; browseQuery = ''; browseExpanded = {}; browseMastery = 'all'; browseStars = 'all';
     wrongDeck = []; wrongFrontier = 0; wrongPos = 0; wrongExpanded = {}; wrongJumpId = null;
-    // 题库（bank.mjs）：题型/知识点/难度/年份·卷/搜索/详情状态（科目范围随全局学科选择器，无需复位）
-    bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = '';
+    // 题库（bank.mjs）：题型/知识点/难度/年份·卷/频率/搜索/详情状态（科目范围随全局学科选择器，无需复位）
+    bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankFrequency = 'all'; bankYear = '';
     bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false; bankListScrollY = 0;
     // 知识网络：切学科/重置会话时回到默认视角，避免沿用上一科的章节过滤
     if (typeof netResetState === 'function') netResetState();

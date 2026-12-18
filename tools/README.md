@@ -10,7 +10,7 @@
 | `verify-refs.mjs` | 现行文档本地 Markdown 链接检查 | `npm run verify-refs` |
 | `check_data.mjs` | 数据完整性 & 内容不变量（结构 + 正文泄漏内部编号 + `**`/`$` 未闭合） | `node tools/check_data.mjs` |
 | `check_render.mjs` | 渲染不变量：headless Chrome 跑真实 `renderTex`+KaTeX，断言 0 katex-error / 0 字面 `**` / 0 残留 LaTeX 命令 | `node tools/check_render.mjs` |
-| `check_version.mjs` | 版本标记一致性七处（app.js VERSION+CHANGELOG / sw.js / index.html ?v= / package.json / tauri.conf.json / dist/app.js） | `node tools/check_version.mjs` |
+| `check_version.mjs` | 版本标记一致性（app.js VERSION+CHANGELOG / sw.js / index.html ?v= / package.json） | `node tools/check_version.mjs` |
 | `build.mjs` | 零依赖构建：按固定顺序拼接 `src/*.mjs` → 根目录 `app.js`；`--check` 只校验同步、不写盘 | `node tools/build.mjs` / `npm run build:check` |
 | `check_home_ui.mjs` | 首页任务直达、跨科切换、错题完成提示与移动端布局的浏览器检查 | `npm run check:home` |
 | `check_home_ui.mjs` / `check_experience_ui.mjs` / `check_wrong_flow_ui.mjs` | 现行界面的双主题、屏幕适配、离线加载与真实操作 | `npm run check:linear` |
@@ -20,7 +20,6 @@
 | `content-editor.mjs` | 本机知识卡与题库表格编辑、公式预览，保存前备份并检查并发更改 | `npm run content:editor` |
 | `preview.mjs` | 仅本机访问的应用预览，并启动或复用内容编辑服务 | `npm run preview` |
 | `build-content.mjs` | JSON 内容源生成浏览器离线脚本，`--check` 核对是否同步 | `node tools/build-content.mjs` |
-| `build-tauri.mjs` | 把运行时文件同步到 `dist/`，供 Tauri 桌面版打包（`npm run build` 已串接） | `node tools/build-tauri.mjs` |
 | `changelog.mjs` | 由 `src/app.mjs` 的 `CHANGELOG` 数组生成根目录 `CHANGELOG.md`；`--check` 校验一致性 | `node tools/changelog.mjs` |
 | `athena-cli.mjs` | 终端数据编辑 CLI（阶段 A：Git 即数据库） | `node tools/athena-cli.mjs` |
 | `audit-network.mjs` | 知识网络覆盖审查：从「前置」根出发看能否推导全科，输出连通分量、链覆盖、分章入口可达与缺口；`--json` 出机器可读报告 | `node tools/audit-network.mjs math3` |

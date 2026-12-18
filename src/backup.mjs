@@ -47,7 +47,7 @@ function backupEntry(key, raw, subjectIds) {
     }
     for (const c of Object.values(value.cards).concat(Object.values(value.wrongs || {}))) {
       if (!backupObject(c)) throw new Error('卡片学习记录格式不正确');
-      for (const name of ['reps', 'ivl', 'due', 'lapses', 'step', 'grad', 'diff', 'stab', 'lastR', 'ivlR']) {
+      for (const name of ['reps', 'ivl', 'due', 'lapses', 'step', 'grad', 'diff', 'stab', 'lastR', 'stateUpdatedAt', 'ivlR']) {
         if (c[name] != null && !Number.isFinite(c[name])) throw new Error('卡片学习记录包含无效数值');
       }
     }

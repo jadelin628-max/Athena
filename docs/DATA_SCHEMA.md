@@ -153,7 +153,7 @@
 
 ### Type（题型）
 
-`{ key, name, def, judge, sample }`——`key` 科内唯一（`check_data` 强制），且必须被至少一道题命中；`def` 定义 / `judge` 判据 / `sample` 示例题号（如 `2013-Q1`）。**题型频率（自带五星）不写进数据**：由题库模块按库内实际频次统计（`bankTypeStars`：占比 ≥0.18 → 5★、≥0.13 → 4★、否则 3★）。
+`{ key, name, def, judge, sample }`——`key` 科内唯一（`check_data` 强制），且必须被至少一道题命中；`def` 定义 / `judge` 判据 / `sample` 示例题号（如 `2013-Q1`）。**题型频率（自带五星）不写进数据**：由题库模块按当前学科题库内实际频次统计（`bankTypeStars`：占比 ≥0.18 → 5★、≥0.13 → 4★、否则 3★）；界面可按题型实际题数筛选与排序，数值表示题型频次而非单题历史出现次数。
 
 ### Question（每题）
 
@@ -228,7 +228,8 @@
 | `fsrsInit` | 0/1，是否已初始化 D/S |
 | `notes` | 用户笔记 |
 | `hist` | `[{ t, m, ivl? }]` 趋势点 |
-| `lastR` | 最近评分时刻（跨端合并选边键） |
+| `lastR` | 最近评分时刻；旧数据用它比较调度状态 |
+| `stateUpdatedAt` | 调度状态变更时刻；评分撤销也前进，避免旧设备复活被撤销的状态 |
 | `ivlR` | 与 lastR 配套的间隔侧写 |
 
 ### WrongCard（`defaultWrongCard`）
@@ -268,7 +269,8 @@
 | 字段 | 含义 |
 |---|---|
 | `counts` | `{ [YYYY-MM-DD]: { n, r, w, intro, q } }`：n 新学 / r 复习 / w 错题重做 / intro 当日引入新卡数 / **q 当日自测题数**（与 n/r/w/a 同层，由 `quizSaveRecord` 累加本场 `total`） |
-| `revlogs` | 评分日志数组（FSRS 训练地基，上限 4 万裁最旧；只增） |
+| `revlogs` | 评分日志数组（上限 4 万裁最旧；撤销评分时移除对应记录） |
+| `revlogUndos` | `{ [t\|cid\|r]: 撤销时间戳 }`；跨设备去除被撤销的评分记录 |
 | `quiz` | **自测记录数组**（`quizSaveRecord` 写入；上限 200 条、超出裁最旧。写入侧常量是 `src/quiz.mjs` 的 `QUIZ_MAX_RECORDS`，读取/导入侧是 `src/store.mjs` 的 `STORED_QUIZ_MAX_RECORDS`，云同步侧是 `src/sync.mjs` 的 `SYNC_QUIZ_MAX`——三处同值 200，改一处必须三处同改）。单条见下 |
 | `daily` | 每日计数（`{ [date]: number }`） |
 | `studyTime` | `{ [date]: 毫秒 }` 前台学习时长（**不是分钟**；展示时 `/60000`） |
@@ -327,16 +329,20 @@
 
 | 段 | 合并规则 |
 |---|---|
-| `cards` / `wrongs` | 并集；同卡按 `lastR` 等选边，仅一侧存在则整份采用 |
-| `custom` / `cardOverrides` / `customRel` | 并集，冲突本地优先 |
+| `cards` / `wrongs` | 并集；同卡调度按 `stateUpdatedAt` 与 `lastR` 中较新者选边，笔记按 `noteUpd` 独立选边，同时间戳保留本地非空笔记或另一侧非空笔记 |
+| `custom` / `cardOverrides` / `customRel` / `bankNotes` | 并集，冲突本地优先 |
 | `log.daily` / `log.studyTime` | 逐日取大（同时段两端学习取 max，**不相加**） |
 | `log.counts` / `log.detail` | 逐日（逐字段 / 逐卡）取大 |
 | `log.checkins` | 取「或」 |
 | `log.mastery` / `log.metrics` | 取当日 `studyTime` 较长一侧的快照 |
 | `log.newIntro.ids` | 并集（本地在前） |
-| `log.revlogs` | 按 `t|cid|r` 去重并集、`t` 升序、超 4 万裁最旧 |
+| `log.revlogs` / `revlogUndos` | 按 `t\|cid\|r` 合并撤销标记并剔除对应日志；其余日志去重、按时间排序、超 4 万裁最旧 |
 | `log.quiz` | 按 `String(t)` 去重并集（本地在前 → 同 `t` 以本地记录为准）、`t` 升序、超 200 留最新 |
 | `settings` | 本地优先（正在使用的设备）；`updatedAt` / `schemaVersion` 取大 |
+
+- 同步比较合并内容而不是只比较两端整体时间，双方独有数据都需要传播；同一条目无删除标记时，跨设备删除仍可能被旧数据复原。
+- 单向完全上传/下载先归档被覆盖的一侧；归档失败则该项停止，下载时本机发生修改也停止。失败结果逐项报告，不能把一次操作视作跨学科原子事务。
+- 同一日的计数与时长仍取较大值，不等于两台设备的并行活动之和；依赖时间的冲突受设备时钟偏差影响。旧版本产生的错误评分无法自动辨认。
 
 - **合并不刷新 `updatedAt`**：`updatedAt` 取两端 max，去重键是内容本身（时间戳），不是计数器——写回时不得刷新（见 `ARCHITECTURE.md` §云同步）。
 - **畸形载荷防御**：`mergeDb` 起手用 `syncSafeMap`（非对象 → `{}`）/ `syncSafeList`（非数组 → `[]`）把外层容器降级，按「该侧没有这段数据」继续；口径是**只守外层容器、不深度净化日值**（曾净化 `counts` 日值，把 `counts: { d2: 4 }` 洗成 `{}`，已回退）。修复后 `out.log.revlogs` 恒为数组。

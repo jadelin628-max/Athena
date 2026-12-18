@@ -18,11 +18,11 @@ jobs:
         run: npm run build:check
       - name: 单元测试（npm test：全量 tests/*.test.mjs，与本地闸门一致）
         run: npm test
-      - name: 实际构建（含桌面版 dist/ 同步，验证 build 链路不坏）
+      - name: 实际构建（验证浏览器版本的内容与应用构建链路）
         run: npm run build
       - name: 数据完整性校验
         run: node tools/check_data.mjs
-      - name: 版本一致性校验（含 tauri/dist/package.json）
+      - name: 版本一致性校验
         run: node tools/check_version.mjs
       - name: CHANGELOG.md 同步校验
         run: node tools/changelog.mjs --check

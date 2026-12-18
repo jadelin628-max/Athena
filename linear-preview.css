@@ -79,7 +79,7 @@ html[data-ui="linear"] .dock-btn.active { background: var(--accent-weak); color:
   html[data-ui="linear"] body { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); align-items: start; }
   html[data-ui="linear"] .sidebar { grid-column: 1; grid-row: 1 / span 3; position: sticky; height: 100vh; height: 100dvh; }
   html[data-ui="linear"] header, html[data-ui="linear"] .subnav, html[data-ui="linear"] #app { grid-column: 2; margin-left: 0; }
-  html[data-ui="linear"] #app { width: 100%; max-width: 1180px; margin-right: auto; margin-left: auto; padding-top: 28px; }
+  html[data-ui="linear"] #app { width: 100%; max-width: 1180px; margin-right: auto; margin-left: auto; padding-top: calc(28px + var(--focus-reminder-space, 0px)); }
   html[data-ui="linear"] body.immersive { display: block; }
   html[data-ui="linear"] body.immersive header, html[data-ui="linear"] body.immersive .subnav, html[data-ui="linear"] body.immersive #app { margin-left: auto; }
 }
@@ -247,7 +247,7 @@ html[data-ui="linear"] :is(.bank-select, .bank-btn, .bank-reset, .bank-back, .ba
 html[data-ui="linear"] .bank-view { gap: 14px; }
 html[data-ui="linear"] .bank-head { align-items: center; }
 html[data-ui="linear"] .bank-head-scope, html[data-ui="linear"] .bank-count { font-size: 12px; }
-html[data-ui="linear"] .bank-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+html[data-ui="linear"] .bank-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 html[data-ui="linear"] .bank-filter { width: auto; min-width: 0; }
 html[data-ui="linear"] .bank-filter-label { font-size: 12px; font-weight: 600; letter-spacing: 0; }
 html[data-ui="linear"] .bank-select { min-height: 40px; padding: 8px 10px; background: var(--surface-panel); }
@@ -752,7 +752,7 @@ html[data-ui="linear"] .bank-options-preview .bank-option { min-width: 0; line-h
 html[data-ui="linear"] .bank-options-preview .bank-option-letter { color: var(--text-muted); }
 
 /* 状态树：层级引导、摘要与按需操作组成一行，详情独立展开。 */
-html[data-ui="linear"] .act-wrap .act-tabs { gap: 5px; padding: 4px; border: 1px solid var(--linear-line); border-radius: 11px; background: var(--bg-sunken); width: fit-content; max-width: 100%; }
+html[data-ui="linear"] .act-wrap .act-tabs { gap: 5px; padding: 0; border: 0; background: transparent; width: fit-content; max-width: 100%; }
 html[data-ui="linear"] .act-wrap .act-tabs .chip { border-color: transparent; box-shadow: none; }
 html[data-ui="linear"] .focus-tree { position: relative; gap: 3px; padding: 12px; overflow: visible; }
 html[data-ui="linear"] .focus-tree-row { position: relative; flex-wrap: nowrap; gap: 6px; min-height: 58px; padding: 6px 8px; }
@@ -796,3 +796,17 @@ html[data-ui="linear"] .focus-tree-expand-panel { margin: 2px 0 8px; box-shadow:
   html[data-ui="linear"] .focus-tree-label { white-space: normal; overflow-wrap: anywhere; }
   html[data-ui="linear"] .focus-tree-menu-trigger { width: 40px; height: 40px; }
 }
+
+/* 错题题面以正文为主，明确加粗的内容仍可突出。 */
+html[data-ui="linear"] .wrong-learn .card > .front,
+html[data-ui="linear"] .wrong-list .browse-name { font-family: var(--font-sans); font-weight: 400; }
+html[data-ui="linear"] .wrong-learn .card > .front { font-size: 16.5px; line-height: 1.8; }
+@media (max-width: 767px), (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  html[data-ui="linear"] .bank-filter-frequency { grid-column: 1 / -1; }
+}
+
+/* 真题解析按原题小问排版，换行与公式由内容本身决定。 */
+.bank-answer-part { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55rem; margin-block: .65rem; align-items: start; }
+.bank-answer-part-label { color: var(--accent); font-weight: 650; white-space: nowrap; }
+.bank-answer-part-body, .bank-answer-intro { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.75; }
+.bank-answer-intro + .bank-answer-part { margin-top: .75rem; }

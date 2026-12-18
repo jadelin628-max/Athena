@@ -273,8 +273,7 @@
       // ---- 题库（POC）：筛选 / 开题 / 加错题 / 上一题下一题 / 返回 / 重置 ----
       // bank.mjs 只负责渲染与 data-action 标记，状态改写与重渲染统一收口在这里。
       case 'bankFilter': {
-        // data-arg 有 type= / tag= / star= / year=（页内科目选择与频率维度已下线：
-        // 历史遗留的 subject= / typeStar= 静默忽略，不再有分支）
+        // data-arg 有 type= / tag= / star= / frequency= / year=。
         const eq = String(arg == null ? '' : arg).indexOf('=');
         if (eq < 0) break;
         const key = String(arg).slice(0, eq);
@@ -282,6 +281,7 @@
         if (key === 'type') bankType = value;
         else if (key === 'tag') bankTag = value;
         else if (key === 'star') bankStar = value;
+        else if (key === 'frequency') bankFrequency = value;
         // t14：年份/卷 的「全部」用 '' 表示（谓词里 ''/'all' 等价，但会话状态只存 ''
         // 或 '年份'/'年份|来源'，避免把 UI 首项值当成年份存进状态）
         else if (key === 'year') bankYear = (value === 'all' ? '' : value);
@@ -355,7 +355,7 @@
       }
       case 'bankSort':
         if (arg === 'dir') bankSortDir = bankSortDir === 'desc' ? 'asc' : 'desc';
-        else if (arg === 'year' || arg === 'no' || arg === 'star') bankSort = arg;
+        else if (arg === 'year' || arg === 'no' || arg === 'star' || arg === 'frequency') bankSort = arg;
         else break;
         bankOpen = null;
         renderApp();
@@ -364,6 +364,7 @@
         bankType = 'all';
         bankTag = 'all';
         bankStar = 'all';
+        bankFrequency = 'all';
         bankYear = ''; // t14：年份/卷 回到全选态
         bankQuery = '';
         bankSort = 'year';
@@ -842,18 +843,16 @@
     if (typeof flushSave === 'function') flushSave();
     if (!setSubject(id)) return;
     const target = id;
-    // 题库跟随全局学科（t17）：切学科前记住是否正停留在题库，加载完成后原样回到题库看新学科题目
-    const wasBank = (typeof currentView !== 'undefined' && currentView === 'bank');
-    const scopedView = ['help', 'statistics'].indexOf(currentView) >= 0 ? currentView : null;
-    resetSessionState(); // 统一会话重置（deck/浏览过滤/导图/错题队列一次清干净）
-    const nextView = destination === 'wrong' ? 'wrong' : destination === 'browse' ? 'browse' : destination === 'learn' ? 'learn' : (wasBank ? 'bank' : (scopedView || 'learn'));
-    currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
-    loadDBAsync().then(function () {
-      // 竞态防护：等待期间用户又切到了别的学科时，放弃这次过期的加载结果
-      if (currentSubjectId !== target) return;
+    // 普通切科保留当前页面与模块；首页等显式入口仍可指定目标页面。
+    const nextView = destination || currentView;
+    const nextModule = destination ? (destination === 'wrong' ? 'wrong' : 'cards') : currentModule;
+    resetSessionState(); // 清除上一个学科的队列、筛选和临时状态
+    currentModule = nextModule;
+    currentView = nextView;
+    loadDBAsync().then(function (loaded) {
+      // 期间若再次切科则丢弃过期结果；期间的主动导航不能被加载完成的回调覆盖。
+      if (!loaded || currentSubjectId !== target) return;
       if (!loadSession()) buildSession(0);
-      currentModule = nextView === 'wrong' ? 'wrong' : 'cards';
-      currentView = nextView;
       renderApp();
       if (typeof onReady === 'function') onReady();
     });

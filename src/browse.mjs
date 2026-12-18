@@ -1798,12 +1798,14 @@
     lastRatingUndo = {
       id: id,
       rating: r,
+      day: todayStr(),
+      wasNew: wasNew,
       card: JSON.parse(JSON.stringify(card(id))),
       dailyBefore: (DB.log && DB.log.daily && DB.log.daily[todayStr()]) || 0,
       detailBefore: (DB.log && DB.log.detail && DB.log.detail[todayStr()] && DB.log.detail[todayStr()][id]) || 0
     };
     applyRating(id, r);
-    pushRevlog(id, r, stateBefore, card(id).ivl, 'k'); // 评分日志（FSRS 训练数据地基）
+    lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
     if (wasNew) card(id).firstLearn = todayStr(); // 标记「新进入复习规划」的日期——今日新学标签依据（复习中重学不会刷新此标记）
     const afterM = mastery(id).pct;
     lastMasteryDelta = afterM - beforeM;
@@ -1820,6 +1822,8 @@
       c.hist.push({ t: Date.now(), m: afterM, ivl: c.ivl || 0 });
       if (c.hist.length > 60) c.hist = c.hist.slice(-60);
       c.lastR = Date.now();
+      c.stateUpdatedAt = Math.max(c.lastR, (Number(c.stateUpdatedAt) || 0) + 1);
+      lastRatingUndo.appliedAt = c.stateUpdatedAt;
       c.ivlR = c.ivl || 0;
     }
     frontier++;
@@ -1835,7 +1839,23 @@
     lastRatingUndo = null;
     const id = u.id;
     DB.cards[id] = u.card;
-    const t = todayStr();
+    // 保留原评分前的 lastR，同时记录撤销发生的时间供跨设备合并使用。
+    DB.cards[id].stateUpdatedAt = Math.max(Date.now(), (Number(u.appliedAt) || 0) + 1);
+    const t = u.day || todayStr();
+    if (DB.log && u.revlog) {
+      const key = [u.revlog.t, u.revlog.cid, u.revlog.r].join('|');
+      if (!DB.log.revlogUndos || typeof DB.log.revlogUndos !== 'object') DB.log.revlogUndos = {};
+      DB.log.revlogUndos[key] = Date.now();
+      if (Array.isArray(DB.log.revlogs)) DB.log.revlogs = DB.log.revlogs.filter(function (entry) {
+        return [entry.t, entry.cid, entry.r].join('|') !== key;
+      });
+    }
+    if (DB.log && DB.log.counts && DB.log.counts[t]) {
+      const counts = DB.log.counts[t];
+      const kind = u.wasNew ? 'n' : 'r';
+      if (typeof counts[kind] === 'number') counts[kind] = Math.max(0, counts[kind] - 1);
+      if (u.rating === 0 && typeof counts.a === 'number') counts.a = Math.max(0, counts.a - 1);
+    }
     if (DB.log && DB.log.daily && typeof DB.log.daily[t] === 'number') {
       DB.log.daily[t] = Math.max(0, DB.log.daily[t] - 1);
     }

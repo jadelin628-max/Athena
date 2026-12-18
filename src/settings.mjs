@@ -938,8 +938,8 @@
       toast('同步中…');
       runSync().then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
-        let msg = '同步完成：云端更新 ' + summary.cloud.length + ' 科，本地更新 ' + summary.local.length + ' 科，双向合并 ' + summary.both.length + ' 科';
-        if (summary.failed.length) msg += '，失败：' + summary.failed[0];
+        let msg = '同步完成：云端更新 ' + summary.cloud.length + ' 项，本地更新 ' + summary.local.length + ' 项，双向合并 ' + summary.both.length + ' 项';
+        if (summary.failed.length) msg += '，失败 ' + summary.failed.length + ' 项：' + summary.failed[0] + '（详情见下方同步记录）';
         toast(msg);
         renderApp();
       }).catch(function (err) {
@@ -953,14 +953,14 @@
     upBtn.title = '本机整库快照覆盖云端（不做合并）';
     upBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机全部学科的整库快照【覆盖】到云端，跳过合并。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
+      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
       forceUploadAll().then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
-        let msg = '完全上传完成：已覆盖 ' + summary.ok.length + ' 科';
-        if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 科（本机无数据）';
-        if (summary.failed.length) msg += '，失败：' + summary.failed[0];
+        let msg = '完全上传完成：已覆盖 ' + summary.ok.length + ' 项';
+        if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 项（本机无数据）';
+        if (summary.failed.length) msg += '，失败 ' + summary.failed.length + ' 项：' + summary.failed[0] + '（详情见下方同步记录）';
         toast(msg);
         renderApp();
       }).catch(function (err) {
@@ -973,14 +973,14 @@
     downBtn.title = '云端整库快照覆盖本机（不做合并）';
     downBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端全部学科的整库快照【覆盖】到本机，跳过合并。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
+      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
       forceDownloadAll().then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
-        let msg = '完全下载完成：已覆盖 ' + summary.ok.length + ' 科';
-        if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 科（云端无数据）';
-        if (summary.failed.length) msg += '，失败：' + summary.failed[0];
+        let msg = '完全下载完成：已覆盖 ' + summary.ok.length + ' 项';
+        if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 项（云端无数据）';
+        if (summary.failed.length) msg += '，失败 ' + summary.failed.length + ' 项：' + summary.failed[0] + '（详情见下方同步记录）';
         toast(msg);
         renderApp();
       }).catch(function (err) {
@@ -992,8 +992,8 @@
     wrap.appendChild(sSyncBtns);
     const last = scfg.lastSyncAt
       ? ('上次同步：' + new Date(scfg.lastSyncAt).toLocaleString() + (scfg.lastSyncSummary && scfg.lastSyncSummary.force
-          ? ('（' + (scfg.lastSyncSummary.force === 'upload' ? '完全上传' : '完全下载') + '：覆盖 ' + (scfg.lastSyncSummary.ok || 0) + ' 科，失败 ' + (scfg.lastSyncSummary.failed || 0) + ' 科）')
-          : ('（云端更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.cloud : 0) + ' / 本地更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.local : 0) + ' / 双向合并 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.both : 0) + ' 科）')) + (scfg.lastError ? '——上次错误：' + scfg.lastError : ''))
+          ? ('（' + (scfg.lastSyncSummary.force === 'upload' ? '完全上传' : '完全下载') + '：覆盖 ' + (scfg.lastSyncSummary.ok || 0) + ' 项，失败 ' + (scfg.lastSyncSummary.failed || 0) + ' 项）')
+          : ('（云端更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.cloud : 0) + ' / 本地更新 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.local : 0) + ' / 双向合并 ' + (scfg.lastSyncSummary ? scfg.lastSyncSummary.both : 0) + ' 项）')) + (scfg.lastError ? '——上次错误：' + scfg.lastError : ''))
       : '尚未同步过。';
     note(last);
 

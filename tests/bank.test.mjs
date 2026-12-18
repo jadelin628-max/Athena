@@ -25,11 +25,11 @@ for (const f of ['math3.js', 'econ.js', 'stats.js']) {
 for (const f of ['bank_math3.js', 'bank_econ.js', 'bank_stats.js']) {
   vm.runInContext(read('data/' + f), sandbox, { filename: f });
 }
-const exposed = ['bankStarLevel', 'bankStars', 'bankTypeStars', 'bankTypeFrequency', 'bankTagCat', 'bankTagTitle', 'bankMatch', 'bankAllQuestions', 'bankSameQuestion', 'bankLookupWrongEntry', 'bankWrongState', 'bankFilteredQuestions', 'bankCurrentFilter', 'bankTypeSelected', 'bankSubjectTotals', 'bankSubjectTotal', 'bankSubjectTypeCount', 'bankHitText', 'bankScopeText', 'bankCurrentSubjectId', 'bankNormalizeTypeFilter', 'bankTypeOptions', 'bankTagRanking', 'bankTagOptions', 'bankTagOptionHidden', 'bankStarOptions', 'bankSelectValue', 'bankSchoolLabel', 'bankChoiceLetter', 'bankYearSelected', 'bankYearSourceLabel', 'bankYearRows', 'bankYearOptions', 'bankNormalizeYearFilter', 'bankNoText', 'bankSourceText'];
+const exposed = ['bankStarLevel', 'bankStars', 'bankTypeStars', 'bankTypeFrequency', 'bankTagCat', 'bankTagTitle', 'bankMatch', 'bankAllQuestions', 'bankSameQuestion', 'bankLookupWrongEntry', 'bankWrongState', 'bankFilteredQuestions', 'bankCurrentFilter', 'bankTypeSelected', 'bankSubjectTotals', 'bankSubjectTotal', 'bankSubjectTypeCount', 'bankHitText', 'bankScopeText', 'bankCurrentSubjectId', 'bankNormalizeTypeFilter', 'bankTypeOptions', 'bankTagRanking', 'bankTagOptions', 'bankTagOptionHidden', 'bankStarOptions', 'bankFrequencyOptions', 'bankSelectValue', 'bankSchoolLabel', 'bankChoiceLetter', 'bankYearSelected', 'bankYearSourceLabel', 'bankYearRows', 'bankYearOptions', 'bankNormalizeYearFilter', 'bankNoText', 'bankSourceText'];
 // 筛选会话状态声明在 learn.mjs（同一 IIFE 作用域），单测注入等价初值才能驱动筛选逻辑；
 // bank.mjs 自身不得声明这些变量（见「导航接线」用例，重复声明会抛语法错误）。
 // currentSubjectId 声明在 src/app.mjs（全局学科选择器）：t17 起题库范围恒等于它（不再是页内 bankSubject）。
-const stateVars = "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankYear = '', bankQuery = '', bankSort = 'year', bankSortDir = 'desc', bankOpen = null, bankOnlyWrong = false, currentSubjectId = 'math3';";
+const stateVars = "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankFrequency = 'all', bankYear = '', bankQuery = '', bankSort = 'year', bankSortDir = 'desc', bankOpen = null, bankOnlyWrong = false, currentSubjectId = 'math3';";
 // 常量表与题型取名助手在 TESTABLE 块之外（不属于纯函数块），单测需要一并注入
 // T148：题目来源串的两个纯助手（bankNoText / bankSourceText）同样在块外，一并注入后可按真实题库逐条断言
 const bankSrc = read('src/bank.mjs');
@@ -165,7 +165,7 @@ const tagHitIn = (sid, tag) => BANK[sid].questions.filter((q) => (q.tags || []).
 const TAG_LIMIT = Number(read('src/bank.mjs').match(/var BANK_TAG_OPTION_LIMIT = (\d+);/)[1]);
 
 // ------------------------------------------------ 视图层 harness（真渲染，非源码字符串断言）
-// t17 起题库页的骨架（四组下拉、徽标、空状态）由视图函数决定，所以把整个 src/bank.mjs（去掉
+// t17 起题库页的骨架（五组下拉、徽标、空状态）由视图函数决定，所以把整个 src/bank.mjs（去掉
 // export 块）放进第二个 vm，配最小 DOM 桩 + 语义对齐 src/actions.mjs `case 'bankFilter'` 的
 // handleAction，就能断言「渲染出来的树」而不是「源码里有没有某段字符串」。
 function mkNode() {
@@ -257,19 +257,19 @@ for (const f of ['math3.js', 'econ.js', 'stats.js', 'bank_math3.js', 'bank_econ.
 // 会话状态 + renderApp + handleAction：语义对齐 src/actions.mjs 的 case 'bankFilter'（只认
 // type= / tag= / star=，未知 key（含已下线的 typeStar=）静默忽略且不抛错）与 case 'bankReset'
 vm.runInContext(
-  "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankYear = '', bankQuery = '', bankSort = 'year', bankSortDir = 'desc', bankOpen = null, currentSubjectId = 'math3';\n" +
+  "var bankType = 'all', bankTag = 'all', bankStar = 'all', bankFrequency = 'all', bankYear = '', bankQuery = '', bankSort = 'year', bankSortDir = 'desc', bankOpen = null, currentSubjectId = 'math3';\n" +
   'function renderApp() { renderBank(); }\n' +
   'function handleAction(action, arg) {\n' +
   '  window.__actions.push([action, arg]);\n' +
   '  if (action === \'bankReset\') {\n' +
-  "    bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = ''; bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; toast('已重置题库筛选');\n" +
+  "    bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankFrequency = 'all'; bankYear = ''; bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; toast('已重置题库筛选');\n" +
   '    renderApp(); return;\n' +
   '  }\n' +
   "  var eq = String(arg == null ? '' : arg).indexOf('=');\n" +
   '  if (eq > 0) {\n' +
   '    var k = String(arg).slice(0, eq), v = String(arg).slice(eq + 1);\n' +
   "    if (k === 'type') bankType = v; else if (k === 'tag') bankTag = v; else if (k === 'star') bankStar = v;\n" +
-  "    else if (k === 'year') bankYear = (v === 'all' ? '' : v);\n" +
+  "    else if (k === 'frequency') bankFrequency = v; else if (k === 'year') bankYear = (v === 'all' ? '' : v);\n" +
   '  }\n' +
   '  bankOpen = null;\n' +
   '  renderApp();\n' +
@@ -300,7 +300,7 @@ const pressEsc = () => dispatchDoc('keydown', appEl, { key: 'Escape' });
 // 渲染：设置全局学科与会话筛选后再渲染（返回清空重建后的 #app 子树）
 const renderTree = (sid, code) => {
   vm.runInContext(
-    'currentSubjectId = ' + JSON.stringify(sid) + "; bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankYear = ''; bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null;",
+    'currentSubjectId = ' + JSON.stringify(sid) + "; bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankFrequency = 'all'; bankYear = ''; bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null;",
     view
   );
   if (code) vm.runInContext(code, view);
@@ -890,7 +890,7 @@ test('题干/解析里的 LaTeX 转义完好：解析后不得出现 \f/\t/\r �
 
 // ---------------------------------------------------------------- 视图与接线契约
 
-test('视图接线契约：renderBank 可渲染，筛选由四组自定义下拉的选项派发既有 bankFilter 动作', () => {
+test('视图接线契约：renderBank 可渲染，筛选由五组自定义下拉的选项派发既有 bankFilter 动作', () => {
   const src = read('src/bank.mjs');
   assert.match(src, /function renderBank\(\) \{/, '应导出 renderBank');
   assert.match(src, /app\.innerHTML = ''/, 'renderBank 应清空 #app');
@@ -933,7 +933,7 @@ test('导航接线：learn.mjs 声明题库会话状态并在 resetSessionState 
   for (const v of ['bankType', 'bankTag', 'bankStar', 'bankYear', 'bankQuery', 'bankOpen']) {
     assert.ok(src.indexOf('let ' + v) >= 0, 'learn.mjs 应声明 ' + v + '（同一 IIFE 作用域，不可在 bank.mjs 重复声明）');
   }
-  assert.match(src, /bankType = 'all';\s*bankTag = 'all';\s*bankStar = 'all';\s*bankYear = '';/, 'resetSessionState 应复位题库筛选（t14 起含年份/卷）');
+  assert.match(src, /bankType = 'all';\s*bankTag = 'all';\s*bankStar = 'all';\s*bankFrequency = 'all';\s*bankYear = '';/, 'resetSessionState 应复位题库筛选（t14 起含年份/卷）');
   assert.match(src, /\['bank', '题库'\]/, 'cards 二级导航应含题库入口');
   assert.match(src, /bank: '(?:bank|deck)'/, '题库入口应有图标映射');
   assert.match(src, /currentView === 'bank'\) return 'cards'/, 'shellModuleId 应把题库归到「学习」一级');
@@ -1190,7 +1190,7 @@ test('错题本状态渲染契约：列表卡与详情页两处都按 inBook 切
 
 const setBankFilter = (code) => vm.runInContext(code, sandbox);
 const resetBankFilter = () => setBankFilter(
-  "bankType='all'; bankTag='all'; bankStar='all'; bankYear=''; bankQuery=''; bankOpen=null; currentSubjectId='math3';"
+  "bankType='all'; bankTag='all'; bankStar='all'; bankFrequency='all'; bankYear=''; bankQuery=''; bankOpen=null; currentSubjectId='math3';"
 );
 // vm 沙箱里造出来的对象与宿主 realm 的 Object.prototype 不同源，严格 deepEqual 会报
 //「same structure but not reference-equal」→ 一律摊平成宿主侧普通对象再比较。
@@ -1255,7 +1255,7 @@ test('「当前筛选命中 N 题」：未筛选等于当前学科总量，筛�
   // bankCurrentFilter 与 learn.mjs 的会话状态一一对应（学科范围已不属于筛选维度）
   resetBankFilter();
   setBankFilter("currentSubjectId='stats'; bankType='regress'; bankTag='xt15'; bankStar='4'");
-  assert.deepEqual(filterOf(), { type: 'regress', tag: 'xt15', star: '4', year: '', query: '' });
+  assert.deepEqual(filterOf(), { type: 'regress', tag: 'xt15', star: '4', frequency: 'all', year: '', query: '' });
   // 工具条范围文案按当前学科总量渲染，且不含命中数
   const totals = B.bankSubjectTotals();
   assert.equal(B.bankScopeText('math3', totals), subjLabel('math3') + ' · 共 ' + qCount('math3') + ' 题 · ' + typeCount('math3') + ' 类题型');
@@ -1264,7 +1264,7 @@ test('「当前筛选命中 N 题」：未筛选等于当前学科总量，筛�
   resetBankFilter();
 });
 
-test('四组下拉的选项口径：题型按库内频次降序、知识点按命中数降序（上限 60）、难度 ★5→★1、年份降序，当前值回填', () => {
+test('五组下拉的选项口径：题型按库内频次降序、知识点按命中数降序（上限 60）、难度 ★5→★1、年份降序，当前值回填', () => {
   resetBankFilter();
   // 题型：首项全选 + 库内频次降序，星级/题数一律来自 bankTypeFrequency
   const tOpts = B.bankTypeOptions('stats');
@@ -1323,17 +1323,17 @@ test('四组下拉的选项口径：题型按库内频次降序、知识点按�
   assert.equal(B.bankSelectValue(gOpts, 'no-such-tag'), 'all');
 });
 
-test('渲染树：四组自定义下拉（trigger button + 弹层 listbox，各带可见 label）替代原生 select 与 chip 组', () => {
+test('渲染树：五组自定义下拉（trigger button + 弹层 listbox，各带可见 label）替代原生 select 与 chip 组', () => {
   resetBankFilter(); // 纯函数沙箱与视图沙箱各自持有会话状态，先归零再取期望值
   const tree = renderTree('math3');
   assert.equal(byClass(tree, 'bank-filters').length, 1, '应渲染 .bank-filters 容器');
   // t7：原生 select 退场（<option> 无法承载 KaTeX 渲染的公式）
   assert.equal(byTag(tree, 'select').length, 0, '不应再有原生 select');
   assert.equal(byTag(tree, 'option').length, 0, '不应再有原生 option');
-  assert.equal(byClass(tree, 'bank-select-menu').length, 4, '题型/知识点/难度/年份·卷 应各渲染一个弹层 listbox');
-  const keys = ['type', 'tag', 'star', 'year'];
+  assert.equal(byClass(tree, 'bank-select-menu').length, 5, '题型/知识点/难度/年份·卷/频率应各渲染一个弹层 listbox');
+  const keys = ['type', 'tag', 'star', 'year', 'frequency'];
   assert.deepEqual(keys.map((k) => facetSel(tree, k) && facetSel(tree, k).getAttribute('data-bank-facet')),
-    keys, '四组下拉顺序应为 题型/知识点/难度/年份·卷（t14 仅在末尾追加年份，既有三组不重排）');
+    keys, '五组下拉顺序应为 题型/知识点/难度/年份·卷/频率');
   for (const key of keys) {
     const sel = facetSel(tree, key);
     assert.ok(sel, '应有 ' + key + ' 下拉 trigger');
@@ -1348,7 +1348,7 @@ test('渲染树：四组自定义下拉（trigger button + 弹层 listbox，各�
     assert.equal(sel.getAttribute('data-arg'), key + '=all', 'data-arg 应可观察当前筛选参数（口径不变）');
     const text = byClass(sel, 'bank-select-text');
     assert.equal(text.length, 1, 'trigger 内应有 .bank-select-text（折叠态显示当前值）');
-    assert.equal(text[0].getAttribute('data-tex'), '全部' + (key === 'star' ? '难度' : key === 'tag' ? '知识点' : key === 'year' ? '年份' : '题型'),
+    assert.equal(text[0].getAttribute('data-tex'), '全部' + (key === 'star' ? '难度' : key === 'tag' ? '知识点' : key === 'year' ? '年份' : key === 'frequency' ? '频率' : '题型'),
       '折叠态文案应经渲染管线（data-tex）');
     assert.equal(byClass(sel, 'bank-select-caret').length, 1, 'trigger 内应有 .bank-select-caret 指示可展开');
     // 弹层：role=listbox，初始 aria-hidden
@@ -1409,7 +1409,7 @@ test('渲染树：四组自定义下拉（trigger button + 弹层 listbox，各�
   // 历史残留参数（typeStar= / bankSubject=，来自旧会话或旧链接）不得让界面报错或改变结果集
   vm.runInContext("bankTypeStar = '5'; bankSubject = 'all';", view);
   assert.doesNotThrow(() => vm.runInContext('renderBank()', view), '历史 typeStar/bankSubject 残留不得抛错');
-  assert.equal(byClass(appEl, 'bank-select').filter((s) => s.getAttribute('data-bank-facet')).length, 4, '历史残留参数不应影响筛选器渲染');
+  assert.equal(byClass(appEl, 'bank-select').filter((s) => s.getAttribute('data-bank-facet')).length, 5, '历史残留参数不应影响筛选器渲染');
   assert.equal(byClass(appEl, 'bank-item').length, B.bankFilteredQuestions().length, '历史残留参数不应改变结果集');
   vm.runInContext("bankTypeStar = 'all'; bankSubject = 'math3';", view);
   const home = read('src/home.mjs');
@@ -1418,7 +1418,7 @@ test('渲染树：四组自定义下拉（trigger button + 弹层 listbox，各�
   assert.ok(bankIcon && /^(?:<path[^>]*\/>|<rect[^>]*\/>|<circle[^>]*\/>)+$/.test(bankIcon[1]), 'bank 图标应为纯线稿（path/rect/circle），不带 fill/stroke');
 });
 
-test('四组下拉交互端到端：点击展开 / 选择派发既有 bankFilter 与既有参数名 / 点外部与 Esc 关闭', () => {
+test('五组下拉交互端到端：点击展开 / 选择派发既有 bankFilter 与既有参数名 / 点外部与 Esc 关闭', () => {
   const tree = renderTree('stats');
   const sel = facetSel(tree, 'type');
   assert.ok(sel, '应有题型下拉');
@@ -2006,7 +2006,7 @@ test('徽标口径：首两枚徽标为「院校 · 年度 · 题号」（school
   renderTree('math3');
 });
 
-test('重置（bankReset）回到全选态：命中数恢复学科全量，四组下拉都回到「全部」', () => {
+test('重置（bankReset）回到全选态：命中数恢复学科全量，五组下拉都回到「全部」', () => {
   resetBankFilter();
   const m3 = qCount('math3');
   setBankFilter("bankType='ode'; bankTag='ode01'; bankStar='5'");
@@ -2014,8 +2014,8 @@ test('重置（bankReset）回到全选态：命中数恢复学科全量，四�
   resetBankFilter();
   assert.equal(B.bankFilteredQuestions().length, m3, '重置后应命中当前学科（数学三）全部 ' + m3 + ' 题');
   assert.equal(B.bankHitText(B.bankFilteredQuestions().length, B.bankSubjectTotal(B.bankSubjectTotals(), 'math3')), '当前筛选命中 ' + m3 + ' 题');
-  assert.deepEqual(filterOf(), { type: 'all', tag: 'all', star: 'all', year: '', query: '' });
-  // 端到端：视图层的重置按钮真派发 bankReset 后，四组下拉与命中数一起回全选态
+  assert.deepEqual(filterOf(), { type: 'all', tag: 'all', star: 'all', frequency: 'all', year: '', query: '' });
+  // 端到端：视图层的重置按钮真派发 bankReset 后，五组下拉与命中数一起回全选态
   const tree = renderTree('math3', "bankType = 'deriv'; bankTag = 'xt15'; bankStar = '4';");
   const beforeText = treeText(tree);
   assert.ok(beforeText.indexOf('当前筛选命中 ' + m3 + ' 题') < 0, '应先处于筛选态');
@@ -2031,9 +2031,9 @@ test('重置（bankReset）回到全选态：命中数恢复学科全量，四�
   assert.equal(viewState('bankQuery'), '');
   assert.ok(treeText(appEl).indexOf('当前筛选命中 ' + m3 + ' 题') >= 0, '重置后应恢复学科全量（' + m3 + ' 题）');
   const resetSels = byClass(appEl, 'bank-select').filter((s) => s.getAttribute('data-bank-facet'));
-  assert.equal(resetSels.length, 4, '重置后仍应渲染四组下拉');
+  assert.equal(resetSels.length, 5, '重置后仍应渲染五组下拉');
   for (const s of resetSels) {
-    assert.equal(s.getAttribute('data-arg'), s.getAttribute('data-bank-facet') + '=all', '重置后四组下拉都应回到全选态');
+    assert.equal(s.getAttribute('data-arg'), s.getAttribute('data-bank-facet') + '=all', '重置后五组下拉都应回到全选态');
     const picked = facetOptions(appEl, s.getAttribute('data-bank-facet')).filter((o) => o.getAttribute('aria-selected') === 'true');
     assert.equal(picked.length, 1, '每组下拉应恰有一个选中项：' + s.getAttribute('data-bank-facet'));
     assert.equal(picked[0].getAttribute('data-value'), 'all', '重置后选中项应为全选：' + s.getAttribute('data-bank-facet'));
@@ -2200,4 +2200,24 @@ test('T225 数三概率统计真题只挂统计科卡片（跨科标签），数
     }
   }
   assert.deepEqual(bad, [], '这些概率题的知识点未挂到统计科：' + bad.slice(0, 6).join(' / '));
+});
+
+test('出现频率筛选与排序使用当前学科的实际题型频次', () => {
+  resetBankFilter();
+  const rows = B.bankFilteredQuestions();
+  const threshold = Math.max(...rows.map(q => q.typeCount));
+  setBankFilter("bankFrequency = '" + threshold + "'; bankSort = 'frequency'; bankSortDir = 'desc';");
+  const filtered = B.bankFilteredQuestions();
+  assert.ok(filtered.length > 0);
+  assert.ok(filtered.every(q => q.typeCount >= threshold));
+  assert.ok(filtered.every((q, i) => !i || filtered[i - 1].typeCount >= q.typeCount));
+  const choices=Array.from(B.bankFrequencyOptions('math3'));
+  assert.equal(choices[1].value,String(threshold));
+  assert.match(choices[1].label,/题（.+%）/);
+  assert.equal(new Set(choices.map(x=>x.value)).size,choices.length);
+  assert.equal(filtered.length, rows.filter(q => q.typeCount >= threshold).length);
+  setBankFilter("bankSortDir = 'asc';");
+  const ascending = B.bankFilteredQuestions();
+  assert.ok(ascending.every((q, i) => !i || ascending[i - 1].typeCount <= q.typeCount));
+  resetBankFilter();
 });

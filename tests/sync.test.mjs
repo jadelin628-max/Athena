@@ -346,7 +346,7 @@ test('mergeActModule：同 defId 两端都有 → 取 at 较新一方（本机�
   const mk = (at, id, up) => actPayload({ updatedAt: up, mile: { hits: [{ id: id, defId: 'mile_habit_settle7', at: at, note: '' }] } });
   const m = mergeActModule(mk(400, 'l1', 100), mk(700, 'r1', 200));   // 云端较新
   assert.deepEqual(m.mile.hits.map((h) => [h.id, h.at]), [['r1', 700]]);
-  assert.equal(m.__changedFromRemote, false);      // 同 defId 两端都有 → 不算「云端独有」
+  assert.equal(m.__changedFromRemote, true);       // 同 ID 的较新内容也必须写回
   const m2 = mergeActModule(mk(700, 'l1', 900), mk(400, 'r1', 100));  // 本机较新
   assert.deepEqual(m2.mile.hits.map((h) => [h.id, h.at]), [['l1', 700]]);
 });
@@ -675,7 +675,7 @@ test('mergeDb：revlogs/quiz 双边非数组 → 降级空数组（结构合法�
   const m = mergeDb(bareDb({ log: { revlogs: {}, quiz: true } }), bareDb({ log: { revlogs: 'x', quiz: null } }));
   assert.deepEqual(m.log.revlogs, []);
   assert.deepEqual(m.log.quiz, []);
-  assert.equal(m.__changedFromRemote, false);
+  assert.equal(m.__changedFromRemote, true, '规范化损坏的本地结构必须写回');
 });
 
 test('mergeDb：数组内元素为非对象 → 坏元素单独丢弃、合法元素保留（修前读 null.t 即抛 TypeError）', () => {
@@ -793,7 +793,7 @@ test('T180 索引：syncNeedFetch 只在两边都没变化时才跳过', () => {
   assert.equal(syncNeedFetch('sha2', 'sha1', 100, 100, 2000), true, '另一端写过 → 必须拉');
   assert.equal(syncNeedFetch('sha1', 'sha1', 5000, 100, 2000), true, '本机有新改动 → 必须推');
   assert.equal(syncNeedFetch('sha1', 'sha1', 100, 100, 2000), false, '稳态 → 跳过');
-  assert.equal(syncNeedFetch('sha1', 'sha1', 2099, 100, 2000), false, '2 秒容差内不算新改动');
+  assert.equal(syncNeedFetch('sha1', 'sha1', 2099, 100, 2000), true, '短时间内的本机改动也必须同步');
 });
 
 test('T180 源码级守卫：索引跳过、并发、压缩三处接线不许回潮', async () => {
@@ -807,4 +807,32 @@ test('T180 源码级守卫：索引跳过、并发、压缩三处接线不许回
   assert.match(src, /runExclusive/, '同一设备仍只能有一轮同步在跑（总闸不许删）');
   // 反证：若有人把压缩改成「只压缩不解密」，上面的双读断言会红；
   // 若有人把并发改成无上限 Promise.all，mapLimit 的峰值断言会红。
+});
+
+test('合并尊重撤销标记与撤销后的卡片时间戳，旧设备日志不会复活', () => {
+  const rating = {t: 1000, cid:'c1', r:3, st:0, ivl:1, k:'k'};
+  const local = bareDb({updatedAt: 1200, cards:{c1:{state:'new',lastR:0,stateUpdatedAt:1200}}, log:{revlogs:[],revlogUndos:{'1000|c1|3':1200}}});
+  const remote = bareDb({updatedAt: 1100, cards:{c1:{state:'learning',lastR:1000,stateUpdatedAt:1000}}, log:{revlogs:[rating]}});
+  for (const merged of [mergeDb(local, remote), mergeDb(remote, local)]) {
+    assert.equal(merged.cards.c1.state, 'new');
+    assert.deepEqual(merged.log.revlogs, []);
+    assert.equal(merged.log.revlogUndos['1000|c1|3'], 1200);
+  }
+});
+test('行动合并保留专注归档及较新节点内容', () => {
+  const local = actPayload({focus:{chains:[],precedents:[],archive:[{id:'a',clearedAt:10}],units:[{id:'u',updatedAt:1,actualMin:5}]}});
+  const remote = actPayload({focus:{chains:[],precedents:[],archive:[{id:'b',clearedAt:20}],units:[{id:'u',updatedAt:2,actualMin:10}]}});
+  const merged = mergeActModule(local,remote);
+  assert.deepEqual(merged.focus.archive.map(x=>x.id), ['b','a']);
+  assert.equal(merged.focus.units[0].actualMin, 10);
+  assert.equal(merged.__changedFromRemote, true);
+});
+
+test('旧版无笔记时间戳时不会因另一侧较新的评分抹掉笔记', () => {
+  const a=bareDb({cards:{c:{lastR:10,notes:'本机笔记'}}});
+  const b=bareDb({cards:{c:{lastR:20,notes:''}}});
+  assert.equal(mergeDb(a,b).cards.c.notes,'本机笔记');
+  assert.equal(mergeDb(b,a).cards.c.notes,'本机笔记');
+  b.cards.c.notes='云端笔记';
+  assert.equal(mergeDb(a,b).cards.c.notes,'本机笔记','同时间戳冲突时本地优先');
 });

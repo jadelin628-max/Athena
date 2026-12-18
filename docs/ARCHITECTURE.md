@@ -16,9 +16,7 @@ flowchart LR
     B["tools/build.mjs"]
     S["src/*.mjs"]
     A["app.js 生成物"]
-    T["tools/build-tauri.mjs\n→ dist/"]
     S --> B --> A
-    B --> T
   end
   subgraph 运行时
     A --> ST["store: localStorage 主\nIndexedDB 备份"]
@@ -35,7 +33,7 @@ flowchart LR
 - **零 npm 运行时依赖**：浏览器直接加载 `index.html` → `data/*.js` → `app.js`。
 - **源码拼接**：`src/*.mjs` 不是 ESM 运行单元，而是 IIFE 内片段；带 `export` 的纯函数模块在拼接时剥离 `export` 行（见 `tools/build.mjs` 的 `stripExports`），以便 `tests/*.mjs` 以 ESM 方式单独 import 对拍。
 - **构建工具契约**：`tools/build.mjs` 是纯函数模块（`buildProduct` / `buildBody` / `runCli`），`import` 它零副作用，仅在做主模块时执行 CLI（`invokedDirectly` 守卫）；`tests/build.test.mjs` 因此可直接 import 拼装逻辑做对拍。
-- **生成物**：`app.js`、`CHANGELOG.md`、`dist/` 和由 `content/` 生成的学科、题库及原理脚本不可手改；`data/importance.js` 等派生索引由各自工具生成。
+- **生成物**：`app.js`、`CHANGELOG.md` 和由 `content/` 生成的学科、题库及原理脚本不可手改；`data/importance.js` 等派生索引由各自工具生成。
 - **行动模块规格**：`docs/ACT.md`（WOOP 主干计划 / 习惯树 / 专注链 / 过程反馈红线）。
 
 ## 设计系统（2.0）
@@ -156,7 +154,7 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 
 - 通道：用户 GitHub 私仓 `athena-sync/` 目录。**T180 起载荷为 gzip 字节的 base64**（`CompressionStream` 缺席或压缩失败时自动退回明文 JSON），读取侧按 gzip 魔数双读，升级前写入的明文文件照旧读得懂。
 - 启动拉取；评分落盘约 30s 后防抖上传；回前台超 5 分钟自动同步。
-- **合并**：卡片/错题并集，同卡比 `lastR` 等选边；日志逐日取大/取或；自定义内容冲突本地优先；设置本地优先；覆盖前只在「对侧有本机未见变化」时归档（`archive/` 每科保留最近 10 份）。
+- **合并**：卡片/错题并集，同卡按 `stateUpdatedAt` 与 `lastR` 比较状态，笔记按 `noteUpd` 独立选边；评分日志按记录键去重并尊重撤销标记；日志计数逐日取大/取或；自定义内容和设置冲突本地优先。分歧归档，完全上传/下载覆盖前必须归档，失败则对应项不覆盖；常规学科归档保留最近 10 份。
 - **自测记录**（`log.quiz`）：按 `t` 去重并集（本地在前 → 同 `t` 以本地记录为准）、`t` 升序、超上限只留最新（`SYNC_QUIZ_MAX = 200`）；合并不推进 `updatedAt`（去重键是时间戳，不是计数器）。
 - **畸形载荷防御**：`mergeDb` 起手用 `syncSafeMap` / `syncSafeList` 把「非对象 / 非数组」的容器降级为空对象 / 空数组，按「该侧没有这段数据」继续合并，不因 `TypeError` 中断整条同步链路（修复后 `out.log.revlogs` 恒为数组）。口径是**只守外层容器、不深度净化日值**：曾尝试净化 `counts` 日值，会把 `counts: { d2: 4 }` 洗成 `{}`，已回退。
 - **行动模块**（`athena-sync/data/_act.json`）：载荷 `{ act, habitGroups, focus, mile, settings }` 一并同步（`runSync` / `forceUploadAll` / `forceDownloadAll` 三条路径共用同一组装/写回漏斗）；里程碑只同步 Hit 记录（`defId` 去重、同 `defId` 取 `at` 较新并集），Def 是代码常量不入云；老云端载荷无 `mile` 字段按空结构 `{ hits: [] }` 处理。
@@ -235,7 +233,7 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - **打开「行动」默认落 `actFocus`**：`src/actions.mjs:55` 的 `currentView = (arg === 'wrong') ? 'wrong' : (arg === 'wrongQuiz') ? 'quiz' : (arg === 'act') ? 'actFocus' : 'learn';`；命令面板四条行动条目同序，另有一条「行动 · 归档」直达专注链的归档页签（`src/actions.mjs:716`，调 `focusGoArchive()`）。
 - **归档页签是专注链的下一级（T151 建 / T152 移位 / T178 扩到全链单元 / T179 加手动清空 / 2.1.9 / 2.4.1 / 2.4.2）**：不再有 `actArchive` 视图——焦点页签表在 `src/focus.mjs:3098`（`专注 | 状态 | 归档 | 统计`），渲染分支 `focusUiState.tab === 'archive'` 走 `renderFocusArchiveSection`（`src/focus.mjs:4163`）、卡片 `src/focus.mjs:4225`；入口 `focusGoArchive()`（`src/focus.mjs:2941`：`currentModule = 'act'; currentView = 'actFocus'; focusUiState.tab = 'archive'`）。数据写入专注链状态的 archive 字段（默认值 `src/focus.mjs:111`），读入清洗在 `src/focus.mjs:519-524`，上限常量在 `src/focus.mjs:31`；写入方为计划到期结算与 T179 手动清空（见 `ACT.md` §13.7 / §13.8 / §13.9）。**T178**：计划违约时该计划挂靠的普通链整条清空，链上不属于本计划的单元也在归档记录的 `chainUnits[]` 留档、卡片展开后另列一段；其他普通链与预约链不动。**T179**：计划下没有已编入单元时回退到当前座位链，链上「未编入」单元同样移出并留档；另加手动「清空所有链」按钮（带确认窗），把全部非预约链整条清空并写一条 `manual_clear_all` 归档，预约链永不参与。
 - **跳转指向**：导图三处「专注链」芯片（`src/map.mjs:258` 注意三网络 / `:345` 专注链 · CTDP / `:498` 功能 ↔ 科学依据）均为 `nav: 'actFocus'`（“环境审计”类标签仍指 `actPlan`，因其内容已并入计划页）；帮助页顶部目录 `.act-help-toc` 与三枚「去专注链 / 去计划 / 去习惯树 →」入口由 `actHelpNavChip`（`src/act.mjs:478`）生成，分别指向 `actFocus`/`actPlan`/`actHabit`；帮助页小节物理顺序 = 专注链 → 计划 → 习惯树（攻略 + 规则）→ 详见知识库，由 `src/act.mjs:614` 的 `[sec2, sec3, sec1, sec4, sec5].forEach(...)` 追加序决定。
-- **切科不丢视图**：`switchSubject()`（`src/actions.mjs:572`）在切换前捕获 `const wasBank = currentView === 'bank'`（`:558`），加载完成后 `currentView = wasBank ? 'bank' : 'learn'`（`:565`）——题库页切全局学科后仍停留题库并渲染新学科的题，其它视图仍落学习页。
+- **切科不丢视图**：`switchSubject()` 默认保留当前页面和模块，显式跨科入口可指定目标；`loadDBAsync()` 丢弃过期的异步读盘结果，避免快速切科时串入其他学科数据。
 
 ## 专注链视觉与悬浮提醒（`focus.mjs`）
 
@@ -260,22 +258,18 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 | `build.mjs --check` | `app.js` 与 `src/` 不同步 | CI / 提交前 |
 | `check_data.mjs` | 重复 id、REL/META/EXAMPLE 断裂、非法 cat、id 泄漏、`**`/`$` 未闭合、题库 `window.BANK.<subj>`（结构/题型 key/标签是否真实卡 id/来源字段 `src` 与 `school` 同源）、题源一致性（同一卷子不得两种写法） | 改 `data/`（含 `bank_*.js`） |
 | `check_render.mjs` | 真实 KaTeX 渲染后 katex-error / 残留命令 / 字面 `**` | 改 data 或 render |
-| `check_version.mjs` | 版本七处一致 | 升版 |
+| `check_version.mjs` | 版本标记一致 | 升版 |
 | `changelog.mjs --check` | `CHANGELOG.md` 与 `src/app.mjs` 同步 | 改日志 |
-| `node --test tests/…` | FSRS 对拍、交错、调度状态机、错题、同步、预测、习惯/专注/里程碑、题库、自测、构建产物（`package.json` 的 `test` 脚本列全 22 个文件，含 `tests/map.test.mjs`、`tests/card-content.test.mjs`、`tests/queue-order.test.mjs`、`tests/queue-prereq.test.mjs`、`tests/render-bullets.test.mjs`） | 改调度/同步/题库/自测/构建 |
+| `node --test tests/…` | FSRS 对拍、交错、调度状态机、错题、同步、预测、习惯/专注/里程碑、题库、自测、构建产物（`package.json` 的 `test` 脚本列出测试文件，含 `tests/map.test.mjs`、`tests/card-content.test.mjs`、`tests/queue-order.test.mjs`、`tests/queue-prereq.test.mjs`、`tests/render-bullets.test.mjs`） | 改调度/同步/题库/自测/构建 |
 | `node --test tests/bank.test.mjs`（题库答案护栏） | 数学三非卡片派生题（**385 条** = 选择题 148 + 填空/解答 237）的答案被悄悄改写（选择题字母不一致 / 填空与解答题结论锚点丢失）、新增 math3 题没同步补进期望表、选择题选项数不为 4 | 改 `data/bank_math3.js` 或增删 math3 题 |
 
 **版本与生成物**：版本位置、构建方式及检查命令以 `BUILD.md` 为准；应用版本、缓存版本和资源缓存戳由对应检查核对。
 
 **题库答案护栏**：`tests/fixtures/bank-answer-manifest.json` 为数学三人工核对的答案期望表，`tests/bank.test.mjs` 检查题目集合、选择题字母与非选择题答案锚点。微观、统计的独立人工答案期望表待后续内容批次补齐。
 
-完整闸门命令、版本七处与「改 X 跑 Y」见 [`docs/BUILD.md`](BUILD.md)。
+完整闸门命令、版本标记与「改 X 跑 Y」见 [`docs/BUILD.md`](BUILD.md)。
 
 CI（`.github/workflows/ci.yml`）= 上述闸门的无渲染子集。
-
-## 桌面版
-
-`tools/build-tauri.mjs` 把静态前端同步到 `dist/`；`src-tauri` WebView 加载 `dist/index.html`。细节见 `docs/DESKTOP.md`。`frontendDist` 为 `../dist`，不是仓库根。
 
 ---
 

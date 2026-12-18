@@ -5,13 +5,12 @@
 - **记忆内核**：FSRS-6 调度、交错练习、错题本、28 学科知识卡（考研 / 公考 / 技能 / 语言 / 通识）
 - **行动系统**：习惯树（RSIP）· 专注链（CTDP）· WOOP 计划 · 里程碑成就
 - **知识库**：原理页五分类可检索，条目标注研究者 / 年份 / 证据等级 🟢🟡⚠️
-- **多端**：PWA 离线可用 + 可选 Tauri 桌面版 + GitHub 云同步
+- **多端**：PWA 离线可用 + GitHub 云同步
 
 ## 使用
 
 - **网页 / PWA**：双击 `index.html`，或用 `serve.ps1` 起本地服务器；部署到 HTTPS 静态托管后可「添加到主屏幕」离线使用。
-- **桌面版**：用 Tauri 打包为 Windows / macOS / Linux 原生应用，见 [`docs/DESKTOP.md`](docs/DESKTOP.md)。
-- **多端同步**：设置页配置 GitHub 私仓 Token 后，手机 / 电脑学习数据自动保持一致（本地优先，断网可用；覆盖前自动归档，不丢数据）。
+- **多端同步**：设置页配置 GitHub 私仓 Token 后，手机 / 电脑之间合并学习与行动数据（本地优先，断网可用；单向覆盖前先归档，合并边界见下方架构说明）。
 
 ## 功能一览
 
@@ -41,10 +40,10 @@
 `app.js` 由 `src/` 拼接生成（需 Node ≥ 18，零 npm 依赖）。推荐用 npm 脚本（`package.json` 仅作任务入口，无需 `npm install`）：
 
 ```bash
-npm run build         # 生成离线内容和 app.js，并同步桌面版 dist/
+npm run build         # 生成离线内容和 app.js
 npm run preview       # 构建并启动本机预览与内容编辑服务
 npm test              # 单元测试（FSRS 对拍 / 交错 / 调度状态机 / 错题调度 / 云同步 / 负载预测）
-npm run check         # 数据完整性 + 版本一致性（含 tauri/dist）+ CHANGELOG/app.js 同步校验
+npm run check         # 数据完整性 + 版本一致性 + CHANGELOG/app.js 同步校验
 npm run check:render  # 渲染不变量（需 Chrome/Edge）
 ```
 
@@ -52,7 +51,7 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 
 ## 版本
 
-当前 **v2.7.0-alpha.3**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 **v2.7.0-alpha.4**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 [打开 Athena](https://jadelin628-max.github.io/Athena/) 即可使用 Linear 风格界面；旧测试网址与已安装主屏幕应用仍可使用，学习数据继续保留。本机内容编辑器需要在项目所在电脑启动，不能直接在静态网站上修改仓库内容。
 

@@ -52,7 +52,7 @@ function bankStars(value) {
   return '★'.repeat(bankStarLevel(value)) + '☆'.repeat(5 - bankStarLevel(value));
 }
 
-// 题型出现频率 → 五星：库内频次最高的一档 5★，其后按占比落档，最低 3★。
+// 题型出现频率 → 五星：按本科目题库占比划入 3–5★。
 // 频率全部来自库内真题实际统计，不由人工硬编码。
 function bankTypeStars(freq, total) {
   var f = Number(freq) || 0;
@@ -150,13 +150,14 @@ function bankNormalizeTypeFilter(subjectId) {
 
 // 单题是否满足当前筛选（纯函数，测试直接调用）。
 // 学科不在谓词里：范围由 bankFilteredQuestions() 按全局学科收敛（f.subject 仅作可选后置条件）。
-// t17 起已无「题型出现频率」维度（typeStar），故不再参与匹配。
+// 频率按题型在当前科题库中的实际题数筛选。
 function bankMatch(q, f) {
   if (f.subject && f.subject !== 'all' && q.subject !== f.subject) return false;
   if (!bankYearSelected(q, f.year)) return false; // t14：f.year 缺省（历史调用方）时不参与匹配
   if (!bankTypeSelected(q, f.type)) return false;
   if (f.tag && f.tag !== 'all' && (q.tags || []).indexOf(f.tag) < 0) return false;
   if (f.star && f.star !== 'all' && bankStarLevel(q.star) < Number(f.star)) return false;
+  if (f.frequency && f.frequency !== 'all' && (Number(q.typeCount) || 0) < Number(f.frequency)) return false;
   if (f.query) {
     var needle = String(f.query).trim().toLowerCase();
     if (needle) {
@@ -175,8 +176,8 @@ function bankAllQuestions() {
     var bank = bankData(sid);
     if (!bank) continue;
     var rows = bankTypeFrequency(sid);
-    var starByType = {};
-    for (var j = 0; j < rows.length; j++) starByType[rows[j].key] = rows[j].stars;
+    var frequencyByType = {};
+    for (var j = 0; j < rows.length; j++) frequencyByType[rows[j].key] = rows[j];
     for (var k = 0; k < bank.questions.length; k++) {
       var q = bank.questions[k];
       var copy = {};
@@ -184,7 +185,10 @@ function bankAllQuestions() {
       copy.subject = sid;
       copy.subjectLabel = (BANK_SUBJECT_META[sid] && BANK_SUBJECT_META[sid].label) || sid;
       copy.typeName = bankTypeName(sid, q.type);
-      copy.typeStars = starByType[q.type] || 3;
+      var frequency = frequencyByType[q.type] || { stars: 3, count: 0, ratio: 0 };
+      copy.typeStars = frequency.stars;
+      copy.typeCount = frequency.count;
+      copy.typeRatio = frequency.ratio;
       out.push(copy);
     }
   }
@@ -207,7 +211,7 @@ function bankFilteredQuestions() {
   return out;
 }
 
-// 列表排序：题号 / 年份 / 难度，各支持正序、倒序（会话状态 bankSort / bankSortDir）。
+// 列表排序：题号 / 年份 / 难度 / 题型出现次数，各支持正序、倒序。
 // 次级键固定为「年份降序 → 题号数值升序 → id」，保证同键内顺序稳定、不会每次重排都跳动。
 // 题号按**数值**排序：「二(9)」必须排在「二(10)」之前，字符串比较会把 10 排到 9 前。
 function bankSortCompare(a, b) {
@@ -221,6 +225,8 @@ function bankSortCompare(a, b) {
     }
   } else if (bankSort === 'star') {
     primary = bankStarLevel(a.star) - bankStarLevel(b.star);
+  } else if (bankSort === 'frequency') {
+    primary = (Number(a.typeCount) || 0) - (Number(b.typeCount) || 0);
   } else {
     primary = (Number(a.year) || 0) - (Number(b.year) || 0);
   }
@@ -231,12 +237,12 @@ function bankSortCompare(a, b) {
   return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
 }
 
-// 排序控件：三个键 + 方向。放在工具条右侧，与「重置筛选」并列。
+// 排序控件：四个键 + 方向。放在工具条右侧，与「重置筛选」并列。
 function bankSortBar() {
   var bar = el('div', 'bank-sort');
   bar.setAttribute('data-bank-sort', bankSort + ':' + bankSortDir);
   bar.appendChild(el('span', 'bank-sort-label', '排序'));
-  [['year', '年份'], ['no', '题号'], ['star', '难度']].forEach(function (it) {
+  [['year', '年份'], ['no', '题号'], ['star', '难度'], ['frequency', '频率']].forEach(function (it) {
     var b = el('button', 'bank-sort-key' + (bankSort === it[0] ? ' is-on' : ''), it[1]);
     b.setAttribute('type', 'button');
     b.setAttribute('data-action', 'bankSort');
@@ -254,12 +260,13 @@ function bankSortBar() {
 }
 
 // 当前会话筛选条件对象（与 src/learn.mjs 里声明的会话状态一一对应）
-// 学科不在此列——它属于全局学科选择器（bankCurrentSubjectId）；频率星级维度已移除。
+// 学科由全局学科选择器决定；频率题数与题型频率统计同源。
 function bankCurrentFilter() {
   return {
     type: bankType,
     tag: bankTag,
     star: bankStar,
+    frequency: bankFrequency,
     year: bankYear,
     query: bankQuery
   };
@@ -391,6 +398,19 @@ function bankTagOptionHidden(rows, selectedId, limit) {
 function bankStarOptions() {
   var out = [{ value: 'all', label: '全部难度' }];
   for (var s = 5; s >= 1; s--) out.push({ value: String(s), label: bankStars(s) });
+  return out;
+}
+
+// 按当前学科的实际题型题数生成门槛，题数相同的题型共用一个选项。
+function bankFrequencyOptions(subjectId) {
+  var out = [{ value: 'all', label: '全部频率' }];
+  var seen = {};
+  bankTypeFrequency(subjectId).forEach(function (row) {
+    var count = Number(row.count) || 0;
+    if (!count || seen[count]) return;
+    seen[count] = true;
+    out.push({ value: String(count), label: '≥ ' + count + ' 题（' + (row.ratio * 100).toFixed(1) + '%）' });
+  });
   return out;
 }
 
@@ -933,7 +953,7 @@ function bankHeader() {
   return head;
 }
 
-// 四组并列筛选（题型 / 知识点 / 难度≥ / 年份·卷）——自定义下拉：trigger button + 弹层 listbox。
+// 五组并列筛选（题型 / 知识点 / 难度≥ / 年份·卷 / 题型频率）——自定义下拉：trigger button + 弹层 listbox。
 // 原生 <select> 的 <option> 只吃纯文本，知识点标签标题里的公式（math3 13 / econ 3 / stats 4 条含 $）
 // 在选项里只能原样显示，故自建控件，选项文本一律经 texEl → renderTex 渲染：
 //   .bank-filter > label.bank-filter-label[for] + button.bank-select.bank-select-<key>
@@ -1133,6 +1153,7 @@ function bankFilters(rows) {
   box.appendChild(bankFilterField('难度（≥）', 'star', bankStarOptions(), bankStar));
   // t14：年份/卷 追加在难度之后——既有三组的顺序与语义不变（新增维度只追加，不重排）
   box.appendChild(bankFilterField('年份/卷', 'year', bankYearOptions(bankCurrentSubjectId()), bankYear));
+  box.appendChild(bankFilterField('题型频率（题数 ≥）', 'frequency', bankFrequencyOptions(bankCurrentSubjectId()), bankFrequency));
   return box;
 }
 
@@ -1155,8 +1176,8 @@ function bankItemNode(q) {
   var yearNo = [q.year, bankNoText(q)].filter(function (v) { return v != null && v !== ''; }).join(' · ');
   if (yearNo) top.appendChild(texEl('span', 'bank-badge bank-badge-year', yearNo));
   top.appendChild(texEl('span', 'bank-badge bank-badge-type', q.typeName));
-  var tstar = texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars));
-  tstar.setAttribute('title', '题型出现频率星级（库内统计）');
+  var tstar = texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars) + ' · ' + q.typeCount + ' 题');
+  tstar.setAttribute('title', '本科题库中该题型有 ' + q.typeCount + ' 题，占 ' + (q.typeRatio * 100).toFixed(1) + '%');
   top.appendChild(tstar);
   var dstar = texEl('span', 'bank-badge bank-badge-diff bank-star' + bankStarLevel(q.star), bankStars(q.star));
   dstar.setAttribute('title', '题目难度星级');
@@ -1238,7 +1259,7 @@ function bankDetailNode(q) {
   var yearNo = [q.year, bankNoText(q)].filter(function (v) { return v != null && v !== ''; }).join(' · ');
   if (yearNo) top.appendChild(texEl('span', 'bank-badge bank-badge-year', yearNo));
   top.appendChild(texEl('span', 'bank-badge bank-badge-type', q.typeName));
-  top.appendChild(texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars) + ' 出现频率'));
+  top.appendChild(texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars) + ' · 出现 ' + q.typeCount + ' 题（' + (q.typeRatio * 100).toFixed(1) + '%）'));
   top.appendChild(texEl('span', 'bank-badge bank-badge-diff bank-star' + bankStarLevel(q.star), bankStars(q.star) + ' 难度'));
   body.appendChild(top);
 

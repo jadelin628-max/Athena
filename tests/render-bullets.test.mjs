@@ -17,7 +17,7 @@ const block = src.slice(a + BEGIN.length, b);
 const EXPORTS = [
   'ANS_LABELS', 'ANS_POINT_LEAD',
   'ansTrimEdge', 'ansProtectedRanges', 'ansIsProtected', 'ansPointBoundary',
-  'ansMatchLabelAt', 'ansBlankLineLen', 'splitLongProse', 'refineProse', 'splitAnswerBlocks', 'normalizeAnswerText'
+  'ansMatchLabelAt', 'ansBlankLineLen', 'splitBankAnswer', 'splitLongProse', 'refineProse', 'splitAnswerBlocks', 'normalizeAnswerText'
 ];
 const sandbox = {};
 vm.runInNewContext(block + '\n' + EXPORTS.map((n) => `this.${n} = ${n};`).join('\n'), sandbox);
@@ -233,4 +233,42 @@ test('T223 同行并列知识自动分行：三条以上用；并列时拆成 �
   ]);
   // 只有两条并列时不拆，避免把正常复句切碎
   assert.equal(normalizeAnswerText('甲成立；乙也成立。').split('\n').length, 1);
+});
+
+
+test('真题解析按小问标号分组，方法内容保留在对应小问', () => {
+  const raw = '（1）方法一：代入。方法二：变形。\n（2）由（1）可得 $f_{(2)}$。';
+  const rows = Array.from(sandbox.splitBankAnswer(raw), x => ({label:x.label, content:x.content}));
+  assert.deepEqual(rows, [
+    {label:'（1）',content:'方法一：代入。方法二：变形。'},
+    {label:'（2）',content:'由（1）可得 $f_{(2)}$。'}
+  ]);
+});
+test('真题解析保留行首数字、圈码与公式，句中引用不当作分段', () => {
+  const raw='引入说明。\n1. 第一部分 $x_{(2)}$。\n2、第二部分\n① 首项。\n② 第二项，见（1）。';
+  const rows=Array.from(sandbox.splitBankAnswer(raw), x => ({label:x.label, content:x.content}));
+  assert.deepEqual(rows.map(x=>x.label), ['', '1.', '2、', '①', '②']);
+  assert.ok(rows[1].content.includes('$x_{(2)}$'));
+  assert.ok(rows[4].content.includes('见（1）'));
+});
+
+test('真题解析开头的小数不被误识别为数字分点', () => {
+  const rows = Array.from(sandbox.splitBankAnswer('1.25 是结果。'), x => ({label:x.label,content:x.content}));
+  assert.deepEqual(rows, [{label:'',content:'1.25 是结果。'}]);
+});
+
+test('真实真题解析保留题号、公式与同一小问的不同方法', () => {
+  const question = (bank,id) => JSON.parse(fs.readFileSync(path.join(root,'content/banks',bank+'.json'),'utf8')).questions.find(q=>q.id===id);
+  for (const [bank,id,labels] of [
+    ['math3','m3-2013-18',['（1）','（2）','（3）']],
+    ['stats','st-2017-1',['（1）','（2）']],
+    ['stats','st-2022-4',['(1)','(2)']],
+    ['econ','ec-1995-2',['','(1)','(2)']]
+  ]) {
+    const q=question(bank,id);
+    const rows=Array.from(sandbox.splitBankAnswer(q.answer), x=>({label:x.label,content:x.content}));
+    assert.deepEqual(rows.map(x=>x.label),labels,id);
+    assert.equal(rows.map(x=>x.label+x.content).join('').replace(/\s+/g,''),q.answer.replace(/\s+/g,''),id+' 内容不能丢失');
+    if (id==='st-2017-1') assert.ok(rows[0].content.includes('方法一')&&rows[0].content.includes('方法二'));
+  }
 });

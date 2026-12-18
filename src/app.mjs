@@ -5,12 +5,18 @@
  */
 (function () {
   'use strict';
-  const VERSION = '2.7.0-alpha.3';
+  const VERSION = '2.7.0-alpha.4';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.7.0-alpha.4', date: '2026-12', items: [
+      '修复云同步及完全上传、下载；双向合并保留两端独有数据、专注归档和评分撤销记录，覆盖前保留被覆盖版本。',
+      '切换学科时保留当前页面；修复题库解析小问的分段和显示，新增题型出现频率的筛选与排序。',
+      '重新设计里程碑条件与文案；优化错题题面、专注链导航和学习界面细节。',
+      '移除 Tauri 桌面打包与构建链，继续维护浏览器和 PWA；保留建构学习功能。'
+    ] },
     { v: '2.7.0-alpha.3', date: '2026-12', items: [
-      '学习数据条改为单行横向滚动：手机使用滑动，桌面保留滚动按钮；精简底部导航并调整卡片信息间距。',
+      '学习数据条改为单行横向滚动：手机使用滑动，桌面保留滚动按钮；精简底部导航，调整卡片信息间距，并避免专注提醒遮挡数据条。',
       '题库列表直接展示选择题的完整选项，答案仍在题目详情中查看。',
       '重新设计专注链状态树，按实际层级展示节点、状态与任务摘要，常用操作收进节点菜单，并保留原有计划与编制规则。'
     ] },
@@ -598,6 +604,38 @@
 
   function normalizeAnswerText(str) {
     return ansNormalizeListMarkers(ansStripMetaLabels(ansStripRetiredModules(str)));
+  }
+
+  // 真题解析只按明确的小问/分点编号组织，不按「方法」或句子长度强行切分。
+  function splitBankAnswer(str) {
+    const text = String(str || '');
+    if (!text.trim()) return [];
+    const ranges = ansProtectedRanges(text);
+    const cuts = [];
+    const re = /[（(]\d{1,2}[）)]|[①-⑳]|\d{1,2}\.(?!\d)|\d{1,2}、/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const i = m.index;
+      if (ansIsProtected(ranges, i)) continue;
+      let j = i - 1;
+      while (j >= 0 && /[ \t\u3000]/.test(text[j])) j--;
+      const prev = j < 0 ? '' : text[j];
+      const isLineStart = j < 0 || prev === '\n' || prev === '\r';
+      const isParenOrCircle = /^[（(①-⑳]/.test(m[0]);
+      if (!isLineStart && !(isParenOrCircle && /[。！？；!?;]/.test(prev))) continue;
+      // 连续编号通常是在引用多个小问，而非编号正文。
+      if (/^[ \t]*[（(]\d{1,2}[）)]/.test(text.slice(i + m[0].length))) continue;
+      cuts.push({ at: i, label: m[0] });
+    }
+    if (!cuts.length) return [{ label: '', content: text.trim() }];
+    const out = [];
+    const lead = text.slice(0, cuts[0].at).trim();
+    if (lead) out.push({ label: '', content: lead });
+    cuts.forEach(function (cut, idx) {
+      const end = idx + 1 < cuts.length ? cuts[idx + 1].at : text.length;
+      out.push({ label: cut.label, content: text.slice(cut.at + cut.label.length, end).trim() });
+    });
+    return out;
   }
 
   // 答案分段总入口：①/（n）分点优先，其余按标签/空行/长句再分

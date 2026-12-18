@@ -113,7 +113,7 @@
   --sidebar-w: 208px;
   --chrome-h: 0px;
   --dock-h: 0px;
-  /* 顶部安全区（刘海 / 状态栏）：Web 侧恒为 0，原生壳（Tauri/安装到主屏）可注入实际值。
+  /* 顶部安全区（刘海 / 状态栏）：普通网页一般为 0，支持安全区的浏览器或主屏应用可提供实际值。
      被 .focus-reminder 顶部锚定引用（style.css:2032），t8 新增，非颜色 token。 */
   --safe-top: 0px;
 }

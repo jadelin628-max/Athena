@@ -16,9 +16,7 @@ flowchart LR
     B["tools/build.mjs"]
     S["src/*.mjs"]
     A["app.js 生成物"]
-    T["tools/build-tauri.mjs\n→ dist/"]
     S --> B --> A
-    B --> T
   end
   subgraph 运行时
     A --> ST["store: localStorage 主\nIndexedDB 备份"]
@@ -35,7 +33,7 @@ flowchart LR
 - **零 npm 运行时依赖**：浏览器直接加载 `index.html` → `data/*.js` → `app.js`。
 - **源码拼接**：`src/*.mjs` 不是 ESM 运行单元，而是 IIFE 内片段；带 `export` 的纯函数模块在拼接时剥离 `export` 行（见 `tools/build.mjs` 的 `stripExports`），以便 `tests/*.mjs` 以 ESM 方式单独 import 对拍。
 - **构建工具契约**：`tools/build.mjs` 是纯函数模块（`buildProduct` / `buildBody` / `runCli`），`import` 它零副作用，仅在做主模块时执行 CLI（`invokedDirectly` 守卫）；`tests/build.test.mjs` 因此可直接 import 拼装逻辑做对拍。
-- **生成物**：`app.js`、`CHANGELOG.md`、`dist/` 和由 `content/` 生成的学科、题库及原理脚本不可手改；`data/importance.js` 等派生索引由各自工具生成。
+- **生成物**：`app.js`、`CHANGELOG.md` 和由 `content/` 生成的学科、题库及原理脚本不可手改；`data/importance.js` 等派生索引由各自工具生成。
 - **行动模块规格**：`docs/ACT.md`（WOOP 主干计划 / 习惯树 / 专注链 / 过程反馈红线）。
 
 ## 设计系统（2.0）
@@ -260,22 +258,18 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 | `build.mjs --check` | `app.js` 与 `src/` 不同步 | CI / 提交前 |
 | `check_data.mjs` | 重复 id、REL/META/EXAMPLE 断裂、非法 cat、id 泄漏、`**`/`$` 未闭合、题库 `window.BANK.<subj>`（结构/题型 key/标签是否真实卡 id/来源字段 `src` 与 `school` 同源）、题源一致性（同一卷子不得两种写法） | 改 `data/`（含 `bank_*.js`） |
 | `check_render.mjs` | 真实 KaTeX 渲染后 katex-error / 残留命令 / 字面 `**` | 改 data 或 render |
-| `check_version.mjs` | 版本七处一致 | 升版 |
+| `check_version.mjs` | 版本标记一致 | 升版 |
 | `changelog.mjs --check` | `CHANGELOG.md` 与 `src/app.mjs` 同步 | 改日志 |
-| `node --test tests/…` | FSRS 对拍、交错、调度状态机、错题、同步、预测、习惯/专注/里程碑、题库、自测、构建产物（`package.json` 的 `test` 脚本列全 22 个文件，含 `tests/map.test.mjs`、`tests/card-content.test.mjs`、`tests/queue-order.test.mjs`、`tests/queue-prereq.test.mjs`、`tests/render-bullets.test.mjs`） | 改调度/同步/题库/自测/构建 |
+| `node --test tests/…` | FSRS 对拍、交错、调度状态机、错题、同步、预测、习惯/专注/里程碑、题库、自测、构建产物（`package.json` 的 `test` 脚本列出测试文件，含 `tests/map.test.mjs`、`tests/card-content.test.mjs`、`tests/queue-order.test.mjs`、`tests/queue-prereq.test.mjs`、`tests/render-bullets.test.mjs`） | 改调度/同步/题库/自测/构建 |
 | `node --test tests/bank.test.mjs`（题库答案护栏） | 数学三非卡片派生题（**385 条** = 选择题 148 + 填空/解答 237）的答案被悄悄改写（选择题字母不一致 / 填空与解答题结论锚点丢失）、新增 math3 题没同步补进期望表、选择题选项数不为 4 | 改 `data/bank_math3.js` 或增删 math3 题 |
 
 **版本与生成物**：版本位置、构建方式及检查命令以 `BUILD.md` 为准；应用版本、缓存版本和资源缓存戳由对应检查核对。
 
 **题库答案护栏**：`tests/fixtures/bank-answer-manifest.json` 为数学三人工核对的答案期望表，`tests/bank.test.mjs` 检查题目集合、选择题字母与非选择题答案锚点。微观、统计的独立人工答案期望表待后续内容批次补齐。
 
-完整闸门命令、版本七处与「改 X 跑 Y」见 [`docs/BUILD.md`](BUILD.md)。
+完整闸门命令、版本标记与「改 X 跑 Y」见 [`docs/BUILD.md`](BUILD.md)。
 
 CI（`.github/workflows/ci.yml`）= 上述闸门的无渲染子集。
-
-## 桌面版
-
-`tools/build-tauri.mjs` 把静态前端同步到 `dist/`；`src-tauri` WebView 加载 `dist/index.html`。细节见 `docs/DESKTOP.md`。`frontendDist` 为 `../dist`，不是仓库根。
 
 ---
 

@@ -4,7 +4,7 @@
 >
 > **全项目设计决策的唯一活口径是 [`docs/PRINCIPLES.md`](docs/PRINCIPLES.md)**。本文件只做总纲与索引，不重复原则正文；任何改动先对照 PRINCIPLES.md，冲突时以它为准。
 
-Athena：考研 / 技能 / 语言卡片记忆应用 → 综合自我提升平台（记忆内核 + 行动模块）。FSRS-6 调度 + 交错练习 + 错题本 + GitHub 云同步；行动层含 WOOP 计划 / 习惯树 / 专注链 / 里程碑。纯静态前端（零 npm 运行时依赖），可选 Tauri 桌面版。
+Athena：考研 / 技能 / 语言卡片记忆应用 → 综合自我提升平台（记忆内核 + 行动模块）。FSRS-6 调度 + 交错练习 + 错题本 + GitHub 云同步；行动层含 WOOP 计划 / 习惯树 / 专注链 / 里程碑。纯静态 PWA（零 npm 运行时依赖）。
 
 ## 1. 全局优先级链
 
@@ -24,7 +24,7 @@ Athena：考研 / 技能 / 语言卡片记忆应用 → 综合自我提升平台
 | 调度 / 队列 | `docs/QUEUES.md` | FSRS-6、重点队列来源权重、会话编排、交错打散、前置拓扑、`prioritizeActive()` |
 | 知识关联 | `docs/RELATIONS.md` | **12 类关系与「四问」判定**（前置 / 先修 / 组成 / 理论 / 方法 / 应用 / 同类 / 对比 / 等价 / 逆运算 / 上下位）、中央 tag 表、交错与队列的消费口径 |
 | 内容批次计划 | `docs/CONTENT-PLAN.md` | 科目优先级批次表、已完成 / 待办批次、按章审订清单、跨情境表征 |
-| 构建与闸门 | `docs/BUILD.md` | 各命令、版本七处、改什么跑什么 |
+| 构建与闸门 | `docs/BUILD.md` | 各命令、版本标记、改什么跑什么 |
 | 功能模块（错题 / 统计 / 外观 / 导图） | `docs/MODULES.md` | 错题两阶段、统计页与学习路径分流、`athena_appearance_v1`、16 项数据标签、导图层 |
 | 卡片形状、类型与内容层规范 | `docs/CARD-STANDARD.md` | 净字数仅作参考、拆分规则、卡片整体类型、判红规则、**内容层规范十二项（序号 / 分层 / 拆卡 / 禁模块 / 补充归位）** |
 | 数据形状 / 内容范围 | `docs/DATA_SCHEMA.md` | 学科模块字段、Card 五参 F、题库形状、学习库 DB、云同步、渲染约定、学科与教材锚点 |
@@ -32,14 +32,13 @@ Athena：考研 / 技能 / 语言卡片记忆应用 → 综合自我提升平台
 | 行动模块（WOOP / 习惯树 / 专注链 / 里程碑） | `docs/ACT.md` | 规格与证据分级 |
 | 协作工作流 | `docs/WORKFLOW.md` | 独立工作树、任务分支、跨模型交接、审查、PR 合并与闸门 |
 | 派单信箱 | `docs/BOARD.md` | 活任务与收口报告（规则头 + 当前轮次） |
-| 桌面版 | `docs/DESKTOP.md` | Tauri 打包 |
 | 用户向说明 / 版本历史 | `README.md` / `CHANGELOG.md` | `CHANGELOG.md` 为生成物，禁手改 |
 
 ## 3. 硬禁区
 
 以下六条与本仓 `docs/PRINCIPLES.md` §5「工程不变量」同源、不另立口径；§5 的其余条目（单一路径、状态边界、`F()` 五参签名、正文人工撰写、题目相关内容不进卡片）同样有效，详见该节。
 
-1. **禁改生成物**：`app.js`、`CHANGELOG.md`、`dist/` 及由 `content/` 生成的学科、题库和原理数据脚本均由源生成；改源后跑对应生成命令（`npm run build` / `npm run changelog`）。
+1. **禁改生成物**：`app.js`、`CHANGELOG.md` 及由 `content/` 生成的学科、题库和原理数据脚本均由源生成；改源后跑对应生成命令（`npm run build` / `npm run changelog`）。
 2. **FSRS-6 不动**：官方 ts-fsrs/fsrs-rs v6.x 的 **21 权重**与 **四档评分**（Again / Hard / Good / Easy）不变；不新增评分档，不用 85% 规则改目标回忆率。非官方改动须标 ⚠️ 并先请示。
 3. **例题仅真实真题**：严禁编造；无真题不配例题；一道真题可跨知识点复用。
 4. **零 npm 运行时依赖**：浏览器直接加载 `index.html` → `data/*.js` → `app.js`；构建零依赖，测试用 `node --test`。
@@ -51,16 +50,15 @@ Athena：考研 / 技能 / 语言卡片记忆应用 → 综合自我提升平台
 ## 4. 命令速查（Node ≥ 18，无需 npm install）
 
 ```bash
-npm run build          # src/ → app.js + 同步 dist/（改 src 后必跑）
-npm run build:check    # 仅校验 app.js 与 src/ 是否同步
-npm run build:tauri    # 同 npm run build（显式别名）
+npm run build          # content/ → data/，src/ → app.js（改源后必跑）
+npm run build:check    # 校验应用与内容生成物是否同步
 npm test               # 单元测试
 npm run check          # 数据 + 版本 + CHANGELOG + 构建同步（总闸）
 npm run check:render   # 渲染不变量（需 Chrome/Edge）
 npm run changelog      # 由 src/app.mjs 的 CHANGELOG 生成 CHANGELOG.md
 ```
 
-分项与「改 X 跑 Y」、版本七处、界面探针（`check-pilot-ui`）、文档引用检查（`verify-refs`）的完整口径见 **`docs/BUILD.md`**。
+分项与「改 X 跑 Y」、版本标记、界面探针（`check-pilot-ui`）、文档引用检查（`verify-refs`）的完整口径见 **`docs/BUILD.md`**。
 
 ## 5. 仓库骨架
 
@@ -74,7 +72,6 @@ data/<subj>.js      # 由内容源生成的学科脚本（window.SUBJECTS）；�
 tools/              # 构建与校验闸门
 tests/              # node:test
 docs/               # 上表所列现行权威文档
-dist/ src-tauri/    # 桌面版（构建同步，目标产物 gitignore）
 backup/             # 本地改动前快照（gitignore，看 backup/README.md）
 ```
 

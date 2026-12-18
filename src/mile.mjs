@@ -1,8 +1,8 @@
   // ---------------- 里程碑（T37 · ACT §12 / ACT §12） ----------------
-  // 叙事里程碑：条件 + 解锁时间 +「这说明…」+ 深链。无积分/兑换/排行/连击惩罚/失败羞辱。
+  // 里程碑包含条件、解锁时间、趣味说明与入口，不使用积分或连击惩罚。
   // 数据键 athena_mile_v1（MilestoneHit），与学习库隔离；Def 为代码常量（含纯函数谓词）。
   // 观察者模式：只读 habit/focus/学习公开状态，不改其规则本体。
-  // title 为 Steam 式风味名（T37b 扩至 50 条）；hint 仍是可核对条件，meaning 仍是「这说明…」。
+  // 解锁使用可核对的组合条件，说明不把应用指标当成科学结论。
 
   const MILE_KEY = 'athena_mile_v1';
   const MILE_KINDS = ['habit', 'focus', 'learn'];
@@ -76,464 +76,45 @@
   function mileRuleLearnStreak7(s) { return mileAtLeast(s, 'learn', 'reviewStreak', 7); }
 
   // ---------------- Def 表（代码常量；rule 为纯函数谓词） ----------------
-  // 解锁文案结构：条件 + 时间 +「这说明…」+ 深链（go → 习惯/专注/学习）。
-  // title = 风味名（Steam 成就腔）；hint = 可核对条件；meaning 以「这说明」开头。
+  // 解锁文案包含条件、时间、趣味说明与深链（go → 习惯/专注/学习）。
+  // hint 描述可核对的条件。
   const MILESTONE_DEFS = [
-    // ===== 习惯 · 17 =====
-    {
-      id: 'mile_habit_full',
-      title: '定式已成',
-      kind: 'habit',
-      rule: mileRuleHabitFull,
-      hint: '单节点内化达到 100%',
-      meaning: '这说明该行为已接近自动化，可视为定式。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_settle7',
-      title: '七日之约',
-      kind: 'habit',
-      rule: mileRuleHabitSettle7,
-      hint: '树上连续 7 日结算完成',
-      meaning: '这说明日常节律已经立住，结算不再是突击。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_group14',
-      title: '互相托底',
-      kind: 'habit',
-      rule: mileRuleHabitGroup14,
-      hint: '同标签组稳定 14 日（全员强化 ≥1）',
-      meaning: '这说明组内互相托底，容错机制在起作用。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_first',
-      title: '破土而出',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 1); },
-      hint: '第 1 个习惯节点入树',
-      meaning: '这说明想法变成了可检查的日课，而不是停留在备忘录。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_tree5',
-      title: '小树林',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 5); },
-      hint: '树上同时有 5 个节点',
-      meaning: '这说明日课已经成林，彼此能互相提醒。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_tree10',
-      title: '郁郁葱葱',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 10); },
-      hint: '树上同时有 10 个节点',
-      meaning: '这说明生活骨架已经铺开，检查清单本身就是节律。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_mid',
-      title: '半自动化',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'midInternalize', 1) || mileAtLeast(s, 'habit', 'maxInternalize', 50); },
-      hint: '单节点内化达到 50%',
-      meaning: '这说明行为已经过半自动，提醒成本在下降。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_full3',
-      title: '定式量产',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'fullInternalize', 3); },
-      hint: '3 个节点内化同时达到 100%',
-      meaning: '这说明定式不是偶然，方法可以复制。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_settle14',
-      title: '两周节律',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'settleStreak', 14); },
-      hint: '树上连续 14 日结算完成',
-      meaning: '这说明节律扛过了新鲜感消退期。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_settle30',
-      title: '整月不落',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'settleStreak', 30); },
-      hint: '树上连续 30 日结算完成',
-      meaning: '这说明月级节律已经立住，接近自动化生活。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_level2',
-      title: '强化到位',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'maxLevel', 2); },
-      hint: '单节点强化达到 +2',
-      meaning: '这说明该行为在树上站稳了，不只是打卡过。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_level5',
-      title: '树上元老',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'maxLevel', 5); },
-      hint: '单节点强化达到 +5',
-      meaning: '这说明该行为已经是身份的一部分，而非任务清单条目。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_done50',
-      title: '打卡半百',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'maxDoneCount', 50); },
-      hint: '单节点累计完成 50 次',
-      meaning: '这说明重复本身产生了证据，而不只是感觉。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_done100',
-      title: '百次成习',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'maxDoneCount', 100); },
-      hint: '单节点累计完成 100 次',
-      meaning: '这说明百次重复把行为写进了日程的身体记忆。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_lib10',
-      title: '休养生息',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'libraryCount', 10); },
-      hint: '习惯库中存有 10 个节点',
-      meaning: '这说明你允许习惯排队，而不是硬塞进每天——容量管理也是方法。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_tags5',
-      title: '多线程选手',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'tagCount', 5); },
-      hint: '树上出现 5 个不同标签/组',
-      meaning: '这说明自我提升是多线程的，不是单点突破。',
-      go: 'actHabit'
-    },
-    {
-      id: 'mile_habit_oldest30',
-      title: '满月老友',
-      kind: 'habit',
-      rule: function (s) { return mileAtLeast(s, 'habit', 'oldestTreeDays', 30); },
-      hint: '最早入树节点在树上满 30 天',
-      meaning: '这说明你和这个行为相处满月，它已经是老朋友。',
-      go: 'actHabit'
-    },
-
-    // ===== 专注 · 18 =====
-    {
-      id: 'mile_focus_first',
-      title: '坐下，开干',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'totalUnits', 1); },
-      hint: '完成第 1 个任务单元',
-      meaning: '这说明你把「想做」变成了「计时做完」。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_10',
-      title: '热身完毕',
-      kind: 'focus',
-      rule: mileRuleFocusMain10,
-      hint: '主链完成第 10 单元',
-      meaning: '这说明专注链能持续产出，不是一次性冲刺。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_50',
-      title: '深度工作',
-      kind: 'focus',
-      rule: mileRuleFocusMain50,
-      hint: '主链完成第 50 单元',
-      meaning: '这说明深度工作已嵌入日程，量级到了。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_succession',
-      title: '继位大典',
-      kind: 'focus',
-      rule: mileRuleFocusSuccession,
-      hint: '主链继位发生 1 次',
-      meaning: '这说明崩溃有预案——调试器生效，而不是清零重来。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_day60',
-      title: '一小时沉浸',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'maxDailyMinutes', 60); },
-      hint: '单日实际专注 ≥60 分钟',
-      meaning: '这说明你已经能护住一整段不被打断的时间。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_day120',
-      title: '完整上午',
-      kind: 'focus',
-      rule: mileRuleFocusDay120,
-      hint: '单日实际专注 ≥120 分钟',
-      meaning: '这说明单日深度专注能达到一个完整上午的量级。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_day240',
-      title: '四小时熔炉',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'maxDailyMinutes', 240); },
-      hint: '单日实际专注 ≥240 分钟',
-      meaning: '这说明你进入了整块深度工作日，而不是碎片拼盘。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_units10',
-      title: '单元小队',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'totalUnits', 10); },
-      hint: '累计完成 10 个任务单元',
-      meaning: '这说明产出有了流水线，而不是灵感驱动。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_units50',
-      title: '半百流水',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'totalUnits', 50); },
-      hint: '累计完成 50 个任务单元',
-      meaning: '这说明工作单元已经成为默认单位，大脑知道怎么切题。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_units100',
-      title: '百单元俱乐部',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'totalUnits', 100); },
-      hint: '累计完成 100 个任务单元',
-      meaning: '这说明你已经用一百次计时证明了「坐得住」。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_total20h',
-      title: '二十小时',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'totalMinutes', 1200); },
-      hint: '累计实际专注 ≥1200 分钟（20 小时）',
-      meaning: '这说明深度时间已经成箱入库，不是感觉「今天很忙」。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_total60h',
-      title: '时间领主',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'totalMinutes', 3600); },
-      hint: '累计实际专注 ≥3600 分钟（60 小时）',
-      meaning: '这说明你已经支配了整整两个半工作日的深度时间。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_prec1',
-      title: '下必为例',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'precedents', 1); },
-      hint: '沉淀 1 条永久允许的例外（判例）',
-      meaning: '这说明规则开始长出例外法理，而不是一刀切硬扛。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_prec5',
-      title: '判例汇编',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'precedents', 5); },
-      hint: '沉淀 5 条判例',
-      meaning: '这说明你已经有了一部自己的执行法典。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_scout1',
-      title: '侦察兵转正',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'scoutPromoted', 1); },
-      hint: '侦查单元转正 1 次',
-      meaning: '这说明五分钟低门槛入口真的能把人带进深度工作。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_perfect10',
-      title: '十分完美',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'perfectUnits', 10); },
-      hint: '10 个单元完成度 = 100%',
-      meaning: '这说明你不仅坐下了，还把事情做到了自己认账的完成度。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_types4',
-      title: '多面手',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'typeCount', 4); },
-      hint: '专注/突击/生活/计划 四类单元都做过',
-      meaning: '这说明深度工作覆盖了生活全谱，不是只会刷题。',
-      go: 'actFocus'
-    },
-    {
-      id: 'mile_focus_streak7',
-      title: '七日入座',
-      kind: 'focus',
-      rule: function (s) { return mileAtLeast(s, 'focus', 'focusStreak', 7); },
-      hint: '连续 7 日都有任务单元完成',
-      meaning: '这说明入座已经变成每日默认动作。',
-      go: 'actFocus'
-    },
-
-    // ===== 学习 · 15 =====
-    {
-      id: 'mile_learn_first',
-      title: '第一张卡',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'totalReviews', 1); },
-      hint: '完成第 1 次复习/刷卡',
-      meaning: '这说明主动回忆开始了，而不只是划线。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_clear',
-      title: '收工铃响',
-      kind: 'learn',
-      rule: mileRuleLearnClear,
-      hint: '单科首次清空到期',
-      meaning: '这说明复习节奏追上了遗忘曲线，不是被拖着走。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_streak7',
-      title: '一周不落',
-      kind: 'learn',
-      rule: mileRuleLearnStreak7,
-      hint: '连续 7 日有复习',
-      meaning: '这说明学习已进入日常，而不是靠考前突击。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_streak14',
-      title: '两周续航',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'reviewStreak', 14); },
-      hint: '连续 14 日有复习',
-      meaning: '这说明续航过了意志力消耗期，靠的是日程而不是热情。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_streak30',
-      title: '整月续航',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'reviewStreak', 30); },
-      hint: '连续 30 日有复习',
-      meaning: '这说明月级学习节律已经写进生活结构。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_reviews100',
-      title: '百次回忆',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'totalReviews', 100); },
-      hint: '累计复习/刷卡 ≥100 次',
-      meaning: '这说明回忆次数本身就是记忆强度的来源。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_reviews500',
-      title: '五百次回眸',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'totalReviews', 500); },
-      hint: '累计复习/刷卡 ≥500 次',
-      meaning: '这说明你已经和遗忘曲线正面交手五百回合。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_reviews1000',
-      title: '千锤百炼',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'totalReviews', 1000); },
-      hint: '累计复习/刷卡 ≥1000 次',
-      meaning: '这说明主动回忆已经成为肌肉，而不再需要鼓起勇气。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_subjects3',
-      title: '三线并进',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 3); },
-      hint: '3 个科目开始学习（有非新卡）',
-      meaning: '这说明你能在多条战线同时推进，而不是单科赌一把。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_subjects5',
-      title: '五线作战',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 5); },
-      hint: '5 个科目开始学习（有非新卡）',
-      meaning: '这说明知识版图已经铺开，交错练习有了土壤。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_day30',
-      title: '三十张日',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'maxDailyReviews', 30); },
-      hint: '单日复习/刷卡 ≥30 张',
-      meaning: '这说明你已经能吃下一次像样的复习量，而不是象征性打卡。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_day50',
-      title: '肝帝觉醒',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'maxDailyReviews', 50); },
-      hint: '单日复习/刷卡 ≥50 张',
-      meaning: '这说明爆发力也在线——记得留休息，长期主义靠续航。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_clear3',
-      title: '三科收工',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsCleared', 3); },
-      hint: '3 个科目同时清空到期',
-      meaning: '这说明多科节奏都被调到了遗忘曲线前面。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_study60',
-      title: '一小时书桌',
-      kind: 'learn',
-      rule: function (s) { return mileAtLeast(s, 'learn', 'maxDailyStudyMin', 60); },
-      hint: '单日学习时长 ≥60 分钟',
-      meaning: '这说明你护住了一小时书桌时间，大脑需要这种连续段。',
-      go: 'learn'
-    },
-    {
-      id: 'mile_learn_allclear',
-      title: '今日功成',
-      kind: 'learn',
-      rule: function (s) { return mileFlag(s, 'learn', 'allClearToday'); },
-      hint: '全库无待复习，且今天确实学过',
-      meaning: '这说明目前到期的知识卡和错题已完成，之后到期的任务会再出现。',
-      go: 'learn'
-    }
+    { id: 'mile_v2_garden', title: '花园不只一棵', kind: 'habit',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 2) && mileAtLeast(s, 'habit', 'totalDone', 12); },
+      hint: '习惯树有 2 个节点，累计完成 12 次', meaning: '两棵苗都在营业，浇水壶终于有了排班。', go: 'actHabit' },
+    { id: 'mile_v2_habit_return', title: '老朋友又见面', kind: 'habit',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'maxDoneCount', 10) && mileAtLeast(s, 'habit', 'oldestTreeDays', 14); },
+      hint: '某节点完成 10 次，树中有节点已存在 14 天', meaning: '不是每天都要见面，能再次回来就很好。', go: 'actHabit' },
+    { id: 'mile_v2_garden_routes', title: '跨区浇水', kind: 'habit',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'tagCount', 2) && mileAtLeast(s, 'habit', 'totalDone', 20); },
+      hint: '树中覆盖 2 个分组或标签，累计完成 20 次', meaning: '生活地图解锁了不止一条支线。', go: 'actHabit' },
+    { id: 'mile_v2_scout', title: '侦察兵转正啦', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'scoutPromoted', 1) && mileAtLeast(s, 'focus', 'totalUnits', 2); },
+      hint: '至少 1 个侦查单元转正，累计 2 个专注单元', meaning: '本来只是来看看，结果顺手把正事办了。', go: 'actFocus' },
+    { id: 'mile_v2_succession', title: '这一棒交给你', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'successionCount', 1) && mileAtLeast(s, 'focus', 'mainWorkCount', 5); },
+      hint: '存在继承链，且主链或精锐链计数达到 5', meaning: '接力棒没有消失在沙发缝里。', go: 'actFocus' },
+    { id: 'mile_v2_precedent', title: '本庭记录在案', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'precedents', 1) && mileAtLeast(s, 'focus', 'totalUnits', 5); },
+      hint: '记录 1 条判例，累计 5 个专注单元', meaning: '经验写进案卷，下次的你少走一步弯路。', go: 'actFocus' },
+    { id: 'mile_v2_focus_types', title: '工作台三件套', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'typeCount', 3) && mileAtLeast(s, 'focus', 'totalUnits', 6); },
+      hint: '专注单元覆盖 3 种非侦查类型，累计 6 个单元', meaning: '工具箱打开了：原来专注还有不同口味。', go: 'actFocus' },
+    { id: 'mile_v2_subjects', title: '知识串门', kind: 'learn',
+      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 3) && mileAtLeast(s, 'learn', 'totalReviews', 60); },
+      hint: '3 个学科开始学习，累计学习记录 60 次', meaning: '隔壁学科来借个思路，顺便留下了名片。', go: 'learn' },
+    { id: 'mile_v2_due', title: '收件箱喝口水', kind: 'learn',
+      rule: function (s) { return mileFlag(s, 'learn', 'anyCleared') && mileAtLeast(s, 'learn', 'totalReviews', 25); },
+      hint: '累计学习记录 25 次，且一个已学学科当前无到期卡片', meaning: '待复习暂时清静了，休息一下也算正经安排。', go: 'learn' },
+    { id: 'mile_v2_bridge', title: '左右脑联机', kind: 'learn',
+      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 2) && mileAtLeast(s, 'focus', 'totalUnits', 5) && mileAtLeast(s, 'learn', 'totalReviews', 30); },
+      hint: '2 科开始学习、累计 30 次学习记录及 5 个专注单元', meaning: '记忆与行动成功握手，网络状态良好。', go: 'learn' },
+    { id: 'mile_v2_three_lanes', title: '三线都在线', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'totalDone', 8) && mileAtLeast(s, 'focus', 'totalUnits', 4) && mileAtLeast(s, 'learn', 'totalReviews', 20); },
+      hint: '习惯完成 8 次、4 个专注单元、20 次学习记录', meaning: '习惯、行动和记忆组了个队，队名暂时叫今天也不错。', go: 'actFocus' },
+    { id: 'mile_v2_long_route', title: '地图还有续集', kind: 'habit',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'oldestTreeDays', 30) && mileAtLeast(s, 'habit', 'totalDone', 20) && mileAtLeast(s, 'learn', 'subjectsStarted', 2); },
+      hint: '树中有节点存在 30 天、习惯累计完成 20 次、2 科开始学习', meaning: '一段路走出了分叉，也走出了新的风景。', go: 'actHabit' }
   ];
 
   function mileFindDef(id) {
@@ -580,7 +161,8 @@
   function mileNormalizeHit(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const defId = String(raw.defId == null ? '' : raw.defId);
-    if (!mileFindDef(defId)) return null;
+    // 历史定义不再展示，但保留已有记录与用户备注供备份和同步。
+    if (!/^mile_[a-z0-9_]{1,100}$/i.test(defId)) return null;
     const at = Number(raw.at) || 0;
     if (!at) return null;
     return {
@@ -857,9 +439,9 @@
     try {
       const st = mileLoad();
       if (!st.hits.length) return null;
-      const hit = st.hits[st.hits.length - 1];
+      const hit = st.hits.slice().reverse().find(function (h) { return !!mileFindDef(h.defId); });
+      if (!hit) return null;
       const def = mileFindDef(hit.defId);
-      if (!def) return null;
       return {
         tag: def.title,
         text: def.hint + '——' + def.meaning,
@@ -988,7 +570,7 @@
       wrap.appendChild(list);
     }
 
-    // 未解锁：只显示条件与「这说明」，无失败羞辱
+    // 未解锁：显示条件与说明
     const locked = MILESTONE_DEFS.filter(function (d) {
       return !hitByDef[d.id] && (mileUiFilter === 'all' || d.kind === mileUiFilter);
     });

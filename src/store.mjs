@@ -570,15 +570,22 @@
   // 切科时 DATA 先换、DB 还在异步加载（新科首次打开走 IndexedDB）——
   // 这一帧渲染会拿不到卡片记录（isDue 读 undefined.state），跳过等加载回调再渲染。
   function dbReadyForCurrent() { return !!DB && dbSubjectId === currentSubjectId; }
+  let dbLoadRevision = 0;
   function loadDBAsync() {
+    const revision = ++dbLoadRevision;
+    const subjectAtStart = currentSubjectId;
+    const key = dbKey();
     return new Promise(function (resolve) {
+      const finish = function (value) {
+        // 异步读取结束前可能已经再次切科，过期结果不能写进当前学科。
+        if (currentSubjectId !== subjectAtStart || revision !== dbLoadRevision) { resolve(false); return; }
+        normalizeDB((value && typeof value === 'object') ? value : null);
+        resolve(true);
+      };
       let local = null;
-      try { local = JSON.parse(localStorage.getItem(dbKey())); } catch (e) {}
-      if (local && typeof local === 'object') { normalizeDB(local); resolve(); return; }
-      idbGet(dbKey()).then(function (v) {
-        normalizeDB((v && typeof v === 'object') ? v : null);
-        resolve();
-      }).catch(function () { normalizeDB(null); resolve(); });
+      try { local = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+      if (local && typeof local === 'object') { finish(local); return; }
+      idbGet(key).then(finish).catch(function () { finish(null); });
     });
   }
   // 把静态卡片 + 用户覆盖 + 用户自建卡片合成当前 DATA / META / EXAMPLE
@@ -713,7 +720,7 @@
     if (!DB || !saveDirty) return; // 无待写内容：不落盘、不刷新时间戳（纯刷新页面不应冒充数据修改）
     saveDirty = false;
     saveFlushScheduled = false;
-    if (!saveKeepTimestamp) DB.updatedAt = Date.now(); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
+    if (!saveKeepTimestamp) DB.updatedAt = Math.max(Date.now(), (Number(DB.updatedAt) || 0) + 1); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
     saveKeepTimestamp = false;
     let json = null;
     try { json = JSON.stringify(DB); } catch (e) { warnStorageFailure(); return; }
@@ -760,6 +767,9 @@
       if (c.fsrsInit) out.fsrsInit = 1;
       if (Array.isArray(c.hist)) out.hist = c.hist.map(function (h) { return { t: num(h.t) || 0, m: num(h.m) || 0, ivl: num(h.ivl) || 0 }; });
       if ((v = num(c.lastR)) != null) out.lastR = v;
+      if ((v = num(c.stateUpdatedAt)) != null) out.stateUpdatedAt = v;
+      if ((v = num(c.noteUpd)) != null) out.noteUpd = v;
+      if (typeof c.firstLearn === 'string') out.firstLearn = c.firstLearn;
       if ((v = num(c.ivlR)) != null) out.ivlR = v;
       if (c.state === 'new' || c.state === 'learning' || c.state === 'relearning' || c.state === 'review') out.state = c.state;
       if (typeof c.notes === 'string') out.notes = c.notes;
@@ -833,6 +843,14 @@
             typeof e.r === 'number' && e.r >= 1 && e.r <= 4;
         }).map(function (e) {
           return { t: e.t, cid: e.cid, r: e.r, st: (typeof e.st === 'number') ? e.st : 2, ivl: (typeof e.ivl === 'number' && isFinite(e.ivl)) ? e.ivl : 0, k: (e.k === 'w') ? 'w' : 'k' };
+        });
+      }
+      // 保留撤销标记，避免导入或合并旧设备记录时复活已撤销评分。
+      if (payload.log.revlogUndos && typeof payload.log.revlogUndos === 'object' && !Array.isArray(payload.log.revlogUndos)) {
+        fresh.log.revlogUndos = {};
+        Object.keys(payload.log.revlogUndos).forEach(function (key) {
+          const at = payload.log.revlogUndos[key];
+          if (typeof at === 'number' && isFinite(at) && at > 0) fresh.log.revlogUndos[key] = at;
         });
       }
       // 学习时长（此前导入会丢失 studyTime——顺手补上）

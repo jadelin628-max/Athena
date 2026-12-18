@@ -192,6 +192,12 @@ async function main(){
  await click('[data-action="rate"][data-arg="2"]');
  if (LINEAR) {
   ok(await cdp.evalExpr("document.querySelector('.learn-wrap .hint').textContent.includes('已记录 · 良好')&&!!document.querySelector('[data-action=undo]')&&!!document.querySelector('[data-action=gofront]')"),'评分后显示结果、撤销和下一张');
+  await sleep(400);
+  const revoked=await cdp.evalExpr("(()=>{const d=JSON.parse(localStorage.getItem('math3_formula_srs_v1'));return d.log.revlogs[d.log.revlogs.length-1]})()");
+  ok(!!revoked,'评分后写入日志');
+  await click('[data-action="undo"]');await sleep(400);
+  ok(await cdp.evalExpr("(()=>{const d=JSON.parse(localStorage.getItem('math3_formula_srs_v1')),e="+JSON.stringify(revoked)+",k=[e.t,e.cid,e.r].join('|');return !d.log.revlogs.some(x=>x.t===e.t&&x.cid===e.cid&&x.r===e.r)&&!!d.log.revlogUndos[k]})()"),'撤销评分移除日志并保存跨设备撤销标记');
+  await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
   await sleep(500);await cdp.send('Page.reload');await poll("!!document.querySelector('.home-wrap')");
   await click('[data-home-subject="math3"][data-home-task="learn"]');await poll("!!document.querySelector('[data-action=gofront]')");
   ok(await cdp.evalExpr("document.querySelector('.learn-wrap .hint').textContent.includes('已记录')&&document.querySelector('[data-action=gofront]').textContent.includes('下一张')&&!document.querySelector('[data-action=undo]')"),'刷新后恢复已评分状态且不显示失效的撤销');
@@ -271,7 +277,7 @@ async function main(){
   }
   for (const height of [568,320]) {
    await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height,deviceScaleFactor:1,mobile:true});
-   for (const key of ['type','tag','star','year']) {
+   for (const key of ['type','tag','star','year','frequency']) {
     await click('[data-bank-facet="'+key+'"]');
     ok(await cdp.evalExpr(`(()=>{const m=document.querySelector('[data-bank-menu="${key}"]'),r=m.getBoundingClientRect(),dock=document.querySelector('.dock').getBoundingClientRect(),nav=document.querySelector('.subnav').getBoundingClientRect();return m.classList.contains('is-open')&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=nav.bottom-1&&r.bottom<=dock.top+1})()`),'320×'+height+' '+key+' 筛选菜单避开导航且可滚动');
     await click('[data-bank-facet="'+key+'"]');
@@ -281,6 +287,9 @@ async function main(){
   await click('[data-bank-facet="type"]');await click('[data-bank-menu="type"] [role="option"]:nth-child(2)');
   ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=type]').getAttribute('data-arg')!=='type=all'"),'实际选择题型筛选生效');
   await click('[data-action="bankSort"][data-arg="star"]');ok(await cdp.evalExpr("document.querySelector('[data-action=bankSort][data-arg=star]').getAttribute('aria-pressed')==='true'"),'题库排序可切换且标明选中状态');
+  await click('[data-action="bankSort"][data-arg="frequency"]');ok(await cdp.evalExpr("document.querySelector('[data-action=bankSort][data-arg=frequency]').getAttribute('aria-pressed')==='true'"),'题库可按出现频率排序');
+  await click('[data-bank-facet="frequency"]');await click('[data-bank-menu="frequency"] [role="option"]:nth-child(3)');
+  ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=frequency]').getAttribute('data-arg')==='frequency=4'"),'题库可按频率筛选');
   await click('[data-action="bankReset"]');
   ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=type]').getAttribute('data-arg')==='type=all'"),'重置后筛选恢复');
   await cdp.evalExpr("document.body.classList.add('immersive');document.querySelector('[data-bank-facet=type]').focus()");await key('ArrowDown');
@@ -314,6 +323,9 @@ async function main(){
   await click('[data-action="bankOpen"][data-arg="m3-2026-1"]');await poll("!!document.querySelector('.bank-detail-body')");
   ok(await cdp.evalExpr("document.documentElement.scrollWidth<=innerWidth&&!!document.querySelector('.bank-stem-detail')"),'手机题目详情正常显示');
   ok(JSON.stringify(await cdp.evalExpr("[...document.querySelectorAll('.bank-detail-body .bank-option-text')].map(e=>e.getAttribute('data-tex'))"))===JSON.stringify(listOptions)&&await cdp.evalExpr("document.querySelectorAll('.bank-detail-body .is-answer').length===1"),'列表选项与详情一致，正确答案只在详情标记');
+  await click('[data-action="bankBack"]');await poll("!!document.querySelector('[data-action=bankAddWrong][data-arg=m3-2026-1]')");
+  await click('[data-action="bankOpen"][data-arg="m3-2013-18"]');await poll("!!document.querySelector('.bank-answer')");
+  ok(await cdp.evalExpr("(()=>{const a=document.querySelector('.bank-answer'),labels=[...a.querySelectorAll('.bank-answer-part-label')].map(e=>e.textContent);return labels.join(',')==='（1）,（2）,（3）'&&a.querySelectorAll('.katex').length>0&&!a.querySelector('.katex-error')})()"),'真实真题的三问编号和公式在手机完整显示');
   await click('[data-action="bankBack"]');await poll("!!document.querySelector('[data-action=bankAddWrong][data-arg=m3-2026-1]')");
  }
  await click('[data-action="bankAddWrong"][data-arg="m3-2026-1"]');await click('[data-shell="wrong"]');await poll("!!document.querySelector('[data-action=nav][data-arg=wrongQuiz]')");
@@ -407,11 +419,15 @@ async function main(){
   }
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  }
- await click('.focus-reminder-close');ok(await cdp.evalExpr("!document.querySelector('.focus-reminder')&&parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--focus-reminder-space'))===0"),'隐藏专注提醒后恢复内容空间');
- await cdp.send('Emulation.setDeviceMetricsOverride',{width:800,height:844,deviceScaleFactor:1,mobile:false});
- await poll("!document.querySelector('.stats-scroll-next').hidden");
- await click('.stats-scroll-next');await poll("document.querySelector('.stats-track').scrollLeft>0");ok(true,'桌面实际点击更多数据可滚动');
+ for (const width of [800,1440]) {
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false});
+  await poll("!document.querySelector('.stats-scroll-next').hidden&&parseFloat(getComputedStyle(document.querySelector('#app')).paddingTop)>28");
+  await cdp.evalExpr("document.querySelector('.stats-track').scrollLeft=0;window.scrollTo(0,0)");
+  ok(await cdp.evalExpr("(()=>{const s=document.querySelector('.stats-bar').getBoundingClientRect(),r=document.querySelector('.focus-reminder').getBoundingClientRect();return s.top>=r.bottom})()"),width+' 宽桌面专注提醒不遮挡数据条');
+  await click('.stats-scroll-next');await poll("document.querySelector('.stats-track').scrollLeft>0");ok(true,width+' 宽桌面有专注提醒时仍可点击滚动按钮');
+ }
  await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await click('.focus-reminder-close');ok(await cdp.evalExpr("!document.querySelector('.focus-reminder')&&parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--focus-reminder-space'))===0"),'隐藏专注提醒后恢复内容空间');
  await click('#themeToggle');ok(await cdp.evalExpr("document.documentElement.getAttribute('data-theme')==='dark'"),'深色主题可切换');
  ok(await cdp.evalExpr("document.querySelector('meta[name=theme-color]').content==="+JSON.stringify(LINEAR ? '#191B21' : '#191D26')+"&&getComputedStyle(document.documentElement).colorScheme==='dark'"),'系统控件与浏览器主题色跟随深色模式');
  await click('#menuToggle');await sleep(320);await click('#drawer [data-action="nav"][data-arg="statistics"]');ok(await cdp.evalExpr("!!document.querySelector('#menuToggle.is-current[aria-current=page]')&&!document.querySelector('[data-dock-more]')"),'统计页由顶部菜单标记，底栏没有重复入口');
@@ -462,6 +478,10 @@ async function main(){
   await click('[data-shell="act"]');await click('#subnav [data-arg="actHelp"]');
   ok(await cdp.evalExpr("document.querySelector('.app-help-detail h3').textContent.includes('行动模块')&&document.querySelector('.app-help-supplement')"),'行动帮助进入统一导航并保留详细步骤');
   await click('[data-shell="act"]');
+  await click('#subjectCurrent');await click('#subjectMenu [data-sid="py"]');
+  await poll("!!document.querySelector('.act-wrap')&&document.querySelector('#subjectCurrent').textContent.includes('Python')");
+  ok(await cdp.evalExpr("!!document.querySelector('.act-wrap')&&!document.querySelector('.knowledge-card-view')"),'行动页面切科后仍留在行动');
+  ok(await cdp.evalExpr("getComputedStyle(document.querySelector('.act-tabs')).backgroundColor==='rgba(0, 0, 0, 0)'"),'专注链二级标签没有外层灰框');
   await cdp.send('Emulation.setDeviceMetricsOverride',{width:511,height:949,deviceScaleFactor:1,mobile:true});
   await click('.act-tabs .chip:nth-child(2)');await poll("!!document.querySelector('.focus-tree')");
   ok(await cdp.evalExpr("(()=>{const a=document.querySelector('.act-wrap').getBoundingClientRect(),t=document.querySelector('.focus-tree').getBoundingClientRect();return a.width>innerWidth*.85&&t.width>a.width*.9&&!!document.querySelector('.focus-tree-summary')})()"),'511 宽状态树填满可用区域并显示真实摘要');

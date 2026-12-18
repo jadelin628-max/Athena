@@ -11,7 +11,7 @@
 
 - **网页 / PWA**：双击 `index.html`，或用 `serve.ps1` 起本地服务器；部署到 HTTPS 静态托管后可「添加到主屏幕」离线使用。
 - **桌面版**：用 Tauri 打包为 Windows / macOS / Linux 原生应用，见 [`docs/DESKTOP.md`](docs/DESKTOP.md)。
-- **多端同步**：设置页配置 GitHub 私仓 Token 后，手机 / 电脑学习数据自动保持一致（本地优先，断网可用；覆盖前自动归档，不丢数据）。
+- **多端同步**：设置页配置 GitHub 私仓 Token 后，手机 / 电脑之间合并学习与行动数据（本地优先，断网可用；单向覆盖前先归档，合并边界见下方架构说明）。
 
 ## 功能一览
 
@@ -52,7 +52,7 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 
 ## 版本
 
-当前 **v2.7.0-alpha.3**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 **v2.7.0-alpha.4**，为测试中的预发布版。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 [打开 Athena](https://jadelin628-max.github.io/Athena/) 即可使用 Linear 风格界面；旧测试网址与已安装主屏幕应用仍可使用，学习数据继续保留。本机内容编辑器需要在项目所在电脑启动，不能直接在静态网站上修改仓库内容。
 

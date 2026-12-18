@@ -827,3 +827,12 @@ test('行动合并保留专注归档及较新节点内容', () => {
   assert.equal(merged.focus.units[0].actualMin, 10);
   assert.equal(merged.__changedFromRemote, true);
 });
+
+test('旧版无笔记时间戳时不会因另一侧较新的评分抹掉笔记', () => {
+  const a=bareDb({cards:{c:{lastR:10,notes:'本机笔记'}}});
+  const b=bareDb({cards:{c:{lastR:20,notes:''}}});
+  assert.equal(mergeDb(a,b).cards.c.notes,'本机笔记');
+  assert.equal(mergeDb(b,a).cards.c.notes,'本机笔记');
+  b.cards.c.notes='云端笔记';
+  assert.equal(mergeDb(a,b).cards.c.notes,'本机笔记','同时间戳冲突时本地优先');
+});

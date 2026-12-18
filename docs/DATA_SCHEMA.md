@@ -329,7 +329,7 @@
 
 | 段 | 合并规则 |
 |---|---|
-| `cards` / `wrongs` | 并集；同卡调度按 `stateUpdatedAt` 与 `lastR` 中较新者选边，笔记按 `noteUpd` 独立选边 |
+| `cards` / `wrongs` | 并集；同卡调度按 `stateUpdatedAt` 与 `lastR` 中较新者选边，笔记按 `noteUpd` 独立选边，同时间戳保留本地非空笔记或另一侧非空笔记 |
 | `custom` / `cardOverrides` / `customRel` / `bankNotes` | 并集，冲突本地优先 |
 | `log.daily` / `log.studyTime` | 逐日取大（同时段两端学习取 max，**不相加**） |
 | `log.counts` / `log.detail` | 逐日（逐字段 / 逐卡）取大 |

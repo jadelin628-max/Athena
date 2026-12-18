@@ -87,8 +87,12 @@
     const bStamp = Math.max(Number(b.stateUpdatedAt) || 0, Number(b.lastR) || 0);
     const winner = Object.assign({}, bStamp > aStamp ? b : a);
     if (withNotes) {
-      const an = a.noteUpd || 0, bn = b.noteUpd || 0;
-      if (an !== bn) winner.notes = (an > bn ? (a.notes || '') : (b.notes || ''));
+      const an = Number(a.noteUpd) || 0, bn = Number(b.noteUpd) || 0;
+      // 笔记时间相同时保留本地非空笔记；老版本没有时间戳时至少保住另一侧的非空内容。
+      if ('notes' in a || 'notes' in b) {
+        if (an === bn) winner.notes = a.notes || b.notes || '';
+        else winner.notes = an > bn ? (a.notes || '') : (b.notes || '');
+      }
       if (an || bn) winner.noteUpd = Math.max(an, bn);
     }
     return winner;

@@ -288,8 +288,10 @@ async function main(){
   ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=type]').getAttribute('data-arg')!=='type=all'"),'实际选择题型筛选生效');
   await click('[data-action="bankSort"][data-arg="star"]');ok(await cdp.evalExpr("document.querySelector('[data-action=bankSort][data-arg=star]').getAttribute('aria-pressed')==='true'"),'题库排序可切换且标明选中状态');
   await click('[data-action="bankSort"][data-arg="frequency"]');ok(await cdp.evalExpr("document.querySelector('[data-action=bankSort][data-arg=frequency]').getAttribute('aria-pressed')==='true'"),'题库可按出现频率排序');
-  await click('[data-bank-facet="frequency"]');await click('[data-bank-menu="frequency"] [role="option"]:nth-child(3)');
-  ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=frequency]').getAttribute('data-arg')==='frequency=4'"),'题库可按频率筛选');
+  await click('[data-bank-facet="frequency"]');
+  const frequencyThreshold=await cdp.evalExpr("document.querySelector('[data-bank-menu=frequency] [role=option]:nth-child(3)').getAttribute('data-value')");
+  await click('[data-bank-menu="frequency"] [role="option"]:nth-child(3)');
+  ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=frequency]').getAttribute('data-arg')")==='frequency='+frequencyThreshold,'题库可按实际题型题数筛选');
   await click('[data-action="bankReset"]');
   ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=type]').getAttribute('data-arg')==='type=all'"),'重置后筛选恢复');
   await cdp.evalExpr("document.body.classList.add('immersive');document.querySelector('[data-bank-facet=type]').focus()");await key('ArrowDown');

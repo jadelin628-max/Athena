@@ -4794,7 +4794,7 @@ function renderDeviceBackupStatus(container) {
   let mapScale = 1;
   let mapTx = 0, mapTy = 0;
   let mapDragMoved = false;
-  // 题库（bank.mjs）会话状态：题型/知识点/难度/年份·卷/搜索/详情/只看未入错题。
+  // 题库（bank.mjs）会话状态：题型/知识点/难度/年份·卷/频率/搜索/详情/只看未入错题。
   // 科目范围不在这里——t17 起题库恒等于全局学科选择器（currentSubjectId）；
   // 频率按当前科题型在题库内出现的实际次数计算。
   // ⚠️ 所有 src/*.mjs 拼在同一个 IIFE 里，bank.mjs 内不得重复声明这些变量。
@@ -4818,7 +4818,7 @@ function renderDeviceBackupStatus(container) {
     mapCat = null; mapSel = null; mapScale = 1; mapTx = 0; mapTy = 0; mapDragMoved = false; heatSel = null;
     browseCat = 'all'; browseQuery = ''; browseExpanded = {}; browseMastery = 'all'; browseStars = 'all';
     wrongDeck = []; wrongFrontier = 0; wrongPos = 0; wrongExpanded = {}; wrongJumpId = null;
-    // 题库（bank.mjs）：题型/知识点/难度/年份·卷/搜索/详情状态（科目范围随全局学科选择器，无需复位）
+    // 题库（bank.mjs）：题型/知识点/难度/年份·卷/频率/搜索/详情状态（科目范围随全局学科选择器，无需复位）
     bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankFrequency = 'all'; bankYear = '';
     bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false; bankListScrollY = 0;
     // 知识网络：切学科/重置会话时回到默认视角，避免沿用上一科的章节过滤
@@ -9883,7 +9883,7 @@ function bankStars(value) {
   return '★'.repeat(bankStarLevel(value)) + '☆'.repeat(5 - bankStarLevel(value));
 }
 
-// 题型出现频率 → 五星：库内频次最高的一档 5★，其后按占比落档，最低 3★。
+// 题型出现频率 → 五星：按本科目题库占比划入 3–5★。
 // 频率全部来自库内真题实际统计，不由人工硬编码。
 function bankTypeStars(freq, total) {
   var f = Number(freq) || 0;
@@ -9981,14 +9981,14 @@ function bankNormalizeTypeFilter(subjectId) {
 
 // 单题是否满足当前筛选（纯函数，测试直接调用）。
 // 学科不在谓词里：范围由 bankFilteredQuestions() 按全局学科收敛（f.subject 仅作可选后置条件）。
-// 频率按题型在当前科题库中的出现频率星级筛选。
+// 频率按题型在当前科题库中的实际题数筛选。
 function bankMatch(q, f) {
   if (f.subject && f.subject !== 'all' && q.subject !== f.subject) return false;
   if (!bankYearSelected(q, f.year)) return false; // t14：f.year 缺省（历史调用方）时不参与匹配
   if (!bankTypeSelected(q, f.type)) return false;
   if (f.tag && f.tag !== 'all' && (q.tags || []).indexOf(f.tag) < 0) return false;
   if (f.star && f.star !== 'all' && bankStarLevel(q.star) < Number(f.star)) return false;
-  if (f.frequency && f.frequency !== 'all' && bankStarLevel(q.typeStars) < Number(f.frequency)) return false;
+  if (f.frequency && f.frequency !== 'all' && (Number(q.typeCount) || 0) < Number(f.frequency)) return false;
   if (f.query) {
     var needle = String(f.query).trim().toLowerCase();
     if (needle) {
@@ -10091,7 +10091,7 @@ function bankSortBar() {
 }
 
 // 当前会话筛选条件对象（与 src/learn.mjs 里声明的会话状态一一对应）
-// 学科由全局学科选择器决定；频率星级与题型频率统计同源。
+// 学科由全局学科选择器决定；频率题数与题型频率统计同源。
 function bankCurrentFilter() {
   return {
     type: bankType,
@@ -10232,10 +10232,16 @@ function bankStarOptions() {
   return out;
 }
 
-// 频率按当前题库题型分布产生，星级下限与难度筛选独立。
-function bankFrequencyOptions() {
+// 按当前学科的实际题型题数生成门槛，题数相同的题型共用一个选项。
+function bankFrequencyOptions(subjectId) {
   var out = [{ value: 'all', label: '全部频率' }];
-  for (var s = 5; s >= 3; s--) out.push({ value: String(s), label: bankStars(s) });
+  var seen = {};
+  bankTypeFrequency(subjectId).forEach(function (row) {
+    var count = Number(row.count) || 0;
+    if (!count || seen[count]) return;
+    seen[count] = true;
+    out.push({ value: String(count), label: '≥ ' + count + ' 题（' + (row.ratio * 100).toFixed(1) + '%）' });
+  });
   return out;
 }
 
@@ -10778,7 +10784,7 @@ function bankHeader() {
   return head;
 }
 
-// 四组并列筛选（题型 / 知识点 / 难度≥ / 年份·卷）——自定义下拉：trigger button + 弹层 listbox。
+// 五组并列筛选（题型 / 知识点 / 难度≥ / 年份·卷 / 题型频率）——自定义下拉：trigger button + 弹层 listbox。
 // 原生 <select> 的 <option> 只吃纯文本，知识点标签标题里的公式（math3 13 / econ 3 / stats 4 条含 $）
 // 在选项里只能原样显示，故自建控件，选项文本一律经 texEl → renderTex 渲染：
 //   .bank-filter > label.bank-filter-label[for] + button.bank-select.bank-select-<key>
@@ -10978,7 +10984,7 @@ function bankFilters(rows) {
   box.appendChild(bankFilterField('难度（≥）', 'star', bankStarOptions(), bankStar));
   // t14：年份/卷 追加在难度之后——既有三组的顺序与语义不变（新增维度只追加，不重排）
   box.appendChild(bankFilterField('年份/卷', 'year', bankYearOptions(bankCurrentSubjectId()), bankYear));
-  box.appendChild(bankFilterField('出现频率（≥）', 'frequency', bankFrequencyOptions(), bankFrequency));
+  box.appendChild(bankFilterField('题型频率（题数 ≥）', 'frequency', bankFrequencyOptions(bankCurrentSubjectId()), bankFrequency));
   return box;
 }
 

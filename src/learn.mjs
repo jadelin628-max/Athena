@@ -543,7 +543,7 @@
   let mapScale = 1;
   let mapTx = 0, mapTy = 0;
   let mapDragMoved = false;
-  // 题库（bank.mjs）会话状态：题型/知识点/难度/年份·卷/搜索/详情/只看未入错题。
+  // 题库（bank.mjs）会话状态：题型/知识点/难度/年份·卷/频率/搜索/详情/只看未入错题。
   // 科目范围不在这里——t17 起题库恒等于全局学科选择器（currentSubjectId）；
   // 频率按当前科题型在题库内出现的实际次数计算。
   // ⚠️ 所有 src/*.mjs 拼在同一个 IIFE 里，bank.mjs 内不得重复声明这些变量。
@@ -567,7 +567,7 @@
     mapCat = null; mapSel = null; mapScale = 1; mapTx = 0; mapTy = 0; mapDragMoved = false; heatSel = null;
     browseCat = 'all'; browseQuery = ''; browseExpanded = {}; browseMastery = 'all'; browseStars = 'all';
     wrongDeck = []; wrongFrontier = 0; wrongPos = 0; wrongExpanded = {}; wrongJumpId = null;
-    // 题库（bank.mjs）：题型/知识点/难度/年份·卷/搜索/详情状态（科目范围随全局学科选择器，无需复位）
+    // 题库（bank.mjs）：题型/知识点/难度/年份·卷/频率/搜索/详情状态（科目范围随全局学科选择器，无需复位）
     bankType = 'all'; bankTag = 'all'; bankStar = 'all'; bankFrequency = 'all'; bankYear = '';
     bankQuery = ''; bankSort = 'year'; bankSortDir = 'desc'; bankOpen = null; bankOnlyWrong = false; bankListScrollY = 0;
     // 知识网络：切学科/重置会话时回到默认视角，避免沿用上一科的章节过滤

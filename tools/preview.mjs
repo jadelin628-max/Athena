@@ -4,7 +4,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createEditor } from './content-editor.mjs';
+import { createEditor, editorWorkspaceId } from './content-editor.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const allowedFiles = new Set(['index.html', 'app.js', 'style.css', 'linear-preview.css', 'sw.js', 'manifest.webmanifest', 'manifest-linear.webmanifest']);
@@ -43,6 +43,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (error.code !== 'EADDRINUSE') throw error;
       const health = await fetch('http://127.0.0.1:17846/health', { signal: AbortSignal.timeout(2000) }).then(r => r.ok ? r.json() : null).catch(() => null);
       if (!health || health.service !== 'athena-content-editor' || !health.ready) throw error;
+      if (health.workspace !== editorWorkspaceId(root)) throw new Error('编辑器端口 17846 被其他工作树的服务占用；请关闭那个服务后重试');
       console.log('内容编辑服务已在运行。');
     }
     console.log('Athena 本机预览：http://127.0.0.1:8080/');

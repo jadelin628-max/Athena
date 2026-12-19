@@ -154,11 +154,11 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 
 - 通道：用户 GitHub 私仓 `athena-sync/` 目录。**T180 起载荷为 gzip 字节的 base64**（`CompressionStream` 缺席或压缩失败时自动退回明文 JSON），读取侧按 gzip 魔数双读，升级前写入的明文文件照旧读得懂。
 - 启动拉取；评分落盘约 30s 后防抖上传；回前台超 5 分钟自动同步。
-- **合并**：卡片/错题并集，同卡按 `stateUpdatedAt` 与 `lastR` 比较状态，笔记按 `noteUpd` 独立选边；评分日志按记录键去重并尊重撤销标记；日志计数逐日取大/取或；自定义内容和设置冲突本地优先。分歧归档，完全上传/下载覆盖前必须归档，失败则对应项不覆盖；常规学科归档保留最近 10 份。
+- **合并**：卡片/错题并集，同卡按 `stateUpdatedAt` 与 `lastR` 比较状态，笔记按 `noteUpd` 独立选边；评分日志按记录键去重并尊重撤销标记；新增日志计数按设备增量去重合并，旧聚合记录使用保守基线，打卡取或；错题及自定义数据的删除标记随数据同步；自定义内容有更新时间时选较新版本，旧数据与设置冲突本地优先。分歧归档，完全上传/下载覆盖前必须归档，失败则对应项不覆盖；常规学科归档保留最近 10 份。
 - **自测记录**（`log.quiz`）：按 `t` 去重并集（本地在前 → 同 `t` 以本地记录为准）、`t` 升序、超上限只留最新（`SYNC_QUIZ_MAX = 200`）；合并不推进 `updatedAt`（去重键是时间戳，不是计数器）。
 - **畸形载荷防御**：`mergeDb` 起手用 `syncSafeMap` / `syncSafeList` 把「非对象 / 非数组」的容器降级为空对象 / 空数组，按「该侧没有这段数据」继续合并，不因 `TypeError` 中断整条同步链路（修复后 `out.log.revlogs` 恒为数组）。口径是**只守外层容器、不深度净化日值**：曾尝试净化 `counts` 日值，会把 `counts: { d2: 4 }` 洗成 `{}`，已回退。
 - **行动模块**（`athena-sync/data/_act.json`）：载荷 `{ act, habitGroups, focus, mile, settings }` 一并同步（`runSync` / `forceUploadAll` / `forceDownloadAll` 三条路径共用同一组装/写回漏斗）；里程碑只同步 Hit 记录（`defId` 去重、同 `defId` 取 `at` 较新并集），Def 是代码常量不入云；老云端载荷无 `mile` 字段按空结构 `{ hits: [] }` 处理。
-- 同一设备**同一时刻只跑一轮**（`runExclusive` 总闸）；一轮内部由「28 个文件完全串行」改为 `mapLimit(..., SYNC_CONCURRENCY = 4)` 受限并发——不同学科是不同云端文件，互不冲突，每科自己的 409 重拉合并重试照旧；收尾的 `loadDBAsync` / `buildSession` / `renderApp` 仍串行。
+- 同一设备**同一时刻只跑一轮**（`runExclusive` 总闸）；一轮内部由「28 个文件完全串行」改为 `mapLimit(..., SYNC_CONCURRENCY = 4)` 受限并发——不同学科的读取并发，向云端写文件则在本机排队，降低同一分支并发提交冲突；每科自己的 409 重拉合并重试照旧；收尾的 `loadDBAsync` / `buildSession` / `renderApp` 仍串行。
 - **T180 提速三件套**：
   - **载荷**：`ghPutJson` 用 `CompressionStream('gzip')` 把 DB 压成字节再 base64，`ghGetJson` 按魔数 `1f 8b` 区分为 gzip / 明文两种格式（`syncEncodeContent` / `syncDecodeContent` / `syncIsGzipBytes` 均为可测纯函数）。中文 + 日志重复度高的库实测 821 KB → 45 KB。`b64encodeUtf8` / `b64decodeUtf8` 保留作明文回退与旧格式兼容。**兼容边界**：升级前的旧客户端读到 gzip 会在 `JSON.parse` 处抛错、该科计入 `failed`；异常发生在任何写回之前，**不会用本机旧数据覆盖云端**（fail-safe），所有设备刷新到新版后即恢复，升级窗口内旧设备该科暂不同步。
   - **索引**：一轮开始先 `GET athena-sync/data/`（Contents 目录 API）拿全部文件的 blob sha，与本机 `athena_sync.lastSyncSha` 比对；`syncNeedFetch` 判据是「云端 sha 变了 ∨ 本机 `updatedAt` 自上次同步后有新改动」，两边都没变就整科跳过；「本机无此库 ∧ 云端无此文件」直接跳过，连 404 的 GET 都省掉。刻意**不另维护云端 manifest 文件**：目录 API 是服务端真值，旧版设备直接写 `data/` 也能被立刻发现，还省掉一次 PUT 与一处多设备并发冲突点。目录请求失败 / 404 时退回全量扫描（宁可多拉不可漏拉）。

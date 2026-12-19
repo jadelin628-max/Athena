@@ -3981,3 +3981,26 @@ header { background: color-mix(in srgb, var(--bg-elevated) 92%, transparent); }
   }
   .map-modal-close { min-width: 44px; min-height: 44px; }
 }
+/* 考研前夜的短笺：保留原有工作台的轻量视觉。 */
+.today-exam-gift {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #e4e7f1);
+  border-radius: 12px;
+  color: var(--text, #24304a);
+  background: linear-gradient(120deg, #eef1ff, #fff1f6);
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sync-progress { display: grid; gap: 6px; padding: 4px 0 12px; color: var(--text-muted, #68738a); font-size: 13px; }
+.sync-progress[hidden] { display: none; }
+.sync-progress-bar { width: 100%; height: 6px; accent-color: var(--accent, #5366d8); }
+.wait-progress { display: block; width: min(280px, 100%); height: 6px; margin: 12px auto 0; accent-color: var(--accent, #5366d8); }
+.wait-progress[hidden] { display: none; }
+.app-loading { padding: 32px; color: var(--text-muted, #68738a); text-align: center; }
+[data-theme="dark"] .today-exam-gift {
+  color: #eeeaff;
+  background: linear-gradient(120deg, #292945, #3b293b);
+}

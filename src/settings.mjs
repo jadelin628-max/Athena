@@ -1,4 +1,29 @@
   // ---------------- 行动设置（H4 · 与学习库隔离） ----------------
+  function deviceBackupProgress(label) {
+    const host = document.getElementById('device-backup-progress');
+    if (!host) return;
+    host.replaceChildren();
+    host.hidden = !label;
+    if (!label) return;
+    host.appendChild(el('span', null, label));
+    const progress = el('progress', 'wait-progress');
+    progress.setAttribute('aria-label', label);
+    host.appendChild(progress);
+  }
+  function showSyncProgress(state) {
+    const host = document.getElementById('sync-progress');
+    if (!host) return;
+    host.replaceChildren();
+    host.hidden = !state;
+    if (!state) return;
+    const label = el('span', 'sync-progress-label', state.label + (state.total ? ' · ' + state.done + ' / ' + state.total : '…'));
+    const bar = el('progress', 'sync-progress-bar');
+    bar.max = state.total || 1;
+    if (state.total) bar.value = state.done;
+    bar.setAttribute('aria-label', state.label);
+    host.appendChild(label);
+    host.appendChild(bar);
+  }
   // 与 H1–H3 同 schema 同键：
   //   习惯 → athena_act_cfg_v1（habitNormalizeCfg / habitLoadCfg）
   //   专注/结构/风味/名称 → athena_focus_v1.settings（focusSanitizeSettings）
@@ -805,6 +830,8 @@
     const editorStatus = el('span', 'editor-service-status', '检查本机服务…');
     editorStatus.setAttribute('role', 'status');
     const editorRetry = el('button', 'btn small editor-service-retry', '重新检测');
+    const editorProbe = el('progress', 'wait-progress editor-probe');
+    editorProbe.setAttribute('aria-label', '检查本机编辑器连接');
     editorRetry.type = 'button';
     editorRetry.hidden = true;
     let editorReady = null;
@@ -812,18 +839,20 @@
     editorLink.href = editorUrl();
     editorLink.addEventListener('click', function (event) {
       editorLink.href = editorUrl();
-      if (editorReady === null) { event.preventDefault(); return; }
-      if (editorReady === false) { event.preventDefault(); openAppHelp('help-editor'); }
+      // 某些浏览器阻止跨来源探测，但仍允许用户主动导航至本机编辑器。
+      if (editorReady === false) toast('若编辑器未打开，请先在本机运行 npm run content:editor');
     });
     editorLink.target = '_blank';
     editorLink.rel = 'noopener noreferrer';
     contentEditorRow.appendChild(editorLink);
     contentEditorRow.appendChild(editorStatus);
+    contentEditorRow.appendChild(editorProbe);
     contentEditorRow.appendChild(editorRetry);
     contentEditorRow.appendChild(contextHelp('help-editor'));
     wrap.appendChild(contentEditorRow);
     const probeEditor = function () {
       editorReady = null;
+      editorProbe.hidden = false;
       editorStatus.textContent = '检查本机服务…';
       editorRetry.hidden = true;
       const controller = new AbortController();
@@ -831,8 +860,9 @@
       fetch('http://127.0.0.1:17846/health', { signal: controller.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('not ready'); return r.json(); }).then(function (info) {
         editorReady = !!(info && info.service === 'athena-content-editor' && info.ready);
         editorStatus.textContent = editorReady ? '已连接' : '服务未就绪';
-      }).catch(function () { editorReady = false; editorStatus.textContent = '未连接 · 点击查看启动方法'; }).finally(function () {
+      }).catch(function () { editorReady = false; editorStatus.textContent = '未检测到服务 · 可尝试打开或查看帮助'; }).finally(function () {
         clearTimeout(probeTimer);
+        editorProbe.hidden = true;
         editorRetry.hidden = editorReady !== false;
       });
     };
@@ -847,6 +877,9 @@
     });
     deviceRow.appendChild(contextHelp('help-backup', '完整备份包含学习、行动、设置和未完成会话；不包含同步凭据。'));
     wrap.appendChild(deviceRow);
+    const backupProgress = el('div', 'sync-progress');
+    backupProgress.id = 'device-backup-progress'; backupProgress.hidden = true; backupProgress.setAttribute('role', 'status');
+    wrap.appendChild(backupProgress);
     renderDeviceBackupStatus(wrap);
 
     const s2 = el('div', 'setting-row');
@@ -914,13 +947,17 @@
       c.token = tokenInput.value.trim();
       c.repo = repoInput.value.trim();
       saveSyncCfg(c);
-      saveBtn.disabled = true;
+      setSyncBusy(true);
+      showSyncProgress({ label: '正在验证连接', done: 0, total: 0 });
       toast('正在验证…');
       syncValidate().then(function (msg) {
         toast(msg);
       }).catch(function (err) {
         toast('验证失败：' + (err.message || err));
-      }).finally(function () { saveBtn.disabled = false; });
+      }).finally(function () {
+        setSyncBusy(!!syncProgressState);
+        showSyncProgress(syncProgressState);
+      });
     });
     sSyncCfg.appendChild(saveBtn);
     wrap.appendChild(sSyncCfg);
@@ -928,6 +965,7 @@
     const sSyncBtns = el('div', 'setting-row');
     const syncBtn = el('button', 'btn primary', '立即同步');
     function setSyncBusy(busy) {
+      saveBtn.disabled = busy;
       syncBtn.disabled = busy;
       upBtn.disabled = busy;
       downBtn.disabled = busy;
@@ -936,7 +974,7 @@
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
       setSyncBusy(true);
       toast('同步中…');
-      runSync().then(function (summary) {
+      runSync(showSyncProgress).then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '同步完成：云端更新 ' + summary.cloud.length + ' 项，本地更新 ' + summary.local.length + ' 项，双向合并 ' + summary.both.length + ' 项';
         if (summary.failed.length) msg += '，失败 ' + summary.failed.length + ' 项：' + summary.failed[0] + '（详情见下方同步记录）';
@@ -956,7 +994,7 @@
       if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
-      forceUploadAll().then(function (summary) {
+      forceUploadAll(showSyncProgress).then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '完全上传完成：已覆盖 ' + summary.ok.length + ' 项';
         if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 项（本机无数据）';
@@ -976,7 +1014,7 @@
       if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
-      forceDownloadAll().then(function (summary) {
+      forceDownloadAll(showSyncProgress).then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '完全下载完成：已覆盖 ' + summary.ok.length + ' 项';
         if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 项（云端无数据）';
@@ -990,6 +1028,13 @@
     sSyncBtns.appendChild(downBtn);
     sSyncBtns.appendChild(contextHelp('help-backup', '完全上传或下载会单向覆盖数据；执行前请核对被覆盖的一端。'));
     wrap.appendChild(sSyncBtns);
+    const progressRow = el('div', 'sync-progress');
+    progressRow.id = 'sync-progress';
+    progressRow.setAttribute('role', 'status');
+    progressRow.setAttribute('aria-live', 'polite');
+    wrap.appendChild(progressRow);
+    if (typeof syncProgressState !== 'undefined' && syncProgressState) setSyncBusy(true);
+    showSyncProgress(typeof syncProgressState === 'undefined' ? null : syncProgressState);
     const last = scfg.lastSyncAt
       ? ('上次同步：' + new Date(scfg.lastSyncAt).toLocaleString() + (scfg.lastSyncSummary && scfg.lastSyncSummary.force
           ? ('（' + (scfg.lastSyncSummary.force === 'upload' ? '完全上传' : '完全下载') + '：覆盖 ' + (scfg.lastSyncSummary.ok || 0) + ' 项，失败 ' + (scfg.lastSyncSummary.failed || 0) + ' 项）')

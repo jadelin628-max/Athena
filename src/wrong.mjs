@@ -407,6 +407,7 @@
     ta.addEventListener('input', function () {
       if (!DB.wrongs[wid]) return;
       DB.wrongs[wid].notes = ta.value;
+      DB.wrongs[wid].noteUpd = Math.max(Date.now(), (Number(DB.wrongs[wid].noteUpd) || 0) + 1);
       saveDB();
     });
     box.appendChild(ta);

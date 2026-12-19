@@ -8,7 +8,7 @@
 - `npm run build` 先用 `tools/build-content.mjs` 把 `content/` 中的 JSON 生成浏览器离线脚本，再由 `tools/build.mjs` 拼接 `src/*.mjs`。
 - `src/*.mjs` 里带 `export` 的纯函数模块，拼接时由 `stripExports` 剥离 `export` 行，便于 `tests/*.mjs` 以 ESM 单独 import 对拍；`app.js` 是普通 `<script>`，**不是** `type="module"`，产物里残留顶层 `export` 会直接 `SyntaxError` 白屏。
 - `npm run build:check`：校验内容脚本及 `app.js` 与各自源文件是否同步。
-- `npm run preview`：先构建，再在本机启动应用预览和内容编辑服务；终端关闭后服务停止。若编辑器已在运行，预览会复用它。
+- `npm run preview`：先构建，再在本机启动应用预览和内容编辑服务；终端关闭后服务停止。若同一工作树的编辑器已在运行，预览会复用它；其他工作树占用端口时会提示先关闭。
 - `npm run changelog`：由 `src/app.mjs` 的 `CHANGELOG` 数组生成 `CHANGELOG.md`；`node tools/changelog.mjs --check` 只校验同步。
 
 **生成物禁改**：`app.js`、`CHANGELOG.md` 以及由 `content/` 生成的学科、题库、原理脚本一律由源生成，改源后跑对应生成命令。
@@ -36,7 +36,7 @@
 | `npm run check:quiz` | 真实浏览器自测首答 / 回炉 / 提前结束 / 刷新恢复 / 手机宽度检查 | 改自测界面与结算后（Node ≥22，需 Chrome/Edge） |
 
 **渲染自检**：`check_render` 读 `?selftest=1` 回填的 `window.__selftestResult`（只给 `cards / fields / problems`），`problems` 非空即判失败——覆盖 katex-error、字面 `**`、残留 LaTeX 命令、字面 `\n`。
-**CI**：`.github/workflows/ci.yml` = 上述闸门的无渲染子集。
+**CI**：`.github/workflows/ci.yml` 在每个 PR 和主分支推送运行全量测试、构建与版本检查、文档引用检查，并使用无头浏览器检查内容渲染、主页、主要交互、错题和内容编辑器。自动检查不能替代独立审查与真实设备测试。
 
 ## 3. 改 X 跑 Y
 
@@ -54,6 +54,7 @@
 | `content/banks/*.json`（题库增删题） | 无需改卡片：学习页「无真题」角标在题库加载后自动判定（`bankHasCardRef`），补题即消失；`node tools/zero-bank.mjs` 仅做离线审计 |
 | `content/banks/*.json`（补知识点关联） | `node tools/bank-link-audit.mjs`（只读审计 + 生成 `backup/scratch/t234-patch-auto.json`）→ 人工补丁 `tools/bank-link-manual.json` → `node tools/bank-link-apply.mjs <patch…>`；改完跑 `node tools/build-importance.mjs` |
 | `content/subjects/*.json`、`content/banks/*.json`（卡片 / REL / 题库） | 另加 `node tools/build-importance.mjs`：重算 `data/importance.js`（★ 重要度表） |
+| 学科卡片 ID 或 REL 变更 | 运行 `node tools/update-link-signatures.mjs` 更新候选表的关系签名；原有候选与建议分数不由此命令重算 |
 | 卡片正文 / 卡面语义批次 | 上述两项 + `check-pilot-ui` + 前后对照与回滚点（见 [`CONTENT-PLAN.md`](CONTENT-PLAN.md)） |
 | 版本标记 | `node tools/check_version.mjs` |
 | `src/app.mjs` 内 `CHANGELOG` | `node tools/changelog.mjs`（生成 `CHANGELOG.md`） |

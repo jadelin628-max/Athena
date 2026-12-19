@@ -536,10 +536,16 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.7.0-alpha.4';
+  const VERSION = '2.7.0';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.7.0', date: '2026-12', items: [
+      '优化云同步：修复当前科目持续计时导致的冲突，云端写入排队；支持按设备合并新增统计和部分条目的删除，并显示同步进度。',
+      '更新政治时政与冲刺背诵；重置并扩充里程碑，增加考研前夜的纪念来信。',
+      '题库按频率星级筛选排序；修复主页成就跳转及线上页面连接本机内容编辑器。',
+      '完善自动化检查，增加文档引用、浏览器交互和编辑器测试。'
+    ] },
     { v: '2.7.0-alpha.4', date: '2026-12', items: [
       '修复云同步及完全上传、下载；双向合并保留两端独有数据、专注归档和评分撤销记录，覆盖前保留被覆盖版本。',
       '切换学科时保留当前页面；修复题库解析小问的分段和显示，新增题型出现频率的筛选与排序。',
@@ -2720,6 +2726,7 @@ function constructEnsure(sid, seedIds, t) {
       out.linkedMastery = (w.linkedMastery === 0) ? 0 : 1;
       if (typeof w.errType === 'string') out.errType = w.errType;
       if (typeof w.notes === 'string') out.notes = w.notes;
+      if (typeof w.noteUpd === 'number' && isFinite(w.noteUpd)) out.noteUpd = w.noteUpd;
       if (Array.isArray(w.hist)) out.hist = w.hist.map(function (h) { return { t: h.t, m: h.m }; });
       if (w.state === 'new' || w.state === 'learning' || w.state === 'relearning' || w.state === 'review') out.state = w.state;
     }
@@ -3309,19 +3316,42 @@ function constructEnsure(sid, seedIds, t) {
   let saveFlushScheduled = false;
   let saveKeepTimestamp = false; // 本次落盘是否保留原 updatedAt（加载时的规范化回写不算数据修改）
   let idbBackupTimer = null;
+  let syncCaptureBaseline = null;
   function flushSave() {
     if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
     if (!DB || !saveDirty) return; // 无待写内容：不落盘、不刷新时间戳（纯刷新页面不应冒充数据修改）
     saveDirty = false;
     saveFlushScheduled = false;
-    if (!saveKeepTimestamp) DB.updatedAt = Math.max(Date.now(), (Number(DB.updatedAt) || 0) + 1); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
+    const normalizeOnly = saveKeepTimestamp;
+    if (!normalizeOnly) DB.updatedAt = Math.max(Date.now(), (Number(DB.updatedAt) || 0) + 1); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
     saveKeepTimestamp = false;
+    let toWrite = DB;
+    if (!normalizeOnly && typeof syncCaptureChanges === 'function') {
+      let previous = syncCaptureBaseline;
+      if (!previous) { try { previous = JSON.parse(localStorage.getItem(dbKey())); } catch (e) {} }
+      try {
+        // 先在副本上计算增量。若存储失败，内存中的同步元数据不前进，重试不会重复累计。
+        const log = Object.assign({}, DB.log || {});
+        if (log.syncCounterV1) log.syncCounterV1 = JSON.parse(JSON.stringify(log.syncCounterV1));
+        toWrite = Object.assign({}, DB, { log: log });
+        syncCaptureChanges(toWrite, previous);
+      } catch (e) {
+        toWrite = DB;
+        console.warn('同步元数据记录失败，学习数据仍会保存', e);
+      }
+    }
     let json = null;
-    try { json = JSON.stringify(DB); } catch (e) { warnStorageFailure(); return; }
+    try { json = JSON.stringify(toWrite); } catch (e) { saveDirty = true; warnStorageFailure(); return; }
     try {
       localStorage.setItem(dbKey(), json);
+      if (toWrite !== DB) {
+        if (toWrite.log && toWrite.log.syncCounterV1) DB.log.syncCounterV1 = toWrite.log.syncCounterV1;
+        if (toWrite.syncRecordsV1) DB.syncRecordsV1 = toWrite.syncRecordsV1;
+      }
+      syncCaptureBaseline = null;
       if (typeof scheduleSyncPush === 'function') scheduleSyncPush(); // 脏学科防抖推送（sync.mjs）
     } catch (e) {
+      saveDirty = true;
       warnStorageFailure();
     }
     // IndexedDB 作为低频备份：防抖 2s，避免每次评分都全量写 IDB（idbSet 内部已吞异常，备份尽力而为）
@@ -3334,7 +3364,8 @@ function constructEnsure(sid, seedIds, t) {
   // keepTimestamp=true：加载时的规范化回写，保留原 updatedAt（不算数据修改）
   function saveDB(keepTimestamp) {
     if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
-    saveKeepTimestamp = !!keepTimestamp;
+    // 同一批写入中只要有真实修改，就不能被后续规范化回写覆盖为“无需更新时间”。
+    saveKeepTimestamp = saveDirty ? (saveKeepTimestamp && !!keepTimestamp) : !!keepTimestamp;
     saveDirty = true;
     if (saveFlushScheduled) return;
     saveFlushScheduled = true;
@@ -3457,6 +3488,9 @@ function constructEnsure(sid, seedIds, t) {
       // 自测记录（v2.1.0 起）：合法记录逐字段保留（含 byCat/weak/queued/diff/mastery 等嵌套字段），
       // 非法元素单独丢弃、只留最新 200 条（此前整块不在白名单里 → 导出→导入静默丢自测历史）
       fresh.log.quiz = storeQuizRecords(payload.log.quiz);
+      if (payload.log.syncCounterV1 && typeof payload.log.syncCounterV1 === 'object' && !Array.isArray(payload.log.syncCounterV1)) {
+        fresh.log.syncCounterV1 = JSON.parse(JSON.stringify(payload.log.syncCounterV1));
+      }
     }
     if (payload.wrongs && typeof payload.wrongs === 'object') {
       Object.keys(payload.wrongs).forEach(function (wid) {
@@ -3490,7 +3524,12 @@ function constructEnsure(sid, seedIds, t) {
         }
       });
     }
+    if (payload.syncRecordsV1 && typeof payload.syncRecordsV1 === 'object' && !Array.isArray(payload.syncRecordsV1)) {
+      fresh.syncRecordsV1 = JSON.parse(JSON.stringify(payload.syncRecordsV1));
+    }
     DB = fresh;
+    // 导入本身是已有快照而非本机新产生的学习事件；导入后的新增修改仍正常捕获。
+    syncCaptureBaseline = JSON.parse(JSON.stringify(fresh));
     refreshData();
     saveDB();
   }
@@ -3840,6 +3879,8 @@ function previewDeviceBackup(text) {
   dialog.appendChild(backupSummaryTable(plan.summary, current));
   dialog.appendChild(el('p', 'muted', '恢复前会保留本机副本；完成后逐项核对。同步账号配置保留，自动同步暂停，核对后可在设置中继续同步。'));
   const message = el('p', 'backup-result'); message.setAttribute('role', 'status'); dialog.appendChild(message);
+  const progress = el('progress', 'wait-progress'); progress.max = 3; progress.value = 0; progress.hidden = true;
+  progress.setAttribute('aria-label', '恢复备份进度'); dialog.appendChild(progress);
   const actions = el('div', 'backup-actions');
   const cancel = el('button', 'btn', '取消'); cancel.id = 'backup-cancel';
   const confirm = el('button', 'btn primary', '确认恢复'); confirm.id = 'backup-confirm';
@@ -3850,19 +3891,23 @@ function previewDeviceBackup(text) {
   dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
   confirm.addEventListener('click', async function () {
     if (busy) return;
-    busy = true; confirm.disabled = true; cancel.disabled = true; message.textContent = '正在建立恢复前副本并核对数据…';
+    busy = true; confirm.disabled = true; cancel.disabled = true; progress.hidden = false; progress.value = 0; message.textContent = '正在等待同步结束…';
     deviceBackupLocked = true;
     try {
       if (typeof waitForSyncIdle === 'function') await waitForSyncIdle();
+      progress.value = 1; message.textContent = '正在准备恢复前副本…';
       if (typeof settleStudyTime === 'function') settleStudyTime();
       if (typeof flushSave === 'function') flushSave();
       if (typeof prepareStoreForBackup === 'function') await prepareStoreForBackup();
+      progress.value = 2; message.textContent = '正在恢复并核对数据…';
       if (typeof focusReminderClear === 'function') focusReminderClear();
       deviceBackupWriting = true;
       await applyDeviceBackup(parsed, localStorage, deviceBackupMirror(), ids, currentSubjectId);
+      progress.value = 3;
       message.textContent = '恢复已完成并核对，正在重新载入…';
       location.reload();
     } catch (e) {
+      progress.hidden = true;
       message.textContent = e.message || '恢复失败';
       if (e.recoveryPending) {
         cancel.textContent = '重新载入并回退'; cancel.disabled = false;
@@ -4682,6 +4727,7 @@ function renderDeviceBackupStatus(container) {
         const t = todayStr();
         DB.log.studyTime[t] = (DB.log.studyTime[t] || 0) + Math.min(delta, 60000);
         saveDirty = true; // 有新内容待落盘（pagehide 兜底 flush 依赖此标记）
+        saveKeepTimestamp = false; // 前台时长是真实变动，不能被规范化回写掩盖。
       }
       // 节律提示：连续学习约 50 分钟，温和提醒起身休息（脚手架，非强制）
       if (now - continuousSince >= 50 * 60000 && now - lastBreakNudgeMs >= 50 * 60000) {
@@ -7445,6 +7491,7 @@ function renderDeviceBackupStatus(container) {
     ta.addEventListener('input', function () {
       if (!DB.wrongs[wid]) return;
       DB.wrongs[wid].notes = ta.value;
+      DB.wrongs[wid].noteUpd = Math.max(Date.now(), (Number(DB.wrongs[wid].noteUpd) || 0) + 1);
       saveDB();
     });
     box.appendChild(ta);
@@ -9981,14 +10028,14 @@ function bankNormalizeTypeFilter(subjectId) {
 
 // 单题是否满足当前筛选（纯函数，测试直接调用）。
 // 学科不在谓词里：范围由 bankFilteredQuestions() 按全局学科收敛（f.subject 仅作可选后置条件）。
-// 频率按题型在当前科题库中的实际题数筛选。
+// 频率按题型在当前科题库中的出现频率星级精确筛选。
 function bankMatch(q, f) {
   if (f.subject && f.subject !== 'all' && q.subject !== f.subject) return false;
   if (!bankYearSelected(q, f.year)) return false; // t14：f.year 缺省（历史调用方）时不参与匹配
   if (!bankTypeSelected(q, f.type)) return false;
   if (f.tag && f.tag !== 'all' && (q.tags || []).indexOf(f.tag) < 0) return false;
   if (f.star && f.star !== 'all' && bankStarLevel(q.star) < Number(f.star)) return false;
-  if (f.frequency && f.frequency !== 'all' && (Number(q.typeCount) || 0) < Number(f.frequency)) return false;
+  if (f.frequency && f.frequency !== 'all' && Number(q.typeStars) !== Number(f.frequency)) return false;
   if (f.query) {
     var needle = String(f.query).trim().toLowerCase();
     if (needle) {
@@ -10042,7 +10089,7 @@ function bankFilteredQuestions() {
   return out;
 }
 
-// 列表排序：题号 / 年份 / 难度 / 题型出现次数，各支持正序、倒序。
+// 列表排序：题号 / 年份 / 难度 / 题型频率星级，各支持正序、倒序。
 // 次级键固定为「年份降序 → 题号数值升序 → id」，保证同键内顺序稳定、不会每次重排都跳动。
 // 题号按**数值**排序：「二(9)」必须排在「二(10)」之前，字符串比较会把 10 排到 9 前。
 function bankSortCompare(a, b) {
@@ -10057,7 +10104,7 @@ function bankSortCompare(a, b) {
   } else if (bankSort === 'star') {
     primary = bankStarLevel(a.star) - bankStarLevel(b.star);
   } else if (bankSort === 'frequency') {
-    primary = (Number(a.typeCount) || 0) - (Number(b.typeCount) || 0);
+    primary = (Number(a.typeStars) || 0) - (Number(b.typeStars) || 0);
   } else {
     primary = (Number(a.year) || 0) - (Number(b.year) || 0);
   }
@@ -10148,7 +10195,7 @@ function bankScopeText(subjectId, totals) {
 
 var BANK_TAG_OPTION_LIMIT = 60;
 
-// 题型：首项全选 + 按库内频次降序（bankTypeFrequency 已排序）→「名称 ★★★★☆ N 题」
+// 题型：首项全选 + 按库内频次降序，展示频率星级。
 function bankTypeOptions(subjectId) {
   var out = [{ value: 'all', label: '全部题型' }];
   var sid = subjectId || bankCurrentSubjectId();
@@ -10157,7 +10204,7 @@ function bankTypeOptions(subjectId) {
   for (var i = 0; i < rows.length; i++) {
     out.push({
       value: rows[i].key,
-      label: rows[i].name + ' ' + bankStars(rows[i].stars) + ' ' + rows[i].count + ' 题'
+      label: rows[i].name + ' ' + bankStars(rows[i].stars)
     });
   }
   return out;
@@ -10232,15 +10279,15 @@ function bankStarOptions() {
   return out;
 }
 
-// 按当前学科的实际题型题数生成门槛，题数相同的题型共用一个选项。
+// 只列当前学科存在的星级，每一项对应一个完整等级。
 function bankFrequencyOptions(subjectId) {
   var out = [{ value: 'all', label: '全部频率' }];
   var seen = {};
   bankTypeFrequency(subjectId).forEach(function (row) {
-    var count = Number(row.count) || 0;
-    if (!count || seen[count]) return;
-    seen[count] = true;
-    out.push({ value: String(count), label: '≥ ' + count + ' 题（' + (row.ratio * 100).toFixed(1) + '%）' });
+    var stars = Number(row.stars) || 0;
+    if (!stars || seen[stars]) return;
+    seen[stars] = true;
+    out.push({ value: String(stars), label: bankStars(stars) });
   });
   return out;
 }
@@ -10688,6 +10735,16 @@ function bankQuestionsForCard(cardId, subjectId) {
   return out;
 }
 
+function bankLoading(app) {
+  var loading = el('div', 'bank-empty');
+  loading.setAttribute('role', 'status');
+  loading.appendChild(el('span', null, '题库数据加载中…'));
+  var progress = el('progress', 'wait-progress');
+  progress.setAttribute('aria-label', '题库数据加载中');
+  loading.appendChild(progress);
+  app.appendChild(loading);
+}
+
 function renderBank() {
   if (typeof document === 'undefined') return null;
   var app = document.getElementById('app');
@@ -10700,11 +10757,11 @@ function renderBank() {
   if (sid && !bankData(sid) && !bankLoadAttempted) {
     // 三个脚本并行拉取；完成后由 renderApp 按当前视图重渲染（若用户已切走也不会强制回题库）
     bankEnsureData(function () { renderApp(); });
-    app.appendChild(el('div', 'bank-empty', '题库数据加载中…'));
+    bankLoading(app);
     return app;
   }
   if (sid && !bankData(sid) && bankLoadPending) {
-    app.appendChild(el('div', 'bank-empty', '题库数据加载中…'));
+    bankLoading(app);
     return app;
   }
   if (sid && !bankData(sid)) {
@@ -10984,7 +11041,7 @@ function bankFilters(rows) {
   box.appendChild(bankFilterField('难度（≥）', 'star', bankStarOptions(), bankStar));
   // t14：年份/卷 追加在难度之后——既有三组的顺序与语义不变（新增维度只追加，不重排）
   box.appendChild(bankFilterField('年份/卷', 'year', bankYearOptions(bankCurrentSubjectId()), bankYear));
-  box.appendChild(bankFilterField('题型频率（题数 ≥）', 'frequency', bankFrequencyOptions(bankCurrentSubjectId()), bankFrequency));
+  box.appendChild(bankFilterField('题型频率', 'frequency', bankFrequencyOptions(bankCurrentSubjectId()), bankFrequency));
   return box;
 }
 
@@ -11007,8 +11064,8 @@ function bankItemNode(q) {
   var yearNo = [q.year, bankNoText(q)].filter(function (v) { return v != null && v !== ''; }).join(' · ');
   if (yearNo) top.appendChild(texEl('span', 'bank-badge bank-badge-year', yearNo));
   top.appendChild(texEl('span', 'bank-badge bank-badge-type', q.typeName));
-  var tstar = texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars) + ' · ' + q.typeCount + ' 题');
-  tstar.setAttribute('title', '本科题库中该题型有 ' + q.typeCount + ' 题，占 ' + (q.typeRatio * 100).toFixed(1) + '%');
+  var tstar = texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars));
+  tstar.setAttribute('title', '题型出现频率（按当前题库统计）');
   top.appendChild(tstar);
   var dstar = texEl('span', 'bank-badge bank-badge-diff bank-star' + bankStarLevel(q.star), bankStars(q.star));
   dstar.setAttribute('title', '题目难度星级');
@@ -11090,7 +11147,7 @@ function bankDetailNode(q) {
   var yearNo = [q.year, bankNoText(q)].filter(function (v) { return v != null && v !== ''; }).join(' · ');
   if (yearNo) top.appendChild(texEl('span', 'bank-badge bank-badge-year', yearNo));
   top.appendChild(texEl('span', 'bank-badge bank-badge-type', q.typeName));
-  top.appendChild(texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars) + ' · 出现 ' + q.typeCount + ' 题（' + (q.typeRatio * 100).toFixed(1) + '%）'));
+  top.appendChild(texEl('span', 'bank-badge bank-badge-freq bank-star' + q.typeStars, bankStars(q.typeStars)));
   top.appendChild(texEl('span', 'bank-badge bank-badge-diff bank-star' + bankStarLevel(q.star), bankStars(q.star) + ' 难度'));
   body.appendChild(top);
 
@@ -11174,6 +11231,31 @@ function bankDetailNode(q) {
 // 单测导出（tools/build.mjs 的 STRIP 会剥离，浏览器端 app.js 不含此行）
 
   // ---------------- 行动设置（H4 · 与学习库隔离） ----------------
+  function deviceBackupProgress(label) {
+    const host = document.getElementById('device-backup-progress');
+    if (!host) return;
+    host.replaceChildren();
+    host.hidden = !label;
+    if (!label) return;
+    host.appendChild(el('span', null, label));
+    const progress = el('progress', 'wait-progress');
+    progress.setAttribute('aria-label', label);
+    host.appendChild(progress);
+  }
+  function showSyncProgress(state) {
+    const host = document.getElementById('sync-progress');
+    if (!host) return;
+    host.replaceChildren();
+    host.hidden = !state;
+    if (!state) return;
+    const label = el('span', 'sync-progress-label', state.label + (state.total ? ' · ' + state.done + ' / ' + state.total : '…'));
+    const bar = el('progress', 'sync-progress-bar');
+    bar.max = state.total || 1;
+    if (state.total) bar.value = state.done;
+    bar.setAttribute('aria-label', state.label);
+    host.appendChild(label);
+    host.appendChild(bar);
+  }
   // 与 H1–H3 同 schema 同键：
   //   习惯 → athena_act_cfg_v1（habitNormalizeCfg / habitLoadCfg）
   //   专注/结构/风味/名称 → athena_focus_v1.settings（focusSanitizeSettings）
@@ -11980,6 +12062,8 @@ function bankDetailNode(q) {
     const editorStatus = el('span', 'editor-service-status', '检查本机服务…');
     editorStatus.setAttribute('role', 'status');
     const editorRetry = el('button', 'btn small editor-service-retry', '重新检测');
+    const editorProbe = el('progress', 'wait-progress editor-probe');
+    editorProbe.setAttribute('aria-label', '检查本机编辑器连接');
     editorRetry.type = 'button';
     editorRetry.hidden = true;
     let editorReady = null;
@@ -11987,18 +12071,20 @@ function bankDetailNode(q) {
     editorLink.href = editorUrl();
     editorLink.addEventListener('click', function (event) {
       editorLink.href = editorUrl();
-      if (editorReady === null) { event.preventDefault(); return; }
-      if (editorReady === false) { event.preventDefault(); openAppHelp('help-editor'); }
+      // 某些浏览器阻止跨来源探测，但仍允许用户主动导航至本机编辑器。
+      if (editorReady === false) toast('若编辑器未打开，请先在本机运行 npm run content:editor');
     });
     editorLink.target = '_blank';
     editorLink.rel = 'noopener noreferrer';
     contentEditorRow.appendChild(editorLink);
     contentEditorRow.appendChild(editorStatus);
+    contentEditorRow.appendChild(editorProbe);
     contentEditorRow.appendChild(editorRetry);
     contentEditorRow.appendChild(contextHelp('help-editor'));
     wrap.appendChild(contentEditorRow);
     const probeEditor = function () {
       editorReady = null;
+      editorProbe.hidden = false;
       editorStatus.textContent = '检查本机服务…';
       editorRetry.hidden = true;
       const controller = new AbortController();
@@ -12006,8 +12092,9 @@ function bankDetailNode(q) {
       fetch('http://127.0.0.1:17846/health', { signal: controller.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('not ready'); return r.json(); }).then(function (info) {
         editorReady = !!(info && info.service === 'athena-content-editor' && info.ready);
         editorStatus.textContent = editorReady ? '已连接' : '服务未就绪';
-      }).catch(function () { editorReady = false; editorStatus.textContent = '未连接 · 点击查看启动方法'; }).finally(function () {
+      }).catch(function () { editorReady = false; editorStatus.textContent = '未检测到服务 · 可尝试打开或查看帮助'; }).finally(function () {
         clearTimeout(probeTimer);
+        editorProbe.hidden = true;
         editorRetry.hidden = editorReady !== false;
       });
     };
@@ -12022,6 +12109,9 @@ function bankDetailNode(q) {
     });
     deviceRow.appendChild(contextHelp('help-backup', '完整备份包含学习、行动、设置和未完成会话；不包含同步凭据。'));
     wrap.appendChild(deviceRow);
+    const backupProgress = el('div', 'sync-progress');
+    backupProgress.id = 'device-backup-progress'; backupProgress.hidden = true; backupProgress.setAttribute('role', 'status');
+    wrap.appendChild(backupProgress);
     renderDeviceBackupStatus(wrap);
 
     const s2 = el('div', 'setting-row');
@@ -12089,13 +12179,17 @@ function bankDetailNode(q) {
       c.token = tokenInput.value.trim();
       c.repo = repoInput.value.trim();
       saveSyncCfg(c);
-      saveBtn.disabled = true;
+      setSyncBusy(true);
+      showSyncProgress({ label: '正在验证连接', done: 0, total: 0 });
       toast('正在验证…');
       syncValidate().then(function (msg) {
         toast(msg);
       }).catch(function (err) {
         toast('验证失败：' + (err.message || err));
-      }).finally(function () { saveBtn.disabled = false; });
+      }).finally(function () {
+        setSyncBusy(!!syncProgressState);
+        showSyncProgress(syncProgressState);
+      });
     });
     sSyncCfg.appendChild(saveBtn);
     wrap.appendChild(sSyncCfg);
@@ -12103,6 +12197,7 @@ function bankDetailNode(q) {
     const sSyncBtns = el('div', 'setting-row');
     const syncBtn = el('button', 'btn primary', '立即同步');
     function setSyncBusy(busy) {
+      saveBtn.disabled = busy;
       syncBtn.disabled = busy;
       upBtn.disabled = busy;
       downBtn.disabled = busy;
@@ -12111,7 +12206,7 @@ function bankDetailNode(q) {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
       setSyncBusy(true);
       toast('同步中…');
-      runSync().then(function (summary) {
+      runSync(showSyncProgress).then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '同步完成：云端更新 ' + summary.cloud.length + ' 项，本地更新 ' + summary.local.length + ' 项，双向合并 ' + summary.both.length + ' 项';
         if (summary.failed.length) msg += '，失败 ' + summary.failed.length + ' 项：' + summary.failed[0] + '（详情见下方同步记录）';
@@ -12131,7 +12226,7 @@ function bankDetailNode(q) {
       if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
-      forceUploadAll().then(function (summary) {
+      forceUploadAll(showSyncProgress).then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '完全上传完成：已覆盖 ' + summary.ok.length + ' 项';
         if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 项（本机无数据）';
@@ -12151,7 +12246,7 @@ function bankDetailNode(q) {
       if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
-      forceDownloadAll().then(function (summary) {
+      forceDownloadAll(showSyncProgress).then(function (summary) {
         if (!summary.failed.length) resumeDeviceBackupSync();
         let msg = '完全下载完成：已覆盖 ' + summary.ok.length + ' 项';
         if (summary.skipped.length) msg += '，跳过 ' + summary.skipped.length + ' 项（云端无数据）';
@@ -12165,6 +12260,13 @@ function bankDetailNode(q) {
     sSyncBtns.appendChild(downBtn);
     sSyncBtns.appendChild(contextHelp('help-backup', '完全上传或下载会单向覆盖数据；执行前请核对被覆盖的一端。'));
     wrap.appendChild(sSyncBtns);
+    const progressRow = el('div', 'sync-progress');
+    progressRow.id = 'sync-progress';
+    progressRow.setAttribute('role', 'status');
+    progressRow.setAttribute('aria-live', 'polite');
+    wrap.appendChild(progressRow);
+    if (typeof syncProgressState !== 'undefined' && syncProgressState) setSyncBusy(true);
+    showSyncProgress(typeof syncProgressState === 'undefined' ? null : syncProgressState);
     const last = scfg.lastSyncAt
       ? ('上次同步：' + new Date(scfg.lastSyncAt).toLocaleString() + (scfg.lastSyncSummary && scfg.lastSyncSummary.force
           ? ('（' + (scfg.lastSyncSummary.force === 'upload' ? '完全上传' : '完全下载') + '：覆盖 ' + (scfg.lastSyncSummary.ok || 0) + ' 项，失败 ' + (scfg.lastSyncSummary.failed || 0) + ' 项）')
@@ -13496,7 +13598,14 @@ function bankDetailNode(q) {
     if (milestone && !(milestone.defId === 'mile_learn_allclear' && (totalDue || totalWrong))) {
       const b = el('button', 'today-milestone'); b.type = 'button';
       b.appendChild(el('span', null, milestone.tag)); b.appendChild(el('strong', null, milestone.text));
-      b.addEventListener('click', function () { if (typeof mileGo === 'function') mileGo(milestone.go || 'mile'); }); aside.appendChild(b);
+      b.addEventListener('click', function () { if (typeof mileGo === 'function') mileGo('mile'); }); aside.appendChild(b);
+    }
+    const giftWindow = Date.now() >= Date.parse('2026-12-18T00:00:00+08:00') && Date.now() < Date.parse('2026-12-21T00:00:00+08:00');
+    if (giftWindow && typeof mileLoad === 'function' && !mileLoad().hits.some(function (h) { return h.defId === 'mile_v3_exam'; })) {
+      const gift = el('button', 'today-exam-gift', '✦  给出发前夜的你');
+      gift.type = 'button';
+      gift.addEventListener('click', mileOpenExamGift);
+      aside.appendChild(gift);
     }
     const tools = el('section', 'today-side-section today-tools'); tools.appendChild(el('h3', null, '学习工具'));
     [['pencil', '自测', 'quiz'], ['bank', '题库', 'bank']].forEach(function (item) {
@@ -13642,16 +13751,231 @@ function bankDetailNode(q) {
   function syncDbContent(db) {
     const d = db || {};
     return { cards: d.cards || {}, wrongs: d.wrongs || {}, custom: d.custom || {},
-      cardOverrides: d.cardOverrides || {}, customRel: d.customRel || {}, bankNotes: d.bankNotes || {}, log: d.log || {} };
+      cardOverrides: d.cardOverrides || {}, customRel: d.customRel || {}, bankNotes: d.bankNotes || {},
+      syncRecordsV1: d.syncRecordsV1 || {}, log: d.log || {} };
   }
   function syncRevlogKey(e) { return [e.t || 0, e.cid || '', e.r || 0].join('|'); }
   function syncSnapshot(value) { return value == null ? null : JSON.parse(JSON.stringify(value)); }
 
+  const SYNC_COUNTER_FIELDS = ['daily', 'studyTime', 'counts', 'detail'];
+  const SYNC_RECORD_FIELDS = ['wrongs', 'custom', 'cardOverrides', 'customRel', 'bankNotes'];
+  let syncDeviceFallback = '';
+  function syncDeviceId() {
+    try {
+      let id = localStorage.getItem('athena_sync_device_v1');
+      if (!id) {
+        id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem('athena_sync_device_v1', id);
+      }
+      return id;
+    } catch (e) {
+      if (!syncDeviceFallback) syncDeviceFallback = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      return syncDeviceFallback;
+    }
+  }
+  function syncCounterFlat(log) {
+    const out = {};
+    SYNC_COUNTER_FIELDS.forEach(function (kind) {
+      const days = syncSafeMap(log && log[kind]);
+      Object.keys(days).forEach(function (day) {
+        const nested = kind === 'counts' || kind === 'detail';
+        const values = nested ? syncSafeMap(days[day]) : { '': days[day] };
+        Object.keys(values).forEach(function (field) {
+          const v = Number(values[field]);
+          if (Number.isFinite(v) && v >= 0) out[JSON.stringify([kind, day, field])] = v;
+        });
+      });
+    });
+    return out;
+  }
+  function syncMaxNumbers(target, source) {
+    Object.keys(syncSafeMap(source)).forEach(function (key) {
+      const n = Number(source[key]);
+      if (Number.isFinite(n) && n >= 0) target[key] = Math.max(Number(target[key]) || 0, n);
+    });
+  }
+  function syncCounterSums(devices) {
+    const sums = {};
+    Object.keys(syncSafeMap(devices)).forEach(function (id) {
+      const device = syncSafeMap(devices[id]);
+      Object.keys(syncSafeMap(device.plus)).forEach(function (key) {
+        sums[key] = (sums[key] || 0) + Math.max(0, Number(device.plus[key]) || 0);
+      });
+      Object.keys(syncSafeMap(device.minus)).forEach(function (key) {
+        sums[key] = (sums[key] || 0) - Math.max(0, Number(device.minus[key]) || 0);
+      });
+    });
+    return sums;
+  }
+  function syncCounterReconcile(meta, totals, extraKeys) {
+    const sums = syncCounterSums(meta.devices);
+    const tracked = new Set(Object.keys(syncSafeMap(meta.base)).concat(Object.keys(sums), extraKeys || []));
+    tracked.forEach(function (key) {
+      // 旧客户端可能保留了元数据，却只更新旧式总数；把无法归属的增量并入历史基线。
+      const baseline = Math.max(Number(meta.base[key]) || 0, (Number(totals[key]) || 0) - (sums[key] || 0), 0);
+      if (baseline) meta.base[key] = baseline; else delete meta.base[key];
+    });
+  }
+  // 按设备分别记录正负增量；相同设备合并取最大值，不同设备的增量相加。
+  function syncCaptureChanges(db, previous) {
+    if (!db || !db.log) return;
+    const before = syncCounterFlat(previous && previous.log);
+    const after = syncCounterFlat(db.log);
+    const keys = new Set(Object.keys(before).concat(Object.keys(after)));
+    const differences = [];
+    keys.forEach(function (key) {
+      const delta = (after[key] || 0) - (before[key] || 0);
+      if (delta) differences.push([key, delta]);
+    });
+    if (differences.length) {
+      let meta = db.log.syncCounterV1;
+      if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+        const previousMeta = syncSafeMap(previous && previous.log && previous.log.syncCounterV1);
+        // 清空统计时保留原增量的身份，再记录扣减，不能把已有总量重新当作基线。
+        meta = db.log.syncCounterV1 = Object.keys(previousMeta).length
+          ? syncSnapshot(previousMeta) : { base: {}, devices: {} };
+      }
+      if (!meta.base || typeof meta.base !== 'object' || Array.isArray(meta.base)) meta.base = {};
+      if (!meta.devices || typeof meta.devices !== 'object' || Array.isArray(meta.devices)) meta.devices = {};
+      syncCounterReconcile(meta, before, differences.map(function (entry) { return entry[0]; }));
+      const id = syncDeviceId();
+      const device = meta.devices[id] = syncSafeMap(meta.devices[id]);
+      device.plus = syncSafeMap(device.plus);
+      device.minus = syncSafeMap(device.minus);
+      differences.forEach(function (entry) {
+        const bucket = entry[1] > 0 ? device.plus : device.minus;
+        bucket[entry[0]] = (Number(bucket[entry[0]]) || 0) + Math.abs(entry[1]);
+      });
+    }
+    const oldVersions = syncSafeMap(previous && previous.syncRecordsV1);
+    const existing = syncSafeMap(db.syncRecordsV1);
+    let versions = null;
+    SYNC_RECORD_FIELDS.forEach(function (kind) {
+      const old = syncSafeMap(previous && previous[kind]), current = syncSafeMap(db[kind]);
+      new Set(Object.keys(old).concat(Object.keys(current))).forEach(function (id) {
+        if (syncEqual(old[id], current[id])) return;
+        if (!versions) {
+          versions = db.syncRecordsV1 = {
+            writes: syncSnapshot(syncSafeMap(existing.writes)),
+            deletes: syncSnapshot(syncSafeMap(existing.deletes))
+          };
+        }
+        const type = Object.prototype.hasOwnProperty.call(current, id) ? 'writes' : 'deletes';
+        if (!versions[type][kind]) versions[type][kind] = {};
+        const last = Math.max(Number((syncSafeMap(syncSafeMap(oldVersions.writes)[kind]))[id]) || 0,
+          Number((syncSafeMap(syncSafeMap(oldVersions.deletes)[kind]))[id]) || 0,
+          Number((syncSafeMap(syncSafeMap(versions.writes)[kind]))[id]) || 0,
+          Number((syncSafeMap(syncSafeMap(versions.deletes)[kind]))[id]) || 0);
+        versions[type][kind][id] = Math.max(Date.now(), last + 1);
+      });
+    });
+  }
+  function syncMergeCounters(a, b, result) {
+    const am = syncSafeMap(a && a.syncCounterV1), bm = syncSafeMap(b && b.syncCounterV1);
+    if (!Object.keys(am).length && !Object.keys(bm).length) return;
+    const meta = { base: {}, devices: {} };
+    const sources = [[am, a], [bm, b]];
+    sources.forEach(function (pair) {
+      const m = pair[0];
+      if (Object.keys(m).length) {
+        const adjusted = { base: syncSnapshot(syncSafeMap(m.base)), devices: syncSafeMap(m.devices) };
+        syncCounterReconcile(adjusted, syncCounterFlat(pair[1]));
+        syncMaxNumbers(meta.base, adjusted.base);
+      }
+      Object.keys(syncSafeMap(m.devices)).forEach(function (id) {
+        const source = syncSafeMap(m.devices[id]);
+        const device = meta.devices[id] || (meta.devices[id] = { plus: {}, minus: {} });
+        syncMaxNumbers(device.plus, source.plus);
+        syncMaxNumbers(device.minus, source.minus);
+      });
+    });
+    const sums = syncCounterSums(meta.devices);
+    // 旧版只有总数，无法还原旧设备并发；作为保守基线，避免计数回退或重复累计。
+    const legacy = {};
+    const tracked = new Set(Object.keys(meta.base).concat(Object.keys(sums)));
+    sources.forEach(function (pair) {
+      const own = new Set(Object.keys(syncSafeMap(pair[0].base)).concat(Object.keys(syncCounterSums(pair[0].devices))));
+      const values = syncCounterFlat(pair[1]);
+      tracked.forEach(function (key) {
+        if (!own.has(key) && Object.prototype.hasOwnProperty.call(values, key)) legacy[key] = Math.max(legacy[key] || 0, values[key]);
+      });
+    });
+    Object.keys(legacy).forEach(function (key) { meta.base[key] = Math.max(meta.base[key] || 0, legacy[key] - (sums[key] || 0), 0); });
+    new Set(Object.keys(meta.base).concat(Object.keys(sums))).forEach(function (key) {
+      let parts;
+      try { parts = JSON.parse(key); } catch (e) { return; }
+      if (!Array.isArray(parts) || parts.length !== 3 || SYNC_COUNTER_FIELDS.indexOf(parts[0]) < 0 ||
+          typeof parts[1] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(parts[1]) ||
+          typeof parts[2] !== 'string' || ['__proto__', 'constructor', 'prototype'].indexOf(parts[2]) >= 0) return;
+      const kind = parts[0], day = parts[1], field = parts[2];
+      const value = Math.max(0, (Number(meta.base[key]) || 0) + (sums[key] || 0));
+      if (!result[kind] || typeof result[kind] !== 'object') result[kind] = {};
+      if (kind === 'counts' || kind === 'detail') {
+        if (!result[kind][day] || typeof result[kind][day] !== 'object') result[kind][day] = {};
+        result[kind][day][field] = value;
+      } else result[kind][day] = value;
+    });
+    result.syncCounterV1 = meta;
+  }
+  function syncMergeRecordVersions(out, local, remote) {
+    const merged = { writes: {}, deletes: {} };
+    ['writes', 'deletes'].forEach(function (type) {
+      SYNC_RECORD_FIELDS.forEach(function (kind) {
+        const values = {};
+        [local, remote].forEach(function (db) {
+          syncMaxNumbers(values, syncSafeMap(syncSafeMap(syncSafeMap(db.syncRecordsV1)[type])[kind]));
+        });
+        if (Object.keys(values).length) merged[type][kind] = values;
+      });
+    });
+    SYNC_RECORD_FIELDS.forEach(function (kind) {
+      if (kind !== 'wrongs') {
+        const localWrites = syncSafeMap(syncSafeMap(syncSafeMap(local.syncRecordsV1).writes)[kind]);
+        const remoteWrites = syncSafeMap(syncSafeMap(syncSafeMap(remote.syncRecordsV1).writes)[kind]);
+        const l = syncSafeMap(local[kind]), r = syncSafeMap(remote[kind]);
+        Object.keys(r).forEach(function (id) {
+          if (Object.prototype.hasOwnProperty.call(l, id) && (Number(remoteWrites[id]) || 0) > (Number(localWrites[id]) || 0)) out[kind][id] = r[id];
+        });
+      }
+      const deleted = syncSafeMap(merged.deletes[kind]), written = syncSafeMap(merged.writes[kind]);
+      Object.keys(deleted).forEach(function (id) {
+        if (deleted[id] >= (Number(written[id]) || 0)) delete out[kind][id];
+      });
+    });
+    if (Object.keys(merged.writes).length || Object.keys(merged.deletes).length) out.syncRecordsV1 = merged;
+  }
+
+  // 前台计时是自动产生的，不应被误判为用户正在编辑；其他字段仍严格比较。
+  function syncWithoutStudyTime(db) {
+    const copy = syncSnapshot(db);
+    if (!copy) return copy;
+    delete copy.updatedAt;
+    if (copy.log) { delete copy.log.studyTime; delete copy.log.syncCounterV1; }
+    return copy;
+  }
+  function syncTimerDriftOnly(before, after) {
+    return !!before && !!after && syncEqual(syncWithoutStudyTime(before), syncWithoutStudyTime(after));
+  }
+  function syncPreserveElapsed(remote, before, after) {
+    const result = syncSnapshot(remote);
+    const oldTime = syncSafeMap(before && before.log && before.log.studyTime);
+    const newTime = syncSafeMap(after && after.log && after.log.studyTime);
+    Object.keys(newTime).forEach(function (day) {
+      const delta = Math.max(0, (Number(newTime[day]) || 0) - (Number(oldTime[day]) || 0));
+      if (!delta) return;
+      if (!result.log) result.log = {};
+      if (!result.log.studyTime) result.log.studyTime = {};
+      result.log.studyTime[day] = (Number(result.log.studyTime[day]) || 0) + delta;
+      result.updatedAt = Math.max(Date.now(), (Number(result.updatedAt) || 0) + 1);
+    });
+    syncCaptureChanges(result, remote);
+    return result;
+  }
+
   // —— 合并两侧 DB（纯函数，供单测）——
   // 卡片/错题：并集，同卡按上述规则选边；仅一侧存在的卡整卡采用。
-  // 日志：daily/studyTime/counts/detail 逐日（逐字段）取大——同时段两端学习时计数取 max 而非相加，
-  //       只影响统计展示精度，不影响任何学习数据；checkins 取「或」；mastery/metrics 取当日专注较长一侧。
-  // 自定义内容（custom/cardOverrides/customRel）：并集，冲突本地优先（低频，archive 兜底）。
+  // 日志：新增数据按设备增量合并，旧数据作为保守基线；checkins 取「或」，mastery/metrics 取当日专注较长一侧。
+  // 自定义内容：按时间标记合并编辑与删除；旧记录无时间标记时本地优先，archive 兜底。
   // 自测记录（log.quiz）：按 t 去重并集、升序、只留最新 200 条（同端同一场自测不重复；不推进 updatedAt）。
   // 设置：本地优先（正在使用的设备）。updatedAt/schemaVersion 取大。
   function mergeDb(local, remote) {
@@ -13668,7 +13992,7 @@ function bankDetailNode(q) {
       Object.keys(b).forEach(function (id) {
         if (!merged[id]) { merged[id] = b[id]; changed = true; return; } // 仅云端有 → 采用
         const before = merged[id];
-        merged[id] = mergeCard(merged[id], b[id], key === 'cards');
+        merged[id] = mergeCard(merged[id], b[id], true);
         if (merged[id] !== before) changed = true; // 采用了云端的较新版本
       });
       out[key] = merged;
@@ -13677,6 +14001,7 @@ function bankDetailNode(q) {
     ['custom', 'cardOverrides', 'customRel', 'bankNotes'].forEach(function (key) {
       out[key] = Object.assign({}, remote[key] || {}, local[key] || {});
     });
+    syncMergeRecordVersions(out, local, remote);
 
     const rlog = syncSafeMap(remote.log);
     const lg = Object.assign({}, rlog, syncSafeMap(local.log));
@@ -13709,6 +14034,7 @@ function bankDetailNode(q) {
       });
       lg.detail = m;
     })();
+    syncMergeCounters(syncSafeMap(local.log), rlog, lg);
     (function () { // checkins：取或
       const a = syncSafeMap(local.log && local.log.checkins), b = syncSafeMap(rlog && rlog.checkins);
       const m = Object.assign({}, b);
@@ -13805,27 +14131,45 @@ function bankDetailNode(q) {
     return !!cfg.enabled && syncConfigured();
   }
 
+  // Contents API 在同一分支上并发提交可能发生引用冲突；读请求并发，写请求排队。
+  let ghWriteChain = Promise.resolve();
   async function ghRequest(path, opts) {
     const cfg = syncCfg();
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
     const init = { method: (opts && opts.method) || 'GET', headers: headers };
     if (opts && opts.body) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
-    const resp = await fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + path, init);
-    if (resp.status === 404 && init.method === 'GET') return { notFound: true };
-    if (!resp.ok) {
-      let msg = 'HTTP ' + resp.status;
-      try { const j = await resp.json(); if (j && j.message) msg += '：' + j.message; } catch (e) {}
-      if (resp.status === 401) msg = 'Token 无效或过期（' + msg + '）';
-      if (resp.status === 403) msg = '无权限或触发限流（' + msg + '）';
-      throw new Error(msg);
-    }
-    return resp.json();
+    const perform = async function () {
+      const resp = await fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + path, init);
+      if (resp.status === 404 && init.method === 'GET') return { notFound: true };
+      if (!resp.ok) {
+        let msg = 'HTTP ' + resp.status;
+        try { const j = await resp.json(); if (j && j.message) msg += '：' + j.message; } catch (e) {}
+        if (resp.status === 401) msg = 'Token 无效或过期（' + msg + '）';
+        if (resp.status === 403) msg = '无权限或触发限流（' + msg + '）';
+        throw new Error(msg);
+      }
+      return resp.json();
+    };
+    if (init.method === 'GET') return perform();
+    const pending = ghWriteChain.then(perform);
+    ghWriteChain = pending.catch(function () {});
+    return pending;
   }
 
   async function ghGetJson(path) {
     const j = await ghRequest(path);
     if (j.notFound) return null;
+    // Contents 接口对超过 1 MB 的文件不内联内容。按不可变 blob SHA 读取，避免读取与版本号错配。
+    if (j.encoding === 'none' && j.sha) {
+      const cfg = syncCfg();
+      const headers = { 'Accept': 'application/vnd.github.raw+json' };
+      if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
+      const response = await fetch('https://api.github.com/repos/' + cfg.repo + '/git/blobs/' + encodeURIComponent(j.sha), { headers: headers });
+      if (!response.ok) throw new Error('读取大文件失败：HTTP ' + response.status);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return { sha: j.sha, data: syncIsGzipBytes(bytes) ? await syncGzipDecode(bytes) : JSON.parse(new TextDecoder().decode(bytes)) };
+    }
     if (j.encoding !== 'base64' || typeof j.content !== 'string') throw new Error('文件内容编码异常：' + path);
     // T180：按内容判断 gzip / 明文，两种云端文件都能读
     return { sha: j.sha, data: await syncDecodeContent(j.content) };
@@ -14359,6 +14703,7 @@ function bankDetailNode(q) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const remote = await ghGetJson(SYNC_DIR + '/data/' + sid + '.json');
+        if (sid === currentSubjectId) settleLocalSave();
         const local = syncSnapshot(syncLocalDb(sid));
         const localUp = (local && typeof local.updatedAt === 'number') ? local.updatedAt : 0;
         const remoteUp = (remote && remote.data && typeof remote.data.updatedAt === 'number') ? remote.data.updatedAt : 0;
@@ -14376,21 +14721,32 @@ function bankDetailNode(q) {
           return { action: 'pull', up: remoteUp, sha: remote.sha || '', archived: false };
         }
         if (!local && !remote) return { action: 'skip', up: 0, sha: '', archived: false };
-        const merged = mergeDb(local, remote.data);
-        const changedFromRemote = merged.__changedFromRemote === true;
+        let merged = mergeDb(local, remote.data);
+        let changedFromRemote = merged.__changedFromRemote === true;
         // 比较合并内容本身，不依赖时间戳差：较旧一侧也可能有另一侧独有的数据。
-        const changedForCloud = merged.__changedFromLocal === true
+        let changedForCloud = merged.__changedFromLocal === true
           || (localUp > seenUp && !syncEqual(local.settings || {}, remote.data.settings || {}));
-        const mergedUp = (typeof merged.updatedAt === 'number') ? merged.updatedAt : 0;
+        let mergedUp = (typeof merged.updatedAt === 'number') ? merged.updatedAt : 0;
         const cloudDiverged = remoteUp > seenUp || (remote.sha && remote.sha !== syncLastSha(sid));
         let action = 'skip';
         if (changedFromRemote) {
           if (cloudDiverged) { await ghPutJson(syncArchivePath(sid), local); archived = true; }
-          if (!syncEqual(syncLocalDb(sid), local)) {
-            lastErr = new Error('本机学习数据在同步期间发生变化'); continue;
+          if (sid === currentSubjectId) settleLocalSave();
+          const latest = syncSnapshot(syncLocalDb(sid));
+          if (!syncEqual(latest, local)) {
+            if (!syncTimerDriftOnly(local, latest)) {
+              lastErr = new Error('本机学习数据在同步期间发生变化'); continue;
+            }
+            merged = mergeDb(latest, remote.data);
+            changedFromRemote = merged.__changedFromRemote === true;
+            changedForCloud = merged.__changedFromLocal === true
+              || ((Number(latest.updatedAt) || 0) > seenUp && !syncEqual(latest.settings || {}, remote.data.settings || {}));
+            mergedUp = Number(merged.updatedAt) || 0;
           }
-          if (!syncWriteLocalDb(sid, merged)) throw new Error('本地写入失败（存储空间不足？）');
-          action = 'pull';
+          if (changedFromRemote) {
+            if (!syncWriteLocalDb(sid, merged)) throw new Error('本地写入失败（存储空间不足？）');
+            action = 'pull';
+          }
         }
         if (changedForCloud) {
           if (cloudDiverged) { await ghPutJson(syncArchivePath(sid), remote.data); archived = true; }
@@ -14413,6 +14769,12 @@ function bankDetailNode(q) {
   // 串行排队：启动同步/防抖推送/前台回归/手动按钮/完全上传下载可能重叠，同一设备同一时刻只跑一轮，
   // 否则两轮并发对同一文件 GET 相同 sha 后先后 PUT，后到的一方必收 409。
   let syncChain = Promise.resolve();
+  let syncProgressState = null;
+  function syncProgress(callback, label, done, total) {
+    syncProgressState = label ? { label: label, done: done || 0, total: total || 0 } : null;
+    if (typeof showSyncProgress === 'function') { try { showSyncProgress(syncProgressState); } catch (e) {} }
+    if (typeof callback === 'function') { try { callback(syncProgressState); } catch (e) {} }
+  }
   function runExclusive(fn) {
     if (typeof fetch === 'undefined') return Promise.reject(new Error('当前环境不支持网络请求'));
     const p = syncChain.then(function () {
@@ -14423,12 +14785,13 @@ function bankDetailNode(q) {
     syncChain = p.catch(function () {});
     return p;
   }
-  function runSync() {
-    return runExclusive(function () { return doRunSync(); });
+  function runSync(onProgress) {
+    return runExclusive(function () { return doRunSync(onProgress); }).finally(function () { syncProgress(onProgress, null); });
   }
 
-  async function doRunSync() {
+  async function doRunSync(onProgress) {
     settleLocalSave();
+    syncProgress(onProgress, '正在检查云端数据', 0, 0);
     const summary = { cloud: [], local: [], both: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
 
@@ -14452,7 +14815,12 @@ function bankDetailNode(q) {
     todo.forEach(function (sid) { todoSet[sid] = 1; });
     sids.forEach(function (sid) { if (!todoSet[sid]) summary.skipped.push(sid); });
 
-    const results = await mapLimit(todo, SYNC_CONCURRENCY, function (sid) { return syncSubject(sid); });
+    let done = 0; const total = todo.length + 2;
+    syncProgress(onProgress, '正在同步学科', done, total);
+    const results = await mapLimit(todo, SYNC_CONCURRENCY, async function (sid) {
+      try { return await syncSubject(sid); }
+      finally { done++; syncProgress(onProgress, '正在同步学科', done, total); }
+    });
     const shaMap = {};
     const needPrune = [];
     results.forEach(function (r, i) {
@@ -14485,6 +14853,7 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在整理同步结果', done, total);
     const cfg = syncCfg();
     cfg.lastSyncAt = Date.now();
     cfg.lastSyncSummary = { cloud: summary.cloud.length, local: summary.local.length, both: summary.both.length, failed: summary.failed.length };
@@ -14500,6 +14869,7 @@ function bankDetailNode(q) {
     }
     // 归档修剪：只对这一轮确实写了归档的学科跑，且 4 路并发（原来每科无条件 GET 一次目录）。
     await mapLimit(needPrune, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
+    syncProgress(onProgress, '同步处理完成', total, total);
     return summary;
   }
 
@@ -14513,6 +14883,7 @@ function bankDetailNode(q) {
     saveSyncCfg(cfg);
   }
   async function forceUploadSubject(sid) {
+    if (sid === currentSubjectId) settleLocalSave();
     const local = syncSnapshot(syncLocalDb(sid));
     if (!local) return { action: 'skip' };
     let lastErr = null;
@@ -14531,10 +14902,14 @@ function bankDetailNode(q) {
   async function forceDownloadSubject(sid) {
     const remote = await ghGetJson(SYNC_DIR + '/data/' + sid + '.json');
     if (!remote || !remote.data) return { action: 'skip' };
+    if (sid === currentSubjectId) settleLocalSave();
     const local = syncSnapshot(syncLocalDb(sid));
     if (local) await ghPutJson(syncArchivePath(sid), local);
-    if (!syncEqual(syncLocalDb(sid), local)) throw new Error('下载期间本机数据发生变化，请重试');
-    if (!syncWriteLocalDb(sid, remote.data)) throw new Error('本地写入失败（存储空间不足？）');
+    if (sid === currentSubjectId) settleLocalSave();
+    const latest = syncSnapshot(syncLocalDb(sid));
+    if (!syncEqual(latest, local) && !syncTimerDriftOnly(local, latest)) throw new Error('下载期间本机数据发生变化，请重试');
+    const downloaded = syncTimerDriftOnly(local, latest) ? syncPreserveElapsed(remote.data, local, latest) : remote.data;
+    if (!syncWriteLocalDb(sid, downloaded)) throw new Error('本地写入失败（存储空间不足？）');
     syncSetLastUp(sid, Number(remote.data.updatedAt) || 0);
     if (remote.sha) syncSetLastSha({ [sid]: remote.sha });
     return { action: 'download' };
@@ -14571,11 +14946,16 @@ function bankDetailNode(q) {
 
   // —— 单向全覆盖（危险操作，跳过 mergeDb；与合并式「立即同步」并存）——
   // 完全上传：本机 → 云端（单向覆盖）。返回 { ok, skipped, failed }
-  async function doForceUploadAll() {
+  async function doForceUploadAll(onProgress) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    const results = await mapLimit(sids, SYNC_CONCURRENCY, function (sid) { return forceUploadSubject(sid); });
+    let done = 0; const total = sids.length + 2;
+    syncProgress(onProgress, '正在上传学科', done, total);
+    const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
+      try { return await forceUploadSubject(sid); }
+      finally { done++; syncProgress(onProgress, '正在上传学科', done, total); }
+    });
     results.forEach(function (r, i) {
       if (!r.ok) { summary.failed.push(sids[i] + '：' + (r.error && r.error.message ? r.error.message : '未知错误')); return; }
       if (r.value.action === 'upload') summary.ok.push(sids[i]);
@@ -14588,19 +14968,26 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('upload', summary);
     // 完全上传每科都会写归档，只对成功且非 _act 的学科修剪，4 路并发
     const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
+    syncProgress(onProgress, '上传处理完成', total, total);
     return summary;
   }
 
   // 完全下载：云端 → 本机（单向覆盖）。返回 { ok, skipped, failed }
-  async function doForceDownloadAll() {
+  async function doForceDownloadAll(onProgress) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    const results = await mapLimit(sids, SYNC_CONCURRENCY, function (sid) { return forceDownloadSubject(sid); });
+    let done = 0; const total = sids.length + 2;
+    syncProgress(onProgress, '正在下载学科', done, total);
+    const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
+      try { return await forceDownloadSubject(sid); }
+      finally { done++; syncProgress(onProgress, '正在下载学科', done, total); }
+    });
     results.forEach(function (r, i) {
       if (!r.ok) { summary.failed.push(sids[i] + '：' + (r.error && r.error.message ? r.error.message : '未知错误')); return; }
       if (r.value.action === 'download') summary.ok.push(sids[i]);
@@ -14613,6 +15000,7 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('download', summary);
     // 当前学科被云端覆盖：重载内存 DB、重建学习队列并刷新界面（与 doRunSync 一致，串行收尾）
     if (summary.ok.indexOf(currentSubjectId) !== -1) {
@@ -14623,14 +15011,15 @@ function bankDetailNode(q) {
     }
     const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
+    syncProgress(onProgress, '下载处理完成', total, total);
     return summary;
   }
 
-  function forceUploadAll() {
-    return runExclusive(function () { return doForceUploadAll(); });
+  function forceUploadAll(onProgress) {
+    return runExclusive(function () { return doForceUploadAll(onProgress); }).finally(function () { syncProgress(onProgress, null); });
   }
-  function forceDownloadAll() {
-    return runExclusive(function () { return doForceDownloadAll(); });
+  function forceDownloadAll(onProgress) {
+    return runExclusive(function () { return doForceDownloadAll(onProgress); }).finally(function () { syncProgress(onProgress, null); });
   }
 
   // —— 自动同步调度 ——
@@ -22854,42 +23243,66 @@ function bankDetailNode(q) {
   // 解锁文案包含条件、时间、趣味说明与深链（go → 习惯/专注/学习）。
   // hint 描述可核对的条件。
   const MILESTONE_DEFS = [
-    { id: 'mile_v2_garden', title: '花园不只一棵', kind: 'habit',
+    { id: 'mile_v3_garden', title: '种田流，启动', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 2) && mileAtLeast(s, 'habit', 'totalDone', 12); },
       hint: '习惯树有 2 个节点，累计完成 12 次', meaning: '两棵苗都在营业，浇水壶终于有了排班。', go: 'actHabit' },
-    { id: 'mile_v2_habit_return', title: '老朋友又见面', kind: 'habit',
+    { id: 'mile_v3_habit_return', title: '存档读取成功', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'maxDoneCount', 10) && mileAtLeast(s, 'habit', 'oldestTreeDays', 14); },
       hint: '某节点完成 10 次，树中有节点已存在 14 天', meaning: '不是每天都要见面，能再次回来就很好。', go: 'actHabit' },
-    { id: 'mile_v2_garden_routes', title: '跨区浇水', kind: 'habit',
+    { id: 'mile_v3_garden_routes', title: '多线程浇水', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'tagCount', 2) && mileAtLeast(s, 'habit', 'totalDone', 20); },
       hint: '树中覆盖 2 个分组或标签，累计完成 20 次', meaning: '生活地图解锁了不止一条支线。', go: 'actHabit' },
-    { id: 'mile_v2_scout', title: '侦察兵转正啦', kind: 'focus',
+    { id: 'mile_v3_scout', title: '我只是来侦查的', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'scoutPromoted', 1) && mileAtLeast(s, 'focus', 'totalUnits', 2); },
       hint: '至少 1 个侦查单元转正，累计 2 个专注单元', meaning: '本来只是来看看，结果顺手把正事办了。', go: 'actFocus' },
-    { id: 'mile_v2_succession', title: '这一棒交给你', kind: 'focus',
+    { id: 'mile_v3_succession', title: '薪火相传，进度不丢', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'successionCount', 1) && mileAtLeast(s, 'focus', 'mainWorkCount', 5); },
       hint: '存在继承链，且主链或精锐链计数达到 5', meaning: '接力棒没有消失在沙发缝里。', go: 'actFocus' },
-    { id: 'mile_v2_precedent', title: '本庭记录在案', kind: 'focus',
+    { id: 'mile_v3_precedent', title: '异议！记录在案', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'precedents', 1) && mileAtLeast(s, 'focus', 'totalUnits', 5); },
       hint: '记录 1 条判例，累计 5 个专注单元', meaning: '经验写进案卷，下次的你少走一步弯路。', go: 'actFocus' },
-    { id: 'mile_v2_focus_types', title: '工作台三件套', kind: 'focus',
+    { id: 'mile_v3_focus_types', title: '工具人竟是我自己', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'typeCount', 3) && mileAtLeast(s, 'focus', 'totalUnits', 6); },
       hint: '专注单元覆盖 3 种非侦查类型，累计 6 个单元', meaning: '工具箱打开了：原来专注还有不同口味。', go: 'actFocus' },
-    { id: 'mile_v2_subjects', title: '知识串门', kind: 'learn',
+    { id: 'mile_v3_subjects', title: '跨服聊天', kind: 'learn',
       rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 3) && mileAtLeast(s, 'learn', 'totalReviews', 60); },
       hint: '3 个学科开始学习，累计学习记录 60 次', meaning: '隔壁学科来借个思路，顺便留下了名片。', go: 'learn' },
-    { id: 'mile_v2_due', title: '收件箱喝口水', kind: 'learn',
+    { id: 'mile_v3_due', title: '今日副本暂时通关', kind: 'learn',
       rule: function (s) { return mileFlag(s, 'learn', 'anyCleared') && mileAtLeast(s, 'learn', 'totalReviews', 25); },
       hint: '累计学习记录 25 次，且一个已学学科当前无到期卡片', meaning: '待复习暂时清静了，休息一下也算正经安排。', go: 'learn' },
-    { id: 'mile_v2_bridge', title: '左右脑联机', kind: 'learn',
+    { id: 'mile_v3_bridge', title: '知识与行动握手成功', kind: 'learn',
       rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 2) && mileAtLeast(s, 'focus', 'totalUnits', 5) && mileAtLeast(s, 'learn', 'totalReviews', 30); },
       hint: '2 科开始学习、累计 30 次学习记录及 5 个专注单元', meaning: '记忆与行动成功握手，网络状态良好。', go: 'learn' },
-    { id: 'mile_v2_three_lanes', title: '三线都在线', kind: 'focus',
+    { id: 'mile_v3_three_lanes', title: '三人组队，不用等奶', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'habit', 'totalDone', 8) && mileAtLeast(s, 'focus', 'totalUnits', 4) && mileAtLeast(s, 'learn', 'totalReviews', 20); },
       hint: '习惯完成 8 次、4 个专注单元、20 次学习记录', meaning: '习惯、行动和记忆组了个队，队名暂时叫今天也不错。', go: 'actFocus' },
-    { id: 'mile_v2_long_route', title: '地图还有续集', kind: 'habit',
+    { id: 'mile_v3_long_route', title: '这个存档还在更新', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'oldestTreeDays', 30) && mileAtLeast(s, 'habit', 'totalDone', 20) && mileAtLeast(s, 'learn', 'subjectsStarted', 2); },
-      hint: '树中有节点存在 30 天、习惯累计完成 20 次、2 科开始学习', meaning: '一段路走出了分叉，也走出了新的风景。', go: 'actHabit' }
+      hint: '树中有节点存在 30 天、习惯累计完成 20 次、2 科开始学习', meaning: '一段路走出了分叉，也走出了新的风景。', go: 'actHabit' },
+    { id: 'mile_v3_engine', title: '发动机暖好了', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'perfectUnits', 3) && mileAtLeast(s, 'focus', 'typeCount', 2); },
+      hint: '完成度达到 100% 的单元有 3 个，涉及 2 类专注单元', meaning: '不是永动机，休息也是补给站。', go: 'actFocus' },
+    { id: 'mile_v3_expedition', title: '勇者接受了支线', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'scoutPromoted', 1) && mileAtLeast(s, 'focus', 'precedents', 1); },
+      hint: '侦查单元转正，并记录至少 1 条判例', meaning: '先探路，再留下攻略，后来者有福了。', go: 'actFocus' },
+    { id: 'mile_v3_forest', title: '森林不是一天长成的', kind: 'habit',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 3) && mileAtLeast(s, 'habit', 'midInternalize', 2); },
+      hint: '习惯树有 3 个节点，其中 2 个节点内化度达到 50%', meaning: '树苗们决定抱团营业。', go: 'actHabit' },
+    { id: 'mile_v3_alchemist', title: '炼金术：把行动变日常', kind: 'habit',
+      rule: function (s) { return mileRuleHabitFull(s) && mileAtLeast(s, 'habit', 'totalDone', 15); },
+      hint: '至少一个习惯内化度达到 100%，累计完成 15 次', meaning: '原料是一次次实践，配方没有速成秘药。', go: 'actHabit' },
+    { id: 'mile_v3_librarian', title: '图书馆的跨界借阅证', kind: 'learn',
+      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 4) && mileAtLeast(s, 'learn', 'subjectsCleared', 2); },
+      hint: '4 个学科已开始学习，其中 2 个已学学科当前无到期卡片', meaning: '分类架之间悄悄修了一座桥。', go: 'learn' },
+    { id: 'mile_v3_comeback', title: '重新连接，继续游戏', kind: 'learn',
+      rule: function (s) { return mileAtLeast(s, 'learn', 'reviewStreak', 3) && mileAtLeast(s, 'habit', 'maxDoneCount', 5); },
+      hint: '连续 3 天有评分记录，某个习惯完成至少 5 次', meaning: '旅程允许暂停，回来时进度依旧作数。', go: 'learn' },
+    { id: 'mile_v3_allclear', title: '今天的怪先打到这里', kind: 'learn',
+      rule: function (s) { return mileFlag(s, 'learn', 'allClearToday') && mileAtLeast(s, 'learn', 'subjectsStarted', 2); },
+      hint: '今日有学习记录、各科到期卡片和到期错题暂时清空，且已有 2 科开始学习', meaning: '安全区已开启，去喝水吧。', go: 'learn' },
+    { id: 'mile_v3_exam', title: '写给出发前夜的你', kind: 'learn',
+      rule: function () { return false; },
+      hint: '打开 Athena 留下的考研前夜来信', meaning: '一张专属于这段旅程的纪念票。', go: 'learn' }
   ];
 
   function mileFindDef(id) {
@@ -22936,8 +23349,9 @@ function bankDetailNode(q) {
   function mileNormalizeHit(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const defId = String(raw.defId == null ? '' : raw.defId);
-    // 历史定义不再展示，但保留已有记录与用户备注供备份和同步。
-    if (!/^mile_[a-z0-9_]{1,100}$/i.test(defId)) return null;
+    // 用户授权清除旧成就；保留未知的新版本记录，避免旧客户端同步时删除未来的成就。
+    const generation = /^mile_v([0-9]+)_[a-z0-9_]{1,100}$/i.exec(defId);
+    if (!generation || Number(generation[1]) < 3) return null;
     const at = Number(raw.at) || 0;
     if (!at) return null;
     return {
@@ -22967,6 +23381,9 @@ function bankDetailNode(q) {
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(MILE_KEY)); } catch (e) {}
     const st = mileNormalize(raw);
+    if (raw && JSON.stringify(raw) !== JSON.stringify(st)) {
+      try { localStorage.setItem(MILE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
     if (typeof window !== 'undefined') window.__mileData = st;
     return st;
   }
@@ -23253,6 +23670,7 @@ function bankDetailNode(q) {
       currentModule = 'act';
       currentView = 'actHabit';
     } else if (view === 'mile') {
+      currentModule = 'cards';
       currentView = 'mile';
     } else {
       currentModule = 'act';
@@ -23279,6 +23697,15 @@ function bankDetailNode(q) {
     return card;
   }
 
+  function mileOpenExamGift() {
+    const cur = mileLoad();
+    const record = mileRecordNew(cur.hits, ['mile_v3_exam'], Date.now());
+    if (record.created.length) mileSave({ hits: record.hits });
+    const message = '这封信写在 2026 年 12 月 18 日。\n\n你已经走了很远。明天的题目，一题一题来；准考证和身份证，出门前记得再看一眼。\n\n不管结果怎样，这段努力都算数。祝你从容，也祝你考完好好睡一觉。\n\n—— Athena';
+    if (typeof alert === 'function') alert(message);
+    mileGo('mile');
+  }
+
   function mileLockedCard(def) {
     const card = el('div', 'mile-card mile-locked');
     const head = el('div', 'mile-card-head');
@@ -23288,6 +23715,12 @@ function bankDetailNode(q) {
     card.appendChild(head);
     card.appendChild(el('div', 'mile-cond', '条件 · ' + def.hint));
     card.appendChild(el('div', 'muted mile-meaning', def.meaning));
+    if (def.id === 'mile_v3_exam') {
+      const gift = el('button', 'btn small', '打开来信');
+      gift.type = 'button';
+      gift.addEventListener('click', mileOpenExamGift);
+      card.appendChild(gift);
+    }
     return card;
   }
 
@@ -25320,7 +25753,9 @@ function bankDetailNode(q) {
         break;
       }
       case 'exportdevice':
-        exportDeviceBackup().catch(function (err) { toast(err.message || '备份导出失败'); });
+        if (typeof deviceBackupProgress === 'function') deviceBackupProgress('正在准备完整备份…');
+        exportDeviceBackup().catch(function (err) { toast(err.message || '备份导出失败'); })
+          .finally(function () { if (typeof deviceBackupProgress === 'function') deviceBackupProgress(null); });
         break;
       case 'importdevice':
         pickJsonFile(function (text) {
@@ -25328,7 +25763,9 @@ function bankDetailNode(q) {
         });
         break;
       case 'backupbefore':
-        downloadDeviceRecoveryBackup().catch(function (err) { toast(err.message || '无法下载恢复前副本'); });
+        if (typeof deviceBackupProgress === 'function') deviceBackupProgress('正在读取恢复前副本…');
+        downloadDeviceRecoveryBackup().catch(function (err) { toast(err.message || '无法下载恢复前副本'); })
+          .finally(function () { if (typeof deviceBackupProgress === 'function') deviceBackupProgress(null); });
         break;
       case 'resetall':
         if (confirm('确定要清空全部学习进度吗？（知识卡与错题的记忆安排、统计一并归零，便于重新测试）')) {
@@ -25367,6 +25804,11 @@ function bankDetailNode(q) {
         //  ③ 只注销当前 scope 的一个 registration：有多个 worker / 多 scope 时清不干净。
         // 顺序固定为：注销全部 registration → 清空全部 CacheStorage → 带一次性参数硬跳转。
         toast('正在清除缓存并重新加载…');
+        const cacheStatus = el('div', 'app-loading', '正在清除缓存并重新加载…');
+        cacheStatus.setAttribute('role', 'status');
+        const cacheProgress = el('progress', 'wait-progress'); cacheProgress.setAttribute('aria-label', '清除缓存中');
+        cacheStatus.appendChild(cacheProgress);
+        const cacheApp = document.getElementById('app'); if (cacheApp) cacheApp.prepend(cacheStatus);
         // 记下清之前的版本：落地后如果版本没变，说明这次更新没成功（PWA 冻结 / HTTP 缓存），
         // 应当明确告诉用户去手动重开，而不是让他自己怀疑按钮坏了。
         try { sessionStorage.setItem('athena_clear_from', (typeof VERSION !== 'undefined') ? VERSION : ''); } catch (e) {}
@@ -25760,6 +26202,12 @@ function bankDetailNode(q) {
     resetSessionState(); // 清除上一个学科的队列、筛选和临时状态
     currentModule = nextModule;
     currentView = nextView;
+    const app = document.getElementById('app');
+    if (app) {
+      const loading = el('div', 'app-loading', '正在切换学科…'); loading.setAttribute('role', 'status');
+      const progress = el('progress', 'wait-progress'); progress.setAttribute('aria-label', '正在切换学科');
+      loading.appendChild(progress); app.replaceChildren(loading);
+    }
     loadDBAsync().then(function (loaded) {
       // 期间若再次切科则丢弃过期结果；期间的主动导航不能被加载完成的回调覆盖。
       if (!loaded || currentSubjectId !== target) return;

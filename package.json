@@ -1,6 +1,6 @@
 {
   "name": "athena",
-  "version": "2.7.0-alpha.4",
+  "version": "2.7.0",
   "private": true,
   "description": "Athena —— 考研知识点记忆应用（FSRS-6，纯静态 PWA，零 npm 依赖）",
   "type": "module",

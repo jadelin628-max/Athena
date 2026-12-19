@@ -9,7 +9,7 @@ globalThis.localStorage = {
   setItem: (k, v) => { store[k] = String(v); },
   removeItem: (k) => { delete store[k]; }
 };
-const { b64encodeUtf8, b64decodeUtf8, b64encodeBytes, b64decodeBytes, syncIsGzipBytes, syncEncodeContent, syncDecodeContent, mapLimit, syncNeedFetch, syncPutSha, mergeDb, mergeActModule, mergeNodesByIdUpdatedAt, mergeMileHits, actModuleLocalPayload, actModuleWriteLocal, syncConfigured, syncReady, saveSyncCfg } = await import('../src/sync.mjs');
+const { b64encodeUtf8, b64decodeUtf8, b64encodeBytes, b64decodeBytes, syncIsGzipBytes, syncEncodeContent, syncDecodeContent, syncCaptureChanges, mapLimit, syncNeedFetch, syncPutSha, mergeDb, mergeActModule, mergeNodesByIdUpdatedAt, mergeMileHits, actModuleLocalPayload, actModuleWriteLocal, syncConfigured, syncReady, saveSyncCfg } = await import('../src/sync.mjs');
 // 里程碑键与归一化口径来自 mile.mjs（形状契约对拍：sync 的合并结果必须能被 mileNormalize 原样接受）
 const { MILE_KEY, mileNormalize } = await import('../src/mile.mjs');
 
@@ -366,16 +366,16 @@ test('actModuleLocalPayload：payload 含 mile 字段（形状照 mileNormalize 
   assert.deepEqual(actModuleLocalPayload().mile, { hits: [] });   // 老用户本机何时无里程碑数据
 
   store[MILE_KEY] = JSON.stringify({ hits: [
-    { id: 'milehit_900_mile_focus_10', defId: 'mile_focus_10', at: 900, note: '本机' },
-    { defId: 'mile_learn_clear3', at: 300, note: '' },
+    { id: 'milehit_900_mile_v3_scout', defId: 'mile_v3_scout', at: 900, note: '本机' },
+    { defId: 'mile_v3_due', at: 300, note: '' },
     { defId: 'mile_habit_full', at: 0 },
     null
   ] });
   const payload = actModuleLocalPayload();
   assert.ok(payload.mile && Array.isArray(payload.mile.hits));
-  assert.deepEqual(payload.mile.hits.map((h) => h.defId), ['mile_learn_clear3', 'mile_focus_10']);
+  assert.deepEqual(payload.mile.hits.map((h) => h.defId), ['mile_v3_due', 'mile_v3_scout']);
   assert.deepEqual(payload.mile.hits.map((h) => h.at), [300, 900]);          // 按 at 升序
-  assert.equal(payload.mile.hits[0].id, 'milehit_300_mile_learn_clear3');    // 缺 id 按既有口径补
+  assert.equal(payload.mile.hits[0].id, 'milehit_300_mile_v3_due');    // 缺 id 按既有口径补
   assert.equal(payload.mile.hits[1].note, '本机');
   assert.deepEqual(mileNormalize(payload.mile), payload.mile);               // 形状契约：mileNormalize 原样接受
   assert.ok(Number(payload.updatedAt) > 0);
@@ -835,4 +835,87 @@ test('旧版无笔记时间戳时不会因另一侧较新的评分抹掉笔记',
   assert.equal(mergeDb(b,a).cards.c.notes,'本机笔记');
   b.cards.c.notes='云端笔记';
   assert.equal(mergeDb(a,b).cards.c.notes,'本机笔记','同时间戳冲突时本地优先');
+});
+
+
+test('逐设备统计并集可重复合并，撤销不会被另一个设备的旧快照复活', () => {
+  const day = '2026-12-18';
+  const original = { cards: {}, wrongs: {}, settings: {}, log: { daily: { [day]: 5 }, studyTime: { [day]: 100 }, counts: { [day]: { n: 5 } }, detail: { [day]: { card: 5 } } } };
+  const a = structuredClone(original), b = structuredClone(original);
+  store.athena_sync_device_v1 = 'device-a';
+  a.log.daily[day] += 2; a.log.studyTime[day] += 20; a.log.counts[day].n += 2; a.log.detail[day].card += 2;
+  syncCaptureChanges(a, original);
+  store.athena_sync_device_v1 = 'device-b';
+  b.log.daily[day] += 3; b.log.studyTime[day] += 30; b.log.counts[day].n += 3; b.log.detail[day].card += 3;
+  syncCaptureChanges(b, original);
+  let merged = mergeDb(a, b);
+  assert.equal(merged.log.daily[day], 10);
+  assert.equal(merged.log.studyTime[day], 150);
+  assert.equal(merged.log.counts[day].n, 10);
+  assert.equal(merged.log.detail[day].card, 10);
+  merged = mergeDb(merged, b);
+  assert.equal(merged.log.daily[day], 10, '重复同步不重复计数');
+  const beforeUndo = structuredClone(merged);
+  store.athena_sync_device_v1 = 'device-a';
+  merged.log.daily[day]--; merged.log.counts[day].n--; merged.log.detail[day].card--;
+  syncCaptureChanges(merged, beforeUndo);
+  const afterUndo = mergeDb(merged, b);
+  assert.equal(afterUndo.log.daily[day], 9);
+  assert.equal(afterUndo.log.counts[day].n, 9);
+  assert.equal(afterUndo.log.detail[day].card, 9);
+  const legacyEdited = structuredClone(a);
+  legacyEdited.log.daily[day] += 3; // 旧客户端保留元数据但只增加旧式总数
+  const repaired = mergeDb(legacyEdited, b);
+  assert.equal(repaired.log.daily[day], 13);
+  assert.equal(mergeDb(repaired, b).log.daily[day], 13);
+  const cleared = structuredClone(afterUndo);
+  cleared.log = {};
+  syncCaptureChanges(cleared, afterUndo);
+  const afterClear = mergeDb(cleared, afterUndo);
+  assert.equal(afterClear.log.daily[day], 0, '清空后的旧快照不能重新加上已记录的设备增量');
+  assert.equal(afterClear.log.studyTime[day], 0);
+});
+
+test('首次记录增量只追踪发生变化的统计，历史逐卡记录不重复写入基线', () => {
+  const detail={};
+  for (let i=0;i<1000;i++) detail['card-'+i]=1;
+  const previous={cards:{},wrongs:{},settings:{},log:{daily:{'2026-12-17':1000,'2026-12-18':4},detail:{'2026-12-17':detail}}};
+  const next=structuredClone(previous);
+  next.log.daily['2026-12-18']++;
+  syncCaptureChanges(next,previous);
+  assert.equal(Object.keys(next.log.syncCounterV1.base).length,1);
+  const result=mergeDb(next,previous);
+  assert.equal(result.log.daily['2026-12-18'],5);
+  assert.equal(result.log.daily['2026-12-17'],1000);
+  assert.equal(Object.keys(result.log.detail['2026-12-17']).length,1000);
+  assert.equal(Object.keys(result.log.syncCounterV1.base).length,1);
+});
+
+test('删除错题和卡片覆盖后，与旧快照同步不会复活；之后重新编辑可以保留', () => {
+  const original = { cards:{}, settings:{}, log:{}, wrongs:{ w:{q:'题目', lastR:10} }, cardOverrides:{ c:{front:'修改'} } };
+  const local = structuredClone(original), stale = structuredClone(original);
+  delete local.wrongs.w; delete local.cardOverrides.c;
+  syncCaptureChanges(local, original);
+  let merged = mergeDb(local, stale);
+  assert.equal(merged.wrongs.w, undefined);
+  assert.equal(merged.cardOverrides.c, undefined);
+  merged = mergeDb(merged, stale);
+  assert.equal(merged.wrongs.w, undefined);
+  const beforeEdit = structuredClone(merged);
+  merged.cardOverrides.c = { front:'重新编辑' };
+  syncCaptureChanges(merged, beforeEdit);
+  assert.equal(mergeDb(merged, stale).cardOverrides.c.front, '重新编辑');
+});
+
+test('错题笔记与评分各选较新版本，带版本的题库批注按更新时间合并', () => {
+  const local={cards:{},settings:{},log:{},wrongs:{w:{q:'题',lastR:10,notes:'新的笔记',noteUpd:30}},bankNotes:{q:'旧批注'},syncRecordsV1:{writes:{bankNotes:{q:20}},deletes:{}}};
+  const remote={cards:{},settings:{},log:{},wrongs:{w:{q:'题',lastR:40,notes:'旧笔记',noteUpd:10}},bankNotes:{q:'新批注'},syncRecordsV1:{writes:{bankNotes:{q:50}},deletes:{}}};
+  const m=mergeDb(local,remote);
+  assert.equal(m.wrongs.w.lastR,40);
+  assert.equal(m.wrongs.w.notes,'新的笔记');
+  assert.equal(m.wrongs.w.noteUpd,30);
+  assert.equal(m.bankNotes.q,'新批注');
+  const legacy=mergeDb({cards:{},settings:{},log:{},wrongs:{w:{lastR:1,notes:'旧设备的笔记'}}},
+    {cards:{},settings:{},log:{},wrongs:{w:{lastR:2,notes:''}}});
+  assert.equal(legacy.wrongs.w.notes,'旧设备的笔记');
 });

@@ -339,7 +339,14 @@
     if (milestone && !(milestone.defId === 'mile_learn_allclear' && (totalDue || totalWrong))) {
       const b = el('button', 'today-milestone'); b.type = 'button';
       b.appendChild(el('span', null, milestone.tag)); b.appendChild(el('strong', null, milestone.text));
-      b.addEventListener('click', function () { if (typeof mileGo === 'function') mileGo(milestone.go || 'mile'); }); aside.appendChild(b);
+      b.addEventListener('click', function () { if (typeof mileGo === 'function') mileGo('mile'); }); aside.appendChild(b);
+    }
+    const giftWindow = Date.now() >= Date.parse('2026-12-18T00:00:00+08:00') && Date.now() < Date.parse('2026-12-21T00:00:00+08:00');
+    if (giftWindow && typeof mileLoad === 'function' && !mileLoad().hits.some(function (h) { return h.defId === 'mile_v3_exam'; })) {
+      const gift = el('button', 'today-exam-gift', '✦  给出发前夜的你');
+      gift.type = 'button';
+      gift.addEventListener('click', mileOpenExamGift);
+      aside.appendChild(gift);
     }
     const tools = el('section', 'today-side-section today-tools'); tools.appendChild(el('h3', null, '学习工具'));
     [['pencil', '自测', 'quiz'], ['bank', '题库', 'bank']].forEach(function (item) {

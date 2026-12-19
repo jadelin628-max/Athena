@@ -1274,7 +1274,7 @@ test('五组下拉的选项口径：题型按库内频次降序、知识点按�
   const freq = B.bankTypeFrequency('stats');
   for (let i = 0; i < freq.length; i++) {
     assert.equal(tOpts[i + 1].value, freq[i].key, '题型选项应按频次降序排列');
-    assert.equal(tOpts[i + 1].label, freq[i].name + ' ' + B.bankStars(freq[i].stars) + ' ' + freq[i].count + ' 题');
+    assert.equal(tOpts[i + 1].label, freq[i].name + ' ' + B.bankStars(freq[i].stars));
   }
   assert.ok(tOpts[1].label.indexOf(B.bankStars(freq[0].stars)) >= 0, '题型选项应带频率星级与题数');
   assert.equal(B.bankTypeOptions('focus').length, 1, '三科之外只给「全部题型」');
@@ -2202,22 +2202,21 @@ test('T225 数三概率统计真题只挂统计科卡片（跨科标签），数
   assert.deepEqual(bad, [], '这些概率题的知识点未挂到统计科：' + bad.slice(0, 6).join(' / '));
 });
 
-test('出现频率筛选与排序使用当前学科的实际题型频次', () => {
+test('出现频率按星级精确筛选，排序只比较星级', () => {
   resetBankFilter();
   const rows = B.bankFilteredQuestions();
-  const threshold = Math.max(...rows.map(q => q.typeCount));
-  setBankFilter("bankFrequency = '" + threshold + "'; bankSort = 'frequency'; bankSortDir = 'desc';");
+  const level = Math.max(...rows.map(q => q.typeStars));
+  setBankFilter("bankFrequency = '" + level + "'; bankSort = 'frequency'; bankSortDir = 'desc';");
   const filtered = B.bankFilteredQuestions();
   assert.ok(filtered.length > 0);
-  assert.ok(filtered.every(q => q.typeCount >= threshold));
-  assert.ok(filtered.every((q, i) => !i || filtered[i - 1].typeCount >= q.typeCount));
+  assert.ok(filtered.every(q => q.typeStars === level));
   const choices=Array.from(B.bankFrequencyOptions('math3'));
-  assert.equal(choices[1].value,String(threshold));
-  assert.match(choices[1].label,/题（.+%）/);
+  assert.ok(choices.some(choice => choice.value === String(level)));
+  assert.ok(choices.slice(1).every(choice => !/题|%/.test(choice.label)));
   assert.equal(new Set(choices.map(x=>x.value)).size,choices.length);
-  assert.equal(filtered.length, rows.filter(q => q.typeCount >= threshold).length);
-  setBankFilter("bankSortDir = 'asc';");
+  assert.equal(filtered.length, rows.filter(q => q.typeStars === level).length);
+  setBankFilter("bankFrequency = 'all'; bankSortDir = 'asc';");
   const ascending = B.bankFilteredQuestions();
-  assert.ok(ascending.every((q, i) => !i || ascending[i - 1].typeCount <= q.typeCount));
+  assert.ok(ascending.every((q, i) => !i || ascending[i - 1].typeStars <= q.typeStars));
   resetBankFilter();
 });

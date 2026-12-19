@@ -297,10 +297,14 @@ test('性能：整科新卡池（econ 337 卡 / 231 前置边）分层排序够�
   prereqOrder(ids, relOf, NOTHING_LEARNED); // 预热
   const rounds = 50;
   const t0 = process.hrtime.bigint();
+  const cpu0 = process.cpuUsage();
   for (let i = 0; i < rounds; i++) prereqOrder(ids, relOf, NOTHING_LEARNED);
-  const ms = Number(process.hrtime.bigint() - t0) / 1e6 / rounds;
-  console.log('[perf] econ 全池 ' + ids.length + ' 卡 avg=' + ms.toFixed(3) + 'ms/call');
-  assert.ok(ms < 5, '单次应远小于 5ms，实测 ' + ms.toFixed(3) + 'ms');
+  const wallMs = Number(process.hrtime.bigint() - t0) / 1e6 / rounds;
+  const cpu = process.cpuUsage(cpu0);
+  const cpuMs = (cpu.user + cpu.system) / 1000 / rounds;
+  console.log('[perf] econ 全池 ' + ids.length + ' 卡 CPU=' + cpuMs.toFixed(3) + 'ms/call，墙钟=' + wallMs.toFixed(3) + 'ms/call');
+  // 共享 CI 或并行浏览器测试可能抢占进程；用进程 CPU 时间衡量算法开销，仍保留原 5ms 的性能界限。
+  assert.ok(cpuMs < 5, '单次 CPU 开销应小于 5ms，实测 ' + cpuMs.toFixed(3) + 'ms');
 });
 
 // ---------- 接线：纯函数块被 buildSession 真正用上 ----------

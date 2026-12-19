@@ -18,3 +18,7 @@ header a{display:inline-block;white-space:nowrap}.bank-editor th:first-child{wid
 [data-theme="dark"] input:focus-visible,[data-theme="dark"] select:focus-visible,[data-theme="dark"] textarea:focus-visible,[data-theme="dark"] button:focus-visible,[data-theme="dark"] a:focus-visible{outline-color:#94b8f5}
 .editor-importance{display:block;min-height:42px;padding:9px 10px;border:1px solid #d4dce8;border-radius:9px;background:#f7f8fb;color:#5f687a}
 [data-theme="dark"] .editor-importance{background:#212632;border-color:#333a48;color:#abb4c5}
+
+.editor-wait { max-width: 1200px; margin: 0 auto; padding: 8px 20px; color: var(--muted, #68738a); font-size: 13px; }
+.editor-wait[hidden] { display: none; }
+.editor-wait progress { width: 140px; height: 6px; accent-color: var(--accent, #5366d8); vertical-align: middle; }

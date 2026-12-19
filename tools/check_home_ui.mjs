@@ -146,6 +146,12 @@ async function main(){
       ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'"),'旧网址 '+query+' 仍进入新界面');
     }
     await cdp.send('Page.navigate',{url});await poll("!location.search&&!!(window.__homeCheck&&document.querySelector('.today-workspace'))");
+    await cdp.evalExpr("localStorage.setItem('athena_mile_v1',JSON.stringify({hits:[{defId:'mile_v3_garden',at:123,note:''}]}));delete window.__mileData;window.__homeCheck.home()");
+    await click('.today-milestone');
+    ok(await cdp.evalExpr("window.__homeCheck.info().view==='mile'&&!!document.querySelector('.mile-wrap')"),'首页成就可直达里程碑');
+    await cdp.evalExpr("window.alert=(text)=>window.__examGiftText=text;[...document.querySelectorAll('.mile-locked button')].find(b=>b.textContent==='打开来信').click()");
+    ok(await cdp.evalExpr("window.__examGiftText.includes('2026 年 12 月 18 日')&&JSON.parse(localStorage.getItem('athena_mile_v1')).hits.some(h=>h.defId==='mile_v3_exam')"),'考研来信可解锁专属成就');
+    await cdp.evalExpr('window.__homeCheck.home()');
     await cdp.evalExpr("window.__homeCheck.seed('wrong')");
     ok(await cdp.evalExpr("document.querySelector('.home-hero-summary').textContent.includes("+JSON.stringify(LINEAR ? '错题待重做 1 道' : '错题待重做 1 张')+")&&!document.querySelector('.home-all-clear')"),'只有错题到期时显示任务且不误报完成');
     ok(await cdp.evalExpr(primaryContrast)>=4.5,'浅色主按钮文字对比度达 4.5:1');

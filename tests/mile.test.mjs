@@ -73,41 +73,42 @@ test('mileConsecutiveStreak 接受对象 map', () => {
 test('空记录不触发；组合条件逐项达到边界才触发', () => {
   assert.deepEqual(evaluateMilestones({}), []);
   assert.deepEqual(evaluateMilestones(null), []);
-  assert.ok(!evaluateMilestones(snap({habit:{treeCount:2,totalDone:11}})).includes('mile_v2_garden'));
-  assert.ok(!evaluateMilestones(snap({habit:{treeCount:1,totalDone:12}})).includes('mile_v2_garden'));
-  assert.ok(evaluateMilestones(snap({habit:{treeCount:2,totalDone:12}})).includes('mile_v2_garden'));
-  assert.ok(!evaluateMilestones(snap({focus:{scoutPromoted:1,totalUnits:1}})).includes('mile_v2_scout'));
-  assert.ok(evaluateMilestones(snap({focus:{scoutPromoted:1,totalUnits:2}})).includes('mile_v2_scout'));
-  assert.ok(!evaluateMilestones(snap({habit:{totalDone:8},focus:{totalUnits:4},learn:{totalReviews:19}})).includes('mile_v2_three_lanes'));
-  assert.ok(evaluateMilestones(snap({habit:{totalDone:8},focus:{totalUnits:4},learn:{totalReviews:20}})).includes('mile_v2_three_lanes'));
+  assert.ok(!evaluateMilestones(snap({habit:{treeCount:2,totalDone:11}})).includes('mile_v3_garden'));
+  assert.ok(!evaluateMilestones(snap({habit:{treeCount:1,totalDone:12}})).includes('mile_v3_garden'));
+  assert.ok(evaluateMilestones(snap({habit:{treeCount:2,totalDone:12}})).includes('mile_v3_garden'));
+  assert.ok(!evaluateMilestones(snap({focus:{scoutPromoted:1,totalUnits:1}})).includes('mile_v3_scout'));
+  assert.ok(evaluateMilestones(snap({focus:{scoutPromoted:1,totalUnits:2}})).includes('mile_v3_scout'));
+  assert.ok(!evaluateMilestones(snap({habit:{totalDone:8},focus:{totalUnits:4},learn:{totalReviews:19}})).includes('mile_v3_three_lanes'));
+  assert.ok(evaluateMilestones(snap({habit:{totalDone:8},focus:{totalUnits:4},learn:{totalReviews:20}})).includes('mile_v3_three_lanes'));
 });
-test('每个定义有唯一的名称和可核对的条件，满条件可以解锁全部', () => {
+test('每个定义有唯一名称和可核对的条件，专属纪念通过打开来信解锁', () => {
   const met = evaluateMilestones(fullSnap());
-  assert.equal(met.length, MILESTONE_DEFS.length);
+  assert.equal(met.length, MILESTONE_DEFS.length - 1);
+  assert.ok(!met.includes('mile_v3_exam'));
   assert.ok(MILESTONE_DEFS.length >= 10 && MILESTONE_DEFS.length < 30);
   assert.equal(new Set(MILESTONE_DEFS.map(d=>d.id)).size, MILESTONE_DEFS.length);
   assert.equal(new Set(MILESTONE_DEFS.map(d=>d.title)).size, MILESTONE_DEFS.length);
-  assert.ok(MILESTONE_DEFS.every(d=>d.id.startsWith('mile_v2_')));
+  assert.ok(MILESTONE_DEFS.every(d=>d.id.startsWith('mile_v3_')));
 });
 
 // ---------------- Hit 记录（纯函数） ----------------
 
 test('mileRecordNew：幂等，不重复记同一 defId', () => {
   const t = 1770000000000;
-  const r1 = mileRecordNew([], ['mile_v2_garden', 'mile_v2_scout'], t);
+  const r1 = mileRecordNew([], ['mile_v3_garden', 'mile_v3_scout'], t);
   assert.equal(r1.created.length, 2);
   assert.equal(r1.hits.length, 2);
-  assert.equal(r1.hits[0].defId, 'mile_v2_garden');
+  assert.equal(r1.hits[0].defId, 'mile_v3_garden');
   assert.ok(r1.hits[0].id && r1.hits[0].at === t);
 
-  const r2 = mileRecordNew(r1.hits, ['mile_v2_garden', 'mile_v2_scout', 'mile_v2_due'], t + 1000);
+  const r2 = mileRecordNew(r1.hits, ['mile_v3_garden', 'mile_v3_scout', 'mile_v3_due'], t + 1000);
   assert.equal(r2.created.length, 1);
-  assert.equal(r2.created[0].defId, 'mile_v2_due');
+  assert.equal(r2.created[0].defId, 'mile_v3_due');
   assert.equal(r2.hits.length, 3);
 });
 
 test('mileRecordNew：忽略未知 defId', () => {
-  const r = mileRecordNew([], ['no_such', 'mile_v2_garden'], 1);
+  const r = mileRecordNew([], ['no_such', 'mile_v3_garden'], 1);
   assert.equal(r.created.length, 1);
   assert.equal(r.hits.length, 1);
 });
@@ -117,24 +118,27 @@ test('mileRecordNew：忽略未知 defId', () => {
 test('mileNormalize：去重、排序、丢弃未知/坏 Hit', () => {
   const st = mileNormalize({
     hits: [
-      { id: 'b', defId: 'mile_v2_scout', at: 200, note: 'x' },
-      { id: 'a', defId: 'mile_v2_garden', at: 100 },
-      { defId: 'mile_v2_garden', at: 300 },
+      { id: 'b', defId: 'mile_v3_scout', at: 200, note: 'x' },
+      { id: 'a', defId: 'mile_v3_garden', at: 100 },
+      { defId: 'mile_v3_garden', at: 300 },
       { defId: 'ghost', at: 50 },
-      { defId: 'mile_v2_due' },
+      { defId: 'mile_v3_due' },
       null
     ]
   });
   assert.equal(st.hits.length, 2);
-  assert.equal(st.hits[0].defId, 'mile_v2_garden');
-  assert.equal(st.hits[1].defId, 'mile_v2_scout');
+  assert.equal(st.hits[0].defId, 'mile_v3_garden');
+  assert.equal(st.hits[1].defId, 'mile_v3_scout');
   assert.equal(st.hits[1].note, 'x');
 });
 
 test('mileNormalizeHit：合法 Hit 保留 note', () => {
-  const h = mileNormalizeHit({ defId: 'mile_learn_streak7', at: 9, note: '备注' });
-  assert.equal(h.defId, 'mile_learn_streak7');
+  const h = mileNormalizeHit({ defId: 'mile_v3_garden', at: 9, note: '备注' });
+  assert.equal(h.defId, 'mile_v3_garden');
   assert.equal(h.note, '备注');
+  assert.equal(mileNormalizeHit({ defId: 'mile_learn_streak7', at: 9 }), null);
+  assert.equal(mileNormalizeHit({ defId: 'mile_v2_garden', at: 9 }), null);
+  assert.equal(mileNormalizeHit({ defId: 'mile_v4_future', at: 9 }).defId, 'mile_v4_future');
   assert.equal(mileNormalizeHit({ defId: 'x', at: 1 }), null);
   assert.equal(mileNormalizeHit(null), null);
 });
@@ -172,10 +176,9 @@ test('mileFmtTime：有时间戳时可读', () => {
   assert.equal(mileFmtTime(0), '');
 });
 
-test('新定义可查找，历史命中保留但不作为新成就展示', () => {
-  assert.ok(mileFindDef('mile_v2_garden'));
+test('新定义可查找，已授权清除的历史命中不会重新进入成就库', () => {
+  assert.ok(mileFindDef('mile_v3_garden'));
   assert.equal(mileFindDef('mile_habit_full'), null);
   const legacy = mileNormalize({hits:[{defId:'mile_habit_full', at: 42, note:'旧备注'}]});
-  assert.equal(legacy.hits[0].note, '旧备注');
-  assert.equal(legacy.hits[0].defId, 'mile_habit_full');
+  assert.equal(legacy.hits.length, 0);
 });

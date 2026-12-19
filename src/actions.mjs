@@ -409,7 +409,9 @@
         break;
       }
       case 'exportdevice':
-        exportDeviceBackup().catch(function (err) { toast(err.message || '备份导出失败'); });
+        if (typeof deviceBackupProgress === 'function') deviceBackupProgress('正在准备完整备份…');
+        exportDeviceBackup().catch(function (err) { toast(err.message || '备份导出失败'); })
+          .finally(function () { if (typeof deviceBackupProgress === 'function') deviceBackupProgress(null); });
         break;
       case 'importdevice':
         pickJsonFile(function (text) {
@@ -417,7 +419,9 @@
         });
         break;
       case 'backupbefore':
-        downloadDeviceRecoveryBackup().catch(function (err) { toast(err.message || '无法下载恢复前副本'); });
+        if (typeof deviceBackupProgress === 'function') deviceBackupProgress('正在读取恢复前副本…');
+        downloadDeviceRecoveryBackup().catch(function (err) { toast(err.message || '无法下载恢复前副本'); })
+          .finally(function () { if (typeof deviceBackupProgress === 'function') deviceBackupProgress(null); });
         break;
       case 'resetall':
         if (confirm('确定要清空全部学习进度吗？（知识卡与错题的记忆安排、统计一并归零，便于重新测试）')) {
@@ -456,6 +460,11 @@
         //  ③ 只注销当前 scope 的一个 registration：有多个 worker / 多 scope 时清不干净。
         // 顺序固定为：注销全部 registration → 清空全部 CacheStorage → 带一次性参数硬跳转。
         toast('正在清除缓存并重新加载…');
+        const cacheStatus = el('div', 'app-loading', '正在清除缓存并重新加载…');
+        cacheStatus.setAttribute('role', 'status');
+        const cacheProgress = el('progress', 'wait-progress'); cacheProgress.setAttribute('aria-label', '清除缓存中');
+        cacheStatus.appendChild(cacheProgress);
+        const cacheApp = document.getElementById('app'); if (cacheApp) cacheApp.prepend(cacheStatus);
         // 记下清之前的版本：落地后如果版本没变，说明这次更新没成功（PWA 冻结 / HTTP 缓存），
         // 应当明确告诉用户去手动重开，而不是让他自己怀疑按钮坏了。
         try { sessionStorage.setItem('athena_clear_from', (typeof VERSION !== 'undefined') ? VERSION : ''); } catch (e) {}
@@ -849,6 +858,12 @@
     resetSessionState(); // 清除上一个学科的队列、筛选和临时状态
     currentModule = nextModule;
     currentView = nextView;
+    const app = document.getElementById('app');
+    if (app) {
+      const loading = el('div', 'app-loading', '正在切换学科…'); loading.setAttribute('role', 'status');
+      const progress = el('progress', 'wait-progress'); progress.setAttribute('aria-label', '正在切换学科');
+      loading.appendChild(progress); app.replaceChildren(loading);
+    }
     loadDBAsync().then(function (loaded) {
       // 期间若再次切科则丢弃过期结果；期间的主动导航不能被加载完成的回调覆盖。
       if (!loaded || currentSubjectId !== target) return;

@@ -126,6 +126,7 @@
       out.linkedMastery = (w.linkedMastery === 0) ? 0 : 1;
       if (typeof w.errType === 'string') out.errType = w.errType;
       if (typeof w.notes === 'string') out.notes = w.notes;
+      if (typeof w.noteUpd === 'number' && isFinite(w.noteUpd)) out.noteUpd = w.noteUpd;
       if (Array.isArray(w.hist)) out.hist = w.hist.map(function (h) { return { t: h.t, m: h.m }; });
       if (w.state === 'new' || w.state === 'learning' || w.state === 'relearning' || w.state === 'review') out.state = w.state;
     }
@@ -715,13 +716,21 @@
   let saveFlushScheduled = false;
   let saveKeepTimestamp = false; // 本次落盘是否保留原 updatedAt（加载时的规范化回写不算数据修改）
   let idbBackupTimer = null;
+  let syncCaptureBaseline = null;
   function flushSave() {
     if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
     if (!DB || !saveDirty) return; // 无待写内容：不落盘、不刷新时间戳（纯刷新页面不应冒充数据修改）
     saveDirty = false;
     saveFlushScheduled = false;
-    if (!saveKeepTimestamp) DB.updatedAt = Math.max(Date.now(), (Number(DB.updatedAt) || 0) + 1); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
+    const normalizeOnly = saveKeepTimestamp;
+    if (!normalizeOnly) DB.updatedAt = Math.max(Date.now(), (Number(DB.updatedAt) || 0) + 1); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
     saveKeepTimestamp = false;
+    if (!normalizeOnly && typeof syncCaptureChanges === 'function') {
+      let previous = syncCaptureBaseline;
+      if (!previous) { try { previous = JSON.parse(localStorage.getItem(dbKey())); } catch (e) {} }
+      try { syncCaptureChanges(DB, previous); } catch (e) { console.warn('同步元数据记录失败，学习数据仍会保存', e); }
+    }
+    syncCaptureBaseline = null;
     let json = null;
     try { json = JSON.stringify(DB); } catch (e) { warnStorageFailure(); return; }
     try {
@@ -863,6 +872,9 @@
       // 自测记录（v2.1.0 起）：合法记录逐字段保留（含 byCat/weak/queued/diff/mastery 等嵌套字段），
       // 非法元素单独丢弃、只留最新 200 条（此前整块不在白名单里 → 导出→导入静默丢自测历史）
       fresh.log.quiz = storeQuizRecords(payload.log.quiz);
+      if (payload.log.syncCounterV1 && typeof payload.log.syncCounterV1 === 'object' && !Array.isArray(payload.log.syncCounterV1)) {
+        fresh.log.syncCounterV1 = JSON.parse(JSON.stringify(payload.log.syncCounterV1));
+      }
     }
     if (payload.wrongs && typeof payload.wrongs === 'object') {
       Object.keys(payload.wrongs).forEach(function (wid) {
@@ -896,7 +908,12 @@
         }
       });
     }
+    if (payload.syncRecordsV1 && typeof payload.syncRecordsV1 === 'object' && !Array.isArray(payload.syncRecordsV1)) {
+      fresh.syncRecordsV1 = JSON.parse(JSON.stringify(payload.syncRecordsV1));
+    }
     DB = fresh;
+    // 导入本身是已有快照而非本机新产生的学习事件；导入后的新增修改仍正常捕获。
+    syncCaptureBaseline = JSON.parse(JSON.stringify(fresh));
     refreshData();
     saveDB();
   }

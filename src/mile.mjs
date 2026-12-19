@@ -79,42 +79,66 @@
   // 解锁文案包含条件、时间、趣味说明与深链（go → 习惯/专注/学习）。
   // hint 描述可核对的条件。
   const MILESTONE_DEFS = [
-    { id: 'mile_v2_garden', title: '花园不只一棵', kind: 'habit',
+    { id: 'mile_v3_garden', title: '种田流，启动', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 2) && mileAtLeast(s, 'habit', 'totalDone', 12); },
       hint: '习惯树有 2 个节点，累计完成 12 次', meaning: '两棵苗都在营业，浇水壶终于有了排班。', go: 'actHabit' },
-    { id: 'mile_v2_habit_return', title: '老朋友又见面', kind: 'habit',
+    { id: 'mile_v3_habit_return', title: '存档读取成功', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'maxDoneCount', 10) && mileAtLeast(s, 'habit', 'oldestTreeDays', 14); },
       hint: '某节点完成 10 次，树中有节点已存在 14 天', meaning: '不是每天都要见面，能再次回来就很好。', go: 'actHabit' },
-    { id: 'mile_v2_garden_routes', title: '跨区浇水', kind: 'habit',
+    { id: 'mile_v3_garden_routes', title: '多线程浇水', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'tagCount', 2) && mileAtLeast(s, 'habit', 'totalDone', 20); },
       hint: '树中覆盖 2 个分组或标签，累计完成 20 次', meaning: '生活地图解锁了不止一条支线。', go: 'actHabit' },
-    { id: 'mile_v2_scout', title: '侦察兵转正啦', kind: 'focus',
+    { id: 'mile_v3_scout', title: '我只是来侦查的', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'scoutPromoted', 1) && mileAtLeast(s, 'focus', 'totalUnits', 2); },
       hint: '至少 1 个侦查单元转正，累计 2 个专注单元', meaning: '本来只是来看看，结果顺手把正事办了。', go: 'actFocus' },
-    { id: 'mile_v2_succession', title: '这一棒交给你', kind: 'focus',
+    { id: 'mile_v3_succession', title: '薪火相传，进度不丢', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'successionCount', 1) && mileAtLeast(s, 'focus', 'mainWorkCount', 5); },
       hint: '存在继承链，且主链或精锐链计数达到 5', meaning: '接力棒没有消失在沙发缝里。', go: 'actFocus' },
-    { id: 'mile_v2_precedent', title: '本庭记录在案', kind: 'focus',
+    { id: 'mile_v3_precedent', title: '异议！记录在案', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'precedents', 1) && mileAtLeast(s, 'focus', 'totalUnits', 5); },
       hint: '记录 1 条判例，累计 5 个专注单元', meaning: '经验写进案卷，下次的你少走一步弯路。', go: 'actFocus' },
-    { id: 'mile_v2_focus_types', title: '工作台三件套', kind: 'focus',
+    { id: 'mile_v3_focus_types', title: '工具人竟是我自己', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'focus', 'typeCount', 3) && mileAtLeast(s, 'focus', 'totalUnits', 6); },
       hint: '专注单元覆盖 3 种非侦查类型，累计 6 个单元', meaning: '工具箱打开了：原来专注还有不同口味。', go: 'actFocus' },
-    { id: 'mile_v2_subjects', title: '知识串门', kind: 'learn',
+    { id: 'mile_v3_subjects', title: '跨服聊天', kind: 'learn',
       rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 3) && mileAtLeast(s, 'learn', 'totalReviews', 60); },
       hint: '3 个学科开始学习，累计学习记录 60 次', meaning: '隔壁学科来借个思路，顺便留下了名片。', go: 'learn' },
-    { id: 'mile_v2_due', title: '收件箱喝口水', kind: 'learn',
+    { id: 'mile_v3_due', title: '今日副本暂时通关', kind: 'learn',
       rule: function (s) { return mileFlag(s, 'learn', 'anyCleared') && mileAtLeast(s, 'learn', 'totalReviews', 25); },
       hint: '累计学习记录 25 次，且一个已学学科当前无到期卡片', meaning: '待复习暂时清静了，休息一下也算正经安排。', go: 'learn' },
-    { id: 'mile_v2_bridge', title: '左右脑联机', kind: 'learn',
+    { id: 'mile_v3_bridge', title: '知识与行动握手成功', kind: 'learn',
       rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 2) && mileAtLeast(s, 'focus', 'totalUnits', 5) && mileAtLeast(s, 'learn', 'totalReviews', 30); },
       hint: '2 科开始学习、累计 30 次学习记录及 5 个专注单元', meaning: '记忆与行动成功握手，网络状态良好。', go: 'learn' },
-    { id: 'mile_v2_three_lanes', title: '三线都在线', kind: 'focus',
+    { id: 'mile_v3_three_lanes', title: '三人组队，不用等奶', kind: 'focus',
       rule: function (s) { return mileAtLeast(s, 'habit', 'totalDone', 8) && mileAtLeast(s, 'focus', 'totalUnits', 4) && mileAtLeast(s, 'learn', 'totalReviews', 20); },
       hint: '习惯完成 8 次、4 个专注单元、20 次学习记录', meaning: '习惯、行动和记忆组了个队，队名暂时叫今天也不错。', go: 'actFocus' },
-    { id: 'mile_v2_long_route', title: '地图还有续集', kind: 'habit',
+    { id: 'mile_v3_long_route', title: '这个存档还在更新', kind: 'habit',
       rule: function (s) { return mileAtLeast(s, 'habit', 'oldestTreeDays', 30) && mileAtLeast(s, 'habit', 'totalDone', 20) && mileAtLeast(s, 'learn', 'subjectsStarted', 2); },
-      hint: '树中有节点存在 30 天、习惯累计完成 20 次、2 科开始学习', meaning: '一段路走出了分叉，也走出了新的风景。', go: 'actHabit' }
+      hint: '树中有节点存在 30 天、习惯累计完成 20 次、2 科开始学习', meaning: '一段路走出了分叉，也走出了新的风景。', go: 'actHabit' },
+    { id: 'mile_v3_engine', title: '发动机暖好了', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'perfectUnits', 3) && mileAtLeast(s, 'focus', 'typeCount', 2); },
+      hint: '完成度达到 100% 的单元有 3 个，涉及 2 类专注单元', meaning: '不是永动机，休息也是补给站。', go: 'actFocus' },
+    { id: 'mile_v3_expedition', title: '勇者接受了支线', kind: 'focus',
+      rule: function (s) { return mileAtLeast(s, 'focus', 'scoutPromoted', 1) && mileAtLeast(s, 'focus', 'precedents', 1); },
+      hint: '侦查单元转正，并记录至少 1 条判例', meaning: '先探路，再留下攻略，后来者有福了。', go: 'actFocus' },
+    { id: 'mile_v3_forest', title: '森林不是一天长成的', kind: 'habit',
+      rule: function (s) { return mileAtLeast(s, 'habit', 'treeCount', 3) && mileAtLeast(s, 'habit', 'midInternalize', 2); },
+      hint: '习惯树有 3 个节点，其中 2 个节点内化度达到 50%', meaning: '树苗们决定抱团营业。', go: 'actHabit' },
+    { id: 'mile_v3_alchemist', title: '炼金术：把行动变日常', kind: 'habit',
+      rule: function (s) { return mileRuleHabitFull(s) && mileAtLeast(s, 'habit', 'totalDone', 15); },
+      hint: '至少一个习惯内化度达到 100%，累计完成 15 次', meaning: '原料是一次次实践，配方没有速成秘药。', go: 'actHabit' },
+    { id: 'mile_v3_librarian', title: '图书馆的跨界借阅证', kind: 'learn',
+      rule: function (s) { return mileAtLeast(s, 'learn', 'subjectsStarted', 4) && mileAtLeast(s, 'learn', 'subjectsCleared', 2); },
+      hint: '4 个学科已开始学习，其中 2 个已学学科当前无到期卡片', meaning: '分类架之间悄悄修了一座桥。', go: 'learn' },
+    { id: 'mile_v3_comeback', title: '重新连接，继续游戏', kind: 'learn',
+      rule: function (s) { return mileAtLeast(s, 'learn', 'reviewStreak', 3) && mileAtLeast(s, 'habit', 'maxDoneCount', 5); },
+      hint: '连续 3 天有评分记录，某个习惯完成至少 5 次', meaning: '旅程允许暂停，回来时进度依旧作数。', go: 'learn' },
+    { id: 'mile_v3_allclear', title: '今天的怪先打到这里', kind: 'learn',
+      rule: function (s) { return mileFlag(s, 'learn', 'allClearToday') && mileAtLeast(s, 'learn', 'subjectsStarted', 2); },
+      hint: '今日有学习记录、各科到期卡片和到期错题暂时清空，且已有 2 科开始学习', meaning: '安全区已开启，去喝水吧。', go: 'learn' },
+    { id: 'mile_v3_exam', title: '写给出发前夜的你', kind: 'learn',
+      rule: function () { return false; },
+      hint: '打开 Athena 留下的考研前夜来信', meaning: '一张专属于这段旅程的纪念票。', go: 'learn' }
   ];
 
   function mileFindDef(id) {
@@ -161,8 +185,9 @@
   function mileNormalizeHit(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const defId = String(raw.defId == null ? '' : raw.defId);
-    // 历史定义不再展示，但保留已有记录与用户备注供备份和同步。
-    if (!/^mile_[a-z0-9_]{1,100}$/i.test(defId)) return null;
+    // 用户授权清除旧成就；保留未知的新版本记录，避免旧客户端同步时删除未来的成就。
+    const generation = /^mile_v([0-9]+)_[a-z0-9_]{1,100}$/i.exec(defId);
+    if (!generation || Number(generation[1]) < 3) return null;
     const at = Number(raw.at) || 0;
     if (!at) return null;
     return {
@@ -192,6 +217,9 @@
     let raw = null;
     try { raw = JSON.parse(localStorage.getItem(MILE_KEY)); } catch (e) {}
     const st = mileNormalize(raw);
+    if (raw && JSON.stringify(raw) !== JSON.stringify(st)) {
+      try { localStorage.setItem(MILE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
     if (typeof window !== 'undefined') window.__mileData = st;
     return st;
   }
@@ -478,6 +506,7 @@
       currentModule = 'act';
       currentView = 'actHabit';
     } else if (view === 'mile') {
+      currentModule = 'cards';
       currentView = 'mile';
     } else {
       currentModule = 'act';
@@ -504,6 +533,15 @@
     return card;
   }
 
+  function mileOpenExamGift() {
+    const cur = mileLoad();
+    const record = mileRecordNew(cur.hits, ['mile_v3_exam'], Date.now());
+    if (record.created.length) mileSave({ hits: record.hits });
+    const message = '这封信写在 2026 年 12 月 18 日。\n\n你已经走了很远。明天的题目，一题一题来；准考证和身份证，出门前记得再看一眼。\n\n不管结果怎样，这段努力都算数。祝你从容，也祝你考完好好睡一觉。\n\n—— Athena';
+    if (typeof alert === 'function') alert(message);
+    mileGo('mile');
+  }
+
   function mileLockedCard(def) {
     const card = el('div', 'mile-card mile-locked');
     const head = el('div', 'mile-card-head');
@@ -513,6 +551,12 @@
     card.appendChild(head);
     card.appendChild(el('div', 'mile-cond', '条件 · ' + def.hint));
     card.appendChild(el('div', 'muted mile-meaning', def.meaning));
+    if (def.id === 'mile_v3_exam') {
+      const gift = el('button', 'btn small', '打开来信');
+      gift.type = 'button';
+      gift.addEventListener('click', mileOpenExamGift);
+      card.appendChild(gift);
+    }
     return card;
   }
 

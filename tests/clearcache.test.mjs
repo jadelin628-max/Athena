@@ -15,7 +15,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = fs.readFileSync(path.join(ROOT, 'src', 'actions.mjs'), 'utf8');
 
 const start = SRC.indexOf("case 'clearcache':");
-const BLOCK = start < 0 ? '' : SRC.slice(start, start + 2600);
+const end = start < 0 ? null : /\r?\n        break;\r?\n      \}/.exec(SRC.slice(start));
+const BLOCK = !end ? '' : SRC.slice(start, start + end.index);
 
 test('清缓存分支存在，且按「注销 → 清缓存 → 跳转」串联', () => {
   assert.ok(start > 0, '找不到 clearcache 分支');

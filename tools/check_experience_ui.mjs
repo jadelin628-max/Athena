@@ -291,7 +291,7 @@ async function main(){
   await click('[data-bank-facet="frequency"]');
   const frequencyThreshold=await cdp.evalExpr("document.querySelector('[data-bank-menu=frequency] [role=option]:nth-child(3)').getAttribute('data-value')");
   await click('[data-bank-menu="frequency"] [role="option"]:nth-child(3)');
-  ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=frequency]').getAttribute('data-arg')")==='frequency='+frequencyThreshold,'题库可按实际题型题数筛选');
+  ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=frequency]').getAttribute('data-arg')")==='frequency='+frequencyThreshold,'题库可按出现频率星级筛选');
   await click('[data-action="bankReset"]');
   ok(await cdp.evalExpr("document.querySelector('[data-bank-facet=type]').getAttribute('data-arg')==='type=all'"),'重置后筛选恢复');
   await cdp.evalExpr("document.body.classList.add('immersive');document.querySelector('[data-bank-facet=type]').focus()");await key('ArrowDown');

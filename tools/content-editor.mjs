@@ -159,15 +159,19 @@ export function createEditor(base = root) {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (!/^127\.0\.0\.1:\d+$/.test(req.headers.host || '')) return reply(403, {error:'仅限本机访问'});
-      if (req.method === 'GET' && url.pathname === '/health') {
+      if ((req.method === 'GET' || req.method === 'OPTIONS') && url.pathname === '/health') {
         const origin = req.headers.origin || '';
         if (origin) {
           let parsed; try { parsed = new URL(origin); } catch { return reply(403, {error:'来源无效'}); }
-          if (parsed.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(parsed.hostname)) return reply(403, {error:'仅限本机页面查询'});
+          const local = parsed.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(parsed.hostname);
+          const official = origin === 'https://jadelin628-max.github.io';
+          if (!local && !official) return reply(403, {error:'来源无权查询'});
           res.setHeader('Access-Control-Allow-Origin', origin);
           res.setHeader('Vary', 'Origin');
+          if (req.headers['access-control-request-private-network'] === 'true') res.setHeader('Access-Control-Allow-Private-Network', 'true');
         }
-        return reply(200, { service:'athena-content-editor', ready:true });
+        if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Methods':'GET, OPTIONS' }); return res.end(); }
+        return reply(200, { service:'athena-content-editor', ready:true, workspace:editorWorkspaceId(base) });
       }
       if (req.method === 'GET' && url.pathname === '/open') {
         if (req.headers['sec-fetch-mode'] !== 'navigate' || req.headers['sec-fetch-dest'] !== 'document') return reply(403,{error:'请在浏览器中打开'});
@@ -205,6 +209,9 @@ export function createEditor(base = root) {
     } catch (error) { reply(400, { error: error.message }); }
   });
   return { server, token };
+}
+export function editorWorkspaceId(base) {
+  return crypto.createHash('sha256').update(path.resolve(base)).digest('hex').slice(0, 16);
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { server, token } = createEditor();

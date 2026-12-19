@@ -57,6 +57,17 @@ function startServer() {
       this.settings();
     },
     settings(){currentModule='cards';currentView='settings';renderSettings._tab='data';renderApp();},
+    syncStorageCheck(){
+      const day='2026-12-18';
+      DB.log.daily={[day]:5}; DB.wrongs.temporary={q:'测试',state:'new'};
+      saveDB(); flushSave();
+      DB.log.daily[day]=7; delete DB.wrongs.temporary;
+      saveDB(); flushSave();
+      const d=JSON.parse(localStorage.getItem(dbKey()));
+      const key=JSON.stringify(['daily',day,'']);
+      const count=Object.values(d.log.syncCounterV1.devices).reduce((n,v)=>n+(v.plus[key]||0),0);
+      return {daily:d.log.daily[day], count, deleted:!!d.syncRecordsV1.deletes.wrongs.temporary};
+    },
     async mutate(){
       window.__backupCardId=window.__backupCardId||Object.keys(DB.cards).find(id=>DB.cards[id].reps>0);
       DB.cards[window.__backupCardId].reps=99;saveDB();flushSave();await prepareStoreForBackup();await idbSet(dbKey(),DB);
@@ -151,7 +162,10 @@ async function main(){
     const load=async()=>{await cdp.send('Page.navigate',{url});await poll("!!(window.__backupCheck&&document.querySelector('.home-wrap'))");};
     const click=async selector=>{ok(await cdp.evalExpr(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});if(!b)return false;b.click();return true;})()`),'点击 '+selector);};
     const info=()=>cdp.evalExpr('window.__backupCheck.info()');
-    await load();await cdp.evalExpr('window.__backupCheck.seed()');await click('[data-action="exportdevice"]');
+    await load();await cdp.evalExpr('window.__backupCheck.seed()');
+    const syncStorage=await cdp.evalExpr('window.__backupCheck.syncStorageCheck()');
+    ok(syncStorage.daily===7&&syncStorage.count===7&&syncStorage.deleted,'真实落盘捕获逐设备统计与错题删除标记');
+    await cdp.evalExpr('window.__backupCheck.seed()');await click('[data-action="exportdevice"]');
     await poll('!!window.__backupExport');const exported=await cdp.evalExpr('window.__backupExport');const payload=exported.payload;
     ok(payload.format==='athena-device-backup'&&exported.name.includes('完整备份'),'完整备份使用独立格式与明确文件名');
     ok(!JSON.stringify(payload).includes('fixture-token-excluded')&&!payload.storage.athena_sync,'同步凭据不进入文件');

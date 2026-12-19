@@ -311,6 +311,8 @@ function previewDeviceBackup(text) {
   dialog.appendChild(backupSummaryTable(plan.summary, current));
   dialog.appendChild(el('p', 'muted', '恢复前会保留本机副本；完成后逐项核对。同步账号配置保留，自动同步暂停，核对后可在设置中继续同步。'));
   const message = el('p', 'backup-result'); message.setAttribute('role', 'status'); dialog.appendChild(message);
+  const progress = el('progress', 'wait-progress'); progress.max = 3; progress.value = 0; progress.hidden = true;
+  progress.setAttribute('aria-label', '恢复备份进度'); dialog.appendChild(progress);
   const actions = el('div', 'backup-actions');
   const cancel = el('button', 'btn', '取消'); cancel.id = 'backup-cancel';
   const confirm = el('button', 'btn primary', '确认恢复'); confirm.id = 'backup-confirm';
@@ -321,19 +323,23 @@ function previewDeviceBackup(text) {
   dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
   confirm.addEventListener('click', async function () {
     if (busy) return;
-    busy = true; confirm.disabled = true; cancel.disabled = true; message.textContent = '正在建立恢复前副本并核对数据…';
+    busy = true; confirm.disabled = true; cancel.disabled = true; progress.hidden = false; progress.value = 0; message.textContent = '正在等待同步结束…';
     deviceBackupLocked = true;
     try {
       if (typeof waitForSyncIdle === 'function') await waitForSyncIdle();
+      progress.value = 1; message.textContent = '正在准备恢复前副本…';
       if (typeof settleStudyTime === 'function') settleStudyTime();
       if (typeof flushSave === 'function') flushSave();
       if (typeof prepareStoreForBackup === 'function') await prepareStoreForBackup();
+      progress.value = 2; message.textContent = '正在恢复并核对数据…';
       if (typeof focusReminderClear === 'function') focusReminderClear();
       deviceBackupWriting = true;
       await applyDeviceBackup(parsed, localStorage, deviceBackupMirror(), ids, currentSubjectId);
+      progress.value = 3;
       message.textContent = '恢复已完成并核对，正在重新载入…';
       location.reload();
     } catch (e) {
+      progress.hidden = true;
       message.textContent = e.message || '恢复失败';
       if (e.recoveryPending) {
         cancel.textContent = '重新载入并回退'; cancel.disabled = false;

@@ -120,16 +120,231 @@
   function syncDbContent(db) {
     const d = db || {};
     return { cards: d.cards || {}, wrongs: d.wrongs || {}, custom: d.custom || {},
-      cardOverrides: d.cardOverrides || {}, customRel: d.customRel || {}, bankNotes: d.bankNotes || {}, log: d.log || {} };
+      cardOverrides: d.cardOverrides || {}, customRel: d.customRel || {}, bankNotes: d.bankNotes || {},
+      syncRecordsV1: d.syncRecordsV1 || {}, log: d.log || {} };
   }
   function syncRevlogKey(e) { return [e.t || 0, e.cid || '', e.r || 0].join('|'); }
   function syncSnapshot(value) { return value == null ? null : JSON.parse(JSON.stringify(value)); }
 
+  const SYNC_COUNTER_FIELDS = ['daily', 'studyTime', 'counts', 'detail'];
+  const SYNC_RECORD_FIELDS = ['wrongs', 'custom', 'cardOverrides', 'customRel', 'bankNotes'];
+  let syncDeviceFallback = '';
+  function syncDeviceId() {
+    try {
+      let id = localStorage.getItem('athena_sync_device_v1');
+      if (!id) {
+        id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem('athena_sync_device_v1', id);
+      }
+      return id;
+    } catch (e) {
+      if (!syncDeviceFallback) syncDeviceFallback = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      return syncDeviceFallback;
+    }
+  }
+  function syncCounterFlat(log) {
+    const out = {};
+    SYNC_COUNTER_FIELDS.forEach(function (kind) {
+      const days = syncSafeMap(log && log[kind]);
+      Object.keys(days).forEach(function (day) {
+        const nested = kind === 'counts' || kind === 'detail';
+        const values = nested ? syncSafeMap(days[day]) : { '': days[day] };
+        Object.keys(values).forEach(function (field) {
+          const v = Number(values[field]);
+          if (Number.isFinite(v) && v >= 0) out[JSON.stringify([kind, day, field])] = v;
+        });
+      });
+    });
+    return out;
+  }
+  function syncMaxNumbers(target, source) {
+    Object.keys(syncSafeMap(source)).forEach(function (key) {
+      const n = Number(source[key]);
+      if (Number.isFinite(n) && n >= 0) target[key] = Math.max(Number(target[key]) || 0, n);
+    });
+  }
+  function syncCounterSums(devices) {
+    const sums = {};
+    Object.keys(syncSafeMap(devices)).forEach(function (id) {
+      const device = syncSafeMap(devices[id]);
+      Object.keys(syncSafeMap(device.plus)).forEach(function (key) {
+        sums[key] = (sums[key] || 0) + Math.max(0, Number(device.plus[key]) || 0);
+      });
+      Object.keys(syncSafeMap(device.minus)).forEach(function (key) {
+        sums[key] = (sums[key] || 0) - Math.max(0, Number(device.minus[key]) || 0);
+      });
+    });
+    return sums;
+  }
+  function syncCounterReconcile(meta, totals, extraKeys) {
+    const sums = syncCounterSums(meta.devices);
+    const tracked = new Set(Object.keys(syncSafeMap(meta.base)).concat(Object.keys(sums), extraKeys || []));
+    tracked.forEach(function (key) {
+      // 旧客户端可能保留了元数据，却只更新旧式总数；把无法归属的增量并入历史基线。
+      const baseline = Math.max(Number(meta.base[key]) || 0, (Number(totals[key]) || 0) - (sums[key] || 0), 0);
+      if (baseline) meta.base[key] = baseline; else delete meta.base[key];
+    });
+  }
+  // 按设备分别记录正负增量；相同设备合并取最大值，不同设备的增量相加。
+  function syncCaptureChanges(db, previous) {
+    if (!db || !db.log) return;
+    const before = syncCounterFlat(previous && previous.log);
+    const after = syncCounterFlat(db.log);
+    const keys = new Set(Object.keys(before).concat(Object.keys(after)));
+    const differences = [];
+    keys.forEach(function (key) {
+      const delta = (after[key] || 0) - (before[key] || 0);
+      if (delta) differences.push([key, delta]);
+    });
+    if (differences.length) {
+      let meta = db.log.syncCounterV1;
+      if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+        const previousMeta = syncSafeMap(previous && previous.log && previous.log.syncCounterV1);
+        // 清空统计时保留原增量的身份，再记录扣减，不能把已有总量重新当作基线。
+        meta = db.log.syncCounterV1 = Object.keys(previousMeta).length
+          ? syncSnapshot(previousMeta) : { base: {}, devices: {} };
+      }
+      if (!meta.base || typeof meta.base !== 'object' || Array.isArray(meta.base)) meta.base = {};
+      if (!meta.devices || typeof meta.devices !== 'object' || Array.isArray(meta.devices)) meta.devices = {};
+      syncCounterReconcile(meta, before, differences.map(function (entry) { return entry[0]; }));
+      const id = syncDeviceId();
+      const device = meta.devices[id] = syncSafeMap(meta.devices[id]);
+      device.plus = syncSafeMap(device.plus);
+      device.minus = syncSafeMap(device.minus);
+      differences.forEach(function (entry) {
+        const bucket = entry[1] > 0 ? device.plus : device.minus;
+        bucket[entry[0]] = (Number(bucket[entry[0]]) || 0) + Math.abs(entry[1]);
+      });
+    }
+    const oldVersions = syncSafeMap(previous && previous.syncRecordsV1);
+    const existing = syncSafeMap(db.syncRecordsV1);
+    let versions = null;
+    SYNC_RECORD_FIELDS.forEach(function (kind) {
+      const old = syncSafeMap(previous && previous[kind]), current = syncSafeMap(db[kind]);
+      new Set(Object.keys(old).concat(Object.keys(current))).forEach(function (id) {
+        if (syncEqual(old[id], current[id])) return;
+        if (!versions) {
+          versions = db.syncRecordsV1 = {
+            writes: syncSnapshot(syncSafeMap(existing.writes)),
+            deletes: syncSnapshot(syncSafeMap(existing.deletes))
+          };
+        }
+        const type = Object.prototype.hasOwnProperty.call(current, id) ? 'writes' : 'deletes';
+        if (!versions[type][kind]) versions[type][kind] = {};
+        const last = Math.max(Number((syncSafeMap(syncSafeMap(oldVersions.writes)[kind]))[id]) || 0,
+          Number((syncSafeMap(syncSafeMap(oldVersions.deletes)[kind]))[id]) || 0,
+          Number((syncSafeMap(syncSafeMap(versions.writes)[kind]))[id]) || 0,
+          Number((syncSafeMap(syncSafeMap(versions.deletes)[kind]))[id]) || 0);
+        versions[type][kind][id] = Math.max(Date.now(), last + 1);
+      });
+    });
+  }
+  function syncMergeCounters(a, b, result) {
+    const am = syncSafeMap(a && a.syncCounterV1), bm = syncSafeMap(b && b.syncCounterV1);
+    if (!Object.keys(am).length && !Object.keys(bm).length) return;
+    const meta = { base: {}, devices: {} };
+    const sources = [[am, a], [bm, b]];
+    sources.forEach(function (pair) {
+      const m = pair[0];
+      if (Object.keys(m).length) {
+        const adjusted = { base: syncSnapshot(syncSafeMap(m.base)), devices: syncSafeMap(m.devices) };
+        syncCounterReconcile(adjusted, syncCounterFlat(pair[1]));
+        syncMaxNumbers(meta.base, adjusted.base);
+      }
+      Object.keys(syncSafeMap(m.devices)).forEach(function (id) {
+        const source = syncSafeMap(m.devices[id]);
+        const device = meta.devices[id] || (meta.devices[id] = { plus: {}, minus: {} });
+        syncMaxNumbers(device.plus, source.plus);
+        syncMaxNumbers(device.minus, source.minus);
+      });
+    });
+    const sums = syncCounterSums(meta.devices);
+    // 旧版只有总数，无法还原旧设备并发；作为保守基线，避免计数回退或重复累计。
+    const legacy = {};
+    const tracked = new Set(Object.keys(meta.base).concat(Object.keys(sums)));
+    sources.forEach(function (pair) {
+      const own = new Set(Object.keys(syncSafeMap(pair[0].base)).concat(Object.keys(syncCounterSums(pair[0].devices))));
+      const values = syncCounterFlat(pair[1]);
+      tracked.forEach(function (key) {
+        if (!own.has(key) && Object.prototype.hasOwnProperty.call(values, key)) legacy[key] = Math.max(legacy[key] || 0, values[key]);
+      });
+    });
+    Object.keys(legacy).forEach(function (key) { meta.base[key] = Math.max(meta.base[key] || 0, legacy[key] - (sums[key] || 0), 0); });
+    new Set(Object.keys(meta.base).concat(Object.keys(sums))).forEach(function (key) {
+      let parts;
+      try { parts = JSON.parse(key); } catch (e) { return; }
+      if (!Array.isArray(parts) || parts.length !== 3 || SYNC_COUNTER_FIELDS.indexOf(parts[0]) < 0 ||
+          typeof parts[1] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(parts[1]) ||
+          typeof parts[2] !== 'string' || ['__proto__', 'constructor', 'prototype'].indexOf(parts[2]) >= 0) return;
+      const kind = parts[0], day = parts[1], field = parts[2];
+      const value = Math.max(0, (Number(meta.base[key]) || 0) + (sums[key] || 0));
+      if (!result[kind] || typeof result[kind] !== 'object') result[kind] = {};
+      if (kind === 'counts' || kind === 'detail') {
+        if (!result[kind][day] || typeof result[kind][day] !== 'object') result[kind][day] = {};
+        result[kind][day][field] = value;
+      } else result[kind][day] = value;
+    });
+    result.syncCounterV1 = meta;
+  }
+  function syncMergeRecordVersions(out, local, remote) {
+    const merged = { writes: {}, deletes: {} };
+    ['writes', 'deletes'].forEach(function (type) {
+      SYNC_RECORD_FIELDS.forEach(function (kind) {
+        const values = {};
+        [local, remote].forEach(function (db) {
+          syncMaxNumbers(values, syncSafeMap(syncSafeMap(syncSafeMap(db.syncRecordsV1)[type])[kind]));
+        });
+        if (Object.keys(values).length) merged[type][kind] = values;
+      });
+    });
+    SYNC_RECORD_FIELDS.forEach(function (kind) {
+      if (kind !== 'wrongs') {
+        const localWrites = syncSafeMap(syncSafeMap(syncSafeMap(local.syncRecordsV1).writes)[kind]);
+        const remoteWrites = syncSafeMap(syncSafeMap(syncSafeMap(remote.syncRecordsV1).writes)[kind]);
+        const l = syncSafeMap(local[kind]), r = syncSafeMap(remote[kind]);
+        Object.keys(r).forEach(function (id) {
+          if (Object.prototype.hasOwnProperty.call(l, id) && (Number(remoteWrites[id]) || 0) > (Number(localWrites[id]) || 0)) out[kind][id] = r[id];
+        });
+      }
+      const deleted = syncSafeMap(merged.deletes[kind]), written = syncSafeMap(merged.writes[kind]);
+      Object.keys(deleted).forEach(function (id) {
+        if (deleted[id] >= (Number(written[id]) || 0)) delete out[kind][id];
+      });
+    });
+    if (Object.keys(merged.writes).length || Object.keys(merged.deletes).length) out.syncRecordsV1 = merged;
+  }
+
+  // 前台计时是自动产生的，不应被误判为用户正在编辑；其他字段仍严格比较。
+  function syncWithoutStudyTime(db) {
+    const copy = syncSnapshot(db);
+    if (!copy) return copy;
+    delete copy.updatedAt;
+    if (copy.log) { delete copy.log.studyTime; delete copy.log.syncCounterV1; }
+    return copy;
+  }
+  function syncTimerDriftOnly(before, after) {
+    return !!before && !!after && syncEqual(syncWithoutStudyTime(before), syncWithoutStudyTime(after));
+  }
+  function syncPreserveElapsed(remote, before, after) {
+    const result = syncSnapshot(remote);
+    const oldTime = syncSafeMap(before && before.log && before.log.studyTime);
+    const newTime = syncSafeMap(after && after.log && after.log.studyTime);
+    Object.keys(newTime).forEach(function (day) {
+      const delta = Math.max(0, (Number(newTime[day]) || 0) - (Number(oldTime[day]) || 0));
+      if (!delta) return;
+      if (!result.log) result.log = {};
+      if (!result.log.studyTime) result.log.studyTime = {};
+      result.log.studyTime[day] = (Number(result.log.studyTime[day]) || 0) + delta;
+      result.updatedAt = Math.max(Date.now(), (Number(result.updatedAt) || 0) + 1);
+    });
+    syncCaptureChanges(result, remote);
+    return result;
+  }
+
   // —— 合并两侧 DB（纯函数，供单测）——
   // 卡片/错题：并集，同卡按上述规则选边；仅一侧存在的卡整卡采用。
-  // 日志：daily/studyTime/counts/detail 逐日（逐字段）取大——同时段两端学习时计数取 max 而非相加，
-  //       只影响统计展示精度，不影响任何学习数据；checkins 取「或」；mastery/metrics 取当日专注较长一侧。
-  // 自定义内容（custom/cardOverrides/customRel）：并集，冲突本地优先（低频，archive 兜底）。
+  // 日志：新增数据按设备增量合并，旧数据作为保守基线；checkins 取「或」，mastery/metrics 取当日专注较长一侧。
+  // 自定义内容：按时间标记合并编辑与删除；旧记录无时间标记时本地优先，archive 兜底。
   // 自测记录（log.quiz）：按 t 去重并集、升序、只留最新 200 条（同端同一场自测不重复；不推进 updatedAt）。
   // 设置：本地优先（正在使用的设备）。updatedAt/schemaVersion 取大。
   function mergeDb(local, remote) {
@@ -146,7 +361,7 @@
       Object.keys(b).forEach(function (id) {
         if (!merged[id]) { merged[id] = b[id]; changed = true; return; } // 仅云端有 → 采用
         const before = merged[id];
-        merged[id] = mergeCard(merged[id], b[id], key === 'cards');
+        merged[id] = mergeCard(merged[id], b[id], true);
         if (merged[id] !== before) changed = true; // 采用了云端的较新版本
       });
       out[key] = merged;
@@ -155,6 +370,7 @@
     ['custom', 'cardOverrides', 'customRel', 'bankNotes'].forEach(function (key) {
       out[key] = Object.assign({}, remote[key] || {}, local[key] || {});
     });
+    syncMergeRecordVersions(out, local, remote);
 
     const rlog = syncSafeMap(remote.log);
     const lg = Object.assign({}, rlog, syncSafeMap(local.log));
@@ -187,6 +403,7 @@
       });
       lg.detail = m;
     })();
+    syncMergeCounters(syncSafeMap(local.log), rlog, lg);
     (function () { // checkins：取或
       const a = syncSafeMap(local.log && local.log.checkins), b = syncSafeMap(rlog && rlog.checkins);
       const m = Object.assign({}, b);
@@ -283,27 +500,45 @@
     return !!cfg.enabled && syncConfigured();
   }
 
+  // Contents API 在同一分支上并发提交可能发生引用冲突；读请求并发，写请求排队。
+  let ghWriteChain = Promise.resolve();
   async function ghRequest(path, opts) {
     const cfg = syncCfg();
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
     const init = { method: (opts && opts.method) || 'GET', headers: headers };
     if (opts && opts.body) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
-    const resp = await fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + path, init);
-    if (resp.status === 404 && init.method === 'GET') return { notFound: true };
-    if (!resp.ok) {
-      let msg = 'HTTP ' + resp.status;
-      try { const j = await resp.json(); if (j && j.message) msg += '：' + j.message; } catch (e) {}
-      if (resp.status === 401) msg = 'Token 无效或过期（' + msg + '）';
-      if (resp.status === 403) msg = '无权限或触发限流（' + msg + '）';
-      throw new Error(msg);
-    }
-    return resp.json();
+    const perform = async function () {
+      const resp = await fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + path, init);
+      if (resp.status === 404 && init.method === 'GET') return { notFound: true };
+      if (!resp.ok) {
+        let msg = 'HTTP ' + resp.status;
+        try { const j = await resp.json(); if (j && j.message) msg += '：' + j.message; } catch (e) {}
+        if (resp.status === 401) msg = 'Token 无效或过期（' + msg + '）';
+        if (resp.status === 403) msg = '无权限或触发限流（' + msg + '）';
+        throw new Error(msg);
+      }
+      return resp.json();
+    };
+    if (init.method === 'GET') return perform();
+    const pending = ghWriteChain.then(perform);
+    ghWriteChain = pending.catch(function () {});
+    return pending;
   }
 
   async function ghGetJson(path) {
     const j = await ghRequest(path);
     if (j.notFound) return null;
+    // Contents 接口对超过 1 MB 的文件不内联内容。按不可变 blob SHA 读取，避免读取与版本号错配。
+    if (j.encoding === 'none' && j.sha) {
+      const cfg = syncCfg();
+      const headers = { 'Accept': 'application/vnd.github.raw+json' };
+      if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
+      const response = await fetch('https://api.github.com/repos/' + cfg.repo + '/git/blobs/' + encodeURIComponent(j.sha), { headers: headers });
+      if (!response.ok) throw new Error('读取大文件失败：HTTP ' + response.status);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return { sha: j.sha, data: syncIsGzipBytes(bytes) ? await syncGzipDecode(bytes) : JSON.parse(new TextDecoder().decode(bytes)) };
+    }
     if (j.encoding !== 'base64' || typeof j.content !== 'string') throw new Error('文件内容编码异常：' + path);
     // T180：按内容判断 gzip / 明文，两种云端文件都能读
     return { sha: j.sha, data: await syncDecodeContent(j.content) };
@@ -837,6 +1072,7 @@
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const remote = await ghGetJson(SYNC_DIR + '/data/' + sid + '.json');
+        if (sid === currentSubjectId) settleLocalSave();
         const local = syncSnapshot(syncLocalDb(sid));
         const localUp = (local && typeof local.updatedAt === 'number') ? local.updatedAt : 0;
         const remoteUp = (remote && remote.data && typeof remote.data.updatedAt === 'number') ? remote.data.updatedAt : 0;
@@ -854,21 +1090,32 @@
           return { action: 'pull', up: remoteUp, sha: remote.sha || '', archived: false };
         }
         if (!local && !remote) return { action: 'skip', up: 0, sha: '', archived: false };
-        const merged = mergeDb(local, remote.data);
-        const changedFromRemote = merged.__changedFromRemote === true;
+        let merged = mergeDb(local, remote.data);
+        let changedFromRemote = merged.__changedFromRemote === true;
         // 比较合并内容本身，不依赖时间戳差：较旧一侧也可能有另一侧独有的数据。
-        const changedForCloud = merged.__changedFromLocal === true
+        let changedForCloud = merged.__changedFromLocal === true
           || (localUp > seenUp && !syncEqual(local.settings || {}, remote.data.settings || {}));
-        const mergedUp = (typeof merged.updatedAt === 'number') ? merged.updatedAt : 0;
+        let mergedUp = (typeof merged.updatedAt === 'number') ? merged.updatedAt : 0;
         const cloudDiverged = remoteUp > seenUp || (remote.sha && remote.sha !== syncLastSha(sid));
         let action = 'skip';
         if (changedFromRemote) {
           if (cloudDiverged) { await ghPutJson(syncArchivePath(sid), local); archived = true; }
-          if (!syncEqual(syncLocalDb(sid), local)) {
-            lastErr = new Error('本机学习数据在同步期间发生变化'); continue;
+          if (sid === currentSubjectId) settleLocalSave();
+          const latest = syncSnapshot(syncLocalDb(sid));
+          if (!syncEqual(latest, local)) {
+            if (!syncTimerDriftOnly(local, latest)) {
+              lastErr = new Error('本机学习数据在同步期间发生变化'); continue;
+            }
+            merged = mergeDb(latest, remote.data);
+            changedFromRemote = merged.__changedFromRemote === true;
+            changedForCloud = merged.__changedFromLocal === true
+              || ((Number(latest.updatedAt) || 0) > seenUp && !syncEqual(latest.settings || {}, remote.data.settings || {}));
+            mergedUp = Number(merged.updatedAt) || 0;
           }
-          if (!syncWriteLocalDb(sid, merged)) throw new Error('本地写入失败（存储空间不足？）');
-          action = 'pull';
+          if (changedFromRemote) {
+            if (!syncWriteLocalDb(sid, merged)) throw new Error('本地写入失败（存储空间不足？）');
+            action = 'pull';
+          }
         }
         if (changedForCloud) {
           if (cloudDiverged) { await ghPutJson(syncArchivePath(sid), remote.data); archived = true; }
@@ -891,6 +1138,12 @@
   // 串行排队：启动同步/防抖推送/前台回归/手动按钮/完全上传下载可能重叠，同一设备同一时刻只跑一轮，
   // 否则两轮并发对同一文件 GET 相同 sha 后先后 PUT，后到的一方必收 409。
   let syncChain = Promise.resolve();
+  let syncProgressState = null;
+  function syncProgress(callback, label, done, total) {
+    syncProgressState = label ? { label: label, done: done || 0, total: total || 0 } : null;
+    if (typeof showSyncProgress === 'function') { try { showSyncProgress(syncProgressState); } catch (e) {} }
+    if (typeof callback === 'function') { try { callback(syncProgressState); } catch (e) {} }
+  }
   function runExclusive(fn) {
     if (typeof fetch === 'undefined') return Promise.reject(new Error('当前环境不支持网络请求'));
     const p = syncChain.then(function () {
@@ -901,12 +1154,13 @@
     syncChain = p.catch(function () {});
     return p;
   }
-  function runSync() {
-    return runExclusive(function () { return doRunSync(); });
+  function runSync(onProgress) {
+    return runExclusive(function () { return doRunSync(onProgress); }).finally(function () { syncProgress(onProgress, null); });
   }
 
-  async function doRunSync() {
+  async function doRunSync(onProgress) {
     settleLocalSave();
+    syncProgress(onProgress, '正在检查云端数据', 0, 0);
     const summary = { cloud: [], local: [], both: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
 
@@ -930,7 +1184,12 @@
     todo.forEach(function (sid) { todoSet[sid] = 1; });
     sids.forEach(function (sid) { if (!todoSet[sid]) summary.skipped.push(sid); });
 
-    const results = await mapLimit(todo, SYNC_CONCURRENCY, function (sid) { return syncSubject(sid); });
+    let done = 0; const total = todo.length + 2;
+    syncProgress(onProgress, '正在同步学科', done, total);
+    const results = await mapLimit(todo, SYNC_CONCURRENCY, async function (sid) {
+      try { return await syncSubject(sid); }
+      finally { done++; syncProgress(onProgress, '正在同步学科', done, total); }
+    });
     const shaMap = {};
     const needPrune = [];
     results.forEach(function (r, i) {
@@ -963,6 +1222,7 @@
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在整理同步结果', done, total);
     const cfg = syncCfg();
     cfg.lastSyncAt = Date.now();
     cfg.lastSyncSummary = { cloud: summary.cloud.length, local: summary.local.length, both: summary.both.length, failed: summary.failed.length };
@@ -978,6 +1238,7 @@
     }
     // 归档修剪：只对这一轮确实写了归档的学科跑，且 4 路并发（原来每科无条件 GET 一次目录）。
     await mapLimit(needPrune, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
+    syncProgress(onProgress, '同步处理完成', total, total);
     return summary;
   }
 
@@ -991,6 +1252,7 @@
     saveSyncCfg(cfg);
   }
   async function forceUploadSubject(sid) {
+    if (sid === currentSubjectId) settleLocalSave();
     const local = syncSnapshot(syncLocalDb(sid));
     if (!local) return { action: 'skip' };
     let lastErr = null;
@@ -1009,10 +1271,14 @@
   async function forceDownloadSubject(sid) {
     const remote = await ghGetJson(SYNC_DIR + '/data/' + sid + '.json');
     if (!remote || !remote.data) return { action: 'skip' };
+    if (sid === currentSubjectId) settleLocalSave();
     const local = syncSnapshot(syncLocalDb(sid));
     if (local) await ghPutJson(syncArchivePath(sid), local);
-    if (!syncEqual(syncLocalDb(sid), local)) throw new Error('下载期间本机数据发生变化，请重试');
-    if (!syncWriteLocalDb(sid, remote.data)) throw new Error('本地写入失败（存储空间不足？）');
+    if (sid === currentSubjectId) settleLocalSave();
+    const latest = syncSnapshot(syncLocalDb(sid));
+    if (!syncEqual(latest, local) && !syncTimerDriftOnly(local, latest)) throw new Error('下载期间本机数据发生变化，请重试');
+    const downloaded = syncTimerDriftOnly(local, latest) ? syncPreserveElapsed(remote.data, local, latest) : remote.data;
+    if (!syncWriteLocalDb(sid, downloaded)) throw new Error('本地写入失败（存储空间不足？）');
     syncSetLastUp(sid, Number(remote.data.updatedAt) || 0);
     if (remote.sha) syncSetLastSha({ [sid]: remote.sha });
     return { action: 'download' };
@@ -1049,11 +1315,16 @@
 
   // —— 单向全覆盖（危险操作，跳过 mergeDb；与合并式「立即同步」并存）——
   // 完全上传：本机 → 云端（单向覆盖）。返回 { ok, skipped, failed }
-  async function doForceUploadAll() {
+  async function doForceUploadAll(onProgress) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    const results = await mapLimit(sids, SYNC_CONCURRENCY, function (sid) { return forceUploadSubject(sid); });
+    let done = 0; const total = sids.length + 2;
+    syncProgress(onProgress, '正在上传学科', done, total);
+    const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
+      try { return await forceUploadSubject(sid); }
+      finally { done++; syncProgress(onProgress, '正在上传学科', done, total); }
+    });
     results.forEach(function (r, i) {
       if (!r.ok) { summary.failed.push(sids[i] + '：' + (r.error && r.error.message ? r.error.message : '未知错误')); return; }
       if (r.value.action === 'upload') summary.ok.push(sids[i]);
@@ -1066,19 +1337,26 @@
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('upload', summary);
     // 完全上传每科都会写归档，只对成功且非 _act 的学科修剪，4 路并发
     const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
+    syncProgress(onProgress, '上传处理完成', total, total);
     return summary;
   }
 
   // 完全下载：云端 → 本机（单向覆盖）。返回 { ok, skipped, failed }
-  async function doForceDownloadAll() {
+  async function doForceDownloadAll(onProgress) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    const results = await mapLimit(sids, SYNC_CONCURRENCY, function (sid) { return forceDownloadSubject(sid); });
+    let done = 0; const total = sids.length + 2;
+    syncProgress(onProgress, '正在下载学科', done, total);
+    const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
+      try { return await forceDownloadSubject(sid); }
+      finally { done++; syncProgress(onProgress, '正在下载学科', done, total); }
+    });
     results.forEach(function (r, i) {
       if (!r.ok) { summary.failed.push(sids[i] + '：' + (r.error && r.error.message ? r.error.message : '未知错误')); return; }
       if (r.value.action === 'download') summary.ok.push(sids[i]);
@@ -1091,6 +1369,7 @@
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('download', summary);
     // 当前学科被云端覆盖：重载内存 DB、重建学习队列并刷新界面（与 doRunSync 一致，串行收尾）
     if (summary.ok.indexOf(currentSubjectId) !== -1) {
@@ -1101,14 +1380,15 @@
     }
     const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
+    syncProgress(onProgress, '下载处理完成', total, total);
     return summary;
   }
 
-  function forceUploadAll() {
-    return runExclusive(function () { return doForceUploadAll(); });
+  function forceUploadAll(onProgress) {
+    return runExclusive(function () { return doForceUploadAll(onProgress); }).finally(function () { syncProgress(onProgress, null); });
   }
-  function forceDownloadAll() {
-    return runExclusive(function () { return doForceDownloadAll(); });
+  function forceDownloadAll(onProgress) {
+    return runExclusive(function () { return doForceDownloadAll(onProgress); }).finally(function () { syncProgress(onProgress, null); });
   }
 
   // —— 自动同步调度 ——
@@ -1140,4 +1420,4 @@
     }).catch(function () {});
   }
 
-export { b64encodeUtf8, b64decodeUtf8, b64encodeBytes, b64decodeBytes, syncIsGzipBytes, syncGzipEncode, syncGzipDecode, syncEncodeContent, syncDecodeContent, mapLimit, syncNeedFetch, syncPutSha, mergeDb, mergeActModule, mergeNodesByIdUpdatedAt, mergeMileHits, actModuleLocalPayload, actModuleWriteLocal, runSync, forceUploadAll, forceDownloadAll, syncReady, syncConfigured, syncCfg, saveSyncCfg, syncValidate, autoSyncOnLaunch };
+export { b64encodeUtf8, b64decodeUtf8, b64encodeBytes, b64decodeBytes, syncIsGzipBytes, syncGzipEncode, syncGzipDecode, syncEncodeContent, syncDecodeContent, syncCaptureChanges, mapLimit, syncNeedFetch, syncPutSha, mergeDb, mergeActModule, mergeNodesByIdUpdatedAt, mergeMileHits, actModuleLocalPayload, actModuleWriteLocal, runSync, forceUploadAll, forceDownloadAll, syncReady, syncConfigured, syncCfg, saveSyncCfg, syncValidate, autoSyncOnLaunch };

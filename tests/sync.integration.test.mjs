@@ -9,7 +9,7 @@ function fixture() {
   const values = new Map();
   const files = new Map();
   let seq = 1;
-  const ctl = { archiveFailure: false, dataFailure: false, conflictOnce: false, onArchive: null };
+  const ctl = { archiveFailure: false, dataFailure: false, conflictOnce: false, onArchive: null, largeFile: null };
   globalThis.localStorage = {
     getItem:k => values.has(k) ? values.get(k) : null,
     setItem:(k,v) => values.set(k,String(v)),
@@ -33,7 +33,15 @@ function fixture() {
     return new Response(JSON.stringify(obj), {status, headers:{'Content-Type':'application/json'}});
   }
   globalThis.fetch = async (url, init = {}) => {
-    const path = new URL(url).pathname.split('/contents/')[1];
+    const pathname = new URL(url).pathname;
+    if (pathname.includes('/git/blobs/')) {
+      assert.equal(init.headers.Accept,'application/vnd.github.raw+json');
+      const sha = pathname.split('/git/blobs/')[1];
+      const item = [...files.values()].find(f => f.sha === sha);
+      if (!item) return new Response('missing',{status:404});
+      return new Response(Uint8Array.from(atob(item.content), c => c.charCodeAt(0)),{status:200});
+    }
+    const path = pathname.split('/contents/')[1];
     const method = init.method || 'GET';
     if (method === 'GET' && path.endsWith('/')) {
       const rows = [...files].filter(([p]) => p.startsWith(path) && !p.slice(path.length).includes('/'))
@@ -42,6 +50,7 @@ function fixture() {
     }
     if (method === 'GET') {
       const f = files.get(path);
+      if (f && path === ctl.largeFile) return json(200,{encoding:'none',content:'',sha:f.sha});
       return f ? json(200,{encoding:'base64',content:f.content,sha:f.sha}) : json(404,{message:'Not Found'});
     }
     if (method === 'PUT') {
@@ -158,4 +167,59 @@ test('远端 SHA 变化但时间较旧时，归档后仍合并并保留双方内
   const remote=await f.read(DATA);
   assert.ok(remote.cards.local && remote.cards.remote && remote.cards.lateOlderClock);
   assert.ok(f.archives('math3').length>before,'SHA 变化即使时钟较旧也视为未见过的分歧');
+});
+
+
+test('当前科目同步期间计时持续变化时保留时长和云端内容', async () => {
+  const f=fixture();
+  globalThis.DB.log.studyTime={'2026-12-18':100};
+  f.seed(DATA, makeDb({remote:{state:'review',lastR:20}},200));
+  f.ctl.onArchive=() => { globalThis.DB.log.studyTime['2026-12-18'] += 15000; };
+  const progress=[];
+  const result=await runSync(state => { if (state) progress.push({...state}); });
+  assert.deepEqual(result.failed, []);
+  assert.ok(globalThis.DB.cards.local && globalThis.DB.cards.remote);
+  assert.equal(globalThis.DB.log.studyTime['2026-12-18'],15100);
+  assert.ok(progress.some(x => x.total && x.done === x.total), '同步完成应报告可核对的进度');
+});
+
+test('完全下载期间仅计时变化不阻断，新增时长不会丢失', async () => {
+  const f=fixture();
+  globalThis.DB.log.studyTime={'2026-12-18':100};
+  const cloud=makeDb({remote:{state:'review',lastR:20}},200);
+  cloud.log.studyTime={'2026-12-18':300};
+  f.seed(DATA,cloud);
+  f.ctl.onArchive=() => { globalThis.DB.log.studyTime['2026-12-18'] += 15000; };
+  const result=await forceDownloadAll();
+  assert.deepEqual(result.failed, []);
+  assert.equal(globalThis.DB.log.studyTime['2026-12-18'],15300);
+  assert.ok(globalThis.DB.cards.remote);
+});
+
+test('多个科目完全上传时，云端写操作逐个执行', async () => {
+  const f=fixture();
+  globalThis.subjectList=()=>({math3:{},stats:{},econ:{}});
+  f.values.set('stats_formula_srs_v1',JSON.stringify(makeDb({s:{lastR:1}},100)));
+  f.values.set('econ_formula_srs_v1',JSON.stringify(makeDb({e:{lastR:1}},100)));
+  const fetch0=globalThis.fetch;
+  let active=0,peak=0;
+  globalThis.fetch=async (url,init={}) => {
+    if (!['PUT','DELETE'].includes(init.method)) return fetch0(url,init);
+    active++; peak=Math.max(peak,active);
+    try { await new Promise(r=>setTimeout(r,3)); return await fetch0(url,init); }
+    finally { active--; }
+  };
+  const result=await forceUploadAll();
+  assert.deepEqual(result.failed, []);
+  assert.equal(peak,1);
+});
+
+test('云端大文件不内联内容时按 blob 版本读取并合并', async () => {
+  const f=fixture();
+  f.seed(DATA, makeDb({remote:{state:'review',lastR:20}},200));
+  f.ctl.largeFile=DATA;
+  const result=await runSync();
+  assert.deepEqual(result.failed, []);
+  assert.ok(globalThis.DB.cards.local && globalThis.DB.cards.remote);
+  assert.ok((await f.read(DATA)).cards.remote);
 });

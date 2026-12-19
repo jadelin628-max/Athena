@@ -19,7 +19,9 @@ function fixture(t) {
 async function client(t, base) {
   const {server,token}=createEditor(base); await new Promise(r=>server.listen(0,'127.0.0.1',r)); t.after(()=>new Promise(r=>server.close(r)));
   const url=`http://127.0.0.1:${server.address().port}`;
-  const health=await fetch(url+'/health',{headers:{origin:'http://127.0.0.1:8080'}});assert.equal(health.status,200);assert.equal(health.headers.get('access-control-allow-origin'),'http://127.0.0.1:8080');assert.deepEqual(await health.json(),{service:'athena-content-editor',ready:true});
+  const health=await fetch(url+'/health',{headers:{origin:'http://127.0.0.1:8080'}});assert.equal(health.status,200);assert.equal(health.headers.get('access-control-allow-origin'),'http://127.0.0.1:8080');const info=await health.json();assert.equal(info.service,'athena-content-editor');assert.equal(info.ready,true);assert.match(info.workspace,/^[a-f0-9]{16}$/);
+  const official=await fetch(url+'/health',{headers:{origin:'https://jadelin628-max.github.io'}});assert.equal(official.status,200);assert.equal(official.headers.get('access-control-allow-origin'),'https://jadelin628-max.github.io');
+  const preflight=await fetch(url+'/health',{method:'OPTIONS',headers:{origin:'https://jadelin628-max.github.io','access-control-request-private-network':'true'}});assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-private-network'),'true');
   assert.equal((await fetch(url+'/health',{headers:{origin:'https://example.com'}})).status,403);
   return async (p, body, authorized=true) => {const r=await fetch(url+p,{method:body?'POST':'GET',headers:{...(authorized?{'X-Editor-Token':token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}); return {status:r.status,data:await r.json()};};
 }

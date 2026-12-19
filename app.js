@@ -3325,18 +3325,33 @@ function constructEnsure(sid, seedIds, t) {
     const normalizeOnly = saveKeepTimestamp;
     if (!normalizeOnly) DB.updatedAt = Math.max(Date.now(), (Number(DB.updatedAt) || 0) + 1); // 同步时间戳（云同步「新者胜」的依据），只在真实修改时前进
     saveKeepTimestamp = false;
+    let toWrite = DB;
     if (!normalizeOnly && typeof syncCaptureChanges === 'function') {
       let previous = syncCaptureBaseline;
       if (!previous) { try { previous = JSON.parse(localStorage.getItem(dbKey())); } catch (e) {} }
-      try { syncCaptureChanges(DB, previous); } catch (e) { console.warn('同步元数据记录失败，学习数据仍会保存', e); }
+      try {
+        // 先在副本上计算增量。若存储失败，内存中的同步元数据不前进，重试不会重复累计。
+        const log = Object.assign({}, DB.log || {});
+        if (log.syncCounterV1) log.syncCounterV1 = JSON.parse(JSON.stringify(log.syncCounterV1));
+        toWrite = Object.assign({}, DB, { log: log });
+        syncCaptureChanges(toWrite, previous);
+      } catch (e) {
+        toWrite = DB;
+        console.warn('同步元数据记录失败，学习数据仍会保存', e);
+      }
     }
-    syncCaptureBaseline = null;
     let json = null;
-    try { json = JSON.stringify(DB); } catch (e) { warnStorageFailure(); return; }
+    try { json = JSON.stringify(toWrite); } catch (e) { saveDirty = true; warnStorageFailure(); return; }
     try {
       localStorage.setItem(dbKey(), json);
+      if (toWrite !== DB) {
+        if (toWrite.log && toWrite.log.syncCounterV1) DB.log.syncCounterV1 = toWrite.log.syncCounterV1;
+        if (toWrite.syncRecordsV1) DB.syncRecordsV1 = toWrite.syncRecordsV1;
+      }
+      syncCaptureBaseline = null;
       if (typeof scheduleSyncPush === 'function') scheduleSyncPush(); // 脏学科防抖推送（sync.mjs）
     } catch (e) {
+      saveDirty = true;
       warnStorageFailure();
     }
     // IndexedDB 作为低频备份：防抖 2s，避免每次评分都全量写 IDB（idbSet 内部已吞异常，备份尽力而为）
@@ -3349,7 +3364,8 @@ function constructEnsure(sid, seedIds, t) {
   // keepTimestamp=true：加载时的规范化回写，保留原 updatedAt（不算数据修改）
   function saveDB(keepTimestamp) {
     if (typeof deviceBackupWriting !== 'undefined' && deviceBackupWriting) return;
-    saveKeepTimestamp = !!keepTimestamp;
+    // 同一批写入中只要有真实修改，就不能被后续规范化回写覆盖为“无需更新时间”。
+    saveKeepTimestamp = saveDirty ? (saveKeepTimestamp && !!keepTimestamp) : !!keepTimestamp;
     saveDirty = true;
     if (saveFlushScheduled) return;
     saveFlushScheduled = true;
@@ -4711,6 +4727,7 @@ function renderDeviceBackupStatus(container) {
         const t = todayStr();
         DB.log.studyTime[t] = (DB.log.studyTime[t] || 0) + Math.min(delta, 60000);
         saveDirty = true; // 有新内容待落盘（pagehide 兜底 flush 依赖此标记）
+        saveKeepTimestamp = false; // 前台时长是真实变动，不能被规范化回写掩盖。
       }
       // 节律提示：连续学习约 50 分钟，温和提醒起身休息（脚手架，非强制）
       if (now - continuousSince >= 50 * 60000 && now - lastBreakNudgeMs >= 50 * 60000) {

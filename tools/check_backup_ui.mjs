@@ -68,6 +68,21 @@ function startServer() {
       const count=Object.values(d.log.syncCounterV1.devices).reduce((n,v)=>n+(v.plus[key]||0),0);
       return {daily:d.log.daily[day], count, deleted:!!d.syncRecordsV1.deletes.wrongs.temporary};
     },
+    syncRetryCheck(){
+      const day='2026-12-18', before=JSON.parse(localStorage.getItem(dbKey()));
+      DB.log.daily[day]++;
+      const original=Storage.prototype.setItem;let failed=false;
+      Storage.prototype.setItem=function(k,v){
+        if(k===dbKey()&&!failed){failed=true;throw new DOMException('fixture quota','QuotaExceededError');}
+        return original.call(this,k,v);
+      };
+      try { saveDB();saveDB(true);flushSave(); } finally { Storage.prototype.setItem=original; }
+      flushSave();
+      const d=JSON.parse(localStorage.getItem(dbKey()));
+      const key=JSON.stringify(['daily',day,'']);
+      const count=Object.values(d.log.syncCounterV1.devices).reduce((n,v)=>n+(v.plus[key]||0),0);
+      return {failed,daily:d.log.daily[day],count,advanced:d.updatedAt>before.updatedAt};
+    },
     async mutate(){
       window.__backupCardId=window.__backupCardId||Object.keys(DB.cards).find(id=>DB.cards[id].reps>0);
       DB.cards[window.__backupCardId].reps=99;saveDB();flushSave();await prepareStoreForBackup();await idbSet(dbKey(),DB);
@@ -165,6 +180,8 @@ async function main(){
     await load();await cdp.evalExpr('window.__backupCheck.seed()');
     const syncStorage=await cdp.evalExpr('window.__backupCheck.syncStorageCheck()');
     ok(syncStorage.daily===7&&syncStorage.count===7&&syncStorage.deleted,'真实落盘捕获逐设备统计与错题删除标记');
+    const retry=await cdp.evalExpr('window.__backupCheck.syncRetryCheck()');
+    ok(retry.failed&&retry.daily===8&&retry.count===8&&retry.advanced,'本地保存失败重试不重复累计，真实修改的时间戳保留');
     await cdp.evalExpr('window.__backupCheck.seed()');await click('[data-action="exportdevice"]');
     await poll('!!window.__backupExport');const exported=await cdp.evalExpr('window.__backupExport');const payload=exported.payload;
     ok(payload.format==='athena-device-backup'&&exported.name.includes('完整备份'),'完整备份使用独立格式与明确文件名');

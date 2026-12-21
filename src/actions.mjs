@@ -817,7 +817,9 @@
     try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
     if (!db || !db.cards) return 0;
     let due = 0;
+    const active = typeof subjectActiveCardIds === 'function' ? subjectActiveCardIds(sid, db) : null;
     Object.keys(db.cards).forEach(function (id) {
+      if (active && !active[id]) return;
       const c = db.cards[id];
       if (c && c.state === 'review' && typeof c.due === 'number' && c.due <= t) due++;
     });

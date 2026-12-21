@@ -11,10 +11,12 @@
       let due = 0, learned = 0, min = 0, mastery = null, has = false, started = false, wrongDue = 0;
       if (db && db.cards) {
         has = true;
+        const active = typeof subjectActiveCardIds === 'function' ? subjectActiveCardIds(sid, db) : null;
         Object.keys(db.cards).forEach(function (id) {
+          if (active && !active[id]) return;
           const c = db.cards[id];
           if (c && (c.state !== 'new' || c.reps > 0)) started = true;
-          if ((c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
+          if (c && (c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
         });
         // 错题到期单独统计：与学习页「待复习」（仅知识卡）口径一致，主页分开展示
         Object.keys(db.wrongs || {}).forEach(function (wid) {
@@ -26,7 +28,7 @@
         // 实时掌握度：遍历卡片按当前稳定度即时计算（不再依赖每日快照；隐藏卡剔除）
         let sum = 0, cnt = 0;
         Object.keys(db.cards).forEach(function (id) {
-          if (db.cardOverrides && db.cardOverrides[id] && db.cardOverrides[id].hidden) return;
+          if ((active && !active[id]) || !db.cards[id]) return;
           cnt++;
           sum += homeMasteryOf(db.cards[id], db);
         });

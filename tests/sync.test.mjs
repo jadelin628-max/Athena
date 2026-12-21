@@ -23,6 +23,15 @@ test('b64 UTF-8 往返：中文 / LaTeX 公式 / emoji / 多行', () => {
   for (const s of cases) assert.equal(b64decodeUtf8(b64encodeUtf8(s)), s);
 });
 
+test('归档旧卡与全文新卡的记录在双向同步后同时保留', () => {
+  const local = { cards: { old: { state: 'review', reps: 8, lastR: 100, notes: '旧节选笔记' } }, wrongs: {}, log: {}, settings: {} };
+  const remote = { cards: { full: { state: 'review', reps: 1, lastR: 200 } }, wrongs: {}, log: {}, settings: {} };
+  const merged = mergeDb(local, remote);
+  assert.equal(merged.cards.old.reps, 8);
+  assert.equal(merged.cards.old.notes, '旧节选笔记');
+  assert.equal(merged.cards.full.reps, 1);
+});
+
 test('mergeDb：卡片并集 + 调度整组按 lastR 选边 + 笔记独立按 noteUpd', () => {
   const local = {
     updatedAt: 1000, schemaVersion: 1, settings: { a: 1 }, log: {},

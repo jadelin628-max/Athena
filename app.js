@@ -536,10 +536,16 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.7.0';
+  const VERSION = '2.8.0';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.8.0', date: '2026-12', items: [
+      '扩充四书五经、春秋经与左传原文及整首诗词，记录固定底本、许可与待继续核订的分段。',
+      '归档旧选段时保留原学习记录供同步、备份与恢复；全文新卡独立学习，不把旧评分视为已掌握全文。',
+      '补充行测、申论、韩语、公司金融和投资学知识，修正已确认的事实及模型适用条件；高级内容仍需持续扩充。',
+      '内容可以由人或 AI 撰写，需记录可靠来源并核验质量；本机编辑器支持大科目分页与全库搜索。'
+    ] },
     { v: '2.7.0', date: '2026-12', items: [
       '优化云同步：修复当前科目持续计时导致的冲突，云端写入排队；支持按设备合并新增统计和部分条目的删除，并显示同步进度。',
       '更新政治时政与冲刺背诵；重置并扩充里程碑，增加考研前夜的纪念来信。',
@@ -2280,12 +2286,21 @@ function ensureSession(state, sid, seedIds, t) {
   });
   if (!seed.length) return state;
   if (cur.seed.length === seed.length && cur.seed.every(function (id, i) { return id === seed[i]; })) return state;
-  const cards = {};
+  // 种子卡发生替换或归档时，保留旧卡记录以便后续恢复；只让当前种子进入活动队列。
+  const cards = Object.assign({}, cur.cards);
   seed.forEach(function (id) {
     cards[id] = cur.cards[id] ? cardRec(state, sid, id) : newCardRec();
   });
-  const queue = seed.filter(function (id) { return !cardDone(cards[id]); });
-  return updateSubject(state, sid, { seed: seed, queue: queue, cards: cards, turn: 0 });
+  const queued = {};
+  const queue = cur.queue.filter(function (id) {
+    if (!seen[id] || queued[id] || cardDone(cards[id])) return false;
+    queued[id] = true;
+    return true;
+  });
+  seed.forEach(function (id) {
+    if (!queued[id] && !cardDone(cards[id])) queue.push(id);
+  });
+  return updateSubject(state, sid, { seed: seed, queue: queue, cards: cards, turn: cur.turn });
 }
 
 /** 前置诊断：不跳过任何阶段；自评「能」的卡轮到队尾，让不会的先练。 */
@@ -2599,6 +2614,33 @@ function constructEnsure(sid, seedIds, t) {
 // ===== END TESTABLE construct helpers =====
 
   function subjectList() { return window.SUBJECTS || {}; }
+  // 跨科快照只能统计仍显示的卡；归档卡的学习记录仍保留在 DB.cards 供同步和恢复。
+  function subjectActiveCardIds(sid, db) {
+    const subj = subjectList()[sid];
+    if (!subj || !Array.isArray(subj.DATA)) return null;
+    const active = Object.create(null);
+    const overrides = (db && db.cardOverrides) || {};
+    subj.DATA.forEach(function (f) {
+      if (f && f.id && !f.archived && !(overrides[f.id] && overrides[f.id].hidden)) active[f.id] = true;
+    });
+    Object.keys((db && db.custom) || {}).forEach(function (id) {
+      const c = db.custom[id];
+      if (c && c.id && typeof c.title === 'string' && typeof c.front === 'string' && typeof c.back === 'string') active[c.id] = true;
+    });
+    return active;
+  }
+
+  // 已归档/隐藏的静态卡仍有原始定义，应保留学习记录；真正不存在的孤儿才清除。
+  function retainKnownCardRecords(db, sourceCards, activeCards) {
+    if (!db || !db.cards || !Array.isArray(activeCards) || !activeCards.length) return;
+    const known = Object.create(null), live = Object.create(null);
+    (Array.isArray(sourceCards) ? sourceCards : []).forEach(function (f) { if (f && f.id) known[f.id] = true; });
+    activeCards.forEach(function (f) { if (f && f.id) { known[f.id] = true; live[f.id] = true; } });
+    Object.keys(db.cards).forEach(function (id) { if (!known[id]) delete db.cards[id]; });
+    if (db.log && db.log.newIntro && Array.isArray(db.log.newIntro.ids)) {
+      db.log.newIntro.ids = db.log.newIntro.ids.filter(function (id) { return live[id]; });
+    }
+  }
   // 卡片只有 { id, cat, title, front, back }（可选 ctype / archived），无结构分区。
   // 提问引擎对所有卡只有一条自由回忆路径，不存在「新流程 / 旧流程」分支。
   function componentsOf(id) {
@@ -3155,16 +3197,8 @@ function constructEnsure(sid, seedIds, t) {
         c.due = Date.now();
       }
     });
-    // 孤儿清理：静态数据中已不存在的卡片 id（学科重构/整科重置的残留）——
-    // 不清理会被主页与统计按 db.cards 键计数时当成幽灵卡（永远待复习）
-    if (DATA && DATA.length) {
-      const live = {};
-      DATA.forEach(function (f) { live[f.id] = true; });
-      Object.keys(DB.cards).forEach(function (id) { if (!live[id]) delete DB.cards[id]; });
-      if (DB.log && DB.log.newIntro && Array.isArray(DB.log.newIntro.ids)) {
-        DB.log.newIntro.ids = DB.log.newIntro.ids.filter(function (id) { return live[id]; });
-      }
-    }
+    // 仅清除静态定义与自建卡都不存在的孤儿；隐藏/归档卡记录必须保留以便同步或恢复。
+    retainKnownCardRecords(DB, BASE_SUBJ && BASE_SUBJ.DATA, DATA);
     saveDB(true); // 加载时的规范化回写不是数据修改：保留原 updatedAt，否则「最后打开时间」会冒充数据版本、破坏云同步的新旧判断
     dbSubjectId = currentSubjectId; // 这一份 DB 属于哪个学科：切科未加载完时 UI 不能先渲染
   }
@@ -13270,10 +13304,12 @@ function bankDetailNode(q) {
       let due = 0, learned = 0, min = 0, mastery = null, has = false, started = false, wrongDue = 0;
       if (db && db.cards) {
         has = true;
+        const active = typeof subjectActiveCardIds === 'function' ? subjectActiveCardIds(sid, db) : null;
         Object.keys(db.cards).forEach(function (id) {
+          if (active && !active[id]) return;
           const c = db.cards[id];
           if (c && (c.state !== 'new' || c.reps > 0)) started = true;
-          if ((c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
+          if (c && (c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
         });
         // 错题到期单独统计：与学习页「待复习」（仅知识卡）口径一致，主页分开展示
         Object.keys(db.wrongs || {}).forEach(function (wid) {
@@ -13285,7 +13321,7 @@ function bankDetailNode(q) {
         // 实时掌握度：遍历卡片按当前稳定度即时计算（不再依赖每日快照；隐藏卡剔除）
         let sum = 0, cnt = 0;
         Object.keys(db.cards).forEach(function (id) {
-          if (db.cardOverrides && db.cardOverrides[id] && db.cardOverrides[id].hidden) return;
+          if ((active && !active[id]) || !db.cards[id]) return;
           cnt++;
           sum += homeMasteryOf(db.cards[id], db);
         });
@@ -23567,7 +23603,9 @@ function bankDetailNode(q) {
           try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
           if (!db || !db.cards) return;
           let total = 0, due = 0, nonNew = 0;
+          const active = typeof subjectActiveCardIds === 'function' ? subjectActiveCardIds(sid, db) : null;
           Object.keys(db.cards).forEach(function (id) {
+            if (active && !active[id]) return;
             const c = db.cards[id];
             if (!c || c.state === 'new') return;
             total += 1;
@@ -26161,7 +26199,9 @@ function bankDetailNode(q) {
     try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
     if (!db || !db.cards) return 0;
     let due = 0;
+    const active = typeof subjectActiveCardIds === 'function' ? subjectActiveCardIds(sid, db) : null;
     Object.keys(db.cards).forEach(function (id) {
+      if (active && !active[id]) return;
       const c = db.cards[id];
       if (c && c.state === 'review' && typeof c.due === 'number' && c.due <= t) due++;
     });

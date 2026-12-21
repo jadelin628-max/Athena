@@ -1,0 +1,4765 @@
+{
+  "description": "原典固定底本及对应卡片范围；内容去除网页导航、校注和替代版本。来源缺少自然分段的长篇暂按句末分组，仍需逐篇校订。",
+  "wikimediaLicense": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "pages": [
+    {
+      "work": "周易",
+      "section": "易傳/繫辭上",
+      "revision": 2611140,
+      "category": "yi",
+      "firstCard": "wjyi00001",
+      "lastCard": "wjyi00026",
+      "textSha256": "7c6d2ca8e78490998ca9b003fb0dbbb76b9c9c5153b6d5c036b7295eade2681e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2611140"
+    },
+    {
+      "work": "周易",
+      "section": "易傳/繫辭下",
+      "revision": 2611136,
+      "category": "yi",
+      "firstCard": "wjyi00027",
+      "lastCard": "wjyi00061",
+      "textSha256": "84b41f53606c2f51d2c0562bb7920ee83e171b6ba0cfee728b6faf4d3e802547",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2611136"
+    },
+    {
+      "work": "周易",
+      "section": "易傳/說卦",
+      "revision": 2614055,
+      "category": "yi",
+      "firstCard": "wjyi00062",
+      "lastCard": "wjyi00111",
+      "textSha256": "fb6d195aba241cc23c917bc29e18235fbb37042e48209c4675e74436d524e029",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2614055"
+    },
+    {
+      "work": "周易",
+      "section": "易傳/序卦",
+      "revision": 2611127,
+      "category": "yi",
+      "firstCard": "wjyi00112",
+      "lastCard": "wjyi00174",
+      "textSha256": "c15f6697b307990a7c22fc8ab79ee33b4abadd4e914bcb671e6780a1cb4770c5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2611127"
+    },
+    {
+      "work": "周易",
+      "section": "易傳/雜卦",
+      "revision": 2611129,
+      "category": "yi",
+      "firstCard": "wjyi00175",
+      "lastCard": "wjyi00205",
+      "textSha256": "208eb3555ce66259f8c219e27ea191ac0a240651569b0b17f177500e0ba84456",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2611129"
+    },
+    {
+      "work": "周易",
+      "section": "周易/乾",
+      "revision": 2404991,
+      "category": "yi",
+      "firstCard": "wjyi00206",
+      "lastCard": "wjyi00255",
+      "textSha256": "2606e40a52e44e69f93d80bbc45a349ae6cbc5df53c6f2d07aeeee4fae5d59e7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2404991"
+    },
+    {
+      "work": "周易",
+      "section": "周易/坤",
+      "revision": 2404999,
+      "category": "yi",
+      "firstCard": "wjyi00256",
+      "lastCard": "wjyi00286",
+      "textSha256": "2f47524d28424d8437e4de8e96705655fbfa3460fd35ec1cd08a00e988637fed",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2404999"
+    },
+    {
+      "work": "周易",
+      "section": "周易/屯",
+      "revision": 10643482,
+      "category": "yi",
+      "firstCard": "wjyi00287",
+      "lastCard": "wjyi00303",
+      "textSha256": "f0d1c7ffafe826550ab11d775086b242e73b2dcd4224f8072d0c696f0492d929",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10643482"
+    },
+    {
+      "work": "周易",
+      "section": "周易/蒙",
+      "revision": 10645379,
+      "category": "yi",
+      "firstCard": "wjyi00304",
+      "lastCard": "wjyi00320",
+      "textSha256": "1aa477a87bd7b4101c4fc5e17f0548408bc76dc4ee4ab2c2e484f48e6e8fedb2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645379"
+    },
+    {
+      "work": "周易",
+      "section": "周易/需",
+      "revision": 10643261,
+      "category": "yi",
+      "firstCard": "wjyi00321",
+      "lastCard": "wjyi00337",
+      "textSha256": "de3cbc678d0b51d479900fa56a815e8e00c21a58183ad453238c9226c4abde08",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10643261"
+    },
+    {
+      "work": "周易",
+      "section": "周易/訟",
+      "revision": 10645409,
+      "category": "yi",
+      "firstCard": "wjyi00338",
+      "lastCard": "wjyi00354",
+      "textSha256": "11f674c0b536630c74e54cb0a29654b8addfcea91cedc9144288a29fed555ee3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645409"
+    },
+    {
+      "work": "周易",
+      "section": "周易/師",
+      "revision": 2405011,
+      "category": "yi",
+      "firstCard": "wjyi00355",
+      "lastCard": "wjyi00371",
+      "textSha256": "881a30afea2686d0a17079d4991fb375096ff11a40d5b6797a105d971abbe92e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2405011"
+    },
+    {
+      "work": "周易",
+      "section": "周易/比",
+      "revision": 10645543,
+      "category": "yi",
+      "firstCard": "wjyi00372",
+      "lastCard": "wjyi00388",
+      "textSha256": "edb2628bcdeab650949a33522239969c5e758bf7e5ed3a86daf5eea137aea893",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645543"
+    },
+    {
+      "work": "周易",
+      "section": "周易/小畜",
+      "revision": 10645530,
+      "category": "yi",
+      "firstCard": "wjyi00389",
+      "lastCard": "wjyi00405",
+      "textSha256": "9bcc0090eef691d140b9084624991f552086f31a0ca68d3c8f849ed457c55f18",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645530"
+    },
+    {
+      "work": "周易",
+      "section": "周易/履",
+      "revision": 10647513,
+      "category": "yi",
+      "firstCard": "wjyi00406",
+      "lastCard": "wjyi00422",
+      "textSha256": "1fe07d88fb8eb9a18a1c70efc15bfad0affe18a8636b6ea0063bf52beaf25e10",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647513"
+    },
+    {
+      "work": "周易",
+      "section": "周易/泰",
+      "revision": 2106138,
+      "category": "yi",
+      "firstCard": "wjyi00423",
+      "lastCard": "wjyi00439",
+      "textSha256": "55934e82fef9ce51341b89d6eae31820203851d2f97c8513addbf93f91801e22",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2106138"
+    },
+    {
+      "work": "周易",
+      "section": "周易/否",
+      "revision": 10645603,
+      "category": "yi",
+      "firstCard": "wjyi00440",
+      "lastCard": "wjyi00456",
+      "textSha256": "ff03da871bbe9a919370f82ef385630b87fc5d4384952b3218e6d4bdb6abf685",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645603"
+    },
+    {
+      "work": "周易",
+      "section": "周易/同人",
+      "revision": 10645635,
+      "category": "yi",
+      "firstCard": "wjyi00457",
+      "lastCard": "wjyi00473",
+      "textSha256": "be3be805922d77c610e452e88b746f1d6511d3164c3177210f25b4c0fd68bf87",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645635"
+    },
+    {
+      "work": "周易",
+      "section": "周易/大有",
+      "revision": 10645712,
+      "category": "yi",
+      "firstCard": "wjyi00474",
+      "lastCard": "wjyi00490",
+      "textSha256": "8160ad6140392c86d7f4895baa894abf4d311d7602203eff56ac952e34cc0ac0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645712"
+    },
+    {
+      "work": "周易",
+      "section": "周易/謙",
+      "revision": 2106142,
+      "category": "yi",
+      "firstCard": "wjyi00491",
+      "lastCard": "wjyi00507",
+      "textSha256": "ffa75dfe0fc6d2f36d659382c97a3fc371dc0cd37b8833ca702b2fd3f720c628",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2106142"
+    },
+    {
+      "work": "周易",
+      "section": "周易/豫",
+      "revision": 10645735,
+      "category": "yi",
+      "firstCard": "wjyi00508",
+      "lastCard": "wjyi00524",
+      "textSha256": "44f2008ce8a414d8165205d09c824cc3abcc8ecd562d2d114c8efc3de355f2ce",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645735"
+    },
+    {
+      "work": "周易",
+      "section": "周易/隨",
+      "revision": 13682578,
+      "category": "yi",
+      "firstCard": "wjyi00525",
+      "lastCard": "wjyi00541",
+      "textSha256": "feae6cd7a2f029c7e75ee06b8988517999c31bfe1d7f8259637a5ff0b9306437",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/13682578"
+    },
+    {
+      "work": "周易",
+      "section": "周易/蠱",
+      "revision": 2106145,
+      "category": "yi",
+      "firstCard": "wjyi00542",
+      "lastCard": "wjyi00558",
+      "textSha256": "e8057981c64da34907c66ab169d10f5242c86ebf18b51a38084c4b779149b5f6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2106145"
+    },
+    {
+      "work": "周易",
+      "section": "周易/臨",
+      "revision": 2106146,
+      "category": "yi",
+      "firstCard": "wjyi00559",
+      "lastCard": "wjyi00575",
+      "textSha256": "449a8e1aa46a1f5956454575271975a30a95430a5aa57f9662ce0935f9fce8a7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2106146"
+    },
+    {
+      "work": "周易",
+      "section": "周易/觀",
+      "revision": 10645159,
+      "category": "yi",
+      "firstCard": "wjyi00576",
+      "lastCard": "wjyi00592",
+      "textSha256": "1f741ae023d19eb6568c191e023a07a889684159049a8906787aefc9f72a4eeb",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645159"
+    },
+    {
+      "work": "周易",
+      "section": "周易/噬嗑",
+      "revision": 10645753,
+      "category": "yi",
+      "firstCard": "wjyi00593",
+      "lastCard": "wjyi00609",
+      "textSha256": "d06e7e23882ec52ef8a3020ffb7d3a605ed43118d560d2a7a1dc3bb80e57a302",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645753"
+    },
+    {
+      "work": "周易",
+      "section": "周易/賁",
+      "revision": 2405035,
+      "category": "yi",
+      "firstCard": "wjyi00610",
+      "lastCard": "wjyi00626",
+      "textSha256": "6ab1561bed6b4b749d08c3a0e181ed741943eb41bcec9bd06c9607984b0026ef",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2405035"
+    },
+    {
+      "work": "周易",
+      "section": "周易/剝",
+      "revision": 10645800,
+      "category": "yi",
+      "firstCard": "wjyi00627",
+      "lastCard": "wjyi00643",
+      "textSha256": "820f2d2c41b13463b385cf269315769406b0b4ec6ee6044b6be8e60c8cdb05c6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645800"
+    },
+    {
+      "work": "周易",
+      "section": "周易/復",
+      "revision": 10643037,
+      "category": "yi",
+      "firstCard": "wjyi00644",
+      "lastCard": "wjyi00660",
+      "textSha256": "6a0856ff79086c661d320a3c59fe25912d4a2010e884f5c31430925ec750105c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10643037"
+    },
+    {
+      "work": "周易",
+      "section": "周易/无妄",
+      "revision": 10645038,
+      "category": "yi",
+      "firstCard": "wjyi00661",
+      "lastCard": "wjyi00677",
+      "textSha256": "0ff8f59e200d3a7be67280f4208c8c5dd40efd7d2bb6fe6f94a341132e68aeb7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645038"
+    },
+    {
+      "work": "周易",
+      "section": "周易/大畜",
+      "revision": 10646304,
+      "category": "yi",
+      "firstCard": "wjyi00678",
+      "lastCard": "wjyi00694",
+      "textSha256": "230df2399db3d621219130d0921dae7fc59d269423cf28f2173c9b1b1c0106a1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646304"
+    },
+    {
+      "work": "周易",
+      "section": "周易/頤",
+      "revision": 10643091,
+      "category": "yi",
+      "firstCard": "wjyi00695",
+      "lastCard": "wjyi00711",
+      "textSha256": "a2bb1f2fb9916078a82fef84e35ee499c4b80aeb1f04a6cd64911c90f8a2f0b2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10643091"
+    },
+    {
+      "work": "周易",
+      "section": "周易/大過",
+      "revision": 10645184,
+      "category": "yi",
+      "firstCard": "wjyi00712",
+      "lastCard": "wjyi00728",
+      "textSha256": "331b9cce189262775c129dcfe9ea2354b560d6128794804a7db912e1f2528b9d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645184"
+    },
+    {
+      "work": "周易",
+      "section": "周易/坎",
+      "revision": 10646381,
+      "category": "yi",
+      "firstCard": "wjyi00729",
+      "lastCard": "wjyi00745",
+      "textSha256": "9263065c0504e65851223a2a92bf7dde505296a7af0d867fb82c99aa6c36f1b6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646381"
+    },
+    {
+      "work": "周易",
+      "section": "周易/離",
+      "revision": 14150014,
+      "category": "yi",
+      "firstCard": "wjyi00746",
+      "lastCard": "wjyi00762",
+      "textSha256": "4d3e595b9ac7e472deca3c611995d45524d1bec667e98b6962bedae267782e87",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/14150014"
+    },
+    {
+      "work": "周易",
+      "section": "周易/咸",
+      "revision": 10646450,
+      "category": "yi",
+      "firstCard": "wjyi00763",
+      "lastCard": "wjyi00779",
+      "textSha256": "756661eedc3d17209cabbfac03c39092b7c6498144d8b2957451ef97a501d6d5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646450"
+    },
+    {
+      "work": "周易",
+      "section": "周易/恒",
+      "revision": 10646486,
+      "category": "yi",
+      "firstCard": "wjyi00780",
+      "lastCard": "wjyi00796",
+      "textSha256": "9d523d6480ebc2a6c8fdae581132b3ffdc8c3d5d565b5c469cfe5809cdc92d8e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646486"
+    },
+    {
+      "work": "周易",
+      "section": "周易/遯",
+      "revision": 10645108,
+      "category": "yi",
+      "firstCard": "wjyi00797",
+      "lastCard": "wjyi00813",
+      "textSha256": "763ffad395a455cc3e6101efbb28039ba2201e39aad4d0312496a1fc8c1174ed",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645108"
+    },
+    {
+      "work": "周易",
+      "section": "周易/大壯",
+      "revision": 10646529,
+      "category": "yi",
+      "firstCard": "wjyi00814",
+      "lastCard": "wjyi00830",
+      "textSha256": "f39cc453331dd45bb0be70e57a0732ad9286e2e0de555340e706952b84bfdbe6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646529"
+    },
+    {
+      "work": "周易",
+      "section": "周易/晉",
+      "revision": 10646579,
+      "category": "yi",
+      "firstCard": "wjyi00831",
+      "lastCard": "wjyi00847",
+      "textSha256": "0fe6f014b8a8e044d46d056dd07a4730bd49a1efd427092b962c6d9060facc8a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646579"
+    },
+    {
+      "work": "周易",
+      "section": "周易/明夷",
+      "revision": 10644507,
+      "category": "yi",
+      "firstCard": "wjyi00848",
+      "lastCard": "wjyi00864",
+      "textSha256": "ac4b45368c0786cf75e5f464793bbaecd8f0988774e926d00954ad6ad9d4a0a0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10644507"
+    },
+    {
+      "work": "周易",
+      "section": "周易/家人",
+      "revision": 2405005,
+      "category": "yi",
+      "firstCard": "wjyi00865",
+      "lastCard": "wjyi00881",
+      "textSha256": "1f26e19c92f0092ffa72313aa809cc0b86fc9e216e75cc6e54d95698aa899fe8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2405005"
+    },
+    {
+      "work": "周易",
+      "section": "周易/睽",
+      "revision": 10646622,
+      "category": "yi",
+      "firstCard": "wjyi00882",
+      "lastCard": "wjyi00898",
+      "textSha256": "45bc565783f8c984bd16addb06d87ebba88abb0050a43916a62bc67cb56e05a1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646622"
+    },
+    {
+      "work": "周易",
+      "section": "周易/蹇",
+      "revision": 2405036,
+      "category": "yi",
+      "firstCard": "wjyi00899",
+      "lastCard": "wjyi00915",
+      "textSha256": "82c9fdf363e901c78a762fa158ddf537c7116d0957e57955064bc84b13d89a1a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2405036"
+    },
+    {
+      "work": "周易",
+      "section": "周易/解",
+      "revision": 10646666,
+      "category": "yi",
+      "firstCard": "wjyi00916",
+      "lastCard": "wjyi00932",
+      "textSha256": "46cbd3ecb684650c1b0222c11019bb14818fe38347a7d926ffccfb25076c9fa5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646666"
+    },
+    {
+      "work": "周易",
+      "section": "周易/損",
+      "revision": 10646704,
+      "category": "yi",
+      "firstCard": "wjyi00933",
+      "lastCard": "wjyi00949",
+      "textSha256": "1302c97222aee1da706d316b757c500b3c3f1836a93b13509b4d73c4d54a0f1c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646704"
+    },
+    {
+      "work": "周易",
+      "section": "周易/益",
+      "revision": 10646726,
+      "category": "yi",
+      "firstCard": "wjyi00950",
+      "lastCard": "wjyi00966",
+      "textSha256": "b0f38b3c746ad501b1e31b3caf46520f47d4a7a151a6055947d5b03fd89c03bc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646726"
+    },
+    {
+      "work": "周易",
+      "section": "周易/夬",
+      "revision": 2405003,
+      "category": "yi",
+      "firstCard": "wjyi00967",
+      "lastCard": "wjyi00983",
+      "textSha256": "d4bdb2d3c9b6f4d0111e15f5a3ec5189de2bf7040e88774f7141b1a70c259373",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2405003"
+    },
+    {
+      "work": "周易",
+      "section": "周易/姤",
+      "revision": 10646826,
+      "category": "yi",
+      "firstCard": "wjyi00984",
+      "lastCard": "wjyi01000",
+      "textSha256": "5c4d2bcf9eb9d1b5b4319b7cd2c805b1a3632b0be943bda3a50d07504a35a8b8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646826"
+    },
+    {
+      "work": "周易",
+      "section": "周易/萃",
+      "revision": 10647546,
+      "category": "yi",
+      "firstCard": "wjyi01001",
+      "lastCard": "wjyi01017",
+      "textSha256": "123894c29366b4e0b09b00795eca877ee02fbae5bfe5c075c8abc322b5147ea8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647546"
+    },
+    {
+      "work": "周易",
+      "section": "周易/升",
+      "revision": 10646879,
+      "category": "yi",
+      "firstCard": "wjyi01018",
+      "lastCard": "wjyi01034",
+      "textSha256": "0da5f00bf8802b43efc1c4a291cff92c513bb84da0a2e2a597e2734207021d08",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10646879"
+    },
+    {
+      "work": "周易",
+      "section": "周易/困",
+      "revision": 10647032,
+      "category": "yi",
+      "firstCard": "wjyi01035",
+      "lastCard": "wjyi01051",
+      "textSha256": "1dc2b173d8a1d0f03dc40138522ddc64ded35e7feea9bd75f3967993e814f326",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647032"
+    },
+    {
+      "work": "周易",
+      "section": "周易/井",
+      "revision": 10645240,
+      "category": "yi",
+      "firstCard": "wjyi01052",
+      "lastCard": "wjyi01068",
+      "textSha256": "14d35c7c54a0a234e02a2f6fc67fcca9750a34f28b5f296c4f302ad29c473d9b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645240"
+    },
+    {
+      "work": "周易",
+      "section": "周易/革",
+      "revision": 10643173,
+      "category": "yi",
+      "firstCard": "wjyi01069",
+      "lastCard": "wjyi01085",
+      "textSha256": "25e4dc37ec6a1aaacaca1d49d8c61bad3fa7fb1719d09af6ebccc1830b633f46",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10643173"
+    },
+    {
+      "work": "周易",
+      "section": "周易/鼎",
+      "revision": 10647086,
+      "category": "yi",
+      "firstCard": "wjyi01086",
+      "lastCard": "wjyi01102",
+      "textSha256": "03c57c567870b90b2e3f314d3ab88697f96f9d0060fc19daba04c453ab79a905",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647086"
+    },
+    {
+      "work": "周易",
+      "section": "周易/震",
+      "revision": 10644930,
+      "category": "yi",
+      "firstCard": "wjyi01103",
+      "lastCard": "wjyi01119",
+      "textSha256": "4b38b21d41c21c3a288c1c5f8373223577361029c279431ca016718e85d5f3e7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10644930"
+    },
+    {
+      "work": "周易",
+      "section": "周易/艮",
+      "revision": 10647135,
+      "category": "yi",
+      "firstCard": "wjyi01120",
+      "lastCard": "wjyi01136",
+      "textSha256": "5517e9d452a85f621030bc30eb3de35498e537f776faeb0679b26b8d3884bd89",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647135"
+    },
+    {
+      "work": "周易",
+      "section": "周易/漸",
+      "revision": 2560535,
+      "category": "yi",
+      "firstCard": "wjyi01137",
+      "lastCard": "wjyi01153",
+      "textSha256": "814119cec620fa1f5ca9020dcaf1646a6fc92232768e25b6e1a9b711a7046c18",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2560535"
+    },
+    {
+      "work": "周易",
+      "section": "周易/歸妹",
+      "revision": 10647182,
+      "category": "yi",
+      "firstCard": "wjyi01154",
+      "lastCard": "wjyi01170",
+      "textSha256": "c1fd0021df5cc5107e87d706a1cd9e96ad004f548b6ea106ff5fba65387832d2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647182"
+    },
+    {
+      "work": "周易",
+      "section": "周易/豐",
+      "revision": 10645290,
+      "category": "yi",
+      "firstCard": "wjyi01171",
+      "lastCard": "wjyi01187",
+      "textSha256": "7cf3db595f6b9a761d316c40594079654942fa9f9375d6eae4eb1141232abc81",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10645290"
+    },
+    {
+      "work": "周易",
+      "section": "周易/旅",
+      "revision": 10647234,
+      "category": "yi",
+      "firstCard": "wjyi01188",
+      "lastCard": "wjyi01204",
+      "textSha256": "f0edec785e968310d17cfb9eeeb13df28e10964decfa8bc1b8e435131e2b8af0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647234"
+    },
+    {
+      "work": "周易",
+      "section": "周易/巽",
+      "revision": 10644966,
+      "category": "yi",
+      "firstCard": "wjyi01205",
+      "lastCard": "wjyi01221",
+      "textSha256": "c95a00e029d2b2f2d41564207f304b22a82a3ac1743046124b6562f8289e34d1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10644966"
+    },
+    {
+      "work": "周易",
+      "section": "周易/兌",
+      "revision": 2404993,
+      "category": "yi",
+      "firstCard": "wjyi01222",
+      "lastCard": "wjyi01238",
+      "textSha256": "6949742547750e4ef471d56cd71156a4fa540c89e7398c994d571f392cbc2f46",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2404993"
+    },
+    {
+      "work": "周易",
+      "section": "周易/渙",
+      "revision": 10647580,
+      "category": "yi",
+      "firstCard": "wjyi01239",
+      "lastCard": "wjyi01255",
+      "textSha256": "47e5fa197c5841ae7c01e003fd45cf284dfcfddd44fd73dc11d4130762aa349d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647580"
+    },
+    {
+      "work": "周易",
+      "section": "周易/節",
+      "revision": 2405027,
+      "category": "yi",
+      "firstCard": "wjyi01256",
+      "lastCard": "wjyi01272",
+      "textSha256": "a5780f2e2e904386ee5eded4db1990640efe7addd2cd466c7b3c692f1fb066fe",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2405027"
+    },
+    {
+      "work": "周易",
+      "section": "周易/中孚",
+      "revision": 10647425,
+      "category": "yi",
+      "firstCard": "wjyi01273",
+      "lastCard": "wjyi01289",
+      "textSha256": "47e077baf604807e3cc23d8f6a08ea4be06e15ece919e3f75b4926fa640aa22c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647425"
+    },
+    {
+      "work": "周易",
+      "section": "周易/小過",
+      "revision": 10643238,
+      "category": "yi",
+      "firstCard": "wjyi01290",
+      "lastCard": "wjyi01306",
+      "textSha256": "bb848d1479e07fd950998eace470cc2a631d9c57265821f8d468efcaae2db5a9",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10643238"
+    },
+    {
+      "work": "周易",
+      "section": "周易/既濟",
+      "revision": 2572417,
+      "category": "yi",
+      "firstCard": "wjyi01307",
+      "lastCard": "wjyi01323",
+      "textSha256": "f2baf01f926579b9bd5f4fa0a7da40d0d8e3296aae915b64faab9009851c2bcc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2572417"
+    },
+    {
+      "work": "周易",
+      "section": "周易/未濟",
+      "revision": 10647450,
+      "category": "yi",
+      "firstCard": "wjyi01324",
+      "lastCard": "wjyi01340",
+      "textSha256": "cacaa4dcf9e85bedf711c7d76c82c43f6a171d9c82bd257dac6f0b11e424fd8f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10647450"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/堯典",
+      "revision": 10640694,
+      "category": "shu",
+      "firstCard": "wjshu00001",
+      "lastCard": "wjshu00076",
+      "textSha256": "079b5f3f4e90ba7df861eeadfe0f6dccecc82d395c963e849cced66d38318224",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10640694"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/舜典",
+      "revision": 10611978,
+      "category": "shu",
+      "firstCard": "wjshu00077",
+      "lastCard": "wjshu00098",
+      "textSha256": "7e96d44913324d028f100641d221d8a14698305e27ffedd6a14911b0da4624f6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10611978"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/大禹謨",
+      "revision": 10612083,
+      "category": "shu",
+      "firstCard": "wjshu00099",
+      "lastCard": "wjshu00104",
+      "textSha256": "2e9134ab462e758afc8ef956df03d334b0bab49aa8e24ed3284e3402a2cfb88e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612083"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/皐陶謨",
+      "revision": 10614221,
+      "category": "shu",
+      "firstCard": "wjshu00105",
+      "lastCard": "wjshu00113",
+      "textSha256": "8fce36377c3b9b599f0c329e5ef5f1d681e34d183446547155b544b05b95e377",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614221"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/益稷",
+      "revision": 453136,
+      "category": "shu",
+      "firstCard": "wjshu00114",
+      "lastCard": "wjshu00115",
+      "textSha256": "eeb1266d340ea8dde2b73754876c6290ea1760d60c76aa99dfff666f5efbfbcc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/453136"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/禹貢",
+      "revision": 10641161,
+      "category": "shu",
+      "firstCard": "wjshu00116",
+      "lastCard": "wjshu00176",
+      "textSha256": "813d6a80bc4396500aec03584f5471c304047838b98f027e76ac6683ef6134af",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641161"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/甘誓",
+      "revision": 2636558,
+      "category": "shu",
+      "firstCard": "wjshu00177",
+      "lastCard": "wjshu00178",
+      "textSha256": "6af54d265a4b72e4e306384909c9d0481d92ce9c80acbf50753b3f5b583fefc6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636558"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/五子之歌",
+      "revision": 2616187,
+      "category": "shu",
+      "firstCard": "wjshu00179",
+      "lastCard": "wjshu00185",
+      "textSha256": "b78ec7b311ec50a6cf4f23322c101b86f99f2a1394955c456226f3e2ff008cc8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2616187"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/胤征",
+      "revision": 2550368,
+      "category": "shu",
+      "firstCard": "wjshu00186",
+      "lastCard": "wjshu00190",
+      "textSha256": "27eb91b7600fdf43111b2ac76d68b811911cb152a4a10dd4b19e1005e0ddcaf5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2550368"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/湯誓",
+      "revision": 2639577,
+      "category": "shu",
+      "firstCard": "wjshu00191",
+      "lastCard": "wjshu00191",
+      "textSha256": "172c3dc248fef2036068d73fdd09b38311bc9581271da399fb35b0cfc4fc67c7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2639577"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/仲虺之誥",
+      "revision": 2550369,
+      "category": "shu",
+      "firstCard": "wjshu00192",
+      "lastCard": "wjshu00195",
+      "textSha256": "09a98b5c07ad3f59cd2253c6986ddfe5aaadfe9ae776e0c32f0c9a356d2c9dab",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2550369"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/湯誥",
+      "revision": 10614606,
+      "category": "shu",
+      "firstCard": "wjshu00196",
+      "lastCard": "wjshu00199",
+      "textSha256": "44c5fd024b9d4251fbaa7ed68ecc73550d5649caa72581b226b1aec9caed92b6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614606"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/伊訓",
+      "revision": 10612480,
+      "category": "shu",
+      "firstCard": "wjshu00200",
+      "lastCard": "wjshu00202",
+      "textSha256": "a7f3aaf0ca44f11e7c67515577fa240c55ea587947ac15d0558a26d7573a5708",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612480"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/太甲上",
+      "revision": 2334328,
+      "category": "shu",
+      "firstCard": "wjshu00203",
+      "lastCard": "wjshu00203",
+      "textSha256": "a1571c7e4cc9de6be8236796e95159f746f102fad5ce57486c7adf416f7ec4e3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334328"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/太甲中",
+      "revision": 2334327,
+      "category": "shu",
+      "firstCard": "wjshu00204",
+      "lastCard": "wjshu00204",
+      "textSha256": "0967fb1924f6b994374354f64ca569d9ef0a5ff9c138e8ac96964cc5b723bebd",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334327"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/太甲下",
+      "revision": 10612522,
+      "category": "shu",
+      "firstCard": "wjshu00205",
+      "lastCard": "wjshu00205",
+      "textSha256": "c177c100e256de2f31bb743fec9b33eee06d8cde0d93199a1fc889c739f13ef7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612522"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/咸有一德",
+      "revision": 10612612,
+      "category": "shu",
+      "firstCard": "wjshu00206",
+      "lastCard": "wjshu00208",
+      "textSha256": "8df96fb5b20af7d7cc08d6b07b406b36185c9876d909cb48e1962fb7385f4315",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612612"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/盤庚上",
+      "revision": 10614066,
+      "category": "shu",
+      "firstCard": "wjshu00209",
+      "lastCard": "wjshu00212",
+      "textSha256": "69870a9fcba6ad38a90b527c86edaecc66e85c656d9b9c2b38b6fc671ddd75f2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614066"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/盤庚中",
+      "revision": 10614257,
+      "category": "shu",
+      "firstCard": "wjshu00213",
+      "lastCard": "wjshu00215",
+      "textSha256": "911a3678f7bdb75cfeffe3721a97947271b45dae0a488f6e22761ab2db8a5e35",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614257"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/盤庚下",
+      "revision": 10612716,
+      "category": "shu",
+      "firstCard": "wjshu00216",
+      "lastCard": "wjshu00218",
+      "textSha256": "a1d1c4ee24b4a8c4c491e624730e388e41d5117b8dc623efa035bdfbdfcf7567",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612716"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/說命上",
+      "revision": 10614490,
+      "category": "shu",
+      "firstCard": "wjshu00219",
+      "lastCard": "wjshu00220",
+      "textSha256": "1d8e03e6746049d40be33858a79dd44e90b2c8aa017ef77e44e706a056c57f83",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614490"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/說命中",
+      "revision": 2334323,
+      "category": "shu",
+      "firstCard": "wjshu00221",
+      "lastCard": "wjshu00222",
+      "textSha256": "7d58eb8452461b152352b9ce5090df1929f2842359028cbc1cf4841ce5a7824a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334323"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/說命下",
+      "revision": 10612925,
+      "category": "shu",
+      "firstCard": "wjshu00223",
+      "lastCard": "wjshu00225",
+      "textSha256": "2889a8ba0d12fa23b3d349a1c24e125330c024ba75d9527dcab701bb9f12e220",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612925"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/高宗肜日",
+      "revision": 2636564,
+      "category": "shu",
+      "firstCard": "wjshu00226",
+      "lastCard": "wjshu00226",
+      "textSha256": "2084b1e371e6e20826127a8ca5753f78caae1d0bb0a11f52c47754302b8f48d6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636564"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/西伯戡黎",
+      "revision": 2636565,
+      "category": "shu",
+      "firstCard": "wjshu00227",
+      "lastCard": "wjshu00229",
+      "textSha256": "8122b3a334c0459d555e40eefb1535c5f94960fb3b9c7839ff0c96674896f52b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636565"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/微子",
+      "revision": 10612969,
+      "category": "shu",
+      "firstCard": "wjshu00230",
+      "lastCard": "wjshu00231",
+      "textSha256": "79e0db6f242e59742a63a2fe63675e61565d9c738995629cfdbd665879437f98",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10612969"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/泰誓上",
+      "revision": 10613015,
+      "category": "shu",
+      "firstCard": "wjshu00232",
+      "lastCard": "wjshu00233",
+      "textSha256": "fc552a73f1fa3c5cd4a5f2e6ce07923ba1cb74ca81cf379cb09a6b72cf545cac",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10613015"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/泰誓中",
+      "revision": 10613053,
+      "category": "shu",
+      "firstCard": "wjshu00234",
+      "lastCard": "wjshu00235",
+      "textSha256": "2acda02844b0ef12025a8818b3c642c81b2e82ffcd13f1c1d7eba754a04c2b2d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10613053"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/泰誓下",
+      "revision": 10613093,
+      "category": "shu",
+      "firstCard": "wjshu00236",
+      "lastCard": "wjshu00236",
+      "textSha256": "5593aa610abbee2f6b7306ee4728f1df53d3710d2155c6f1ffd3dceaabe30a49",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10613093"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/牧誓",
+      "revision": 10640889,
+      "category": "shu",
+      "firstCard": "wjshu00237",
+      "lastCard": "wjshu00240",
+      "textSha256": "ff3bfd28704c373b04e6fa2be18cc1d3e4057eb141ee38208dc083a09c481956",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10640889"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/武成",
+      "revision": 2334339,
+      "category": "shu",
+      "firstCard": "wjshu00241",
+      "lastCard": "wjshu00243",
+      "textSha256": "cbc4eb7d48e5b4ca3edc9e98ac79d6a2ed5d77758c7c435f7c73a7f37594d206",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334339"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/洪範",
+      "revision": 10641192,
+      "category": "shu",
+      "firstCard": "wjshu00244",
+      "lastCard": "wjshu00256",
+      "textSha256": "4049223991ded76d04e425743c2bf234450fb5d0f039ff5d77495f42ceab0897",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641192"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/旅獒",
+      "revision": 2334338,
+      "category": "shu",
+      "firstCard": "wjshu00257",
+      "lastCard": "wjshu00257",
+      "textSha256": "a3502dd2b9997bde9850d397d071dc15debd13e0733d944846f7a5dbd0bf0361",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334338"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/金縢",
+      "revision": 10641677,
+      "category": "shu",
+      "firstCard": "wjshu00258",
+      "lastCard": "wjshu00260",
+      "textSha256": "ac01ed2fa6c1c35c1408b54cb7d0ca6bda0397e4505d4bf32293e889825f22c4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641677"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/大誥",
+      "revision": 10641702,
+      "category": "shu",
+      "firstCard": "wjshu00261",
+      "lastCard": "wjshu00264",
+      "textSha256": "0703431839a22f4607f744d311d1111da57dd5f0e0ada5e179173d9ceb0e1f59",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641702"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/微子之命",
+      "revision": 2334337,
+      "category": "shu",
+      "firstCard": "wjshu00265",
+      "lastCard": "wjshu00265",
+      "textSha256": "15748fdf4356a92d9e7479095183010b56e12d7d380592c0c1cbe40dd621158c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334337"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/康誥",
+      "revision": 10641339,
+      "category": "shu",
+      "firstCard": "wjshu00266",
+      "lastCard": "wjshu00279",
+      "textSha256": "eb4c7775e1ac077a375f3d8d0bc43cba186ba57683498e1c13061e7b5940de27",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641339"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/酒誥",
+      "revision": 10613875,
+      "category": "shu",
+      "firstCard": "wjshu00280",
+      "lastCard": "wjshu00288",
+      "textSha256": "5bd7f652762d1cd99d111bf42b3abfc312b9781bc3027efd840edf1159d6bc2f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10613875"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/梓材",
+      "revision": 10613429,
+      "category": "shu",
+      "firstCard": "wjshu00289",
+      "lastCard": "wjshu00291",
+      "textSha256": "24891648d36ce8a7ddb60e122e941cb619e6a624730ed7d5c68bceb2de4449aa",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10613429"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/召誥",
+      "revision": 2644307,
+      "category": "shu",
+      "firstCard": "wjshu00292",
+      "lastCard": "wjshu00297",
+      "textSha256": "25a0f5e02c7567180d2086c7691ddeda5ab4b54e4452a1c96046ae267c74e82b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2644307"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/洛誥",
+      "revision": 10641245,
+      "category": "shu",
+      "firstCard": "wjshu00298",
+      "lastCard": "wjshu00307",
+      "textSha256": "c9a1fa9b32d92b872f172d66c95e4553e696c1763945d7874c04f7b7f281164d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641245"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/多士",
+      "revision": 2636577,
+      "category": "shu",
+      "firstCard": "wjshu00308",
+      "lastCard": "wjshu00314",
+      "textSha256": "01d61ed6b6633d1b3673ed35132558adf6f39f8798d4518f4089e8813df951c4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636577"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/無逸",
+      "revision": 10641280,
+      "category": "shu",
+      "firstCard": "wjshu00315",
+      "lastCard": "wjshu00321",
+      "textSha256": "a12cf1fe428b7c4dd8fb656e8ea896d0b0f93a7aa401147121bde3afe01213e2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641280"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/君奭",
+      "revision": 10641424,
+      "category": "shu",
+      "firstCard": "wjshu00322",
+      "lastCard": "wjshu00329",
+      "textSha256": "66f4b539801a7292910cc0fe03e31c7dfdd255d1a3c6ea162cb958aa70269042",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641424"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/蔡仲之命",
+      "revision": 2334334,
+      "category": "shu",
+      "firstCard": "wjshu00330",
+      "lastCard": "wjshu00330",
+      "textSha256": "d97e79ed7756d5f3ec7c661cc39ea83c9c486bb6e8d292040d898dfae80e1767",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334334"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/多方",
+      "revision": 2636580,
+      "category": "shu",
+      "firstCard": "wjshu00331",
+      "lastCard": "wjshu00336",
+      "textSha256": "a76e0b4c3268f9199a4e04520ac59a01b14499e77ad9144c1d3f3508db7bde4f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636580"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/立政",
+      "revision": 10641301,
+      "category": "shu",
+      "firstCard": "wjshu00337",
+      "lastCard": "wjshu00343",
+      "textSha256": "cbd26c97a1adda9a08e7fa00f1a3dca8ac8d6152da3e297b0ce46d97f11e7481",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641301"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/周官",
+      "revision": 2416978,
+      "category": "shu",
+      "firstCard": "wjshu00344",
+      "lastCard": "wjshu00345",
+      "textSha256": "21e4e0822d50699f490a34e7a66980822a03eac97ee08bd4d90223a813fbc823",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2416978"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/君陳",
+      "revision": 2416977,
+      "category": "shu",
+      "firstCard": "wjshu00346",
+      "lastCard": "wjshu00346",
+      "textSha256": "c0dcab2931c78ebde4556ec9a981da0e3983027591ff08dbc26c63dedc3673ae",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2416977"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/顧命",
+      "revision": 10641316,
+      "category": "shu",
+      "firstCard": "wjshu00347",
+      "lastCard": "wjshu00351",
+      "textSha256": "840bc18d47b8a4b74b17501d3a6d0c8e8d8d315e1a905aa1a66a9ad74c0644fb",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641316"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/康王之誥",
+      "revision": 2636583,
+      "category": "shu",
+      "firstCard": "wjshu00352",
+      "lastCard": "wjshu00353",
+      "textSha256": "2eb49d410c56aecd3a992aa9ffd28868c234c7b1bf2731d003ea69807ab99672",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636583"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/畢命",
+      "revision": 2334333,
+      "category": "shu",
+      "firstCard": "wjshu00354",
+      "lastCard": "wjshu00356",
+      "textSha256": "a855290a4a54260b68fa1df3a840afae5309f14fca0b930f4a288e1c73496099",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2334333"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/君牙",
+      "revision": 10614787,
+      "category": "shu",
+      "firstCard": "wjshu00357",
+      "lastCard": "wjshu00358",
+      "textSha256": "248207bf3e87b466f0ec3f33de031f9c767b58afe5bfe805eb02055b883333e7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614787"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/冏命",
+      "revision": 2550557,
+      "category": "shu",
+      "firstCard": "wjshu00359",
+      "lastCard": "wjshu00359",
+      "textSha256": "6d6bf016289bbfb80a42b6345bddc40746eb71f388e323c6268228e37e558de0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2550557"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/呂刑",
+      "revision": 10641398,
+      "category": "shu",
+      "firstCard": "wjshu00360",
+      "lastCard": "wjshu00366",
+      "textSha256": "34392182e5bee144555f44dd9b61f185bebcbf47f1a1d413d84b6b8896e0c620",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10641398"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/文侯之命",
+      "revision": 2636586,
+      "category": "shu",
+      "firstCard": "wjshu00367",
+      "lastCard": "wjshu00368",
+      "textSha256": "d55f2668184f80d49b66d5e2ab4f8ca72a2b03ee8a020dc59b78cb6957774af5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636586"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/費誓",
+      "revision": 10614659,
+      "category": "shu",
+      "firstCard": "wjshu00369",
+      "lastCard": "wjshu00369",
+      "textSha256": "6202038b4d15f9affa956210d0d0c7061fd225f12a169ad61494421e32caf434",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/10614659"
+    },
+    {
+      "work": "尚书",
+      "section": "尚書/秦誓",
+      "revision": 2636588,
+      "category": "shu",
+      "firstCard": "wjshu00370",
+      "lastCard": "wjshu00370",
+      "textSha256": "8913ea2cb5fdef3bd83b2ab2b6617d6c1449bac1c148a2b3414c48695628cf3d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636588"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/曲禮上",
+      "revision": 11117081,
+      "category": "li",
+      "firstCard": "wjli00001",
+      "lastCard": "wjli00019",
+      "textSha256": "b09131606c0484082f8af0d55efe9a7f668a3fe3d273878d7d61d988eddd4cb1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117081"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/曲禮下",
+      "revision": 11117082,
+      "category": "li",
+      "firstCard": "wjli00020",
+      "lastCard": "wjli00030",
+      "textSha256": "133326dd113ce7b4e571b95fe18042a3663d34c1c5be1f0c7cd8c4c016f7ff1d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117082"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/檀弓上",
+      "revision": 11117078,
+      "category": "li",
+      "firstCard": "wjli00031",
+      "lastCard": "wjli00056",
+      "textSha256": "f417860e875647f47b0649694e4d8b501d7e4d9b8c439cfd6b636839586f1ef3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117078"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/檀弓下",
+      "revision": 11117079,
+      "category": "li",
+      "firstCard": "wjli00057",
+      "lastCard": "wjli00081",
+      "textSha256": "ef25f2be52c2e73e49b4864e11db1a401f277fe3856c45f00834ca93dc9786e1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117079"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/王制",
+      "revision": 11117083,
+      "category": "li",
+      "firstCard": "wjli00082",
+      "lastCard": "wjli00103",
+      "textSha256": "44be53e0a1aec8aad79062a3623e48097daaf3ddb84f015b00d96542a253cd87",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117083"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/月令",
+      "revision": 11117084,
+      "category": "li",
+      "firstCard": "wjli00104",
+      "lastCard": "wjli00133",
+      "textSha256": "b1d34c78b761d58dab042b4813b7bc2909cfb23be584e03bdcffbc8542afcaf7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117084"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/曾子問",
+      "revision": 11117085,
+      "category": "li",
+      "firstCard": "wjli00134",
+      "lastCard": "wjli00144",
+      "textSha256": "07d9a59999117ca24caa3a11614a11c75123f7d861adee6ec51c4d4b3b1e1e55",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117085"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/文王世子",
+      "revision": 11117086,
+      "category": "li",
+      "firstCard": "wjli00145",
+      "lastCard": "wjli00155",
+      "textSha256": "d0504cb5e5f25dd3c233103f3549d6a198c034d971de60068b9647542ad93722",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117086"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/禮運",
+      "revision": 13034173,
+      "category": "li",
+      "firstCard": "wjli00156",
+      "lastCard": "wjli00167",
+      "textSha256": "bafa36e1871d1d163d5ed129aa00ffe22a12c0f22909ed24114affe242e9be8e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/13034173"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/禮器",
+      "revision": 11117088,
+      "category": "li",
+      "firstCard": "wjli00168",
+      "lastCard": "wjli00178",
+      "textSha256": "b30dd79eee01f2c779ca72fc048df4d4bde928b0a9be8459f67dc70b825aaf50",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117088"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/郊特牲",
+      "revision": 11117408,
+      "category": "li",
+      "firstCard": "wjli00179",
+      "lastCard": "wjli00192",
+      "textSha256": "0a44482b4d095acde8523892db25f369aff6440dcba9083b388e00015dcfbe1e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117408"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/內則",
+      "revision": 11117410,
+      "category": "li",
+      "firstCard": "wjli00193",
+      "lastCard": "wjli00211",
+      "textSha256": "b53ddba5185dda709376a917d16d278c3aad3e1841b0424a40023cb583feb6bf",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117410"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/明堂位",
+      "revision": 11117411,
+      "category": "li",
+      "firstCard": "wjli00212",
+      "lastCard": "wjli00216",
+      "textSha256": "7014d22fd5dbef80c46f76e885325b65b6c7d9cf184faf1a0a6e2c8e3acd3963",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117411"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/玉藻",
+      "revision": 12723542,
+      "category": "li",
+      "firstCard": "wjli00217",
+      "lastCard": "wjli00232",
+      "textSha256": "061b5b2d0e716e0eb1c76638b15aac4613ae8e2e4df7bda706b3af31420e8668",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12723542"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/喪服小記",
+      "revision": 11117413,
+      "category": "li",
+      "firstCard": "wjli00233",
+      "lastCard": "wjli00240",
+      "textSha256": "84b063accb4d3d25c9fe57877f5e9c229755087f48a30ae7f701767b42803ffc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117413"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/大傳",
+      "revision": 11117414,
+      "category": "li",
+      "firstCard": "wjli00241",
+      "lastCard": "wjli00244",
+      "textSha256": "a75a60e536db7e5b2dbc5a8384e69d7412b6cbf65b951c23297faecd84a40fa7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117414"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/少儀",
+      "revision": 11117415,
+      "category": "li",
+      "firstCard": "wjli00245",
+      "lastCard": "wjli00252",
+      "textSha256": "df0547011087b8a4ef81adb8790464839eaee0d65d685cf00dd20ff58d437eaf",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117415"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/學記",
+      "revision": 11117416,
+      "category": "li",
+      "firstCard": "wjli00253",
+      "lastCard": "wjli00258",
+      "textSha256": "424d27439f57ed376f15ff104fa9bca9ee84c0f379eb1bd77835da19ad0d1120",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117416"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/樂記",
+      "revision": 11117417,
+      "category": "li",
+      "firstCard": "wjli00259",
+      "lastCard": "wjli00284",
+      "textSha256": "a801820ed92a56aabf0bacbed5474a628aca40132d8e9e4c18325a133612b529",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117417"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/雜記上",
+      "revision": 11117419,
+      "category": "li",
+      "firstCard": "wjli00285",
+      "lastCard": "wjli00295",
+      "textSha256": "07464a1baf9f9632f3a6bb52508ec5808a0f6b29b80e99c0cf6e0860c8f758ee",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117419"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/雜記下",
+      "revision": 11117421,
+      "category": "li",
+      "firstCard": "wjli00296",
+      "lastCard": "wjli00310",
+      "textSha256": "caecb7f288331d55c2788a33734e40ae2899a5ee6484638300306c51b2803c2a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117421"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/喪大記",
+      "revision": 11117423,
+      "category": "li",
+      "firstCard": "wjli00311",
+      "lastCard": "wjli00327",
+      "textSha256": "bf48ea6abb50a2e53ca9bb9e989272dd9ef53c802c151e996b0b446d6f1607f4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117423"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/祭法",
+      "revision": 11117425,
+      "category": "li",
+      "firstCard": "wjli00328",
+      "lastCard": "wjli00332",
+      "textSha256": "4bd963237a185d9629c24e335d1797dd6a22ad20cd11230d28cc93348dbd5bde",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117425"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/祭義",
+      "revision": 11117427,
+      "category": "li",
+      "firstCard": "wjli00333",
+      "lastCard": "wjli00340",
+      "textSha256": "3a1c025a48bbdd91bad0d90ee172dd78e0f78a4c391614c7dd57c58228969c8d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117427"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/祭統",
+      "revision": 11117429,
+      "category": "li",
+      "firstCard": "wjli00341",
+      "lastCard": "wjli00353",
+      "textSha256": "72b6411bd4657da8733888b7e3f921236c4532ebf99b8ac2ce3a635e1c5c5dfb",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117429"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/經解",
+      "revision": 11117432,
+      "category": "li",
+      "firstCard": "wjli00354",
+      "lastCard": "wjli00354",
+      "textSha256": "97bc717c5bb6b8facb153c1b6151941d4734d6274575e8405de7796c7d031361",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117432"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/哀公問",
+      "revision": 11117434,
+      "category": "li",
+      "firstCard": "wjli00355",
+      "lastCard": "wjli00360",
+      "textSha256": "644d09a8ab91cc9cfc0076d9834652655636e7e9b05a1c526005ac04eb8ba699",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117434"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/仲尼燕居",
+      "revision": 11117436,
+      "category": "li",
+      "firstCard": "wjli00361",
+      "lastCard": "wjli00367",
+      "textSha256": "472f09a05ec230adf28a39286448ce06c836ab53685329e6ca8f7050956eb78c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117436"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/孔子閒居",
+      "revision": 11117437,
+      "category": "li",
+      "firstCard": "wjli00368",
+      "lastCard": "wjli00371",
+      "textSha256": "8966a282800fc9a09ae46adf46dc695b71a0658a12608184c5187b07924b2e45",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117437"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/坊記",
+      "revision": 11117438,
+      "category": "li",
+      "firstCard": "wjli00372",
+      "lastCard": "wjli00383",
+      "textSha256": "48d964d3328d4874f91f84b73385c1b70390895a1d781f7c521dfe6725199c53",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117438"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/中庸",
+      "revision": 14100041,
+      "category": "li",
+      "firstCard": "wjli00384",
+      "lastCard": "wjli00408",
+      "textSha256": "57475e499dde4fe0a09bfb5a754782fc3b48774dcd882a3f88b36711d6abf23c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/14100041"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/表記",
+      "revision": 11117441,
+      "category": "li",
+      "firstCard": "wjli00409",
+      "lastCard": "wjli00418",
+      "textSha256": "2679738daebdfad666dddeb8d8e297e509d6ac52cd0688176cb4bd4b78adfad6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117441"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/緇衣",
+      "revision": 2346904,
+      "category": "li",
+      "firstCard": "wjli00419",
+      "lastCard": "wjli00442",
+      "textSha256": "dd3f34ffffa90cf789b2d629b2ff77d331f6727e20e898a6da275cfdea323c85",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2346904"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/奔喪",
+      "revision": 11117443,
+      "category": "li",
+      "firstCard": "wjli00443",
+      "lastCard": "wjli00447",
+      "textSha256": "8747ca8ed32fe87088bfd6d1fc39db2b02b12f1297d5bf7cff9bca8dd3ba63ff",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117443"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/問喪",
+      "revision": 11117444,
+      "category": "li",
+      "firstCard": "wjli00448",
+      "lastCard": "wjli00451",
+      "textSha256": "2c29d2fcde4ed9e5bb79c376aafcec9212eb0b29029cd850a43d3a153ef632be",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117444"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/服問",
+      "revision": 11117445,
+      "category": "li",
+      "firstCard": "wjli00452",
+      "lastCard": "wjli00453",
+      "textSha256": "5eba4c05608f30359b360e5a4256288f9ae3d4ee05573403eb22f3580b673b27",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117445"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/間傳",
+      "revision": 11117446,
+      "category": "li",
+      "firstCard": "wjli00454",
+      "lastCard": "wjli00456",
+      "textSha256": "a42540c0d9c7e855b7800e98286cb881d942f715de278e032c4285dc5c095c19",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117446"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/三年問",
+      "revision": 11117449,
+      "category": "li",
+      "firstCard": "wjli00457",
+      "lastCard": "wjli00459",
+      "textSha256": "22760b0007dadb1a15c59cdb0abeca354b5e95812ce64d094a93e2cd732d446b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117449"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/深衣",
+      "revision": 11117450,
+      "category": "li",
+      "firstCard": "wjli00460",
+      "lastCard": "wjli00460",
+      "textSha256": "b41524dfba755b1ffa2a980f063f310dac3061e1a429d7f14ccc91038da34efa",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117450"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/投壺",
+      "revision": 11117452,
+      "category": "li",
+      "firstCard": "wjli00461",
+      "lastCard": "wjli00464",
+      "textSha256": "55b23fed5f4dab181fc31faf474ec2523fa1d4351cd618d549418411ac353d9a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117452"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/儒行",
+      "revision": 11117453,
+      "category": "li",
+      "firstCard": "wjli00465",
+      "lastCard": "wjli00466",
+      "textSha256": "72f06f0fa19805d510cc18d8ce3fc0efdca78ec39975f9955ecdf77e09e0186a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117453"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/大學",
+      "revision": 14100042,
+      "category": "li",
+      "firstCard": "wjli00467",
+      "lastCard": "wjli00480",
+      "textSha256": "8b8ed904c9ec20bae9401cac8bf54fc8c8397c36706b7aa6f5c25331eac93b49",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/14100042"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/冠義",
+      "revision": 11117455,
+      "category": "li",
+      "firstCard": "wjli00481",
+      "lastCard": "wjli00481",
+      "textSha256": "a4eba728af0b65b05b73aa05961a356b21c750ade2cf0a6f6f7455713b308090",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117455"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/昏義",
+      "revision": 12856963,
+      "category": "li",
+      "firstCard": "wjli00482",
+      "lastCard": "wjli00485",
+      "textSha256": "29b553cb861bc2273f842292e21c639e4f68bcd143905641962c3673aac29b3a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12856963"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/鄉飲酒義",
+      "revision": 11117458,
+      "category": "li",
+      "firstCard": "wjli00486",
+      "lastCard": "wjli00490",
+      "textSha256": "90d0fd00741b48f408d0dc5f28f92d40fc0fc829502ce79306386a7402f3f878",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117458"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/射義",
+      "revision": 11117460,
+      "category": "li",
+      "firstCard": "wjli00491",
+      "lastCard": "wjli00495",
+      "textSha256": "a622d0be1e61d7764b7423dd9a549cb150e0ac74e100fd43803536a8458c604c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117460"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/燕義",
+      "revision": 11117461,
+      "category": "li",
+      "firstCard": "wjli00496",
+      "lastCard": "wjli00497",
+      "textSha256": "6ad50cfff472e21e280b7e47da78635ca3807ede5f34e66646a4f4bb00a94d8f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117461"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/聘義",
+      "revision": 11117462,
+      "category": "li",
+      "firstCard": "wjli00498",
+      "lastCard": "wjli00501",
+      "textSha256": "ebd424beceb8e8fe6b9c6cf05a58fb870dc185598d994a50a9c67e92082881a6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117462"
+    },
+    {
+      "work": "礼记",
+      "section": "禮記/喪服四制",
+      "revision": 11117463,
+      "category": "li",
+      "firstCard": "wjli00502",
+      "lastCard": "wjli00504",
+      "textSha256": "a830357e9332507741ca3c1486f9d053b19652057e7d11b977bb4b908638a33f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11117463"
+    },
+    {
+      "work": "春秋经·隱公元年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00001",
+      "lastCard": "wjcq00007",
+      "textSha256": "b93996b66634cacf52b9bf0e1dbb0d61088c9d6374098529703a2efb2e60eb74",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公二年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00008",
+      "lastCard": "wjcq00016",
+      "textSha256": "422d4a59cb66a2b81d80664796ac97bffe4842ac39000eabfdf5341a336e87f2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公三年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00017",
+      "lastCard": "wjcq00023",
+      "textSha256": "2c517974d8138b56a9373d5b9c85c4a405a43059fa9f2f9c95964b80aad3ef20",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公四年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00024",
+      "lastCard": "wjcq00030",
+      "textSha256": "e48266a9c89c0afdc9b1f8db1e8d19c5bfb4e6f9e240673cd5e12b63759c5e32",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公五年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00031",
+      "lastCard": "wjcq00038",
+      "textSha256": "be73a6058da5427645fe303df680727072b4ba8980fd65a90582970a3764f66f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公六年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00039",
+      "lastCard": "wjcq00042",
+      "textSha256": "739a03023a1d5daf162f719143b208032667eb834e856bd8b8408ae982dc4fd1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公七年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00043",
+      "lastCard": "wjcq00048",
+      "textSha256": "bab9a23738c8be4a9fd1f9e505557926d6e162f3487891a0196d5c0de7484489",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公八年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00049",
+      "lastCard": "wjcq00056",
+      "textSha256": "df20fa90239daf8dc25f859f6cd61af6e9cdcba0796165dfa6483a9e20377acf",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公九年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00057",
+      "lastCard": "wjcq00062",
+      "textSha256": "3812b10f133f4a5477fd5f6a45dd9c6fd28d94c2773749f3b53017a8aaebe51d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公十年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00063",
+      "lastCard": "wjcq00067",
+      "textSha256": "10d96eb0ce5040c52e9bc06652d5a447ec3097b95e8efbdd9f88e386cb00f0b4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·隱公十一年",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "cq",
+      "firstCard": "wjcq00068",
+      "lastCard": "wjcq00071",
+      "textSha256": "65c1fb87f1caf66810556755d64e821913d76464e28b4da1955491e22df043a2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "春秋经·桓公元年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00072",
+      "lastCard": "wjcq00076",
+      "textSha256": "e7549a0d38278f635b038284601d2356c8b969f93e6ff2b5032af7280bad5e0b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公二年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00077",
+      "lastCard": "wjcq00085",
+      "textSha256": "7693c543deef06103c0006d8897b8d525e2f2b093773d6581f0348aa151d103e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公三年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00086",
+      "lastCard": "wjcq00095",
+      "textSha256": "edaed4c7b83c30b6e662fea5943779196b864fbff9b972f8a9bdc1d1cd60acdd",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公四年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00096",
+      "lastCard": "wjcq00097",
+      "textSha256": "d5f22392de46433ec66356a7ed1f358638fd3b38d5245f36b17781db44f23249",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公五年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00098",
+      "lastCard": "wjcq00101",
+      "textSha256": "585ec3040d285f4ad5c09ccdcce83ffab416ff3cf44fa52649195865b006cd7a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公六年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00102",
+      "lastCard": "wjcq00106",
+      "textSha256": "9e3d40f2fdf6f02cf5607c8bf0b9d4e8c5670b86ae13d02f3bccdf120c5648d2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公七年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00107",
+      "lastCard": "wjcq00108",
+      "textSha256": "f18e0faef2f65acbd3304c570ba434291371451bf48276d374ea00151dd3b8bf",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公八年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00109",
+      "lastCard": "wjcq00112",
+      "textSha256": "02747904ed3c4a92877ef53068d3a7ebc3948051c5596862c910274fd9ea0452",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公九年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00113",
+      "lastCard": "wjcq00116",
+      "textSha256": "79b047d3388402baf649534672e31911f79419b5d5783e54688b1e85a1d96647",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00117",
+      "lastCard": "wjcq00120",
+      "textSha256": "9cadc138f2d53ac6b53c1287ca2df42029440f01a1b411f6ebc3764c2b65c9af",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十一年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00121",
+      "lastCard": "wjcq00124",
+      "textSha256": "97ef52fcd35d9e73df41f1dc72ad38c3914cb6c3020f20744d63768b9c3e1f13",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十二年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00125",
+      "lastCard": "wjcq00128",
+      "textSha256": "f8a37fe6719e2f1e10b5aff0aef5923c654d137b9467321dd6c4cf3670c1d615",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十三年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00129",
+      "lastCard": "wjcq00132",
+      "textSha256": "86c73418cdfa3464ae3dc4389b13eb98c75782ef2458b6fe46ac30630cc79eb0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十四年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00133",
+      "lastCard": "wjcq00136",
+      "textSha256": "212876cf2e32fad5be5984cbb32e02e200cf88263bd1d2451c34cf85bd15cdf1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十五年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00137",
+      "lastCard": "wjcq00140",
+      "textSha256": "c8231c4255c736db767daccf38cc603742c71ace51a52e69ebf0c3d8c656730f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十六年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00141",
+      "lastCard": "wjcq00144",
+      "textSha256": "83f16560927ddcae48c39a52780d3885e5133a1666ed444d0b5983ccccf4d520",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十七年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00145",
+      "lastCard": "wjcq00148",
+      "textSha256": "3c44ba48a37d6066c102749e18e112484752869bc6c9bfc4cd234a7a6878e8e7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·桓公十八年",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "cq",
+      "firstCard": "wjcq00149",
+      "lastCard": "wjcq00152",
+      "textSha256": "216da819883f78abbb15ffc31ae29877503167e63d631655a92612eff27fd2aa",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "春秋经·莊公元年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00153",
+      "lastCard": "wjcq00156",
+      "textSha256": "2cbd0e33d7517351f110aa43e4f246c41301069249d4da1a469240ab917b7aa2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00157",
+      "lastCard": "wjcq00160",
+      "textSha256": "4ae14fdc8e6634ca0f9d62c9c91d831f4a77a062809f1e48d417ec1ac251ac16",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公三年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00161",
+      "lastCard": "wjcq00164",
+      "textSha256": "a5497862208af7c46513cce96fb86db45fe6bf9c0ba04060232c49f9f98c8362",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公亖年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00165",
+      "lastCard": "wjcq00168",
+      "textSha256": "a7053994fb779647963f1b08f61ca4de6af8db3061e7d972ad0e8420c28791b6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公五年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00169",
+      "lastCard": "wjcq00172",
+      "textSha256": "27d57dba069cc4302c6d7d6c3883c5573adbc891fb021eb2c33f89c32bd472a5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公六年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00173",
+      "lastCard": "wjcq00176",
+      "textSha256": "5a0fb714ee063f38163a34f183885cec989f8d50a9731feed7944b880cbac086",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公七年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00177",
+      "lastCard": "wjcq00180",
+      "textSha256": "dae112d829103bd3f1fffdcefcd890f00a475b550f374c14187a4f494d8c8959",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公八年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00181",
+      "lastCard": "wjcq00184",
+      "textSha256": "2f5f4e9b5e3cbb0a457381ff1832f297d3066ade15650934aa43400b139b12cc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公九年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00185",
+      "lastCard": "wjcq00189",
+      "textSha256": "0e74a50e803fe90b23713f7a891dde187a377e45015cd65ef39f61dcd800163d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00190",
+      "lastCard": "wjcq00193",
+      "textSha256": "d47b0784104540ceae6880028b4edf6cf29e6d0899d29f8289fb003e6c7e4632",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十一年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00194",
+      "lastCard": "wjcq00197",
+      "textSha256": "72ba22ea7235606b70c28ee083040e59293a6fd91e44dd3236a5a8626b15898f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十二年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00198",
+      "lastCard": "wjcq00200",
+      "textSha256": "734860eff018a6378b4de8e2cce854af624ceb80488080adf03ef532a723b1aa",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十三年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00201",
+      "lastCard": "wjcq00204",
+      "textSha256": "998c81715d3ba9d5de98fa4976bdd5ac5f7dc33a746a24466cb8802212141fe5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十亖年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00205",
+      "lastCard": "wjcq00208",
+      "textSha256": "9b71f1974889f17b12eb5a6e22f126ecbaa75a129a6efe811b1a6a4844bb9377",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十五年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00209",
+      "lastCard": "wjcq00212",
+      "textSha256": "2d00954844ac5eedec56e03ad3260e16b5111dc9e443cc7b57b4fca48ede844e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十六年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00213",
+      "lastCard": "wjcq00216",
+      "textSha256": "e95cf022d6b56a71ed5c828ccac7e8c01fca36daa0ed2ca1b72f651f378ffac5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十七年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00217",
+      "lastCard": "wjcq00220",
+      "textSha256": "e5c70489b8d06c6ac9c07cdf7c13cca403c86464dfad87a12e9f168cc0c8c608",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十八年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00221",
+      "lastCard": "wjcq00224",
+      "textSha256": "18de2e916be97794831fc4f9afd6a67f8cebfc26212e9064e69499f321e9d20e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公十九年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00225",
+      "lastCard": "wjcq00228",
+      "textSha256": "137f33fcb85eff724b02877b69df0c1d0bc46e21a49a7628c6ae0a8010a6f9f8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00229",
+      "lastCard": "wjcq00232",
+      "textSha256": "71b0626e103bf3bb3bd1333bee23098bb6bc99c677d88a4176f91aa6e6b4de67",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十一年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00233",
+      "lastCard": "wjcq00236",
+      "textSha256": "e722043e31d19a9e2dcf079838a9a9aba996596f329c4d750081273b487e5e7f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十二年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00237",
+      "lastCard": "wjcq00240",
+      "textSha256": "20800937a7604020e8d39b4a66af6533cfad843adfcf84ca1395c3d0c2661128",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十三年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00241",
+      "lastCard": "wjcq00245",
+      "textSha256": "de49aec6286f0ae08a3ff562e9d2fb0d3b817c9265fa80a7aaf6c2b863531904",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十亖年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00246",
+      "lastCard": "wjcq00250",
+      "textSha256": "3df5b4933ea22fa246a45a10e015dbd55bf1cd43c57df176d8d39eac48f10604",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十五年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00251",
+      "lastCard": "wjcq00255",
+      "textSha256": "942c375b0dac901ab96bf0b78a1ea72defe4ecad4b5a35406ceccace081cb4a9",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十六年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00256",
+      "lastCard": "wjcq00259",
+      "textSha256": "257a4cdaddad3e1ae3cd8986c58cda56a60fff07ebe4426a65f64d7749c07dd4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十七年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00260",
+      "lastCard": "wjcq00263",
+      "textSha256": "66da2023b0a5b2687ef1d6d2bd2707b899eaa1717f06f5d256fe896773522bd2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十八年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00264",
+      "lastCard": "wjcq00267",
+      "textSha256": "d36f6bbc39c631a531666434486c4d8eda162481844e32589a7f44ec269aa67f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公二十九年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00268",
+      "lastCard": "wjcq00271",
+      "textSha256": "28de7719c3bf71f1b321a23d437d83e631ce428bb81607c7e05e26344c12e61b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公三十年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00272",
+      "lastCard": "wjcq00277",
+      "textSha256": "7232ba68c7d1be622a96d63a38ca7e98f2c7be631ba32181c36d74bf1b4e45a1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公三十一年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00278",
+      "lastCard": "wjcq00282",
+      "textSha256": "9eaa86bd48b18f10858d1915b01eb8d339b08daa424466b5bda81cab4431f818",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·莊公三十二年",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "cq",
+      "firstCard": "wjcq00283",
+      "lastCard": "wjcq00288",
+      "textSha256": "735f04d05b49c05aadccbc60fdc46926fe1fdfd575ef6236122b096a5b1c4453",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "春秋经·閔公元年",
+      "section": "春秋左氏傳/閔公",
+      "revision": 2675997,
+      "category": "cq",
+      "firstCard": "wjcq00289",
+      "lastCard": "wjcq00292",
+      "textSha256": "6216efd864e78bc0a6a9f7d133aa5e4a0e7832deead9ae524ab7b685eb8665c0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675997"
+    },
+    {
+      "work": "春秋经·閔公二年",
+      "section": "春秋左氏傳/閔公",
+      "revision": 2675997,
+      "category": "cq",
+      "firstCard": "wjcq00293",
+      "lastCard": "wjcq00299",
+      "textSha256": "72d068c63d4b44c4e41c106d564704dff9508c397836f8773d54e8ee70f3843c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675997"
+    },
+    {
+      "work": "春秋经·僖公元年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00300",
+      "lastCard": "wjcq00306",
+      "textSha256": "4ea5cae752631f91c01d99bd304885c9aedf88e870049e6152c8b2da804e6f95",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00307",
+      "lastCard": "wjcq00310",
+      "textSha256": "25a15ef71b15b2bc5efea8718059b9a77788c2f4b5fd7fbd193b67668d3fa20c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公三年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00311",
+      "lastCard": "wjcq00315",
+      "textSha256": "e24aaf9543ce84d17fce7e79970fccc235bc4358831d413ded509cd862e6eb69",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公四年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00316",
+      "lastCard": "wjcq00320",
+      "textSha256": "816cb3c60cfc4377b9680331997d9ffc6b665be135618feeaa2d9856f4b5a7ba",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公五年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00321",
+      "lastCard": "wjcq00325",
+      "textSha256": "9098de287a81f67fa43bee6de29e9c7050df903d7db628dc52caa6b2026c0808",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公六年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00326",
+      "lastCard": "wjcq00329",
+      "textSha256": "b5e75717a680389d0957c30b7d843fe0c325275724002d5a619a6eef3056d0a1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公七年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00330",
+      "lastCard": "wjcq00333",
+      "textSha256": "88f7018c16f82956c89e53593c7d9a512354fa568832cd175d555766bf247fe0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公八年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00334",
+      "lastCard": "wjcq00337",
+      "textSha256": "de6ed41bd612ab94bd58d5fbd29cb72360fe58c2a2a351e58222ca5445abc69a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公九年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00338",
+      "lastCard": "wjcq00342",
+      "textSha256": "09ecb1268dc4f99b06bcd89047df72a70982d32694f07a27a4629fc422b03a73",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00343",
+      "lastCard": "wjcq00346",
+      "textSha256": "a0603e2785f78d3ed38c9241e0fc1b420f79dfa15d861a83784c451e2a41baf3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十一年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00347",
+      "lastCard": "wjcq00350",
+      "textSha256": "56dee13a4adebcd0a458c1f74f557e5d49dc53d516d9d27c165842b6d4bbb5cd",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十二年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00351",
+      "lastCard": "wjcq00354",
+      "textSha256": "53d6dfd4f5a5122c37bb40bb2bfe6074c6a765e2a03167e5beee25a7bd3a0312",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十三年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00355",
+      "lastCard": "wjcq00358",
+      "textSha256": "acaa3ac282226422b0bd943c1bf94565b7e3ae52ab427024503f771217d6b56a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十四年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00359",
+      "lastCard": "wjcq00362",
+      "textSha256": "c39d6682011bccfb31d81b55f5b07f4c0b562233f9daf9386756f9b9ce9661e2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十五年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00363",
+      "lastCard": "wjcq00370",
+      "textSha256": "7c76ca33e6ffd3ed08eb98d2046dd41b826893466c38524fa940f522b7d19c48",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十六年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00371",
+      "lastCard": "wjcq00375",
+      "textSha256": "9ebc727de847dac9503ecdd3f1bba69ca8e75bf5fec433b40fba6c2495933685",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十七年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00376",
+      "lastCard": "wjcq00380",
+      "textSha256": "4a5233699e2eb00d63ff404018cdfce65aeb4bcf469aa743e06a62aeed2db0ee",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十八年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00381",
+      "lastCard": "wjcq00385",
+      "textSha256": "3ca0b501624d190513b377f6817ab3907b6b439065bbece6d1039eeaf828d1d3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公十九年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00386",
+      "lastCard": "wjcq00389",
+      "textSha256": "26996c2e158a922e0fbd556bac66244e7b49871d74197a6b6446b0cc3bae8ebf",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00390",
+      "lastCard": "wjcq00394",
+      "textSha256": "a5733025247df342b857c7807f45b75433762a76290fdafaf490380cdc9d53b4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十一年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00395",
+      "lastCard": "wjcq00399",
+      "textSha256": "c75fe2c00eb4e8f47fdc5ea35e3a1c449bc08efebe53446195dd49763627643c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十二年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00400",
+      "lastCard": "wjcq00403",
+      "textSha256": "cab51c2725979fb9ee2a6664a11742add073e2f2db8cf2cfaf0018499e3b0656",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十三年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00404",
+      "lastCard": "wjcq00407",
+      "textSha256": "99f4f383b06543cb485dd2274c9df3a73b37915fbd0a378ba033ae5506c89591",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十四年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00408",
+      "lastCard": "wjcq00411",
+      "textSha256": "72835f48fef57cc6e05d3b6d0eaeb13f4c6eb71ea363eec2e3b2920fe6c4bc86",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十五年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00412",
+      "lastCard": "wjcq00415",
+      "textSha256": "481a1162f80f89ed99c7fed5de725187bcd58b211692847ea805e09d9b347eba",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十六年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00416",
+      "lastCard": "wjcq00419",
+      "textSha256": "e68c5737d87a8a0e5e5b07a23e500b12c4000a16e41b2e2fedb7a134ee4ae8d2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十七年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00420",
+      "lastCard": "wjcq00423",
+      "textSha256": "89b1c6ec3843a0a8105a82e4efe146f3c3961f2664ea6c78f512a0a94a57a11d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十八年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00424",
+      "lastCard": "wjcq00430",
+      "textSha256": "d4e755dae68777522edc7c6a9754375c423d8939c72dc570505b0375c5b2cc40",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公二十九年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00431",
+      "lastCard": "wjcq00434",
+      "textSha256": "fe7862d78e7cfdd71c3d7c94ba3d2b7438f0abc76a11df757527c5ac71b12f5e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公三十年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00435",
+      "lastCard": "wjcq00438",
+      "textSha256": "2481ec84cf42067468ac87952e5ed3f3f78186769630e4aae05b5cf658329549",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公三十一年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00439",
+      "lastCard": "wjcq00443",
+      "textSha256": "3286b91532274047ed2a7eae45236620f2a99a0a4072da05d601fc10c1b3a54a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公三十二年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00444",
+      "lastCard": "wjcq00447",
+      "textSha256": "b3e2cde802e573b7ed555e104e28e615abb1641cf2812948c79b985ce85042cd",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·僖公三十三年",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "cq",
+      "firstCard": "wjcq00448",
+      "lastCard": "wjcq00451",
+      "textSha256": "22062069f7d1975bbcf4206dbf7606a8dff31b2f641b0eb857720c711430f66a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "春秋经·文公元年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00452",
+      "lastCard": "wjcq00456",
+      "textSha256": "385afc7e4daabc1a39b1022592de69d7ea21a8ef21ee777e9d90f2121a6a8e9e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公二年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00457",
+      "lastCard": "wjcq00463",
+      "textSha256": "80ee42cf8f5971504b59f21e8c08f0c28a2d9d450c6b5b699a4768de3a101d1b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公三年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00464",
+      "lastCard": "wjcq00468",
+      "textSha256": "28d681a819e3e2052ec0da47591a0906c5c50320867d64aac287a58a5df6e083",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公四年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00469",
+      "lastCard": "wjcq00472",
+      "textSha256": "5b9a4919afe88eb237e62109fe4f8a860cbf64ed3f9a6155531f73ebf12e6562",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公五年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00473",
+      "lastCard": "wjcq00477",
+      "textSha256": "d6e3c1bc7e47c6fe33c38a63766298319f0591a149806e282a095a52af28364a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公六年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00478",
+      "lastCard": "wjcq00482",
+      "textSha256": "c089ed126c446bf6ed3da4e6c584158da9fb684765933b41b374e0d8b30cfc8a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公七年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00483",
+      "lastCard": "wjcq00487",
+      "textSha256": "a198b423101568c37d46341360be56fdff11910fc7b488e93ab1b7ca317ff713",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公八年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00488",
+      "lastCard": "wjcq00491",
+      "textSha256": "a245c033915b8d42717e728421339ad34399680c9fae2762145d9982f86dcee8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公九年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00492",
+      "lastCard": "wjcq00498",
+      "textSha256": "eef4f231454df93ebda4dfb8f18dac45fb4ca701f5df241b26eecec0df207402",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00499",
+      "lastCard": "wjcq00501",
+      "textSha256": "2dc379ad8e6e97b2e449f1c29834418b195f712956cce47caca19f16e2ee3ef6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十一年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00502",
+      "lastCard": "wjcq00505",
+      "textSha256": "90b52f872b07e98b37e526494b697b05c7ca0034d8e2aea5b247ecee03695314",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十二年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00506",
+      "lastCard": "wjcq00510",
+      "textSha256": "bb5723b3513a5415d9bff26aeaabe94d72d42ca19282e34c4a1e14dfee2b1181",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十三年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00511",
+      "lastCard": "wjcq00514",
+      "textSha256": "528438108735c55d93f918f0d866268af65a21c27e6935b49cb9e1bb0f7a27a9",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十四年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00515",
+      "lastCard": "wjcq00520",
+      "textSha256": "bc32089c1ef66cbfc5e3b9c02035b09531919b36c6c04ba11db5fe53f8200efb",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十五年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00521",
+      "lastCard": "wjcq00527",
+      "textSha256": "c51134b559650725193aaaad19cf5c0edb86064148c8df3708b644078890d3d2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十六年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00528",
+      "lastCard": "wjcq00532",
+      "textSha256": "aaa62b0e473e61f16e7c39f614f2988763a46ea78e63f0be4adbf721a0e3a8ad",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十七年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00533",
+      "lastCard": "wjcq00537",
+      "textSha256": "352ce22ec100df9b6fe72e9479e04a5af18a13c17928a2ed9dd911fc1999a40e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·文公十八年",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "cq",
+      "firstCard": "wjcq00538",
+      "lastCard": "wjcq00542",
+      "textSha256": "87b9ce8da43b280329d9322e29af55d01ca54b4309afb39fc8a3e0027399824f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "春秋经·宣公元年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00543",
+      "lastCard": "wjcq00548",
+      "textSha256": "5e3df7e9b7fc1256b6c985670e3e26a7bb6db568158357c7bb880f8f99a64567",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公二年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00549",
+      "lastCard": "wjcq00552",
+      "textSha256": "fcd3e6a9c8010238aa9996b4b55d4b33dbd130525944a5e6c15666e13a141d50",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公三年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00553",
+      "lastCard": "wjcq00556",
+      "textSha256": "e25039c2f0574d18f3dc5668f79c42ba2efcfec548e734f184405a8563736085",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公四年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00557",
+      "lastCard": "wjcq00560",
+      "textSha256": "0e03e04ebf9421aac2f7a3d753320caa5eb608394b9096bd53c6ca90e07cced5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公五年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00561",
+      "lastCard": "wjcq00564",
+      "textSha256": "debe7e76f8ad6df63aa1a1e57aa711d5098dbd583b5302caafa6e816a2c1f889",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公六年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00565",
+      "lastCard": "wjcq00568",
+      "textSha256": "bdf736ace55672a61b6178acee5541870efd495ddba40e50e0af02d336eb81be",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公七年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00569",
+      "lastCard": "wjcq00572",
+      "textSha256": "27606adde7ad8902f905341df13497c676c6665b97381439bb6ca1af20ebd4b1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公八年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00573",
+      "lastCard": "wjcq00576",
+      "textSha256": "dc1c8c872e64bd9f111c89a733e5e50bb9c9d0a69de45698b6ca5fc72a2b1a27",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公九年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00577",
+      "lastCard": "wjcq00582",
+      "textSha256": "5e50b99d9581ab208a3036bb5439e38fe93be3e4d368360f187e96e7d2ce93b7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00583",
+      "lastCard": "wjcq00588",
+      "textSha256": "2556e5d67f61a2ff7197194503eaf27a9feb3d5fbd0d1371a0a583ebf4efa069",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十一年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00589",
+      "lastCard": "wjcq00592",
+      "textSha256": "7039e6b6aac0425e122720e93d54f2501ee004bfe808579920b02fc8dd4e239f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十二年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00593",
+      "lastCard": "wjcq00596",
+      "textSha256": "974bf1d1fa4ad369a668692192d0ab7b640f52ee3f08b898264fd07e0e5f4224",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十三年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00597",
+      "lastCard": "wjcq00600",
+      "textSha256": "e494bf065b0af9981fb9b5dacb3d2ff160f274cf07e992473e6889afb4e3d820",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十四年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00601",
+      "lastCard": "wjcq00604",
+      "textSha256": "5bc2506cbf22f2f17b11965aeba2b1ad58aa4b72db5a2e05ef398d96086baa9c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十五年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00605",
+      "lastCard": "wjcq00609",
+      "textSha256": "29bea4d7509fc9c816ebc8b3107e36a34bcc7a0fb39878014674e5a94a1fda5e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十六年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00610",
+      "lastCard": "wjcq00613",
+      "textSha256": "aebece6873863c0c4fe25aa4108c8ac9462ed5f7a89a04c07eccf38290ab2051",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十七年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00614",
+      "lastCard": "wjcq00618",
+      "textSha256": "b13ea8058c91ef72133fa8c7fcffbb101a730de7c6b5e279583baa473c742286",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·宣公十八年",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "cq",
+      "firstCard": "wjcq00619",
+      "lastCard": "wjcq00622",
+      "textSha256": "9bdeffdfcafa915d4b5650ffc475ea8a36d0119aa165df1e54e723a671b6c4a0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "春秋经·成公元年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00623",
+      "lastCard": "wjcq00628",
+      "textSha256": "3114b949e30138c5c4bb8c66bf03f387b4d8ffa054358802138b07b6d655ba39",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公二年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00629",
+      "lastCard": "wjcq00635",
+      "textSha256": "124e43ee5cc3c4d2cc87f3b3dedf9a70b3358c3aaefda14305e846d8ab33f5b2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公三年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00636",
+      "lastCard": "wjcq00640",
+      "textSha256": "5fd0b827c580284678f13d8623201ba444294c6e65bd3566db57ef218d56bb4a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公四年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00641",
+      "lastCard": "wjcq00645",
+      "textSha256": "2eb83f00ec825774a3ce005df430eb829ff852e4fa6dfad91619fb6aa15d60f8",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公五年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00646",
+      "lastCard": "wjcq00650",
+      "textSha256": "2afea74aaacc64f013afa44c6c213cbc563c1a55493176f483bea831359b4385",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公六年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00651",
+      "lastCard": "wjcq00655",
+      "textSha256": "9397fc6a29f3a130a2a447a1f99d345a681f0b10cfc723d5c1242b3f0b4e60c6",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公七年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00656",
+      "lastCard": "wjcq00660",
+      "textSha256": "1af38082292653bdcf9e0142ad92fdb81cc3a1994c1d52d2a5b2f5c5cf15e351",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公八年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00661",
+      "lastCard": "wjcq00664",
+      "textSha256": "6329392d803951c7a7ecd99a15b9c2967880091d299d17472240f75940b5d45b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公九年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00665",
+      "lastCard": "wjcq00669",
+      "textSha256": "0ab28a30fc02736826437ec2151915156629a86d66aeb2a2ad79b4a821ba1790",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00670",
+      "lastCard": "wjcq00674",
+      "textSha256": "0e9e7ed187c56b4ce85504999f97fabc296f643794987b00f1462b7aca5024f3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十一年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00675",
+      "lastCard": "wjcq00678",
+      "textSha256": "ee2da4b0cf57e78a7851fd2daf686313220aa58cd0029e6da50a403852e219a5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十二年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00679",
+      "lastCard": "wjcq00682",
+      "textSha256": "79d59cbdca266cd302cbe79ac12c515e99c86ae996c2aa4589f9146307001d30",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十三年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00683",
+      "lastCard": "wjcq00687",
+      "textSha256": "51eebe259954614e75a6efe98249ad576f5f848bc20a0baadfada0521dcbc26c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十四年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00688",
+      "lastCard": "wjcq00692",
+      "textSha256": "d217c45eb21e658e6c4e73feeb8ee31a725fea268daa3a4d5bab4542be0088d2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十五年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00693",
+      "lastCard": "wjcq00697",
+      "textSha256": "5df988645fb2adae41fdb62e87681a41b6b203c6b31d9c7fe9de5b0ca28cd41a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十六年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00698",
+      "lastCard": "wjcq00704",
+      "textSha256": "95b93c37448f0a5c25caff4b179e16b9131c47da00305ff5d759345900d782f1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十七年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00705",
+      "lastCard": "wjcq00710",
+      "textSha256": "a8926f71437c82f00e168903431cb4ada416a4bc98ed1e8eb0fe65465155ec85",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·成公十八年",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "cq",
+      "firstCard": "wjcq00711",
+      "lastCard": "wjcq00716",
+      "textSha256": "1ccac4ac257aafcee237a45e2b48fcdb8fa6689d1fde3d4a98510243936d8831",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "春秋经·襄公元年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00717",
+      "lastCard": "wjcq00721",
+      "textSha256": "29cd651fd43c4dfbf4d0ec92bac6bc17ee0e2db85c399053a4cbee710e84f738",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00722",
+      "lastCard": "wjcq00726",
+      "textSha256": "9c6aa6c6f70145980f5dbda75fb6e2447d8326d0b31945c78df2160abf9f01e0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公三年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00727",
+      "lastCard": "wjcq00731",
+      "textSha256": "954ad5094a1e09d2f2076a0fc4713c5ee12f4d38c5266a8ac0b5ab56c188107f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公四年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00732",
+      "lastCard": "wjcq00735",
+      "textSha256": "722cbba8d870e70e27c47c36d517e3014501e2495ddd710f603bb7dde1a13a82",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公五年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00736",
+      "lastCard": "wjcq00740",
+      "textSha256": "429f4e11be336838c2c823cbca05a9dd8c666f39d91d78ce0b02faba547f837d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公六年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00741",
+      "lastCard": "wjcq00745",
+      "textSha256": "a9987fb9197cd5cca5e2b5f22b494ec348482898e4e41cc599032057d2007f8d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公七年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00746",
+      "lastCard": "wjcq00751",
+      "textSha256": "25e7a671ececdf25b221c783697fd96d4149a75f3edc128527638e61a61604bd",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公八年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00752",
+      "lastCard": "wjcq00755",
+      "textSha256": "af68ebf8ab8e310a892ac09053db8cbebac46816990b3bcd967ff99123a58b84",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公九年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00756",
+      "lastCard": "wjcq00761",
+      "textSha256": "bcc6469fc9fa09b19b768a6201f7934270c7184059b14c1cd2fc62835bef2b54",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00762",
+      "lastCard": "wjcq00765",
+      "textSha256": "7de7ae9670aaf753c1bacbcd78d40a4834b9744f240fa2f772b692d85f4f6067",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十一年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00766",
+      "lastCard": "wjcq00769",
+      "textSha256": "5a8df704395639ee9e5bc46d4d824495b25768adf7fae7eb4c6c564421f9713b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十二年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00770",
+      "lastCard": "wjcq00773",
+      "textSha256": "f40fcc1b7221fc5c1268d29e70c3e56984d231a2390b39e64d674afa31c6992f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十三年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00774",
+      "lastCard": "wjcq00777",
+      "textSha256": "7e3c9e848fae65163731e69234ac4fd46ec0f5da31de7f9f8c3d4dd36251fa03",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十四年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00778",
+      "lastCard": "wjcq00782",
+      "textSha256": "35cb157d6249425c3c94c589b50ce677e3e84e651d82a2b50ea0055545bad241",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十五年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00783",
+      "lastCard": "wjcq00787",
+      "textSha256": "5248741d89c6d594c107bb64efd3dbd010a441ba39253ea2bb766c3f5d65e40e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十六年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00788",
+      "lastCard": "wjcq00793",
+      "textSha256": "97759840a2d9afa5d2cd9e57efbaaf5525d6d807cfdb66fabf1ca0eb60230a55",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十七年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00794",
+      "lastCard": "wjcq00798",
+      "textSha256": "8063252767ea0608c9c3a2c2986932c7cfc3075b79e79fa772d85d828aa14b89",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十八年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00799",
+      "lastCard": "wjcq00802",
+      "textSha256": "3e1350abd49c9f60c153e4ef0067aaea9242a8ab7b0d202e46cbb1d4ebd063f0",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公十九年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00803",
+      "lastCard": "wjcq00807",
+      "textSha256": "cec9dde47797bd96379673970fdb2bffe60c2e74ab6e058afc11bef246c9884a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00808",
+      "lastCard": "wjcq00811",
+      "textSha256": "ee8041ccdbf441bff109aa48803e46deb1b104caf59f660c9a731bb075fdbcde",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十一年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00812",
+      "lastCard": "wjcq00816",
+      "textSha256": "bb914135d8995d38cfdb554133e0bd2b1246411aa94ad9cbd331a1670dc7904e",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十二年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00817",
+      "lastCard": "wjcq00820",
+      "textSha256": "d4ef41a264bc148c6e0fe776db55c0d722a108a881c9e30497f00fd36309afef",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十三年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00821",
+      "lastCard": "wjcq00826",
+      "textSha256": "10370ec45e6263d43acbc137de85113022ab5a63b70a47401ef67b9520f622c2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十四年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00827",
+      "lastCard": "wjcq00831",
+      "textSha256": "a69a49c997edda28ea5a8efbc87920cd978cb20e11630ac26769a022d4d4b5ec",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十五年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00832",
+      "lastCard": "wjcq00837",
+      "textSha256": "11566ed679802019990e84e411f944070d69901b7c29045978f79d403b0e5480",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十六年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00838",
+      "lastCard": "wjcq00842",
+      "textSha256": "cba366df6bfa24c58e15f3bb4364061816c1a4d0facb5223cc6d09b734ce9c10",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十七年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00843",
+      "lastCard": "wjcq00846",
+      "textSha256": "e86a853c92889bd197d938859c7e8bd1bae823da434c2d61d401ec6a9b8aa8e5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十八年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00847",
+      "lastCard": "wjcq00852",
+      "textSha256": "03b74e2287092e3b3880ec3d894b6551c2e69f4b3a67e64d8c6636122cc17347",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公二十九年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00853",
+      "lastCard": "wjcq00856",
+      "textSha256": "b11608ea2d2c6611866c51b8afd794ea43e276d459773e5fea6eb299253e1e45",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公三十年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00857",
+      "lastCard": "wjcq00861",
+      "textSha256": "d2e4b182435ade7609205a6b6f37b5b3fcd522ece6af7dfa30e33739884149f5",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·襄公三十一年",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "cq",
+      "firstCard": "wjcq00862",
+      "lastCard": "wjcq00866",
+      "textSha256": "2dfe7b7706bb3f35374bd4935f45dd406c13f607f132636dfc5946708f010575",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "春秋经·昭公元年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00867",
+      "lastCard": "wjcq00872",
+      "textSha256": "371fb5824b8335ec9a3e4bba7362a5c51f7e74b345312c02ca27787d5621c72f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00873",
+      "lastCard": "wjcq00876",
+      "textSha256": "3ac450bdde3d6db898fcc92fe29165466583b5b48d63fb7fc0a2c9a4f1d30bd4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公三年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00877",
+      "lastCard": "wjcq00882",
+      "textSha256": "7a3d9b02c845ca403603544eb1ec006cfc6789672615b666b92111c5bc2734c7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公四年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00883",
+      "lastCard": "wjcq00887",
+      "textSha256": "0c46f6ee614df22ebfa9d4401e570c5f068ec9cfb73da02da3d8a13823f2a7fd",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公五年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00888",
+      "lastCard": "wjcq00891",
+      "textSha256": "3add7f50f7a066a59113502789f760da96c8715dd4de7c8113d0980ed47c22ff",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公六年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00892",
+      "lastCard": "wjcq00895",
+      "textSha256": "642288e2a6f62c780b1382311f68898b14cbfb0425a673d257c7b6f1fcffb10f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公七年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00896",
+      "lastCard": "wjcq00902",
+      "textSha256": "2ea4e0b9cad054f24564a52f6ab49e0ff60887e86ced78b906d8ffdf846eb0b7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公八年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00903",
+      "lastCard": "wjcq00906",
+      "textSha256": "1c5aa3ff5719436310994e97f544175c4061cf625f730d25018b6c0f11cd57f4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公九年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00907",
+      "lastCard": "wjcq00910",
+      "textSha256": "b9e5bd16f57fca790c947d78cbc3ac6262df760212fcdec27f84d365aa1490a3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00911",
+      "lastCard": "wjcq00916",
+      "textSha256": "822343a7ef61b52b2d3eee70de6f915f768a9858db48b659f10a66b7cbdcb707",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十一年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00917",
+      "lastCard": "wjcq00922",
+      "textSha256": "ddbe7db9307ec24a09f2da01c3f451d960e423b8dc71f779132f76a839f52156",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十二年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00923",
+      "lastCard": "wjcq00928",
+      "textSha256": "3ca207e4ffc49ac3b9e92391f423b951d554d45e68734e497726da51d7f53869",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十三年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00929",
+      "lastCard": "wjcq00932",
+      "textSha256": "76fd90edb5d93565164c8100c2f99d5a2e8e00d5e7c0ab89bb253503b6cfe478",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十四年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00933",
+      "lastCard": "wjcq00938",
+      "textSha256": "051c63c96862673ce9c4c09ce44c5497f76df394187516cd66e672244c259a9b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十五年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00939",
+      "lastCard": "wjcq00944",
+      "textSha256": "e1f1181fe1bbfee413fe41b29d445357c558bcd59d6b2fad901c8962d28f763f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十六年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00945",
+      "lastCard": "wjcq00949",
+      "textSha256": "efd15edcc638e5cb6087a9c64e5122b39295dc48a8d10bc0b4a5c1614864ee2f",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十七年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00950",
+      "lastCard": "wjcq00954",
+      "textSha256": "ef50ec75aa9b70e6332f193ad4964f11148405b5c6fbfb44bbc602f91a5235aa",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十八年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00955",
+      "lastCard": "wjcq00959",
+      "textSha256": "6761a062c8337375bf3ea7d05ca767cd2a636cb05ee958cdd4330892f79e3adb",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公十九年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00960",
+      "lastCard": "wjcq00963",
+      "textSha256": "5075aca2926e41dff0efeadf957f85c85517730aaa9af2ce2a84ea529b48532c",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00964",
+      "lastCard": "wjcq00969",
+      "textSha256": "a0952945dc2035e6ba5e2bdf6458f45f1dae522c16be1f446a4aacc301d400db",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十一年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00970",
+      "lastCard": "wjcq00974",
+      "textSha256": "40c2382adc64ae946e115e33193f36acc1d1bb6a3dbc9e744691ff4f13acee92",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十二年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00975",
+      "lastCard": "wjcq00979",
+      "textSha256": "b9d8cdb0400a31052bf3d669dda3c63dd3b452c0be89a95de7a17f8fbd631011",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十三年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00980",
+      "lastCard": "wjcq00984",
+      "textSha256": "171f035008a550b900e62218f49d7b5d1baed7bface1a2f0e18120b809000635",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十四年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00985",
+      "lastCard": "wjcq00988",
+      "textSha256": "5325a297337a2047c195641fe9924e3e8772cd1fdf96c10f0e4d5325694758ba",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十五年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00989",
+      "lastCard": "wjcq00995",
+      "textSha256": "b692eaaf3888f8dd73cbc1bd9ea652946cbc92a3673f92073a38226221022a2b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十六年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq00996",
+      "lastCard": "wjcq01001",
+      "textSha256": "66e5c4e77a8eb6d075962e34da72b0faa4476ff3c88761cf94b93ef24c7936fb",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十七年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq01002",
+      "lastCard": "wjcq01005",
+      "textSha256": "2520bf4f85e3207aad86d61661377d2a069eef077b45ece155262f6eb3af7507",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十八年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq01006",
+      "lastCard": "wjcq01009",
+      "textSha256": "85dc726223e858fd60cb5455dd121a8b7a94e4de908b1bfff6231b9661a948ec",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公二十九年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq01010",
+      "lastCard": "wjcq01013",
+      "textSha256": "e03f136d373eae1ac299ca188abc7d4631eebfbcbb00c26adec1714624a0e940",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公三十年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq01014",
+      "lastCard": "wjcq01017",
+      "textSha256": "f2ea2880316b427723c4eb918a1a4dc9b04be154c849f4f591daf45037d046dc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公三十一年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq01018",
+      "lastCard": "wjcq01022",
+      "textSha256": "d220b86dbb7d01d3eb06e5f0fd1a3b4a1d84f0585cc6c4c8e8109ae13ff15fa7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·昭公三十二年",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "cq",
+      "firstCard": "wjcq01023",
+      "lastCard": "wjcq01027",
+      "textSha256": "58a678b8f2e2f860fad0403309e755b16e762f9186f9ea3bbf01b10def9fa281",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "春秋经·定公元年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01028",
+      "lastCard": "wjcq01032",
+      "textSha256": "615dd43ac548f621b970a4321d646f7a72d433b924ea13c333d524ae13d11af2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公二年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01033",
+      "lastCard": "wjcq01036",
+      "textSha256": "b0527a10f93928c5d6aa22d75e2d39704469a142921fc76a4f1966f35069d727",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公三年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01037",
+      "lastCard": "wjcq01041",
+      "textSha256": "95e3614039dd1f5171803fb6def52075f910e274e303e7bff2de4fe8f98b55f2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公四年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01042",
+      "lastCard": "wjcq01048",
+      "textSha256": "e7f1f4f3924c40bc3481b8eb2409ce39192c2ab79d5548c34fd86cf76411d637",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公五年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01049",
+      "lastCard": "wjcq01053",
+      "textSha256": "a2479a7d2fc48227c10e61d22a07b9c7202ccad598f5b4dfb0932b145a4be360",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公六年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01054",
+      "lastCard": "wjcq01058",
+      "textSha256": "9e39a088cda7ad0d3daacfd9dcbc304275265c15e4cfeba8fb66a5206a37ee16",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公七年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01059",
+      "lastCard": "wjcq01063",
+      "textSha256": "365aecfd2cb03e7e9d9b50e32c039edaddbc6540c6c0c5576e14b79c0b8ad73a",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公八年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01064",
+      "lastCard": "wjcq01070",
+      "textSha256": "f1356a4888f004e2fccf7dd38e788c386f2c1c30bf086ffd8614a4a48016254b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公九年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01071",
+      "lastCard": "wjcq01075",
+      "textSha256": "a63a5d3f5a21d5d824b30e780f6d9d595a5fe9d8330d86e02a7c23b8a19f7295",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公十年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01076",
+      "lastCard": "wjcq01079",
+      "textSha256": "760a9a6c97da25a98f1ccc9ead65edf60f12374b168e07cdda7055f8a82704f4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公十一年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01080",
+      "lastCard": "wjcq01083",
+      "textSha256": "d88c127af9ef8da1b9a1fff9e7a0c90a834ece9e4ff6343a61acda0903e9c487",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公十二年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01084",
+      "lastCard": "wjcq01089",
+      "textSha256": "e7c7aaba97b4a6cb7eb62169446f7eca27f7470576d9fb5204f6de8e9bc0adec",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公十三年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01090",
+      "lastCard": "wjcq01092",
+      "textSha256": "2a5329225846a74fcd365ecf625400c1495e7aac4c95d949a5e0d779977d88b9",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公十四年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01093",
+      "lastCard": "wjcq01096",
+      "textSha256": "eaa65c189357aeaf7575eab37dca9c16cd576066781a92f5aeef964376819676",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·定公十五年",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "cq",
+      "firstCard": "wjcq01097",
+      "lastCard": "wjcq01103",
+      "textSha256": "dfe1cef38c918ea67d2e0244f90866a9535e409e556de3912d439fda103e29c3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "春秋经·哀公元年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01104",
+      "lastCard": "wjcq01107",
+      "textSha256": "59de777dc5425a801d71d91f9a4f75b5a22695cf7dccf655eb0721199e3941c3",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公二年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01108",
+      "lastCard": "wjcq01112",
+      "textSha256": "9512f3173ad273da04e115ac4d90452a53ef9940592a26e7688ea9855c6d2735",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公三年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01113",
+      "lastCard": "wjcq01117",
+      "textSha256": "37ae49ccd7b6fb06e7fa2de206f2fda58036a87ac5e08fb0cf1f3e8784150900",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公四年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01118",
+      "lastCard": "wjcq01122",
+      "textSha256": "10417e3e4db9d0768af94e00a06727178e8fa22cfebff6b1ee28371847b3c701",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公五年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01123",
+      "lastCard": "wjcq01127",
+      "textSha256": "28af474ae3e4dcc8a0244e5e092198fcdbdbdd90bbc480dd6effd0a9b17dd017",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公六年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01128",
+      "lastCard": "wjcq01130",
+      "textSha256": "4ea61d2bc173bf85b27033f9ff0609cb1caab66b7802d35806f2af191b6ab769",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公七年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01131",
+      "lastCard": "wjcq01134",
+      "textSha256": "53a2f5694991b3e85f3baef8800647dbbbb3d70dd280ae54a275670bb0260cc4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公八年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01135",
+      "lastCard": "wjcq01138",
+      "textSha256": "57760a3d18b61133a6f5471ffaeacbdbd3106087d8a719503971b5863e167bc4",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公九年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01139",
+      "lastCard": "wjcq01142",
+      "textSha256": "51301d1acb0b595bd44747afb895326536711c363b0bfb06d82a236e7fe7e1e7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公十年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01143",
+      "lastCard": "wjcq01148",
+      "textSha256": "1aed00b385dff9625e11f6723ede40a462c84e0e7662c52a199cdfd5439c07f7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公十一年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01149",
+      "lastCard": "wjcq01153",
+      "textSha256": "e38fbdec70e1398cb20755b7d2bcbf39221b1d6acb098e4871cc94519189c5ab",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公十二年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01154",
+      "lastCard": "wjcq01157",
+      "textSha256": "c74b2d11108afb7ea46bdd2ad75c73c68932a3dc0e8871e573f66a14e5f0893b",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公十三年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01158",
+      "lastCard": "wjcq01163",
+      "textSha256": "b3954dcf836efe8db7cb1663f49322661b04c2727d607cd9727a678d92e71d65",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "春秋经·哀公十四年",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "cq",
+      "firstCard": "wjcq01164",
+      "lastCard": "wjcq01170",
+      "textSha256": "45a09ee1db3e311e43be3b6dd4814a765d09cb3f26812fbd3d762c3a8b0b3f48",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/隱公",
+      "revision": 2675995,
+      "category": "zhuan",
+      "firstCard": "wjzz00001",
+      "lastCard": "wjzz00176",
+      "textSha256": "a7f256ed6c160018c4c16f70cd00526135b7bd778fbe1273aa3f71471d60afd7",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675995"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/桓公",
+      "revision": 9173756,
+      "category": "zhuan",
+      "firstCard": "wjzz00177",
+      "lastCard": "wjzz00371",
+      "textSha256": "337e84bda74eaca4d453039dc177a3b4506c83bf59ad8c3595ad2f4b89fc7c9d",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9173756"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/莊公",
+      "revision": 9686138,
+      "category": "zhuan",
+      "firstCard": "wjzz00372",
+      "lastCard": "wjzz00638",
+      "textSha256": "d09ee0d9eb6aaaec90336837ded4243cdc33d7085904fb60420c2d20da3ce460",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9686138"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/閔公",
+      "revision": 2675997,
+      "category": "zhuan",
+      "firstCard": "wjzz00639",
+      "lastCard": "wjzz00674",
+      "textSha256": "6a62f10c165de0a0b90b104b1097a549ebb6e43c52fd5a48c5d4392b787e2cbc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2675997"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/僖公",
+      "revision": 12913623,
+      "category": "zhuan",
+      "firstCard": "wjzz00675",
+      "lastCard": "wjzz01143",
+      "textSha256": "efe3384bde32f9ff8ec4c6f0a21b6cb61f58421a5aff7c561d62b605afa0deea",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12913623"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/文公",
+      "revision": 8993813,
+      "category": "zhuan",
+      "firstCard": "wjzz01144",
+      "lastCard": "wjzz01364",
+      "textSha256": "6e2771d2eaf928b3ab3dd34a39037e73511f85391d809c01d9f089593cf21ded",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8993813"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/宣公",
+      "revision": 2676002,
+      "category": "zhuan",
+      "firstCard": "wjzz01365",
+      "lastCard": "wjzz01531",
+      "textSha256": "e60deb5c09eeecc107a5ceaca12cf979395cc8cd719bb18dd9d529c1ee1b69c1",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2676002"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/成公",
+      "revision": 8764928,
+      "category": "zhuan",
+      "firstCard": "wjzz01532",
+      "lastCard": "wjzz01759",
+      "textSha256": "fb7319fa10034f1a27a10d9b328fa2b568a79ea80bb241f13948801313894738",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8764928"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/襄公",
+      "revision": 9172568,
+      "category": "zhuan",
+      "firstCard": "wjzz01760",
+      "lastCard": "wjzz02134",
+      "textSha256": "abdde9b225453502667d19396f1a7029846425206782e41a855422fa892bbeda",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9172568"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/昭公",
+      "revision": 12657085,
+      "category": "zhuan",
+      "firstCard": "wjzz02135",
+      "lastCard": "wjzz02553",
+      "textSha256": "6288c60aaa8d06647c2948613a64487df69e8b22b7254e735a2ffe753e7b1929",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12657085"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/定公",
+      "revision": 2371915,
+      "category": "zhuan",
+      "firstCard": "wjzz02554",
+      "lastCard": "wjzz02694",
+      "textSha256": "9e9017b74193133198c0f4a5a15fe5caf9692766233fd30f798dbb59d11badb2",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371915"
+    },
+    {
+      "work": "左传",
+      "section": "春秋左氏傳/哀公",
+      "revision": 7908334,
+      "category": "zhuan",
+      "firstCard": "wjzz02695",
+      "lastCard": "wjzz02882",
+      "textSha256": "1853a17e404c9dc9d5e0cc2b632d71e416e8f882ddca85910505566550b9ffdc",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7908334"
+    }
+  ],
+  "transclusions": [
+    {
+      "section": "春秋左氏傳/襄公/廿五年",
+      "revision": 2179112,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2179112"
+    },
+    {
+      "section": "春秋左氏傳/莊公/十八年",
+      "revision": 2180714,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2180714"
+    }
+  ],
+  "poems": [
+    {
+      "oldCard": "pn01",
+      "card": "pf01",
+      "source": "shijing",
+      "sourceTitle": "关雎",
+      "revision": null
+    },
+    {
+      "oldCard": "pn02",
+      "card": "pf02",
+      "source": "shijing",
+      "sourceTitle": "蒹葭",
+      "revision": null
+    },
+    {
+      "oldCard": "pn47",
+      "card": "pf47",
+      "source": "shijing",
+      "sourceTitle": "氓",
+      "revision": null
+    },
+    {
+      "oldCard": "pn48",
+      "card": "pf48",
+      "source": "shijing",
+      "sourceTitle": "采薇",
+      "revision": null
+    },
+    {
+      "oldCard": "pn49",
+      "card": "pf49",
+      "source": "chuci",
+      "sourceTitle": "离骚",
+      "revision": null
+    },
+    {
+      "oldCard": "pn53",
+      "card": "pf53",
+      "source": "caocao",
+      "sourceTitle": "短歌行 其一",
+      "revision": null
+    },
+    {
+      "oldCard": "pn55",
+      "card": "pf55",
+      "source": "木蘭詩",
+      "sourceTitle": "木蘭詩",
+      "revision": 11126364,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11126364"
+    },
+    {
+      "oldCard": "pn68",
+      "card": "pf68",
+      "source": "tang8000",
+      "sourceTitle": "古朗月行",
+      "revision": null
+    },
+    {
+      "oldCard": "pn74",
+      "card": "pf74",
+      "source": "tang300",
+      "sourceTitle": "將進酒",
+      "revision": null
+    },
+    {
+      "oldCard": "pn78",
+      "card": "pf78",
+      "source": "tang300",
+      "sourceTitle": "白雪歌送武判官歸京",
+      "revision": null
+    },
+    {
+      "oldCard": "pn81",
+      "card": "pf81",
+      "source": "tang10000",
+      "sourceTitle": "茅屋爲秋風所破歌",
+      "revision": null
+    },
+    {
+      "oldCard": "pn93",
+      "card": "pf93",
+      "source": "tang22000",
+      "sourceTitle": "新樂府 賣炭翁\t苦官市也",
+      "revision": null
+    },
+    {
+      "oldCard": "pn94",
+      "card": "pf94",
+      "source": "tang22000",
+      "sourceTitle": "琵琶引",
+      "revision": null
+    },
+    {
+      "oldCard": "pn33",
+      "card": "pf33",
+      "source": "song7000",
+      "sourceTitle": "满江红",
+      "revision": null
+    },
+    {
+      "oldCard": "pn35",
+      "card": "pf35",
+      "source": "song0",
+      "sourceTitle": "雨霖铃",
+      "revision": null
+    },
+    {
+      "oldCard": "pn122",
+      "card": "pf122",
+      "source": "tang1000",
+      "sourceTitle": "相和歌辭 春江花月夜",
+      "revision": null
+    },
+    {
+      "oldCard": "pn135",
+      "card": "pf135",
+      "source": "song1000",
+      "sourceTitle": "定风波",
+      "revision": null
+    },
+    {
+      "oldCard": "pn136",
+      "card": "pf136",
+      "source": "song1000",
+      "sourceTitle": "江神子・江城子",
+      "revision": null
+    },
+    {
+      "oldCard": "pn138",
+      "card": "pf138",
+      "source": "song1000",
+      "sourceTitle": "蝶恋花",
+      "revision": null
+    },
+    {
+      "oldCard": "pn161",
+      "card": "pf161",
+      "source": "song11000",
+      "sourceTitle": "青玉案",
+      "revision": null
+    },
+    {
+      "oldCard": "pn163",
+      "card": "pf163",
+      "source": "song3000",
+      "sourceTitle": "永遇乐",
+      "revision": null
+    },
+    {
+      "oldCard": "pn197",
+      "card": "pf197",
+      "source": "明日歌",
+      "sourceTitle": "明日歌",
+      "revision": 2644777,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2644777"
+    },
+    {
+      "card": "pa001",
+      "source": "tang300",
+      "sourceTitle": "在嶽詠蟬",
+      "sourceAuthor": "駱賓王",
+      "sourceId": "c65539db-4e2b-4ce4-a22b-563b6ef3f4f1"
+    },
+    {
+      "card": "pa002",
+      "source": "tang300",
+      "sourceTitle": "經鄒魯祭孔子而歎之",
+      "sourceAuthor": "明皇帝",
+      "sourceId": "a1824eb8-4e2e-4d53-9a33-e1dcfe7d1c73"
+    },
+    {
+      "card": "pa003",
+      "source": "tang300",
+      "sourceTitle": "橫吹曲辭 關山月",
+      "sourceAuthor": "李白",
+      "sourceId": "0167687e-8325-48bf-8da4-3749c9ce0a74"
+    },
+    {
+      "card": "pa004",
+      "source": "tang300",
+      "sourceTitle": "新嫁娘詞三首 三",
+      "sourceAuthor": "王建",
+      "sourceId": "efaaa86e-5628-40d3-a137-1ae8fcbe41b8"
+    },
+    {
+      "card": "pa005",
+      "source": "tang300",
+      "sourceTitle": "錦瑟",
+      "sourceAuthor": "李商隱",
+      "sourceId": "e0eb3016-9288-4dc0-9257-3de36e5ad73c"
+    },
+    {
+      "card": "pa006",
+      "source": "tang300",
+      "sourceTitle": "蟬",
+      "sourceAuthor": "李商隱",
+      "sourceId": "b3de619f-cc8b-457d-942b-49f06651aba4"
+    },
+    {
+      "card": "pa007",
+      "source": "tang300",
+      "sourceTitle": "風雨",
+      "sourceAuthor": "李商隱",
+      "sourceId": "d32a2610-09d7-49ad-8cdf-dd9c649144c7"
+    },
+    {
+      "card": "pa008",
+      "source": "tang300",
+      "sourceTitle": "寄令狐郎中",
+      "sourceAuthor": "李商隱",
+      "sourceId": "fb376b71-91c6-44ee-b2e4-40f5b3f71b8f"
+    },
+    {
+      "card": "pa009",
+      "source": "tang300",
+      "sourceTitle": "隋宮",
+      "sourceAuthor": "李商隱",
+      "sourceId": "670009c2-a701-4140-aa31-b4973f76d632"
+    },
+    {
+      "card": "pa010",
+      "source": "tang300",
+      "sourceTitle": "無題二首 一",
+      "sourceAuthor": "李商隱",
+      "sourceId": "3410e7ce-df3a-4ab8-bea3-7f681661b240"
+    },
+    {
+      "card": "pa011",
+      "source": "tang300",
+      "sourceTitle": "落花",
+      "sourceAuthor": "李商隱",
+      "sourceId": "da157c27-d317-4205-9cdc-a254445659fc"
+    },
+    {
+      "card": "pa012",
+      "source": "tang300",
+      "sourceTitle": "瑤池",
+      "sourceAuthor": "李商隱",
+      "sourceId": "2161a569-6250-4886-9500-2168821b62be"
+    },
+    {
+      "card": "pa013",
+      "source": "tang300",
+      "sourceTitle": "楚江懷古三首 一",
+      "sourceAuthor": "馬戴",
+      "sourceId": "7456691c-636e-46d7-9093-edc778b0a7ea"
+    },
+    {
+      "card": "pa014",
+      "source": "tang300",
+      "sourceTitle": "灞上秋居",
+      "sourceAuthor": "馬戴",
+      "sourceId": "f2f04c30-149d-4b2b-bce1-1334adf84739"
+    },
+    {
+      "card": "pa015",
+      "source": "tang300",
+      "sourceTitle": "沒蕃故人",
+      "sourceAuthor": "張籍",
+      "sourceId": "5ccd5188-0e5d-450e-8ec5-d6e661fac4f7"
+    },
+    {
+      "card": "pa016",
+      "source": "tang300",
+      "sourceTitle": "春怨",
+      "sourceAuthor": "金昌緒",
+      "sourceId": "b41e25f5-5a57-497f-a3a2-84bdfb9331f5"
+    },
+    {
+      "card": "pa017",
+      "source": "tang300",
+      "sourceTitle": "遣悲懷三首 一",
+      "sourceAuthor": "元稹",
+      "sourceId": "8b57e03d-6d1f-4a4a-ba34-1f58e2551ca1"
+    },
+    {
+      "card": "pa018",
+      "source": "tang300",
+      "sourceTitle": "哥舒歌",
+      "sourceAuthor": "西鄙人",
+      "sourceId": "ac2ec0ba-10b1-4ae3-8859-1e7752625331"
+    },
+    {
+      "card": "pa019",
+      "source": "tang300",
+      "sourceTitle": "雜詩三首 三",
+      "sourceAuthor": "沈佺期",
+      "sourceId": "1fb10ea4-f46c-4c08-bd06-f039f1907be6"
+    },
+    {
+      "card": "pa020",
+      "source": "tang300",
+      "sourceTitle": "古意呈補闕喬知之",
+      "sourceAuthor": "沈佺期",
+      "sourceId": "b9521e2b-963e-4d90-acf3-d87c2a135071"
+    },
+    {
+      "card": "pa021",
+      "source": "tang300",
+      "sourceTitle": "桃花谿",
+      "sourceAuthor": "張旭",
+      "sourceId": "1f28ab03-8388-4a2f-8c4f-3ce47789e221"
+    },
+    {
+      "card": "pa022",
+      "source": "tang300",
+      "sourceTitle": "送綦毋潛落第還鄉",
+      "sourceAuthor": "王維",
+      "sourceId": "56bec3c2-9c0c-4d40-9750-2e28bdc9a20e"
+    },
+    {
+      "card": "pa023",
+      "source": "tang300",
+      "sourceTitle": "青谿",
+      "sourceAuthor": "王維",
+      "sourceId": "a0576d39-c4ac-4608-a4e2-249b6c31fd1d"
+    },
+    {
+      "card": "pa024",
+      "source": "tang300",
+      "sourceTitle": "渭川田家",
+      "sourceAuthor": "王維",
+      "sourceId": "204e287b-8194-4c2d-808b-11cc260412ae"
+    },
+    {
+      "card": "pa025",
+      "source": "tang300",
+      "sourceTitle": "西施詠",
+      "sourceAuthor": "王維",
+      "sourceId": "4d6f83e9-8232-4db1-903e-f9e619df5ecb"
+    },
+    {
+      "card": "pa026",
+      "source": "tang300",
+      "sourceTitle": "老將行",
+      "sourceAuthor": "王維",
+      "sourceId": "d5d66aff-b6ae-48cc-9160-16b096d4ea49"
+    },
+    {
+      "card": "pa027",
+      "source": "tang300",
+      "sourceTitle": "桃源行",
+      "sourceAuthor": "王維",
+      "sourceId": "3b847cf5-16b1-449d-a436-e5995c6433c4"
+    },
+    {
+      "card": "pa028",
+      "source": "tang300",
+      "sourceTitle": "洛陽女兒行",
+      "sourceAuthor": "王維",
+      "sourceId": "4925c861-b0f8-4b2f-923e-9cba2df1323e"
+    }
+  ],
+  "chinesePoetry": {
+    "repository": "https://github.com/chinese-poetry/chinese-poetry",
+    "commit": "b8594f81a89752241442f2ce267d6f66f96704ee",
+    "license": "MIT",
+    "licenseFile": "content/licenses/chinese-poetry-MIT.txt",
+    "files": {
+      "daxue": {
+        "path": "四书五经/daxue.json",
+        "sha256": "1939dfeb2cb8fde6c96fb5ce6bd1cff93df05460027c90c685f4863b05c550e8",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%9B%9B%E4%B9%A6%E4%BA%94%E7%BB%8F/daxue.json"
+      },
+      "zhongyong": {
+        "path": "四书五经/zhongyong.json",
+        "sha256": "2962a8b52bf78c010b051622b8803a956b461813ae0ed86148e4851e7d605ed8",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%9B%9B%E4%B9%A6%E4%BA%94%E7%BB%8F/zhongyong.json"
+      },
+      "mengzi": {
+        "path": "四书五经/mengzi.json",
+        "sha256": "349888018acd0b3fea58de92e53403b8c77640d84b1ae9d37360d5ff1966bcdc",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%9B%9B%E4%B9%A6%E4%BA%94%E7%BB%8F/mengzi.json"
+      },
+      "lunyu": {
+        "path": "论语/lunyu.json",
+        "sha256": "bc336a3839706377892719db44c48a09794a493190535a42bf1c7d4c4233e96c",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E8%AE%BA%E8%AF%AD/lunyu.json"
+      },
+      "shijing": {
+        "path": "诗经/shijing.json",
+        "sha256": "3c7ca54d59424542ada99adfcc85420287fbbd5c8a511e9baf705cb2b04051e7",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E8%AF%97%E7%BB%8F/shijing.json"
+      },
+      "chuci": {
+        "path": "楚辞/chuci.json",
+        "sha256": "5069e733d93781cecd55405c6d4699a7c17125b3f13cf79810d68792482e5b9b",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E6%A5%9A%E8%BE%9E/chuci.json"
+      },
+      "caocao": {
+        "path": "曹操诗集/caocao.json",
+        "sha256": "3c44e2fd296ca99b61b73f6f276e6d6272e9ae54d5ed2adfd77dc90752f85332",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E6%9B%B9%E6%93%8D%E8%AF%97%E9%9B%86/caocao.json"
+      },
+      "tang300": {
+        "path": "全唐诗/唐诗三百首.json",
+        "sha256": "d77a145f7470da2ed2f79515944563c062ffc43fceda07f195a36ead66b7e5c7",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/%E5%94%90%E8%AF%97%E4%B8%89%E7%99%BE%E9%A6%96.json"
+      },
+      "tang8000": {
+        "path": "全唐诗/poet.tang.8000.json",
+        "sha256": "ac3848e95b02736168003863795de4474838c2d6a71a24ca2a4a280ea5177773",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.8000.json"
+      },
+      "tang10000": {
+        "path": "全唐诗/poet.tang.10000.json",
+        "sha256": "b97d1c5509ab62f5b433dee2020c11c4deda4542e276683d1ada6619c34c2113",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.10000.json"
+      },
+      "tang22000": {
+        "path": "全唐诗/poet.tang.22000.json",
+        "sha256": "d7e7efe3f67415455ae93974a5aa67427e99f6713fde27920bfb657ad3204c4a",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.22000.json"
+      },
+      "song7000": {
+        "path": "宋词/ci.song.7000.json",
+        "sha256": "8fe3f7ac40ab7d6c80cdd42305e848c1dc51cff26bc42b335ddfdfaccd48d1ba",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%AE%8B%E8%AF%8D/ci.song.7000.json"
+      },
+      "song0": {
+        "path": "宋词/ci.song.0.json",
+        "sha256": "7761bc5ef50305753ea3dcea9e1ef3164e153e3ee366169e9c5a9a7d85b21b22",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%AE%8B%E8%AF%8D/ci.song.0.json"
+      },
+      "tang1000": {
+        "path": "全唐诗/poet.tang.1000.json",
+        "sha256": "6e703b8d8dcedbd6110f6d48d043665ca2131db2035a5bfcef5e59a19aeb6d75",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%85%A8%E5%94%90%E8%AF%97/poet.tang.1000.json"
+      },
+      "song1000": {
+        "path": "宋词/ci.song.1000.json",
+        "sha256": "5f79a2d9011e6d414f04e51176c5d4f4c762fd784dce98b035968367b6f2ef4e",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%AE%8B%E8%AF%8D/ci.song.1000.json"
+      },
+      "song11000": {
+        "path": "宋词/ci.song.11000.json",
+        "sha256": "9a4f5082638f82339afbde99f1af7bae1719207f77d5516cb8f6d370c9c1d0c9",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%AE%8B%E8%AF%8D/ci.song.11000.json"
+      },
+      "song3000": {
+        "path": "宋词/ci.song.3000.json",
+        "sha256": "1791391a8a2ca855e133f7ea48bf0c104b3890d628ae2929f9378960a66c1427",
+        "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%AE%8B%E8%AF%8D/ci.song.3000.json"
+      }
+    }
+  }
+}

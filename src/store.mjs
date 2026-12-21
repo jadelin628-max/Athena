@@ -1,4 +1,31 @@
   function subjectList() { return window.SUBJECTS || {}; }
+  // 跨科快照只能统计仍显示的卡；归档卡的学习记录仍保留在 DB.cards 供同步和恢复。
+  function subjectActiveCardIds(sid, db) {
+    const subj = subjectList()[sid];
+    if (!subj || !Array.isArray(subj.DATA)) return null;
+    const active = Object.create(null);
+    const overrides = (db && db.cardOverrides) || {};
+    subj.DATA.forEach(function (f) {
+      if (f && f.id && !f.archived && !(overrides[f.id] && overrides[f.id].hidden)) active[f.id] = true;
+    });
+    Object.keys((db && db.custom) || {}).forEach(function (id) {
+      const c = db.custom[id];
+      if (c && c.id && typeof c.title === 'string' && typeof c.front === 'string' && typeof c.back === 'string') active[c.id] = true;
+    });
+    return active;
+  }
+
+  // 已归档/隐藏的静态卡仍有原始定义，应保留学习记录；真正不存在的孤儿才清除。
+  function retainKnownCardRecords(db, sourceCards, activeCards) {
+    if (!db || !db.cards || !Array.isArray(activeCards) || !activeCards.length) return;
+    const known = Object.create(null), live = Object.create(null);
+    (Array.isArray(sourceCards) ? sourceCards : []).forEach(function (f) { if (f && f.id) known[f.id] = true; });
+    activeCards.forEach(function (f) { if (f && f.id) { known[f.id] = true; live[f.id] = true; } });
+    Object.keys(db.cards).forEach(function (id) { if (!known[id]) delete db.cards[id]; });
+    if (db.log && db.log.newIntro && Array.isArray(db.log.newIntro.ids)) {
+      db.log.newIntro.ids = db.log.newIntro.ids.filter(function (id) { return live[id]; });
+    }
+  }
   // 卡片只有 { id, cat, title, front, back }（可选 ctype / archived），无结构分区。
   // 提问引擎对所有卡只有一条自由回忆路径，不存在「新流程 / 旧流程」分支。
   function componentsOf(id) {
@@ -555,16 +582,8 @@
         c.due = Date.now();
       }
     });
-    // 孤儿清理：静态数据中已不存在的卡片 id（学科重构/整科重置的残留）——
-    // 不清理会被主页与统计按 db.cards 键计数时当成幽灵卡（永远待复习）
-    if (DATA && DATA.length) {
-      const live = {};
-      DATA.forEach(function (f) { live[f.id] = true; });
-      Object.keys(DB.cards).forEach(function (id) { if (!live[id]) delete DB.cards[id]; });
-      if (DB.log && DB.log.newIntro && Array.isArray(DB.log.newIntro.ids)) {
-        DB.log.newIntro.ids = DB.log.newIntro.ids.filter(function (id) { return live[id]; });
-      }
-    }
+    // 仅清除静态定义与自建卡都不存在的孤儿；隐藏/归档卡记录必须保留以便同步或恢复。
+    retainKnownCardRecords(DB, BASE_SUBJ && BASE_SUBJ.DATA, DATA);
     saveDB(true); // 加载时的规范化回写不是数据修改：保留原 updatedAt，否则「最后打开时间」会冒充数据版本、破坏云同步的新旧判断
     dbSubjectId = currentSubjectId; // 这一份 DB 属于哪个学科：切科未加载完时 UI 不能先渲染
   }

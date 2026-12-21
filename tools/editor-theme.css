@@ -22,3 +22,7 @@ header a{display:inline-block;white-space:nowrap}.bank-editor th:first-child{wid
 .editor-wait { max-width: 1200px; margin: 0 auto; padding: 8px 20px; color: var(--muted, #68738a); font-size: 13px; }
 .editor-wait[hidden] { display: none; }
 .editor-wait progress { width: 140px; height: 6px; accent-color: var(--accent, #5366d8); vertical-align: middle; }
+.editor-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;font-size:13px;color:#5f687a}
+.editor-pagination button{min-width:78px;padding:7px 10px}
+.editor-pagination button:disabled{opacity:.45;cursor:default}
+[data-theme="dark"] .editor-pagination{color:#abb4c5}

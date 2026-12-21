@@ -4814,6 +4814,237 @@
       "url": "https://m.gushiwen.cn/shiwenv_dff01ff4925b.aspx",
       "textSha256": "5c7e8b7390fbcfeff01048d8d4810f51a76e2296e9425aceac2adad40db492de",
       "comparison": "核对全篇起止及末句；文字与标点依现有卡片版本。"
+    },
+    {
+      "card": "pn05",
+      "section": "《敕勒歌》· 北朝民歌",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12232684",
+      "textSha256": "d5a878cd4fe4f4c248da1fbfe1fe12f1e3d103b7e3eaa68a49cb82d9525877dc",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 12232684
+    },
+    {
+      "card": "pn51",
+      "section": "《迢迢牵牛星》· 《古诗十九首》",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2326087",
+      "textSha256": "d1c3bfe76f268e990bd9fbb810471d96f4a71c4fe05c31b6cdef2deb45d715d3",
+      "comparison": "核对整首；“纤”与参考版本“纎”字形不同。",
+      "revision": 2326087
+    },
+    {
+      "card": "pn52",
+      "section": "《涉江采芙蓉》· 《古诗十九首》",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/9685546",
+      "textSha256": "70a067d7df52644f0a856bf901dd5032a291ca5958112a3780813e99d84588eb",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 9685546
+    },
+    {
+      "card": "pn54",
+      "section": "《归园田居》（其三）· 陶渊明",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/14123366",
+      "textSha256": "70f7a4fd447773e5862ccc9114332877260971536669030cbd049d2d6068648d",
+      "comparison": "核对《归园田居》其三，参考版本含个别异文标注。",
+      "revision": 14123366
+    },
+    {
+      "card": "pn101",
+      "section": "《清明》· 传杜牧",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2441564",
+      "textSha256": "3cb67fc569561603bf7ab31338d349ba93a247d7c051c8b11cf7f019ff90cbef",
+      "comparison": "篇幅完整；常传杜牧，作者归属有争议。",
+      "revision": 2441564,
+      "supportingURL": "https://news.cctv.cn/2022/05/30/ARTIssrMyao5Eo6UelwJmXpd220530.shtml"
+    },
+    {
+      "card": "pn41",
+      "section": "《饮湖上初晴后雨》· 苏轼",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1748111",
+      "textSha256": "33254daabc8451a78356dee788122076594ce1e1f49f3bae8d854cea9ec8d6ec",
+      "comparison": "核对整首；“妆”与参考版本“粧”字形不同。",
+      "revision": 1748111
+    },
+    {
+      "card": "pn44",
+      "section": "《竹石》· 郑燮（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/374465",
+      "textSha256": "4802deb1cd715a6b8ed5fbd65f7b3fb1661b7cecd2667233a81df3eb122f1c35",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 374465
+    },
+    {
+      "card": "pn46",
+      "section": "《己亥杂诗》（其五）· 龚自珍（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371331",
+      "textSha256": "3d25399a98e8106c71451d151d532ae0a5d190ba8bdf46d6bc55cfdb0d5d39c3",
+      "comparison": "核对《己亥杂诗》其五的完整单首。",
+      "revision": 2371331
+    },
+    {
+      "card": "pn183",
+      "section": "《墨梅》· 王冕（元）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1336380",
+      "textSha256": "7e5cb586eb61370d6f588f73bc8bf79509e023a6684c917edb4e3981eca40845",
+      "comparison": "篇幅完整；参考版本作“池边”，旧卡作“池头”，另见通行版本。",
+      "revision": 1336380,
+      "supportingURL": "https://www.sxfj.gov.cn/jing_cai_zhuan_ti/267e63/10973720.shtml"
+    },
+    {
+      "card": "pn184",
+      "section": "《白梅》· 王冕（元）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1202962",
+      "textSha256": "d4f26b7b701e4b8f3d02671e60d014208907f6cda30fb937f0f97528c5ffd01b",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 1202962
+    },
+    {
+      "card": "pn189",
+      "section": "《别云间》· 夏完淳（明末）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/459913",
+      "textSha256": "91260c632ea329330d4f832455065b63e44872ca4fd1d744751ffe46600c0751",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 459913
+    },
+    {
+      "card": "pn190",
+      "section": "《舟夜书所见》· 查慎行（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2016388",
+      "textSha256": "be461efa244638791603a43607e2a71de008cccb07caeb96439420cd5f21700d",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 2016388
+    },
+    {
+      "card": "pn191",
+      "section": "《村居》· 高鼎（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1614196",
+      "textSha256": "d424abc2e9b93e9b4b11eb7fb1d494ccb3b9c9bbb508d07db97fc3b2005a7d5b",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 1614196
+    },
+    {
+      "card": "pn192",
+      "section": "《所见》· 袁枚（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1653332",
+      "textSha256": "e07fb2eec62a5068f84d5344b55f9b50694d994d6a0f98f260c83f8c53db64eb",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 1653332
+    },
+    {
+      "card": "pn196",
+      "section": "《己亥杂诗》（其一百二十五）· 龚自珍（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2371331",
+      "textSha256": "7229a28f33d59a1d4d28dfa3980c3c1a14bee664d56e14951820dd389d5c78ff",
+      "comparison": "核对《己亥杂诗》第一百二十五首；“喑/瘖”“才/材”为版本字形差异。",
+      "revision": 2371331
+    },
+    {
+      "card": "pn199",
+      "section": "《狱中题壁》· 谭嗣同（清末）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12805152",
+      "textSha256": "3ecdd66ab78ddadf98f0366b130cd082f73db32e082f653fa8bc8bdc7bbcf945",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 12805152
+    },
+    {
+      "card": "pn200",
+      "section": "《对酒》· 秋瑾（清末）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/226964",
+      "textSha256": "26d31b6fdcfa338f4a4fe2d83cffbe85a053fd855a5324ed2f2e0bf5ba04bf4a",
+      "comparison": "对照参考版本的对应单首，核对篇幅及首尾；繁简与标点可能不同。",
+      "revision": 226964
+    },
+    {
+      "card": "pn45",
+      "section": "《长相思·山一程》· 纳兰性德（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8731970",
+      "textSha256": "e778a08c4c68fb26dc9b6c0a709aade4671a1d4512b4b681dc7a63d2f71d16d8",
+      "comparison": "对照《长相思》“山一程”一首，核对上下片。",
+      "revision": 8731970
+    },
+    {
+      "card": "pn170",
+      "section": "《虞美人·春花秋月何时了》· 李煜（南唐）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2599336",
+      "textSha256": "0fa5bc4fa91eaef13910f427a00ece6997cb90c2e88cf495f45d5c288c5e0603",
+      "comparison": "对照“春花秋月何时了”一首，核对上下片。",
+      "revision": 2599336
+    },
+    {
+      "card": "pn171",
+      "section": "《相见欢·无言独上西楼》· 李煜（南唐）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/11133491",
+      "textSha256": "6da34b08966cc62dbfa6b63cf4c32dc6a77188f7ab8d3e1a7fbc7b089e18bde8",
+      "comparison": "对照“无言独上西楼”一首，核对上下片。",
+      "revision": 11133491
+    },
+    {
+      "card": "pn172",
+      "section": "《浪淘沙令·帘外雨潺潺》· 李煜（南唐）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1305029",
+      "textSha256": "7d30fd75cccceea8bb4a778df9ff3de4398f284cd30cb72825e58d6bc6049bf6",
+      "comparison": "对照“帘外雨潺潺”一首，核对上下片。",
+      "revision": 1305029
+    },
+    {
+      "card": "pn187",
+      "section": "《临江仙·滚滚长江东逝水》· 杨慎（明）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2282802",
+      "textSha256": "dde483ee9a9eb6fe8a4f8a38f8535690edbddb17266c790fdb7fe68876306939",
+      "comparison": "对照“滚滚长江东逝水”一首，核对上下片。",
+      "revision": 2282802
+    },
+    {
+      "card": "pn43",
+      "section": "《石灰吟》· 传于谦（明）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2554888",
+      "textSha256": "8c3cf25b67ca5024c26b5652eb4e9f8d52d520499ee2002d742dddf9b78050c8",
+      "comparison": "篇幅完整；“凿/击”“浑不怕/全不顾”等有异文；常传于谦，作者归属有争议。",
+      "revision": 2554888,
+      "supportingURL": "https://ccj.pku.edu.cn/article/info?aid=331063317"
+    },
+    {
+      "card": "pn181",
+      "section": "《稚子弄冰》· 杨万里",
+      "url": "https://r2-ndr.ykt.cbern.com.cn/edu_product/esp/assets/98172dc9-8fba-4da6-9fae-6a3d1166f038.pkg/pdf.pdf#page=7",
+      "textSha256": "3a7a1412beffcd9555548c2bd7aebac02cfb9513a00ab2bd74284e293a522314",
+      "comparison": "对照教材所载完整四句。"
+    },
+    {
+      "card": "pn188",
+      "section": "《咏煤炭》· 于谦（明）",
+      "url": "https://m.gushiwen.cn/mingju/juv_95ba484dc636.aspx",
+      "textSha256": "9e087782e7ef326b29b5baac6a764156aaef4409c61a72dd5205bbea779dbf0e",
+      "comparison": "对照完整八句及首尾。"
+    },
+    {
+      "card": "pn193",
+      "section": "《论诗》（其二）· 赵翼（清）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2609909",
+      "textSha256": "7460f931b923a6155b9c6a48c4e544c4ee63a58b031bb73ee23894b2c1c77ec5",
+      "comparison": "该单首完整；参考页面排列为第一首，其他通行资料列为第二首，旧卡沿用后者。",
+      "revision": 2609909,
+      "supportingURL": "https://jjw.bjmtg.gov.cn/jjw/lzwh/202407/fc1e415c2c0140eb91269062f1012bc0.shtml"
+    },
+    {
+      "card": "pn194",
+      "section": "《题秋江独钓图》· 王士祯（清）",
+      "url": "https://www.guwendao.net/shiwenv_32c4c7921ebe.aspx",
+      "textSha256": "04726367cddd166bed0c1fe8d4b7cb55f39e6c9508c0ba87cf1c1a55c7dd697d",
+      "comparison": "对照完整四句及常见作者署名。"
+    },
+    {
+      "card": "pn195",
+      "section": "《新雷》· 张维屏（清）",
+      "url": "https://m.gushiwen.cn/gushiwen_c236483bd0.aspx",
+      "textSha256": "51c18372b4dcbed53687ee9071a5c0ffc9e237b7423e0bac6187516c8943f68f",
+      "comparison": "对照完整四句。"
+    },
+    {
+      "card": "pn198",
+      "section": "《出塞》· 徐锡麟（清末）",
+      "url": "https://m.gushiwen.cn/gushiwen_8c3397f3ce.aspx",
+      "textSha256": "50526a4cf6c88ef87a4c46cf8b9601dcff0c264737c9582dac0323aed6fc6d27",
+      "comparison": "对照完整四句。"
     }
   ],
   "verifiedExistingClassics": [

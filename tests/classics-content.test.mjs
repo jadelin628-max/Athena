@@ -145,8 +145,13 @@ test('诗词替换保留旧记录对应卡，活动卡的标题和提示符合�
   for (const record of source.verifiedExistingPoems) {
     const card = active.find(c => c.id === record.card);
     assert.ok(card && digest([card]) === record.textSha256, record.card + '：已核对的旧诗正文发生变化');
+    if (record.revision) assert.equal(record.url, 'https://zh.wikisource.org/wiki/Special:Redirect/revision/' + record.revision);
   }
   assert.match(active.find(c => c.id === 'pn56').title, /四句传本/);
+  for (const [id, author] of [['pn101','杜牧'], ['pn43','于谦']]) {
+    assert.ok(active.find(c => c.id === id).title.includes('传' + author), id + '：作者争议需保留');
+    assert.ok(source.verifiedExistingPoems.find(r => r.card === id)?.supportingURL, id + '：保留争议依据');
+  }
   const byId = Object.fromEntries(active.map(c => [c.id, c]));
   assert.match(byId.pf55.back, /雄兔/);
   assert.match(byId.pf94.back, /江州司馬青衫濕/);

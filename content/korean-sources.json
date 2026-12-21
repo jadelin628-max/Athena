@@ -9033,5 +9033,39 @@
       "dictionaryTextSha256": "55e7ff3df6411bdb6ddc512c694e7f5d76eea66b9698c177108992fd5bbccae7",
       "glossSha256": "03a589441f4ead6f9ce086984fa13476cb724cfa02520d0b6a1ab55ff032fb35"
     }
+  ],
+  "pronunciationCorrections": [
+    {
+      "card": "ys04",
+      "url": "https://www.korean.go.kr/hangeul/principle/002.html",
+      "scope": "平音、紧音与送气音的对比，以及对立的适用范围。"
+    },
+    {
+      "card": "ys06",
+      "url": "https://korean.go.kr/kornorms/m/m_regltn.do?regltn_code=0002",
+      "scope": "标准发音法第 8、9 项及后续音变条件。"
+    },
+    {
+      "card": "ys07",
+      "url": "https://m.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=346",
+      "supportingURL": "https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/EPS-TOPIK_textbook1.pdf#page=45",
+      "scope": "标准发音法连音规则与 먹어요、밥을 的标准读音；收音 ㅇ 等例外。"
+    },
+    {
+      "card": "ys08",
+      "url": "https://www.korean.go.kr/front/onlineQna/onlineQnaView.do?mn_id=261&pageIndex=1&qna_seq=313220",
+      "supportingURL": "https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0001&regltn_no=179",
+      "scope": "鼻音化例词与腭化适用条件。"
+    },
+    {
+      "card": "ys09",
+      "url": "https://www.korean.go.kr/common/download.do?c_file_name=6b18f19d-b577-4d13-82c8-5ddabfa80f9a_0.pdf&file_path=etcData&o_file_name=%EC%99%B8%EA%B5%AD%EC%96%B4%EB%A1%9C%EC%84%9C%EC%9D%98+%ED%95%9C%EA%B5%AD%EC%96%B4+%EA%B5%90%EC%9C%A1+-+%EC%A0%9C+14%ED%9A%8C+%EC%97%B0%EC%88%98%ED%9A%8C+%EA%B5%90%EC%9E%AC.pdf#page=365",
+      "scope": "流音化例词 신라、설날，具体读法以词典及标准规则为准。"
+    },
+    {
+      "card": "ys10",
+      "url": "https://news.seoul.go.kr/culture/archives/527247",
+      "scope": "韩国国语罗马字表记法的字母对照；转写与语音标注的区别。"
+    }
   ]
 }

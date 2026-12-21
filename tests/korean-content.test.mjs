@@ -32,3 +32,22 @@ test('韩语词汇与所选词典资料逐条可追溯且不重复', () => {
   const income = source.records.find(x => x.word === '저소득층');
   assert.equal(cards.get(income.card).back, '低收入阶层。');
 });
+
+test('韩语基础读音采用官方示例，并记录规则来源', () => {
+  const subject = read('content/subjects/kr.json');
+  const source = read('content/korean-sources.json');
+  const card = id => subject.DATA.find(c => c.id === id);
+  const liaison = card('ys07').back;
+  for (const example of ['먹어요 → [머거요]', '있어요 → [이써요]', '밥을 → [바블]']) {
+    assert.ok(liaison.includes(example), example);
+  }
+  assert.ok(!/먹\/거\/요|바쁠/.test(liaison), '不得使用已确认的错误读音');
+  assert.ok(liaison.includes('收音 ㅇ 不转移'));
+  assert.ok(card('ys08').back.includes('같이 [가치]') && card('ys08').back.includes('국물 [궁물]'));
+  assert.ok(card('ys09').back.includes('신라 [실라]') && card('ys09').back.includes('설날 [설랄]'));
+  assert.ok(card('ys10').back.includes('ga、kka、ka'));
+  for (const id of ['ys04','ys06','ys07','ys08','ys09','ys10']) {
+    const entry = source.pronunciationCorrections.find(r => r.card === id);
+    assert.ok(entry?.url?.startsWith('https://'), id + ' 缺少可复核的来源');
+  }
+});

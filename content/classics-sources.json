@@ -5045,6 +5045,43 @@
       "url": "https://m.gushiwen.cn/gushiwen_8c3397f3ce.aspx",
       "textSha256": "50526a4cf6c88ef87a4c46cf8b9601dcff0c264737c9582dac0323aed6fc6d27",
       "comparison": "对照完整四句。"
+    },
+    {
+      "card": "pn39",
+      "section": "《过零丁洋》· 文天祥",
+      "url": "https://www.sxdtdx.edu.cn/news-show-28634.html",
+      "textSha256": "777810e15f1530fc2efad7b79c9b66fd09dcd657c461cb0fec1fd06024e0561a",
+      "comparison": "对照完整八句；“寥落/落落”“浮沉/飘摇”等有传本差异。"
+    },
+    {
+      "card": "pn128",
+      "section": "《元日》· 王安石",
+      "url": "https://gbcode.rthk.hk/TuniS/www.rthk.hk/chiculture/chipoem/poem13.htm",
+      "textSha256": "ad23ace36dc7d3504d6a3e006e037a3ab60b9a85e9d31eed02bf3c3192e44798",
+      "comparison": "对照完整四句；“春风/东风”“总把/争插”等有传本差异。"
+    },
+    {
+      "card": "pn148",
+      "section": "《宿新市徐公店》· 杨万里",
+      "url": "https://www.gushiwen.cn/shiwenv_f92fb36ff846.aspx",
+      "textSha256": "c2bb897ecf5fac50cd9ccff9934471d1401297dc7cdde97405a9a8db48303886",
+      "comparison": "对照完整单首；不同选本将此组诗排序为其一或其二。"
+    },
+    {
+      "card": "pn155",
+      "section": "《游园不值》· 叶绍翁",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1748100",
+      "textSha256": "a4bd52361ee48cc81fe8fed830d92c49ecc818b315aee7863d7225994be76081",
+      "comparison": "对照完整四句；参考页面注明其他版本作“应嫌”“十扣柴门”等。",
+      "revision": 1748100
+    },
+    {
+      "card": "pn182",
+      "section": "《山坡羊·潼关怀古》· 张养浩（元）",
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2195842",
+      "textSha256": "ef6e5513732ad10fdcacbf57c393a3d96e7769a6717a3e52dc10a9201aad6082",
+      "comparison": "对照《山坡羊·潼关怀古》完整单曲；先前自动候选为多首散曲合集。",
+      "revision": 2195842
     }
   ],
   "verifiedExistingClassics": [

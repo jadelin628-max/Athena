@@ -43,7 +43,7 @@ function startServer() {
       Object.keys(subjectList()).forEach(s => localStorage.removeItem(s + '_formula_srs_v1'));
       const ids = Object.keys(subjectList()).filter(s => s !== 'math3');
       const data = (sid, card, wrong, learned) => {
-        const id=subjectList()[sid].DATA[0].id;
+        const id=subjectList()[sid].DATA.find(f=>!f.archived).id;
         const db={schemaVersion:1,cards:{[id]:{...defaultCard(), ...(card ? {state:'review',due:Date.now()-1000,reps:1,stab:2,fsrsInit:1} : {})}},wrongs:{},settings:{dailyNew:0},custom:{},log:{detail:{},daily:{},studyTime:{}}};
         subjectList()[sid].DATA.forEach(f=>{if(!db.cards[f.id])db.cards[f.id]=defaultCard();});
         if (wrong) db.wrongs.fixture={...defaultWrongCard(),state:'review',due:Date.now()-1000,q:'测试错题',a:'测试答案'};

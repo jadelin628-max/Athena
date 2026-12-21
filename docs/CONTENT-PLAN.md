@@ -5,7 +5,7 @@
 
 ## 1. 现行口径
 
-- **卡片形状**：一张卡只有 `{ id, cat, title, front, back }` 五字段（可选 `ctype` / `archived`），`front` 是人工写的正面问句、`back` 是人工写的答案正文；一张卡只讲一个知识点，没有内部槽位、没有正文末尾的拓展段，也不从题库或其它静态表派生内容。
+- **卡片形状**：一张卡只有 `{ id, cat, title, front, back }` 五字段（可选 `ctype` / `archived`），`front` 是正面问句、`back` 是答案正文；知识卡可由人或 AI 撰写并须核验来源和质量。一张知识卡只讲一个知识点；典籍与诗词背诵卡依可追溯的许可底本收录原文。不从题库派生卡片正文。
 - **内容归位**：题目相关内容（真题题面、解法、陷阱、提示、年份题号、题型标签）完整留在 `content/banks/*.json` 与 `EXAMPLE` / `PITFALL` / `MNEM` 静态表中，供题库页 / 错题页查阅，不复制进卡片正文。确实独立的通用流程与辨析命题另立新卡，并用关系边连回原卡。
 - **自由回忆是唯一提取方式**：题面恒为 `front`、翻面答案一次给全 `back`、四档评分；不提供线索、不按卡片类型出题、不追加回忆后追问（见 [`docs/QUESTION.md`](QUESTION.md)）。
 - **卡片整体类型** `ctype` 六类（概念 / 公式 / 定理 / 辨析 / 做题程序 / 应用）是卡间属性，不是内部槽位，不生成内容（见 [`docs/DATA_SCHEMA.md`](DATA_SCHEMA.md)）。
@@ -29,12 +29,12 @@
 |---|---|
 | [行测](../content/subjects/xingce.json) | 常识、言语、数量、判断、资料分析和策略；优先核对目标考试类别、法律政策时效与方法的适用边界。 |
 | [申论](../content/subjects/shenlun.json) | 审题、归纳、分析、对策、应用文和文章论述；优先核对题型要求、格式规则与不同岗位的适用范围。 |
-| [韩语](../content/subjects/kr.json) | 文字发音、语法、会话、词汇和文化；优先核对发音、敬语、例句与文化事实。韩文在 1443 年创制、1446 年颁布，现有相关卡片混淆了两者，待修正。 |
-| [公司金融](../content/subjects/corp.json) | 估值、资本预算、风险、资本结构、股利和并购；优先核对假设条件。MM 命题卡的资产与融资方位表述，以及长短债成本的适用条件，待修订。 |
-| [投资学](../content/subjects/inv.json) | 市场工具、组合、因子模型、固定收益与衍生品；优先核对模型假设和产品分类。ETF 是持有多种资产的基金形式，不能一律归为另类资产。 |
-| [四书](../content/subjects/sishu.json) | 已收《大学》《中庸》《论语》《孟子》选段；目标为全部章目与原文，长章可按自然段连续拆卡。 |
-| [五经](../content/subjects/wujing.json) | 已收《周易》《尚书》《礼记》《诗经》《春秋左传》选段；目标为所选通行版本的完整章目和原文，并明确《春秋》经文与《左传》的范围。 |
-| [古诗词](../content/subjects/poem.json) | 已覆盖先秦至清代的选目，部分标为节选；逐首核对完整篇章后扩充，一首作品对应一张完整原文卡，组诗中独立的“其一”等按独立作品处理。 |
+| [韩语](../content/subjects/kr.json) | 文字发音、初中高级语法、会话、主题词汇和 TOPIK II 方法；高级词汇、听写、真实阅读与写作练习仍需继续补足，并逐项复核语言用法。 |
+| [公司金融](../content/subjects/corp.json) | 估值、资本预算、风险、资本结构、股利、营运资本和并购；继续核对模型假设、税制与课程案例。 |
+| [投资学](../content/subjects/inv.json) | 市场工具、组合、因子模型、固定收益、衍生品和绩效评估；继续核对模型假设并补充课程案例。 |
+| [四书](../content/subjects/sishu.json) | 按固定底本收录《大学》《中庸》《论语》《孟子》原文并记录章目，另收朱熹《格物补传》；《孟子》十四篇按参考版本标出章次，继续核对异文、分段和原文准确性。 |
+| [五经](../content/subjects/wujing.json) | 收录《周易》《尚书》《礼记》《诗经》《春秋经》与《左传》的指定传本；完整性按来源和章节检查，部分长篇的句群分组及原文字句仍待逐篇校订。 |
+| [古诗词](../content/subjects/poem.json) | 覆盖先秦至清代的选目，以单首完整作品为单位；继续核对旧作品、同名作品和异文。 |
 | [数学三](../content/subjects/math3.json) | 高等数学、线性代数及经济应用；保留真题库，检查公式条件和渲染。概率统计知识统一归统计科。 |
 | [统计学](../content/subjects/stats.json) | 概率、推断、方差分析与回归；保留真题库，区分考纲主线和进阶内容。 |
 | [微观经济学](../content/subjects/econ.json) | 消费、生产、市场结构、博弈、福利与信息；保留真题库，合并或辨明重复问句，并核对模型假设。 |
@@ -48,7 +48,7 @@
 | [C++](../content/subjects/cppl.json) | 类型、容器、类、内存、泛型与现代 C++；核对语言标准版本与示例依赖。 |
 | [Java](../content/subjects/java.json) | 语法、面向对象、集合、异常和并发；核对 JDK 版本、可达性与垃圾回收表述。 |
 | [JavaScript](../content/subjects/js.json) | 语言、函数、对象、DOM、事件、异步与模块；区分语言标准和浏览器 API。 |
-| [Rust](../content/subjects/rust.json) | 所有权、类型、集合、错误、泛型和并发；并发卡容易让人误以为类型系统可防止死锁，应按官方文档澄清。 |
+| [Rust](../content/subjects/rust.json) | 所有权、类型、集合、错误、泛型和并发；区分安全 Rust 防止数据竞争与互斥锁仍可能产生死锁。 |
 | [AI 基础](../content/subjects/ai.json) | 模型原理、提示、工具和局限；核对时效与过度概括，区分模型开放程度和实际部署是否本地。 |
 | [日语](../content/subjects/jp.json) | 文字发音、语法、词汇与文化；抽样核对例句、语用与变形。 |
 | [法语](../content/subjects/fr.json) | 语音、名词、变位、句型与词汇；核对发音规则的例外和例句语境。 |
@@ -62,14 +62,24 @@
 - 古诗词一首一张、答案展示完整原文；先核对已有选段和未标注的不完整条目，再补充新作品。不把组诗的独立作品误判为残篇。
 - 大规模变更前核查来源、授权、篇章完整性和重复；保留已有学习数据，制定可审查、可回滚的旧卡迁移方式，不把对节选的旧评分直接宣称为对整篇的掌握。
 - 原文、目录、学习卡和题库各自定位；选用可再分发的来源，保留必要的署名和来源信息。自动对照只能筛选候选，不能单凭脚本或模型编造原文、断言校勘完成。
-- 原文候选包括 [chinese-poetry 语料](https://github.com/chinese-poetry/chinese-poetry/tree/b8594f81a89752241442f2ce267d6f66f96704ee)中的四书与《诗经》（仓库声明 MIT）；实际使用前仍须核对对应文件的版本、章界及来源，不能把段落数直接视为传统章数。其他典籍需继续寻找可追溯底本；[中国哲学书电子化计划的条款](https://ctext.org/faq)限制自动下载和再发布，[维基文库的使用条件](https://en.wikisource.org/wiki/Wikisource:Copyright_policy)也需按所用页面与实际改编方式核对，不能将聚合数据集的授权声明直接当作完整来源链证明。
+- 四书古本与《诗经》采用 chinese-poetry 的固定版本；朱熹《格物补传》、其余五经和少量诗词采用中文维基文库的固定页面版本。各页、校验值、许可和处理方式见 [典籍来源](../content/classics-sources.json)与[许可说明](../content/licenses/README.md)。部分底本没有自然段，长段按句末暂分组，仍须逐篇核订；自动计数和校验值不能证明版本已经逐字校勘。[中国哲学书电子化计划的条款](https://ctext.org/faq)限制自动下载和再发布，不用于批量导入。
 
 ### 已核实问题的主要依据
 
 - [韩国政府网站：韩文创制与颁布](https://www.korea.net/K-InfoHub/SubMainDetail/view?articleId=4023&contentLanguage=korean&headwordCd=52&headwordGroupCd=23&pageIndex=1)。
+- 韩语发音：[韩国国立国语院标准发音规则](https://korean.go.kr/kornorms/m/m_regltn.do?regltn_code=0002)、[国立国语院连音说明](https://m.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=346)及[韩国语教材中的读音示例](https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/EPS-TOPIK_textbook1.pdf#page=45)；[国立国语院辅音说明](https://www.korean.go.kr/hangeul/principle/002.html)与[罗马字表记法](https://news.seoul.go.kr/culture/archives/527247)。逐卡依据见[韩语来源](../content/korean-sources.json)。
 - [美国证券交易委员会：ETF 的持仓](https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2)；[圣路易斯联储：收益率曲线倒挂](https://www.stlouisfed.org/open-vault/2022/apr/what-bond-yields-signal-about-economy)。
 - [Rust 官方教程：互斥锁与死锁](https://doc.rust-lang.org/stable/book/ch16-03-shared-state.html)。
 - [财政部：应收款项预期信用损失](https://www.mof.gov.cn/gkml/caizhengwengao/wg2023/wg202312/202402/t20240208_3928616.htm)；[IFRS 16：使用权资产与租赁负债](https://www.ifrs.org/content/dam/ifrs/meetings/2024/september/ifric/ap5-ifrs-16-pir.pdf)。
+
+### 重点学科的参考与核验范围
+
+- 行测、申论：[中央机关及其直属机构 2027 年度招录公告](https://shanghai.chinatax.gov.cn/tax/xxgk/rsxx/202610/t481763.html)与[公共科目大纲](https://jy.slu.edu.cn/2026/1014/c557a58735/page.htm)用于确定岗位类别、能力范围和当年口径；地方考试以目标省份当期公告为准。[公务员考试阅卷公开报道](https://www.wzdj.gov.cn/system/2011/12/14/102908861.shtml)说明曾结合试题设计与考生作答制定评分标准，[北京市人事考评办公室的答题提醒](https://www.bjfsh.gov.cn/zsk/bmwd/202511/t20251126_40109096.shtml)要求遵守字数与答题区域；不能由此臆定所有考试的固定扣分公式。应用当前不提供完整的官方真题库。
+- 韩语：[韩国国立国语院韩国语学习词典](https://krdict.korean.go.kr/)、[国立国语院韩国语教学资料](https://klp.korean.go.kr/kcenter/search/dgrammar.do)、[TOPIK 官方网站](https://www.topik.go.kr/)及[在线世宗学堂](https://www.iksi.or.kr/)用于核对词义、语法、课程和当期考试信息。部分词汇筛选自开放词表，并和词典中文释义匹配；固定版本、筛选规则与许可见[韩语来源](../content/korean-sources.json)和[内容许可](../content/licenses/README.md)。自动比对不等于逐条人工认证；词汇、听力、阅读和写作训练尚不能视作 TOPIK II 全部能力的完整覆盖。
+- 公司金融：[OpenStax Principles of Finance](https://openstax.org/details/books/principles-finance)，重点参照资本结构、资本成本、预算与营运资本章节；模型需要保留其假设和税制条件。
+- 投资学：[美国证券交易委员会投资者教育：资产配置与分散化](https://www.investor.gov/introduction-investing/getting-started/asset-allocation?view=full)、[OpenStax Principles of Finance](https://openstax.org/details/books/principles-finance)用于核对基础概念；工具定价、风险和绩效评估还需结合教材逐章审订。
+
+这些资料提供可追溯的课程边界和主要事实依据，不表示每张新卡都已经过独立专家逐字审核，也不以新增数量证明一门课程已完整。
 
 ## 5. 内容层现行原则
 
@@ -78,7 +88,7 @@
 - **程序类知识独立成卡**：题型思路与做题程序属于程序性知识，应写成跨题目通用的动作顺序，显式标 `ctype: 'procedure'`，与概念卡一样参与调度。
 - **内容处置**：公式 / 定义 / 定理卡只留本体，`适用 / 易混 / 条件 / 含义` 等解释段迁到概念、方法卡或另立主题卡；非公式卡的结构标签只作加粗前缀，统一用 `① ② ③` 分点；`易混/易错/要点/常见陷阱` 不再作为卡片模块。卡片数量随内容更新，以数据检查结果为准。
 - **卡片整体分类**：`ctype` 用于同类易混聚类、反预热分组与知识网络节点着色，不用来生成内容、不改变提问方式。
-- **人工审订优先**：内容补充按章节逐批人工写，补不出来就留白，不靠脚本从别的表搬运。
+- **来源与质量审订**：人或 AI 可按章节撰写知识内容；须记录可靠来源、核查事实和适用条件，无法核实的内容留待核查。原典可从有许可的底本导入，并以章目、校验值和抽样核对辅助审订，不将自动检查描述成逐字人工校勘。
 
 ## 6. 内容维护
 
@@ -86,7 +96,7 @@
 
 ## 7. 考纲与参考教材（审订依据）
 
-> 教材只作**章节与考点边界**的依据；卡面正文仍按 §5 人工撰写，不照抄教材例题、页码或课后题。
+> 教材用于确定**章节、考点与事实依据**；知识卡正文可由人或 AI 撰写，不照抄教材例题、页码或课后题。典籍背诵原文按所选底本及许可处理。
 
 ### 数学三（303）
 

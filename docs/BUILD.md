@@ -28,6 +28,7 @@
 | `npm run check-pilot-ui` | 综合界面探针（学习自由回忆、建构、错题两阶段、重点队列、外观与统计） | 改对应界面后（Node ≥22，需 Chrome/Edge） |
 | `npm run verify-refs` | 现行文档本地 Markdown 链接是否断链（不含取证资料） | 改文档、发版前 |
 | `npm run check:backup` | 完整备份、预览取消、恢复、旧格式、写入失败回退与启动恢复的真实浏览器检查 | 改备份 / 恢复 / 存储边界后（Node ≥22，需 Chrome/Edge） |
+| `npm run check:classics` | 大容量典籍加载、归档记录保留、手机尺寸翻面与各科学习库写入的隔离浏览器检查 | 典籍大批量变更或相关存储行为修改后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:editor` | 隔离副本下的内容编辑、公式预览与移动端浏览器检查 | 改本机内容编辑器后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:home` | 首页当前科与跨科任务入口、错题完成提示和移动布局 | 改首页或切科跳转后（Node ≥22，需 Chrome/Edge） |
 | `npm run check:linear` | 现行界面的首页任务状态、收起侧栏、学习与评分、题库筛选/重试/返回位置、错题闭环、行动计时、移动布局和离线重新打开 | 改界面样式或应用壳层后（Node ≥22，需 Chrome/Edge） |

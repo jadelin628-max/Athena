@@ -117,12 +117,21 @@ function ensureSession(state, sid, seedIds, t) {
   });
   if (!seed.length) return state;
   if (cur.seed.length === seed.length && cur.seed.every(function (id, i) { return id === seed[i]; })) return state;
-  const cards = {};
+  // 种子卡发生替换或归档时，保留旧卡记录以便后续恢复；只让当前种子进入活动队列。
+  const cards = Object.assign({}, cur.cards);
   seed.forEach(function (id) {
     cards[id] = cur.cards[id] ? cardRec(state, sid, id) : newCardRec();
   });
-  const queue = seed.filter(function (id) { return !cardDone(cards[id]); });
-  return updateSubject(state, sid, { seed: seed, queue: queue, cards: cards, turn: 0 });
+  const queued = {};
+  const queue = cur.queue.filter(function (id) {
+    if (!seen[id] || queued[id] || cardDone(cards[id])) return false;
+    queued[id] = true;
+    return true;
+  });
+  seed.forEach(function (id) {
+    if (!queued[id] && !cardDone(cards[id])) queue.push(id);
+  });
+  return updateSubject(state, sid, { seed: seed, queue: queue, cards: cards, turn: cur.turn });
 }
 
 /** 前置诊断：不跳过任何阶段；自评「能」的卡轮到队尾，让不会的先练。 */

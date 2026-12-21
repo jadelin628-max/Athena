@@ -66,6 +66,19 @@ test('R6：ensureSession 幂等；seed 变化时保留已有进度', () => {
   assert.deepEqual(subjectState(uniq, 'math3').seed, ['c1'], '去重且丢弃非法 id');
 });
 
+test('起步范围移除旧卡时保留记录，恢复后沿用原阶段且新卡进入队列', () => {
+  let st = ensureSession(constructStateEmpty(), 'sishu', ['old', 'keep'], 1000);
+  st = updateCard(st, 'sishu', 'old', { phase: 3, done: { '1': true, '2': true }, lastAt: 1200 });
+  st = updateSubject(st, 'sishu', { queue: ['keep', 'old'], turn: 5 });
+  const changed = ensureSession(st, 'sishu', ['keep', 'new'], 2000);
+  assert.equal(cardRec(changed, 'sishu', 'old').phase, 3);
+  assert.deepEqual(subjectState(changed, 'sishu').queue, ['keep', 'new']);
+  assert.equal(subjectState(changed, 'sishu').turn, 5);
+  const restored = ensureSession(changed, 'sishu', ['keep', 'old', 'new'], 3000);
+  assert.equal(cardRec(restored, 'sishu', 'old').phase, 3);
+  assert.deepEqual(subjectState(restored, 'sishu').queue, ['keep', 'new', 'old']);
+});
+
 test('R6：前置诊断不跳过任何建构阶段，「能说清」的卡轮到队尾', () => {
   let st = seed(['c1', 'c2', 'c3']);
   st = diagnoseCard(st, 'math3', 'c1', false, 1100);

@@ -51,13 +51,13 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 
 ## 版本
 
-当前 **v2.7.0**。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
+当前 **v2.8.0**。完整变更见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 [打开 Athena](https://jadelin628-max.github.io/Athena/) 即可使用 Linear 风格界面；旧测试网址与已安装主屏幕应用仍可使用，学习数据继续保留。本机内容编辑器需要在项目所在电脑启动，不能直接在静态网站上修改仓库内容。
 
 ## 许可证
 
-[MIT](LICENSE)
+应用代码采用 [MIT](LICENSE)。典籍、诗词和部分韩语词汇包含不同来源的内容，分别适用 MIT、CC BY-SA 4.0 或 CC BY-SA 3.0；来源、修改和具体许可见[内容许可说明](content/licenses/README.md)。
 
 ## 本机内容编辑
 

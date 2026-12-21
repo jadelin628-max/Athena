@@ -44,6 +44,16 @@ try{
  assert.ok(JSON.parse(fs.readFileSync(path.join(base,'content/subjects/math3.json'),'utf8')).DATA.some(c=>c.id==='ui-test-card'));console.log('PASS 卡片公式预览与保存');
  await expr("(()=>{const e=document.getElementById('subject');e.value='wujing';e.dispatchEvent(new Event('change'))})()");
  await poll("document.querySelector('#filter option[value=zhuan]')&&document.querySelectorAll('#rows tr').length>0");
+ await expr("(()=>{const e=document.getElementById('search');e.value='cz02';e.dispatchEvent(new Event('input'))})()");
+ assert.equal(await expr("document.querySelectorAll('#rows tr').length"),0,'旧选段默认不显示');
+ await expr("(()=>{const e=document.getElementById('showArchived');e.checked=true;e.dispatchEvent(new Event('change'))})()");
+ assert.equal(await expr("document.querySelectorAll('#rows tr').length"),1,'旧卡可由维护人员查看');
+ assert.ok(await expr("document.querySelector('#rows tr').textContent.includes('节选')&&document.querySelector('#rows tr').textContent.includes('已隐藏')"));
+ await expr("document.querySelector('#rows tr').click()");
+ assert.equal(await expr("document.getElementById('id').value"),'cz02');
+ assert.ok(await expr("document.getElementById('archived').checked&&document.getElementById('back').value.length>0"));
+ await expr("(()=>{const show=document.getElementById('showArchived');show.checked=false;show.dispatchEvent(new Event('change'));const search=document.getElementById('search');search.value='';search.dispatchEvent(new Event('input'))})()");
+ console.log('PASS 旧选段默认隐藏，仍可按需查阅及维护');
  assert.ok(await expr("document.querySelectorAll('#rows tr').length<=80&&Number(document.querySelector('#pageInfo').textContent.split('/')[1])>1"),'大科目每页最多显示 80 张');
  const first=await expr("document.querySelector('#rows tr').dataset.id");
  await expr("document.getElementById('nextPage').click()");

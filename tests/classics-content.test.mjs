@@ -15,7 +15,7 @@ test('四书来源原文保持完整且章节可定位', () => {
     mz: [690, '125c6c6e90dacd90b259799e642f349df0c5192a7d604fb252b4d188def4568f']
   };
   for (const [cat, [count, expected]] of Object.entries(cases)) {
-    const cards = s.DATA.filter(c => c.cat === cat && !c.archived);
+    const cards = s.DATA.filter(c => c.cat === cat && !c.archived && c.id !== 'ssdxz01');
     assert.equal(cards.length, count, cat + ' 段落缺失');
     assert.equal(digest(cards), expected, cat + ' 原文字节顺序发生变化，须核对底本');
   }
@@ -26,6 +26,25 @@ test('四书来源原文保持完整且章节可定位', () => {
   assert.equal(new Set(s.DATA.filter(c => c.cat === 'ly' && !c.archived).map(c => c.title.split('·')[1])).size, 20);
   assert.equal(new Set(s.DATA.filter(c => c.cat === 'mz' && !c.archived).map(c => c.title.split('·')[1])).size, 14);
   assert.ok(s.DATA.filter(c => c.archived).length >= 151, '原选段定义必须保留以便恢复学习记录');
+});
+
+test('四书五经活动卡无节选标题，朱熹补传保留独立来源', () => {
+  for (const sid of ['sishu', 'wujing']) {
+    const s = read(sid);
+    assert.ok(s.DATA.filter(c => !c.archived).every(c => !/节选|節選/.test(c.title)), sid);
+  }
+  const s = read('sishu');
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const record = source.supplements.find(p => p.card === 'ssdxz01');
+  const card = s.DATA.find(c => c.id === record.card);
+  const old = s.DATA.find(c => c.id === record.oldCard);
+  assert.ok(old?.archived && card && !card.archived);
+  assert.match(card.title, /朱熹.*补传/);
+  assert.equal(record.url, 'https://zh.wikisource.org/wiki/Special:Redirect/revision/14096746');
+  assert.equal(digest([card]), record.textSha256);
+  assert.match(card.back, /^所謂致知在格物者/);
+  assert.match(card.back, /此謂物格，此謂知之至也。$/);
+  assert.ok(!/……|\.\.\./.test(card.back));
 });
 
 test('诗经每篇完整保留在独立卡中', () => {
@@ -66,7 +85,7 @@ test('五经固定来源覆盖章目并可核对每页对应原文', () => {
   assert.ok(s.DATA.filter(c => c.archived).length >= 85);
 });
 
-test('诗词替换保留旧记录对应卡，活动卡只收完整作品', () => {
+test('诗词替换保留旧记录对应卡，活动卡的标题和提示符合规范', () => {
   const s = read('poem');
   const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
   const records = source.poems.filter(p => p.oldCard);
@@ -79,6 +98,12 @@ test('诗词替换保留旧记录对应卡，活动卡只收完整作品', () =>
   }
   const active = s.DATA.filter(c => !c.archived);
   assert.ok(active.every(c => !/节选/.test(c.title) && !/……|\.\.\./.test(c.back)));
+  assert.ok(active.every(c => c.front === '请完整背诵' + c.title + '。'), '诗词正面应以作品名提问');
+  for (const record of source.verifiedExistingPoems) {
+    const card = active.find(c => c.id === record.card);
+    assert.ok(card && digest([card]) === record.textSha256, record.card + '：已核对的旧诗正文发生变化');
+  }
+  assert.match(active.find(c => c.id === 'pn56').title, /四句传本/);
   const byId = Object.fromEntries(active.map(c => [c.id, c]));
   assert.match(byId.pf55.back, /雄兔/);
   assert.match(byId.pf94.back, /江州司馬青衫濕/);
@@ -90,7 +115,7 @@ test('新原典卡不提前展示答案正文，并附可追溯许可', () => {
   for (const sid of ['sishu', 'wujing', 'poem']) {
     const s = read(sid);
     assert.match(s.SOURCE_NOTICE, /classics-sources/);
-    for (const c of s.DATA.filter(c => !c.archived && /^(?:ssdx|sszy|ssly|ssmz|wjshi|wjyi|wjshu|wjli|wjcq|wjzz|pf|pa)/.test(c.id))) {
+    for (const c of s.DATA.filter(c => !c.archived && (sid === 'poem' || /^(?:ssdx|sszy|ssly|ssmz|wjshi|wjyi|wjshu|wjli|wjcq|wjzz)/.test(c.id)))) {
       assert.ok(c.front.startsWith('请完整背诵'), c.id);
       assert.ok(!c.front.includes(c.back.slice(0, 12)), c.id);
     }

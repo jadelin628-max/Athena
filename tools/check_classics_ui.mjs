@@ -103,14 +103,24 @@ async function main() {
     assert.equal(await cdp.eval("(()=>{const b=document.querySelector('[data-action=reveal]');if(!b)return false;b.click();return !!document.querySelector('.rating:not(.hidden)');})()"),true,'原典答案可展开');
     const rated=await cdp.eval('window.__classicsCheck.rate()');
     assert.ok(rated.id==='wjcq00001' && rated.lastR>0 && rated.state!=='new' && rated.old?.notes==='旧笔记','评分后新旧记录同时保留: '+JSON.stringify(rated));
+    await cdp.eval("window.__classicsCheck.open('sishu')");
+    assert.equal(await cdp.eval("window.__classicsCheck.active('ssdxz01')"),true,'朱熹补传可学习');
+    await cdp.eval("window.__classicsCheck.show('ssdxz01')");
+    assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('朱熹格物补传')&&!document.querySelector('.front').textContent.includes('所謂致知在格物者')"));
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('此謂知之至也');})()"),true,'朱熹补传完整翻面');
+    await cdp.eval(`localStorage.setItem('poem_formula_srs_v1',JSON.stringify({cards:{pn04:{reps:7,ivl:3,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'诗词旧笔记',hist:[],lastR:1,ivlR:1}},settings:{},log:{}}))`);
     await cdp.eval("window.__classicsCheck.open('poem')");
+    assert.equal(await cdp.eval("window.__classicsCheck.archived('pn04').notes"),'诗词旧笔记','旧诗词卡改题面后保留笔记');
+    await cdp.eval("window.__classicsCheck.show('pn04')");
+    assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('《饮酒》')&&!document.querySelector('.front').textContent.includes('结庐在人境')"),'旧诗词正面按作品名回忆');
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();const t=document.querySelector('.answer-body')?.textContent||'';return t.includes('结庐在人境')&&t.includes('欲辨已忘言');})()"),true,'旧诗词完整翻面');
     await cdp.eval("window.__classicsCheck.show('pf49')");
     assert.equal(await cdp.eval("(()=>{const b=document.querySelector('[data-action=reveal]');if(!b)return false;b.click();return [...document.querySelectorAll('.answer-body')].some(x=>x.textContent.includes('彭咸')&&x.textContent.includes('帝高阳'));})()"),true,'长诗完整翻面');
     assert.equal(await cdp.eval("document.documentElement.scrollWidth<=innerWidth+1"),true,'长诗在移动端没有横向溢出');
     const all=await cdp.eval('window.__classicsCheck.openAll()');
     assert.deepEqual(all.failures,[],'所有学科初始化后均可写入本地存储');
     const remaining=await cdp.eval(`(()=>{let lo=0,hi=6000000;while(lo+1<hi){const n=Math.floor((lo+hi)/2);try{localStorage.setItem('__quota_probe__','x'.repeat(n));lo=n;}catch(e){hi=n;}}localStorage.removeItem('__quota_probe__');return lo;})()`);
-    console.log('PASS 典籍打开、评分与归档记录保留、长诗完整翻面、移动端和所有学科写入');
+    console.log('PASS 典籍打开、补传与旧诗词翻面、评分和旧记录保留、长诗、移动端和所有学科写入');
     console.log('五经记录字符数:',loaded.bytes,'全部本地存储字符数:',all.chars,'测试环境剩余字符数:',remaining,'最慢加载毫秒:',Math.round(all.longest),all.slowest);
   } finally {
     try{cdp?.ws.close();}catch{}

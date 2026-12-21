@@ -4761,5 +4761,59 @@
         "url": "https://github.com/chinese-poetry/chinese-poetry/blob/b8594f81a89752241442f2ce267d6f66f96704ee/%E5%AE%8B%E8%AF%8D/ci.song.3000.json"
       }
     }
-  }
+  },
+  "supplements": [
+    {
+      "work": "大学章句",
+      "section": "传第五章：朱熹格物补传",
+      "version": "底本不详；朱熹对佚文所作的补传，并非《大学》古本原文",
+      "revision": 14096746,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/14096746",
+      "card": "ssdxz01",
+      "oldCard": "dx09",
+      "textSha256": "16e6b4d173b59b20b5f9e6e1b60cd0151eb87195daf140346c0f6c046168d10d"
+    }
+  ],
+  "verifiedExistingPoems": [
+    {
+      "card": "pn04",
+      "section": "其五",
+      "revision": 2692638,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2692638",
+      "textSha256": "51326624ffaeaf2ce7a84ef01c166908fb3b31aaa4b44126be87e2ad43b566aa",
+      "comparison": "核对全篇首尾；末句“辨”与该版“辯”是所用异文。",
+      "supportingURL": "https://www.pep.com.cn/xw/zt/hd/ywsd/sfsd/8s/201806/t20180628_1925919.shtml"
+    },
+    {
+      "card": "pn50",
+      "section": "全诗",
+      "revision": 12232950,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12232950",
+      "textSha256": "ec1a4923c35bd298106aef2e41a19444facc1a853494b1d449a5033961eae715",
+      "comparison": "核对全篇首尾；繁简、标点与个别字形有差异。"
+    },
+    {
+      "card": "pn56",
+      "section": "四句传本",
+      "url": "https://www.nlc.cn/migrated/www.nlc.cn/bbjd/202108dzyd/zxyd/no6/202308/P020230801358615416293.pdf",
+      "textSha256": "3bd7d42c707507801d3fa72e237d0420af56529dcf18cebde897c5cbca872628",
+      "comparison": "四句本与《世说新语》六句本为流传版本；末句“本自”与部分四句本“本是”属异文。",
+      "supportingURL": "https://upload.wikimedia.org/wikipedia/commons/0/01/NCL-000025249_%E6%9B%B9%E5%AD%90%E5%BB%BA%E8%A9%A9%E7%A0%94%E7%A9%B6.pdf#page=76"
+    },
+    {
+      "card": "pn185",
+      "section": "秋（孤村落日残霞）",
+      "revision": 1491131,
+      "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/1491131",
+      "textSha256": "88267a6dded966109908944a75b2a49c15aabaac8285ffac98e712e5193a01fb",
+      "comparison": "核对“秋”为四季散曲中完整的独立一首。"
+    },
+    {
+      "card": "pn186",
+      "section": "朝天子·咏喇叭",
+      "url": "https://m.gushiwen.cn/shiwenv_dff01ff4925b.aspx",
+      "textSha256": "5c7e8b7390fbcfeff01048d8d4810f51a76e2296e9425aceac2adad40db492de",
+      "comparison": "核对全篇起止及末句；文字与标点依现有卡片版本。"
+    }
+  ]
 }

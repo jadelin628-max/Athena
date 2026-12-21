@@ -92,17 +92,23 @@ async function main() {
     await cdp.send('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/index.html`});
     for(let i=0;i<150;i++){if(await cdp.eval("!!(window.__classicsCheck&&document.querySelector('.today-workspace'))"))break;await sleep(100);}
     assert.equal(await cdp.eval("!!(window.__classicsCheck&&document.querySelector('.today-workspace'))"),true,'应用启动');
-    await cdp.eval(`localStorage.setItem('wujing_formula_srs_v1',JSON.stringify({cards:{yj01:{reps:7,ivl:3,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'旧笔记',hist:[],lastR:1,ivlR:1}},settings:{},log:{}}))`);
+    await cdp.eval(`localStorage.setItem('wujing_formula_srs_v1',JSON.stringify({cards:{yj01:{reps:7,ivl:3,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'旧笔记',hist:[],lastR:1,ivlR:1},wjli00403:{reps:3,ivl:2,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'长章旧笔记',hist:[],lastR:1,ivlR:1}},settings:{},log:{}}))`);
     const loaded=await cdp.eval("window.__classicsCheck.open('wujing')");
     assert.ok(loaded.cards>6000 && loaded.stored && !loaded.dirty,'五经大库可以加载并保存');
     assert.equal(await cdp.eval("window.__classicsCheck.archived('yj01').notes"),'旧笔记');
     assert.equal(await cdp.eval("window.__classicsCheck.active('yj01')"),false,'旧卡记录保留但不参与学习');
+    assert.equal(await cdp.eval("window.__classicsCheck.archived('wjli00403').notes"),'长章旧笔记','长章拆分后旧记录保留');
+    assert.equal(await cdp.eval("!window.__classicsCheck.active('wjli00403')&&window.__classicsCheck.active('wjli00403-p03')"),true,'旧长章归档，新分章可学习');
+    await cdp.eval("window.__classicsCheck.show('wjli00403-p03')");
+    assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('第21章')"),'拆分后的中庸章次可见');
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('自誠明');})()"),true,'分章正文可完整翻面');
     await cdp.eval("window.__classicsCheck.show('wjcq00001')");
     assert.equal(await cdp.eval("!!document.querySelector('[data-action=reveal]')"),true,'移动端显示原典卡和翻面按钮');
     assert.equal(await cdp.eval("document.documentElement.scrollWidth<=innerWidth+1"),true,'移动端无横向溢出');
     assert.equal(await cdp.eval("(()=>{const b=document.querySelector('[data-action=reveal]');if(!b)return false;b.click();return !!document.querySelector('.rating:not(.hidden)');})()"),true,'原典答案可展开');
     const rated=await cdp.eval('window.__classicsCheck.rate()');
     assert.ok(rated.id==='wjcq00001' && rated.lastR>0 && rated.state!=='new' && rated.old?.notes==='旧笔记','评分后新旧记录同时保留: '+JSON.stringify(rated));
+    assert.equal(await cdp.eval("JSON.parse(localStorage.getItem('wujing_formula_srs_v1')).cards.wjli00403.notes"),'长章旧笔记','评分并保存后长章历史记录仍在');
     await cdp.eval(`localStorage.setItem('sishu_formula_srs_v1',JSON.stringify({cards:{zy07:{reps:7,ivl:3,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'中庸旧笔记',hist:[],lastR:1,ivlR:1}},settings:{},log:{}}))`);
     await cdp.eval("window.__classicsCheck.open('sishu')");
     assert.equal(await cdp.eval("window.__classicsCheck.active('zy07')&&!window.__classicsCheck.active('sszy025')"),true,'完整的中庸旧章恢复学习，重复卡隐藏');

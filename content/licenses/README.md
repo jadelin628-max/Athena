@@ -20,15 +20,23 @@
 
 `verifiedExistingClassics` 记录已核对的旧典籍卡与其同章版本：原有《中庸》第二十二章是完整章节，恢复旧卡并归档繁体重复卡以保留学习记录。
 
+`structuralRepairs` 保存网页控制标记及《周易》引导语卡片与正文卡的对应关系：非正文卡被归档，引导语并入后续正文卡，原卡记录仍可保留。`sourceCorrections` 对已按其他版本核对的个别引号调整记录参考来源；所选底本字词仍保持原样。
+
+`longPassageRepairs` 记录《礼记》中长段按人物问答及通行《中庸》章次拆分后的新旧卡片对应关系。新段落保留原字词顺序，必要时调整跨段引号；旧卡归档但不删除已有记录，新卡独立学习。
+
 `excerptReplacements` 将其余归档选段对应到现行原文卡，并标明部分异文和旧卡所附的解释文字；记录不会将原选段的评分自动转给新卡。
 
 《孟子》的章界参考中文维基文库十四篇固定页面，正文仍使用 chinese-poetry 所选底本；页面、章界、卡片范围、文字摘要及异文脚注移除记录分别见 `mengziChapterReferences` 和 `sourceCorrections`。部分字句存在传本差异，自动对齐和抽样不能替代逐章校勘。
+
+`automaticPoemComparisons` 记录旧诗与 chinese-poetry 固定提交的自动对照：文件路径、摘要及从零开始计数的条目位置可供复查；比较时繁转简并忽略标点与空白。相同的汉字序列不代表标点、版本、署名或篇次均已人工校勘。`poemTitleClarifications` 记录组诗篇次和作者存疑的标示依据。
 
 ## 韩语词汇
 
 部分词汇参考 **Open Yonsei Korean Vocabulary contributors, “Open Yonsei Korean Vocabulary dataset”, version 0.1.0**，固定版本见 [korean-sources.json](../korean-sources.json)。该资料按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)发布；词语中文含义与韩国国立国语院《[韩国语基础词典](https://krdict.korean.go.kr/)》固定镜像的对应词形、中文释义进行匹配。原词典网站资料一般采用 [CC BY-SA 2.0 韩国版](https://creativecommons.org/licenses/by-sa/2.0/kr/)，以该词典的[版权政策](https://krdict.korean.go.kr/kor/openApi/openApiRegister)及具体条目为准。
 
 本项目按词形、候选释义、来源置信状态筛选，排除多种中文释义串、未匹配与缺失数据，重新组织为问答卡，不收录来源教材课文或例题；筛选后的资料按 CC BY-SA 3.0 提供。来源词条、词典记录校验值及修改范围记录在 [korean-sources.json](../korean-sources.json)。这是自动比对后的筛选，并非每个词义都经过独立人工审定，也不代表官方对本应用背书。
+
+`grammarAdditions` 列出中高级语法卡参考的国立国语院词典条目。中文说明与韩语例句由本项目撰写；词典用于核对用法，不表示国立国语院认可本应用。
 
 ## 后续维护
 

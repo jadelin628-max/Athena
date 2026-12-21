@@ -10,9 +10,9 @@ test('四书来源原文保持完整且章节可定位', () => {
   const s = read('sishu');
   const cases = {
     dx: [16, '79be71ed68d8e22545a05c38490eec15562f20bcdfb30b13b38a8b88e0c1f3fb'],
-    zy: [43, 'b2a0a770c2224a744ba26f61759c3d55ed5dde533e0d4f45d4c19818151c040f'],
-    ly: [512, 'be861676c8c44f8e62a11be5653bd4469dc4fdf4933beb4bd0f151893adab977'],
-    mz: [690, '48e6965cc3d617acc3f0ea3e0cde2916f129a68ebda64fd44cc95c6507bb285e']
+    zy: [43, '98d0dd324e1211fd41b9fa227abfd5a59db8f031e572b7a12e4a10b1edf7805d'],
+    ly: [512, '020472cb0c5de5886c55feeb86d04809a8d5772ff5fdaf811ecf9e8c8502e7c2'],
+    mz: [690, 'e531e6729ca7047475694a3745e4dac1a2d59b166d83666e323915c9a64da610']
   };
   for (const [cat, [count, expected]] of Object.entries(cases)) {
     const cards = s.DATA.filter(c => c.cat === cat && !c.archived && c.id !== 'ssdxz01');
@@ -147,6 +147,68 @@ test('五经固定来源覆盖章目并可核对每页对应原文', () => {
   assert.ok(s.DATA.filter(c => c.archived).length >= 85);
 });
 
+test('周易引导语并入正文，来源网页标记归档且可保留学习记录', () => {
+  const s = read('wujing');
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const byId = Object.fromEntries(s.DATA.map(c => [c.id, c]));
+  const repairs = source.structuralRepairs;
+  assert.deepEqual(repairs.artifacts, ['wjyi00001', 'wjshu00116', 'wjli00480', 'wjzz00639']);
+  for (const id of repairs.artifacts) assert.equal(byId[id]?.archived, true, id);
+  assert.equal(repairs.headingPairs.length, 130);
+  for (const pair of repairs.headingPairs) {
+    assert.equal(byId[pair.oldCard]?.archived, true, pair.oldCard);
+    assert.equal(byId[pair.oldCard]?.back, pair.heading);
+    assert.ok(!byId[pair.card]?.archived && byId[pair.card]?.back.startsWith(pair.heading), pair.card);
+  }
+  const active = s.DATA.filter(c => !c.archived);
+  assert.ok(active.every(c => !/^(?:彖曰：|象曰：|文言曰：|'{3,}|__\w+__|pt:Em Tradução:.*)$/.test(c.back)));
+  for (const page of source.pages.filter(p => p.work === '周易' && p.section.startsWith('周易/'))) {
+    const first = active.findIndex(c => c.id === page.firstCard);
+    const last = active.findIndex(c => c.id === page.lastCard);
+    const titles = active.slice(first, last + 1).map(c => c.title);
+    assert.ok(titles.some(t => t.includes('·经文·第1段')), page.section);
+    assert.ok(titles.some(t => t.includes('·彖传·第1段')), page.section);
+    assert.ok(titles.some(t => t.includes('·象传·第1段')), page.section);
+    assert.ok(titles.every(t => !t.includes('·第0段')), page.section);
+  }
+  assert.match(byId.wjshu00117.title, /第1段·第1组$/);
+});
+
+test('礼记长段按章次拆分并保留旧记录，字词次序不丢失', () => {
+  const s = read('wujing');
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const byId = Object.fromEntries(s.DATA.map(c => [c.id, c]));
+  const normalize = text => text.replace(/[\s「」]/g, '');
+  for (const repair of source.longPassageRepairs) {
+    const old = repair.oldCards.map(id => byId[id]);
+    const current = repair.cards.map(id => byId[id]);
+    assert.ok(old.every(c => c?.archived) && current.every(c => c && !c.archived));
+    assert.equal(normalize(old.map(c => c.back).join('')), normalize(current.map(c => c.back).join('')));
+    assert.ok(repair.reference.startsWith('https://'));
+  }
+  const zhongyong = s.DATA.filter(c => !c.archived && c.title.startsWith('《礼记》· 中庸·第'));
+  for (let ch = 20; ch <= 33; ch++) {
+    assert.ok(zhongyong.some(c => c.title.includes('第' + ch + '章·')), '中庸第 ' + ch + ' 章');
+  }
+  assert.ok(byId['wjli00403-p03'].back.startsWith('自誠明'));
+  assert.ok(byId['wjli00339-p01'].back.startsWith('宰我曰'));
+});
+
+test('核对后的四书章节引号完整且修订有来源', () => {
+  const s = read('sishu');
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const ids = ['sszy011', 'sszy012', 'sszy013', 'sszy014', 'sszy015', 'sszy016',
+    'ssly11022', 'ssly16012', 'ssly18004', 'ssmz10015'];
+  for (const id of ids) {
+    const card = s.DATA.find(c => c.id === id);
+    assert.ok(card && !card.archived, id);
+    for (const [left, right] of [['「', '」'], ['『', '』'], ['“', '”']]) {
+      assert.equal(card.back.split(left).length, card.back.split(right).length, id + ' 引号未配对');
+    }
+    assert.match(source.sourceCorrections.find(c => c.card === id)?.reference || '', /^https:\/\//, id);
+  }
+});
+
 test('诗词替换保留旧记录对应卡，活动卡的标题和提示符合规范', () => {
   const s = read('poem');
   const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
@@ -176,6 +238,28 @@ test('诗词替换保留旧记录对应卡，活动卡的标题和提示符合�
   assert.match(byId.pf94.back, /江州司馬青衫濕/);
   assert.match(byId.pf197.back, /世人苦被明日累/);
   assert.equal(active.filter(c => c.id.startsWith('pa')).length, 28);
+});
+
+test('旧诗自动对照记录固定来源，并随正文变化要求复核', () => {
+  const s = read('poem');
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const comparison = source.automaticPoemComparisons;
+  const active = Object.fromEntries(s.DATA.filter(c => !c.archived).map(c => [c.id, c]));
+  assert.match(comparison.description, /不能代替人工校勘/);
+  assert.equal(new Set(comparison.records.map(r => r.card)).size, comparison.records.length);
+  assert.ok(comparison.records.length >= 80);
+  for (const r of comparison.records) {
+    const file = comparison.files[r.source];
+    assert.ok(active[r.card] && digest([active[r.card]]) === r.textSha256, r.card);
+    assert.ok(Number.isInteger(r.sourceIndex) && r.sourceIndex >= 0, r.card);
+    assert.match(r.normalizedTextSha256, /^[0-9a-f]{64}$/);
+    assert.ok(file?.url.includes(source.chinesePoetry.commit) && /^[0-9a-f]{64}$/.test(file.sha256), r.card);
+  }
+  assert.match(active.pn13.title, /其三/);
+  assert.match(active.pn175.title, /作者有争议/);
+  for (const record of source.poemTitleClarifications) {
+    assert.ok(active[record.card] && record.reference.startsWith('https://'), record.card);
+  }
 });
 
 test('新原典卡不提前展示答案正文，并附可追溯许可', () => {

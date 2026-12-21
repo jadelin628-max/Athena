@@ -53,7 +53,7 @@ function discoverSubjects() {
       vm.createContext(sb);
       try { vm.runInContext(fs.readFileSync(path.join(ROOT, 'data', sid + '.js'), 'utf8'), sb, { filename: sid + '.js' }); } catch (e) { return false; }
       const S = sb.window.SUBJECTS[sid];
-      return !!(S && Array.isArray(S.DATA) && S.DATA.length);
+      return !!(S && Array.isArray(S.DATA) && S.DATA.some((c) => c && c.id && !c.archived));
     });
 }
 const SUBS = discoverSubjects();
@@ -134,7 +134,9 @@ for (const sid of SUBS) {
   const hasBank = (B.questions || []).length > 0;
   const w = hasBank ? W : (W_BY_GROUP[group] || W_BY_GROUP.acad);
   const typeW = TYPE_W_BY_GROUP[group] || TYPE_W;
-  const ids = S.DATA.map((c) => c.id);
+  // 归档卡保留定义和学习记录，但不能参与活动卡的重要度排名或章节权重。
+  const activeCards = S.DATA.filter((c) => c && c.id && !c.archived);
+  const ids = activeCards.map((c) => c.id);
   const freq = {};
   for (const id of ids) freq[id] = 0;
   for (const q of B.questions || []) {
@@ -151,18 +153,18 @@ for (const sid of SUBS) {
   const maxFreq = Math.max(1, ...Object.values(freq));
   const maxDeg = Math.max(1, ...deg);
   const cByCat = {}, qByCat = {};
-  for (const c of S.DATA) cByCat[c.cat] = (cByCat[c.cat] || 0) + 1;
+  for (const c of activeCards) cByCat[c.cat] = (cByCat[c.cat] || 0) + 1;
   for (const q of B.questions || []) {
     for (const t of q.tags || []) {
       const s = String(t);
       const id = s.includes(':') ? s.split(':')[1] : s;
-      const card = S.DATA.find((c) => c.id === id);
+      const card = activeCards.find((c) => c.id === id);
       if (card) qByCat[card.cat] = (qByCat[card.cat] || 0) + 1;
     }
   }
   const totalQ = Object.values(qByCat).reduce((a, b) => a + b, 0) || 1;
-  const totalC = S.DATA.length || 1;
-  const rows = S.DATA.map((c, i) => {
+  const totalC = activeCards.length || 1;
+  const rows = activeCards.map((c, i) => {
     // 无题库时 freq 全 0，log1p 归一化会算出 1（每张卡都「真题频次满分」），必须显式置 0
     const exam = hasBank ? Math.log1p(freq[c.id] + 1) / Math.log1p(maxFreq + 1) : 0;
     const degree = Math.log1p(deg[i]) / Math.log1p(maxDeg);

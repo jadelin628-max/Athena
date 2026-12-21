@@ -9067,5 +9067,47 @@
       "url": "https://news.seoul.go.kr/culture/archives/527247",
       "scope": "韩国国语罗马字表记法的字母对照；转写与语音标注的区别。"
     }
+  ],
+  "grammarAdditions": [
+    {
+      "card": "kga001",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=71108",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga002",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=66580",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga003",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=78345",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga004",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=49675",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga005",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=85722",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga006",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=62407",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga007",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=78539",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    },
+    {
+      "card": "kga008",
+      "url": "https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=51307",
+      "scope": "依韩国国立国语院韩国语基础词典核对基本用法；中文说明及例句为本项目撰写。"
+    }
   ]
 }

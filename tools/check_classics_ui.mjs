@@ -103,7 +103,16 @@ async function main() {
     assert.equal(await cdp.eval("(()=>{const b=document.querySelector('[data-action=reveal]');if(!b)return false;b.click();return !!document.querySelector('.rating:not(.hidden)');})()"),true,'原典答案可展开');
     const rated=await cdp.eval('window.__classicsCheck.rate()');
     assert.ok(rated.id==='wjcq00001' && rated.lastR>0 && rated.state!=='new' && rated.old?.notes==='旧笔记','评分后新旧记录同时保留: '+JSON.stringify(rated));
+    await cdp.eval(`localStorage.setItem('sishu_formula_srs_v1',JSON.stringify({cards:{zy07:{reps:7,ivl:3,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'中庸旧笔记',hist:[],lastR:1,ivlR:1}},settings:{},log:{}}))`);
     await cdp.eval("window.__classicsCheck.open('sishu')");
+    assert.equal(await cdp.eval("window.__classicsCheck.active('zy07')&&!window.__classicsCheck.active('sszy025')"),true,'完整的中庸旧章恢复学习，重复卡隐藏');
+    assert.equal(await cdp.eval("window.__classicsCheck.archived('zy07').notes"),'中庸旧笔记','完整旧章恢复时保留记录');
+    await cdp.eval("window.__classicsCheck.show('zy07')");
+    assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('第22章')&&!document.querySelector('.front').textContent.includes('节选')"));
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('可以与天地参矣');})()"),true,'完整旧章可以翻面');
+    await cdp.eval("window.__classicsCheck.show('ssmz13008')");
+    assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('第8章')"),'孟子卡显示章次');
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();const t=document.querySelector('.answer-body')?.textContent||'';return t.includes('見且猶不得亟')&&!t.includes('孟子正義');})()"),true,'孟子正文不混入异文脚注');
     assert.equal(await cdp.eval("window.__classicsCheck.active('ssdxz01')"),true,'朱熹补传可学习');
     await cdp.eval("window.__classicsCheck.show('ssdxz01')");
     assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('朱熹格物补传')&&!document.querySelector('.front').textContent.includes('所謂致知在格物者')"));

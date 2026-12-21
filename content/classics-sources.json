@@ -4815,5 +4815,1700 @@
       "textSha256": "5c7e8b7390fbcfeff01048d8d4810f51a76e2296e9425aceac2adad40db492de",
       "comparison": "核对全篇起止及末句；文字与标点依现有卡片版本。"
     }
+  ],
+  "verifiedExistingClassics": [
+    {
+      "card": "zy07",
+      "duplicateCard": "sszy025",
+      "section": "中庸第二十二章",
+      "url": "https://www.hanyuguoxue.com/book/zhongyong/22",
+      "textSha256": "cc9c5a66651b420f0a5bcedc9a6062e92095e6ab4bfbba067823adcbc8ea8623",
+      "duplicateTextSha256": "425448cb0266db45bd4c719ef25f5848c0f61e118b544678d7261779427a69e9",
+      "comparison": "原旧卡为完整章节，先前“节选”标注有误；恢复原卡供学习，另将繁体重复卡归档。"
+    }
+  ],
+  "mengziChapterReferences": {
+    "description": "孟子十四篇的章界参照中文维基文库固定版本；正文沿用 chinese-poetry 固定底本，存在个别异文。仅按文本位置对齐与抽查，不能替代逐章校勘。",
+    "pages": [
+      {
+        "section": "梁惠王上",
+        "revision": 2642991,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2642991",
+        "chapterCount": 7,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz01001",
+            "lastCard": "ssmz01002",
+            "textSha256": "f6e1cc8314863c4a28eb12948176d02f6d9ac68fb860a3a92201a433e5857c0e"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz01003",
+            "lastCard": "ssmz01004",
+            "textSha256": "0faa8cf5353224f00c82d49b2c9923daae169cebc886983779b6c925ad847d91"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz01005",
+            "lastCard": "ssmz01009",
+            "textSha256": "ca22cd6b9c9c9cc75ba9ee41606219765f632950fa91bd40bf736c95b8f0068f"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz01010",
+            "lastCard": "ssmz01015",
+            "textSha256": "36b1d7d132cfcf9b09712c14f242e2e3d3e3c65ba2dbc3e871ef2a401e44ecea"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz01016",
+            "lastCard": "ssmz01017",
+            "textSha256": "9e9827c17a6dceec7c376c651911dce2f06d67b53c5b510fac835ce623c77432"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz01018",
+            "lastCard": "ssmz01020",
+            "textSha256": "e1ddadcac46eb779e772f0d7625fefa47ed1efee3574f3614f448f7c2c48868c"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz01021",
+            "lastCard": "ssmz01053",
+            "textSha256": "8939a1e1945788669d48e5e720c099c2b6ba70e793b9898be420b2ef8729e8d1"
+          }
+        ]
+      },
+      {
+        "section": "梁惠王下",
+        "revision": 2636980,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636980",
+        "chapterCount": 16,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz02001",
+            "lastCard": "ssmz02008",
+            "textSha256": "55bd8101c08e5e098f3351f65f9b1c9ae6df7b02bc39190c9e8d671cf9ebcee9"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz02009",
+            "lastCard": "ssmz02014",
+            "textSha256": "e6fe9ed44914e74e640edd0af4b2aa6f3cd8d5ec592d83d653b33e2f9401b2c0"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz02015",
+            "lastCard": "ssmz02018",
+            "textSha256": "59e780afab21afba7dc9f9323c8edb970df7677e79b47862f4fbc6ae8795e40b"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz02019",
+            "lastCard": "ssmz02021",
+            "textSha256": "a7794ed93f46638999fa6761c130de3cd3a8542c3a9958f1b348cc483931ff07"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz02022",
+            "lastCard": "ssmz02031",
+            "textSha256": "aeb26f5711e41b87cd9d545d233ea274ce51b8af527e0a6591f8efa1855a5e5f"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz02032",
+            "lastCard": "ssmz02037",
+            "textSha256": "447d0aea1871748e1e4c03f1ebce10d61208b53b19ce2047545423fa08f2e548"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz02038",
+            "lastCard": "ssmz02040",
+            "textSha256": "ccde2b9c6021a1d17da43468c432446099aa923dfde5b07713277e28486718a6"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz02041",
+            "lastCard": "ssmz02044",
+            "textSha256": "34d786dbd4cbc94aad951e2029ee3a92a1ff98845608ad20c7127b85a25b1ec0"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz02045",
+            "lastCard": "ssmz02045",
+            "textSha256": "8aa9d5545e8959ef1ec5d5dc798ae9763bc5a3923bc5a408586704dc8d45d02f"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz02046",
+            "lastCard": "ssmz02047",
+            "textSha256": "067923c9d59526d4741ff10576aa2d981d6f61b8df55793c61d959f6fecf2730"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz02048",
+            "lastCard": "ssmz02050",
+            "textSha256": "ef72af65092e6703e5e2e7ede74e126fe35c3f7aef4878ad745dc8860f3f0efc"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz02051",
+            "lastCard": "ssmz02052",
+            "textSha256": "e11c739e8eb42cacd9a596f8524c7ba35a4af7193ac8aca64128e292f733e9db"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz02053",
+            "lastCard": "ssmz02054",
+            "textSha256": "b93d0012f0a67a5b02ebeacacf6905058d7b3d03d75be313d447b2fc17e604d1"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz02055",
+            "lastCard": "ssmz02056",
+            "textSha256": "4c7cb95f3e5bb8e35d0964a61b1bec7d40cfc57a3f2ec92401457af7f18370ad"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz02057",
+            "lastCard": "ssmz02058",
+            "textSha256": "e6c1dd31cb1b8b2a0ce162dc5f1554a420a976a7f1c27fa4afe33da112863b8a"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz02059",
+            "lastCard": "ssmz02061",
+            "textSha256": "43e2c8f3bbf79f0cde6b9eafd854ac3a2e6344dc37032bc997544307186ecc9d"
+          }
+        ]
+      },
+      {
+        "section": "公孫丑上",
+        "revision": 2636981,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636981",
+        "chapterCount": 9,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz03001",
+            "lastCard": "ssmz03007",
+            "textSha256": "99f9d3c968e1e3d57a5c9a2e333029773a1f5195d931917b615a90f02d9e4718"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz03008",
+            "lastCard": "ssmz03035",
+            "textSha256": "87bc610d5767e7ba2956fdfe4e207fd3d4dde95e8032d014acbb672db32c9140"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz03036",
+            "lastCard": "ssmz03036",
+            "textSha256": "d0ce093af46900cac46875087c49a74e52d604b2ea679998abb64903ddc4e6ba"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz03037",
+            "lastCard": "ssmz03037",
+            "textSha256": "71757b77c05be9f2c423b1351a44a766e519a3a41806497cc3d7b3c7888b8ba2"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz03038",
+            "lastCard": "ssmz03038",
+            "textSha256": "949263659a9669ea9e1496a962a8a99c9d7d22f558177412760e7f4ebbd66f56"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz03039",
+            "lastCard": "ssmz03039",
+            "textSha256": "dd121e8eec70717bbd1547fc9c27e4fb5f0b4a16876951bac99eb73eda38be27"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz03040",
+            "lastCard": "ssmz03040",
+            "textSha256": "1805843aff301da09d89302210a1d52cb0e8ed95c6a1192be79f2201d1cfc1c8"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz03041",
+            "lastCard": "ssmz03041",
+            "textSha256": "f3d005ca313f2374dda87dd915a39f91e499cb70947895617adc2a54faf8dfdc"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz03042",
+            "lastCard": "ssmz03043",
+            "textSha256": "d9051fec18bbcc3aaaeb8326a242403e0590b3517b2aaed8b74ec8e746d82bb4"
+          }
+        ]
+      },
+      {
+        "section": "公孫丑下",
+        "revision": 8750853,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/8750853",
+        "chapterCount": 14,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz04001",
+            "lastCard": "ssmz04001",
+            "textSha256": "77e4446c11b7fd1e3ae0355a98d64f4c6c7e0b38360866ff277064973f2b056b"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz04002",
+            "lastCard": "ssmz04008",
+            "textSha256": "b66e88788dce19b14d04ef2fa3380881312491c599ef937491476c02d5087b1a"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz04009",
+            "lastCard": "ssmz04010",
+            "textSha256": "d9bf29c4c17350ca4d1a4b80e2838051b399cd670bbe9ed7dc98689bce8f5e56"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz04011",
+            "lastCard": "ssmz04017",
+            "textSha256": "6a32f1371e4da5bd2ee9c37abc0a0b1877b898af88ca40a81e4ec0c3567d6c8c"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz04018",
+            "lastCard": "ssmz04020",
+            "textSha256": "56336c90b6b59bc2900b84b5e6991a48453ab92adc9b6bf47f1a6154598d5c15"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz04021",
+            "lastCard": "ssmz04023",
+            "textSha256": "292c2f0f5eb3bee9be4d9990adf245afa1242731319d5e8247905ea660a41397"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz04024",
+            "lastCard": "ssmz04026",
+            "textSha256": "f826fc675f0dcfe540fce67c3c7fc6bdcb5bb6fad50ebc7b4b792991af912694"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz04027",
+            "lastCard": "ssmz04030",
+            "textSha256": "8ad68e005520db490b23e47f65b8aafd99e86bb4823090fec45c3f1527126811"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz04031",
+            "lastCard": "ssmz04042",
+            "textSha256": "28ebfe18442af85c1340d67f5da07007806bd34faebafea6a4123d3856d4279a"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz04043",
+            "lastCard": "ssmz04045",
+            "textSha256": "2b8dbef3c0f2314b4101168f792e54ef7fd50a9ddf1a354d0d6d5c855ced3123"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz04046",
+            "lastCard": "ssmz04048",
+            "textSha256": "2837cbb83f2bee7e90a7b0f7a5e93251d148bb404447b8265c6d58fe18dd2c28"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz04049",
+            "lastCard": "ssmz04051",
+            "textSha256": "105ec7a5e513abc11674610e9169df3a9fbe06a543415ef89975290c68c022fa"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz04052",
+            "lastCard": "ssmz04053",
+            "textSha256": "f78a83ad1d5c895cf68ac39a4557d0aa9f7a46de4c75e78bc66140b768a69180"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz04054",
+            "lastCard": "ssmz04056",
+            "textSha256": "ae5be550a302bef8af9615790d91a045a3d465c9df3249c3b6f16f48571671df"
+          }
+        ]
+      },
+      {
+        "section": "滕文公上",
+        "revision": 2636984,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636984",
+        "chapterCount": 5,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz05001",
+            "lastCard": "ssmz05002",
+            "textSha256": "469141a6133de8fc80f8662ee0962b1e155a8324a76c132f3362d04a12a5dd0d"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz05003",
+            "lastCard": "ssmz05007",
+            "textSha256": "22555e87f0df812ad6fd506c48b04d7afb60ebc93c0639f63f89727044c4dcc6"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz05008",
+            "lastCard": "ssmz05011",
+            "textSha256": "db15cc8bf2d09290b3ab76f50161b06f42dbadc4bf2a01c6cdcf742748660c93"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz05012",
+            "lastCard": "ssmz05028",
+            "textSha256": "a60f3d9e7f49b641762d3820665d011615dc09d45d63e3f5ea0bd6450a1e7ccc"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz05029",
+            "lastCard": "ssmz05033",
+            "textSha256": "919652ead2f733ab40de339fb5d46c1586b61fb646c92264045a34db69589a4d"
+          }
+        ]
+      },
+      {
+        "section": "滕文公下",
+        "revision": 2636985,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636985",
+        "chapterCount": 10,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz06001",
+            "lastCard": "ssmz06002",
+            "textSha256": "1600a610486522d5c632c3e240c64e82f891449af29d0f8296dceeda3ba20eec"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz06003",
+            "lastCard": "ssmz06004",
+            "textSha256": "68a8aee45f4cf10eb5a54719e3f861c699ea9558014a029da229a3b49ef3d193"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz06005",
+            "lastCard": "ssmz06012",
+            "textSha256": "52e07c9099a6867b660bef7b5f43d98a640bb7d8c64112af0e7f6bde726c2a54"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz06013",
+            "lastCard": "ssmz06022",
+            "textSha256": "1ded556c1b0d73ed4d774447663f85d9890d25d8fc9b8fd94d89fa3c9793feae"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz06023",
+            "lastCard": "ssmz06024",
+            "textSha256": "619b0113efad6474b6a8aaff2ea6ded093e9082a7b3e14bcb5c79ec9103f2115"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz06025",
+            "lastCard": "ssmz06027",
+            "textSha256": "41de618ad6bae8c40396ec77f248d73e90473f7c5bfa6a2462494f4e0db7495b"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz06028",
+            "lastCard": "ssmz06029",
+            "textSha256": "5ce4929e49b76450bf714e6291c54065c6bf882c733b5ccaf65492c70726143f"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz06030",
+            "lastCard": "ssmz06031",
+            "textSha256": "cc5d150a4d4d97bb3fb0a01f286c7d76a0754839741bd81f454fb2b414a3c85f"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz06032",
+            "lastCard": "ssmz06037",
+            "textSha256": "5be939e1f9676a89aaf74b80c879d5e6c89b96e53c855272ab7356c70ddd4c45"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz06038",
+            "lastCard": "ssmz06041",
+            "textSha256": "18e80d288c3e16fd94516417e3678d72a6c77e10a3d20eaf61913446eb085373"
+          }
+        ]
+      },
+      {
+        "section": "離婁上",
+        "revision": 2636988,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636988",
+        "chapterCount": 28,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz07001",
+            "lastCard": "ssmz07004",
+            "textSha256": "6bd3ca738910cd906e6223acb8b4335f58a507f43530bf1a4bf69c4cf89aa1ae"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz07005",
+            "lastCard": "ssmz07005",
+            "textSha256": "9982e4cb4e62d31c4ce3023faaeca5f70133ad224432211a0eb7edf29cea758a"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz07006",
+            "lastCard": "ssmz07006",
+            "textSha256": "ed0175cd43785b40ac9059a783e129270867bb12f2ba7fa8dd1b442890de8741"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz07007",
+            "lastCard": "ssmz07007",
+            "textSha256": "014c4bcc2efd43dc099d6c1b839b5e803c8cb321afc61c4c60ce45a2e340175b"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz07008",
+            "lastCard": "ssmz07008",
+            "textSha256": "479a4ed9172d57faa23842ce0a90fb3a2fe99830e66018342474fe9edad6ae52"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz07009",
+            "lastCard": "ssmz07009",
+            "textSha256": "d0d090e930a6e9d53b74c573d73f63f761096d47ffcb7f7904ef441dc898828b"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz07010",
+            "lastCard": "ssmz07011",
+            "textSha256": "11bef8636b001558b5f35b09d86bf1b96174fa9607bcb9564ede6fc9cda405c6"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz07012",
+            "lastCard": "ssmz07012",
+            "textSha256": "5d2471b9a4d5f07da33ad30cb66cd37f367c32a1d053363c407e5d801f269708"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz07013",
+            "lastCard": "ssmz07013",
+            "textSha256": "9bc59fa2ba25ceda0a66b17339509c7ee12678fc7d32ddd84c545807931cf3bc"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz07014",
+            "lastCard": "ssmz07014",
+            "textSha256": "c9b9ca63ad58f51a9850723e32e2b0c92852f5ba01a46fdfe671d2a8fded610b"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz07015",
+            "lastCard": "ssmz07015",
+            "textSha256": "faf9420051ead765cdd4c9c5e69966029dfa37a02e1b8f8fa8bd0009c0d8b175"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz07016",
+            "lastCard": "ssmz07016",
+            "textSha256": "42296f039ed525be13b3afbd45f4cd6d8a405d537dd8d0436398225755d3c630"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz07017",
+            "lastCard": "ssmz07017",
+            "textSha256": "2b8f6598e7a690de803382fb6b5c9f88553e086e7ae654331212dbf125c99dd9"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz07018",
+            "lastCard": "ssmz07018",
+            "textSha256": "48d63fe382d76ee5cbd977e1fcd1c3d1d7431ca2ec0eb019111b000f6212a3fa"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz07019",
+            "lastCard": "ssmz07019",
+            "textSha256": "ffe772ea84e3ba38c864538c2eb5a2d8f8bc6118013f25d6ecff02dcf99bd903"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz07020",
+            "lastCard": "ssmz07020",
+            "textSha256": "c0c12676d27aff2cb6a0f2cee7cf54c1c52fa3906eda5f0a66ae8c5a3d2353e2"
+          },
+          {
+            "number": 17,
+            "firstCard": "ssmz07021",
+            "lastCard": "ssmz07026",
+            "textSha256": "6e82e5dde2006cd51a7a33ec3c58f898862d1d25e066c1b0bcc95c2d79c9e33b"
+          },
+          {
+            "number": 18,
+            "firstCard": "ssmz07027",
+            "lastCard": "ssmz07028",
+            "textSha256": "21329cc0cb98fefc704681e3f089b2a3e8ff3d8d58a7391f72a57ffe7c3b31ac"
+          },
+          {
+            "number": 19,
+            "firstCard": "ssmz07029",
+            "lastCard": "ssmz07029",
+            "textSha256": "60843a70f19998dd0ba45ed17c8cd18363f2bbee2f9ae95cb118c6bb55e9a8e4"
+          },
+          {
+            "number": 20,
+            "firstCard": "ssmz07030",
+            "lastCard": "ssmz07030",
+            "textSha256": "1f823d88dec7865ed33f0a794c3ab4f7454cdd312935cd4e9ec3fdef99c2dd84"
+          },
+          {
+            "number": 21,
+            "firstCard": "ssmz07031",
+            "lastCard": "ssmz07031",
+            "textSha256": "8918b96af071d56c349cb7d583201f79bd5dda089a21915d0954ceef26f29286"
+          },
+          {
+            "number": 22,
+            "firstCard": "ssmz07032",
+            "lastCard": "ssmz07032",
+            "textSha256": "0a57c35d687badbb5ab47d2da785149749df3b951c997a3caf8abf1396857f3b"
+          },
+          {
+            "number": 23,
+            "firstCard": "ssmz07033",
+            "lastCard": "ssmz07033",
+            "textSha256": "4f626b6e621d09e9c0efce69984c657a4e611f1421c13562b3a934a9a008b210"
+          },
+          {
+            "number": 24,
+            "firstCard": "ssmz07034",
+            "lastCard": "ssmz07034",
+            "textSha256": "15c79370204953b7f2a7a619be860104520f292a87e1aa636e9ab9f6471c1c76"
+          },
+          {
+            "number": 25,
+            "firstCard": "ssmz07035",
+            "lastCard": "ssmz07035",
+            "textSha256": "2517454fb5bce853e51ba42701a9f29ca0c59e6f4b6599292ff01e36511769e1"
+          },
+          {
+            "number": 26,
+            "firstCard": "ssmz07036",
+            "lastCard": "ssmz07036",
+            "textSha256": "844d24cf3031bfbedd1e97d08224ce6eaa9b4e6fdd512c28455f554c021e6439"
+          },
+          {
+            "number": 27,
+            "firstCard": "ssmz07037",
+            "lastCard": "ssmz07037",
+            "textSha256": "6384019cd672c45fcfc9cbc9ace53750f1c9a0389212258ff990e54a5ce8e2c9"
+          },
+          {
+            "number": 28,
+            "firstCard": "ssmz07038",
+            "lastCard": "ssmz07038",
+            "textSha256": "88a72f39d5bbc20f21fb63397f63e416e482c8819431a663bbf1408ea6dc10eb"
+          }
+        ]
+      },
+      {
+        "section": "離婁下",
+        "revision": 2636994,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636994",
+        "chapterCount": 33,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz08001",
+            "lastCard": "ssmz08001",
+            "textSha256": "d0912cd37b6d70a60bcd4b7a469323aad341e29e4478812c06b958ee0f6a45dd"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz08002",
+            "lastCard": "ssmz08002",
+            "textSha256": "324f0d571aac60df7a24316c3e776b558741008f394a4fc20199a90c97aa1e65"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz08003",
+            "lastCard": "ssmz08005",
+            "textSha256": "926872a3dfb5e93b7b8f63c70ac35de049a56b1215ec815ae1a5be93528fac95"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz08006",
+            "lastCard": "ssmz08006",
+            "textSha256": "9f07fa7e209d39f76e6209232e9cd1462d53f109241aa64803fa120075567ffe"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz08007",
+            "lastCard": "ssmz08007",
+            "textSha256": "6bc129e9882dbdfd670973dbebec4f113f57077ba8ce0142edb9e0ff0f688c81"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz08008",
+            "lastCard": "ssmz08008",
+            "textSha256": "d69483196fdd5b7891adecf97c3f6283dbc0d2963067f23e951292f5fd89f799"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz08009",
+            "lastCard": "ssmz08009",
+            "textSha256": "a78831d1c8ac587f46f48b7d50ef49dbf398f23073d3550bb0da7d7587c95f88"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz08010",
+            "lastCard": "ssmz08010",
+            "textSha256": "57f30a211cd0de081968f91483f0efaf5b3b87b1a08e305195b86a6be16bdcf0"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz08011",
+            "lastCard": "ssmz08011",
+            "textSha256": "c13e5f2c9915ea500f723c3af246e3f0d6ab997836c789188f7892b027ef5b05"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz08012",
+            "lastCard": "ssmz08012",
+            "textSha256": "2e6162734131e96884dae9f6be0741aeaeb809458286b828cb0f335f84371ac0"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz08013",
+            "lastCard": "ssmz08013",
+            "textSha256": "8d4eeae3a4586fd5d6ffa2ee379392b0ffa6c0ba7ddd734c3bf1db8bc0d2dede"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz08014",
+            "lastCard": "ssmz08014",
+            "textSha256": "e138e5599681fb40d1b52f66be2de34b405a028a8ff4417d7eb9992c4a916d7c"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz08015",
+            "lastCard": "ssmz08015",
+            "textSha256": "af38b7d24f50eda9698e8eec18201a0b88b3246e0e918e4852cf622c1ceab0fa"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz08016",
+            "lastCard": "ssmz08016",
+            "textSha256": "2683844442c35e60890ef7cd5fb34bbd1684cdd83579eb7b1082da9d99f0d0f5"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz08017",
+            "lastCard": "ssmz08017",
+            "textSha256": "6f6a6d294d12c44eea0e5ca6767caa39a17bceb49b4ac816a3bba05553369f6b"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz08018",
+            "lastCard": "ssmz08018",
+            "textSha256": "677cf829a0838695911571c0fc4aa4a09d6cada5beb13b3d555fa5e3fd0545dd"
+          },
+          {
+            "number": 17,
+            "firstCard": "ssmz08019",
+            "lastCard": "ssmz08019",
+            "textSha256": "e79c318772a7cfd268783eca660130934d24b7b59778ba8c2d89fa0126e65a78"
+          },
+          {
+            "number": 18,
+            "firstCard": "ssmz08020",
+            "lastCard": "ssmz08021",
+            "textSha256": "94d98e5b0f20deaa480ac5fa4604fe9f3d14b28817b1a39ad75d62203ed4b7bf"
+          },
+          {
+            "number": 19,
+            "firstCard": "ssmz08022",
+            "lastCard": "ssmz08022",
+            "textSha256": "45e1efd76be448b363b4c1339032aef3d31bd23eab07227338b84a1f5fbb452b"
+          },
+          {
+            "number": 20,
+            "firstCard": "ssmz08023",
+            "lastCard": "ssmz08023",
+            "textSha256": "841ffd42b576df60644846909756c63537ad457d74f1cc6947ec56fec5d0d597"
+          },
+          {
+            "number": 21,
+            "firstCard": "ssmz08024",
+            "lastCard": "ssmz08024",
+            "textSha256": "b2ea053fef06f440ebfe3042b8eba08ce83f6f34f2646816cded51fc73a641ae"
+          },
+          {
+            "number": 22,
+            "firstCard": "ssmz08025",
+            "lastCard": "ssmz08025",
+            "textSha256": "7d3e4c79075394c862c4b0d66253893c924cc0241a89664748061a84200f5db4"
+          },
+          {
+            "number": 23,
+            "firstCard": "ssmz08026",
+            "lastCard": "ssmz08026",
+            "textSha256": "3a6cecd7a8d7f5e45db4ef50abbcaa8bc2b63d078c68d7ab8192f8a1c1a43bc2"
+          },
+          {
+            "number": 24,
+            "firstCard": "ssmz08027",
+            "lastCard": "ssmz08027",
+            "textSha256": "f9bafefefd7b09a89232bc30190fc9924b92a90df1708f61e41d73d81af957e0"
+          },
+          {
+            "number": 25,
+            "firstCard": "ssmz08028",
+            "lastCard": "ssmz08028",
+            "textSha256": "b83877761d5e949f9593cf0f095e82dd086c4c6b5a06a3676c64f9ff6c6c13ff"
+          },
+          {
+            "number": 26,
+            "firstCard": "ssmz08029",
+            "lastCard": "ssmz08029",
+            "textSha256": "07633c9d53af9a1bc42a1d7944b911526609c7746b45d6eda7eee68683630b39"
+          },
+          {
+            "number": 27,
+            "firstCard": "ssmz08030",
+            "lastCard": "ssmz08031",
+            "textSha256": "9b4bcf0502e02b9f86f36868b02106f22d98fe928d43b3ca48b2d262bdbcf017"
+          },
+          {
+            "number": 28,
+            "firstCard": "ssmz08032",
+            "lastCard": "ssmz08032",
+            "textSha256": "56160593b26d1c05adec2812883641f183fb6d0b858592ec260b9e127d763e2b"
+          },
+          {
+            "number": 29,
+            "firstCard": "ssmz08033",
+            "lastCard": "ssmz08033",
+            "textSha256": "17f97ad34a7edbec92afc6ab5117e905229d8e93c9239b9d4b92beae91b8c352"
+          },
+          {
+            "number": 30,
+            "firstCard": "ssmz08034",
+            "lastCard": "ssmz08035",
+            "textSha256": "7381c42d89b1d88677750a98a34a4a9bde95b0e5cad40b9f53c44c8b125d1cd8"
+          },
+          {
+            "number": 31,
+            "firstCard": "ssmz08036",
+            "lastCard": "ssmz08038",
+            "textSha256": "faca00ad8fcabd4ab0bc396259e38ee03df34a4cb0d8ebc328c1aea3e62ad421"
+          },
+          {
+            "number": 32,
+            "firstCard": "ssmz08039",
+            "lastCard": "ssmz08040",
+            "textSha256": "1b542f04abb96d022030fdd2f490483dcd448dfcf1e0656187d3a2fbfaf09e8d"
+          },
+          {
+            "number": 33,
+            "firstCard": "ssmz08041",
+            "lastCard": "ssmz08043",
+            "textSha256": "e790bc156268039f1bb694af72dd2ad307dfc85cf802ab159fd88f164307e8f3"
+          }
+        ]
+      },
+      {
+        "section": "萬章下",
+        "revision": 7912092,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/7912092",
+        "chapterCount": 9,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz10001",
+            "lastCard": "ssmz10005",
+            "textSha256": "a4f25fd197b06c1d187842b102286fee5170078ee2185ae7fc012450aff1e18b"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz10006",
+            "lastCard": "ssmz10009",
+            "textSha256": "818e78e1cb24fb7fd711dfdc83c823468fae20386e67553dfda175b469a84a39"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz10010",
+            "lastCard": "ssmz10011",
+            "textSha256": "e2de8b99d1ea02622e315d2cd1b006ac5c5516a2199e4260d485eadfa96f35d6"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz10012",
+            "lastCard": "ssmz10027",
+            "textSha256": "e6e08520e0b9c33a660eaf62d3c0408233a54a68fa21aa94b715664073d3aeb8"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz10028",
+            "lastCard": "ssmz10028",
+            "textSha256": "c59faaa3fb434bc238274b3e95e44f9ddbdac4fc909af80bb19f97a470a3ed6f"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz10029",
+            "lastCard": "ssmz10042",
+            "textSha256": "f4756b8a610a28ddaaae5882da4381fa8f983bf1eedc22a1302b2a39f1b8d6e0"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz10043",
+            "lastCard": "ssmz10052",
+            "textSha256": "bb1d8e39e487f700a02166be96a12e4e8cfe0ff29b38826831ead2ee8a59744d"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz10053",
+            "lastCard": "ssmz10053",
+            "textSha256": "427f4cf3cf0d864a7bc00306db3d8e14182bbb7c7b8a43d0ac5f8f36237bd326"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz10054",
+            "lastCard": "ssmz10060",
+            "textSha256": "465bbec9826ca7c79e6ef333ee8aea425028d8143d8e581c30736cda39ae588b"
+          }
+        ]
+      },
+      {
+        "section": "萬章上",
+        "revision": 2636998,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2636998",
+        "chapterCount": 9,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz09001",
+            "lastCard": "ssmz09004",
+            "textSha256": "7481e0ba5b39317d2eccb35c439bb12930cbb7b4801033bd5790238b6f0e0bd8"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz09005",
+            "lastCard": "ssmz09012",
+            "textSha256": "d19123840979d4f4c9e8dd87fb13acb0f811cf4b4ee692c7c8a7da700782770d"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz09013",
+            "lastCard": "ssmz09018",
+            "textSha256": "9ddb14070549cbf0ded179b785b54b34ea2c862a91c1c73bdeb88473379bbaa3"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz09019",
+            "lastCard": "ssmz09022",
+            "textSha256": "5fa95377be55ecdd14bd59e2cc722751db2a399bc10d2a264c3582789da5724c"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz09023",
+            "lastCard": "ssmz09032",
+            "textSha256": "8e1f3e7d1f325861a3ae4bfb4902d562d3e3955b6f1cb2dfb5dd164af81fe9ba"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz09033",
+            "lastCard": "ssmz09034",
+            "textSha256": "c5779b5ad63dc31bd550999df02e676ee119ac1bbe2ba0f1baef1889c629f591"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz09035",
+            "lastCard": "ssmz09036",
+            "textSha256": "ed2a29f91cc020b189ef726e028f1fe033d905e4b475d6d56522adf8c1359ec9"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz09037",
+            "lastCard": "ssmz09038",
+            "textSha256": "c893d5d86d49faaad79ed10cd2979ca8fec702a296d33fbe183a2703581b6650"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz09039",
+            "lastCard": "ssmz09040",
+            "textSha256": "80d1164165677850f3b138074ac74401365d203cd8efd134049de9886dc046eb"
+          }
+        ]
+      },
+      {
+        "section": "告子上",
+        "revision": 12969975,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/12969975",
+        "chapterCount": 20,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz11001",
+            "lastCard": "ssmz11002",
+            "textSha256": "39a1fa16870ee096a406b1a69b5cc3a3b8d9b2c4a541c20641cb09ce024416a9"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz11003",
+            "lastCard": "ssmz11004",
+            "textSha256": "7a582f2415b64fad80faff654e04bc02d22db705ae89ee86388c890f070a5a09"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz11005",
+            "lastCard": "ssmz11008",
+            "textSha256": "b4faf8edcfb3938ed8457a7b4c6108a17c77796ce4ce102227e7d80fd582f507"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz11009",
+            "lastCard": "ssmz11014",
+            "textSha256": "3b0bd899f4b037db08e180d33ba6a89d3c7d34a520eec95437c99b91b2a23d65"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz11015",
+            "lastCard": "ssmz11021",
+            "textSha256": "187186f1f7a04f4ddbebbf7fc9264d8341654d1effb8b7be871666e3f5edfaaa"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz11022",
+            "lastCard": "ssmz11023",
+            "textSha256": "bd093d194cf9efe7cc0b587ff144d60a52b6dc9149d861ced559c034fa1492c3"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz11024",
+            "lastCard": "ssmz11024",
+            "textSha256": "77cd5e2224ab6d4e9f054c63b126ae3797c0d3a49cda888ccbf0dcb9f3a41ccc"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz11025",
+            "lastCard": "ssmz11025",
+            "textSha256": "17cd5d495320006abfde61ec265f877e48842338bac48e7bbaf4db8e8b55bea6"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz11026",
+            "lastCard": "ssmz11026",
+            "textSha256": "be5d96592df2836ce034ab10d2e4ca9192ca09be6347f5025eabdd10291e8128"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz11027",
+            "lastCard": "ssmz11027",
+            "textSha256": "3ad3666364355e5c95736460cb58d2c81831e1e9750f1d64b06f660d7beb6a8e"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz11028",
+            "lastCard": "ssmz11028",
+            "textSha256": "175e0e42aa35a1f29715103140fb710fe662610177a5b214a3ef7fd16aa43e49"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz11029",
+            "lastCard": "ssmz11029",
+            "textSha256": "dbbc82c7a6fbd18e01ae41d8429c433219bf62edf517923eb5917b469328f907"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz11030",
+            "lastCard": "ssmz11030",
+            "textSha256": "f9c788c5c431a9c12e4b73bd3ded896e9f29fc7428f756f3f2fc9ef528e494ab"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz11031",
+            "lastCard": "ssmz11031",
+            "textSha256": "3e91685e836db7a7fc466422270c09d83cbe51df597afec5ffc15857e0d57018"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz11032",
+            "lastCard": "ssmz11035",
+            "textSha256": "df39f532bcc5de5085016493b9dc7f868d8a43dc896bf57d1619edfc3577d2ba"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz11036",
+            "lastCard": "ssmz11036",
+            "textSha256": "b6d52559826e949095add7c75d1f2044797f83c1e9fe81ca5cf563345f7c8d33"
+          },
+          {
+            "number": 17,
+            "firstCard": "ssmz11037",
+            "lastCard": "ssmz11037",
+            "textSha256": "a6dd051b64ba1a2f5c6392b1961b2075f79f2a4f603c34ef0b633d5e71b44478"
+          },
+          {
+            "number": 18,
+            "firstCard": "ssmz11038",
+            "lastCard": "ssmz11038",
+            "textSha256": "52ab6a22797d84b567e756da10ccbb8e516c74d5db17b24c05c15bdd91c07ff3"
+          },
+          {
+            "number": 19,
+            "firstCard": "ssmz11039",
+            "lastCard": "ssmz11039",
+            "textSha256": "f6dc7c9c0e2671809de93bd3235987404d53034361a3d6202e51e07c3619af4f"
+          },
+          {
+            "number": 20,
+            "firstCard": "ssmz11040",
+            "lastCard": "ssmz11040",
+            "textSha256": "fa26c8d17a5e44a719a736e35d705be099848d554f1ad3504b2be9ee8c2cef88"
+          }
+        ]
+      },
+      {
+        "section": "告子下",
+        "revision": 2637005,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2637005",
+        "chapterCount": 16,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz12001",
+            "lastCard": "ssmz12004",
+            "textSha256": "483b56a17075720c822f6f120a234da34132d7ecbda5b86fbaf2179cd89a5a04"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz12005",
+            "lastCard": "ssmz12010",
+            "textSha256": "4b5367fa0b88d186c42d3ad63e1524c96f01ce89c13cc4847175c21e217c354e"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz12011",
+            "lastCard": "ssmz12016",
+            "textSha256": "383a7fbc692a450eeab04873d542669ebe388618d73759807b388616da90efa1"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz12017",
+            "lastCard": "ssmz12021",
+            "textSha256": "602d6d3bb33a305b88de157a6276b8bbac01dbd848edbcf3b3d2edd5c08dea78"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz12022",
+            "lastCard": "ssmz12024",
+            "textSha256": "545942cdad3482dfb465ba458fc9dd6a6a59e58194597b3b35c0be9437f6084f"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz12025",
+            "lastCard": "ssmz12029",
+            "textSha256": "ab019f3c77f718290cc5d991f39382cc2a263c9a62b6a9f3955f0bb3d16d35cf"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz12030",
+            "lastCard": "ssmz12032",
+            "textSha256": "1f4b755c8c48c7bdd6dac26bed3490bf287a8c4d9b9c01157b03a3db27d15621"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz12033",
+            "lastCard": "ssmz12035",
+            "textSha256": "6e844ad464826c06c2b217990a1df328f4c37d360fa786bbb0656c2c9b62c9da"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz12036",
+            "lastCard": "ssmz12036",
+            "textSha256": "3c87f919ebfc425a0860f4069e7a6d4d28a373b834887470fad1e42aec75f334"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz12037",
+            "lastCard": "ssmz12040",
+            "textSha256": "f1493dd5ed13dca2f649e55dab55eebe602fbfbd0c903b5e3e2d51cf9da48237"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz12041",
+            "lastCard": "ssmz12042",
+            "textSha256": "ee394f6104b584eb03ef9b7805385c4d3555dc77a395d9b566dbf99c2cb5d2bc"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz12043",
+            "lastCard": "ssmz12043",
+            "textSha256": "c9a7f7baa498ed776914a183604d324eaf056c938598ff6775dbebbdb90d22bb"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz12044",
+            "lastCard": "ssmz12050",
+            "textSha256": "9c4925916e70151bb833243d0d682cdd23d21cb85d4479524b82536289544e9f"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz12051",
+            "lastCard": "ssmz12052",
+            "textSha256": "1385c5e5230c766bb6556fc8576e84945da2fc6465493dcee386527d97a29a62"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz12053",
+            "lastCard": "ssmz12053",
+            "textSha256": "89f3d18d77a377b88194917ee5fb0321b360cd890ed4b88f905b6c472a65e43a"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz12054",
+            "lastCard": "ssmz12054",
+            "textSha256": "34ad60ac11c8e121307e096c9914fc55c9093a40380b49a36ec631e26dce511a"
+          }
+        ]
+      },
+      {
+        "section": "盡心上",
+        "revision": 2637007,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2637007",
+        "chapterCount": 46,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz13001",
+            "lastCard": "ssmz13001",
+            "textSha256": "6e7097e0b64b9a681c41205d439b4e20a0bc7626655938d13d096ecea739a800"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz13002",
+            "lastCard": "ssmz13002",
+            "textSha256": "84a0c742d9c0dbb78e460bdfd4a7849def6636bb7a76bfa033525c9c81a21adc"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz13003",
+            "lastCard": "ssmz13003",
+            "textSha256": "35a57fa4e9b4e180cce5f01ee0ec541fc99c29e65d68cc594f9c0689720c45cf"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz13004",
+            "lastCard": "ssmz13004",
+            "textSha256": "52a245f6c5768a2e2e3862b71294d966d7bb96c21fa290d678b669ebaff73db4"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz13005",
+            "lastCard": "ssmz13005",
+            "textSha256": "199893959ca660c130dfb493997438f9184c87ae07d087b4e3898e6b2e13ed49"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz13006",
+            "lastCard": "ssmz13006",
+            "textSha256": "4112a1844a42f1026dc52df1e9907522dbfe9b6b2f4903ff297eb0ca39a951bb"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz13007",
+            "lastCard": "ssmz13007",
+            "textSha256": "cb92b7d3ad7318a00d1e6e1b816c46442cd99e65255c52c1b86dc8d703b2fb3f"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz13008",
+            "lastCard": "ssmz13008",
+            "textSha256": "8ca6a6e6dd8852bedb8444fdf3948d5d11b6616947bfa1224f023d1a87e356f9"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz13009",
+            "lastCard": "ssmz13011",
+            "textSha256": "30ba119161cbb2eedb5322fd9b163f891d93726300160faf3e8be04a6e60800a"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz13012",
+            "lastCard": "ssmz13012",
+            "textSha256": "1bf896fcd253ab23e975eec6627dbaf22ce0480347df2640f038a9cf75b29d53"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz13013",
+            "lastCard": "ssmz13013",
+            "textSha256": "82dd7f9b74a679aee4577739cd3c2fde850ebd578ce34bc95d70764e3990d630"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz13014",
+            "lastCard": "ssmz13014",
+            "textSha256": "828bfb0f86be99febae10fa4733392efc3ce81400d43c4b906f2c2c4c3932b48"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz13015",
+            "lastCard": "ssmz13015",
+            "textSha256": "e1cc7a796ca43b3aad54f5f9407b2aebe289892674449a48ba95b6d57b6a6e80"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz13016",
+            "lastCard": "ssmz13016",
+            "textSha256": "9aef1fed8d26319e9305fc06c9f407aed84254b211404a7919d6ae0693b70e72"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz13017",
+            "lastCard": "ssmz13017",
+            "textSha256": "92f185756732b3592cb9944edfb345fa3a0b239d8325614d3e8f1b5baf074d59"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz13018",
+            "lastCard": "ssmz13018",
+            "textSha256": "e70a3392f6c3104b391aa73f14256cf4f77067d24457486c8a0c3cfea47854c0"
+          },
+          {
+            "number": 17,
+            "firstCard": "ssmz13019",
+            "lastCard": "ssmz13019",
+            "textSha256": "c8114cd9a0467f5b6367dee1f687a3632dd6b704d67a3ee197440a3d59b822ee"
+          },
+          {
+            "number": 18,
+            "firstCard": "ssmz13020",
+            "lastCard": "ssmz13020",
+            "textSha256": "06f9fcec3f038c7c3068b85aa1f12c7bbb57edd51863a8e6a0cb7037969eba4b"
+          },
+          {
+            "number": 19,
+            "firstCard": "ssmz13021",
+            "lastCard": "ssmz13021",
+            "textSha256": "63e156d5e0b8d1e3514fef4de796260820b5b886df188f3768d8fbaa302e61d3"
+          },
+          {
+            "number": 20,
+            "firstCard": "ssmz13022",
+            "lastCard": "ssmz13022",
+            "textSha256": "4eb34ec3d3e95ea41cca5ac3f18f0cc9b532ffcac2120809656a166f9b0cbd0a"
+          },
+          {
+            "number": 21,
+            "firstCard": "ssmz13023",
+            "lastCard": "ssmz13023",
+            "textSha256": "978687beb844ed9ce51cc9f92eed61e71de33a3c407599aa1d8852a9d1c9c1bc"
+          },
+          {
+            "number": 22,
+            "firstCard": "ssmz13024",
+            "lastCard": "ssmz13024",
+            "textSha256": "37f98710964f583e97440907290761624590939cf848fe59da485d2ea25c626e"
+          },
+          {
+            "number": 23,
+            "firstCard": "ssmz13025",
+            "lastCard": "ssmz13025",
+            "textSha256": "d385b5792db90674ec763ea8dbc921bd16bf5beb82674d86921a55258b6d736b"
+          },
+          {
+            "number": 24,
+            "firstCard": "ssmz13026",
+            "lastCard": "ssmz13026",
+            "textSha256": "dcd76a3a2d058bc5a5b7b95c40c140a537c6517a9c7cf30502a599f823acd4ff"
+          },
+          {
+            "number": 25,
+            "firstCard": "ssmz13027",
+            "lastCard": "ssmz13027",
+            "textSha256": "88281a85f7786655c2fb7278f71437d5117721c8d0eafca5b462cd4803c38251"
+          },
+          {
+            "number": 26,
+            "firstCard": "ssmz13028",
+            "lastCard": "ssmz13028",
+            "textSha256": "19a1b75c771569e2a61a890a41ab87af4105923e1cc9f36514cf15afed851ffb"
+          },
+          {
+            "number": 27,
+            "firstCard": "ssmz13029",
+            "lastCard": "ssmz13029",
+            "textSha256": "cc9821f04d8aaa3b2c6ea04b0cea786251cb45ef78d9e3ab82857a6aa610e2f6"
+          },
+          {
+            "number": 28,
+            "firstCard": "ssmz13030",
+            "lastCard": "ssmz13030",
+            "textSha256": "bde66b3f8b886fa340870998ef6d9816c25d095a9b695e808cc6bf7c81533c45"
+          },
+          {
+            "number": 29,
+            "firstCard": "ssmz13031",
+            "lastCard": "ssmz13031",
+            "textSha256": "0fbc6637fa86e1d84414212023970c3b253a9b3bd8a57570c19db2b4bd2332dd"
+          },
+          {
+            "number": 30,
+            "firstCard": "ssmz13032",
+            "lastCard": "ssmz13032",
+            "textSha256": "321e6a554d51a4f76209ec54234914c8c607b2cc51ea558e81a3ba554f6384da"
+          },
+          {
+            "number": 31,
+            "firstCard": "ssmz13033",
+            "lastCard": "ssmz13034",
+            "textSha256": "cf99594c2edc8ec776f70cb53496b5449e48b645762faf81b2394f796216d177"
+          },
+          {
+            "number": 32,
+            "firstCard": "ssmz13035",
+            "lastCard": "ssmz13036",
+            "textSha256": "422153cec5c83e033e33bdc351a2c49b9e482d52180d60597d790c2de0276bd2"
+          },
+          {
+            "number": 33,
+            "firstCard": "ssmz13037",
+            "lastCard": "ssmz13040",
+            "textSha256": "2f3a82e53a365c221a67d6a2e3f0596a69facead2cc629f2638d1b7bd0272617"
+          },
+          {
+            "number": 34,
+            "firstCard": "ssmz13041",
+            "lastCard": "ssmz13041",
+            "textSha256": "50cb25aa19bce39cf9c4bb0c2aa9178d6e2bd5b2a1090997d88c2cbf1240e060"
+          },
+          {
+            "number": 35,
+            "firstCard": "ssmz13042",
+            "lastCard": "ssmz13047",
+            "textSha256": "1cc4c9976cb1ca4a04e7512e750a8b2bed920038eff8891f09399537322f9864"
+          },
+          {
+            "number": 36,
+            "firstCard": "ssmz13048",
+            "lastCard": "ssmz13049",
+            "textSha256": "5c5624d9121170d69543a30b684655eab0a2a58c0f84b3937a016c41631dd6d3"
+          },
+          {
+            "number": 37,
+            "firstCard": "ssmz13050",
+            "lastCard": "ssmz13050",
+            "textSha256": "dbbcf2f1ccc86e2ddab44f006bd19b92f9ce3aa5c7e184b1a2bc55e8ecc52ffc"
+          },
+          {
+            "number": 38,
+            "firstCard": "ssmz13051",
+            "lastCard": "ssmz13051",
+            "textSha256": "cea90ab613779f2163a33b857e4e9b621118a499ab2bc46854e6061eae790e56"
+          },
+          {
+            "number": 39,
+            "firstCard": "ssmz13052",
+            "lastCard": "ssmz13055",
+            "textSha256": "102706cfb4bc8881bd8210ee46e15357db4352e4be3902fc1b5ca3efe627a91a"
+          },
+          {
+            "number": 40,
+            "firstCard": "ssmz13056",
+            "lastCard": "ssmz13056",
+            "textSha256": "cab98b36241384078d5becbc10f067ca591726570c2814f892fe013189649e7e"
+          },
+          {
+            "number": 41,
+            "firstCard": "ssmz13057",
+            "lastCard": "ssmz13058",
+            "textSha256": "34696b9bab21b010c0de03e392cda2c9c797a0e14ee0f04de6451259ca2eb42c"
+          },
+          {
+            "number": 42,
+            "firstCard": "ssmz13059",
+            "lastCard": "ssmz13059",
+            "textSha256": "f0e2f7fd193d510c69c8e50bdd281c02542c9a5e5634af6f164057ff978ae383"
+          },
+          {
+            "number": 43,
+            "firstCard": "ssmz13060",
+            "lastCard": "ssmz13061",
+            "textSha256": "326b0cdfa49ef7bd84f54a2b5152df289e311ad1cd0acac19cc25bfebe8bd508"
+          },
+          {
+            "number": 44,
+            "firstCard": "ssmz13062",
+            "lastCard": "ssmz13062",
+            "textSha256": "0fba5279fce41721b994f7427cd1e3da04345c6ddc5670f8792e334b4cfec073"
+          },
+          {
+            "number": 45,
+            "firstCard": "ssmz13063",
+            "lastCard": "ssmz13063",
+            "textSha256": "5a42ee4f3bdb77f93f5359337bbe729baf9ead47d98bcf9b3c786fd8a5251378"
+          },
+          {
+            "number": 46,
+            "firstCard": "ssmz13064",
+            "lastCard": "ssmz13064",
+            "textSha256": "b59e365dac9d73fe22ce98e4b127e0b5579a469cfeba16c9f18c007c083b165a"
+          }
+        ]
+      },
+      {
+        "section": "盡心下",
+        "revision": 2637012,
+        "url": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2637012",
+        "chapterCount": 38,
+        "chapters": [
+          {
+            "number": 1,
+            "firstCard": "ssmz14001",
+            "lastCard": "ssmz14003",
+            "textSha256": "bf306bcca03c8dd94b208578d5cc4c7757496316eeed38e22084fd062373f887"
+          },
+          {
+            "number": 2,
+            "firstCard": "ssmz14004",
+            "lastCard": "ssmz14004",
+            "textSha256": "41713beaef3cf1a78ff2b5f426068d343d905f98bfdc3510e52504bb9fc9b878"
+          },
+          {
+            "number": 3,
+            "firstCard": "ssmz14005",
+            "lastCard": "ssmz14005",
+            "textSha256": "649315966e71a705dadf91da59463e956aaa051b6e9c3c943609047b91295af9"
+          },
+          {
+            "number": 4,
+            "firstCard": "ssmz14006",
+            "lastCard": "ssmz14006",
+            "textSha256": "876eced956389754790d119a4bbda31fec6cefd185fc18b5b18bec057cae2192"
+          },
+          {
+            "number": 5,
+            "firstCard": "ssmz14007",
+            "lastCard": "ssmz14007",
+            "textSha256": "335a0633adc2bb190fa1d6d7033cd561ebdfcc1041b9c87f3da43d8ba2a0eb45"
+          },
+          {
+            "number": 6,
+            "firstCard": "ssmz14008",
+            "lastCard": "ssmz14008",
+            "textSha256": "fafa0fa1544ad75ab5410cfb852676219de65570b582b9d697020a3ceb43633f"
+          },
+          {
+            "number": 7,
+            "firstCard": "ssmz14009",
+            "lastCard": "ssmz14009",
+            "textSha256": "b048b84f5050de3db34c626e9602f55e56fa1c558913cc4c457101da325adfd2"
+          },
+          {
+            "number": 8,
+            "firstCard": "ssmz14010",
+            "lastCard": "ssmz14010",
+            "textSha256": "ab7883f8c9d58614c051056714a835b8ee82cd2a4bd94ca53fb27300b80fa1e1"
+          },
+          {
+            "number": 9,
+            "firstCard": "ssmz14011",
+            "lastCard": "ssmz14011",
+            "textSha256": "32a555777eb4e2a4e870bbd31e5b3a8af199eeec000ac013b46eca0ccaad6c52"
+          },
+          {
+            "number": 10,
+            "firstCard": "ssmz14012",
+            "lastCard": "ssmz14012",
+            "textSha256": "c6c05cf8082ed9574e9a2c82a8a3c7ada377734d4b1445e18b568e0a3368b8d3"
+          },
+          {
+            "number": 11,
+            "firstCard": "ssmz14013",
+            "lastCard": "ssmz14013",
+            "textSha256": "7a6e44822019bc26ebe30a5d280856ea9317bbac00b4bdb262fa8f2d21b3ebff"
+          },
+          {
+            "number": 12,
+            "firstCard": "ssmz14014",
+            "lastCard": "ssmz14014",
+            "textSha256": "6e297929847ffeb1ea59f3abe5b40018707ff242a72902d534248dd402c41207"
+          },
+          {
+            "number": 13,
+            "firstCard": "ssmz14015",
+            "lastCard": "ssmz14015",
+            "textSha256": "f62ae64a140d17c8c82358e2c519bb8039c6445d065d0c946cef035fcf5d202e"
+          },
+          {
+            "number": 14,
+            "firstCard": "ssmz14016",
+            "lastCard": "ssmz14016",
+            "textSha256": "96774e67c71d494744d2e67e1543ebdfa5a847cad9a495f8838f443cb6ad820b"
+          },
+          {
+            "number": 15,
+            "firstCard": "ssmz14017",
+            "lastCard": "ssmz14017",
+            "textSha256": "df7a3e7677173f2b5765efb2bb9cb75f274371a7b6ba2d229c019e698d895bc6"
+          },
+          {
+            "number": 16,
+            "firstCard": "ssmz14018",
+            "lastCard": "ssmz14018",
+            "textSha256": "a111cc0454ae9c00d06bf6f2bed04543cd6e73828e069ce3856e50ca3ae2f118"
+          },
+          {
+            "number": 17,
+            "firstCard": "ssmz14019",
+            "lastCard": "ssmz14019",
+            "textSha256": "d56e25bce656344c7d73896f89b3781d81658c2a0697150015eed40a4264314f"
+          },
+          {
+            "number": 18,
+            "firstCard": "ssmz14020",
+            "lastCard": "ssmz14020",
+            "textSha256": "2c2cefd61266e9176c52da1def256dca815b49d59293235afd2cf9a6c10b03ea"
+          },
+          {
+            "number": 19,
+            "firstCard": "ssmz14021",
+            "lastCard": "ssmz14022",
+            "textSha256": "88988037370ede8333a3340c29e74d8c52748f2132668c50acdfb7e42618b129"
+          },
+          {
+            "number": 20,
+            "firstCard": "ssmz14023",
+            "lastCard": "ssmz14023",
+            "textSha256": "150cbb6e30ccefc74dbc74cb416276d90e592d2575d906751e74ead1932d67b5"
+          },
+          {
+            "number": 21,
+            "firstCard": "ssmz14024",
+            "lastCard": "ssmz14024",
+            "textSha256": "78e1bd8d38f9c474929d77ce8194ddc92b64a0d8555e07cf9e34f9c5686b35e5"
+          },
+          {
+            "number": 22,
+            "firstCard": "ssmz14025",
+            "lastCard": "ssmz14028",
+            "textSha256": "7238383a7c7732768703ea33c43a53636565f98053715fcc9e87e080101dfb1a"
+          },
+          {
+            "number": 23,
+            "firstCard": "ssmz14029",
+            "lastCard": "ssmz14030",
+            "textSha256": "0e5b7e81c2853e98fda201ec84a8cbf71d672ef97dd291f5c4c4e83e7f11f8fb"
+          },
+          {
+            "number": 24,
+            "firstCard": "ssmz14031",
+            "lastCard": "ssmz14031",
+            "textSha256": "e62cfaad8c72c6dc256a96e961b339becc06dc7a3c45778be19e35238fe07e48"
+          },
+          {
+            "number": 25,
+            "firstCard": "ssmz14032",
+            "lastCard": "ssmz14035",
+            "textSha256": "f0a7afed9d896454ccc1e825fa331fdefce52f75baba19abd603e8a035f08e35"
+          },
+          {
+            "number": 26,
+            "firstCard": "ssmz14036",
+            "lastCard": "ssmz14036",
+            "textSha256": "1e0b7303e456815f05be3567b7be761f591a198a4e7e547c9531bc45888460c7"
+          },
+          {
+            "number": 27,
+            "firstCard": "ssmz14037",
+            "lastCard": "ssmz14037",
+            "textSha256": "5e3f898e86a98565584ba446d9ef00746c2dd62c914e156140706b21d4b8ff60"
+          },
+          {
+            "number": 28,
+            "firstCard": "ssmz14038",
+            "lastCard": "ssmz14038",
+            "textSha256": "675642992a6d6f16591caf3540d71c37423d18cb06cabf7d18cc2c43a8a9798a"
+          },
+          {
+            "number": 29,
+            "firstCard": "ssmz14039",
+            "lastCard": "ssmz14041",
+            "textSha256": "6e5fa5d73b109be2a291d0422ce93de4b23f2e376e1282203b0e4f632548fb8d"
+          },
+          {
+            "number": 30,
+            "firstCard": "ssmz14042",
+            "lastCard": "ssmz14044",
+            "textSha256": "d56dbb73203f2a539ddb43fa625ad8c393df145a1cefe041dbd41425a7b73444"
+          },
+          {
+            "number": 31,
+            "firstCard": "ssmz14045",
+            "lastCard": "ssmz14045",
+            "textSha256": "a3ce3f60aaab5a99f19555760c2098cf98a38f77145d32bf14899d57819cf050"
+          },
+          {
+            "number": 32,
+            "firstCard": "ssmz14046",
+            "lastCard": "ssmz14046",
+            "textSha256": "bcf2c74fba771010b4bdb08365491d0d979a8467b2266edf5f5aa082bd023ea2"
+          },
+          {
+            "number": 33,
+            "firstCard": "ssmz14047",
+            "lastCard": "ssmz14047",
+            "textSha256": "ae30e31c2a4754711ff95825568de3f05c989a467fa9609d83f4382c972b8558"
+          },
+          {
+            "number": 34,
+            "firstCard": "ssmz14048",
+            "lastCard": "ssmz14048",
+            "textSha256": "30fb8af4b0f79692a4fcfc86c707fe5d60e36a982470f5622c40b9ef89205283"
+          },
+          {
+            "number": 35,
+            "firstCard": "ssmz14049",
+            "lastCard": "ssmz14049",
+            "textSha256": "65942cb5368d2bfe193ccfbfaf86ecd18ca9af4bc0eefc6d681b5aa08a195d96"
+          },
+          {
+            "number": 36,
+            "firstCard": "ssmz14050",
+            "lastCard": "ssmz14053",
+            "textSha256": "b89b49d34fb4eaa7a1af52b27cda6584af0b7dc268bf96dd8f04a5107831ed8a"
+          },
+          {
+            "number": 37,
+            "firstCard": "ssmz14054",
+            "lastCard": "ssmz14063",
+            "textSha256": "5de0633b094beb4147d7fda625c763235db25050c1bcedad9b693a4e937f1226"
+          },
+          {
+            "number": 38,
+            "firstCard": "ssmz14064",
+            "lastCard": "ssmz14064",
+            "textSha256": "80dfcd4018dda2bc5e1901dc0b280d67becd939dda7b0229da087db09aaf1f6f"
+          }
+        ]
+      }
+    ]
+  },
+  "sourceCorrections": [
+    {
+      "card": "ssmz13008",
+      "description": "原来源将编号 1 和异文脚注附在正文，移除脚注与脚注编号；保留原底本的“猶”，参考版本作“由”。",
+      "reference": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2637007"
+    }
   ]
 }

@@ -18,6 +18,10 @@
 
 已有诗词逐首对照的参考材料和异文说明记在 `verifiedExistingPoems`；这些记录表示与参考版本比对，不宣称原有卡片是从该版本导入。《七步诗》现有卡为四句传本，和《世说新语》中的六句传本分开辨认。
 
+`verifiedExistingClassics` 记录已核对的旧典籍卡与其同章版本：原有《中庸》第二十二章是完整章节，恢复旧卡并归档繁体重复卡以保留学习记录。
+
+《孟子》的章界参考中文维基文库十四篇固定页面，正文仍使用 chinese-poetry 所选底本；页面、章界、卡片范围、文字摘要及异文脚注移除记录分别见 `mengziChapterReferences` 和 `sourceCorrections`。部分字句存在传本差异，自动对齐和抽样不能替代逐章校勘。
+
 ## 韩语词汇
 
 部分词汇参考 **Open Yonsei Korean Vocabulary contributors, “Open Yonsei Korean Vocabulary dataset”, version 0.1.0**，固定版本见 [korean-sources.json](../korean-sources.json)。该资料按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)发布；词语中文含义与韩国国立国语院《[韩国语基础词典](https://krdict.korean.go.kr/)》固定镜像的对应词形、中文释义进行匹配。原词典网站资料一般采用 [CC BY-SA 2.0 韩国版](https://creativecommons.org/licenses/by-sa/2.0/kr/)，以该词典的[版权政策](https://krdict.korean.go.kr/kor/openApi/openApiRegister)及具体条目为准。

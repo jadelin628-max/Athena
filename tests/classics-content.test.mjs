@@ -12,12 +12,14 @@ test('四书来源原文保持完整且章节可定位', () => {
     dx: [16, '79be71ed68d8e22545a05c38490eec15562f20bcdfb30b13b38a8b88e0c1f3fb'],
     zy: [43, 'b2a0a770c2224a744ba26f61759c3d55ed5dde533e0d4f45d4c19818151c040f'],
     ly: [512, 'be861676c8c44f8e62a11be5653bd4469dc4fdf4933beb4bd0f151893adab977'],
-    mz: [690, '125c6c6e90dacd90b259799e642f349df0c5192a7d604fb252b4d188def4568f']
+    mz: [690, '48e6965cc3d617acc3f0ea3e0cde2916f129a68ebda64fd44cc95c6507bb285e']
   };
   for (const [cat, [count, expected]] of Object.entries(cases)) {
     const cards = s.DATA.filter(c => c.cat === cat && !c.archived && c.id !== 'ssdxz01');
     assert.equal(cards.length, count, cat + ' 段落缺失');
-    assert.equal(digest(cards), expected, cat + ' 原文字节顺序发生变化，须核对底本');
+    // 第二十二章保留原有简体旧卡；校验底本时按相同章节的繁体来源卡核对。
+    const sourceCards = cards.map(c => c.id === 'zy07' ? s.DATA.find(x => x.id === 'sszy025') : c);
+    assert.equal(digest(sourceCards), expected, cat + ' 原文字节顺序发生变化，须核对底本');
   }
   const zy = s.DATA.filter(c => c.cat === 'zy' && !c.archived);
   assert.equal(new Set(zy.map(c => /第(\d+)章/.exec(c.title)?.[1])).size, 33);
@@ -26,6 +28,38 @@ test('四书来源原文保持完整且章节可定位', () => {
   assert.equal(new Set(s.DATA.filter(c => c.cat === 'ly' && !c.archived).map(c => c.title.split('·')[1])).size, 20);
   assert.equal(new Set(s.DATA.filter(c => c.cat === 'mz' && !c.archived).map(c => c.title.split('·')[1])).size, 14);
   assert.ok(s.DATA.filter(c => c.archived).length >= 151, '原选段定义必须保留以便恢复学习记录');
+});
+
+test('孟子十四篇的章目、段次及正文可按固定版本核对', () => {
+  const s = read('sishu');
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const refs = source.mengziChapterReferences.pages;
+  const counts = {梁惠王上:7,梁惠王下:16,公孫丑上:9,公孫丑下:14,滕文公上:5,滕文公下:10,
+    離婁上:28,離婁下:33,萬章上:9,萬章下:9,告子上:20,告子下:16,盡心上:46,盡心下:38};
+  const cards = s.DATA.filter(c => !c.archived && c.id.startsWith('ssmz'));
+  assert.equal(refs.length, 14);
+  assert.equal(refs.reduce((n,p) => n + p.chapterCount, 0), 260);
+  for (const page of refs) {
+    assert.equal(page.chapterCount, counts[page.section], page.section);
+    assert.equal(page.url, 'https://zh.wikisource.org/wiki/Special:Redirect/revision/' + page.revision);
+    assert.equal(page.chapters.length, page.chapterCount);
+    for (const [i, chapter] of page.chapters.entries()) {
+      assert.equal(chapter.number, i + 1, page.section);
+      const first = cards.findIndex(c => c.id === chapter.firstCard);
+      const last = cards.findIndex(c => c.id === chapter.lastCard);
+      assert.ok(first >= 0 && last >= first, page.section + chapter.number);
+      const items = cards.slice(first, last + 1);
+      for (const [part, card] of items.entries()) {
+        assert.equal(card.title, `《孟子》· ${page.section}·第${chapter.number}章·第${part + 1}段`);
+        assert.equal(card.front, '请完整背诵' + card.title + '。');
+      }
+      assert.equal(digest(items), chapter.textSha256, page.section + chapter.number + '：正文变化须核对底本');
+    }
+  }
+  const corrected = cards.find(c => c.id === 'ssmz13008');
+  assert.match(corrected.back, /見且猶不得亟/);
+  assert.ok(!/\d|孟子正義/.test(corrected.back), '异文脚注不属于背诵正文');
+  assert.ok(source.sourceCorrections.some(c => c.card === corrected.id));
 });
 
 test('四书五经活动卡无节选标题，朱熹补传保留独立来源', () => {
@@ -45,6 +79,15 @@ test('四书五经活动卡无节选标题，朱熹补传保留独立来源', ()
   assert.match(card.back, /^所謂致知在格物者/);
   assert.match(card.back, /此謂物格，此謂知之至也。$/);
   assert.ok(!/……|\.\.\./.test(card.back));
+  const chapter = source.verifiedExistingClassics.find(p => p.card === 'zy07');
+  const previous = s.DATA.find(c => c.id === chapter.card);
+  const duplicate = s.DATA.find(c => c.id === chapter.duplicateCard);
+  assert.ok(previous && !previous.archived && duplicate?.archived, '完整旧章恢复学习，重复卡保留但不重复学习');
+  assert.ok(!/节选|節選/.test(previous.title));
+  assert.equal(previous.front, '请完整背诵' + previous.title + '。');
+  assert.equal(previous.back, '唯天下至诚，为能尽其性；能尽其性，则能尽人之性；能尽人之性，则能尽物之性；能尽物之性，则可以赞天地之化育；可以赞天地之化育，则可以与天地参矣。');
+  assert.equal(digest([previous]), chapter.textSha256);
+  assert.equal(digest([duplicate]), chapter.duplicateTextSha256);
 });
 
 test('诗经每篇完整保留在独立卡中', () => {

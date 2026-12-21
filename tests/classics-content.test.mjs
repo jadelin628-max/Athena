@@ -90,6 +90,25 @@ test('四书五经活动卡无节选标题，朱熹补传保留独立来源', ()
   assert.equal(digest([duplicate]), chapter.duplicateTextSha256);
 });
 
+test('每张归档的典籍旧选段都有可追溯的现行原文', () => {
+  const source = JSON.parse(readFileSync(new URL('../content/classics-sources.json', import.meta.url), 'utf8'));
+  const records = source.excerptReplacements.records;
+  const subjects = {sishu:read('sishu'),wujing:read('wujing')};
+  const oldCards = Object.entries(subjects).flatMap(([sid,s]) =>
+    s.DATA.filter(c => c.archived && /节选|節選/.test(c.title)).map(c => sid + ':' + c.id)).sort();
+  assert.deepEqual(records.map(r => r.subject + ':' + r.oldCard).sort(), oldCards);
+  for (const record of records) {
+    const data = subjects[record.subject].DATA;
+    const old = data.find(c => c.id === record.oldCard);
+    assert.ok(old?.archived && record.passageCards.length > 0, record.oldCard);
+    for (const id of record.passageCards) {
+      const current = data.find(c => c.id === id);
+      assert.ok(current && !current.archived, record.oldCard + ' → ' + id);
+      assert.ok(current.cat === old.cat || (old.cat === 'cq' && current.cat === 'zhuan'), record.oldCard);
+    }
+  }
+});
+
 test('诗经每篇完整保留在独立卡中', () => {
   const s = read('wujing');
   const cards = s.DATA.filter(c => c.cat === 'shi' && !c.archived);

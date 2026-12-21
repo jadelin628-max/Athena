@@ -6778,5 +6778,193 @@
       "description": "原来源将编号 1 和异文脚注附在正文，移除脚注与脚注编号；保留原底本的“猶”，参考版本作“由”。",
       "reference": "https://zh.wikisource.org/wiki/Special:Redirect/revision/2637007"
     }
-  ]
+  ],
+  "excerptReplacements": {
+    "description": "旧选段中可对应的原文所在活动卡；同篇其他卡保留其余正文，学习记录仍属于原旧卡。",
+    "records": [
+      {
+        "subject": "sishu",
+        "oldCard": "dx05",
+        "passageCards": [
+          "ssdx003"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "dx09",
+        "passageCards": [
+          "ssdxz01"
+        ],
+        "comparison": "旧卡末句作“此谓知至”；《大学章句》参考本作“此謂知之至也”。"
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "zy05",
+        "passageCards": [
+          "sszy023"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "zy15",
+        "passageCards": [
+          "sszy029"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz01",
+        "passageCards": [
+          "ssmz12053"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz03",
+        "passageCards": [
+          "ssmz11027"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz04",
+        "passageCards": [
+          "ssmz01040"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz07",
+        "passageCards": [
+          "ssmz12053"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz09",
+        "passageCards": [
+          "ssmz03020",
+          "ssmz03021"
+        ],
+        "comparison": "旧卡以括号补叙问者，所引“天地之间”与参考本“天地之閒”有字形差异。"
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz10",
+        "passageCards": [
+          "ssmz01006"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz13",
+        "passageCards": [
+          "ssmz01034"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz14",
+        "passageCards": [
+          "ssmz02020"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz21",
+        "passageCards": [
+          "ssmz03041"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz22",
+        "passageCards": [
+          "ssmz03038"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz24",
+        "passageCards": [
+          "ssmz05008"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz25",
+        "passageCards": [
+          "ssmz06027"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz31",
+        "passageCards": [
+          "ssmz08003"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz32",
+        "passageCards": [
+          "ssmz07021",
+          "ssmz07023",
+          "ssmz07024"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz33",
+        "passageCards": [
+          "ssmz07013"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz42",
+        "passageCards": [
+          "ssmz11026"
+        ]
+      },
+      {
+        "subject": "sishu",
+        "oldCard": "mz49",
+        "passageCards": [
+          "ssmz12005",
+          "ssmz12010"
+        ]
+      },
+      {
+        "subject": "wujing",
+        "oldCard": "lj08",
+        "passageCards": [
+          "wjli00157"
+        ]
+      },
+      {
+        "subject": "wujing",
+        "oldCard": "lj17",
+        "passageCards": [
+          "wjli00417"
+        ]
+      },
+      {
+        "subject": "wujing",
+        "oldCard": "sg10",
+        "passageCards": [
+          "wjshi154"
+        ]
+      },
+      {
+        "subject": "wujing",
+        "oldCard": "cz02",
+        "passageCards": [
+          "wjzz00016",
+          "wjzz00015"
+        ],
+        "comparison": "旧卡括号内的“前有……之誓”是背景说明；参考原文的誓言与正文分见两张卡。"
+      }
+    ]
+  }
 }

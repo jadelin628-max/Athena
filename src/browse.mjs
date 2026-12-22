@@ -925,7 +925,6 @@
         box.appendChild(r);
       });
       cardEl.appendChild(box);
-      cardEl.appendChild(el('div', 'construct-reason', step.reason));
       mk('看完了，试着自己解释', 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
@@ -1044,21 +1043,33 @@
     const prog = progressOf(cur.st, cur.sid);
     const subjName = (subjectList()[cur.sid] && subjectList()[cur.sid].name) || cur.sid;
 
-    const tb = el('div', 'learn-top construct-top');
-    tb.appendChild(el('span', 'badge construct-path-badge', '建构路径 · ' + subjName));
-    tb.appendChild(el('span', 'badge construct-progress-badge',
-      '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%） · 第 ' + prog.pass + ' 轮'));
-    const toRetrieval = el('button', 'btn small construct-switch-btn', '切到提取练习');
-    toRetrieval.setAttribute('data-action', 'cmode');
-    toRetrieval.setAttribute('data-arg', 'retrieval');
-    toRetrieval.title = '两套会话并列；切过去后原提取队列与进度保持不动';
-    tb.appendChild(toRetrieval);
-    app.appendChild(tb);
-    const bar = el('div', 'construct-progress');
-    const fill = el('div', 'construct-progress-fill');
-    fill.style.width = prog.pct + '%';
-    bar.appendChild(fill);
-    app.appendChild(bar);
+    const workspace = el('section','builder');
+    const tb = el('div','builder-head');
+    const heading = el('div','builder-heading');
+    heading.append(el('strong','','初学建构'), el('span','',subjName));
+    const switcher = el('button','btn small construct-switch-btn','切到提取练习');
+    switcher.setAttribute('data-action','cmode');
+    switcher.setAttribute('data-arg','retrieval');
+    tb.append(heading,switcher);
+    const meter = el('div','builder-summary');
+    meter.append(studyDial(prog.pct,'已完成'),el('strong','',prog.done + ' / ' + prog.total + ' 张'),
+      el('span','','第 ' + prog.pass + ' 轮 · 剩余 ' + prog.remaining + ' 张'));
+    const rail = el('aside','builder-rail');
+    rail.appendChild(meter);
+    if (cur.f) {
+      const path = el('ol','builder-path');
+      path.setAttribute('aria-label','当前卡建构阶段');
+      ['诊断','样例','解释','补全','辨别','回想'].forEach((label,i) => {
+        const reached = i < cur.rec.phase;
+        const item = el('li', reached ? 'passed' : '');
+        if (cur.rec.phase === i) item.setAttribute('aria-current','step');
+        item.append(el('span','',reached ? '✓' : String(i+1)),el('strong','',label));
+        path.appendChild(item);
+      });
+      rail.appendChild(path);
+    }
+    workspace.append(tb,rail);
+    app.appendChild(workspace);
     if (!cur.f) {
       const done = el('div', 'center-card');
       if (graduateEligible(cur.st, cur.sid)) {
@@ -1078,27 +1089,19 @@
         again.setAttribute('data-action', 'creset');
         done.appendChild(again);
       }
-      app.appendChild(done);
+      workspace.appendChild(done);
       return;
     }
 
     cResetFor(JSON.stringify([cur.sid, cur.id, cur.rec.phase]));
     const f = cur.f;
-    const wrap = el('div', 'learn-wrap construct-wrap');
-    const top = el('div', 'learn-top');
-    top.appendChild(el('span', 'badge cat-badge', CATS[f.cat]));
-    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + (cur.rec.phase + 1) + '/6 · ' + cur.step.label));
-    if (cur.rec.constructing) top.appendChild(el('span', 'badge constructing-badge', '建构中 · 不计掌握度'));
-    if (cur.rec.diagnosed) top.appendChild(el('span', 'badge construct-diag-badge',
-      '自评：' + (cur.rec.diagnosed === 'yes' ? '能说清' : '还说不清')));
-    if (cur.rec.streak > 0) top.appendChild(el('span', 'badge construct-streak-badge',
-      '连续独立 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
+    const wrap = el('div', 'construct-wrap');
+    const top = el('div','builder-context');
+    top.append(el('strong','',cur.step.label),el('span','',CATS[f.cat]));
+    if (cur.rec.fails) top.appendChild(el('span','builder-retry','回练'));
+    if (cur.rec.streak) top.appendChild(el('span','', '独立成功 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
     wrap.appendChild(top);
-
-    const meta = el('div', 'construct-meta');
-    if (cur.rec.phase < 4) meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
-    meta.appendChild(el('span', 'muted', '建构阶段 · 不评分 / 不记掌握度'));
-    wrap.appendChild(meta);
+    if (cur.rec.phase === 0) wrap.appendChild(texEl('div','construct-card-title',f.title || ''));
 
     const cardEl = el('div', 'card construct-card');
     const frontBox = el('div', 'front');
@@ -1106,7 +1109,7 @@
     cardEl.appendChild(frontBox);
     renderConstructStage(cardEl, cur);
     wrap.appendChild(cardEl);
-    app.appendChild(wrap);
+    workspace.appendChild(wrap);
   }
 
   function renderLearn() {

@@ -18,7 +18,8 @@
 | 工具 | 拦什么 | 何时 |
 |---|---|---|
 | `npm test`（`node --test`） | FSRS 对拍、交错、调度状态机、错题、同步、预测、题库、自测、构建产物、导图死链、卡片内容、渲染分段等 | 改调度 / 同步 / 题库 / 自测 / 构建 / 数据后 |
-| `npm run check` | 数据完整性 + 版本一致性 + `CHANGELOG.md` / `app.js` 同步（总闸） | 发版 / 合并前 |
+| npm run audit:courses | 五科教材章节和活动卡对应，支持 --json 和 --html | 修改课程内容后 |
+| `npm run check` | 课程矩阵 + 数据完整性 + 版本一致性 + `CHANGELOG.md` / `app.js` 同步（总闸） | 发版 / 合并前 |
 | `npm run check:render` | 真实 KaTeX 渲染后 katex-error / 残留命令 / 字面 `**` / 字面 `\n`；渲染自检 `problems` 非空即失败 | 改 `data/` 或渲染逻辑后（需 Chrome/Edge） |
 | `build.mjs --check` | `app.js` 与 `src/` 不同步 | CI / 提交前 |
 | `node tools/check_data.mjs` | 重复 id、`META` 缺失、`REL`/`EXAMPLE` 断裂、非法 `cat`、id 泄漏、`**`/`$` 未闭合、题库结构与题源一致性、卡片形状与静态表护栏（见 `CARD-STANDARD.md` §5） | 改 `data/*.js`（含 `bank_*.js`）后 |

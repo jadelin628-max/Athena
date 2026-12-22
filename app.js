@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.1';
+  const VERSION = '2.9.0-alpha.2';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.2', date: '2026-12', items: [
+      '行测、申论、韩语、公司金融和投资学按专题补充知识卡与关联，修订行测结构和集合推理的适用条件。',
+      '初学建构展示六阶段路径。首页与统计页增加本学科近七日评分、学习时长和进度图。'
+    ] },
     { v: '2.9.0-alpha.1', date: '2026-12', items: [
       '初学建构根据前置状态安排练习。熟悉的样例可按需展开理由，补全先看上下文，辨别可直接回想后对照。',
       '独立回想后可按概念、步骤、前置或混淆选择回练路径。补充行测、申论、韩语、公司金融和投资学的辨析与应用。'
@@ -2594,7 +2598,7 @@ function constructStep(card, s, peers, phase, ctx) {
   if (p === 0) {
     out = {
       kind: 'diagnose',
-      prompt: '先别急着看答案：你现在能独立把「' + safeTitle(card) + '」说清楚吗？',
+      prompt: '现在能独立说清这个知识点吗？',
       steps: [], maskAt: -1, choices: null, correct: -1, reference: '', reveal: '',
       reason: '诊断只记自评并决定先练哪张，不会跳过任何建构阶段（毕业条件①）。'
     };
@@ -6112,7 +6116,6 @@ function renderDeviceBackupStatus(container) {
         box.appendChild(r);
       });
       cardEl.appendChild(box);
-      cardEl.appendChild(el('div', 'construct-reason', step.reason));
       mk('看完了，试着自己解释', 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
@@ -6231,21 +6234,33 @@ function renderDeviceBackupStatus(container) {
     const prog = progressOf(cur.st, cur.sid);
     const subjName = (subjectList()[cur.sid] && subjectList()[cur.sid].name) || cur.sid;
 
-    const tb = el('div', 'learn-top construct-top');
-    tb.appendChild(el('span', 'badge construct-path-badge', '建构路径 · ' + subjName));
-    tb.appendChild(el('span', 'badge construct-progress-badge',
-      '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%） · 第 ' + prog.pass + ' 轮'));
-    const toRetrieval = el('button', 'btn small construct-switch-btn', '切到提取练习');
-    toRetrieval.setAttribute('data-action', 'cmode');
-    toRetrieval.setAttribute('data-arg', 'retrieval');
-    toRetrieval.title = '两套会话并列；切过去后原提取队列与进度保持不动';
-    tb.appendChild(toRetrieval);
-    app.appendChild(tb);
-    const bar = el('div', 'construct-progress');
-    const fill = el('div', 'construct-progress-fill');
-    fill.style.width = prog.pct + '%';
-    bar.appendChild(fill);
-    app.appendChild(bar);
+    const workspace = el('section','builder');
+    const tb = el('div','builder-head');
+    const heading = el('div','builder-heading');
+    heading.append(el('strong','','初学建构'), el('span','',subjName));
+    const switcher = el('button','btn small construct-switch-btn','切到提取练习');
+    switcher.setAttribute('data-action','cmode');
+    switcher.setAttribute('data-arg','retrieval');
+    tb.append(heading,switcher);
+    const meter = el('div','builder-summary');
+    meter.append(studyDial(prog.pct,'已完成'),el('strong','',prog.done + ' / ' + prog.total + ' 张'),
+      el('span','','第 ' + prog.pass + ' 轮 · 剩余 ' + prog.remaining + ' 张'));
+    const rail = el('aside','builder-rail');
+    rail.appendChild(meter);
+    if (cur.f) {
+      const path = el('ol','builder-path');
+      path.setAttribute('aria-label','当前卡建构阶段');
+      ['诊断','样例','解释','补全','辨别','回想'].forEach((label,i) => {
+        const reached = i < cur.rec.phase;
+        const item = el('li', reached ? 'passed' : '');
+        if (cur.rec.phase === i) item.setAttribute('aria-current','step');
+        item.append(el('span','',reached ? '✓' : String(i+1)),el('strong','',label));
+        path.appendChild(item);
+      });
+      rail.appendChild(path);
+    }
+    workspace.append(tb,rail);
+    app.appendChild(workspace);
     if (!cur.f) {
       const done = el('div', 'center-card');
       if (graduateEligible(cur.st, cur.sid)) {
@@ -6265,27 +6280,19 @@ function renderDeviceBackupStatus(container) {
         again.setAttribute('data-action', 'creset');
         done.appendChild(again);
       }
-      app.appendChild(done);
+      workspace.appendChild(done);
       return;
     }
 
     cResetFor(JSON.stringify([cur.sid, cur.id, cur.rec.phase]));
     const f = cur.f;
-    const wrap = el('div', 'learn-wrap construct-wrap');
-    const top = el('div', 'learn-top');
-    top.appendChild(el('span', 'badge cat-badge', CATS[f.cat]));
-    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + (cur.rec.phase + 1) + '/6 · ' + cur.step.label));
-    if (cur.rec.constructing) top.appendChild(el('span', 'badge constructing-badge', '建构中 · 不计掌握度'));
-    if (cur.rec.diagnosed) top.appendChild(el('span', 'badge construct-diag-badge',
-      '自评：' + (cur.rec.diagnosed === 'yes' ? '能说清' : '还说不清')));
-    if (cur.rec.streak > 0) top.appendChild(el('span', 'badge construct-streak-badge',
-      '连续独立 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
+    const wrap = el('div', 'construct-wrap');
+    const top = el('div','builder-context');
+    top.append(el('strong','',cur.step.label),el('span','',CATS[f.cat]));
+    if (cur.rec.fails) top.appendChild(el('span','builder-retry','回练'));
+    if (cur.rec.streak) top.appendChild(el('span','', '独立成功 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
     wrap.appendChild(top);
-
-    const meta = el('div', 'construct-meta');
-    if (cur.rec.phase < 4) meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
-    meta.appendChild(el('span', 'muted', '建构阶段 · 不评分 / 不记掌握度'));
-    wrap.appendChild(meta);
+    if (cur.rec.phase === 0) wrap.appendChild(texEl('div','construct-card-title',f.title || ''));
 
     const cardEl = el('div', 'card construct-card');
     const frontBox = el('div', 'front');
@@ -6293,7 +6300,7 @@ function renderDeviceBackupStatus(container) {
     cardEl.appendChild(frontBox);
     renderConstructStage(cardEl, cur);
     wrap.appendChild(cardEl);
-    app.appendChild(wrap);
+    workspace.appendChild(wrap);
   }
 
   function renderLearn() {
@@ -12697,7 +12704,6 @@ function bankDetailNode(q) {
     const s = stats();
     const name = (subjectList()[sid] && subjectList()[sid].name) || sid;
 
-    box.appendChild(el('div', 'mini-label', '当前学习路径'));
     const head = el('div', 'path-overview-head');
     head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
     head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
@@ -12722,7 +12728,9 @@ function bankDetailNode(q) {
       ov.appendChild(kpi('待复习', s.due + ' 张'));
       ov.appendChild(kpi('平均掌握度', s.avg + '%'));
     }
-    box.appendChild(ov);
+    const dashboard = el('div','subject-dashboard');
+    dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
+    box.append(dashboard, ov);
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {
@@ -13554,9 +13562,127 @@ function bankDetailNode(q) {
   }
 
   // 首页：以当前学科为主任务，跨科待办与全科摘要各自保持清晰的统计口径。
+  // 学习面板只读当前学科。图表的数字同时以文本呈现。
+  function studyDial(value, label) {
+    const ring = el('div', 'study-dial');
+    ring.style.setProperty('--sweep', Math.max(0, Math.min(100, value || 0)) + '%');
+    const center = el('div', 'dial-core');
+    center.appendChild(el('strong', '', value + '%'));
+    center.appendChild(el('span', '', label));
+    ring.appendChild(center);
+    return ring;
+  }
+
+  function studyWeek(log) {
+    const panel = el('section', 'week-panel');
+    const head = el('div','week-head');
+    head.appendChild(el('strong','','近七日'));
+    const controls = el('div','week-switch');
+    const label = el('div','week-value');
+    label.setAttribute('aria-live','polite');
+    const plot = el('div', 'week-plot');
+    const days = Array.from({length:7}, (_,i) => {
+      const day = new Date();
+      day.setDate(day.getDate() - (6-i));
+      const key = fmtDate(day);
+      const read = field => Math.max(0, Number(log?.[field]?.[key]) || 0);
+      return {key, name:i === 6 ? '今' : '日一二三四五六'[day.getDay()],
+        count:read('daily'), minutes:read('studyTime') / 60000};
+    });
+    let metric = 'count', selected = 6;
+    const buttons = [], bars = [];
+    function draw() {
+      const values = days.map(d => d[metric]);
+      const max = Math.max(...values) || 1;
+      const fmt = n => metric === 'count' ? n + ' 次' : (n > 0 && n < 1 ? '不足 1' : Math.round(n)) + ' 分钟';
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.value === metric)));
+      bars.forEach((b,i) => {
+        b.setAttribute('aria-pressed', String(i === selected));
+        b.classList.toggle('has-value', values[i] > 0);
+        b.title = days[i].key + ' · ' + fmt(values[i]);
+        b.setAttribute('aria-label', b.title);
+        b.style.setProperty('--level', (100 * values[i] / max) + '%');
+      });
+      label.textContent = (selected === 6 ? '今天' : days[selected].key.slice(5)) + ' ' + fmt(values[selected]) +
+        '  ·  合计 ' + fmt(values.reduce((n,v)=>n+v,0));
+    }
+    for (const [key,text] of [['count','评分'],['minutes','前台时长']]) {
+      const b = el('button','',text);
+      b.type = 'button'; b.value = key;
+      b.addEventListener('click', () => { metric=key; draw(); });
+      buttons.push(b); controls.appendChild(b);
+    }
+    days.forEach((d,i) => {
+      const b = el('button','week-day');
+      b.type='button';
+      b.appendChild(el('span','week-bar'));
+      b.appendChild(el('span','',d.name));
+      b.addEventListener('click', () => { selected=i; draw(); });
+      bars.push(b); plot.appendChild(b);
+    });
+    head.appendChild(controls); panel.append(head,plot,label);
+    draw();
+    return panel;
+  }
+
+  function studyDistribution(s, sub) {
+    const panel = el('section','study-distribution');
+    let groups;
+    if (sub) {
+      groups = ['待诊断','理解','练习','独立','完成'].map(label => [label,0]);
+      for (const id of sub.seed) {
+        const rec = sub.cards[id] || newCardRec();
+        const phase = rec.phase || 0;
+        const complete = rec.done && cardDone(rec);
+        groups[complete ? 4 : phase === 0 ? 0 : phase < 3 ? 1 : phase < 5 ? 2 : 3][1]++;
+      }
+    } else {
+      groups = [['未学',s.fresh],['学习中',s.learn],['待复习',s.due],['未到期',s.review]];
+    }
+    const heading = el('strong','',sub ? '建构阶段分布' : '卡片状态分布');
+    const track = el('div','study-stack');
+    track.setAttribute('aria-hidden','true');
+    const legend = el('div','study-key');
+    groups.forEach(([name,n],i) => {
+      const item = el('div','tone-'+i);
+      item.append(el('span','',name),el('strong','',String(n)));
+      legend.appendChild(item);
+      if (n) {
+        const part = el('span','tone-'+i);
+        part.style.flex = String(n);
+        track.appendChild(part);
+      }
+    });
+    panel.append(heading,track,legend);
+    return panel;
+  }
+
+  function subjectDashboard(current) {
+    const panel = el('section','subject-dashboard');
+    panel.setAttribute('aria-label','本学科概览');
+    const state = constructRead(), sid = currentSubjectId;
+    const building = modeOf(state,sid) === 'construct';
+    const prog = building && progressOf(state,sid);
+    const overview = el('div','subject-pulse');
+    overview.appendChild(studyDial(building ? prog.pct : current.avg,building ? '建构进度' : '平均掌握度'));
+    const legend = el('div','pulse-legend');
+    const items = building ? [['起步章',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
+      : [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
+    for (const [name,n] of items) {
+      const row = el('div');
+      row.append(el('span','',name),el('strong','',n + ' 张'));
+      legend.appendChild(row);
+    }
+    overview.appendChild(legend);
+    panel.append(overview,studyWeek(DB.log));
+    return panel;
+  }
+
+
   function renderTodayWorkspace(app) {
     const rows = homeSubjectRows();
     const cur = rows.find(function (r) { return r.current; });
+    const building = constructModeFor(currentSubjectId) === 'construct';
     const sum = homeActionSummary();
     const totalDue = rows.reduce(function (n, r) { return n + r.due; }, 0);
     const totalWrong = rows.reduce(function (n, r) { return n + r.wrongDue; }, 0);
@@ -13580,7 +13706,7 @@ function bankDetailNode(q) {
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
-      const taskTitle = cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
+      const taskTitle = building && !cur.due && !cur.wrongDue ? '初学建构' : cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
       body.appendChild(el('h3', 'today-task-title home-hero-title', taskTitle));
       const summary = el('span', 'sr-only home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 道');
       body.appendChild(summary);
@@ -13590,7 +13716,7 @@ function bankDetailNode(q) {
         b.addEventListener('click', function () { homeOpenSubject(cur.sid, kind); });
         return b;
       };
-      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
+      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', building && (cur.due || !cur.wrongDue) ? '继续建构' : cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
       if (cur.wrongDue && !cur.due) body.appendChild(action('learn', cur.started ? '继续学习' : '开始学习', false));
       hero.appendChild(body);
       if (cur.due && cur.wrongDue) {
@@ -13603,13 +13729,7 @@ function bankDetailNode(q) {
     }
     if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
     const current = stats();
-    const snapshot = el('div', 'today-snapshot home-snapshot');
-    snapshot.setAttribute('aria-label', '本学科概览');
-    snapshot.appendChild(el('span', 'today-snapshot-caption', '本学科'));
-    snapshot.appendChild(el('span', null, current.total + ' 张知识卡'));
-    snapshot.appendChild(el('span', null, '平均掌握度 ' + current.avg + '%'));
-    snapshot.appendChild(el('span', null, '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张'));
-    main.appendChild(snapshot);
+    main.appendChild(subjectDashboard(current));
 
     const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
       .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });

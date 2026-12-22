@@ -79,6 +79,8 @@
 
 ### 重点学科的参考与核验范围
 
+[课程覆盖矩阵](COURSE-MATRIX.md)将教材单元、活动卡与待补内容对应。修改知识点时检查前置、对比、方法与应用标签，运行 npm run audit:courses 复核。
+
 - 行测、申论：[中央机关及其直属机构 2027 年度招录公告](https://shanghai.chinatax.gov.cn/tax/xxgk/rsxx/202610/t481763.html)与[公共科目大纲](https://jy.slu.edu.cn/2026/1014/c557a58735/page.htm)用于确定岗位类别、能力范围和当年口径；地方考试以目标省份当期公告为准。[公务员考试阅卷公开报道](https://www.wzdj.gov.cn/system/2011/12/14/102908861.shtml)说明曾结合试题设计与考生作答制定评分标准，[北京市人事考评办公室的答题提醒](https://www.bjfsh.gov.cn/zsk/bmwd/202511/t20251126_40109096.shtml)要求遵守字数与答题区域；不能由此臆定所有考试的固定扣分公式。应用当前不提供完整的官方真题库。
 - 韩语：[韩国国立国语院韩国语学习词典](https://krdict.korean.go.kr/)、[国立国语院韩国语教学资料](https://klp.korean.go.kr/kcenter/search/dgrammar.do)、[TOPIK 官方网站](https://www.topik.go.kr/)及[在线世宗学堂](https://www.iksi.or.kr/)用于核对词义、语法、课程和当期考试信息。部分词汇筛选自开放词表，并和词典中文释义匹配；新增中高级语法卡注明词典条目并使用自拟例句。固定版本、筛选规则与许可见[韩语来源](../content/korean-sources.json)和[内容许可](../content/licenses/README.md)。自动比对不等于逐条人工认证；词汇、听力、阅读和写作训练尚不能视作 TOPIK II 全部能力的完整覆盖。
 - 公司金融：[OpenStax Principles of Finance](https://openstax.org/details/books/principles-finance)，重点参照资本结构、资本成本、预算与营运资本章节；模型需要保留其假设和税制条件。

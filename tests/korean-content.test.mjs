@@ -56,11 +56,11 @@ test('补充语法有可复核词典条目并保留韩文语境', () => {
   const subject = read('content/subjects/kr.json');
   const source = read('content/korean-sources.json');
   const cards = Object.fromEntries(subject.DATA.filter(c => !c.archived).map(c => [c.id, c]));
-  assert.equal(source.grammarAdditions.length, 10);
+  assert.deepEqual(source.grammarAdditions.map(r => r.card).sort(), Object.keys(cards).filter(id => /^kga\d+$/.test(id)).sort());
   assert.equal(new Set(source.grammarAdditions.map(r => r.card)).size, source.grammarAdditions.length);
   for (const record of source.grammarAdditions) {
     const card = cards[record.card];
-    assert.ok(card && ['gmid', 'gadv'].includes(card.cat), record.card);
+    assert.ok(card && ['gram', 'gmid', 'gadv'].includes(card.cat), record.card);
     assert.match(card.back, /[가-힣]/, record.card);
     assert.match(record.url, /^https:\/\/krdict\.korean\.go\.kr\/kor\/dicSearch\/SearchView\?ParaWordNo=\d+$/);
     assert.match(record.scope, /本项目撰写/);

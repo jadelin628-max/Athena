@@ -2,5 +2,5 @@
 import { createHash } from 'node:crypto';
 
 export function importanceSignature(subject, bank, mathBank) {
-  return createHash('sha256').update(JSON.stringify([subject, bank || { questions: [] }, mathBank || null])).digest('hex');
+  return createHash('sha256').update(JSON.stringify(['unique-neighbors-v1', subject, bank || { questions: [] }, mathBank || null])).digest('hex');
 }

@@ -55,7 +55,7 @@ function importanceDetail(id, sid) {
     { key: 'net', label: '网络中心性', raw: 'PageRank ' + e.x.net.toFixed(2), x: e.x.net, w: w.net, points: e.x.net * w.net * scale },
     { key: 'degree', label: '相关卡数量', raw: e.d + ' 张', x: e.x.degree, w: w.degree, points: e.x.degree * w.degree * scale },
     { key: 'type', label: '卡片类型', raw: IMPORTANCE_TYPE_LABEL[e.t] || '未分类', x: e.x.type, w: w.type, points: e.x.type * w.type * scale },
-    { key: 'chap', label: '章节权重', raw: hasExam ? ('本章真题占比 ' + Math.round(e.x.chap * 100) + '%') : ('本章卡片占比 ' + Math.round(e.x.chap * 100) + '%'), x: e.x.chap, w: w.chap, points: e.x.chap * w.chap * scale }
+    { key: 'chap', label: '章节权重', raw: hasExam ? ('本章真题占比 ' + Math.round(e.x.chap * 100) + '%') : s.g === 'lang' ? '各章等权' : ('本章卡片占比 ' + Math.round(e.x.chap * 100) + '%'), x: e.x.chap, w: w.chap, points: e.x.chap * w.chap * scale }
   ];
   items.forEach(function (it) { it.points = Math.round(it.points * 10) / 10; });
   return {

@@ -409,7 +409,7 @@ function importanceSig(sid) {
     const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
     const s = I && I.subjects && I.subjects[sid];
     if (!s || !s.cards) return '';
-    return 'imp:' + s.n + ':' + s.m;
+    return 'imp:' + s.n + ':' + s.m + (s.inputHash ? ':' + s.inputHash : '');
   } catch (e) { return ''; }
 }
 
@@ -444,15 +444,15 @@ function activeQueueEnsure(sid, t) {
     opt = { v: 1, algo: algo, bySubject: {} };
     activeOptoutSave(opt);
   }
+  const skip = (opt.bySubject && opt.bySubject[sid]) || {};
   if (sub.seeded && normSig(sub.seededSig) === normSig(sig)) {
     // 签名没变也要补齐：达到阈值但缺席的卡（旧版本没覆盖到、或用户移出后又改了阈值）
-    const skip = (opt.bySubject && opt.bySubject[sid]) || {};
     const topped = queueTopUpImportance(st, sid, ids, now, skip);
     if (topped !== st) { activeQueueSave(topped); return topped; }
     if (st !== raw) activeQueueSave(st);
     return st;
   }
-  const next = queueReseedImportance(st, sid, ids, now, sig);
+  const next = queueReseedImportance(st, sid, ids.filter(id => !skip[id]), now, sig);
   activeQueueSave(next);
   return next;
 }
@@ -466,7 +466,10 @@ function activeQueueReseed(sid, t) {
   const st = queueDropSources(raw, sid, DISABLED_SOURCES);
   const sig = seedSigOf(sid, activeCandidateTable(sid));
   if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
+  const opt = activeOptoutRead();
+  const skip = opt.algo === importanceAlgoSig() && opt.bySubject[sid] || {};
+  const ids = queueImportanceIds(sid, importanceThreshold()).filter(id => !skip[id]);
+  const next = queueReseedImportance(st, sid, ids, t || Date.now(), sig);
   activeQueueSave(next);
   return next;
 }

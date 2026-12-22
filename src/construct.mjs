@@ -185,12 +185,22 @@ function advanceCard(state, sid, id, ok, t) {
 }
 
 /** 一次交互后轮转队列：完成的卡出队，未完成的轮到队尾（不同卡之间自然形成间隔）。 */
-function advanceSession(state, sid) {
+function advanceSession(state, sid, prerequisites) {
   const sub = subjectState(state, sid);
   const id = sub.queue[0];
   if (!id) return state;
   const done = cardDone(cardRec(state, sid, id));
   let queue = sub.queue.slice(1);
+  // 仅首次失误时提前一个仍需帮助的直接前置。连续失败恢复轮转，避免反复插队。
+  if (!done && cardRec(state, sid, id).fails === 1 && prerequisites?.length) {
+    const needed = new Set(prerequisites);
+    const i = queue.findIndex(other => {
+      if (!needed.has(other)) return false;
+      const rec = cardRec(state, sid, other);
+      return rec.fails > 0 || (rec.diagnosed !== 'yes' && rec.phase < 4);
+    });
+    if (i > 0) queue.unshift(queue.splice(i, 1)[0]);
+  }
   if (!done) queue = queue.concat([id]);
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
 }
@@ -344,7 +354,7 @@ function completeStep(card, s, peers) {
   });
 }
 
-/** 辨别练习：用同章真正易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
+/** 辨别练习：用已关联的易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
 // 仅从可见卡中选取明确标注的辨析对象，允许跨章。
 function constructPeers(card, cards, relations, eligible) {
   const tags = new Map();

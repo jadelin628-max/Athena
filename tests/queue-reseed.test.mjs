@@ -14,7 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {
-  ACTIVE_KEY, SOURCE_WEIGHT, FOUNDATION_SEED_LIMIT,
+  ACTIVE_KEY, activeOptoutSet, SOURCE_WEIGHT, FOUNDATION_SEED_LIMIT,
   queueIds, queueAdd, queueRemove, queueSubject, activeQueueSort, queueTopUpImportance,
   normSig, queueFoundationCandidates, queueReseedFoundation, queueReseedImportance, queueImportanceIds, queueDropSources,
   activeCandidateTable, activeQueueEnsure, activeQueueReseed,
@@ -342,6 +342,15 @@ test('T237：没有关系精简表的科目也能按重要度表预置队列（�
     const snapshot = mem[ACTIVE_KEY];
     activeQueueEnsure('politics', 2000);
     assert.equal(mem[ACTIVE_KEY], snapshot, '签名一致不重写，不会每次进入都重排');
+    activeOptoutSet('politics','p2',true);
+    const subject = window.IMPORTANCE.subjects.politics;
+    subject.inputHash = 'changed';
+    subject.cards.p1.k = 2;
+    subject.cards.p3.k = 5;
+    assert.deepEqual(queueIds(activeQueueEnsure('politics',3000),'politics'), ['p3']);
+    assert.deepEqual(queueIds(activeQueueReseed('politics',4000),'politics'), ['p3']);
+    activeOptoutSet('politics','p2',false);
+    assert.deepEqual(queueIds(activeQueueReseed('politics',5000),'politics').sort(), ['p2','p3']);
   } finally {
     if (savedWindow === undefined) delete globalThis.window; else globalThis.window = savedWindow;
     if (savedLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = savedLS;

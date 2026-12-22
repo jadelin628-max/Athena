@@ -6,6 +6,7 @@
  *       并定位断点（孤立卡、断裂章、无主干章）。
  *
  * 用法：
+ *   node tools/audit-network.mjs --all --json
  *   node tools/audit-network.mjs math3
  *   node tools/audit-network.mjs math3 --json
  *   node tools/audit-network.mjs stats --samples 8
@@ -17,6 +18,7 @@
  *   · 不修改任何数据，只输出报告；退出码恒为 0（找不到学科时为 1）。
  */
 import fs from 'node:fs';
+import { isPrereqTag, isDiscrimTag } from '../src/relations.mjs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +37,46 @@ function loadSubject(id) {
   vm.createContext(sb);
   vm.runInContext(fs.readFileSync(file, 'utf8'), sb, { filename: id + '.js' });
   return sb.window.SUBJECTS[id] || null;
+}
+
+// 全科审查只提供复核线索。高度连接或章外依赖本身不构成错误。
+function reviewSubject(id) {
+  const subject = loadSubject(id);
+  const active = subject.DATA.filter(c => !c.archived);
+  const neighbors = new Map(active.map(c => [c.id, new Set()]));
+  const prereqs = new Map(active.map(c => [c.id, []]));
+  const peers = new Set();
+  for (const [from, edges] of Object.entries(subject.REL || {})) {
+    if (!neighbors.has(from)) continue;
+    for (const {to, tag} of edges) {
+      if (!neighbors.has(to) || from === to) continue;
+      neighbors.get(from).add(to);
+      neighbors.get(to).add(from);
+      if (isPrereqTag(tag)) prereqs.get(from).push(to);
+      if (isDiscrimTag(tag)) peers.add(from);
+    }
+  }
+  const order = subject.ORDER?.length ? subject.ORDER : Object.keys(subject.CATS || {});
+  const start = (subject.BEGINNER || []).filter(cat => order.includes(cat));
+  const cats = new Set(start.length ? start : order.slice(0, 2));
+  const seed = new Set(active.filter(c => cats.has(c.cat)).map(c => c.id));
+  const outside = [...seed].flatMap(from => prereqs.get(from).filter(to => !seed.has(to)).map(to => ({from,to})));
+  const isolated = active.filter(c => !neighbors.get(c.id).size);
+  const hubs = active.map(c => ({id:c.id, title:c.title, degree:neighbors.get(c.id).size}))
+    .sort((a,b) => b.degree - a.degree);
+  return {id, active:active.length, isolated:isolated.length, comparable:peers.size,
+    withPrereq:active.filter(c => prereqs.get(c.id).length).length,
+    outsideEdges:outside.length, maxDegree:hubs[0]?.degree || 0,
+    samples:{isolated:isolated.slice(0,SAMPLES).map(c => c.id), outside:outside.slice(0,SAMPLES), hubs:hubs.slice(0,SAMPLES)}};
+}
+
+if (args.includes('--all')) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/manifest.json'), 'utf8'));
+  const rows = manifest.subjects.filter(id => !['sishu','wujing','poem'].includes(id)).map(reviewSubject);
+  if (asJson) console.log(JSON.stringify(rows, null, 2));
+  else console.table(rows.map(({samples,...row}) => row));
+  await new Promise(resolve => process.stdout.write("", resolve));
+  process.exit(0);
 }
 
 const M = loadSubject(sid);
@@ -246,6 +288,7 @@ const report = {
 
 if (asJson) {
   console.log(JSON.stringify(report, null, 2));
+  await new Promise(resolve => process.stdout.write("", resolve));
   process.exit(0);
 }
 

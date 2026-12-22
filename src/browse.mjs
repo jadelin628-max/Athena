@@ -823,7 +823,7 @@
     const cur = constructCurrent();
     if (!cur.f) return;
     let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now());
-    st = advanceSession(st, cur.sid);
+    st = advanceSession(st, cur.sid, ok ? [] : prereqOf(cur.id, id => REL[id] || []));
     constructSave(st);
     constructClearTransient();
     renderApp();

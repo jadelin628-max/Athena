@@ -323,3 +323,16 @@ test('建构辨别优先跨章对比，跳过隐藏对象和前置边，无配�
   assert.deepEqual(peers(3),[cards[2]]);
   assert.deepEqual(peers(2),[]);
 });
+
+test('建构首次失败只提前队内薄弱的前置，不重复插队、不改变原阶段记录', () => {
+  const initial = ensureSession(constructStateEmpty(),'s',['a','b','c','d'],1);
+  const known = updateCard(initial,'s','c',{diagnosed:'yes',phase:1});
+  const failed = advanceCard(known,'s','a',false,2);
+  const next = advanceSession(failed,'s',['hidden','c','d']);
+  assert.deepEqual(subjectState(next,'s').queue,['d','b','c','a']);
+  assert.deepEqual(cardRec(next,'s','d'),cardRec(initial,'s','d'));
+  assert.deepEqual(subjectState(failed,'s').queue,['a','b','c','d']);
+  for (const st of [advanceCard(failed,'s','a',false,3),advanceCard(known,'s','a',true,4)]) {
+    assert.deepEqual(subjectState(advanceSession(st,'s',['d']),'s').queue,['b','c','d','a']);
+  }
+});

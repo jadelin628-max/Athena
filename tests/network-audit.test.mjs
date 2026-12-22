@@ -6,6 +6,24 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const root = new URL('../', import.meta.url);
+
+test('财经关系不能由章节邻接或标题片段生成，专写的推演须关联有效正文',()=>{
+  for(const id of JSON.parse(read('content/manifest.json')).subjects){
+    const s=JSON.parse(read('content/subjects/'+id+'.json'));
+    const active=new Set(s.DATA.filter(c=>!c.archived).map(c=>c.id));
+    for (const [key,g] of Object.entries(s.GUIDED || {})) {
+      assert.ok(active.has(key) && g.ask && g.check && g.steps.length>=2,id+'/'+key);
+      assert.ok(g.steps.every(row=>row.length===2 && row.every(x=>x.trim())));
+    }
+    if (!['mon','fsa','acct','inv','corp'].includes(id)) continue;
+    const linked=new Set();
+    for (const [key,edges] of Object.entries(s.REL)) for (const e of edges) {
+      assert.doesNotMatch(e.src || '',/^(same-cat|title-substr|meta-in-title):/,id+'/'+key);
+      if (active.has(key) && active.has(e.to)) { linked.add(key); linked.add(e.to); }
+    }
+    for(const key of active) assert.ok(linked.has(key),id+'/'+key);
+  }
+});
 const read = path => readFileSync(new URL(path, root), 'utf8');
 
 test('各科重要度按唯一邻居计数，零次考频不得获得考频分', () => {

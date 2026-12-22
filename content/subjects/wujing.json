@@ -74990,5 +74990,25 @@
     "cq",
     "zhuan"
   ],
-  "SOURCE_NOTICE": "新增《周易》《尚书》《礼记》《春秋经》《左传》原文来自中文维基文库各页贡献者，CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/），经去注及拆分；《诗经》来自 chinese-poetry，MIT。固定版本与修改见 content/classics-sources.json 和 content/licenses/README.md。 学习文本经 OpenCC t2s 转为简体，保留部分古字和专名。"
+  "SOURCE_NOTICE": "新增《周易》《尚书》《礼记》《春秋经》《左传》原文来自中文维基文库各页贡献者，CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/），经去注及拆分；《诗经》来自 chinese-poetry，MIT。固定版本与修改见 content/classics-sources.json 和 content/licenses/README.md。 学习文本经 OpenCC t2s 转为简体，保留部分古字和专名。",
+  "GUIDED": {
+    "wjshi001": {
+      "ask": "《关雎》反复写荇菜，三处用字怎样与人物活动相照应？",
+      "check": "三处依次用流、采、芼，下文分别写求、友、乐。中间插入求而不得与辗转反侧。",
+      "steps": [
+        [
+          "标出复沓",
+          "三次“参差荇菜”形成平行位置，先把相同的句式对齐。"
+        ],
+        [
+          "对照变字",
+          "“左右”后依次是流、采、芼。与之相对的句子从“寤寐求之”变为“琴瑟友之”“钟鼓乐之”。"
+        ],
+        [
+          "定位插段",
+          "第一处求之之后还有“求之不得”一段。它打断平行结构，使追求中的难眠成为独立层次。"
+        ]
+      ]
+    }
+  }
 }

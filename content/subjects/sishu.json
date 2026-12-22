@@ -15733,5 +15733,25 @@
     "ly",
     "mz"
   ],
-  "SOURCE_NOTICE": "四书古本及《中庸》《论语》《孟子》来自 chinese-poetry/chinese-poetry，MIT，Copyright 2016 JackeyGao；朱熹《格物补传》来自中文维基文库，CC BY-SA 4.0。底本、处理及许可见 content/classics-sources.json 和 content/licenses/README.md。 学习文本经 OpenCC t2s 转为简体，保留部分古字和专名。"
+  "SOURCE_NOTICE": "四书古本及《中庸》《论语》《孟子》来自 chinese-poetry/chinese-poetry，MIT，Copyright 2016 JackeyGao；朱熹《格物补传》来自中文维基文库，CC BY-SA 4.0。底本、处理及许可见 content/classics-sources.json 和 content/licenses/README.md。 学习文本经 OpenCC t2s 转为简体，保留部分古字和专名。",
+  "GUIDED": {
+    "ssdx001": {
+      "ask": "“知止”如何连接开头的目标与结尾的先后？",
+      "check": "开头提出所止的目标。中段由知止过渡到定、静、安、虑、得，末段以本末先后概括组织次序。",
+      "steps": [
+        [
+          "找重复字",
+          "开头的“止于至善”提出目标。下句以“知止”接回这个目标，话题转向如何抵达。"
+        ],
+        [
+          "辨认连锁",
+          "从定到静、安、虑、得，前句的结果又成为后句的起点。默写时特别核对“有定”和此后的“能”字。"
+        ],
+        [
+          "回读收束",
+          "末尾以本末、终始两对词引出先后。复述时把目标、过程和总结分开，再核对原文。"
+        ]
+      ]
+    }
+  }
 }

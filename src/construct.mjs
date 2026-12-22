@@ -5,11 +5,11 @@
  *   - 科目级开关：bySubject[sid].mode = 'construct' | 'retrieval'，只落本地，按科目独立。
  *   - 并列两套会话：建构会话自带 seed / queue / 每卡阶段状态，不复用也不改提取会话的
  *     deck / pos / frontier；切回提取时原有队列与进度原样保留（不在现有队列上加 flag）。
- *   - 六阶段阶梯：0 前置诊断 → 1 工作样例（外显每步理由）→ 2 自我解释（具体提示 +
+ *   - 六阶段阶梯：0 前置诊断 → 1 研读（外显每步理由）→ 2 自我解释（具体提示 +
  *     外显回答 + 参考反馈）→ 3 补全式提取（只写一个关键步骤）→ 4 辨别练习（A 还是 B）
  *     → 5 独立提取。毕业条件①要求前置集 100% 走完阶段 1–5，故诊断不跳过任何阶段，
  *     只记录自评并把「自评能说清」的卡轮到队尾，让真正不会的先练。
- *   - 连续失败退回：失败累计到 FAIL_LIMIT 时回到工作样例并标记「建构中」，不计掌握度。
+ *   - 连续失败退回：失败累计到 FAIL_LIMIT 时回到研读并标记「建构中」，不计掌握度。
  *   - 毕业（可回退、不自动跳）：① 前置集 100% 走完 1–5；② 每卡阶段 4/5 连续
  *     INDEPENDENT_TARGET 次独立成功；③ 用户显式确认。
  *   - 数据迁移（关键）：建构期过程状态**不可换算为 FSRS 初始 stability**，也不做
@@ -25,7 +25,7 @@
 const CONSTRUCT_KEY = 'athena_construct_v1';
 const INDEPENDENT_TARGET = 2;   // 阶段 5 连续独立成功次数 N
 const FAIL_LIMIT = 3;           // 连续失败退回阈值
-const PHASE_LABELS = ['前置诊断', '工作样例', '自我解释', '补全式提取', '辨别练习', '独立提取'];
+const PHASE_LABELS = ['前置诊断', '知识研读', '自我解释', '补全式提取', '辨别练习', '独立提取'];
 const STAGE_KEYS = ['1', '2', '3', '4', '5']; // 毕业条件①所说的「阶段 1–5」
 
 // ---------------- 纯状态 ----------------
@@ -153,7 +153,7 @@ function diagnoseCard(state, sid, id, knows, t) {
 /**
  * 一次阶段判定。ok=true 走完本阶段并前进一步；阶段 5 连续成功累计 streak，
  * 未达 N 时仍停在阶段 5，靠轮转队列在不同卡之间形成间隔（避免集中练习）。
- * ok=false 清 streak，退回补全式 / 工作样例；连续失败到阈值标记「建构中」。
+ * ok=false 清 streak，退回补全式 / 研读；连续失败到阈值标记「建构中」。
  */
 function advanceCard(state, sid, id, ok, t, gap) {
   const rec = cardRec(state, sid, id);
@@ -188,11 +188,19 @@ function advanceCard(state, sid, id, ok, t, gap) {
 }
 
 /** 一次交互后轮转队列：完成的卡出队，未完成的轮到队尾（不同卡之间自然形成间隔）。 */
+function focusChapter(state, sid, chapter, byId) {
+  const sub = subjectState(state,sid);
+  const selected = [], rest = [];
+  for (const id of sub.queue) (byId.get(id) === chapter ? selected : rest).push(id);
+  if (!selected.length) return state;
+  return updateSubject(state,sid,{queue:selected.concat(rest)});
+}
+
 function advanceSession(state, sid, prerequisites, prereqsFor) {
   const sub = subjectState(state, sid);
   const id = sub.queue[0];
   if (!id) return state;
-  const done = cardDone(cardRec(state, sid, id));
+  const done = cardDone(sub.cards[id]);
   let queue = sub.queue.slice(1);
   // 首次失败优先补缺；正常轮转遇到新概念时，先安排尚未准备好的直接前置。
   // 只移动队内一张，不递归、不让刚练过的卡立即重现。
@@ -216,7 +224,7 @@ function advanceSession(state, sid, prerequisites, prereqsFor) {
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
 }
 
-// 只在未完成的起步章队列内寻找可先练的基础。遇完成节点或章外节点即停止。
+// 只在未完成的学科队列内寻找可先练的基础。遇完成节点或章外节点即停止。
 function constructRoute(sub, id, rel) {
   if (sub.mode !== 'construct') return null;
   const seed = new Set(sub.seed);
@@ -252,7 +260,7 @@ function prioritizeConstruct(state, sid, id, expected, rel) {
 function progressOf(state, sid) {
   const sub = subjectState(state, sid);
   const total = sub.seed.length;
-  const done = sub.seed.filter(function (id) { return cardDone(cardRec(state, sid, id)); }).length;
+  const done = sub.seed.filter(function (id) { return cardDone(sub.cards[id]); }).length;
   return {
     total: total,
     done: done,
@@ -266,7 +274,7 @@ function progressOf(state, sid) {
 function graduateEligible(state, sid) {
   const sub = subjectState(state, sid);
   if (!sub.seed.length || sub.queue.length) return false;
-  return sub.seed.every(function (id) { return cardDone(cardRec(state, sid, id)); });
+  return sub.seed.every(function (id) { return cardDone(sub.cards[id]); });
 }
 
 /**
@@ -279,7 +287,7 @@ function graduate(state, sid, t) {
   const cards = Object.assign({}, sub.cards);
   const at = Number(t) || 0;
   sub.seed.forEach(function (id) {
-    const r = cardRec(state, sid, id);
+    const r = sub.cards[id];
     if (!r.constructedAt) cards[id] = Object.assign({}, r, { constructedAt: at });
   });
   return updateSubject(state, sid, {
@@ -309,7 +317,7 @@ function cSplitText(text) {
   const raw = String(text == null ? '' : text);
   if (!raw.trim()) return [];
   const math = [];
-  const guarded = raw.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*/g, function (m) {
+  const guarded = raw.replace(/~~~[\s\S]*?~~~|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*/g, function (m) {
     math.push(m);
     return '\u0001' + (math.length - 1) + '\u0001';
   });
@@ -323,25 +331,15 @@ function cSplitText(text) {
   return out;
 }
 
-/** 工作样例：把 back 按句读拆成步骤，每一步都写明「为什么」。缺正文就如实没有步骤。 */
+/** 补全练习按句读拆分正文。缺正文就如实没有步骤。 */
 function workedSteps(card, s) {
-  const WHY = {
-    '条件': '先看清结论成立要满足什么条件；条件不满足，后面就不能直接搬用。',
-    '触发': '题面里出现什么信号才该想到它——练的是认得出，不是背得下。',
-    '易混': '把最容易混的、或不能直接套用的情形摆在旁边，才知道本题该选哪一个。',
-    '边界': '越过这条边界结论就不成立，先划清范围再往下用。',
-    '口诀': '口诀是压缩过的记忆线索，把它展开成对应步骤才算真懂。',
-    '步骤': '解题时先做哪一步、再做哪一步，把动作顺序说清楚。',
-    '结论': '先把最终结论说清楚，后面每一步都在解释它为什么成立。'
-  };
   return cSplitText(card && card.back).map(function (text, i) {
     const isMath = text.indexOf('$$') === 0;
     const m = /^\s*([^：:]{1,6})[：:]/.exec(text.replace(/\*\*/g, ''));
     const label = m ? m[1] : (isMath && i === 0 ? '结论' : ('第 ' + (i + 1) + ' 步'));
     return {
       label: label,
-      text: text,
-      reason: WHY[label] || '把这一句和前后连起来，想清楚「由什么推出什么」；能说出理由才算读懂。'
+      text: text
     };
   });
 }
@@ -358,7 +356,7 @@ function explainStep(card, s) {
   };
 }
 
-/** 补全式提取：把工作样例里的一步挖空，只写出这一个关键步骤，再显示这一步自检。 */
+/** 补全式提取：把研读里的一步挖空，只写出这一个关键步骤，再显示这一步自检。 */
 function completeStep(card, s, peers) {
   const steps = workedSteps(card, s);
   const base = {
@@ -442,11 +440,11 @@ function constructStep(card, s, peers, phase, ctx) {
       kind: 'diagnose',
       prompt: '现在能独立说清这个知识点吗？',
       steps: [], maskAt: -1, choices: null, correct: -1, reference: '', reveal: '',
-      reason: '诊断只记自评并决定先练哪张，不会跳过任何建构阶段（毕业条件①）。'
+      reason: ''
     };
   } else if (p === 1) {
     out = Object.assign({ kind: 'worked', prompt: card.front || safeTitle(card), steps: workedSteps(card), maskAt: -1, choices: null, correct: -1, reference: '', reveal: '' },
-      { reason: '工作样例只要求读懂，不要求回忆；读完再进入自我解释。' });
+      { reason: '' });
   } else if (p === 2) {
     const e = explainStep(card);
     out = Object.assign({ kind: 'explain', steps: [], maskAt: -1, choices: null, correct: -1, reveal: '' }, e,
@@ -493,7 +491,7 @@ export {
   CONSTRUCT_KEY, INDEPENDENT_TARGET, FAIL_LIMIT, PHASE_LABELS, STAGE_KEYS,
   constructStateEmpty, subjectState, updateSubject, newCardRec, cardRec, updateCard,
   cardDone, modeOf, constructModeOn, setMode, ensureSession, diagnoseCard,
-  advanceCard, advanceSession, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
+  advanceCard, advanceSession, focusChapter, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
   workedSteps, explainStep, completeStep, constructPeers, discriminateStep, independentStep, constructStep,
   constructRead, constructSave, constructModeFor, constructEnsure
 };

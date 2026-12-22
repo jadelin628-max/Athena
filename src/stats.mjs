@@ -248,7 +248,7 @@
     return box;
   }
 
-  // 学习日历热力图：按当期（近 16 周）最大日学习量等比四分档，保证最高日始终最深色
+  // 学习日历热力图：按当期（近 8 或 26 周）最大日学习量等比四分档，保证最高日始终最深色
   function heatLevel(cnt, maxCnt) {
     if (cnt <= 0 || maxCnt <= 0) return 0;
     return Math.min(4, Math.max(1, Math.ceil(cnt * 4 / maxCnt)));
@@ -303,7 +303,7 @@
     for (const [value,text] of options) {
       const o = el('option','',text); o.value=value; order.appendChild(o);
     }
-    head.append(el('strong','',sub ? '起步章完成度' : '章节掌握度'),order);
+    head.append(el('strong','',sub ? '分章完成度' : '章节掌握度'),order);
     const list = el('div','chapter-list');
     const more = el('button','net-btn');
     const rows = Array.from(groups.values(),g=>({...g,pct:Math.round((sub ? 100 : 1)*g.sum/Math.max(1,g.weight))}));
@@ -366,7 +366,7 @@
     };
     const ov = el('div', 'stat-overview');
     if (isConstruct) {
-      ov.appendChild(kpi('起步章已走完', prog.done + '/' + prog.total));
+      ov.appendChild(kpi('全科已完成', prog.done + '/' + prog.total));
       ov.appendChild(kpi('建构完成度', prog.pct + '%'));
       ov.appendChild(kpi('本轮剩余', prog.remaining + ' 张'));
       ov.appendChild(kpi('当前轮次', '第 ' + prog.pass + ' 轮'));
@@ -398,8 +398,6 @@
     const wrap = el('div', 'principles-wrap stats-view');
     wrap.appendChild(el('h2', 'workspace-title', '学习统计'));
 
-    const s = stats();
-    const sc = stateCounts();
 
     // —— 学习路径总览（T189 第 5 条：先讲清当前口径，再看下面的 FSRS 数字）——
     wrap.appendChild(el('h3', null, '学习路径'));
@@ -464,69 +462,52 @@
       if (cnt > heatMax) heatMax = cnt;
       if (cnt > 0) { activeDays++; totalCards += cnt; if (cnt > peak) peak = cnt; }
     }
-    const expandRow = el('div', 'heat-expand-row');
-    expandRow.appendChild(el('span', 'muted', heatWeeksExpanded
-      ? '完整视图 · 近 ' + weeks + ' 周'
-      : '预览 · 近 ' + weeks + ' 周（可展开更完整）'));
-    const expandBtn = el('button', 'btn small heat-expand-btn', heatWeeksExpanded ? '收起' : '展开完整日历');
-    expandBtn.addEventListener('click', function () {
-      heatWeeksExpanded = !heatWeeksExpanded;
-      renderApp();
-    });
+    const calendar = el('div','stat-card activity-calendar');
+    const expandRow = el('div','week-head');
+    expandRow.appendChild(el('strong','',heatDays[0].key+' — '+heatDays[total-1].key));
+    const expandBtn = el('button','btn small heat-expand-btn',heatWeeksExpanded ? '近 8 周' : '近 26 周');
+    expandBtn.onclick = () => { heatWeeksExpanded = !heatWeeksExpanded; heatSel = null; renderApp(); };
     expandRow.appendChild(expandBtn);
-    wrap.appendChild(expandRow);
-
-    const grid = el('div', 'heatmap-grid' + (heatWeeksExpanded ? ' expanded' : ' compact'));
-    grid.style.gridTemplateColumns = 'repeat(' + weeks + ', 12px)';
-    heatDays.forEach(function (item) {
-      const cell = el('div', 'heat-cell');
-      cell.title = item.key + '：' + item.cnt + ' 张' + (item.cnt > 0 ? '（点击查看当日明细）' : '');
-      cell.classList.add('l' + heatLevel(item.cnt, heatMax));
-      if (item.cnt > 0) {
-        cell.classList.add('clickable');
-        cell.setAttribute('data-action', 'heatdate');
-        cell.setAttribute('data-arg', item.key);
-      }
-      if (heatSel === item.key) cell.classList.add('sel');
+    calendar.appendChild(expandRow);
+    const summary = el('div','calendar-summary');
+    for (const [label,value] of [['活跃天数',activeDays],['评分次数',totalCards],['单日峰值',peak]]) {
+      const metric = el('div');
+      metric.append(el('small','',label),el('strong','',String(value)));
+      summary.appendChild(metric);
+    }
+    calendar.appendChild(summary);
+    const grid = el('div','activity-days');
+    grid.appendChild(el('span','','周起始'));
+    for (let i=0;i<7;i++) grid.appendChild(el('span','','日一二三四五六'[(start.getDay()+i)%7]));
+    heatDays.forEach(({key,cnt},index)=>{
+      if (!(index%7)) grid.appendChild(el('span','calendar-week',key.slice(5).replace('-','/')));
+      const cell = el('button','activity-day intensity-'+heatLevel(cnt,heatMax),String(Number(key.slice(-2))));
+      cell.title = key+' · '+cnt+' 次评分';
+      cell.setAttribute('aria-label',cell.title);
+      if (index===total-1) cell.setAttribute('aria-current','date');
+      cell.setAttribute('aria-pressed',String(key===heatSel));
+      cell.disabled = !cnt;
+      if (cnt) { cell.dataset.action='heatdate'; cell.dataset.arg=key; }
       grid.appendChild(cell);
     });
-    const hb = el('div', 'stat-card'); hb.appendChild(grid);
-    const legend = el('div', 'heat-legend');
-    legend.appendChild(el('span', 'heat-legend-label', '图例 · 张/日'));
-    if (heatMax <= 0) {
-      legend.appendChild(el('span', 'heat-legend-item', '□ 0'));
-    } else {
-      legend.appendChild(el('span', 'heat-legend-end', '少'));
-      for (let lv = 0; lv <= 4; lv++) {
-        const txt = lv === 0 ? '0' : heatRangeText(lv, heatMax);
-        if (txt == null) continue;
-        const item = el('span', 'heat-legend-item');
-        item.appendChild(el('span', 'heat-cell heat-swatch l' + lv));
-        item.appendChild(el('span', null, txt));
-        legend.appendChild(item);
-      }
-      legend.appendChild(el('span', 'heat-legend-end', '多'));
+    calendar.appendChild(grid);
+    const legend = el('div','activity-key');
+    legend.appendChild(el('span','','评分次数'));
+    for (let lv=0;lv<=4;lv++) {
+      const txt = heatRangeText(lv,heatMax);
+      if (txt==null) continue;
+      const pair = el('span');
+      pair.append(el('i','intensity-'+lv),document.createTextNode(txt));
+      legend.appendChild(pair);
     }
-    hb.appendChild(legend);
-    if (heatWeeksExpanded) {
-      const sum = el('div', 'heat-summary');
-      sum.appendChild(el('span', null, '有记录'));
-      sum.appendChild(el('b', null, activeDays + ' 天'));
-      sum.appendChild(el('span', null, '· 窗口内合计'));
-      sum.appendChild(el('b', null, totalCards + ' 张'));
-      sum.appendChild(el('span', null, '· 日均有记录日'));
-      sum.appendChild(el('b', null, activeDays ? Math.round(totalCards / activeDays) + ' 张' : '—'));
-      sum.appendChild(el('span', null, '· 峰值日'));
-      sum.appendChild(el('b', null, peak + ' 张'));
-      hb.appendChild(sum);
-    }
-    wrap.appendChild(hb);
+    calendar.appendChild(legend);
+    wrap.appendChild(calendar);
 
-    if (heatSel) {
+    if (heatSel && heatDays.some(item=>item.key===heatSel)) {
       const selCnt = daily[heatSel] || 0;
       const det = el('div', 'stat-card heat-detail');
       const dhead = el('div', 'heat-detail-head');
-      dhead.appendChild(el('strong', null, heatSel + ' · 共复习 ' + selCnt + ' 张'));
+      dhead.appendChild(el('strong', null, heatSel + ' · 评分 ' + selCnt + ' 次'));
       const dclose = el('button', 'btn small', '关闭');
       dclose.setAttribute('data-action', 'heatclose');
       dhead.appendChild(dclose);
@@ -545,50 +526,16 @@
         });
         det.appendChild(list);
       } else {
-        det.appendChild(el('p', 'muted', '当天复习 ' + selCnt + ' 张。单卡明细从本次更新后开始记录，历史日期的明细暂未保留。'));
+        det.appendChild(el('p', 'muted', '当天暂无单卡明细'));
       }
-      wrap.appendChild(det);
+      calendar.insertBefore(det,grid);
     }
-
-    // —— 记忆状态分布 ——
-    wrap.appendChild(el('h3', null, '记忆状态分布（共 ' + s.total + ' 张 · 平均掌握 ' + s.avg + '% · 按重要度加权）'));
-    const sd = el('div', 'stat-card');
-    [['新卡', sc.fresh], ['学习中', sc.learn], ['复习中', sc.review], ['已毕业', sc.grad]].forEach(function (p) {
-      const row = el('div', 'cat-bar-row');
-      row.appendChild(el('span', 'cat-bar-name', p[0]));
-      const bar = el('div', 'cat-bar');
-      const fill = el('div', 'cat-bar-fill');
-      fill.style.width = s.total ? Math.round(p[1] / s.total * 100) + '%' : '0%';
-      fill.style.background = p[0] === '已毕业' ? '#2A75C0' : (p[0] === '学习中' ? '#76AFE8' : '#B5D4F4');
-      bar.appendChild(fill);
-      row.appendChild(bar);
-      row.appendChild(el('span', 'cat-bar-val', p[1] + ' 张'));
-      sd.appendChild(row);
-    });
-    wrap.appendChild(sd);
-
-    wrap.appendChild(el('h3', null, '各分类掌握度'));
-    const cc = el('div', 'stat-card');
-    catOrder().forEach(function (c) {
-      const avg = categoryAvg(c);
-      const row = el('div', 'cat-bar-row');
-      row.appendChild(el('span', 'cat-bar-name', CATS[c]));
-      const bar = el('div', 'cat-bar');
-      const fill = el('div', 'cat-bar-fill');
-      fill.style.width = avg + '%';
-      fill.style.background = masteryColor(avg);
-      bar.appendChild(fill);
-      row.appendChild(bar);
-      row.appendChild(el('span', 'cat-bar-val', avg + '%'));
-      cc.appendChild(row);
-    });
-    wrap.appendChild(cc);
 
     const sections = [
       ['overview', '概览'], ['quiz', '自测'], ['forecast', '预测'],
-      ['trend', '趋势'], ['calendar', '日历'], ['distribution', '分布']
+      ['trend', '趋势'], ['calendar', '日历']
     ];
-    const topicMap = { overview:'help-path', quiz:'m-quiz', forecast:'help-forecast', trend:'m-stats', calendar:'m-stats', distribution:'m-stats' };
+    const topicMap = { overview:'help-path', quiz:'m-quiz', forecast:'help-forecast', trend:'m-stats', calendar:'m-stats' };
     const sectionMap = {};
     sections.forEach(function (pair) { const part=el('section','stats-section'); part.id='stats-section-'+pair[0]; part.setAttribute('role','tabpanel'); sectionMap[pair[0]]=part; });
     let group = 'overview';
@@ -600,8 +547,7 @@
         else if (title.indexOf('未来负载') === 0) group = 'forecast';
         else if (title.indexOf('记忆趋势') === 0) group = 'trend';
         else if (title.indexOf('学习日历') === 0) group = 'calendar';
-        else if (title.indexOf('记忆状态') === 0) group = 'distribution';
-        const summary = group === 'calendar' ? '颜色深浅表示学习张数；点击有记录的日期可查看明细。'
+        const summary = group === 'calendar' ? '颜色深浅表示评分次数；点击有记录的日期可查看明细。'
           : group === 'trend' ? '每天打开应用时记录一次指标；积累数据后显示趋势。'
           : title.indexOf('学习报告') === 0 ? '前台时长统计页面可见时间，较早记录可能不完整。' : null;
         child.appendChild(contextHelp(title.indexOf('学习报告') === 0 ? 'm-stats' : topicMap[group], summary));

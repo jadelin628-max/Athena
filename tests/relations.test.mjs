@@ -357,7 +357,7 @@ test('全库：迁移边逐字存 note；2 空科新边带可溯源 src', () => 
       }
       if (EMPTY_REL.includes(sid)) {
         assert.ok(e.src, sid + ' 的每条边都必须有 src 依据');
-        assert.match(e.src, /^(same-cat|title-substr|meta-prefix|meta-in-title|manual:|mirror)/);
+        assert.match(e.src, /^manual:/);
       }
     }));
   });
@@ -384,7 +384,7 @@ test('2 空科前置边：方向为后继→前置、src 可溯源、零成环',
     Object.keys(sub.REL).forEach((from) => {
       sub.REL[from].forEach((e) => {
         if (e.tag !== '前置') return;
-        assert.match(e.src, /^meta-(prefix-strict|in-title):/, sid + ' 前置边必须有 META 短语依据');
+        assert.match(e.src, /^manual:前置·.+/, sid + ' 前置边必须标明审订的知识依据');
         assert.notEqual(e.to, from);
         assert.ok(ids.includes(e.to));
       });

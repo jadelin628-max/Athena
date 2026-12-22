@@ -241,7 +241,8 @@ test('诗词替换保留旧记录对应卡，活动卡的标题和提示符合�
   assert.match(byId.pf55.back, /雄兔/);
   assert.match(byId.pf94.back, /江州司馬青衫濕/);
   assert.match(byId.pf197.back, /世人苦被明日累/);
-  assert.equal(active.filter(c => c.id.startsWith('pa')).length, 28);
+  assert.deepEqual(active.filter(c=>c.id.startsWith('pa')).map(c=>c.id).sort(),
+    source.poems.filter(p=>p.card.startsWith('pa')).map(p=>p.card).sort());
 });
 
 test('旧诗自动对照记录固定来源，并随正文变化要求复核', () => {

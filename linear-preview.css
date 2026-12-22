@@ -1050,3 +1050,43 @@ body.net-fauxfull .network-view .net-stage { min-height:0; }
   body:not(.net-fauxfull) .network-view:has(> .study-route):not(:fullscreen) .atlas-workspace { height:max(320px,calc(100dvh - 540px)); }
   body:not(.net-fauxfull) .network-view:not(:fullscreen):not(:has(> .study-route)) .atlas-workspace { height:max(320px,calc(100dvh - 430px)); }
 }
+
+/* 章节与研读 */
+.course-picker { display:grid; min-width:0; gap:6px; margin-top:14px; font-size:12px; color:var(--text-muted); }
+.chapter-picker { box-sizing:border-box; width:100%; min-width:0; max-width:100%; padding:9px; min-height:42px; font-size:14px; color:var(--text); background:var(--surface-panel); border:1px solid var(--border); border-radius:10px; }
+.builder-rail,.builder-heading { min-width:0; }
+.guided-reasoning { list-style:none; margin:0; padding:0; counter-reset:proof; }
+.guided-reasoning li { padding:0 0 18px 34px; position:relative; line-height:1.7; }
+.guided-reasoning li::before { counter-increment:proof; content:counter(proof); position:absolute; left:0; top:2px; color:var(--accent); background:var(--accent-weak); width:24px; line-height:24px; border-radius:50%; text-align:center; font-weight:650; font-size:12px; }
+.guided-reasoning strong { color:var(--accent); font-size:14px; }
+.network-view .net-title { display:flex; align-items:center; gap:8px; }
+/* 学习日历，滚动周从窗口首日开始 */
+html[data-ui="linear"] .stats-view { gap:0; }
+.stats-view .statistics-tabs { margin:10px 0; grid-template-columns:repeat(5,minmax(0,1fr)); }
+.stats-view .stats-section > h3:first-child { margin-top:8px; }
+.activity-calendar { container-type:inline-size; font-variant-numeric:tabular-nums; }
+.activity-calendar .week-head { font-size:13px; flex-wrap:wrap; }
+.calendar-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px 0 18px; gap:6px; }
+.calendar-summary div { padding:12px; background:var(--bg-sunken); border-radius:10px; display:grid; gap:3px; }
+.calendar-summary strong { font-size:20px; }
+.calendar-summary small,.activity-key,.activity-days span { font-size:12px; color:var(--text-muted); }
+.activity-days { display:grid; grid-template-columns:minmax(42px,1fr) repeat(7,minmax(0,1.55fr)); gap:clamp(3px,1cqw,9px); align-items:center; text-align:center; }
+.activity-days span { font-size:11px; }
+.activity-calendar .activity-day { min-width:0; padding:0; border:none; border-radius:8px; min-height:clamp(30px,8cqw,44px); font-size:13px; font-weight:550; font-family:inherit; }
+.activity-calendar .activity-day:disabled { opacity:1; color:var(--text-muted); cursor:default; }
+.activity-calendar :is(.activity-day[aria-current],.activity-day:hover:enabled) { box-shadow:inset 0 0 0 2px var(--accent); }
+.activity-calendar .activity-day[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:2px; }
+.activity-calendar .intensity-0 { background:var(--bg-sunken); }
+.activity-calendar .intensity-1 { background:color-mix(in srgb,var(--accent) 16%,var(--surface-panel)); color:var(--text); }
+.activity-calendar .intensity-2 { background:color-mix(in srgb,var(--accent) 32%,var(--surface-panel)); color:var(--text); }
+.activity-calendar .intensity-3 { background:#6171c7; color:white; }
+.activity-calendar .intensity-4 { background:#3949ac; color:white; }
+.activity-key,.activity-key span { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.activity-key { margin-top:15px; gap:12px; }
+.activity-key i { width:14px; height:14px; border-radius:4px; }
+@media(max-width:760px) {
+  .chapter-picker { font-size:16px; }
+  .calendar-summary div { padding:9px 6px; }
+  .calendar-summary small { font-size:11px; }
+  .activity-calendar .activity-day { font-size:12px; border-radius:6px; }
+}

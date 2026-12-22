@@ -876,6 +876,20 @@
       "title": "用风险贡献检验预算",
       "front": "主动权重不变，原先分配的风险预算为什么仍可能超标？",
       "back": "波动率和相关性会随市场变化。用更新后的协方差矩阵重新计算总跟踪误差和各组分量贡献，按相同年化口径对照限额。\n区分总风险上升和组间占比漂移。若考虑交易调整，要用调整后的完整组合重算，避免孤立削减权重。"
+    },
+    {
+      "id": "iv5a",
+      "cat": "pe",
+      "title": "策略筛选中的多重尝试",
+      "front": "从大量历史回测中挑出表现最佳的规则，为什么其样本内业绩通常过于乐观？",
+      "back": "每个历史估计都含有随机误差。按估计结果选最大值，也倾向于选中恰好受益于噪声的方案。即使各候选没有真实优势，也可能出现显著赢家。\n记录候选数和选择过程，按时间保留未参与筛选的检验区间。反复根据该区间改规则也会破坏独立性。"
+    },
+    {
+      "id": "iv5b",
+      "cat": "pe",
+      "title": "滚动回测的可用信息时点",
+      "front": "用财务指标按月重建组合时，怎样处理报告期和披露日的错位？",
+      "back": "每次调仓只使用决策时点已公开的版本，区分报表截止日、实际发布时间与最早可交易时刻。追溯重述的数据只能在重述公开后使用。\n同步还原当时的可投资范围和已退出的证券，再计入换手与交易成本。"
     }
   ],
   "META": {
@@ -1374,27 +1388,18 @@
     "ivx051": [
       3,
       "用风险贡献检验预算"
+    ],
+    "iv5a": [
+      3,
+      "策略筛选中的多重尝试"
+    ],
+    "iv5b": [
+      3,
+      "滚动回测的可用信息时点"
     ]
   },
   "REL": {
-    "mk01": [
-      {
-        "to": "mk02",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      }
-    ],
     "mk02": [
-      {
-        "to": "mk01",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk03",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
       {
         "to": "mk01",
         "tag": "前置",
@@ -1403,32 +1408,12 @@
     ],
     "mk03": [
       {
-        "to": "mk02",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk04",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
         "to": "mk01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "mk04": [
-      {
-        "to": "mk03",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk05",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
       {
         "to": "mk01",
         "tag": "前置",
@@ -1437,16 +1422,6 @@
     ],
     "mk05": [
       {
-        "to": "mk04",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk06",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
         "to": "mk07",
         "tag": "前置",
         "src": "T217"
@@ -1454,66 +1429,23 @@
     ],
     "mk06": [
       {
-        "to": "mk05",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk07",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
         "to": "mk01",
-        "tag": "前置",
-        "src": "T217"
-      }
-    ],
-    "mk07": [
-      {
-        "to": "mk06",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk08",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk08",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "mk08": [
       {
-        "to": "mk07",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk09",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
         "to": "mk01",
         "tag": "前置",
         "src": "T217"
+      },
+      {
+        "to": "mk07",
+        "tag": "对比"
       }
     ],
     "mk09": [
-      {
-        "to": "mk08",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
-      {
-        "to": "mk10",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
       {
         "to": "mk06",
         "tag": "前置",
@@ -1521,11 +1453,6 @@
       }
     ],
     "mk10": [
-      {
-        "to": "mk09",
-        "tag": "同类",
-        "src": "same-cat:mk:adjacent"
-      },
       {
         "to": "mk07",
         "tag": "前置",
@@ -1539,32 +1466,12 @@
     ],
     "pt01": [
       {
-        "to": "pt02",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
         "to": "mk01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pt02": [
-      {
-        "to": "pt01",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt03",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt08",
-        "tag": "同类",
-        "src": "title-substr:分散化"
-      },
       {
         "to": "pt01",
         "tag": "前置",
@@ -1574,31 +1481,11 @@
     "pt03": [
       {
         "to": "pt02",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt04",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt02",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pt04": [
-      {
-        "to": "pt03",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt05",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
       {
         "to": "pt03",
         "tag": "前置",
@@ -1607,37 +1494,12 @@
     ],
     "pt05": [
       {
-        "to": "pt04",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt06",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
         "to": "pt03",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pt06": [
-      {
-        "to": "pt05",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt07",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt07",
-        "tag": "前置",
-        "src": "meta-in-title:下行风险"
-      },
       {
         "to": "pt01",
         "tag": "前置",
@@ -1650,37 +1512,12 @@
     ],
     "pt07": [
       {
-        "to": "pt06",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt08",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
         "to": "pt01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pt08": [
-      {
-        "to": "pt07",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt09",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt02",
-        "tag": "同类",
-        "src": "title-substr:分散化"
-      },
       {
         "to": "pt02",
         "tag": "前置",
@@ -1689,27 +1526,12 @@
     ],
     "pt09": [
       {
-        "to": "pt08",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
-        "to": "pt10",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
-      {
         "to": "pt03",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pt10": [
-      {
-        "to": "pt09",
-        "tag": "同类",
-        "src": "same-cat:pt:adjacent"
-      },
       {
         "to": "pt04",
         "tag": "前置",
@@ -1718,27 +1540,12 @@
     ],
     "cm01": [
       {
-        "to": "cm02",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
         "to": "pt02",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "cm02": [
-      {
-        "to": "cm01",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm03",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
       {
         "to": "cm01",
         "tag": "前置",
@@ -1753,31 +1560,11 @@
     "cm03": [
       {
         "to": "cm02",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm04",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm02",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "cm04": [
-      {
-        "to": "cm03",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm05",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
       {
         "to": "cm01",
         "tag": "前置",
@@ -1786,37 +1573,12 @@
     ],
     "cm05": [
       {
-        "to": "cm04",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm06",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
         "to": "cm03",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "cm06": [
-      {
-        "to": "cm05",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm07",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "dr05",
-        "tag": "同类",
-        "src": "title-substr:Bla"
-      },
       {
         "to": "cm02",
         "tag": "前置",
@@ -1826,31 +1588,11 @@
     "cm07": [
       {
         "to": "cm06",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm08",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm06",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "cm08": [
-      {
-        "to": "cm07",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
-        "to": "cm09",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
       {
         "to": "cm07",
         "tag": "前置",
@@ -1859,27 +1601,12 @@
     ],
     "cm09": [
       {
-        "to": "cm08",
-        "tag": "同类",
-        "src": "same-cat:cm:adjacent"
-      },
-      {
         "to": "cm05",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "em01": [
-      {
-        "to": "em02",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "em03",
-        "tag": "同类",
-        "src": "title-substr:有效市"
-      },
       {
         "to": "cm02",
         "tag": "前置",
@@ -1889,36 +1616,11 @@
     "em02": [
       {
         "to": "em01",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "em03",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "em01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "em03": [
-      {
-        "to": "em02",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "em04",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "em01",
-        "tag": "同类",
-        "src": "title-substr:有效市"
-      },
       {
         "to": "em01",
         "tag": "前置",
@@ -1927,16 +1629,6 @@
     ],
     "em04": [
       {
-        "to": "em03",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq01",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
         "to": "em01",
         "tag": "前置",
         "src": "T217"
@@ -1944,66 +1636,12 @@
     ],
     "eq01": [
       {
-        "to": "em04",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq02",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
         "to": "cm02",
         "tag": "前置",
         "src": "T217"
       }
     ],
-    "eq02": [
-      {
-        "to": "eq01",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq03",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq01",
-        "tag": "前置",
-        "src": "T217"
-      }
-    ],
-    "eq03": [
-      {
-        "to": "eq02",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq04",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq01",
-        "tag": "前置",
-        "src": "T217"
-      }
-    ],
     "eq04": [
-      {
-        "to": "eq03",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq05",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
       {
         "to": "eq01",
         "tag": "前置",
@@ -2012,16 +1650,6 @@
     ],
     "eq05": [
       {
-        "to": "eq04",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
-        "to": "eq06",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
         "to": "eq01",
         "tag": "前置",
         "src": "T217"
@@ -2029,22 +1657,12 @@
     ],
     "eq06": [
       {
-        "to": "eq05",
-        "tag": "同类",
-        "src": "same-cat:em:adjacent"
-      },
-      {
         "to": "cm02",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "fi01": [
-      {
-        "to": "fi02",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
       {
         "to": "mk02",
         "tag": "前置",
@@ -2054,16 +1672,6 @@
     "fi02": [
       {
         "to": "fi01",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi03",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi01",
         "tag": "前置",
         "src": "T217"
       }
@@ -2071,31 +1679,11 @@
     "fi03": [
       {
         "to": "fi02",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi04",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi02",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "fi04": [
-      {
-        "to": "fi03",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi05",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
       {
         "to": "fi02",
         "tag": "前置",
@@ -2113,32 +1701,12 @@
     ],
     "fi05": [
       {
-        "to": "fi04",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi06",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
         "to": "fi01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "fi06": [
-      {
-        "to": "fi05",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi07",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
       {
         "to": "fi01",
         "tag": "前置",
@@ -2148,24 +1716,13 @@
         "to": "dr03",
         "tag": "前置",
         "src": "T217"
+      },
+      {
+        "to": "fi09",
+        "tag": "对比"
       }
     ],
     "fi07": [
-      {
-        "to": "fi06",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi08",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "dr08",
-        "tag": "同类",
-        "src": "title-substr:期利率"
-      },
       {
         "to": "fi01",
         "tag": "前置",
@@ -2173,16 +1730,6 @@
       }
     ],
     "fi08": [
-      {
-        "to": "fi07",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi09",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
       {
         "to": "fi01",
         "tag": "前置",
@@ -2195,37 +1742,20 @@
     ],
     "fi09": [
       {
-        "to": "fi08",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi10",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "dr09",
+        "to": "fi06",
         "tag": "前置",
         "src": "T217"
       },
       {
         "to": "fi06",
-        "tag": "前置",
-        "src": "T217"
+        "tag": "对比"
+      },
+      {
+        "to": "dr03",
+        "tag": "前置"
       }
     ],
     "fi10": [
-      {
-        "to": "fi09",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
-        "to": "fi11",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
       {
         "to": "fi01",
         "tag": "前置",
@@ -2234,22 +1764,12 @@
     ],
     "fi11": [
       {
-        "to": "fi10",
-        "tag": "同类",
-        "src": "same-cat:fi:adjacent"
-      },
-      {
         "to": "fi05",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "dr01": [
-      {
-        "to": "dr02",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
       {
         "to": "mk02",
         "tag": "前置",
@@ -2259,31 +1779,11 @@
     "dr02": [
       {
         "to": "dr01",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr03",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "dr03": [
-      {
-        "to": "dr02",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr04",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
       {
         "to": "mk03",
         "tag": "前置",
@@ -2293,36 +1793,11 @@
     "dr04": [
       {
         "to": "dr03",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr05",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr03",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "dr05": [
-      {
-        "to": "dr04",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr06",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "cm06",
-        "tag": "同类",
-        "src": "title-substr:Bla"
-      },
       {
         "to": "dr03",
         "tag": "前置",
@@ -2336,32 +1811,12 @@
     ],
     "dr06": [
       {
-        "to": "dr05",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr07",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
         "to": "dr03",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "dr07": [
-      {
-        "to": "dr06",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "dr08",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
       {
         "to": "dr03",
         "tag": "前置",
@@ -2370,27 +1825,12 @@
     ],
     "dr08": [
       {
-        "to": "dr07",
-        "tag": "同类",
-        "src": "same-cat:dr:adjacent"
-      },
-      {
-        "to": "fi07",
-        "tag": "同类",
-        "src": "title-substr:期利率"
-      },
-      {
         "to": "dr01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pe01": [
-      {
-        "to": "pe02",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
       {
         "to": "pt04",
         "tag": "前置",
@@ -2400,31 +1840,11 @@
     "pe02": [
       {
         "to": "pe01",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe03",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe01",
         "tag": "前置",
         "src": "T217"
       }
     ],
     "pe03": [
-      {
-        "to": "pe02",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe04",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
       {
         "to": "pe01",
         "tag": "前置",
@@ -2438,66 +1858,12 @@
     ],
     "pe04": [
       {
-        "to": "pe03",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "al01",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
         "to": "pt03",
         "tag": "前置",
         "src": "T217"
       }
     ],
-    "al01": [
-      {
-        "to": "pe04",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "al02",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe01",
-        "tag": "前置",
-        "src": "T217"
-      }
-    ],
-    "al02": [
-      {
-        "to": "al01",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "al03",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "al01",
-        "tag": "前置",
-        "src": "T217"
-      }
-    ],
     "al03": [
-      {
-        "to": "al02",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "al04",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
       {
         "to": "mk04",
         "tag": "前置",
@@ -2506,16 +1872,6 @@
     ],
     "al04": [
       {
-        "to": "al03",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe05",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
         "to": "dr01",
         "tag": "前置",
         "src": "T217"
@@ -2523,32 +1879,16 @@
     ],
     "pe05": [
       {
-        "to": "al04",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe06",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
         "to": "pe01",
         "tag": "前置",
         "src": "T217"
+      },
+      {
+        "to": "iv5a",
+        "tag": "对比"
       }
     ],
     "pe06": [
-      {
-        "to": "pe05",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
-      {
-        "to": "pe07",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
       {
         "to": "cm05",
         "tag": "前置",
@@ -2556,11 +1896,6 @@
       }
     ],
     "pe07": [
-      {
-        "to": "pe06",
-        "tag": "同类",
-        "src": "same-cat:pe:adjacent"
-      },
       {
         "to": "pe04",
         "tag": "前置",
@@ -3055,6 +2390,60 @@
       {
         "to": "ivx036",
         "tag": "应用"
+      }
+    ],
+    "iv5a": [
+      {
+        "to": "ivx015",
+        "tag": "前置"
+      },
+      {
+        "to": "pe05",
+        "tag": "对比"
+      }
+    ],
+    "iv5b": [
+      {
+        "to": "ivx014",
+        "tag": "应用"
+      },
+      {
+        "to": "mk10",
+        "tag": "方法"
+      }
+    ],
+    "eq03": [
+      {
+        "to": "eq02",
+        "tag": "对比"
+      }
+    ],
+    "eq02": [
+      {
+        "to": "eq03",
+        "tag": "对比"
+      },
+      {
+        "to": "eq05",
+        "tag": "方法"
+      }
+    ],
+    "al01": [
+      {
+        "to": "al02",
+        "tag": "对比"
+      }
+    ],
+    "al02": [
+      {
+        "to": "al01",
+        "tag": "对比"
+      }
+    ],
+    "mk07": [
+      {
+        "to": "mk08",
+        "tag": "对比"
       }
     ]
   },

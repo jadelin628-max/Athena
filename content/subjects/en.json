@@ -939,6 +939,20 @@
       "front": "交卷前检查什么？",
       "back": "主谓一致、时态、冠词、单复数、拼写、字数、题目要求是否逐条回应、段落是否三段。",
       "ctype": "concept"
+    },
+    {
+      "id": "eng5a",
+      "cat": "grammar",
+      "title": "混合时间的反事实条件句",
+      "front": "If the team had acted earlier, we would be ready now. 两个分句的时间为何不同？",
+      "back": "条件指向过去未实现的行动，用过去完成式 had acted。结果指向现在与事实相反的状态，用 would be。\n先分开确定条件与结果发生的时间。若结果也发生在过去，才相应改为 would have been，并调整时间状语。"
+    },
+    {
+      "id": "eng5b",
+      "cat": "sentence",
+      "title": "限制成分前置与倒装范围",
+      "front": "Only after the figures were revised did the discrepancy emerge. 哪个分句发生了倒装？",
+      "back": "句首 only 限制由 after 引出的时间状语。倒装发生在主句，过去时由 did 承担，emerge 用原形。从句 the figures were revised 保持陈述语序。\n若 only 直接限制主语，例如 Only the editor noticed，主句不因 only 出现而倒装。"
     }
   ],
   "META": {
@@ -1405,6 +1419,14 @@
     "ek23-q2": [
       3,
       "拆分·交卷前的检查清单"
+    ],
+    "eng5a": [
+      3,
+      "混合时间的反事实条件句"
+    ],
+    "eng5b": [
+      3,
+      "限制成分前置与倒装范围"
     ]
   },
   "REL": {
@@ -2289,6 +2311,10 @@
         "to": "eg07",
         "tag": "前置",
         "src": "t218"
+      },
+      {
+        "to": "eng5a",
+        "tag": "对比"
       }
     ],
     "ew20": [
@@ -2821,6 +2847,26 @@
         "to": "ek23",
         "tag": "延伸",
         "src": "t222-split"
+      }
+    ],
+    "eng5a": [
+      {
+        "to": "eg07",
+        "tag": "前置"
+      },
+      {
+        "to": "ew19",
+        "tag": "对比"
+      }
+    ],
+    "eng5b": [
+      {
+        "to": "eg20",
+        "tag": "前置"
+      },
+      {
+        "to": "ew15",
+        "tag": "应用"
       }
     ]
   },

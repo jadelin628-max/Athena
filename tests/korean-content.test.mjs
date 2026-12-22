@@ -66,3 +66,7 @@ test('补充语法有可复核词典条目并保留韩文语境', () => {
     assert.match(record.scope, /本项目撰写/);
   }
 });
+
+test('听觉动词的不规则活用', () => {
+  assert.match(read('content/subjects/kr.json').DATA.find(c=>c.id==='ys77').back,/ㄷ 不规则/);
+});

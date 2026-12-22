@@ -16,6 +16,7 @@
   var netHover = null;             // 悬停节点 id
   var netHoverEdge = null;
   var netSelected = null;
+  var netLens = null; // 当前局部视图，独立于可关闭的卡片详情
   var netFullMode = null;          // null | 'native' | 'faux'
   var netRAF = 0;
   var netCanvas = null;
@@ -519,6 +520,29 @@
     return { incoming: incoming, outgoing: outgoing };
   }
 
+  // 前置边从后继指向基础。按最短跳数分层，同一知识点只入队一次。
+  function netTrace(edges, start, kind) {
+    const next = new Map();
+    function add(a,b) {
+      if (!next.has(a)) next.set(a, []);
+      next.get(a).push(b);
+    }
+    for (const {from,to,tag} of edges) {
+      if (kind === 'near') {
+        add(from,to); add(to,from);
+      } else if (tag === '前置') {
+        if (kind === 'before') add(from,to);
+        else add(to,from);
+      }
+    }
+    const steps = new Map([[start,0]]);
+    for (const [id,d] of steps) {
+      if (kind === 'near' && d) break;
+      for (const to of next.get(id) || []) if (!steps.has(to)) steps.set(to,d+1);
+    }
+    return steps;
+  }
+
   // ===== END TESTABLE network =====
 
   // ---------------- 图例与筛选 ----------------
@@ -535,9 +559,71 @@
     return (m && m.vizColor) || fallback || '#8A94A6';
   }
 
+  function netExplore(id, kind) {
+    netLens = id ? {id,kind,steps:netTrace(netEdges,id,kind)} : null;
+    if (id) {
+      netCat = 'all';
+      if (kind !== 'near') netHidden['前置'] = false;
+      if (netMode === 'tree' && kind === 'near') netMode = '2d';
+    }
+    netSelected = netHover = null;
+    netView.panX = netView.panY = 0;
+    netView.zoom = 1;
+    renderApp();
+  }
+
+  function netExplorer(nodes) {
+    const root = el('div','atlas-tools');
+    const search = el('div','atlas-search');
+    const input = el('input');
+    input.type = 'search';
+    input.placeholder = '搜索知识点';
+    input.setAttribute('aria-label','在当前章节搜索知识点');
+    const list = el('div','atlas-results');
+    list.hidden = true;
+    const ranked = nodes.slice().sort((a,b)=>b.score-a.score);
+    function suggest() {
+      const q = input.value.trim().toLowerCase();
+      list.replaceChildren();
+      const matches = ranked.filter(n => n.title.toLowerCase().includes(q));
+      list.appendChild(el('small','',q ? matches.length+' 个匹配' : '关键知识点'));
+      for (const n of matches.slice(0,30)) {
+        const b = el('button','atlas-match');
+        b.type = 'button';
+        b.append(el('span','',netLabelText(n.title)),el('small','',CATS[n.cat] || n.cat));
+        b.onclick = () => { netExplore(n.id,'near'); netSelectNode(n.id); };
+        list.appendChild(b);
+      }
+      list.hidden = false;
+    }
+    input.oninput = input.onfocus = suggest;
+    search.onfocusout = () => setTimeout(() => {
+      if (!search.contains(document.activeElement)) list.hidden = true;
+    },0);
+    search.onkeydown = e => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape') list.hidden = true;
+      if (e.key === 'Enter' && e.target === input && !list.hidden) list.querySelector('button')?.click();
+      if (e.key === 'ArrowDown' && e.target === input) { e.preventDefault(); suggest(); list.querySelector('button')?.focus(); }
+    };
+    search.append(input,list);
+    root.appendChild(search);
+    if (netLens) {
+      const title = el('button','atlas-origin',netLabelText(netNodeTitle(netLens.id)));
+      title.onclick = () => { netSelected = netLens.id; netRenderPanel(netSelected); };
+      const exit = el('button','net-btn','全图 ×');
+      exit.onclick = () => netExplore(null);
+      root.append(title,exit);
+    }
+    return root;
+  }
+
   function netVisibleNodes() {
     var out = [];
     for (var i = 0; i < netNodes.length; i++) {
+      const n = netNodes[i];
+      if (netLens && !netLens.steps.has(n.id)) continue;
+      if (!netLens && netMode === 'tree' && (n.desc || 0) + (n.indeg || 0) < 2) continue;
       if (netCat !== 'all' && netNodes[i].cat !== netCat) continue;
       out.push(netNodes[i]);
     }
@@ -551,6 +637,7 @@
       var e = netEdges[i];
       if (netHidden[e.tag]) continue;
       if (!set[e.from] || !set[e.to]) continue;
+      if ((netMode === 'tree' || (netLens && netLens.kind !== 'near')) && e.tag !== '前置') continue;
       out.push(e);
     }
     return out;
@@ -564,6 +651,7 @@
     for (var i = 0; i < netEdges.length; i++) {
       var e = netEdges[i];
       if (!set[e.from] || !set[e.to]) continue;
+      if ((netMode === 'tree' || (netLens && netLens.kind !== 'near')) && e.tag !== '前置') continue;
       out.push(e);
     }
     return out;
@@ -586,7 +674,7 @@
     netCanvas.width = bw;
     netCanvas.height = bh;
     // 尺寸只由 CSS 100% 决定；这里不写 inline style，避免 ResizeObserver 自激循环
-    netView.cx = w > 980 ? Math.max(w / 2 - 96, w * 0.42) : w / 2;
+    netView.cx = !netLens && w > 980 ? Math.max(w / 2 - 96, w * 0.42) : w / 2;
     netView.cy = h / 2;
     return true;
   }
@@ -598,13 +686,7 @@
     netLayoutKey = key;
     netLayoutDone = false;
     var nodes = netVisibleNodes();
-    // 树状模式只看主干：被依赖或引用次数 ≥2 的节点，488 个节点全量会挤成一条带
-    if (netMode === 'tree') {
-      nodes = nodes.filter(function (n) { return (n.desc || 0) + (n.indeg || 0) >= 2; });
-    }
     var edges = netVisibleEdges(nodes);
-    // 树状模式只画前置边，其余关系留在 2D/3D 视图看
-    if (netMode === 'tree') edges = edges.filter(function (e) { return e.tag === '前置'; });
     if (netMode === '3d') {
       netLayout3D(nodes, edges, 11);
     } else if (netMode === 'tree') {
@@ -612,6 +694,27 @@
       var fit = Math.min(1, (netSize.w - 48) / Math.max(1, treeInfo.contentW));
       netView.zoom = Math.max(0.45, fit);
       netView.panX = 0; netView.panY = 0;
+    } else if (netLens && nodes.length <= 36) {
+      // 局部视图按层展开，原点固定，视口变化时无需重新求解力导布局。
+      const layers = new Map();
+      for (const n of nodes) {
+        const depth = netLens.steps.get(n.id);
+        if (!layers.has(depth)) layers.set(depth,[]);
+        layers.get(depth).push(n);
+      }
+      const w = netSize.w, h = netSize.h;
+      for (const [d,group] of layers) group.forEach((n,i) => {
+        if (netLens.kind === 'near') {
+          const angle = i * 2 * Math.PI / group.length - Math.PI/2;
+          n.x = w/2 + d * w * .34 * Math.cos(angle);
+          n.y = h/2 + d * h * .38 * Math.sin(angle);
+        } else {
+          const along = layers.size === 1 ? .5 : .12 + .76*d/(layers.size-1);
+          const across = (i+.5)/group.length;
+          n.x = w * (w > h ? along : across);
+          n.y = h * (w > h ? across : along);
+        }
+      });
     } else {
       netLayout2D(nodes, edges, netSize.w, netSize.h, 7);
     }
@@ -665,19 +768,13 @@
     netDrawBackground(ctx, w, h, theme);
 
     var nodes = netVisibleNodes();
-    // 树状模式只看主干：被依赖或引用次数 ≥2 的节点，488 个节点全量会挤成一条带
-    if (netMode === 'tree') {
-      nodes = nodes.filter(function (n) { return (n.desc || 0) + (n.indeg || 0) >= 2; });
-    }
     var edges = netVisibleEdges(nodes);
-    // 树状模式只画前置边，其余关系留在 2D/3D 视图看
-    if (netMode === 'tree') edges = edges.filter(function (e) { return e.tag === '前置'; });
     var byId = {};
     nodes.forEach(function (n) { byId[n.id] = n; });
     // 选中（点一次）优先于悬停：高亮停留，便于看关联；再点同一个才跳卡
     var hover = (netSelected && byId[netSelected])
       ? netSelected
-      : (netHover && byId[netHover] ? netHover : null);
+      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' ? netLens.id : null));
     var neighbors = {};
     if (hover) {
       neighbors[hover] = 1;
@@ -696,7 +793,7 @@
         p = netProject3D(n, netView);
         n._depth = p.depth;
       } else {
-        var stretch = Math.max(1, Math.min(1.45, (netSize.w / Math.max(1, netSize.h)) / 1.45));
+        var stretch = netLens ? 1 : Math.max(1, Math.min(1.45, (netSize.w / Math.max(1, netSize.h)) / 1.45));
         p = { x: netView.cx + (n.x - netSize.w / 2) * netView.zoom * stretch + netView.panX,
               y: netView.cy + (n.y - netSize.h / 2) * netView.zoom + netView.panY,
               s: netView.zoom, depth: 0 };
@@ -730,6 +827,7 @@
       if (netMode === '3d' && e.tag === '相关' && !hover) continue;
       var alpha = (dim ? 0.05 : baseA) * intro;
       if (active) alpha = 0.92;
+      else if (netLens && !hover) alpha = .66 * intro;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = e.color;
@@ -743,7 +841,7 @@
       ctx.lineTo(B._sx, B._sy);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (e.directed && (active || netView.zoom > 1.12)) {
+      if (e.directed && (active || netLens || netView.zoom > 1.12)) {
         var ang = Math.atan2(B._sy - A._sy, B._sx - A._sx);
         var rr = B._r + 2;
         netArrow(ctx, B._sx - Math.cos(ang) * (rr + 6), B._sy - Math.sin(ang) * (rr + 6),
@@ -756,7 +854,7 @@
     var sorted = nodes.slice().sort(function (a, b) { return (a._depth || 0) - (b._depth || 0); });
     for (var ni = 0; ni < sorted.length; ni++) {
       var nd = sorted[ni];
-      var isHover = hover === nd.id;
+      var isHover = hover === nd.id || (!hover && netLens?.id === nd.id);
       var isNeighbor = hover && neighbors[nd.id];
       var dimN = hover && !isHover && !isNeighbor;
       var base = netColorForCat(nd.cat);
@@ -892,6 +990,10 @@
     var cacheKey = netMode + '|' + netCat + '|' + nodes.length;
     if (netSyncLabels._key !== cacheKey) {
       netSyncLabels._order = nodes.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      if (netLens) {
+        const index = netSyncLabels._order.findIndex(n=>n.id === netLens.id);
+        if (index > 0) netSyncLabels._order.unshift(netSyncLabels._order.splice(index,1)[0]);
+      }
       netSyncLabels._key = cacheKey;
     }
     var order = netSyncLabels._order;
@@ -908,14 +1010,21 @@
       if (ly + bh > h - 4) ly = n._sy - n._r - bh - 5;
       // 边界用「宽度上界」而不是实测宽度：KaTeX 字体未就绪时首次测量会偏小，
       // 按实测值 clamp 会让右侧标签伸到画布外被切掉半截。
-      var safeW = bw * 1.4 + 10;
+      var safeW = netLens ? bw + 4 : bw * 1.4 + 10;
       if (lx < 6) lx = 6;
       if (lx + safeW > w - 6) lx = Math.max(6, w - 6 - safeW);
-      if (!hot) {
+      if (!hot || (netLens && n.id !== netLens.id)) {
         var clash = false;
         for (var j = 0; j < placed.length; j++) {
           var b = placed[j];
           if (lx < b.x2 && lx + bw > b.x1 && ly < b.y2 && ly + bh > b.y1) { clash = true; break; }
+        }
+        if (clash && netLens) {
+          // 窄屏同层长标题优先交错放在节点上下方。
+          const alt = ly > n._sy ? n._sy-n._r-bh-5 : n._sy+n._r+5;
+          if (alt >= 4 && alt+bh <= h-4 && !placed.some(b=>lx<b.x2 && lx+bw>b.x1 && alt<b.y2 && alt+bh>b.y1)) {
+            ly = alt; clash = false;
+          }
         }
         if (clash) continue;
       }
@@ -1174,6 +1283,16 @@
     head.appendChild(meta);
     box.appendChild(head);
 
+    const routes = el('div','atlas-routes');
+    for (const [kind,name] of [['near','邻接'],['before','前置'],['after','后继']]) {
+      const count = netTrace(netEdges,id,kind).size - 1;
+      const b = el('button','',name+' '+count);
+      b.disabled = !count;
+      b.setAttribute('aria-pressed',String(netLens?.id === id && netLens.kind === kind));
+      b.onclick = () => netExplore(id,kind);
+      routes.appendChild(b);
+    }
+    head.appendChild(routes);
     var scroll = el('div', 'net-panel-scroll');
 
     // 卡面内容：正面问题 + 背面答案，按生产渲染管线走 KaTeX / 分点 / 结构标签
@@ -1309,8 +1428,11 @@
       sel.appendChild(o);
     });
     sel.value = netCat;
+    sel.setAttribute('aria-label','网络章节');
     sel.addEventListener('change', function () {
       netCat = sel.value || 'all';
+      netSelected = netLens = netHover = null;
+      netView.zoom = 1;
       netView.panX = 0; netView.panY = 0;
       renderApp();
     });
@@ -1362,6 +1484,7 @@
     // 工具条
     var bar = el('div', 'net-bar');
     bar.appendChild(netCatOptions());
+    bar.appendChild(netExplorer(netNodes.filter(n=>netCat==='all'||n.cat===netCat)));
     var lgBtn = el('button', 'net-btn net-legend-toggle', '图例');
     lgBtn.setAttribute('type', 'button');
     lgBtn.setAttribute('data-action', 'netLegendOpen');
@@ -1369,6 +1492,10 @@
     var stat = el('div', 'net-stat');
     var visNodes = netVisibleNodes();
     var visEdges = netVisibleEdges(visNodes);
+    if (netLens) {
+      const names = {near:'邻接',before:'前置',after:'后继'};
+      stat.appendChild(el('strong','',names[netLens.kind]+' · '+Math.max(...netLens.steps.values())+' 层'));
+    }
     var roots = visNodes.filter(function (n) { return n.depth === 0 && n.desc >= 3; }).length;
     stat.appendChild(el('span', null, visNodes.length + ' 节点'));
     stat.appendChild(el('span', null, visEdges.length + ' 关系'));
@@ -1387,15 +1514,18 @@
     stage.appendChild(canvas);
     netLabelLayer = el('div', 'net-labels');
     netLabelLayer._pool = [];
+    netSyncLabels._key = null;
     stage.appendChild(netLabelLayer);
     var hover = el('div', 'net-hover');
     stage.appendChild(hover);
     var panel = el('div', 'net-panel');
-    stage.appendChild(panel);
+    const workspace = el('div','atlas-workspace');
+    workspace.append(stage,panel);
     var legendWrap = el('div', 'net-legend-wrap');
     legendWrap.appendChild(netLegend(netLegendEdges(visNodes)));
     stage.appendChild(legendWrap);
-    wrap.appendChild(stage);
+    if (!visNodes.length) stage.appendChild(el('div','atlas-empty','本章暂无主干节点，请切换到 2D'));
+    wrap.appendChild(workspace);
 
     // 无障碍：画布之外给一份可聚焦的关键节点列表（Tab 可达、Enter 跳转）
     var sr = el('div', 'net-sr');
@@ -1525,7 +1655,7 @@
     renderApp();
   }
   function netResetState() {
-    netMode = '2d'; netCat = 'all'; netHidden = {}; netHover = null; netSelected = null; netFullMode = null; netFullMode = null;
+    netLens = null; netMode = '2d'; netCat = 'all'; netHidden = {}; netHover = null; netSelected = null; netFullMode = null;
     netView.zoom = 1; netView.panX = 0; netView.panY = 0;
     netView.yaw = 0.6; netView.pitch = -0.35; netView.dist = 900;
   }

@@ -42,10 +42,15 @@ function startServer() {
       const date = new Date();
       date.setDate(date.getDate()-1);
       const yesterday = fmtDate(date);
-      const panel = studyWeek({daily:{[todayStr()]:4,[yesterday]:8},studyTime:{[yesterday]:180000}});
+      const ago = n => {const d = new Date(); d.setDate(d.getDate()-n); return fmtDate(d);};
+      const panel = studyWeek({daily:{[todayStr()]:4,[yesterday]:8,[ago(7)]:5,[ago(48)]:6,[ago(49)]:99},studyTime:{[yesterday]:180000}});
       const sample = [panel.querySelector('.week-value').textContent,panel.querySelector('.week-day:last-child').style.getPropertyValue('--level')];
       panel.querySelector('[value=minutes]').click();
       panel.querySelectorAll('.week-day')[5].click();
+      sample.push(panel.querySelector('.week-value').textContent);
+      panel.querySelector('[value=count]').click();
+      const period = panel.querySelector('.week-period');
+      period.value = '7'; period.dispatchEvent(new Event('change'));
       return sample.concat(panel.querySelector('.week-value').textContent);
     },
     async seed(mode) {
@@ -150,6 +155,7 @@ async function main(){
     await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
     ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&!!document.querySelector('.today-workspace')"),'不带参数时默认使用新界面');
     const week = await cdp.evalExpr('window.__homeCheck.sampleWeek()');
+    ok(week[3].includes('12 次') && week[3].includes('合计 23 次'),'七周跨月边界无遗漏或重复');
     ok(week[0].includes('今天 4 次') && week[0].includes('合计 12 次') && week[1]==='50%' && week[2].includes('3 分钟'),'七日图按本地日期汇总评分与前台时长，柱高按峰值归一');
     const manifest = await cdp.evalExpr("(async()=>{const link=document.querySelector('link[rel=manifest]');const m=await(await fetch(link.href)).json();return {href:link.href,start:new URL(m.start_url,link.href).searchParams.get('ui'),display:m.display}})()");
     ok(manifest.href.includes('manifest.webmanifest')&&!manifest.start&&manifest.display==='standalone','主屏幕使用默认启动地址');

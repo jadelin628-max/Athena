@@ -12,7 +12,7 @@ const END = '// ===== END TESTABLE network =====';
 const a = src.indexOf(BEGIN), b = src.indexOf(END);
 if (a < 0 || b < 0) throw new Error('network.mjs 缺少 TESTABLE 标记块');
 const block = src.slice(a + BEGIN.length, b);
-const EXPORTS = ['netSeed', 'netBuildGraph', 'netMetrics', 'netLayout2D', 'netLayout3D', 'netProject3D', 'netRelations', 'netTexShort'];
+const EXPORTS = ['netTrace', 'netSeed', 'netBuildGraph', 'netMetrics', 'netLayout2D', 'netLayout3D', 'netProject3D', 'netRelations', 'netTexShort'];
 const sandbox = {};
 vm.runInNewContext(block + '\n' + EXPORTS.map((n) => `this.${n} = ${n};`).join('\n'), sandbox);
 const { netBuildGraph, netMetrics, netLayout2D, netLayout3D, netProject3D, netRelations, netTexShort } = sandbox;
@@ -124,4 +124,13 @@ test('画布标签：上下标/分式/函数名压成可读 Unicode，不丢信�
   assert.equal(netTexShort('$\\sqrt{x^{2}+1}$'), '√(x²+1)');
   assert.equal(netTexShort('Ax=0 与 A^TAx=0 同解'), 'Ax=0 与 AᵀAx=0 同解');
   assert.equal(netTexShort('Ax=0 与 A^TAx=0 同解'), 'Ax=0 与 AᵀAx=0 同解');
+});
+
+test('网络追溯区分方向、最短层级和一跳邻居，遇环终止', () => {
+  const edges = [['a','b'],['a','c'],['b','c'],['c','d'],['d','a'],['d','e'],['a','f','对比']]
+    .map(([from,to,tag='前置'])=>({from,to,tag}));
+  const trace = kind => Array.from(sandbox.netTrace(edges,'a',kind).entries(), pair=>Array.from(pair));
+  assert.deepEqual(trace('before'),[['a',0],['b',1],['c',1],['d',2],['e',3]]);
+  assert.deepEqual(trace('after'),[['a',0],['d',1],['c',2],['b',3]]);
+  assert.deepEqual(trace('near'),[['a',0],['b',1],['c',1],['d',1],['f',1]]);
 });

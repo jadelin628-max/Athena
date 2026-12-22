@@ -218,19 +218,35 @@
   function studyWeek(log) {
     const panel = el('section', 'week-panel');
     const head = el('div','week-head');
-    head.appendChild(el('strong','','近七日'));
+    const period = el('select','week-period');
+    period.setAttribute('aria-label','趋势周期');
+    for (const [days,name] of [[1,'近七日'],[7,'近七周']]) {
+      const o = el('option','',name); o.value = days; period.appendChild(o);
+    }
+    head.appendChild(period);
     const controls = el('div','week-switch');
     const label = el('div','week-value');
     label.setAttribute('aria-live','polite');
     const plot = el('div', 'week-plot');
-    const days = Array.from({length:7}, (_,i) => {
-      const day = new Date();
-      day.setDate(day.getDate() - (6-i));
-      const key = fmtDate(day);
-      const read = field => Math.max(0, Number(log?.[field]?.[key]) || 0);
-      return {key, name:i === 6 ? '今' : '日一二三四五六'[day.getDay()],
-        count:read('daily'), minutes:read('studyTime') / 60000};
-    });
+    const today = new Date();
+    function buckets(size) {
+      return Array.from({length:7}, (_,i) => {
+        const day = new Date(today);
+        day.setDate(today.getDate() - (6-i)*size);
+        const end = fmtDate(day);
+        const name = size === 1 ? (i === 6 ? '今' : '日一二三四五六'[day.getDay()]) : end.slice(5).replace('-','/');
+        let count = 0, minutes = 0, key;
+        for (let j = 0; j < size; j++) {
+          key = fmtDate(day);
+          count += Math.max(0,Number(log?.daily?.[key]) || 0);
+          minutes += Math.max(0,Number(log?.studyTime?.[key]) || 0) / 60000;
+          day.setDate(day.getDate()-1);
+        }
+        return {key:size === 1 ? end : key+' 至 '+end, name, count, minutes};
+      });
+    }
+    let days = buckets(1);
+    period.onchange = () => { days = buckets(Number(period.value)); selected = 6; draw(); };
     let metric = 'count', selected = 6;
     const buttons = [], bars = [];
     function draw() {
@@ -241,11 +257,12 @@
       bars.forEach((b,i) => {
         b.setAttribute('aria-pressed', String(i === selected));
         b.classList.toggle('has-value', values[i] > 0);
+        b.lastElementChild.textContent = days[i].name;
         b.title = days[i].key + ' · ' + fmt(values[i]);
         b.setAttribute('aria-label', b.title);
         b.style.setProperty('--level', (100 * values[i] / max) + '%');
       });
-      label.textContent = (selected === 6 ? '今天' : days[selected].key.slice(5)) + ' ' + fmt(values[selected]) +
+      label.textContent = (period.value === '7' ? '截至 '+days[selected].name : selected === 6 ? '今天' : days[selected].key.slice(5)) + ' ' + fmt(values[selected]) +
         '  ·  合计 ' + fmt(values.reduce((n,v)=>n+v,0));
     }
     for (const [key,text] of [['count','评分'],['minutes','前台时长']]) {

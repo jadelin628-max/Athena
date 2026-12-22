@@ -282,7 +282,6 @@
     const s = stats();
     const name = (subjectList()[sid] && subjectList()[sid].name) || sid;
 
-    box.appendChild(el('div', 'mini-label', '当前学习路径'));
     const head = el('div', 'path-overview-head');
     head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
     head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
@@ -307,7 +306,9 @@
       ov.appendChild(kpi('待复习', s.due + ' 张'));
       ov.appendChild(kpi('平均掌握度', s.avg + '%'));
     }
-    box.appendChild(ov);
+    const dashboard = el('div','subject-dashboard');
+    dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
+    box.append(dashboard, ov);
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {

@@ -407,7 +407,7 @@ function constructStep(card, s, peers, phase, ctx) {
   if (p === 0) {
     out = {
       kind: 'diagnose',
-      prompt: '先别急着看答案：你现在能独立把「' + safeTitle(card) + '」说清楚吗？',
+      prompt: '现在能独立说清这个知识点吗？',
       steps: [], maskAt: -1, choices: null, correct: -1, reference: '', reveal: '',
       reason: '诊断只记自评并决定先练哪张，不会跳过任何建构阶段（毕业条件①）。'
     };

@@ -204,9 +204,127 @@
   }
 
   // 首页：以当前学科为主任务，跨科待办与全科摘要各自保持清晰的统计口径。
+  // 学习面板只读当前学科。图表的数字同时以文本呈现。
+  function studyDial(value, label) {
+    const ring = el('div', 'study-dial');
+    ring.style.setProperty('--sweep', Math.max(0, Math.min(100, value || 0)) + '%');
+    const center = el('div', 'dial-core');
+    center.appendChild(el('strong', '', value + '%'));
+    center.appendChild(el('span', '', label));
+    ring.appendChild(center);
+    return ring;
+  }
+
+  function studyWeek(log) {
+    const panel = el('section', 'week-panel');
+    const head = el('div','week-head');
+    head.appendChild(el('strong','','近七日'));
+    const controls = el('div','week-switch');
+    const label = el('div','week-value');
+    label.setAttribute('aria-live','polite');
+    const plot = el('div', 'week-plot');
+    const days = Array.from({length:7}, (_,i) => {
+      const day = new Date();
+      day.setDate(day.getDate() - (6-i));
+      const key = fmtDate(day);
+      const read = field => Math.max(0, Number(log?.[field]?.[key]) || 0);
+      return {key, name:i === 6 ? '今' : '日一二三四五六'[day.getDay()],
+        count:read('daily'), minutes:read('studyTime') / 60000};
+    });
+    let metric = 'count', selected = 6;
+    const buttons = [], bars = [];
+    function draw() {
+      const values = days.map(d => d[metric]);
+      const max = Math.max(...values) || 1;
+      const fmt = n => metric === 'count' ? n + ' 次' : (n > 0 && n < 1 ? '不足 1' : Math.round(n)) + ' 分钟';
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.value === metric)));
+      bars.forEach((b,i) => {
+        b.setAttribute('aria-pressed', String(i === selected));
+        b.classList.toggle('has-value', values[i] > 0);
+        b.title = days[i].key + ' · ' + fmt(values[i]);
+        b.setAttribute('aria-label', b.title);
+        b.style.setProperty('--level', (100 * values[i] / max) + '%');
+      });
+      label.textContent = (selected === 6 ? '今天' : days[selected].key.slice(5)) + ' ' + fmt(values[selected]) +
+        '  ·  合计 ' + fmt(values.reduce((n,v)=>n+v,0));
+    }
+    for (const [key,text] of [['count','评分'],['minutes','前台时长']]) {
+      const b = el('button','',text);
+      b.type = 'button'; b.value = key;
+      b.addEventListener('click', () => { metric=key; draw(); });
+      buttons.push(b); controls.appendChild(b);
+    }
+    days.forEach((d,i) => {
+      const b = el('button','week-day');
+      b.type='button';
+      b.appendChild(el('span','week-bar'));
+      b.appendChild(el('span','',d.name));
+      b.addEventListener('click', () => { selected=i; draw(); });
+      bars.push(b); plot.appendChild(b);
+    });
+    head.appendChild(controls); panel.append(head,plot,label);
+    draw();
+    return panel;
+  }
+
+  function studyDistribution(s, sub) {
+    const panel = el('section','study-distribution');
+    let groups;
+    if (sub) {
+      groups = ['待诊断','理解','练习','独立','完成'].map(label => [label,0]);
+      for (const id of sub.seed) {
+        const rec = sub.cards[id] || newCardRec();
+        const phase = rec.phase || 0;
+        const complete = rec.done && cardDone(rec);
+        groups[complete ? 4 : phase === 0 ? 0 : phase < 3 ? 1 : phase < 5 ? 2 : 3][1]++;
+      }
+    } else {
+      groups = [['未学',s.fresh],['学习中',s.learn],['待复习',s.due],['未到期',s.review]];
+    }
+    const heading = el('strong','',sub ? '建构阶段分布' : '卡片状态分布');
+    const track = el('div','study-stack');
+    track.setAttribute('aria-hidden','true');
+    const legend = el('div','study-key');
+    groups.forEach(([name,n],i) => {
+      const item = el('div','tone-'+i);
+      item.append(el('span','',name),el('strong','',String(n)));
+      legend.appendChild(item);
+      if (n) {
+        const part = el('span','tone-'+i);
+        part.style.flex = String(n);
+        track.appendChild(part);
+      }
+    });
+    panel.append(heading,track,legend);
+    return panel;
+  }
+
+  function subjectDashboard(current) {
+    const panel = el('section','subject-dashboard');
+    panel.setAttribute('aria-label','本学科概览');
+    const state = constructRead(), sid = currentSubjectId;
+    const building = modeOf(state,sid) === 'construct';
+    const prog = building && progressOf(state,sid);
+    const overview = el('div','subject-pulse');
+    overview.appendChild(studyDial(building ? prog.pct : current.avg,building ? '建构进度' : '平均掌握度'));
+    const legend = el('div','pulse-legend');
+    const items = building ? [['起步章',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
+      : [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
+    for (const [name,n] of items) {
+      const row = el('div');
+      row.append(el('span','',name),el('strong','',n + ' 张'));
+      legend.appendChild(row);
+    }
+    overview.appendChild(legend);
+    panel.append(overview,studyWeek(DB.log));
+    return panel;
+  }
+
+
   function renderTodayWorkspace(app) {
     const rows = homeSubjectRows();
     const cur = rows.find(function (r) { return r.current; });
+    const building = constructModeFor(currentSubjectId) === 'construct';
     const sum = homeActionSummary();
     const totalDue = rows.reduce(function (n, r) { return n + r.due; }, 0);
     const totalWrong = rows.reduce(function (n, r) { return n + r.wrongDue; }, 0);
@@ -230,7 +348,7 @@
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
-      const taskTitle = cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
+      const taskTitle = building && !cur.due && !cur.wrongDue ? '初学建构' : cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
       body.appendChild(el('h3', 'today-task-title home-hero-title', taskTitle));
       const summary = el('span', 'sr-only home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 道');
       body.appendChild(summary);
@@ -240,7 +358,7 @@
         b.addEventListener('click', function () { homeOpenSubject(cur.sid, kind); });
         return b;
       };
-      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
+      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', building && (cur.due || !cur.wrongDue) ? '继续建构' : cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
       if (cur.wrongDue && !cur.due) body.appendChild(action('learn', cur.started ? '继续学习' : '开始学习', false));
       hero.appendChild(body);
       if (cur.due && cur.wrongDue) {
@@ -253,13 +371,7 @@
     }
     if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
     const current = stats();
-    const snapshot = el('div', 'today-snapshot home-snapshot');
-    snapshot.setAttribute('aria-label', '本学科概览');
-    snapshot.appendChild(el('span', 'today-snapshot-caption', '本学科'));
-    snapshot.appendChild(el('span', null, current.total + ' 张知识卡'));
-    snapshot.appendChild(el('span', null, '平均掌握度 ' + current.avg + '%'));
-    snapshot.appendChild(el('span', null, '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount() + ' 张'));
-    main.appendChild(snapshot);
+    main.appendChild(subjectDashboard(current));
 
     const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
       .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });

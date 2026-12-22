@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athena · 五科课程覆盖矩阵</title>
+<style>
+:root{color-scheme:light dark;--page:#f6f7fc;--panel:#fff;--ink:#202539;--dim:#5e6782;--line:#e1e5f0;--blue:#4857c9;--weak:#edf0ff;--rose:#a23e6b}
+@media(prefers-color-scheme:dark){:root{--page:#151622;--panel:#202233;--ink:#eceefa;--dim:#b2b9d1;--line:#34394c;--blue:#b3bdff;--weak:#34365a;--rose:#ffb2d3}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1160px;padding:36px 22px 80px;color:var(--ink);background:var(--page);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{color:var(--blue);font-weight:700;letter-spacing:.14em}h1{margin:8px 0 18px;font-size:28px;letter-spacing:-.03em}
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;padding:12px 0;background:var(--page);z-index:1}
+button,input{min-height:42px;border:1px solid var(--line);border-radius:9px;padding:8px 14px;background:var(--panel);color:inherit;font:inherit}
+button,summary{cursor:pointer}button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:var(--weak)}
+input{flex:1;min-width:200px}p,small{color:var(--dim)}small{font-size:12px;display:block}
+article{margin:20px 0;border:1px solid var(--line);background:var(--panel);border-radius:15px;overflow:hidden}
+h2{font-size:16px;margin:0;padding:16px 20px;background:linear-gradient(110deg,var(--weak),var(--panel))}
+details{border-top:1px solid var(--line)}summary{display:grid;grid-template-columns:1.3fr .9fr .85fr 1fr;gap:18px;align-items:center;padding:14px 20px}
+summary::-webkit-details-marker{display:none}summary:hover,details[open] summary{background:var(--weak)}
+summary b:before{content:"＋";color:var(--blue);margin-right:6px}details[open] summary b:before{content:"−"}
+i{display:block;background:var(--line);border-radius:8px;overflow:hidden;height:5px;margin-top:6px}i span{display:block;height:100%;background:var(--blue)}
+em{font-style:normal;color:var(--rose)}ul{list-style:none;margin:0;padding:0 20px 8px}li{padding:10px 0;overflow-wrap:anywhere}li+li{border-top:1px solid var(--line)}
+code{color:var(--blue);font-size:12px}a{color:var(--blue)}footer{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 20px;border-top:1px solid var(--line);font-size:12px}
+@media(max-width:720px){body{padding:20px 12px 60px}nav{position:static}button{padding:6px 10px}input{flex-basis:100%;font-size:16px}summary{grid-template-columns:1.3fr 1fr;gap:10px;padding:12px}h1{font-size:23px}}
+</style>
+<header>ATHENA　/　课程地图</header>
+<h1>教材章节与知识卡</h1>
+<nav aria-label="筛选科目"><input id="query" type="search" aria-label="搜索" placeholder="搜索章节、卡名、卡号或待补项"></nav>
+<strong id="total" aria-live="polite"></strong>
+<p>展开章节查看卡片与关联。色条表示章内有关联的卡片比例，不能衡量课程完整度。◆ 标出矩阵核查卡。搜索时各章统计仍按整章计算。</p>
+<main></main>
+<script type="application/json" id="matrix">__DATA__</script>
+<script>
+const rows=JSON.parse(document.querySelector('#matrix').textContent);
+const names={all:'全部',xingce:'行测',shenlun:'申论',kr:'韩语',corp:'公司金融',inv:'投资学'};
+const nav=document.querySelector('nav'),main=document.querySelector('main'),query=document.querySelector('#query');
+let subject='all';
+function add(parent,tag,text){const el=document.createElement(tag);if(text!=null)el.textContent=text;parent.append(el);return el}
+for(const [sid,name] of Object.entries(names)){
+ const b=add(nav,'button',name);b.value=sid;b.onclick=()=>{subject=sid;render()};
+}
+nav.append(query);
+const cards=new Map();
+for(const r of rows)for(const c of r.details)cards.set(r.sid+'/'+c.id,c.title);
+function render(){
+ main.replaceChildren();
+ for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===subject));
+ const term=query.value.trim().toLowerCase();
+ let n=0,count=0;
+ for(const sid of Object.keys(names).slice(1)){
+  if(subject!=='all'&&sid!==subject)continue;
+  let article=null;
+  for(const row of rows.filter(r=>r.sid===sid)){
+   const chapterMatch=[row.chapter,row.unit,row.gap,names[sid]].join(' ').toLowerCase().includes(term);
+   const list=row.details.filter(c=>chapterMatch||(c.title+' '+c.id).toLowerCase().includes(term));
+   if(!list.length)continue;
+   n++;count+=list.length;
+   if(!article){article=add(main,'article');add(article,'h2',names[sid])}
+   const d=add(article,'details'),s=add(d,'summary'),name=add(s,'span');
+   add(name,'b',row.chapter);add(name,'small',row.unit);
+   const meter=add(s,'span','有关联 '+row.linked+' / '+row.active);
+   add(add(meter,'i'),'span').style.width=(100*row.linked/row.active)+'%';
+   const metric=add(s,'span','有前置 '+row.prerequisite+' 张');
+   add(metric,'small','可辨析 '+row.comparison+' 张');
+   const gap=add(s,'span');add(gap,'small','待补与深查');add(gap,'em',row.gap);
+   d.ontoggle=()=>{
+    if(!d.open||d.querySelector('ul'))return;
+    const ul=add(d,'ul');
+    for(const c of list){
+     const li=add(ul,'li');
+     add(li,'code',(row.anchors.includes(c.id)?'◆ ':'')+c.id+'　');
+     li.append(c.title);
+     add(li,'small',c.links.map(e=>e.tag+' · '+cards.get(sid+'/'+e.to)).join('　｜　')||(c.incoming?'仅有关联指向本卡':'独立卡'));
+    }
+   };
+   d.open=!!term&&!chapterMatch&&list.length<=30;
+  }
+  if(article){
+   const footer=add(article,'footer');
+   for(const {label,url} of rows.find(r=>r.sid===sid).sources){
+    const a=add(footer,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+   }
+  }
+ }
+ document.querySelector('#total').textContent=n+' 章　·　'+count+' 张匹配';
+}
+query.oninput=render;render();
+</script></html>

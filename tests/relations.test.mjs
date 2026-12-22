@@ -330,13 +330,8 @@ test('12 科每科都有出边覆盖；2 个原空 REL 学科完全孤立=0', ()
     assert.equal(s.dangling, 0, sid + ' 仍有悬空');
     assert.equal(s.unknownTags, 0, sid + ' 仍有白名单外 tag');
     if (EMPTY_REL.includes(sid)) {
-      // 本轮新增的两张程序类卡不进关联图，是唯一允许的孤立卡
-      const lone = sub.DATA.filter((c) => c.ctype === 'procedure');
-      assert.equal(lone.length, 2, sid + ' 本轮新增两张显式程序类卡');
-      assert.equal(s.isolated, lone.length, sid + ' 除新增程序卡外无孤立卡');
-      assert.equal(s.noOut, lone.length, sid + ' 除新增程序卡外每张卡都应有出边');
-      const isolated = new Set(s.isolatedIds);
-      lone.forEach((c) => assert.ok(isolated.has(c.id), sid + '/' + c.id + ' 是唯一允许的孤立卡'));
+      assert.equal(s.isolated, 0, sid + ' 流程卡也应有关系');
+      assert.equal(s.noOut, 0, sid + ' 应有出边');
     }
   });
 });
@@ -362,7 +357,7 @@ test('全库：迁移边逐字存 note；2 空科新边带可溯源 src', () => 
       }
       if (EMPTY_REL.includes(sid)) {
         assert.ok(e.src, sid + ' 的每条边都必须有 src 依据');
-        assert.match(e.src, /^(same-cat|title-substr|meta-prefix|meta-in-title|mirror)/);
+        assert.match(e.src, /^(same-cat|title-substr|meta-prefix|meta-in-title|manual:|mirror)/);
       }
     }));
   });
@@ -476,5 +471,24 @@ test('前置方向：依赖方 → 前置（抽样六组，防止方向再次反
     assert.ok(f, sid + ' ' + dep + '→' + pre + ' 应为前置');
     const back = (sub.REL[pre] || []).some((e) => e.to === dep && e.tag === '前置');
     assert.ok(!back, sid + ' ' + pre + '→' + dep + ' 不应同时为前置');
+  }
+});
+
+test('体系科目均有有效知识关联，新关系不得指向已归档卡', () => {
+  for (const sid of JSON.parse(read('content/manifest.json')).subjects) {
+    if (['sishu', 'wujing', 'poem'].includes(sid)) continue;
+    const { sub } = loadSubject(sid);
+    const active = sub.DATA.filter(c => !c.archived).map(c => c.id);
+    const check = validateRel(sub.REL, active);
+    assert.deepEqual(check.errors, [], sid);
+    for (const [from, edges] of Object.entries(sub.REL)) {
+      const unique = new Set(edges.map(e => JSON.stringify([e.to, e.tag])));
+      assert.equal(unique.size, edges.length, sid + '/' + from + ' 重复关系');
+      for (const edge of edges) {
+        if (isDiscrimTag(edge.tag)) assert.ok(sub.REL[edge.to]?.some(r => r.to === from && r.tag === edge.tag), sid + '/' + from);
+      }
+    }
+    assert.ok(relStats(sub.REL, active).edges > 0, sid);
+    if (ACAD.includes(sid)) assert.equal(relStats(sub.REL, active).isolated, 0, sid);
   }
 });

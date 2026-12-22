@@ -43,3 +43,43 @@ test('所有登记内容进入应用和离线缓存', () => {
   assert.ok(html.includes('src="data/principles.js"') && sw.includes("'./data/principles.js'"));
   for (const name of ['app-help', 'subject-guides']) assert.ok(html.includes('src="data/'+name+'.js"') && sw.includes("'./data/"+name+".js'"), name + ' 未进入应用与离线缓存');
 });
+
+test('重点学科已核对的规则不退回绝对化表述', () => {
+  const card = (subject, id) => JSON.parse(read('content/subjects/' + subject + '.json')).DATA.find(c => c.id === id);
+  const cases = [
+    ['xingce', 'cl02', /地方性法规与部门规章/, /依次为.*地方性法规.*规章/],
+    ['xingce', 'cl25', /没有造成损害的，应当免除处罚/, /中止.*依法可从轻、减轻或免除/],
+    ['xingce', 'cl31', /共同被告/, /被告恒为行政机关/],
+    ['xingce', 'cl40', /不需取得个人同意/, /处理.*须.*征得同意/],
+    ['xingce', 'cl43', /可以延期提供或补充证据/, /不得事后补证/],
+    ['shenlun', 'gk23', /不相关内容/, /多点不扣/],
+    ['shenlun', 'gc10', /“只写正文”/, /意味着.*不写标题/],
+    ['shenlun', 'pf13', /题目限定/, /多点不扣/],
+    ['corp', 'cb03', /EBIT\(1-t\)\+D/, /净利润\+折旧/],
+    ['corp', 'fe01', /不能断言某一方法必然更准确/, /FCFE 更准/],
+    ['inv', 'mk02', /信用风险取决于/, /国债（无信用风险）/],
+    ['inv', 'fi01', /未来短期利率下降/, /倒挂（紧缩预期/],
+    ['inv', 'pe02', /R_P-R_B/, /IR.*\\alpha_\{P\}/]
+  ];
+  for (const [subject, id, expected, rejected] of cases) {
+    const body = card(subject, id)?.back || '';
+    assert.match(body, expected, subject + ':' + id);
+    assert.doesNotMatch(body, rejected, subject + ':' + id);
+  }
+});
+
+test('归档卡不参与重要度排名，活动卡均有计算结果', () => {
+  const context = vm.createContext({ window: {} });
+  vm.runInContext(read('data/importance.js'), context);
+  for (const id of manifest.subjects) {
+    const subject = JSON.parse(read('content/subjects/' + id + '.json'));
+    const active = subject.DATA.filter(c => c && c.id && !c.archived).map(c => c.id).sort();
+    const result = context.window.IMPORTANCE.subjects[id];
+    if (!active.length) {
+      assert.ok(!result || result.n === 0, id);
+      continue;
+    }
+    assert.equal(result.n, active.length, id);
+    assert.deepEqual(Object.keys(result.cards).sort(), active, id);
+  }
+});

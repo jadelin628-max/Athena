@@ -66,16 +66,21 @@
 
 ### 已核实问题的主要依据
 
+- 韩语报时参见[韩语时间表达教材](https://mlp-resources.fltrp.com/data/User/mlp_hanyu/home/52132071/xinbiaohan1zl.pdf#page=30)。AI 部署方式参见 [Hugging Face 推理服务说明](https://huggingface.co/docs/huggingface_hub/main/guides/inference)。
+
 - [韩国政府网站：韩文创制与颁布](https://www.korea.net/K-InfoHub/SubMainDetail/view?articleId=4023&contentLanguage=korean&headwordCd=52&headwordGroupCd=23&pageIndex=1)。
 - 韩语发音：[韩国国立国语院标准发音规则](https://korean.go.kr/kornorms/m/m_regltn.do?regltn_code=0002)、[国立国语院连音说明](https://m.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=346)及[韩国语教材中的读音示例](https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/EPS-TOPIK_textbook1.pdf#page=45)；[国立国语院辅音说明](https://www.korean.go.kr/hangeul/principle/002.html)与[罗马字表记法](https://news.seoul.go.kr/culture/archives/527247)。逐卡依据见[韩语来源](../content/korean-sources.json)。
 - [美国证券交易委员会：ETF 的持仓](https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2)；[圣路易斯联储：收益率曲线倒挂](https://www.stlouisfed.org/open-vault/2022/apr/what-bond-yields-signal-about-economy)。
+- 行测法学卡片以[立法法](https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250312_1958940.html)第 98—106 条、[民法典](https://www.spp.gov.cn/zdgz/202006/t20200602_463886.shtml)第 188、192、1165、1186 条、[刑法](https://www.sdcourt.gov.cn/jningweisfy/385991/385992/7418190/index.html)第 22—24 条、[行政诉讼法](https://nmca.miit.gov.cn/zwgk/zcwj/flfg/art/2021/art_d7c3a6d6938f42b881e7a98d69a37810.html)第 26、34—36 条与[个人信息保护法](https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm)第 13、28—29 条为依据；具体考试以适用时的法律和公告为准。
+- 申论作答依据[国考报考指南](https://shanghai.chinatax.gov.cn/xxgk/rsxx/202610/t481764.html)和[公共科目考试大纲](https://www.forestry.gov.cn/c/www/gsgg/645383.jhtml)区分官方要求与备考方法；不推定每题采用同一种评分结构或超字扣分公式。
+- 公司金融的增量现金流依据[资本预算教材](https://lmsspada.kemdiktisaintek.go.id/pluginfile.php/649788/mod_resource/content/2/13.%20Capital%20Budgeting%20R.pdf#page=53)，权益与企业估值口径参照[纽约大学估值课程](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/AppldCF/derivn/ch12deriv.html)，债务与个人税条件参照[公司税课程资料](https://www.ic.keio.ac.jp/en/download/jjwbgsp/description/F4_Corporate%20Taxation.pdf#page=16)。投资学的债券风险参照[美国证券交易委员会](https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds)，信息比率参照[CFA Institute](https://rpc.cfainstitute.org/-/media/documents/code/gips/sharpe-ratio-and-the-information-ratio.pdf)。
 - [Rust 官方教程：互斥锁与死锁](https://doc.rust-lang.org/stable/book/ch16-03-shared-state.html)。
 - [财政部：应收款项预期信用损失](https://www.mof.gov.cn/gkml/caizhengwengao/wg2023/wg202312/202402/t20240208_3928616.htm)；[IFRS 16：使用权资产与租赁负债](https://www.ifrs.org/content/dam/ifrs/meetings/2024/september/ifric/ap5-ifrs-16-pir.pdf)。
 
 ### 重点学科的参考与核验范围
 
 - 行测、申论：[中央机关及其直属机构 2027 年度招录公告](https://shanghai.chinatax.gov.cn/tax/xxgk/rsxx/202610/t481763.html)与[公共科目大纲](https://jy.slu.edu.cn/2026/1014/c557a58735/page.htm)用于确定岗位类别、能力范围和当年口径；地方考试以目标省份当期公告为准。[公务员考试阅卷公开报道](https://www.wzdj.gov.cn/system/2011/12/14/102908861.shtml)说明曾结合试题设计与考生作答制定评分标准，[北京市人事考评办公室的答题提醒](https://www.bjfsh.gov.cn/zsk/bmwd/202511/t20251126_40109096.shtml)要求遵守字数与答题区域；不能由此臆定所有考试的固定扣分公式。应用当前不提供完整的官方真题库。
-- 韩语：[韩国国立国语院韩国语学习词典](https://krdict.korean.go.kr/)、[国立国语院韩国语教学资料](https://klp.korean.go.kr/kcenter/search/dgrammar.do)、[TOPIK 官方网站](https://www.topik.go.kr/)及[在线世宗学堂](https://www.iksi.or.kr/)用于核对词义、语法、课程和当期考试信息。部分词汇筛选自开放词表，并和词典中文释义匹配；固定版本、筛选规则与许可见[韩语来源](../content/korean-sources.json)和[内容许可](../content/licenses/README.md)。自动比对不等于逐条人工认证；词汇、听力、阅读和写作训练尚不能视作 TOPIK II 全部能力的完整覆盖。
+- 韩语：[韩国国立国语院韩国语学习词典](https://krdict.korean.go.kr/)、[国立国语院韩国语教学资料](https://klp.korean.go.kr/kcenter/search/dgrammar.do)、[TOPIK 官方网站](https://www.topik.go.kr/)及[在线世宗学堂](https://www.iksi.or.kr/)用于核对词义、语法、课程和当期考试信息。部分词汇筛选自开放词表，并和词典中文释义匹配；新增中高级语法卡注明词典条目并使用自拟例句。固定版本、筛选规则与许可见[韩语来源](../content/korean-sources.json)和[内容许可](../content/licenses/README.md)。自动比对不等于逐条人工认证；词汇、听力、阅读和写作训练尚不能视作 TOPIK II 全部能力的完整覆盖。
 - 公司金融：[OpenStax Principles of Finance](https://openstax.org/details/books/principles-finance)，重点参照资本结构、资本成本、预算与营运资本章节；模型需要保留其假设和税制条件。
 - 投资学：[美国证券交易委员会投资者教育：资产配置与分散化](https://www.investor.gov/introduction-investing/getting-started/asset-allocation?view=full)、[OpenStax Principles of Finance](https://openstax.org/details/books/principles-finance)用于核对基础概念；工具定价、风险和绩效评估还需结合教材逐章审订。
 

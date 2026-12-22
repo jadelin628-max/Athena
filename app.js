@@ -46,15 +46,15 @@
 //   deprecated—— 只保留存量、不再产出新边（当前仅 `相关`）
 const REL_TAG_META = {
   '前置':     { symmetric: false, directed: true,  discrim: false, prereq: true,  suggest: true,  vizColor: '#d1495b', label: '严格前置',       desc: '方向固定「后继 → 前置」；判据是「没学 A，B 的定义或推导会断」，教学顺序不算；新增边禁止成环' },
-  '组成':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#6b8e6b', label: '整体→部分',       desc: '整体由这些部分构成；部分 → 整体（收编旧词「包含」）' },
+  '组成':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#6b8e6b', label: '部分→整体',       desc: '整体由这些部分构成；部分 → 整体（收编旧词「包含」）' },
   '同类':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#2f6fb0', label: '同类辨析',       desc: '辨析主 tag：同一考点下需辨别的两卡' },
   '对比':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#4b8fd0', label: '对比辨析',       desc: '成对易混、需对照记忆' },
   '类比':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#6aa9dc', label: '类比辨析',       desc: '结构相似、可类推（已并入同类，只保留存量）', deprecated: true },
   '等价变换': { symmetric: true,  directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#2a9d8f', label: '等价变换',       desc: '可逆的等价改写（收编旧 tag「等价」）' },
   '逆运算':   { symmetric: true,  directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#3aab9a', label: '互逆运算',       desc: '互为逆运算（求导↔积分等）' },
-  '理论':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#7b5ea7', label: '原理→结论',      desc: '原理/定理 → 由其推出的结论与应用（新增）' },
-  '方法':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#e08a1e', label: '通用解法→具体卡', desc: '通用解法/工具 → 使用它的具体卡（收编「工具」）' },
-  '应用':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: true,  vizColor: '#d99a2b', label: '理论→应用',      desc: '理论/结论 → 具体应用场景' },
+  '理论':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#7b5ea7', label: '结论→原理',      desc: '结论 → 用于推导的原理或定理' },
+  '方法':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#e08a1e', label: '具体卡→通用解法', desc: '具体问题 → 使用的通用解法或工具' },
+  '应用':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: true,  vizColor: '#d99a2b', label: '应用→理论',      desc: '具体应用场景 → 所用理论或结论' },
   '延伸':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#8a94a6', label: '延伸拓展',        desc: '由本卡延伸出的后续/推广内容；也是「前置/方法/理论/应用」的反向读法' },
   '上位':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#5d78a8', label: '上位概念',        desc: '本卡 → 更一般的上位概念（新增）' },
   '下位':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#5d78a8', label: '下位概念',        desc: '本卡 → 更具体的下位概念/特例（新增，收编「特例」）' },
@@ -536,10 +536,16 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.8.0';
+  const VERSION = '2.8.1';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.8.1', date: '2026-12', items: [
+      '四书五经改用简体，细分《礼记》和《左传》长段。补充各科知识关联，建构辨别练习优先使用已标注的对比与同类卡。',
+      '整理《周易》经文与易传的篇次，拆分《礼记》长段，将引导语并入正文并归档网页标记；保留旧学习记录，重要度排名仅统计活动卡。',
+      '校正部分四书标点，标示诗词组诗篇次及作者争议，并记录旧诗自动比对的来源与局限。',
+      '修订行测法律、申论评分表述和金融模型条件；补充附词典依据的中高级韩语语法。'
+    ] },
     { v: '2.8.0', date: '2026-12', items: [
       '扩充四书五经、春秋经与左传原文及整首诗词，补充朱熹格物补传与《孟子》分章，记录底本、许可和待核订内容。',
       '恢复完整的《中庸》旧卡并删除误标，核对旧诗传本与作者归属；诗词按作品名称完整回忆，编辑器可按需查看归档卡。',
@@ -2515,6 +2521,17 @@ function completeStep(card, s, peers) {
 }
 
 /** 辨别练习：用同章真正易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
+// 仅从可见卡中选取明确标注的辨析对象，允许跨章。
+function constructPeers(card, cards, relations, eligible) {
+  const tags = new Map();
+  for (const edge of relations[card.id] || []) {
+    if (eligible(edge.tag) && tags.get(edge.to) !== '对比') tags.set(edge.to, edge.tag);
+  }
+  const matches = cards.filter(c => c.id !== card.id && tags.has(c.id) && safeTitle(c) !== safeTitle(card));
+  const contrast = matches.filter(c => tags.get(c.id) === '对比');
+  return contrast.length ? contrast : matches;
+}
+
 function discriminateStep(card, s, peers) {
   const title = safeTitle(card);
   const front = cFirstSentence(card && card.front, 100);
@@ -2528,7 +2545,7 @@ function discriminateStep(card, s, peers) {
     return Object.assign(base, {
       prompt: '题面出现「' + signal + '」，该用 A 还是 B？',
       choices: k ? [peer, title] : [title, peer], correct: k ? 1 : 0,
-      reason: '把「' + title + '」和最容易混的「' + peer + '」摆在一起，练的是辨别而不是背结论。'
+      reason: '把「' + title + '」和「' + peer + '」摆在一起，练的是辨别而不是背结论。'
     });
   }
   // 没有可比邻居：从 back 里点出前提与边界，让学生先自己分清，再显示自检，不硬凑选项。
@@ -5961,7 +5978,7 @@ function renderDeviceBackupStatus(container) {
     const sub = subjectState(st, sid);
     const id = sub.queue[0];
     const f = id ? DATA.find(function (x) { return x.id === id; }) : null;
-    const peers = f ? DATA.filter(function (x) { return x.cat === f.cat && x.id !== f.id; }).slice(0, 8) : [];
+    const peers = f ? constructPeers(f, DATA, REL, isDiscrimTag) : [];
     const rec = f ? cardRec(st, sid, id) : null;
     // 独立提取阶段的答案仍由提问引擎生成，与提取会话共用同一条提问路径。
     let reveal = '';

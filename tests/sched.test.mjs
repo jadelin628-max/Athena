@@ -45,18 +45,22 @@ function approx(actual, expected, msg) {
   assert.ok(Math.abs(actual - expected) <= 1e-6 * Math.max(1, Math.abs(expected)), (msg || '浮点不一致') + ': ' + actual + ' vs ' + expected);
 }
 
-test('新卡 Good：进入学习第 1 步（10 分钟后重现），初始 S/D 按档位建立', () => {
+test('新卡 Good：进入学习第 1 步（10 分钟后重现），初始 S/D 按档位建立', (t) => {
+  const now = Date.UTC(2026, 0, 1, 12);
+  t.mock.method(Date, 'now', () => now);
   const c = newCard();
   applySchedRating(c, 2, learnOpts);
   assert.equal(c.state, 'learning');
   assert.equal(c.step, 1); // 越过最后一步才毕业；新卡 Good 先进到最后一步
-  assert.ok(Math.abs(c.due - Date.now() - 10 * MIN) < 50);
+  assert.equal(c.due, now + 10 * MIN);
   assert.equal(c.fsrsInit, 1);
   assert.equal(c.diff, fsrsInitDifficulty(3));
   assert.equal(c.stab, fsrsInitStability(3));
 });
 
-test('新卡 Again：回第 0 步，1 分钟后重现，初始 S/D 按档位建立', () => {
+test('新卡 Again：回第 0 步，1 分钟后重现，初始 S/D 按档位建立', (t) => {
+  const now = Date.UTC(2026, 0, 1, 12);
+  t.mock.method(Date, 'now', () => now);
   const c = newCard();
   applySchedRating(c, 0, learnOpts);
   assert.equal(c.state, 'learning');
@@ -64,26 +68,30 @@ test('新卡 Again：回第 0 步，1 分钟后重现，初始 S/D 按档位建�
   assert.equal(c.ivl, 0);
   assert.equal(c.diff, fsrsInitDifficulty(1));
   assert.equal(c.stab, fsrsInitStability(1));
-  assert.ok(Math.abs(c.due - Date.now() - 1 * MIN) < 50);
+  assert.equal(c.due, now + 1 * MIN);
 });
 
-test('新卡 Hard：前进一步（10 分钟后重现），不毕业', () => {
+test('新卡 Hard：前进一步（10 分钟后重现），不毕业', (t) => {
+  const now = Date.UTC(2026, 0, 1, 12);
+  t.mock.method(Date, 'now', () => now);
   const c = newCard();
   applySchedRating(c, 1, learnOpts);
   assert.equal(c.state, 'learning');
   assert.equal(c.step, 1);
-  assert.ok(Math.abs(c.due - Date.now() - 10 * MIN) < 50);
+  assert.equal(c.due, now + 10 * MIN);
   assert.equal(c.state !== 'review', true);
 });
 
-test('学习最后一步再 Hard：停留在最后一步原地循环（固化现有设计）', () => {
+test('学习最后一步再 Hard：停留在最后一步原地循环（固化现有设计）', (t) => {
+  const now = Date.UTC(2026, 0, 1, 12);
+  t.mock.method(Date, 'now', () => now);
   const c = newCard();
   applySchedRating(c, 1, learnOpts); // → step 1
   const stabAfterFirst = c.stab;
   applySchedRating(c, 1, learnOpts); // Hard again
   assert.equal(c.step, 1);
   assert.equal(c.state, 'learning');
-  assert.ok(Math.abs(c.due - Date.now() - 10 * MIN) < 50);
+  assert.equal(c.due, now + 10 * MIN);
   // 短时记忆稳定度：Good/Easy/Hard 不低于原值
   assert.ok(c.stab >= stabAfterFirst);
 });
@@ -104,17 +112,18 @@ test('新卡 Easy：直接毕业', () => {
   assert.equal(c.stab, fsrsInitStability(4));
 });
 
-test('复习卡 Again：进入重学、lapses+1、10 分钟后重现', () => {
+test('复习卡 Again：进入重学、lapses+1、10 分钟后重现', (t) => {
+  const now = Date.UTC(2026, 0, 1, 12);
+  t.mock.method(Date, 'now', () => now);
   const c = newCard({ state: 'review', stab: 30, diff: 5, due: Date.now() - DAY, lastR: Date.now() - DAY, reps: 3, ivl: 30 });
   const lapsesBefore = c.lapses;
   applySchedRating(c, 0, learnOpts);
   assert.equal(c.state, 'relearning');
   assert.equal(c.step, 0);
   assert.equal(c.lapses, lapsesBefore + 1);
-  assert.ok(Math.abs(c.due - Date.now() - 10 * MIN) < 50);
+  assert.equal(c.due, now + 10 * MIN);
   assert.equal(c.diff, fsrsDifficulty(5, 1));
-  const R = fsrsRetention(Math.max(0, (Date.now() - (Date.now() - DAY)) / DAY), 30);
-  // 容差比较：代码内部与断言各自采样 Date.now()，毫秒跳变会让浮点差在最后几位
+  const R = fsrsRetention(1, 30);
   approx(c.stab, fsrsLapseStability(c.diff, 30, R), '遗忘后稳定度');
 });
 

@@ -336,3 +336,43 @@ test('建构首次失败只提前队内薄弱的前置，不重复插队、不�
     assert.deepEqual(subjectState(advanceSession(st,'s',['d']),'s').queue,['b','c','d','a']);
   }
 });
+
+test('建构新概念先补近期失败的直接前置，不改变范围且不递归', () => {
+  const seed = ['just','new','unseen','familiar','weak','other'];
+  let st = ensureSession(constructStateEmpty(),'x',seed,1);
+  st = updateCard(st,'x','weak',{phase:1,fails:1});
+  st = updateCard(st,'x','familiar',{phase:1,diagnosed:'yes'});
+  const next = advanceSession(st,'x',[],id => id==='new' ? ['just','hidden','unseen','familiar','weak'] : ['other']);
+  assert.deepEqual(subjectState(next,'x').queue,['weak','new','unseen','familiar','other','just']);
+  assert.deepEqual(subjectState(next,'x').seed,seed);
+  assert.deepEqual(subjectState(st,'x').queue,seed);
+  const resumed = ensureSession(JSON.parse(JSON.stringify(next)),'x',seed,100);
+  assert.deepEqual(subjectState(resumed,'x'),subjectState(next,'x'));
+});
+
+test('建构回练按原因退回，连续失败恢复样例，旧进度不能跳级', () => {
+  const base = ensureSession(constructStateEmpty(),'x',['a'],1);
+  const start = updateCard(base,'x','a',{phase:5,streak:1,done:{1:true,2:true,3:true,4:true,5:true}});
+  for (const [gap,phase] of [['contrast',4],['concept',1],['foundation',1],['no',3]]) {
+    const after = advanceCard(start,'x','a',false,2,gap);
+    const rec = cardRec(after,'x','a');
+    assert.equal(rec.phase,phase);
+    assert.equal(rec.streak,0);
+    assert.equal(rec.done['5'],false);
+    assert.equal(graduateEligible(after,'x'),false);
+  }
+  let fail = start;
+  for (let i=0;i<FAIL_LIMIT;i++) fail=advanceCard(fail,'x','a',false,3+i,'contrast');
+  assert.equal(cardRec(fail,'x','a').phase,1);
+  const early = updateCard(base,'x','a',{phase:2});
+  assert.equal(cardRec(advanceCard(early,'x','a',false,3,'contrast'),'x','a').phase,1);
+});
+
+test('长题面与完整公式不截断，遮罩素材保留行内分号和强调标记', () => {
+  const front = '长题面'.repeat(160)+'$x$';
+  const part = '甲'.repeat(125)+'$f(x;y)$';
+  const card = {front,back:part+'。**条件；范围**。$$g(x;y)$$'};
+  assert.equal(independentStep(card).prompt,front);
+  assert.deepEqual(workedSteps(card).map(s=>s.text),[part,'**条件；范围**','$$g(x;y)$$']);
+  assert.ok(explainStep(card).reference.includes(card.back));
+});

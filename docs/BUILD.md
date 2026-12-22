@@ -81,3 +81,5 @@
 - **新增 `src/` 模块**：`tools/build.mjs` 的 `ORDER` + `stripExports` 列表 + [`ARCHITECTURE.md`](ARCHITECTURE.md) 的拼接顺序表 + `index.html`（若是数据文件）——四处同改。只加文件不登记 `ORDER`，产物里就缺这段代码；登记了 `ORDER` 却漏进 `stripExports`，产物残留顶层 `export` 会白屏。
 - **新增学科**：`content/manifest.json` 和学科 JSON + `content/subject-guides.json` 中的完整向导 + `index.html` 加载清单 + `tools/check_data.mjs` 的 `FILES` + `sw.js` 的 `APP_ASSETS`（data 文件与学科 SVG 两处）+ `src/store.mjs` 的 `SUBJECT_ICON_URLS`。向导字段与校验见 [`DATA_SCHEMA.md`](DATA_SCHEMA.md)。
 - **新增题库文件**：`src/bank.mjs` 的 `BANK_SUBJECT_ORDER` + `sw.js` 的 `APP_ASSETS`（题库首屏不加载，进题库视图时按需动态注入）。
+
+建构路径变更时运行 npm run check:construct，在隔离的浏览器配置下验证移动视口中的样例、补全、辨别和回练。

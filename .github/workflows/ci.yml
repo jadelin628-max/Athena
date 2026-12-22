@@ -43,6 +43,7 @@ jobs:
         run: |
           npm run check:home
           npm run check:experience
+          npm run check:construct
           npm run check:wrong-flow
       - name: 内容编辑器
         run: npm run check:editor

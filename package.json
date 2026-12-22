@@ -1,6 +1,6 @@
 {
   "name": "athena",
-  "version": "2.8.2",
+  "version": "2.9.0",
   "private": true,
   "description": "Athena —— 考研知识点记忆应用（FSRS-6，纯静态 PWA，零 npm 依赖）",
   "type": "module",
@@ -19,6 +19,7 @@
     "check:classics": "node tools/check_classics_ui.mjs",
     "check:home": "node tools/check_home_ui.mjs",
     "check:linear": "node tools/check_home_ui.mjs --linear && node tools/check_experience_ui.mjs --linear && node tools/check_wrong_flow_ui.mjs --linear",
+    "check:construct": "node tools/check_experience_ui.mjs --construct-only",
     "check:experience": "node tools/check_experience_ui.mjs",
     "check:wrong-flow": "node tools/check_wrong_flow_ui.mjs",
     "content:editor": "node tools/content-editor.mjs",

@@ -819,14 +819,21 @@
   }
   function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
   /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
-  function constructJudge(ok) {
+  function constructJudge(ok, gap) {
     const cur = constructCurrent();
     if (!cur.f) return;
-    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now());
-    st = advanceSession(st, cur.sid, ok ? [] : prereqOf(cur.id, id => REL[id] || []));
+    const prereqs = id => prereqOf(id, key => REL[key] || []);
+    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now(), gap);
+    const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
+    st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
     constructSave(st);
     constructClearTransient();
     renderApp();
+    if (!ok) {
+      const next = subjectState(st, cur.sid).queue[0];
+      if (revisit && prereqs(cur.id).includes(next)) toast('先回看相关前置，再练这张卡');
+      else if (gap === 'foundation') toast('已安排重看样例');
+    }
   }
   function constructDiagnose(knows) {
     const cur = constructCurrent();
@@ -844,7 +851,7 @@
   function constructStepContinue() {
     const cur = constructCurrent();
     if (!cur.f || !cur.step || cChoice < 0) return;
-    constructJudge(cChoice === cur.step.correct);
+    constructJudge(cChoice === cur.step.correct, 'contrast');
   }
   function constructSetMode(mode) {
     const sid = currentSubjectId;
@@ -906,7 +913,14 @@
         const txt = el('div', 'construct-step-text');
         renderTex(txt, row.text);
         body.appendChild(txt);
-        body.appendChild(el('div', 'construct-step-why', '为什么：' + row.reason));
+        if (cur.rec.diagnosed !== 'yes' || cur.rec.fails) {
+          body.appendChild(el('div', 'construct-step-why', row.reason));
+        } else {
+          const why = el('details', 'construct-step-why');
+          why.appendChild(el('summary', '', '查看理由'));
+          why.appendChild(el('div', '', row.reason));
+          body.appendChild(why);
+        }
         r.appendChild(body);
         box.appendChild(r);
       });
@@ -926,7 +940,7 @@
       });
       cardEl.appendChild(ta);
       if (cReveal) {
-        cardEl.appendChild(el('div', 'construct-reference', step.reference));
+        cardEl.appendChild(texEl('div', 'construct-reference', step.reference));
         mk('我写到了', 'cjudge', 'yes');
         mk('没写到，回到样例', 'cjudge', 'no');
       } else {
@@ -939,35 +953,43 @@
         cardEl.appendChild(box);
         cardEl.appendChild(el('div', 'construct-reason', step.reason));
         mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
-        mk('没想起来，退回补全练习', 'cjudge', 'no');
+        mk('漏了步骤，回到补全', 'cjudge', 'no');
+        mk('概念不清，重看样例', 'cjudge', 'concept');
+        const priorIds = new Set(prereqOf(cur.id, id => REL[id] || []));
+        const priorCards = DATA.filter(card => priorIds.has(card.id));
+        if (priorCards.length) {
+          const review = el('details','construct-reference');
+          review.appendChild(el('summary','','核对前置知识'));
+          for (const prior of priorCards) {
+            review.appendChild(texEl('strong','',prior.title));
+            review.appendChild(texEl('div','',prior.back));
+          }
+          cardEl.appendChild(review);
+          mk('前置不熟', 'cjudge', 'foundation');
+        }
+        if (cur.peers.length) mk('混淆了，重新辨别', 'cjudge', 'contrast');
       } else {
         cardEl.appendChild(el('div', 'construct-reason', step.reason));
         mk('显示答案核对', 'creveal', null, 'btn primary');
       }
+    } else if (step.kind === 'complete') {
+      const box = el('div', 'construct-steps');
+      step.steps.forEach(function (row, i) {
+        const masked = i === step.maskAt;
+        const line = el('div', 'construct-step-row' + (masked ? ' masked' : ''));
+        line.appendChild(el('span', 'construct-step-idx', String(i+1)));
+        line.appendChild(masked && !cReveal ? el('span','construct-step-text','＿＿＿＿') :
+          texEl('div','construct-step-text',row.text));
+        box.appendChild(line);
+      });
+      cardEl.appendChild(box);
+      if (cReveal) {
+        mk('补对了', 'cjudge', 'yes', 'btn primary');
+        mk('重看样例', 'cjudge', 'no');
+      } else mk('核对空缺', 'creveal', null, 'btn primary');
     } else if (step.choices) {
-      if (step.kind === 'complete') {
-        const box = el('div', 'construct-steps');
-        step.steps.forEach(function (row, i) {
-          const r = el('div', 'construct-step-row' + (i === step.maskAt ? ' masked' : ''));
-          r.appendChild(el('span', 'construct-step-idx', String(i + 1)));
-          const body = el('div', 'construct-step-body');
-          body.appendChild(el('span', 'construct-step-label', row.label));
-          const txt = el('div', 'construct-step-text');
-          if (i === step.maskAt) txt.textContent = '＿＿＿＿（这一步先由你补上）';
-          else renderTex(txt, row.text);
-          body.appendChild(txt);
-          if (i !== step.maskAt) body.appendChild(el('div', 'construct-step-why', '为什么：' + row.reason));
-          r.appendChild(body);
-          box.appendChild(r);
-        });
-        cardEl.appendChild(box);
-      }
-      // T189 第 2 条：即使是建构阶段的补全 / 辨别，也先要求独立回想；
-      // 候选项是「点过提示才出现」的高线索辅助，不是题面一开始就摆好的选择题。
-      if (!cCue) {
-        cardEl.appendChild(el('div', 'construct-reason',
-          '先在心里把这' + (step.kind === 'complete' ? '一步' : '一对知识点') +
-          '独立说出来；想不起再点「需要候选」，那一次按带支架计。'));
+      if (!cCue && !cReveal) {
+        mk('已想好，核对依据', 'creveal', null, 'btn primary');
         mk('需要候选', 'ccue', null, 'btn small');
       }
       const ch = el('div', 'construct-choices' + (cCue ? '' : ' hidden'));
@@ -985,27 +1007,32 @@
         ch.appendChild(b);
       });
       cardEl.appendChild(ch);
-      if (cChoice >= 0) {
-        cardEl.appendChild(el('div', 'construct-feedback' + (cChoice === step.correct ? ' ok' : ' no'),
-          (cChoice === step.correct ? '补对了 —— ' : '再看一遍这一步 —— ') + step.reason));
-        mk('继续', 'cstep', null, 'btn primary');
-      } else {
-        cardEl.appendChild(el('div', 'construct-reason', '只补 / 只辨这一步，先选一项再继续。'));
+      if (cChoice >= 0 || cReveal) {
+        const peer = cur.peers.find(p => safeTitle(p) === step.choices[1-step.correct]);
+        if (cChoice >= 0) {
+          const hit = cChoice === step.correct;
+          cardEl.appendChild(el('div','construct-feedback' + (hit ? ' ok' : ' no'),
+            hit ? '选择正确，核对判断依据。' : '两者容易混淆，请对照后再练一次。'));
+        }
+        for (const item of [cur.f, peer].filter(Boolean)) {
+          const comparison = el('div','construct-reference');
+          comparison.appendChild(texEl('strong','',item.title));
+          comparison.appendChild(texEl('div','',item.back));
+          cardEl.appendChild(comparison);
+        }
+        if (cChoice >= 0) mk('继续', 'cstep', null, 'btn primary');
+        else {
+          mk('能区分', 'cjudge', 'yes', 'btn primary');
+          mk('仍然混淆', 'cjudge', 'contrast');
+        }
       }
     } else {
-      // 干扰项或可比邻居不足：如实退化为「先看参考 → 自评」，不硬凑选项、不编造知识点。
       if (cReveal) {
-        if (step.kind === 'complete' && step.steps[step.maskAt]) {
-          const box = el('div', 'construct-answer');
-          renderTex(box, step.steps[step.maskAt].text);
-          cardEl.appendChild(box);
-        }
-        cardEl.appendChild(el('div', 'construct-reference', step.reason));
+        cardEl.appendChild(texEl('div', 'construct-reference', step.reason));
         mk('我做到了', 'cjudge', 'yes', 'btn primary');
         mk('还没做到', 'cjudge', 'no');
       } else {
-        cardEl.appendChild(el('div', 'construct-reason', step.reason));
-        mk('显示这一步并自检', 'creveal', null, 'btn primary');
+        mk('显示参考并自检', 'creveal', null, 'btn primary');
       }
     }
     cardEl.appendChild(controls);
@@ -1032,16 +1059,13 @@
     fill.style.width = prog.pct + '%';
     bar.appendChild(fill);
     app.appendChild(bar);
-    app.appendChild(el('p', 'muted construct-note',
-      '初学阶段只练起步章：读懂 → 解释 → 补全 → 辨别 → 独立回想。这里不打分、不显示掌握度，也不计入今日复习数。'));
-
     if (!cur.f) {
       const done = el('div', 'center-card');
       if (graduateEligible(cur.st, cur.sid)) {
         done.appendChild(el('h2', null, '建构完成'));
         done.appendChild(illus('learn-done'));
         done.appendChild(el('p', 'muted',
-          '起步章的每张卡都走完五个阶段，并在辨别 / 独立提取上连续 ' + INDEPENDENT_TARGET +
+          '起步章的每张卡都已完成，并连续 ' + INDEPENDENT_TARGET +
           ' 次不靠提示想起来了。转入提取练习后，这些卡仍按「新卡」从零开始排期，不把建构进度换算成掌握度。'));
         const g = el('button', 'btn primary', '完成建构，转入提取练习');
         g.setAttribute('data-action', 'cgraduate');
@@ -1058,12 +1082,12 @@
       return;
     }
 
-    cResetFor(cur.id);
+    cResetFor(JSON.stringify([cur.sid, cur.id, cur.rec.phase]));
     const f = cur.f;
     const wrap = el('div', 'learn-wrap construct-wrap');
     const top = el('div', 'learn-top');
     top.appendChild(el('span', 'badge cat-badge', CATS[f.cat]));
-    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + cur.rec.phase + '/5 · ' + cur.step.label));
+    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + (cur.rec.phase + 1) + '/6 · ' + cur.step.label));
     if (cur.rec.constructing) top.appendChild(el('span', 'badge constructing-badge', '建构中 · 不计掌握度'));
     if (cur.rec.diagnosed) top.appendChild(el('span', 'badge construct-diag-badge',
       '自评：' + (cur.rec.diagnosed === 'yes' ? '能说清' : '还说不清')));
@@ -1072,7 +1096,7 @@
     wrap.appendChild(top);
 
     const meta = el('div', 'construct-meta');
-    meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
+    if (cur.rec.phase < 4) meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
     meta.appendChild(el('span', 'muted', '建构阶段 · 不评分 / 不记掌握度'));
     wrap.appendChild(meta);
 

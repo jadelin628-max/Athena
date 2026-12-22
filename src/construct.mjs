@@ -18,12 +18,12 @@
  *     此后的复习一律按 docs/QUESTION.md 的自由回忆口径出题。
  *
  * 内容纪律（见 docs/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
- * 辨别练习用同章邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
+ * 辨别练习用关联邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
  *
  * 状态只落 localStorage 的独立键，不进 DB / 云同步载荷 / FSRS 输入 / 今日复习计数。
  */
 const CONSTRUCT_KEY = 'athena_construct_v1';
-const INDEPENDENT_TARGET = 2;   // 阶段 4/5 连续独立成功次数 N
+const INDEPENDENT_TARGET = 2;   // 阶段 5 连续独立成功次数 N
 const FAIL_LIMIT = 3;           // 连续失败退回阈值
 const PHASE_LABELS = ['前置诊断', '工作样例', '自我解释', '补全式提取', '辨别练习', '独立提取'];
 const STAGE_KEYS = ['1', '2', '3', '4', '5']; // 毕业条件①所说的「阶段 1–5」
@@ -155,7 +155,7 @@ function diagnoseCard(state, sid, id, knows, t) {
  * 未达 N 时仍停在阶段 5，靠轮转队列在不同卡之间形成间隔（避免集中练习）。
  * ok=false 清 streak，退回补全式 / 工作样例；连续失败到阈值标记「建构中」。
  */
-function advanceCard(state, sid, id, ok, t) {
+function advanceCard(state, sid, id, ok, t, gap) {
   const rec = cardRec(state, sid, id);
   const phase = rec.phase;
   const done = Object.assign({}, rec.done);
@@ -178,28 +178,39 @@ function advanceCard(state, sid, id, ok, t) {
       patch.constructing = true;
       patch.phase = 1;
     } else {
-      patch.phase = phase === 5 ? 3 : 1;
+      // 只回到已经走过的阶段，不能借自评跨过未完成的步骤。
+      if (gap === 'concept' || gap === 'foundation') patch.phase = 1;
+      else if (gap === 'contrast' && phase >= 4) patch.phase = 4;
+      else patch.phase = phase === 5 ? 3 : 1;
     }
   }
   return updateCard(state, sid, id, patch);
 }
 
 /** 一次交互后轮转队列：完成的卡出队，未完成的轮到队尾（不同卡之间自然形成间隔）。 */
-function advanceSession(state, sid, prerequisites) {
+function advanceSession(state, sid, prerequisites, prereqsFor) {
   const sub = subjectState(state, sid);
   const id = sub.queue[0];
   if (!id) return state;
   const done = cardDone(cardRec(state, sid, id));
   let queue = sub.queue.slice(1);
-  // 仅首次失误时提前一个仍需帮助的直接前置。连续失败恢复轮转，避免反复插队。
-  if (!done && cardRec(state, sid, id).fails === 1 && prerequisites?.length) {
-    const needed = new Set(prerequisites);
-    const i = queue.findIndex(other => {
-      if (!needed.has(other)) return false;
+  // 首次失败优先补缺；正常轮转遇到新概念时，先安排尚未准备好的直接前置。
+  // 只移动队内一张，不递归、不让刚练过的卡立即重现。
+  const fails = cardRec(state, sid, id).fails;
+  let needs = fails === 1 ? prerequisites : [];
+  if (!fails && queue.length && prereqsFor && cardRec(state, sid, queue[0]).phase === 0) {
+    needs = prereqsFor(queue[0]);
+  }
+  if (needs?.length) {
+    const needed = new Set(needs);
+    let best = -1, priority = 0;
+    queue.forEach((other, i) => {
+      if (!needed.has(other)) return;
       const rec = cardRec(state, sid, other);
-      return rec.fails > 0 || (rec.diagnosed !== 'yes' && rec.phase < 4);
+      const rank = rec.fails ? 3 : rec.diagnosed === 'yes' ? 0 : rec.phase === 0 ? 2 : rec.phase < 4 ? 1 : 0;
+      if (rank > priority) { priority = rank; best = i; }
     });
-    if (i > 0) queue.unshift(queue.splice(i, 1)[0]);
+    if (best > 0) queue.unshift(queue.splice(best, 1)[0]);
   }
   if (!done) queue = queue.concat([id]);
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
@@ -260,18 +271,12 @@ function cHash(s) {
 }
 // title 本身可能带公式，保留 $ 交给界面渲染，别把定界符删成裸命令。
 function safeTitle(card) { return String((card && card.title) || '').replace(/`/g, '').trim() || '这张卡'; }
-function firstText(x, max) {
-  const s = String(x == null ? '' : x).trim();
-  const n = Number(max) || 120;
-  return s.length > n ? s.slice(0, n) : s;
-}
-
-/** 把一段正文按句读切成句子：。；与换行都算断点；$$...$$ 整块不切。每段 ≤120 字。 */
+/** 把一段正文按句读切成句子：。；与换行都算断点；$$...$$ 整块不切。保留完整句子与行内公式。 */
 function cSplitText(text) {
   const raw = String(text == null ? '' : text);
   if (!raw.trim()) return [];
   const math = [];
-  const guarded = raw.replace(/\$\$[\s\S]*?\$\$/g, function (m) {
+  const guarded = raw.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*/g, function (m) {
     math.push(m);
     return '\u0001' + (math.length - 1) + '\u0001';
   });
@@ -280,20 +285,9 @@ function cSplitText(text) {
     const t = seg.trim();
     if (!t) return;
     const restored = t.replace(/\u0001(\d+)\u0001/g, function (_, i) { return math[Number(i)] || ''; });
-    const isMath = restored.indexOf('$$') === 0;
-    out.push(isMath ? restored : firstText(restored, 120));
+    out.push(restored);
   });
   return out;
-}
-
-/** 取正文的首句（跳过整块公式，公式不是句读单位），作为提示或参考解释的素材。 */
-function cFirstSentence(text, max) {
-  const parts = cSplitText(text);
-  for (let i = 0; i < parts.length; i++) {
-    if (parts[i].indexOf('$$') === 0) continue;
-    return firstText(parts[i], max || 120);
-  }
-  return '';
 }
 
 /** 工作样例：把 back 按句读拆成步骤，每一步都写明「为什么」。缺正文就如实没有步骤。 */
@@ -309,7 +303,7 @@ function workedSteps(card, s) {
   };
   return cSplitText(card && card.back).map(function (text, i) {
     const isMath = text.indexOf('$$') === 0;
-    const m = /^\s*([^：:]{1,6})[：:]/.exec(text);
+    const m = /^\s*([^：:]{1,6})[：:]/.exec(text.replace(/\*\*/g, ''));
     const label = m ? m[1] : (isMath && i === 0 ? '结论' : ('第 ' + (i + 1) + ' 步'));
     return {
       label: label,
@@ -322,11 +316,11 @@ function workedSteps(card, s) {
 /** 自我解释：具体提示 + 要求外显写一句话 + 参考解释作为反馈（Bisra 2018 / Chi 1994）。 */
 function explainStep(card, s) {
   const title = safeTitle(card);
-  const first = cFirstSentence(card && card.back, 120);
+  const reference = (card && card.back) || '';
   return {
-    prompt: '用自己的话说清楚「' + title + '」为什么成立，写一句话理由。',
-    reference: first
-      ? '参考：' + first + '——把它和已经会的前置知识连起来，能说出「由什么推出什么」就算解释到位。'
+    prompt: '用自己的话解释「' + title + '」，写一句话说明依据或适用条件。',
+    reference: reference
+      ? '参考：' + reference
       : '参考：把它和已经会的前置知识连起来，能说出「由什么推出什么」就算解释到位。'
   };
 }
@@ -336,7 +330,7 @@ function completeStep(card, s, peers) {
   const steps = workedSteps(card, s);
   const base = {
     kind: 'complete',
-    prompt: '下面这份工作样例缺了关键的一步，先只把这一步写出来：',
+    prompt: ((card && card.front) || safeTitle(card)) + ' 请补出空缺的一步。',
     steps: steps, maskAt: -1,
     choices: null, correct: -1, reference: '', reveal: '',
     reason: '补全一步是撤支架的中间形态：先能写出关键一句，再谈整段独立提取。'
@@ -368,7 +362,7 @@ function constructPeers(card, cards, relations, eligible) {
 
 function discriminateStep(card, s, peers) {
   const title = safeTitle(card);
-  const front = cFirstSentence(card && card.front, 100);
+  const front = card && card.front;
   const signal = front || title;
   const neighbors = (peers || []).map(function (p) { return safeTitle(p); })
     .filter(function (x) { return x && x !== '这张卡' && x !== title; });
@@ -377,19 +371,19 @@ function discriminateStep(card, s, peers) {
     const peer = neighbors[cHash(String(card.id) + '|disc') % neighbors.length];
     const k = cHash(String(card.id) + '|disc2') % 2;
     return Object.assign(base, {
-      prompt: '题面出现「' + signal + '」，该用 A 还是 B？',
+      prompt: signal + ' 先说出适用的知识点和判断依据。',
       choices: k ? [peer, title] : [title, peer], correct: k ? 1 : 0,
       reason: '把「' + title + '」和「' + peer + '」摆在一起，练的是辨别而不是背结论。'
     });
   }
   // 没有可比邻居：从 back 里点出前提与边界，让学生先自己分清，再显示自检，不硬凑选项。
   const segs = cSplitText(card && card.back);
-  const guard = segs.filter(function (t) { return /^(边界|易混|条件|触发)/.test(t); })[0] || cFirstSentence(card && card.back, 120);
+  const guard = segs.filter(function (t) { return /^(边界|易混|条件|触发)/.test(t); })[0] || (card && card.back);
   return Object.assign(base, {
-    prompt: '这张卡暂时没有可比的邻居：先默想它成立的前提、以及哪些情形下不能套用（边界），再自检。',
+    prompt: ((card && card.front) || title) + ' 说出成立条件和适用边界，再自检。',
     choices: null, correct: -1,
     reason: guard
-      ? '参考：' + guard + '——分清「前提」与「边界」，才知道本题能不能直接用；没有邻居就不硬凑 A/B。'
+      ? '参考：' + guard
       : '先默想一遍前提与边界，再对照答案自检；没有可比邻居就不硬凑 A/B。'
   });
 }
@@ -398,7 +392,7 @@ function discriminateStep(card, s, peers) {
 function independentStep(card, s, reveal) {
   return {
     kind: 'independent',
-    prompt: firstText((card && card.front) || '', 400),
+    prompt: String((card && card.front) || ''),
     reveal: String(reveal || (card && card.back) || ''),
     steps: [], maskAt: -1, choices: null, correct: -1, reference: '',
     reason: '无提示、独立回想；连续独立成功达到目标才算建构完成。'
@@ -418,7 +412,7 @@ function constructStep(card, s, peers, phase, ctx) {
       reason: '诊断只记自评并决定先练哪张，不会跳过任何建构阶段（毕业条件①）。'
     };
   } else if (p === 1) {
-    out = Object.assign({ kind: 'worked', prompt: '下面把这张卡拆成几步，每一步都写明为什么：', steps: workedSteps(card), maskAt: -1, choices: null, correct: -1, reference: '', reveal: '' },
+    out = Object.assign({ kind: 'worked', prompt: card.front || safeTitle(card), steps: workedSteps(card), maskAt: -1, choices: null, correct: -1, reference: '', reveal: '' },
       { reason: '工作样例只要求读懂，不要求回忆；读完再进入自我解释。' });
   } else if (p === 2) {
     const e = explainStep(card);

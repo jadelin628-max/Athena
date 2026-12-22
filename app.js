@@ -520,7 +520,7 @@ function importanceDetail(id, sid) {
     { key: 'net', label: '网络中心性', raw: 'PageRank ' + e.x.net.toFixed(2), x: e.x.net, w: w.net, points: e.x.net * w.net * scale },
     { key: 'degree', label: '相关卡数量', raw: e.d + ' 张', x: e.x.degree, w: w.degree, points: e.x.degree * w.degree * scale },
     { key: 'type', label: '卡片类型', raw: IMPORTANCE_TYPE_LABEL[e.t] || '未分类', x: e.x.type, w: w.type, points: e.x.type * w.type * scale },
-    { key: 'chap', label: '章节权重', raw: hasExam ? ('本章真题占比 ' + Math.round(e.x.chap * 100) + '%') : ('本章卡片占比 ' + Math.round(e.x.chap * 100) + '%'), x: e.x.chap, w: w.chap, points: e.x.chap * w.chap * scale }
+    { key: 'chap', label: '章节权重', raw: hasExam ? ('本章真题占比 ' + Math.round(e.x.chap * 100) + '%') : s.g === 'lang' ? '各章等权' : ('本章卡片占比 ' + Math.round(e.x.chap * 100) + '%'), x: e.x.chap, w: w.chap, points: e.x.chap * w.chap * scale }
   ];
   items.forEach(function (it) { it.points = Math.round(it.points * 10) / 10; });
   return {
@@ -542,7 +542,7 @@ function importanceDetail(id, sid) {
   const CHANGELOG = [
     { v: '2.8.2', date: '2026-12', items: [
       '建构练习首次失误时优先复习队列中薄弱的直接前置知识，连续失误时恢复轮转。',
-      '修正重复关联和零考频带来的重要度偏差，更新重点队列时保留手动移出的卡片。'
+      '无题库语言科目各章等权。修正重复关联和零考频带来的重要度偏差，更新重点队列时保留手动移出的卡片。'
     ] },
     { v: '2.8.1', date: '2026-12', items: [
       '四书五经改用简体，细分《礼记》和《左传》长段。补充各科知识关联，建构辨别练习优先使用已标注的对比与同类卡。',

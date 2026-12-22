@@ -5,7 +5,7 @@
  *   net    = 加权 PageRank（边权：前置/理论/方法/应用 1，同类/对比 0.6，延伸 0.3，d=0.85）
  *   degree = log1p(去重邻居数) / log1p(最大邻居数)      —— 相关卡片数量
  *   type   = 概念/公式/定理 1，辨析 0.9，做题程序 0.7
- *   chap   = 该章真题数 / 全科真题数（该章无题时用卡数占比兜底）
+ *   chap   = 该章真题数 / 全科真题数（无题库语言科各章等权，其余无题章用卡数占比兜底）
  *   score  = 100 × 加权和 / 全科最大加权和
  *   star   = 科目内分位：前 10% 5★、10–30% 4★、30–60% 3★、60–85% 2★、其余 1★
  *
@@ -169,13 +169,15 @@ for (const sid of SUBS) {
   }
   const totalQ = Object.values(qByCat).reduce((a, b) => a + b, 0) || 1;
   const totalC = activeCards.length || 1;
+  // 语言词汇章常远大于语法章。缺少题库证据时，各章采用相同先验。
+  const equalChapter = !hasBank && group === 'lang' ? 1 / Math.max(1, Object.keys(cByCat).length) : 0;
   const rows = activeCards.map((c, i) => {
     const exam = hasBank ? Math.log1p(freq[c.id]) / Math.log1p(maxFreq) : 0;
     const degree = Math.log1p(deg[i]) / Math.log1p(maxDeg);
     const ctype = inferType(c, (S.META[c.id] || [])[1]);
     const type = typeW[ctype] == null ? 0.8 : typeW[ctype];
     const qc = qByCat[c.cat] || 0;
-    const chap = qc ? qc / totalQ : (cByCat[c.cat] || 0) / totalC;
+    const chap = equalChapter || (qc ? qc / totalQ : (cByCat[c.cat] || 0) / totalC);
     const base = w.exam * exam + w.net * pr[i] + w.degree * degree + w.type * type + w.chap * chap;
     return { id: c.id, ctype: ctype, base, x: { exam, net: pr[i], degree, type, chap }, f: freq[c.id], d: deg[i] };
   });

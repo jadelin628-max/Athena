@@ -14,6 +14,10 @@ test('各科重要度按唯一邻居计数，零次考频不得获得考频分',
   for (const sid of JSON.parse(read('content/manifest.json')).subjects) {
     const {DATA,REL} = JSON.parse(read('content/subjects/'+sid+'.json'));
     const cards = sandbox.window.IMPORTANCE.subjects[sid].cards;
+    const subject = sandbox.window.IMPORTANCE.subjects[sid];
+    if (subject.g === 'lang' && !subject.w.exam) {
+      assert.equal(new Set(Object.values(cards).map(c => c.x.chap)).size,1,sid);
+    }
     const graph = new Map(DATA.filter(c => !c.archived).map(c => [c.id,new Set()]));
     for (const [from,edges] of Object.entries(REL)) {
       for (const {to} of edges) {

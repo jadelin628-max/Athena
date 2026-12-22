@@ -256,7 +256,7 @@ function auditSubject(id) {
   return { id, ids, out, edges, violations, cyclicEdges, intraCycle, cycleGroups };
 }
 
-for (const id of ['econ', 'math3', 'stats']) {
+for (const id of ['econ', 'math3', 'stats', 'fr', 'cppl', 'kr', 'xingce', 'shenlun', 'corp', 'inv']) {
   test('真实数据回归：' + id + ' 前置优先（环外违规 = 0）', () => {
     const r = auditSubject(id);
     // 完整 + 不丢卡 + 每卡恰一次
@@ -279,8 +279,8 @@ for (const id of ['econ', 'math3', 'stats']) {
   });
 }
 
-test('真实数据回归：无 前置 的学科逐字恒等（fr / cppl）', () => {
-  for (const id of ['fr', 'cppl']) {
+test('真实数据回归：无前置的背诵科目保持原序', () => {
+  for (const id of ['poem', 'sishu']) {
     const subj = loadSubject(id);
     const ids = Array.from(subj.DATA, (c) => c.id); // 跨 realm 归一成本 realm 数组，deepEqual 才认
     const rel = subj.REL || {};

@@ -312,3 +312,14 @@ test('R6：单一路径红线——只有 front / back 的裸卡也能走完六�
   assert.equal(ind.prompt, '正面');
   assert.equal(ind.reveal, '背面');
 });
+
+test('建构辨别优先跨章对比，跳过隐藏对象和前置边，无配对时自检', async () => {
+  const { constructPeers } = await import('../src/construct.mjs');
+  const { isDiscrimTag } = await import('../src/relations.mjs');
+  const cards = ['甲','乙','丙','丁'].map((title,id) => ({id:String(id),title,cat:id===3?'b':'a'}));
+  const rel = {0:[{to:'1',tag:'前置'},{to:'2',tag:'同类'},{to:'3',tag:'对比'}]};
+  const peers = n => constructPeers(cards[0],cards.slice(0,n),rel,isDiscrimTag);
+  assert.deepEqual(peers(4),[cards[3]]);
+  assert.deepEqual(peers(3),[cards[2]]);
+  assert.deepEqual(peers(2),[]);
+});

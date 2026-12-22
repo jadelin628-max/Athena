@@ -806,7 +806,7 @@
     const sub = subjectState(st, sid);
     const id = sub.queue[0];
     const f = id ? DATA.find(function (x) { return x.id === id; }) : null;
-    const peers = f ? DATA.filter(function (x) { return x.cat === f.cat && x.id !== f.id; }).slice(0, 8) : [];
+    const peers = f ? constructPeers(f, DATA, REL, isDiscrimTag) : [];
     const rec = f ? cardRec(st, sid, id) : null;
     // 独立提取阶段的答案仍由提问引擎生成，与提取会话共用同一条提问路径。
     let reveal = '';

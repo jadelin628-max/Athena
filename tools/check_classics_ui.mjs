@@ -101,7 +101,7 @@ async function main() {
     assert.equal(await cdp.eval("!window.__classicsCheck.active('wjli00403')&&window.__classicsCheck.active('wjli00403-p03')"),true,'旧长章归档，新分章可学习');
     await cdp.eval("window.__classicsCheck.show('wjli00403-p03')");
     assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('第21章')"),'拆分后的中庸章次可见');
-    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('自誠明');})()"),true,'分章正文可完整翻面');
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('自诚明');})()"),true,'分章正文可完整翻面');
     await cdp.eval("window.__classicsCheck.show('wjcq00001')");
     assert.equal(await cdp.eval("!!document.querySelector('[data-action=reveal]')"),true,'移动端显示原典卡和翻面按钮');
     assert.equal(await cdp.eval("document.documentElement.scrollWidth<=innerWidth+1"),true,'移动端无横向溢出');
@@ -118,11 +118,11 @@ async function main() {
     assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('可以与天地参矣');})()"),true,'完整旧章可以翻面');
     await cdp.eval("window.__classicsCheck.show('ssmz13008')");
     assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('第8章')"),'孟子卡显示章次');
-    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();const t=document.querySelector('.answer-body')?.textContent||'';return t.includes('見且猶不得亟')&&!t.includes('孟子正義');})()"),true,'孟子正文不混入异文脚注');
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();const t=document.querySelector('.answer-body')?.textContent||'';return t.includes('见且犹不得亟')&&!/孟子正[义義]/.test(t);})()"),true,'孟子正文不混入异文脚注');
     assert.equal(await cdp.eval("window.__classicsCheck.active('ssdxz01')"),true,'朱熹补传可学习');
     await cdp.eval("window.__classicsCheck.show('ssdxz01')");
     assert.ok(await cdp.eval("document.querySelector('.front').textContent.includes('朱熹格物补传')&&!document.querySelector('.front').textContent.includes('所謂致知在格物者')"));
-    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('此謂知之至也');})()"),true,'朱熹补传完整翻面');
+    assert.equal(await cdp.eval("(()=>{document.querySelector('[data-action=reveal]').click();return document.querySelector('.answer-body')?.textContent.includes('此谓知之至也');})()"),true,'朱熹补传完整翻面');
     await cdp.eval(`localStorage.setItem('poem_formula_srs_v1',JSON.stringify({cards:{pn04:{reps:7,ivl:3,due:1,lapses:0,state:'review',grad:1,step:0,diff:5,stab:2,fsrsInit:1,notes:'诗词旧笔记',hist:[],lastR:1,ivlR:1}},settings:{},log:{}}))`);
     await cdp.eval("window.__classicsCheck.open('poem')");
     assert.equal(await cdp.eval("window.__classicsCheck.archived('pn04').notes"),'诗词旧笔记','旧诗词卡改题面后保留笔记');

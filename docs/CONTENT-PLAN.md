@@ -66,6 +66,8 @@
 
 ### 已核实问题的主要依据
 
+- 韩语报时参见[韩语时间表达教材](https://mlp-resources.fltrp.com/data/User/mlp_hanyu/home/52132071/xinbiaohan1zl.pdf#page=30)。AI 部署方式参见 [Hugging Face 推理服务说明](https://huggingface.co/docs/huggingface_hub/main/guides/inference)。
+
 - [韩国政府网站：韩文创制与颁布](https://www.korea.net/K-InfoHub/SubMainDetail/view?articleId=4023&contentLanguage=korean&headwordCd=52&headwordGroupCd=23&pageIndex=1)。
 - 韩语发音：[韩国国立国语院标准发音规则](https://korean.go.kr/kornorms/m/m_regltn.do?regltn_code=0002)、[国立国语院连音说明](https://m.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002&regltn_no=346)及[韩国语教材中的读音示例](https://epstopik.hrdkorea.or.kr/epstopik/eps_klt/EPS-TOPIK_textbook1.pdf#page=45)；[国立国语院辅音说明](https://www.korean.go.kr/hangeul/principle/002.html)与[罗马字表记法](https://news.seoul.go.kr/culture/archives/527247)。逐卡依据见[韩语来源](../content/korean-sources.json)。
 - [美国证券交易委员会：ETF 的持仓](https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2)；[圣路易斯联储：收益率曲线倒挂](https://www.stlouisfed.org/open-vault/2022/apr/what-bond-yields-signal-about-economy)。

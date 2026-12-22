@@ -536,11 +536,11 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0';
+  const VERSION = '2.9.0-alpha.1';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
-    { v: '2.9.0', date: '2026-12', items: [
+    { v: '2.9.0-alpha.1', date: '2026-12', items: [
       '初学建构根据前置状态安排练习。熟悉的样例可按需展开理由，补全先看上下文，辨别可直接回想后对照。',
       '独立回想后可按概念、步骤、前置或混淆选择回练路径。补充行测、申论、韩语、公司金融和投资学的辨析与应用。'
     ] },

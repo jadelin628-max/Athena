@@ -38,6 +38,16 @@ const MIME = {
 };
 function startServer() {
   const probe = `window.__homeCheck = {
+    sampleOutlook(){
+      const keys = DATA.slice(0,5).map(f=>f.id);
+      const prev = keys.map(k=>DB.cards[k]);
+      const start = new Date(); start.setHours(0,0,0,0);
+      const offset = n => {const d=new Date(start); d.setDate(d.getDate()+n); return d.getTime();};
+      try {
+        keys.forEach((id,i)=>{DB.cards[id]={...defaultCard(),state:i===4?'relearning':'review',due:offset([-1,1,6,7,0][i])};});
+        return studyOutlook(null).textContent;
+      } finally { keys.forEach((k,i)=>{DB.cards[k]=prev[i];}); }
+    },
     sampleWeek(){
       const date = new Date();
       date.setDate(date.getDate()-1);
@@ -154,6 +164,8 @@ async function main(){
     await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await cdp.send('Page.navigate',{url});
     await poll("!!(window.__homeCheck&&document.querySelector('.home-wrap'))");
     ok(await cdp.evalExpr("document.documentElement.dataset.ui==='linear'&&!!document.querySelector('.today-workspace')"),'不带参数时默认使用新界面');
+    const outlook = await cdp.evalExpr('window.__homeCheck.sampleOutlook()');
+    ok(outlook.includes('新增到期 2 张')&&outlook.includes('到期 1')&&outlook.includes('薄弱 1'),'七日负载排除已到期和第八天，重学单独归为薄弱');
     const week = await cdp.evalExpr('window.__homeCheck.sampleWeek()');
     ok(week[3].includes('12 次') && week[3].includes('合计 23 次'),'七周跨月边界无遗漏或重复');
     ok(week[0].includes('今天 4 次') && week[0].includes('合计 12 次') && week[1]==='50%' && week[2].includes('3 分钟'),'七日图按本地日期汇总评分与前台时长，柱高按峰值归一');
@@ -228,6 +240,7 @@ async function main(){
     ok(await cdp.evalExpr("document.querySelectorAll('.home-due-row').length===10"),'超过八个待学习科目时全部显示');
     ok(await cdp.evalExpr("!document.querySelector('.home-all-clear')"),'其他科仍有待办时不显示全部完成');
     ok(await cdp.evalExpr('document.documentElement.scrollWidth<=390'),'390 像素视口没有横向溢出');
+    await cdp.evalExpr("Promise.all(document.querySelector('.home-wrap').getAnimations({subtree:true}).filter(a=>a.effect.getComputedTiming().endTime<600).map(a=>a.finished.catch(()=>{})))");
     if (LINEAR) ok(await cdp.evalExpr("[...document.querySelectorAll('.today-count')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})"),'跨科任务入口触控区至少 44 像素');
     for (const width of [320, 360, 375, 430]) {
       await cdp.send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});

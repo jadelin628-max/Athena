@@ -7,7 +7,7 @@ import {
   CONSTRUCT_KEY, INDEPENDENT_TARGET, FAIL_LIMIT, PHASE_LABELS, STAGE_KEYS,
   constructStateEmpty, subjectState, updateSubject, newCardRec, cardRec, updateCard,
   cardDone, modeOf, constructModeOn, setMode, ensureSession, diagnoseCard,
-  advanceCard, advanceSession, progressOf, graduateEligible, graduate, resetSession,
+  advanceCard, advanceSession, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
   workedSteps, explainStep, completeStep, discriminateStep, independentStep, constructStep
 } from '../src/construct.mjs';
 
@@ -375,4 +375,24 @@ test('长题面与完整公式不截断，遮罩素材保留行内分号和强�
   assert.equal(independentStep(card).prompt,front);
   assert.deepEqual(workedSteps(card).map(s=>s.text),[part,'**条件；范围**','$$g(x;y)$$']);
   assert.ok(explainStep(card).reference.includes(card.back));
+});
+
+test('建构路线只走队内未完成前置，显式调整只移动一张且保留进度',()=>{
+  const pre = to => ({tag:'前置',to});
+  const rel = {a:[pre('b'),pre('c'),pre('outside'),{tag:'对比',to:'x'}],b:[pre('d')],outside:[pre('x')]};
+  const seed = ['a','b','c','d','x'];
+  let state = ensureSession(constructStateEmpty(),'s',seed,1);
+  assert.equal(constructRoute(subjectState(state,'s'),'a',rel),null);
+  state = setMode(state,'s','construct',2);
+  state = updateCard(state,'s','d',{phase:2,fails:1});
+  const sub = subjectState(state,'s');
+  assert.deepEqual(constructRoute(sub,'a',rel),{first:'d',path:['d','b','a'],gaps:3});
+  assert.equal(constructRoute(sub,'outside',rel),null);
+  assert.equal(prioritizeConstruct(state,'s','a','c',rel),state);
+  const next = prioritizeConstruct(state,'s','a','d',rel);
+  assert.deepEqual(subjectState(next,'s'),{...sub,queue:['d','a','b','c','x']});
+  assert.deepEqual(subjectState(state,'s').queue,seed);
+  const done = {done:Object.fromEntries(STAGE_KEYS.map(k=>[k,true])),streak:INDEPENDENT_TARGET};
+  assert.equal(constructRoute({...sub,cards:{...sub.cards,b:done}},'a',rel).first,'c');
+  assert.equal(constructRoute(sub,'a',{a:[pre('b')],b:[pre('a')]}),null);
 });

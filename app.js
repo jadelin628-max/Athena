@@ -536,10 +536,15 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.3';
+  const VERSION = '2.9.0-alpha.4';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.4', date: '2026-12', items: [
+      '建构与知识网络互通，可沿严格前置关系定位未完成基础，确认后按原进度继续。',
+      '知识网络可按学习状态着色与筛选，首页和统计增加复习负载与建构路线入口。',
+      'Python、JavaScript、AI 基础与乐理新增 32 张卡，补充关联并修订列表复制和终止式。'
+    ] },
     { v: '2.9.0-alpha.3', date: '2026-12', items: [
       '行测、申论、韩语、公司金融与投资学按 45 个单元新增 56 张知识卡，修订听辨、写作与收益换算。',
       '知识网络支持按名称查找节点、沿前置关系追溯和聚焦局部关系。',
@@ -2286,7 +2291,7 @@ function updateCard(state, sid, id, patch) {
 /** 一张卡是否建构完成：走完阶段 1–5 且阶段 5 连续 N 次无支架独立成功。 */
 function cardDone(rec) {
   const r = rec || newCardRec();
-  const walked = STAGE_KEYS.every(function (k) { return !!r.done[k]; });
+  const walked = STAGE_KEYS.every(function (k) { return !!r.done?.[k]; });
   return walked && (Number(r.streak) || 0) >= INDEPENDENT_TARGET;
 }
 
@@ -2410,6 +2415,39 @@ function advanceSession(state, sid, prerequisites, prereqsFor) {
   }
   if (!done) queue = queue.concat([id]);
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
+}
+
+// 只在未完成的起步章队列内寻找可先练的基础。遇完成节点或章外节点即停止。
+function constructRoute(sub, id, rel) {
+  if (sub.mode !== 'construct') return null;
+  const seed = new Set(sub.seed);
+  const pending = new Set(sub.queue.filter(k => seed.has(k) && !cardDone(sub.cards[k])));
+  if (!pending.has(id)) return null;
+  const parent = new Map([[id,null]]);
+  const ready = new Set();
+  for (const k of parent.keys()) {
+    let blocked = false;
+    for (const edge of rel[k] || []) {
+      if (edge.tag !== '前置' || !pending.has(edge.to) || edge.to === k) continue;
+      blocked = true;
+      if (!parent.has(edge.to)) parent.set(edge.to,k);
+    }
+    if (!blocked) ready.add(k);
+  }
+  // 同为可练基础时优先回访卡住的内容，其余沿用原队列次序。脏数据成环时不强行推荐。
+  const order = sub.queue.filter(k => ready.has(k));
+  const first = order.find(k => sub.cards[k]?.fails > 0) || order[0];
+  if (!first) return null;
+  const path = [];
+  for (let k = first; k; k = parent.get(k)) path.push(k);
+  return {first, path, gaps:parent.size-1};
+}
+
+function prioritizeConstruct(state, sid, id, expected, rel) {
+  const sub = subjectState(state,sid);
+  const route = constructRoute(sub,id,rel);
+  if (!route || route.first !== expected || sub.queue[0] === expected) return state;
+  return updateSubject(state,sid,{queue:[expected,...sub.queue.filter(k=>k!==expected)]});
 }
 
 function progressOf(state, sid) {
@@ -5996,6 +6034,12 @@ function renderDeviceBackupStatus(container) {
     const ids = DATA.filter(function (f) { return set[f.cat]; }).map(function (f) { return f.id; });
     return prereqOrder(ids, function (id) { return REL[id] || []; }, function () { return false; });
   }
+  // 内容增删后按最新章节计算预览，不因打开统计或网络而写入本地队列。
+  function constructPreview() {
+    const state = constructRead();
+    return constructModeOn(state,currentSubjectId)
+      ? ensureSession(state,currentSubjectId,constructSeedIds(),Date.now()) : state;
+  }
   function constructCurrent() {
     const sid = currentSubjectId;
     const st = constructEnsure(sid, constructSeedIds(), Date.now());
@@ -6263,6 +6307,13 @@ function renderDeviceBackupStatus(container) {
         path.appendChild(item);
       });
       rail.appendChild(path);
+      // 独立提取和辨别作答前不展示关联知识点。
+      if (cur.rec.phase < 3 || cReveal || cChoice >= 0) {
+        const route = constructRoute(cur.sub,cur.id,REL);
+        const b = el('button','route-entry',route?.gaps ? '查看前置 · '+route.gaps+' 张未完成' : '查看知识网络');
+        b.onclick = () => openStudyMap(cur.id,route?.gaps ? 'before' : 'near');
+        rail.appendChild(b);
+      }
     }
     workspace.append(tb,rail);
     app.appendChild(workspace);
@@ -12751,10 +12802,7 @@ function bankDetailNode(q) {
           g.n+' 张 · 待复习 '+g.due+' · '+(g.known ? '低于目标 '+g.risk+'/'+g.known : '暂无估计');
         b.append(el('strong','',name),el('b','',g.pct+'%'),bar,el('small','',meta),el('small','','网络 ↗'));
         b.onclick = () => {
-          netResetState();
-          netCat = g.cat;
-          currentModule = currentView = 'network';
-          renderApp(); window.scrollTo(0,0);
+          openStudyMap(null,null,'',g.cat);
         };
         list.appendChild(b);
       }
@@ -12773,7 +12821,7 @@ function bankDetailNode(q) {
 
   function renderPathOverview() {
     const box = el('div', 'stat-card path-overview');
-    const st = constructRead();
+    const st = constructPreview();
     const sid = currentSubjectId;
     const sub = subjectState(st, sid);
     const isConstruct = sub.mode === 'construct';
@@ -12807,7 +12855,7 @@ function bankDetailNode(q) {
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
-    box.append(dashboard, ov, chapterPulse(isConstruct ? sub : null));
+    box.append(dashboard, ov, studyOutlook(isConstruct ? sub : null), chapterPulse(isConstruct ? sub : null));
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {
@@ -13751,10 +13799,54 @@ function bankDetailNode(q) {
     return panel;
   }
 
+  function studyOutlook(sub) {
+    const box = el('div','study-outlook');
+    if (sub) {
+      const id = sub.queue[0];
+      const route = id && constructRoute(sub,id,REL);
+      const need = sub.queue.filter(k=>sub.cards[k]?.fails > 0).length;
+      const lead = el('strong','',id ? '当前前置 · '+(route?.gaps || 0)+' 张未完成' : '本轮已完成');
+      box.appendChild(lead);
+      if (need) {
+        const retry = el('button','route-entry','需巩固 '+need);
+        retry.onclick = () => openStudyMap(null,null,'retry');
+        box.appendChild(retry);
+      }
+      if (id) {
+        const go = el('button','route-entry','建构路线 ↗');
+        go.onclick = () => openStudyMap(id,route?.gaps ? 'before' : 'near');
+        box.appendChild(go);
+      }
+    } else {
+      const now = Date.now(), target = Math.round(desiredRetention()*100);
+      const start = new Date(now); start.setHours(0,0,0,0);
+      const end = new Date(start); end.setDate(end.getDate()+7);
+      let due=0, upcoming=0, weak=0;
+      for (const {id} of DATA) {
+        const c = card(id);
+        if (!c) continue;
+        const key = studyNodeState(c,currentR(id),target,false,now);
+        if (key==='due') due++;
+        if (key==='weak') weak++;
+        if (c.state==='review' && c.due>now && c.due<end.getTime()) upcoming++;
+      }
+      const horizon = el('strong','','未来七日新增到期 '+upcoming+' 张');
+      horizon.title = '含今天剩余时间与随后六天，仅统计本学科复习卡';
+      box.appendChild(horizon);
+      for (const [name,key,n] of [['到期','due',due],['薄弱','weak',weak]]) {
+        const b = el('button','route-entry',name+' '+n);
+        b.disabled = !n;
+        b.onclick = () => openStudyMap(null,null,key);
+        box.appendChild(b);
+      }
+    }
+    return box;
+  }
+
   function subjectDashboard(current) {
     const panel = el('section','subject-dashboard');
     panel.setAttribute('aria-label','本学科概览');
-    const state = constructRead(), sid = currentSubjectId;
+    const state = constructPreview(), sid = currentSubjectId;
     const building = modeOf(state,sid) === 'construct';
     const prog = building && progressOf(state,sid);
     const overview = el('div','subject-pulse');
@@ -13768,7 +13860,7 @@ function bankDetailNode(q) {
       legend.appendChild(row);
     }
     overview.appendChild(legend);
-    panel.append(overview,studyWeek(DB.log));
+    panel.append(overview,studyWeek(DB.log),studyOutlook(building ? subjectState(state,sid) : null));
     return panel;
   }
 
@@ -24646,6 +24738,13 @@ function bankDetailNode(q) {
     return steps;
   }
 
+  function studyNodeState(c, r, goal, mature, now) {
+    if (!c || c.state === 'new') return 'fresh';
+    if (c.state === 'review' && c.due <= now) return 'due';
+    if (c.state === 'relearning' || (r != null && r < goal)) return 'weak';
+    return mature ? 'solid' : 'active';
+  }
+
   // ===== END TESTABLE network =====
 
   // ---------------- 图例与筛选 ----------------
@@ -24662,8 +24761,115 @@ function bankDetailNode(q) {
     return (m && m.vizColor) || fallback || '#8A94A6';
   }
 
+  const studyPalette = {
+    fresh:['未学','#8996ad'], active:['学习中','#5578dc'], weak:['薄弱','#cf5786'],
+    due:['到期','#cf811f'], solid:['已掌握','#15977f'],
+    waiting:['待诊断','#8996ad'], building:['建构中','#5578dc'], retry:['需巩固','#cf5786'],
+    complete:['已完成','#15977f'], outside:['起步章外','#a3a9b6']
+  };
+  let netStatus = '', netStudy = true, netSession = null;
+
+  function openStudyMap(id,kind,status='',cat='all') {
+    netResetState();
+    currentModule = currentView = 'network';
+    netStatus = status;
+    netCat = cat;
+    if (id) netLens = {id,kind};
+    renderApp();
+    window.scrollTo(0,0);
+  }
+
+  function studySnapshot(nodes) {
+    const sub = subjectState(constructPreview(),currentSubjectId);
+    const seed = new Set(sub.seed);
+    const building = sub.mode === 'construct';
+    const now = Date.now(), goal = Math.round(desiredRetention()*100);
+    for (const n of nodes) {
+      if (building) {
+        const rec = sub.cards[n.id] || newCardRec();
+        n.status = !seed.has(n.id) ? 'outside' : cardDone(rec) ? 'complete' :
+          rec.fails ? 'retry' : rec.phase ? 'building' : 'waiting';
+        n.detail = seed.has(n.id) && !cardDone(rec) ? PHASE_LABELS[rec.phase || 0] : '';
+      } else {
+        const c = card(n.id);
+        const r = c ? currentR(n.id) : null;
+        n.status = studyNodeState(c,r,goal,c && isGraduated(c),now);
+        n.detail = r == null ? '' : '预计回忆率 '+r+'%';
+      }
+    }
+    return building ? sub : null;
+  }
+
+  function studyFilters(scope) {
+    const row = el('div','study-filters');
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label','网络着色与学习状态');
+    const colors = el('button','study-color',netStudy ? '学习状态 ⇄' : '章节配色 ⇄');
+    colors.title = '切换章节配色与学习状态';
+    colors.setAttribute('aria-pressed',String(netStudy));
+    colors.onclick = () => { netStudy = !netStudy; netStatus = ''; renderApp(); };
+    row.appendChild(colors);
+    if (!netStudy) return row;
+    const counts = new Map();
+    for (const n of scope) counts.set(n.status,(counts.get(n.status)||0)+1);
+    if (!counts.has(netStatus)) netStatus = '';
+    for (const [key,[label,color]] of Object.entries(studyPalette)) {
+      if (!counts.has(key)) continue;
+      const b = el('button','study-filter',label+' '+counts.get(key));
+      b.value = key;
+      b.style.setProperty('--dot',color);
+      b.setAttribute('aria-pressed',String(key===netStatus));
+      b.onclick = () => {
+        netSelected = netHover = null;
+        netStatus = key===netStatus ? '' : key;
+        netView.zoom=1; netView.panX=netView.panY=0;
+        renderApp();
+      };
+      row.appendChild(b);
+    }
+    return row;
+  }
+
+  function resumeConstruction(id,first) {
+    const sid = currentSubjectId;
+    const state = constructRead();
+    if (!constructModeOn(state,sid)) { renderApp(); return; }
+    const synced = ensureSession(state,sid,constructSeedIds(),Date.now());
+    const sub = subjectState(synced,sid);
+    if (id && constructRoute(sub,id,REL)?.first !== first) {
+      toast('建构进度已变化，请重新选择'); renderApp(); return;
+    }
+    const next = id ? prioritizeConstruct(synced,sid,id,first,REL) : synced;
+    if (next !== state && !constructSave(next)) { toast('无法保存建构队列'); return; }
+    currentView = 'learn'; currentModule = 'cards';
+    renderApp(); window.scrollTo(0,0);
+  }
+
+  function studyRouteBox(id) {
+    const box = el('div','study-route');
+    const route = constructRoute(netSession,id,REL);
+    if (route) {
+      const line = el('div','route-line');
+      for (const key of route.path) {
+        const b = el('button','route-point',netLabelText(netNodeTitle(key)));
+        b.title = b.textContent;
+        b.onclick = () => netExplore(key,'before');
+        line.appendChild(b);
+      }
+      box.appendChild(line);
+      const start = el('button','route-start',route.gaps ? '先补基础 · '+route.gaps+' 张前置未完成' : '从这里继续建构');
+      start.onclick = () => resumeConstruction(id,route.first);
+      box.appendChild(start);
+    }
+    const back = el('button','route-back','返回建构');
+    back.onclick = () => resumeConstruction();
+    box.appendChild(back);
+    return box;
+  }
+
   function netExplore(id, kind) {
-    netLens = id ? {id,kind,steps:netTrace(netEdges,id,kind)} : null;
+    netStatus = '';
+    netLens = id ? {id,kind} : null;
     if (id) {
       netCat = 'all';
       if (kind !== 'near') netHidden['前置'] = false;
@@ -24721,11 +24927,12 @@ function bankDetailNode(q) {
     return root;
   }
 
-  function netVisibleNodes() {
+  function netVisibleNodes(ignoreStatus) {
     var out = [];
     for (var i = 0; i < netNodes.length; i++) {
       const n = netNodes[i];
       if (netLens && !netLens.steps.has(n.id)) continue;
+      if (!ignoreStatus && netStatus && n.status !== netStatus) continue;
       if (!netLens && netMode === 'tree' && (n.desc || 0) + (n.indeg || 0) < 2) continue;
       if (netCat !== 'all' && netNodes[i].cat !== netCat) continue;
       out.push(netNodes[i]);
@@ -24797,7 +25004,7 @@ function bankDetailNode(q) {
       var fit = Math.min(1, (netSize.w - 48) / Math.max(1, treeInfo.contentW));
       netView.zoom = Math.max(0.45, fit);
       netView.panX = 0; netView.panY = 0;
-    } else if (netLens && nodes.length <= 36) {
+    } else if (netLens && !netStatus && nodes.length <= 36) {
       // 局部视图按层展开，原点固定，视口变化时无需重新求解力导布局。
       const layers = new Map();
       for (const n of nodes) {
@@ -24812,10 +25019,11 @@ function bankDetailNode(q) {
           n.x = w/2 + d * w * .34 * Math.cos(angle);
           n.y = h/2 + d * h * .38 * Math.sin(angle);
         } else {
-          const along = layers.size === 1 ? .5 : .12 + .76*d/(layers.size-1);
+          const along = layers.size === 1 ? .5 : d/(layers.size-1);
           const across = (i+.5)/group.length;
-          n.x = w * (w > h ? along : across);
-          n.y = h * (w > h ? across : along);
+          // 纵向分层须在末层下方为节点半径与标题留出空间。
+          n.x = w * (w > h ? .12 + .76*along : across);
+          n.y = w > h ? h*across : 30 + (h-88)*along;
         }
       });
     } else {
@@ -24877,7 +25085,7 @@ function bankDetailNode(q) {
     // 选中（点一次）优先于悬停：高亮停留，便于看关联；再点同一个才跳卡
     var hover = (netSelected && byId[netSelected])
       ? netSelected
-      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' ? netLens.id : null));
+      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' && byId[netLens.id] ? netLens.id : null));
     var neighbors = {};
     if (hover) {
       neighbors[hover] = 1;
@@ -24960,7 +25168,7 @@ function bankDetailNode(q) {
       var isHover = hover === nd.id || (!hover && netLens?.id === nd.id);
       var isNeighbor = hover && neighbors[nd.id];
       var dimN = hover && !isHover && !isNeighbor;
-      var base = netColorForCat(nd.cat);
+      var base = netStudy ? studyPalette[nd.status][1] : netColorForCat(nd.cat);
       var depthA = 1;
       if (netMode === '3d') depthA = Math.max(0.42, Math.min(1, 1 - ((nd._depth || 0) + 300) / 900));
       var alphaN = (dimN ? 0.18 : depthA) * intro;
@@ -24990,6 +25198,16 @@ function bankDetailNode(q) {
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.arc(nd._sx, nd._sy, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (netStudy && ['due','retry','weak'].includes(nd.status)) {
+        ctx.globalAlpha = alphaN;
+        ctx.strokeStyle = base;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(nd.status === 'due' ? [] : [3,3]);
+        ctx.beginPath();
+        ctx.arc(nd._sx,nd._sy,r+3,0,Math.PI*2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -25376,7 +25594,9 @@ function bankDetailNode(q) {
     close.setAttribute('type', 'button');
     close.setAttribute('data-action', 'netClear');
     close.setAttribute('aria-label', '关闭关联面板');
-    top.appendChild(cat); top.appendChild(close);
+    const state = el('span','node-status',studyPalette[n.status][0]+(n.detail ? ' · '+n.detail : ''));
+    state.style.setProperty('--dot',studyPalette[n.status][1]);
+    top.append(cat,state,close);
     head.appendChild(top);
     head.appendChild(netTitleEl('div', 'net-panel-title', n.title));
     var meta = el('div', 'net-panel-meta');
@@ -25398,6 +25618,7 @@ function bankDetailNode(q) {
     head.appendChild(routes);
     var scroll = el('div', 'net-panel-scroll');
 
+    if (netSession) scroll.appendChild(studyRouteBox(id));
     // 卡面内容：正面问题 + 背面答案，按生产渲染管线走 KaTeX / 分点 / 结构标签
     var card = null;
     for (var ci = 0; ci < DATA.length; ci++) if (DATA[ci] && DATA[ci].id === id) { card = DATA[ci]; break; }
@@ -25533,6 +25754,7 @@ function bankDetailNode(q) {
     sel.value = netCat;
     sel.setAttribute('aria-label','网络章节');
     sel.addEventListener('change', function () {
+      netStatus = '';
       netCat = sel.value || 'all';
       netSelected = netLens = netHover = null;
       netView.zoom = 1;
@@ -25582,6 +25804,11 @@ function bankDetailNode(q) {
     var g = netBuildGraph(DATA, REL, netTagMeta());
     netNodes = g.nodes;
     netEdges = g.edges;
+    netSession = studySnapshot(netNodes);
+    if (netLens) {
+      if (netNodes.some(n=>n.id===netLens.id)) netLens.steps = netTrace(netEdges,netLens.id,netLens.kind);
+      else netLens = null;
+    }
     netMetrics(netNodes, netEdges);
 
     // 工具条
@@ -25593,6 +25820,7 @@ function bankDetailNode(q) {
     lgBtn.setAttribute('data-action', 'netLegendOpen');
     bar.appendChild(lgBtn);
     var stat = el('div', 'net-stat');
+    const filters = studyFilters(netVisibleNodes(true));
     var visNodes = netVisibleNodes();
     var visEdges = netVisibleEdges(visNodes);
     if (netLens) {
@@ -25607,6 +25835,11 @@ function bankDetailNode(q) {
     var hint = el('div', 'net-tip', netMode === '3d' ? '拖拽旋转 · 滚轮缩放 · 点击查看关联' : '拖拽平移 · 滚轮缩放 · 点击查看关联');
     bar.appendChild(hint);
     wrap.appendChild(bar);
+    wrap.appendChild(filters);
+    if (netSession) {
+      const origin = netLens?.id || netSession.queue[0];
+      if (origin) wrap.appendChild(studyRouteBox(origin));
+    }
 
     // 画布舞台
     var stage = el('div', 'net-stage');
@@ -25758,6 +25991,7 @@ function bankDetailNode(q) {
     renderApp();
   }
   function netResetState() {
+    netSession = null; netStudy = true; netStatus = '';
     netLens = null; netMode = '2d'; netCat = 'all'; netHidden = {}; netHover = null; netSelected = null; netFullMode = null;
     netView.zoom = 1; netView.panX = 0; netView.panY = 0;
     netView.yaw = 0.6; netView.pitch = -0.35; netView.dist = 900;

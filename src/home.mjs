@@ -316,10 +316,54 @@
     return panel;
   }
 
+  function studyOutlook(sub) {
+    const box = el('div','study-outlook');
+    if (sub) {
+      const id = sub.queue[0];
+      const route = id && constructRoute(sub,id,REL);
+      const need = sub.queue.filter(k=>sub.cards[k]?.fails > 0).length;
+      const lead = el('strong','',id ? '当前前置 · '+(route?.gaps || 0)+' 张未完成' : '本轮已完成');
+      box.appendChild(lead);
+      if (need) {
+        const retry = el('button','route-entry','需巩固 '+need);
+        retry.onclick = () => openStudyMap(null,null,'retry');
+        box.appendChild(retry);
+      }
+      if (id) {
+        const go = el('button','route-entry','建构路线 ↗');
+        go.onclick = () => openStudyMap(id,route?.gaps ? 'before' : 'near');
+        box.appendChild(go);
+      }
+    } else {
+      const now = Date.now(), target = Math.round(desiredRetention()*100);
+      const start = new Date(now); start.setHours(0,0,0,0);
+      const end = new Date(start); end.setDate(end.getDate()+7);
+      let due=0, upcoming=0, weak=0;
+      for (const {id} of DATA) {
+        const c = card(id);
+        if (!c) continue;
+        const key = studyNodeState(c,currentR(id),target,false,now);
+        if (key==='due') due++;
+        if (key==='weak') weak++;
+        if (c.state==='review' && c.due>now && c.due<end.getTime()) upcoming++;
+      }
+      const horizon = el('strong','','未来七日新增到期 '+upcoming+' 张');
+      horizon.title = '含今天剩余时间与随后六天，仅统计本学科复习卡';
+      box.appendChild(horizon);
+      for (const [name,key,n] of [['到期','due',due],['薄弱','weak',weak]]) {
+        const b = el('button','route-entry',name+' '+n);
+        b.disabled = !n;
+        b.onclick = () => openStudyMap(null,null,key);
+        box.appendChild(b);
+      }
+    }
+    return box;
+  }
+
   function subjectDashboard(current) {
     const panel = el('section','subject-dashboard');
     panel.setAttribute('aria-label','本学科概览');
-    const state = constructRead(), sid = currentSubjectId;
+    const state = constructPreview(), sid = currentSubjectId;
     const building = modeOf(state,sid) === 'construct';
     const prog = building && progressOf(state,sid);
     const overview = el('div','subject-pulse');
@@ -333,7 +377,7 @@
       legend.appendChild(row);
     }
     overview.appendChild(legend);
-    panel.append(overview,studyWeek(DB.log));
+    panel.append(overview,studyWeek(DB.log),studyOutlook(building ? subjectState(state,sid) : null));
     return panel;
   }
 

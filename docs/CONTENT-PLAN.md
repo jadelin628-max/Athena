@@ -152,3 +152,10 @@
 - 韩语状态变化与近似表达参见韩国国立国语院[지다](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=77247)和[-다시피](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=80319)，例句自拟。
 - 公司金融折现口径与终值参见 [Damodaran 现金流折现讲义](https://pages.stern.nyu.edu/adamodar/pdfiles/eqnotes/dcfall2pg.pdf)。
 - 投资学基点价值参见 [CFA Institute 久期计量](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties)，净值敏感性按资产减负债推导。
+
+### 编程、模型评估与乐理专题
+
+- Python 的容器复制、参数、生成器、异常和测试隔离（pp61–pp68）参照 [copy](https://docs.python.org/3/library/copy.html)、[函数定义](https://docs.python.org/3/tutorial/controlflow.html)、[生成器](https://docs.python.org/3/tutorial/classes.html#generators)、[异常](https://docs.python.org/3/tutorial/errors.html)与 [unittest](https://docs.python.org/3/library/unittest.html)。
+- JavaScript 的对象复制、异步链与请求生命周期（ja78–ja85）参照 MDN 的[结构化克隆](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm)、[Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises) 与 [Fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)。
+- AI 的数据切分、验证、分类指标及评估（pr17–pr22、fr08）参照 [scikit-learn 数据泄漏](https://scikit-learn.org/stable/common_pitfalls.html)、[交叉验证](https://scikit-learn.org/stable/modules/cross_validation.html)和 [Google 分类指标](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)。fr09 结合本科检索增强和模型评估知识拆解误差来源。
+- 乐理的分组、转位、和声终止与调性辨认（rh06–rh08、ch08–ch11、ke08）参照 Open Music Theory 的[节拍](https://openmusictheory.github.io/meter.html)、[数字低音](https://viva.pressbooks.pub/app/uploads/sites/12/2021/10/WK-Inversion-and-Figured-Bass-1.pdf)和[终止式](https://hybrid-pedagogy.github.io/openmusictheory/cadenceTypes.html)。

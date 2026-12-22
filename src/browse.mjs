@@ -800,6 +800,12 @@
     const ids = DATA.filter(function (f) { return set[f.cat]; }).map(function (f) { return f.id; });
     return prereqOrder(ids, function (id) { return REL[id] || []; }, function () { return false; });
   }
+  // 内容增删后按最新章节计算预览，不因打开统计或网络而写入本地队列。
+  function constructPreview() {
+    const state = constructRead();
+    return constructModeOn(state,currentSubjectId)
+      ? ensureSession(state,currentSubjectId,constructSeedIds(),Date.now()) : state;
+  }
   function constructCurrent() {
     const sid = currentSubjectId;
     const st = constructEnsure(sid, constructSeedIds(), Date.now());
@@ -1067,6 +1073,13 @@
         path.appendChild(item);
       });
       rail.appendChild(path);
+      // 独立提取和辨别作答前不展示关联知识点。
+      if (cur.rec.phase < 3 || cReveal || cChoice >= 0) {
+        const route = constructRoute(cur.sub,cur.id,REL);
+        const b = el('button','route-entry',route?.gaps ? '查看前置 · '+route.gaps+' 张未完成' : '查看知识网络');
+        b.onclick = () => openStudyMap(cur.id,route?.gaps ? 'before' : 'near');
+        rail.appendChild(b);
+      }
     }
     workspace.append(tb,rail);
     app.appendChild(workspace);

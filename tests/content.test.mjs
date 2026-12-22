@@ -83,3 +83,10 @@ test('归档卡不参与重要度排名，活动卡均有计算结果', () => {
     assert.deepEqual(Object.keys(result.cards).sort(), active, id);
   }
 });
+
+test('汇率复合与作答自查的边界', () => {
+  const answer = (sid,id)=>JSON.parse(read('content/subjects/'+sid+'.json')).DATA.find(c=>c.id===id).back;
+  assert.doesNotMatch(answer('inv','pt08'),/±/);
+  assert.match(answer('inv','ivx043'),/r\+e\+re/);
+  assert.doesNotMatch(answer('shenlun','wz01'),/阅卷先定/);
+});

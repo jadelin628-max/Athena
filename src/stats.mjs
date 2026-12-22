@@ -272,6 +272,78 @@
     return isNaN(d.getTime()) ? '' : fmtDate(d);
   }
 
+  function chapterPulse(sub) {
+    const groups = new Map(), now = Date.now();
+    const target = Math.round(desiredRetention()*100);
+    const seed = sub && new Set(sub.seed);
+    for (const {id,cat} of DATA) {
+      if (seed && !seed.has(id)) continue;
+      if (!groups.has(cat)) groups.set(cat,{cat,n:0,sum:0,weight:0,due:0,risk:0,known:0});
+      const g = groups.get(cat);
+      g.n++;
+      if (sub) {
+        if (sub.cards[id]?.done && cardDone(sub.cards[id])) g.sum++;
+        g.weight++;
+      } else {
+        const w = masteryWeight(id);
+        g.weight += w;
+        g.sum += mastery(id).pct * w;
+        const c = card(id);
+        if (c.state === 'review' && c.due <= now) g.due++;
+        const r = currentR(id);
+        if (r != null) { g.known++; if (r < target) g.risk++; }
+      }
+    }
+    const root = el('section','chapter-pulse');
+    const head = el('div','week-head');
+    const order = el('select','week-period');
+    order.setAttribute('aria-label','章节排序');
+    const options = [['cat','章节顺序'],['pct','进度从低到高']];
+    if (!sub) options.push(['due','待复习优先'],['risk','低于目标优先']);
+    for (const [value,text] of options) {
+      const o = el('option','',text); o.value=value; order.appendChild(o);
+    }
+    head.append(el('strong','',sub ? '起步章完成度' : '章节掌握度'),order);
+    const list = el('div','chapter-list');
+    const more = el('button','net-btn');
+    const rows = Array.from(groups.values(),g=>({...g,pct:Math.round((sub ? 100 : 1)*g.sum/Math.max(1,g.weight))}));
+    let expanded = false;
+    function draw() {
+      list.replaceChildren();
+      const key = order.value;
+      const sorted = rows.slice();
+      if (key !== 'cat') sorted.sort((a,b)=>key === 'pct' ? a.pct-b.pct : b[key]-a[key]);
+      for (const g of sorted.slice(0,expanded ? rows.length : 4)) {
+        const b = el('button','chapter-row');
+        const name = CATS[g.cat] || g.cat;
+        b.title = '查看知识网络 · '+name;
+        const bar = el('span','chapter-track');
+        const fill = el('span');
+        fill.style.width = g.pct+'%'; bar.appendChild(fill);
+        const meta = sub ? g.sum+' / '+g.n+' 张完成' :
+          g.n+' 张 · 待复习 '+g.due+' · '+(g.known ? '低于目标 '+g.risk+'/'+g.known : '暂无估计');
+        b.append(el('strong','',name),el('b','',g.pct+'%'),bar,el('small','',meta),el('small','','网络 ↗'));
+        b.onclick = () => {
+          netResetState();
+          netCat = g.cat;
+          currentModule = currentView = 'network';
+          renderApp(); window.scrollTo(0,0);
+        };
+        list.appendChild(b);
+      }
+      more.textContent = expanded ? '收起' : '全部 '+rows.length+' 章';
+      more.setAttribute('aria-expanded',String(expanded));
+    }
+    order.onchange = draw;
+    more.onclick = () => { expanded = !expanded; draw(); };
+    root.append(head);
+    if (!sub) root.appendChild(el('small','','预计回忆率低于 '+target+'% 的卡数 / 可估计卡数'));
+    root.appendChild(list);
+    if (rows.length > 4) root.appendChild(more);
+    draw();
+    return root;
+  }
+
   function renderPathOverview() {
     const box = el('div', 'stat-card path-overview');
     const st = constructRead();
@@ -308,7 +380,7 @@
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
-    box.append(dashboard, ov);
+    box.append(dashboard, ov, chapterPulse(isConstruct ? sub : null));
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {

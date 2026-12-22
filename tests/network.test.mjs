@@ -12,7 +12,7 @@ const END = '// ===== END TESTABLE network =====';
 const a = src.indexOf(BEGIN), b = src.indexOf(END);
 if (a < 0 || b < 0) throw new Error('network.mjs 缺少 TESTABLE 标记块');
 const block = src.slice(a + BEGIN.length, b);
-const EXPORTS = ['netTrace', 'netSeed', 'netBuildGraph', 'netMetrics', 'netLayout2D', 'netLayout3D', 'netProject3D', 'netRelations', 'netTexShort'];
+const EXPORTS = ['studyNodeState', 'netTrace', 'netSeed', 'netBuildGraph', 'netMetrics', 'netLayout2D', 'netLayout3D', 'netProject3D', 'netRelations', 'netTexShort'];
 const sandbox = {};
 vm.runInNewContext(block + '\n' + EXPORTS.map((n) => `this.${n} = ${n};`).join('\n'), sandbox);
 const { netBuildGraph, netMetrics, netLayout2D, netLayout3D, netProject3D, netRelations, netTexShort } = sandbox;
@@ -133,4 +133,14 @@ test('网络追溯区分方向、最短层级和一跳邻居，遇环终止', ()
   assert.deepEqual(trace('before'),[['a',0],['b',1],['c',1],['d',2],['e',3]]);
   assert.deepEqual(trace('after'),[['a',0],['d',1],['c',2],['b',3]]);
   assert.deepEqual(trace('near'),[['a',0],['b',1],['c',1],['d',1],['f',1]]);
+});
+
+test('网络区分到期、薄弱、已掌握和无历史，不用未学卡推算遗忘',()=>{
+  const key = (state,due,r,mature=true)=>sandbox.studyNodeState({state,due},r,90,mature,10);
+  assert.equal(key('new',0,null),'fresh');
+  assert.equal(key('review',10,80),'due');
+  assert.equal(key('review',11,89),'weak');
+  assert.equal(key('review',11,90),'solid');
+  assert.equal(key('relearning',9,null),'weak');
+  assert.equal(key('learning',9,null,false),'active');
 });

@@ -90,7 +90,7 @@ function updateCard(state, sid, id, patch) {
 /** 一张卡是否建构完成：走完阶段 1–5 且阶段 5 连续 N 次无支架独立成功。 */
 function cardDone(rec) {
   const r = rec || newCardRec();
-  const walked = STAGE_KEYS.every(function (k) { return !!r.done[k]; });
+  const walked = STAGE_KEYS.every(function (k) { return !!r.done?.[k]; });
   return walked && (Number(r.streak) || 0) >= INDEPENDENT_TARGET;
 }
 
@@ -214,6 +214,39 @@ function advanceSession(state, sid, prerequisites, prereqsFor) {
   }
   if (!done) queue = queue.concat([id]);
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
+}
+
+// 只在未完成的起步章队列内寻找可先练的基础。遇完成节点或章外节点即停止。
+function constructRoute(sub, id, rel) {
+  if (sub.mode !== 'construct') return null;
+  const seed = new Set(sub.seed);
+  const pending = new Set(sub.queue.filter(k => seed.has(k) && !cardDone(sub.cards[k])));
+  if (!pending.has(id)) return null;
+  const parent = new Map([[id,null]]);
+  const ready = new Set();
+  for (const k of parent.keys()) {
+    let blocked = false;
+    for (const edge of rel[k] || []) {
+      if (edge.tag !== '前置' || !pending.has(edge.to) || edge.to === k) continue;
+      blocked = true;
+      if (!parent.has(edge.to)) parent.set(edge.to,k);
+    }
+    if (!blocked) ready.add(k);
+  }
+  // 同为可练基础时优先回访卡住的内容，其余沿用原队列次序。脏数据成环时不强行推荐。
+  const order = sub.queue.filter(k => ready.has(k));
+  const first = order.find(k => sub.cards[k]?.fails > 0) || order[0];
+  if (!first) return null;
+  const path = [];
+  for (let k = first; k; k = parent.get(k)) path.push(k);
+  return {first, path, gaps:parent.size-1};
+}
+
+function prioritizeConstruct(state, sid, id, expected, rel) {
+  const sub = subjectState(state,sid);
+  const route = constructRoute(sub,id,rel);
+  if (!route || route.first !== expected || sub.queue[0] === expected) return state;
+  return updateSubject(state,sid,{queue:[expected,...sub.queue.filter(k=>k!==expected)]});
 }
 
 function progressOf(state, sid) {
@@ -460,7 +493,7 @@ export {
   CONSTRUCT_KEY, INDEPENDENT_TARGET, FAIL_LIMIT, PHASE_LABELS, STAGE_KEYS,
   constructStateEmpty, subjectState, updateSubject, newCardRec, cardRec, updateCard,
   cardDone, modeOf, constructModeOn, setMode, ensureSession, diagnoseCard,
-  advanceCard, advanceSession, progressOf, graduateEligible, graduate, resetSession,
+  advanceCard, advanceSession, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
   workedSteps, explainStep, completeStep, constructPeers, discriminateStep, independentStep, constructStep,
   constructRead, constructSave, constructModeFor, constructEnsure
 };

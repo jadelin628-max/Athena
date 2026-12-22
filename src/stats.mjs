@@ -324,10 +324,7 @@
           g.n+' 张 · 待复习 '+g.due+' · '+(g.known ? '低于目标 '+g.risk+'/'+g.known : '暂无估计');
         b.append(el('strong','',name),el('b','',g.pct+'%'),bar,el('small','',meta),el('small','','网络 ↗'));
         b.onclick = () => {
-          netResetState();
-          netCat = g.cat;
-          currentModule = currentView = 'network';
-          renderApp(); window.scrollTo(0,0);
+          openStudyMap(null,null,'',g.cat);
         };
         list.appendChild(b);
       }
@@ -346,7 +343,7 @@
 
   function renderPathOverview() {
     const box = el('div', 'stat-card path-overview');
-    const st = constructRead();
+    const st = constructPreview();
     const sid = currentSubjectId;
     const sub = subjectState(st, sid);
     const isConstruct = sub.mode === 'construct';
@@ -380,7 +377,7 @@
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
-    box.append(dashboard, ov, chapterPulse(isConstruct ? sub : null));
+    box.append(dashboard, ov, studyOutlook(isConstruct ? sub : null), chapterPulse(isConstruct ? sub : null));
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {

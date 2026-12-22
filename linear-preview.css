@@ -1004,3 +1004,49 @@ body.net-fauxfull .network-view .net-stage { min-height:0; }
   .atlas-routes { margin-top:6px; }
 }
 .network-view:fullscreen .atlas-workspace,body.net-fauxfull .atlas-workspace { min-height:0; }
+
+/* 建构路线与学习状态 */
+.study-outlook,.study-filters,.study-route,.route-line,.node-status {
+  display:flex; gap:8px; align-items:center; min-width:0;
+}
+.study-outlook,.study-filters,.study-route { flex-wrap:wrap; }
+.study-outlook {
+  grid-column:1/-1; padding-top:10px; border-top:1px solid var(--border);
+  font-size:13px; color:var(--text-muted);
+}
+.study-outlook strong { margin-right:auto; font-weight:550; }
+.route-entry,.route-start,.route-back,.route-point,.study-filter,.study-color {
+  min-width:0; color:var(--text); background:var(--surface-panel); border:1px solid var(--border);
+  border-radius:9px; padding:7px 11px; min-height:34px; font:inherit; font-size:12px;
+}
+.route-entry,.route-point,.study-color { color:var(--accent); background:var(--accent-weak); border-color:transparent; }
+.route-entry:disabled { color:var(--text-muted); background:var(--bg-sunken); cursor:default; }
+.builder-rail .route-entry { margin-top:10px; width:100%; }
+.study-filter,.node-status { display:inline-flex; align-items:center; gap:6px; }
+.study-filter::before,.node-status::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--dot); flex:none; }
+.study-filter[aria-pressed=true],.study-filter:hover,.route-point:hover,.route-back:hover,.route-entry:hover:enabled {
+  border-color:var(--accent); color:var(--accent); background:var(--accent-weak);
+}
+.node-status { color:var(--text-muted); font-size:11px; }
+.net-panel-top { flex-wrap:wrap; }
+.study-route { background:var(--bg-sunken); border-radius:12px; padding:8px; }
+.route-line { flex:1; overflow-x:auto; scrollbar-width:thin; }
+.route-point { position:relative; flex:none; max-width:230px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.route-point + .route-point::before { content:'→ '; }
+.route-start { background:var(--accent); color:var(--accent-on); border-color:transparent; font-weight:600; }
+.net-panel .route-line { flex-basis:100%; }
+.network-view:has(.net-panel.on) > .study-route, .network-view:fullscreen > .study-route,
+.network-view:fullscreen .study-filters,body.net-fauxfull .study-filters,body.net-fauxfull .network-view > .study-route { display:none; }
+@media(max-width:760px) {
+  .study-filters { flex-wrap:nowrap; overflow:auto; scrollbar-width:thin; }
+  .study-filters button { flex:none; min-height:40px; }
+  .study-filters,.route-line { scrollbar-width:none; }
+  .study-filters::-webkit-scrollbar,.route-line::-webkit-scrollbar { display:none; }
+  .study-route .route-line { flex-basis:100%; }
+  .route-start { flex:1; }
+  .route-entry,.route-back,.route-start { min-height:40px; }
+  .study-outlook { gap:5px; }
+  .study-outlook strong { font-size:12px; }
+  body:not(.net-fauxfull) .network-view:has(> .study-route):not(:fullscreen) .atlas-workspace { height:max(320px,calc(100dvh - 540px)); }
+  body:not(.net-fauxfull) .network-view:not(:fullscreen):not(:has(> .study-route)) .atlas-workspace { height:max(320px,calc(100dvh - 430px)); }
+}

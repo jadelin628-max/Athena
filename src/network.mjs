@@ -543,6 +543,13 @@
     return steps;
   }
 
+  function studyNodeState(c, r, goal, mature, now) {
+    if (!c || c.state === 'new') return 'fresh';
+    if (c.state === 'review' && c.due <= now) return 'due';
+    if (c.state === 'relearning' || (r != null && r < goal)) return 'weak';
+    return mature ? 'solid' : 'active';
+  }
+
   // ===== END TESTABLE network =====
 
   // ---------------- 图例与筛选 ----------------
@@ -559,8 +566,115 @@
     return (m && m.vizColor) || fallback || '#8A94A6';
   }
 
+  const studyPalette = {
+    fresh:['未学','#8996ad'], active:['学习中','#5578dc'], weak:['薄弱','#cf5786'],
+    due:['到期','#cf811f'], solid:['已掌握','#15977f'],
+    waiting:['待诊断','#8996ad'], building:['建构中','#5578dc'], retry:['需巩固','#cf5786'],
+    complete:['已完成','#15977f'], outside:['起步章外','#a3a9b6']
+  };
+  let netStatus = '', netStudy = true, netSession = null;
+
+  function openStudyMap(id,kind,status='',cat='all') {
+    netResetState();
+    currentModule = currentView = 'network';
+    netStatus = status;
+    netCat = cat;
+    if (id) netLens = {id,kind};
+    renderApp();
+    window.scrollTo(0,0);
+  }
+
+  function studySnapshot(nodes) {
+    const sub = subjectState(constructPreview(),currentSubjectId);
+    const seed = new Set(sub.seed);
+    const building = sub.mode === 'construct';
+    const now = Date.now(), goal = Math.round(desiredRetention()*100);
+    for (const n of nodes) {
+      if (building) {
+        const rec = sub.cards[n.id] || newCardRec();
+        n.status = !seed.has(n.id) ? 'outside' : cardDone(rec) ? 'complete' :
+          rec.fails ? 'retry' : rec.phase ? 'building' : 'waiting';
+        n.detail = seed.has(n.id) && !cardDone(rec) ? PHASE_LABELS[rec.phase || 0] : '';
+      } else {
+        const c = card(n.id);
+        const r = c ? currentR(n.id) : null;
+        n.status = studyNodeState(c,r,goal,c && isGraduated(c),now);
+        n.detail = r == null ? '' : '预计回忆率 '+r+'%';
+      }
+    }
+    return building ? sub : null;
+  }
+
+  function studyFilters(scope) {
+    const row = el('div','study-filters');
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label','网络着色与学习状态');
+    const colors = el('button','study-color',netStudy ? '学习状态 ⇄' : '章节配色 ⇄');
+    colors.title = '切换章节配色与学习状态';
+    colors.setAttribute('aria-pressed',String(netStudy));
+    colors.onclick = () => { netStudy = !netStudy; netStatus = ''; renderApp(); };
+    row.appendChild(colors);
+    if (!netStudy) return row;
+    const counts = new Map();
+    for (const n of scope) counts.set(n.status,(counts.get(n.status)||0)+1);
+    if (!counts.has(netStatus)) netStatus = '';
+    for (const [key,[label,color]] of Object.entries(studyPalette)) {
+      if (!counts.has(key)) continue;
+      const b = el('button','study-filter',label+' '+counts.get(key));
+      b.value = key;
+      b.style.setProperty('--dot',color);
+      b.setAttribute('aria-pressed',String(key===netStatus));
+      b.onclick = () => {
+        netSelected = netHover = null;
+        netStatus = key===netStatus ? '' : key;
+        netView.zoom=1; netView.panX=netView.panY=0;
+        renderApp();
+      };
+      row.appendChild(b);
+    }
+    return row;
+  }
+
+  function resumeConstruction(id,first) {
+    const sid = currentSubjectId;
+    const state = constructRead();
+    if (!constructModeOn(state,sid)) { renderApp(); return; }
+    const synced = ensureSession(state,sid,constructSeedIds(),Date.now());
+    const sub = subjectState(synced,sid);
+    if (id && constructRoute(sub,id,REL)?.first !== first) {
+      toast('建构进度已变化，请重新选择'); renderApp(); return;
+    }
+    const next = id ? prioritizeConstruct(synced,sid,id,first,REL) : synced;
+    if (next !== state && !constructSave(next)) { toast('无法保存建构队列'); return; }
+    currentView = 'learn'; currentModule = 'cards';
+    renderApp(); window.scrollTo(0,0);
+  }
+
+  function studyRouteBox(id) {
+    const box = el('div','study-route');
+    const route = constructRoute(netSession,id,REL);
+    if (route) {
+      const line = el('div','route-line');
+      for (const key of route.path) {
+        const b = el('button','route-point',netLabelText(netNodeTitle(key)));
+        b.title = b.textContent;
+        b.onclick = () => netExplore(key,'before');
+        line.appendChild(b);
+      }
+      box.appendChild(line);
+      const start = el('button','route-start',route.gaps ? '先补基础 · '+route.gaps+' 张前置未完成' : '从这里继续建构');
+      start.onclick = () => resumeConstruction(id,route.first);
+      box.appendChild(start);
+    }
+    const back = el('button','route-back','返回建构');
+    back.onclick = () => resumeConstruction();
+    box.appendChild(back);
+    return box;
+  }
+
   function netExplore(id, kind) {
-    netLens = id ? {id,kind,steps:netTrace(netEdges,id,kind)} : null;
+    netStatus = '';
+    netLens = id ? {id,kind} : null;
     if (id) {
       netCat = 'all';
       if (kind !== 'near') netHidden['前置'] = false;
@@ -618,11 +732,12 @@
     return root;
   }
 
-  function netVisibleNodes() {
+  function netVisibleNodes(ignoreStatus) {
     var out = [];
     for (var i = 0; i < netNodes.length; i++) {
       const n = netNodes[i];
       if (netLens && !netLens.steps.has(n.id)) continue;
+      if (!ignoreStatus && netStatus && n.status !== netStatus) continue;
       if (!netLens && netMode === 'tree' && (n.desc || 0) + (n.indeg || 0) < 2) continue;
       if (netCat !== 'all' && netNodes[i].cat !== netCat) continue;
       out.push(netNodes[i]);
@@ -694,7 +809,7 @@
       var fit = Math.min(1, (netSize.w - 48) / Math.max(1, treeInfo.contentW));
       netView.zoom = Math.max(0.45, fit);
       netView.panX = 0; netView.panY = 0;
-    } else if (netLens && nodes.length <= 36) {
+    } else if (netLens && !netStatus && nodes.length <= 36) {
       // 局部视图按层展开，原点固定，视口变化时无需重新求解力导布局。
       const layers = new Map();
       for (const n of nodes) {
@@ -709,10 +824,11 @@
           n.x = w/2 + d * w * .34 * Math.cos(angle);
           n.y = h/2 + d * h * .38 * Math.sin(angle);
         } else {
-          const along = layers.size === 1 ? .5 : .12 + .76*d/(layers.size-1);
+          const along = layers.size === 1 ? .5 : d/(layers.size-1);
           const across = (i+.5)/group.length;
-          n.x = w * (w > h ? along : across);
-          n.y = h * (w > h ? across : along);
+          // 纵向分层须在末层下方为节点半径与标题留出空间。
+          n.x = w * (w > h ? .12 + .76*along : across);
+          n.y = w > h ? h*across : 30 + (h-88)*along;
         }
       });
     } else {
@@ -774,7 +890,7 @@
     // 选中（点一次）优先于悬停：高亮停留，便于看关联；再点同一个才跳卡
     var hover = (netSelected && byId[netSelected])
       ? netSelected
-      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' ? netLens.id : null));
+      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' && byId[netLens.id] ? netLens.id : null));
     var neighbors = {};
     if (hover) {
       neighbors[hover] = 1;
@@ -857,7 +973,7 @@
       var isHover = hover === nd.id || (!hover && netLens?.id === nd.id);
       var isNeighbor = hover && neighbors[nd.id];
       var dimN = hover && !isHover && !isNeighbor;
-      var base = netColorForCat(nd.cat);
+      var base = netStudy ? studyPalette[nd.status][1] : netColorForCat(nd.cat);
       var depthA = 1;
       if (netMode === '3d') depthA = Math.max(0.42, Math.min(1, 1 - ((nd._depth || 0) + 300) / 900));
       var alphaN = (dimN ? 0.18 : depthA) * intro;
@@ -887,6 +1003,16 @@
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
         ctx.arc(nd._sx, nd._sy, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (netStudy && ['due','retry','weak'].includes(nd.status)) {
+        ctx.globalAlpha = alphaN;
+        ctx.strokeStyle = base;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(nd.status === 'due' ? [] : [3,3]);
+        ctx.beginPath();
+        ctx.arc(nd._sx,nd._sy,r+3,0,Math.PI*2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -1273,7 +1399,9 @@
     close.setAttribute('type', 'button');
     close.setAttribute('data-action', 'netClear');
     close.setAttribute('aria-label', '关闭关联面板');
-    top.appendChild(cat); top.appendChild(close);
+    const state = el('span','node-status',studyPalette[n.status][0]+(n.detail ? ' · '+n.detail : ''));
+    state.style.setProperty('--dot',studyPalette[n.status][1]);
+    top.append(cat,state,close);
     head.appendChild(top);
     head.appendChild(netTitleEl('div', 'net-panel-title', n.title));
     var meta = el('div', 'net-panel-meta');
@@ -1295,6 +1423,7 @@
     head.appendChild(routes);
     var scroll = el('div', 'net-panel-scroll');
 
+    if (netSession) scroll.appendChild(studyRouteBox(id));
     // 卡面内容：正面问题 + 背面答案，按生产渲染管线走 KaTeX / 分点 / 结构标签
     var card = null;
     for (var ci = 0; ci < DATA.length; ci++) if (DATA[ci] && DATA[ci].id === id) { card = DATA[ci]; break; }
@@ -1430,6 +1559,7 @@
     sel.value = netCat;
     sel.setAttribute('aria-label','网络章节');
     sel.addEventListener('change', function () {
+      netStatus = '';
       netCat = sel.value || 'all';
       netSelected = netLens = netHover = null;
       netView.zoom = 1;
@@ -1479,6 +1609,11 @@
     var g = netBuildGraph(DATA, REL, netTagMeta());
     netNodes = g.nodes;
     netEdges = g.edges;
+    netSession = studySnapshot(netNodes);
+    if (netLens) {
+      if (netNodes.some(n=>n.id===netLens.id)) netLens.steps = netTrace(netEdges,netLens.id,netLens.kind);
+      else netLens = null;
+    }
     netMetrics(netNodes, netEdges);
 
     // 工具条
@@ -1490,6 +1625,7 @@
     lgBtn.setAttribute('data-action', 'netLegendOpen');
     bar.appendChild(lgBtn);
     var stat = el('div', 'net-stat');
+    const filters = studyFilters(netVisibleNodes(true));
     var visNodes = netVisibleNodes();
     var visEdges = netVisibleEdges(visNodes);
     if (netLens) {
@@ -1504,6 +1640,11 @@
     var hint = el('div', 'net-tip', netMode === '3d' ? '拖拽旋转 · 滚轮缩放 · 点击查看关联' : '拖拽平移 · 滚轮缩放 · 点击查看关联');
     bar.appendChild(hint);
     wrap.appendChild(bar);
+    wrap.appendChild(filters);
+    if (netSession) {
+      const origin = netLens?.id || netSession.queue[0];
+      if (origin) wrap.appendChild(studyRouteBox(origin));
+    }
 
     // 画布舞台
     var stage = el('div', 'net-stage');
@@ -1655,6 +1796,7 @@
     renderApp();
   }
   function netResetState() {
+    netSession = null; netStudy = true; netStatus = '';
     netLens = null; netMode = '2d'; netCat = 'all'; netHidden = {}; netHover = null; netSelected = null; netFullMode = null;
     netView.zoom = 1; netView.panX = 0; netView.panY = 0;
     netView.yaw = 0.6; netView.pitch = -0.35; netView.dist = 900;

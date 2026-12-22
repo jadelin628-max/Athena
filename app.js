@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.8.1';
+  const VERSION = '2.8.2';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.8.2', date: '2026-12', items: [
+      '建构练习首次失误时优先复习队列中薄弱的直接前置知识，连续失误时恢复轮转。',
+      '修正重复关联和零考频带来的重要度偏差，更新重点队列时保留手动移出的卡片。'
+    ] },
     { v: '2.8.1', date: '2026-12', items: [
       '四书五经改用简体，细分《礼记》和《左传》长段。补充各科知识关联，建构辨别练习优先使用已标注的对比与同类卡。',
       '整理《周易》经文与易传的篇次，拆分《礼记》长段，将引导语并入正文并归档网页标记；保留旧学习记录，重要度排名仅统计活动卡。',
@@ -2052,7 +2056,7 @@ function importanceSig(sid) {
     const I = (typeof window !== 'undefined') ? window.IMPORTANCE : null;
     const s = I && I.subjects && I.subjects[sid];
     if (!s || !s.cards) return '';
-    return 'imp:' + s.n + ':' + s.m;
+    return 'imp:' + s.n + ':' + s.m + (s.inputHash ? ':' + s.inputHash : '');
   } catch (e) { return ''; }
 }
 
@@ -2087,15 +2091,15 @@ function activeQueueEnsure(sid, t) {
     opt = { v: 1, algo: algo, bySubject: {} };
     activeOptoutSave(opt);
   }
+  const skip = (opt.bySubject && opt.bySubject[sid]) || {};
   if (sub.seeded && normSig(sub.seededSig) === normSig(sig)) {
     // 签名没变也要补齐：达到阈值但缺席的卡（旧版本没覆盖到、或用户移出后又改了阈值）
-    const skip = (opt.bySubject && opt.bySubject[sid]) || {};
     const topped = queueTopUpImportance(st, sid, ids, now, skip);
     if (topped !== st) { activeQueueSave(topped); return topped; }
     if (st !== raw) activeQueueSave(st);
     return st;
   }
-  const next = queueReseedImportance(st, sid, ids, now, sig);
+  const next = queueReseedImportance(st, sid, ids.filter(id => !skip[id]), now, sig);
   activeQueueSave(next);
   return next;
 }
@@ -2109,7 +2113,10 @@ function activeQueueReseed(sid, t) {
   const st = queueDropSources(raw, sid, DISABLED_SOURCES);
   const sig = seedSigOf(sid, activeCandidateTable(sid));
   if (!sig) { if (st !== raw) activeQueueSave(st); return st; }
-  const next = queueReseedImportance(st, sid, queueImportanceIds(sid, importanceThreshold()), t || Date.now(), sig);
+  const opt = activeOptoutRead();
+  const skip = opt.algo === importanceAlgoSig() && opt.bySubject[sid] || {};
+  const ids = queueImportanceIds(sid, importanceThreshold()).filter(id => !skip[id]);
+  const next = queueReseedImportance(st, sid, ids, t || Date.now(), sig);
   activeQueueSave(next);
   return next;
 }
@@ -2361,12 +2368,22 @@ function advanceCard(state, sid, id, ok, t) {
 }
 
 /** 一次交互后轮转队列：完成的卡出队，未完成的轮到队尾（不同卡之间自然形成间隔）。 */
-function advanceSession(state, sid) {
+function advanceSession(state, sid, prerequisites) {
   const sub = subjectState(state, sid);
   const id = sub.queue[0];
   if (!id) return state;
   const done = cardDone(cardRec(state, sid, id));
   let queue = sub.queue.slice(1);
+  // 仅首次失误时提前一个仍需帮助的直接前置。连续失败恢复轮转，避免反复插队。
+  if (!done && cardRec(state, sid, id).fails === 1 && prerequisites?.length) {
+    const needed = new Set(prerequisites);
+    const i = queue.findIndex(other => {
+      if (!needed.has(other)) return false;
+      const rec = cardRec(state, sid, other);
+      return rec.fails > 0 || (rec.diagnosed !== 'yes' && rec.phase < 4);
+    });
+    if (i > 0) queue.unshift(queue.splice(i, 1)[0]);
+  }
   if (!done) queue = queue.concat([id]);
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
 }
@@ -2520,7 +2537,7 @@ function completeStep(card, s, peers) {
   });
 }
 
-/** 辨别练习：用同章真正易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
+/** 辨别练习：用已关联的易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
 // 仅从可见卡中选取明确标注的辨析对象，允许跨章。
 function constructPeers(card, cards, relations, eligible) {
   const tags = new Map();
@@ -5995,7 +6012,7 @@ function renderDeviceBackupStatus(container) {
     const cur = constructCurrent();
     if (!cur.f) return;
     let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now());
-    st = advanceSession(st, cur.sid);
+    st = advanceSession(st, cur.sid, ok ? [] : prereqOf(cur.id, id => REL[id] || []));
     constructSave(st);
     constructClearTransient();
     renderApp();

@@ -1,7 +1,7 @@
 /* 生成卡片重要度表 data/importance.js。
  *
  * 算法（可在 UI 逐项展开）：
- *   exam   = log1p(真题频次+1) / log1p(最大频次+1)      —— 真题里出现得越多越重要
+ *   exam   = log1p(真题频次) / log1p(最大频次)      —— 真题里出现得越多越重要
  *   net    = 加权 PageRank（边权：前置/理论/方法/应用 1，同类/对比 0.6，延伸 0.3，d=0.85）
  *   degree = log1p(去重邻居数) / log1p(最大邻居数)      —— 相关卡片数量
  *   type   = 概念/公式/定理 1，辨析 0.9，做题程序 0.7
@@ -95,7 +95,7 @@ function crossFreq() {
 function pagerank(ids, rel, d = 0.85, iters = 100) {
   const n = ids.length;
   const idx = new Map(ids.map((id, i) => [id, i]));
-  const adj = ids.map(() => []);
+  const neighbors = ids.map(() => new Map());
   for (const [from, arr] of Object.entries(rel || {})) {
     const i = idx.get(from);
     if (i == null) continue;
@@ -104,10 +104,13 @@ function pagerank(ids, rel, d = 0.85, iters = 100) {
       if (j == null || j === i) continue;
       const w = EDGE_W[e.tag] == null ? 0.3 : EDGE_W[e.tag];
       if (!w) continue;
-      adj[i].push([j, w]);
-      adj[j].push([i, w]);
+      // 同一无向点对只计一次，镜像和多标签取最强权重，避免重复放大。
+      const weight = Math.max(neighbors[i].get(j) || 0, w);
+      neighbors[i].set(j, weight);
+      neighbors[j].set(i, weight);
     }
   }
+  const adj = neighbors.map(m => Array.from(m));
   const deg = adj.map((a) => a.reduce((s, x) => s + x[1], 0));
   let r = ids.map(() => 1 / n);
   for (let it = 0; it < iters; it++) {
@@ -142,6 +145,7 @@ for (const sid of SUBS) {
   for (const q of B.questions || []) {
     for (const t of q.tags || []) {
       const s = String(t);
+      if (s.includes(':') && !s.startsWith(sid + ':')) continue;
       const id = s.includes(':') ? s.split(':')[1] : s;
       if (freq[id] != null) freq[id]++;
     }
@@ -157,6 +161,7 @@ for (const sid of SUBS) {
   for (const q of B.questions || []) {
     for (const t of q.tags || []) {
       const s = String(t);
+      if (s.includes(':') && !s.startsWith(sid + ':')) continue;
       const id = s.includes(':') ? s.split(':')[1] : s;
       const card = activeCards.find((c) => c.id === id);
       if (card) qByCat[card.cat] = (qByCat[card.cat] || 0) + 1;
@@ -165,8 +170,7 @@ for (const sid of SUBS) {
   const totalQ = Object.values(qByCat).reduce((a, b) => a + b, 0) || 1;
   const totalC = activeCards.length || 1;
   const rows = activeCards.map((c, i) => {
-    // 无题库时 freq 全 0，log1p 归一化会算出 1（每张卡都「真题频次满分」），必须显式置 0
-    const exam = hasBank ? Math.log1p(freq[c.id] + 1) / Math.log1p(maxFreq + 1) : 0;
+    const exam = hasBank ? Math.log1p(freq[c.id]) / Math.log1p(maxFreq) : 0;
     const degree = Math.log1p(deg[i]) / Math.log1p(maxDeg);
     const ctype = inferType(c, (S.META[c.id] || [])[1]);
     const type = typeW[ctype] == null ? 0.8 : typeW[ctype];

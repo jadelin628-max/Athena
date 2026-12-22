@@ -482,6 +482,8 @@ test('体系科目均有有效知识关联，新关系不得指向已归档卡',
     const check = validateRel(sub.REL, active);
     assert.deepEqual(check.errors, [], sid);
     for (const [from, edges] of Object.entries(sub.REL)) {
+      const unique = new Set(edges.map(e => JSON.stringify([e.to, e.tag])));
+      assert.equal(unique.size, edges.length, sid + '/' + from + ' 重复关系');
       for (const edge of edges) {
         if (isDiscrimTag(edge.tag)) assert.ok(sub.REL[edge.to]?.some(r => r.to === from && r.tag === edge.tag), sid + '/' + from);
       }

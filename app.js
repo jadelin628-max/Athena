@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.8.2';
+  const VERSION = '2.9.0-alpha.1';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.1', date: '2026-12', items: [
+      '初学建构根据前置状态安排练习。熟悉的样例可按需展开理由，补全先看上下文，辨别可直接回想后对照。',
+      '独立回想后可按概念、步骤、前置或混淆选择回练路径。补充行测、申论、韩语、公司金融和投资学的辨析与应用。'
+    ] },
     { v: '2.8.2', date: '2026-12', items: [
       '建构练习首次失误时优先复习队列中薄弱的直接前置知识，连续失误时恢复轮转。',
       '无题库语言科目各章等权。修正重复关联和零考频带来的重要度偏差，更新重点队列时保留手动移出的卡片。'
@@ -2201,12 +2205,12 @@ function queueRelInDegree(rel, ids) {
  *     此后的复习一律按 docs/QUESTION.md 的自由回忆口径出题。
  *
  * 内容纪律（见 docs/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
- * 辨别练习用同章邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
+ * 辨别练习用关联邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
  *
  * 状态只落 localStorage 的独立键，不进 DB / 云同步载荷 / FSRS 输入 / 今日复习计数。
  */
 const CONSTRUCT_KEY = 'athena_construct_v1';
-const INDEPENDENT_TARGET = 2;   // 阶段 4/5 连续独立成功次数 N
+const INDEPENDENT_TARGET = 2;   // 阶段 5 连续独立成功次数 N
 const FAIL_LIMIT = 3;           // 连续失败退回阈值
 const PHASE_LABELS = ['前置诊断', '工作样例', '自我解释', '补全式提取', '辨别练习', '独立提取'];
 const STAGE_KEYS = ['1', '2', '3', '4', '5']; // 毕业条件①所说的「阶段 1–5」
@@ -2338,7 +2342,7 @@ function diagnoseCard(state, sid, id, knows, t) {
  * 未达 N 时仍停在阶段 5，靠轮转队列在不同卡之间形成间隔（避免集中练习）。
  * ok=false 清 streak，退回补全式 / 工作样例；连续失败到阈值标记「建构中」。
  */
-function advanceCard(state, sid, id, ok, t) {
+function advanceCard(state, sid, id, ok, t, gap) {
   const rec = cardRec(state, sid, id);
   const phase = rec.phase;
   const done = Object.assign({}, rec.done);
@@ -2361,28 +2365,39 @@ function advanceCard(state, sid, id, ok, t) {
       patch.constructing = true;
       patch.phase = 1;
     } else {
-      patch.phase = phase === 5 ? 3 : 1;
+      // 只回到已经走过的阶段，不能借自评跨过未完成的步骤。
+      if (gap === 'concept' || gap === 'foundation') patch.phase = 1;
+      else if (gap === 'contrast' && phase >= 4) patch.phase = 4;
+      else patch.phase = phase === 5 ? 3 : 1;
     }
   }
   return updateCard(state, sid, id, patch);
 }
 
 /** 一次交互后轮转队列：完成的卡出队，未完成的轮到队尾（不同卡之间自然形成间隔）。 */
-function advanceSession(state, sid, prerequisites) {
+function advanceSession(state, sid, prerequisites, prereqsFor) {
   const sub = subjectState(state, sid);
   const id = sub.queue[0];
   if (!id) return state;
   const done = cardDone(cardRec(state, sid, id));
   let queue = sub.queue.slice(1);
-  // 仅首次失误时提前一个仍需帮助的直接前置。连续失败恢复轮转，避免反复插队。
-  if (!done && cardRec(state, sid, id).fails === 1 && prerequisites?.length) {
-    const needed = new Set(prerequisites);
-    const i = queue.findIndex(other => {
-      if (!needed.has(other)) return false;
+  // 首次失败优先补缺；正常轮转遇到新概念时，先安排尚未准备好的直接前置。
+  // 只移动队内一张，不递归、不让刚练过的卡立即重现。
+  const fails = cardRec(state, sid, id).fails;
+  let needs = fails === 1 ? prerequisites : [];
+  if (!fails && queue.length && prereqsFor && cardRec(state, sid, queue[0]).phase === 0) {
+    needs = prereqsFor(queue[0]);
+  }
+  if (needs?.length) {
+    const needed = new Set(needs);
+    let best = -1, priority = 0;
+    queue.forEach((other, i) => {
+      if (!needed.has(other)) return;
       const rec = cardRec(state, sid, other);
-      return rec.fails > 0 || (rec.diagnosed !== 'yes' && rec.phase < 4);
+      const rank = rec.fails ? 3 : rec.diagnosed === 'yes' ? 0 : rec.phase === 0 ? 2 : rec.phase < 4 ? 1 : 0;
+      if (rank > priority) { priority = rank; best = i; }
     });
-    if (i > 0) queue.unshift(queue.splice(i, 1)[0]);
+    if (best > 0) queue.unshift(queue.splice(best, 1)[0]);
   }
   if (!done) queue = queue.concat([id]);
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
@@ -2443,18 +2458,12 @@ function cHash(s) {
 }
 // title 本身可能带公式，保留 $ 交给界面渲染，别把定界符删成裸命令。
 function safeTitle(card) { return String((card && card.title) || '').replace(/`/g, '').trim() || '这张卡'; }
-function firstText(x, max) {
-  const s = String(x == null ? '' : x).trim();
-  const n = Number(max) || 120;
-  return s.length > n ? s.slice(0, n) : s;
-}
-
-/** 把一段正文按句读切成句子：。；与换行都算断点；$$...$$ 整块不切。每段 ≤120 字。 */
+/** 把一段正文按句读切成句子：。；与换行都算断点；$$...$$ 整块不切。保留完整句子与行内公式。 */
 function cSplitText(text) {
   const raw = String(text == null ? '' : text);
   if (!raw.trim()) return [];
   const math = [];
-  const guarded = raw.replace(/\$\$[\s\S]*?\$\$/g, function (m) {
+  const guarded = raw.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*/g, function (m) {
     math.push(m);
     return '\u0001' + (math.length - 1) + '\u0001';
   });
@@ -2463,20 +2472,9 @@ function cSplitText(text) {
     const t = seg.trim();
     if (!t) return;
     const restored = t.replace(/\u0001(\d+)\u0001/g, function (_, i) { return math[Number(i)] || ''; });
-    const isMath = restored.indexOf('$$') === 0;
-    out.push(isMath ? restored : firstText(restored, 120));
+    out.push(restored);
   });
   return out;
-}
-
-/** 取正文的首句（跳过整块公式，公式不是句读单位），作为提示或参考解释的素材。 */
-function cFirstSentence(text, max) {
-  const parts = cSplitText(text);
-  for (let i = 0; i < parts.length; i++) {
-    if (parts[i].indexOf('$$') === 0) continue;
-    return firstText(parts[i], max || 120);
-  }
-  return '';
 }
 
 /** 工作样例：把 back 按句读拆成步骤，每一步都写明「为什么」。缺正文就如实没有步骤。 */
@@ -2492,7 +2490,7 @@ function workedSteps(card, s) {
   };
   return cSplitText(card && card.back).map(function (text, i) {
     const isMath = text.indexOf('$$') === 0;
-    const m = /^\s*([^：:]{1,6})[：:]/.exec(text);
+    const m = /^\s*([^：:]{1,6})[：:]/.exec(text.replace(/\*\*/g, ''));
     const label = m ? m[1] : (isMath && i === 0 ? '结论' : ('第 ' + (i + 1) + ' 步'));
     return {
       label: label,
@@ -2505,11 +2503,11 @@ function workedSteps(card, s) {
 /** 自我解释：具体提示 + 要求外显写一句话 + 参考解释作为反馈（Bisra 2018 / Chi 1994）。 */
 function explainStep(card, s) {
   const title = safeTitle(card);
-  const first = cFirstSentence(card && card.back, 120);
+  const reference = (card && card.back) || '';
   return {
-    prompt: '用自己的话说清楚「' + title + '」为什么成立，写一句话理由。',
-    reference: first
-      ? '参考：' + first + '——把它和已经会的前置知识连起来，能说出「由什么推出什么」就算解释到位。'
+    prompt: '用自己的话解释「' + title + '」，写一句话说明依据或适用条件。',
+    reference: reference
+      ? '参考：' + reference
       : '参考：把它和已经会的前置知识连起来，能说出「由什么推出什么」就算解释到位。'
   };
 }
@@ -2519,7 +2517,7 @@ function completeStep(card, s, peers) {
   const steps = workedSteps(card, s);
   const base = {
     kind: 'complete',
-    prompt: '下面这份工作样例缺了关键的一步，先只把这一步写出来：',
+    prompt: ((card && card.front) || safeTitle(card)) + ' 请补出空缺的一步。',
     steps: steps, maskAt: -1,
     choices: null, correct: -1, reference: '', reveal: '',
     reason: '补全一步是撤支架的中间形态：先能写出关键一句，再谈整段独立提取。'
@@ -2551,7 +2549,7 @@ function constructPeers(card, cards, relations, eligible) {
 
 function discriminateStep(card, s, peers) {
   const title = safeTitle(card);
-  const front = cFirstSentence(card && card.front, 100);
+  const front = card && card.front;
   const signal = front || title;
   const neighbors = (peers || []).map(function (p) { return safeTitle(p); })
     .filter(function (x) { return x && x !== '这张卡' && x !== title; });
@@ -2560,19 +2558,19 @@ function discriminateStep(card, s, peers) {
     const peer = neighbors[cHash(String(card.id) + '|disc') % neighbors.length];
     const k = cHash(String(card.id) + '|disc2') % 2;
     return Object.assign(base, {
-      prompt: '题面出现「' + signal + '」，该用 A 还是 B？',
+      prompt: signal + ' 先说出适用的知识点和判断依据。',
       choices: k ? [peer, title] : [title, peer], correct: k ? 1 : 0,
       reason: '把「' + title + '」和「' + peer + '」摆在一起，练的是辨别而不是背结论。'
     });
   }
   // 没有可比邻居：从 back 里点出前提与边界，让学生先自己分清，再显示自检，不硬凑选项。
   const segs = cSplitText(card && card.back);
-  const guard = segs.filter(function (t) { return /^(边界|易混|条件|触发)/.test(t); })[0] || cFirstSentence(card && card.back, 120);
+  const guard = segs.filter(function (t) { return /^(边界|易混|条件|触发)/.test(t); })[0] || (card && card.back);
   return Object.assign(base, {
-    prompt: '这张卡暂时没有可比的邻居：先默想它成立的前提、以及哪些情形下不能套用（边界），再自检。',
+    prompt: ((card && card.front) || title) + ' 说出成立条件和适用边界，再自检。',
     choices: null, correct: -1,
     reason: guard
-      ? '参考：' + guard + '——分清「前提」与「边界」，才知道本题能不能直接用；没有邻居就不硬凑 A/B。'
+      ? '参考：' + guard
       : '先默想一遍前提与边界，再对照答案自检；没有可比邻居就不硬凑 A/B。'
   });
 }
@@ -2581,7 +2579,7 @@ function discriminateStep(card, s, peers) {
 function independentStep(card, s, reveal) {
   return {
     kind: 'independent',
-    prompt: firstText((card && card.front) || '', 400),
+    prompt: String((card && card.front) || ''),
     reveal: String(reveal || (card && card.back) || ''),
     steps: [], maskAt: -1, choices: null, correct: -1, reference: '',
     reason: '无提示、独立回想；连续独立成功达到目标才算建构完成。'
@@ -2601,7 +2599,7 @@ function constructStep(card, s, peers, phase, ctx) {
       reason: '诊断只记自评并决定先练哪张，不会跳过任何建构阶段（毕业条件①）。'
     };
   } else if (p === 1) {
-    out = Object.assign({ kind: 'worked', prompt: '下面把这张卡拆成几步，每一步都写明为什么：', steps: workedSteps(card), maskAt: -1, choices: null, correct: -1, reference: '', reveal: '' },
+    out = Object.assign({ kind: 'worked', prompt: card.front || safeTitle(card), steps: workedSteps(card), maskAt: -1, choices: null, correct: -1, reference: '', reveal: '' },
       { reason: '工作样例只要求读懂，不要求回忆；读完再进入自我解释。' });
   } else if (p === 2) {
     const e = explainStep(card);
@@ -6008,14 +6006,21 @@ function renderDeviceBackupStatus(container) {
   }
   function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
   /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
-  function constructJudge(ok) {
+  function constructJudge(ok, gap) {
     const cur = constructCurrent();
     if (!cur.f) return;
-    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now());
-    st = advanceSession(st, cur.sid, ok ? [] : prereqOf(cur.id, id => REL[id] || []));
+    const prereqs = id => prereqOf(id, key => REL[key] || []);
+    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now(), gap);
+    const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
+    st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
     constructSave(st);
     constructClearTransient();
     renderApp();
+    if (!ok) {
+      const next = subjectState(st, cur.sid).queue[0];
+      if (revisit && prereqs(cur.id).includes(next)) toast('先回看相关前置，再练这张卡');
+      else if (gap === 'foundation') toast('已安排重看样例');
+    }
   }
   function constructDiagnose(knows) {
     const cur = constructCurrent();
@@ -6033,7 +6038,7 @@ function renderDeviceBackupStatus(container) {
   function constructStepContinue() {
     const cur = constructCurrent();
     if (!cur.f || !cur.step || cChoice < 0) return;
-    constructJudge(cChoice === cur.step.correct);
+    constructJudge(cChoice === cur.step.correct, 'contrast');
   }
   function constructSetMode(mode) {
     const sid = currentSubjectId;
@@ -6095,7 +6100,14 @@ function renderDeviceBackupStatus(container) {
         const txt = el('div', 'construct-step-text');
         renderTex(txt, row.text);
         body.appendChild(txt);
-        body.appendChild(el('div', 'construct-step-why', '为什么：' + row.reason));
+        if (cur.rec.diagnosed !== 'yes' || cur.rec.fails) {
+          body.appendChild(el('div', 'construct-step-why', row.reason));
+        } else {
+          const why = el('details', 'construct-step-why');
+          why.appendChild(el('summary', '', '查看理由'));
+          why.appendChild(el('div', '', row.reason));
+          body.appendChild(why);
+        }
         r.appendChild(body);
         box.appendChild(r);
       });
@@ -6115,7 +6127,7 @@ function renderDeviceBackupStatus(container) {
       });
       cardEl.appendChild(ta);
       if (cReveal) {
-        cardEl.appendChild(el('div', 'construct-reference', step.reference));
+        cardEl.appendChild(texEl('div', 'construct-reference', step.reference));
         mk('我写到了', 'cjudge', 'yes');
         mk('没写到，回到样例', 'cjudge', 'no');
       } else {
@@ -6128,35 +6140,43 @@ function renderDeviceBackupStatus(container) {
         cardEl.appendChild(box);
         cardEl.appendChild(el('div', 'construct-reason', step.reason));
         mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
-        mk('没想起来，退回补全练习', 'cjudge', 'no');
+        mk('漏了步骤，回到补全', 'cjudge', 'no');
+        mk('概念不清，重看样例', 'cjudge', 'concept');
+        const priorIds = new Set(prereqOf(cur.id, id => REL[id] || []));
+        const priorCards = DATA.filter(card => priorIds.has(card.id));
+        if (priorCards.length) {
+          const review = el('details','construct-reference');
+          review.appendChild(el('summary','','核对前置知识'));
+          for (const prior of priorCards) {
+            review.appendChild(texEl('strong','',prior.title));
+            review.appendChild(texEl('div','',prior.back));
+          }
+          cardEl.appendChild(review);
+          mk('前置不熟', 'cjudge', 'foundation');
+        }
+        if (cur.peers.length) mk('混淆了，重新辨别', 'cjudge', 'contrast');
       } else {
         cardEl.appendChild(el('div', 'construct-reason', step.reason));
         mk('显示答案核对', 'creveal', null, 'btn primary');
       }
+    } else if (step.kind === 'complete') {
+      const box = el('div', 'construct-steps');
+      step.steps.forEach(function (row, i) {
+        const masked = i === step.maskAt;
+        const line = el('div', 'construct-step-row' + (masked ? ' masked' : ''));
+        line.appendChild(el('span', 'construct-step-idx', String(i+1)));
+        line.appendChild(masked && !cReveal ? el('span','construct-step-text','＿＿＿＿') :
+          texEl('div','construct-step-text',row.text));
+        box.appendChild(line);
+      });
+      cardEl.appendChild(box);
+      if (cReveal) {
+        mk('补对了', 'cjudge', 'yes', 'btn primary');
+        mk('重看样例', 'cjudge', 'no');
+      } else mk('核对空缺', 'creveal', null, 'btn primary');
     } else if (step.choices) {
-      if (step.kind === 'complete') {
-        const box = el('div', 'construct-steps');
-        step.steps.forEach(function (row, i) {
-          const r = el('div', 'construct-step-row' + (i === step.maskAt ? ' masked' : ''));
-          r.appendChild(el('span', 'construct-step-idx', String(i + 1)));
-          const body = el('div', 'construct-step-body');
-          body.appendChild(el('span', 'construct-step-label', row.label));
-          const txt = el('div', 'construct-step-text');
-          if (i === step.maskAt) txt.textContent = '＿＿＿＿（这一步先由你补上）';
-          else renderTex(txt, row.text);
-          body.appendChild(txt);
-          if (i !== step.maskAt) body.appendChild(el('div', 'construct-step-why', '为什么：' + row.reason));
-          r.appendChild(body);
-          box.appendChild(r);
-        });
-        cardEl.appendChild(box);
-      }
-      // T189 第 2 条：即使是建构阶段的补全 / 辨别，也先要求独立回想；
-      // 候选项是「点过提示才出现」的高线索辅助，不是题面一开始就摆好的选择题。
-      if (!cCue) {
-        cardEl.appendChild(el('div', 'construct-reason',
-          '先在心里把这' + (step.kind === 'complete' ? '一步' : '一对知识点') +
-          '独立说出来；想不起再点「需要候选」，那一次按带支架计。'));
+      if (!cCue && !cReveal) {
+        mk('已想好，核对依据', 'creveal', null, 'btn primary');
         mk('需要候选', 'ccue', null, 'btn small');
       }
       const ch = el('div', 'construct-choices' + (cCue ? '' : ' hidden'));
@@ -6174,27 +6194,32 @@ function renderDeviceBackupStatus(container) {
         ch.appendChild(b);
       });
       cardEl.appendChild(ch);
-      if (cChoice >= 0) {
-        cardEl.appendChild(el('div', 'construct-feedback' + (cChoice === step.correct ? ' ok' : ' no'),
-          (cChoice === step.correct ? '补对了 —— ' : '再看一遍这一步 —— ') + step.reason));
-        mk('继续', 'cstep', null, 'btn primary');
-      } else {
-        cardEl.appendChild(el('div', 'construct-reason', '只补 / 只辨这一步，先选一项再继续。'));
+      if (cChoice >= 0 || cReveal) {
+        const peer = cur.peers.find(p => safeTitle(p) === step.choices[1-step.correct]);
+        if (cChoice >= 0) {
+          const hit = cChoice === step.correct;
+          cardEl.appendChild(el('div','construct-feedback' + (hit ? ' ok' : ' no'),
+            hit ? '选择正确，核对判断依据。' : '两者容易混淆，请对照后再练一次。'));
+        }
+        for (const item of [cur.f, peer].filter(Boolean)) {
+          const comparison = el('div','construct-reference');
+          comparison.appendChild(texEl('strong','',item.title));
+          comparison.appendChild(texEl('div','',item.back));
+          cardEl.appendChild(comparison);
+        }
+        if (cChoice >= 0) mk('继续', 'cstep', null, 'btn primary');
+        else {
+          mk('能区分', 'cjudge', 'yes', 'btn primary');
+          mk('仍然混淆', 'cjudge', 'contrast');
+        }
       }
     } else {
-      // 干扰项或可比邻居不足：如实退化为「先看参考 → 自评」，不硬凑选项、不编造知识点。
       if (cReveal) {
-        if (step.kind === 'complete' && step.steps[step.maskAt]) {
-          const box = el('div', 'construct-answer');
-          renderTex(box, step.steps[step.maskAt].text);
-          cardEl.appendChild(box);
-        }
-        cardEl.appendChild(el('div', 'construct-reference', step.reason));
+        cardEl.appendChild(texEl('div', 'construct-reference', step.reason));
         mk('我做到了', 'cjudge', 'yes', 'btn primary');
         mk('还没做到', 'cjudge', 'no');
       } else {
-        cardEl.appendChild(el('div', 'construct-reason', step.reason));
-        mk('显示这一步并自检', 'creveal', null, 'btn primary');
+        mk('显示参考并自检', 'creveal', null, 'btn primary');
       }
     }
     cardEl.appendChild(controls);
@@ -6221,16 +6246,13 @@ function renderDeviceBackupStatus(container) {
     fill.style.width = prog.pct + '%';
     bar.appendChild(fill);
     app.appendChild(bar);
-    app.appendChild(el('p', 'muted construct-note',
-      '初学阶段只练起步章：读懂 → 解释 → 补全 → 辨别 → 独立回想。这里不打分、不显示掌握度，也不计入今日复习数。'));
-
     if (!cur.f) {
       const done = el('div', 'center-card');
       if (graduateEligible(cur.st, cur.sid)) {
         done.appendChild(el('h2', null, '建构完成'));
         done.appendChild(illus('learn-done'));
         done.appendChild(el('p', 'muted',
-          '起步章的每张卡都走完五个阶段，并在辨别 / 独立提取上连续 ' + INDEPENDENT_TARGET +
+          '起步章的每张卡都已完成，并连续 ' + INDEPENDENT_TARGET +
           ' 次不靠提示想起来了。转入提取练习后，这些卡仍按「新卡」从零开始排期，不把建构进度换算成掌握度。'));
         const g = el('button', 'btn primary', '完成建构，转入提取练习');
         g.setAttribute('data-action', 'cgraduate');
@@ -6247,12 +6269,12 @@ function renderDeviceBackupStatus(container) {
       return;
     }
 
-    cResetFor(cur.id);
+    cResetFor(JSON.stringify([cur.sid, cur.id, cur.rec.phase]));
     const f = cur.f;
     const wrap = el('div', 'learn-wrap construct-wrap');
     const top = el('div', 'learn-top');
     top.appendChild(el('span', 'badge cat-badge', CATS[f.cat]));
-    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + cur.rec.phase + '/5 · ' + cur.step.label));
+    top.appendChild(el('span', 'badge construct-phase-badge', '阶段 ' + (cur.rec.phase + 1) + '/6 · ' + cur.step.label));
     if (cur.rec.constructing) top.appendChild(el('span', 'badge constructing-badge', '建构中 · 不计掌握度'));
     if (cur.rec.diagnosed) top.appendChild(el('span', 'badge construct-diag-badge',
       '自评：' + (cur.rec.diagnosed === 'yes' ? '能说清' : '还说不清')));
@@ -6261,7 +6283,7 @@ function renderDeviceBackupStatus(container) {
     wrap.appendChild(top);
 
     const meta = el('div', 'construct-meta');
-    meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
+    if (cur.rec.phase < 4) meta.appendChild(texEl('span', 'construct-card-title', f.title || ''));
     meta.appendChild(el('span', 'muted', '建构阶段 · 不评分 / 不记掌握度'));
     wrap.appendChild(meta);
 
@@ -25595,7 +25617,7 @@ function bankDetailNode(q) {
         constructStepContinue();
         break;
       case 'cjudge':
-        constructJudge(arg === 'yes');
+        constructJudge(arg === 'yes', arg);
         break;
       case 'cmode':
         constructSetMode(arg === 'construct' ? 'construct' : 'retrieval');

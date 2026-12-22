@@ -131,6 +131,34 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--construct-only')) {
+  const openStage = async phase => {
+    await cdp.send('Page.navigate',{url:url+'?stage='+phase});
+    await poll("!!document.querySelector('.home-wrap')");
+    const session={v:1,bySubject:{math3:{mode:'construct',queue:['lim01'],seed:['lim01'],cards:{lim01:{phase,diagnosed:'yes'}}}}};
+    await cdp.evalExpr("localStorage.setItem('athena_construct_v1',"+JSON.stringify(JSON.stringify(session))+")");
+    await click('[data-home-subject="math3"][data-home-task="learn"]');
+    await poll("!!document.querySelector('.construct-card')");
+  };
+  await openStage(1);
+  ok(await cdp.evalExpr("!!document.querySelector('.construct-card details:not([open])')"),'自评熟悉时收起理由');
+  await openStage(3);
+  ok(await cdp.evalExpr("document.querySelector('.construct-step-row.masked').innerText.includes('＿＿')"),'补全先显示空缺');
+  await click('[data-action="creveal"]');
+  ok(await cdp.evalExpr("!document.querySelector('.construct-step-row.masked').innerText.includes('＿＿')"),'核对后显示原文');
+  await openStage(4);
+  ok(await cdp.evalExpr("!document.querySelector('.construct-card-title') && !document.querySelector('.construct-reference')"),'辨别前隐藏答案和卡名');
+  await click('[data-action="creveal"]');
+  ok(await cdp.evalExpr("document.querySelectorAll('.construct-reference').length===2"),'不依赖候选可直接核对两张卡');
+  await click('[data-action="cjudge"][data-arg="contrast"]');
+  ok(await cdp.evalExpr("JSON.parse(localStorage.athena_construct_v1).bySubject.math3.cards.lim01.phase===4"),'混淆后再次辨别');
+  await openStage(5);
+  await click('[data-action="creveal"]');
+  await click('[data-action="cjudge"][data-arg="concept"]');
+  ok(await cdp.evalExpr("JSON.parse(localStorage.athena_construct_v1).bySubject.math3.cards.lim01.phase===1"),'概念不清返回样例');
+  ok(await cdp.evalExpr("!window.__experienceErrors.length && document.documentElement.scrollWidth<=innerWidth+1"),'手机视口无页面溢出或异常');
+  return;
+ }
  if (process.argv.includes('--focus-only')) {
   await cdp.send('Page.navigate',{url});await poll("!!document.querySelector('.home-wrap')");
   await click('[data-shell="act"]');await click('.act-tabs .chip:nth-child(2)');await click('.act-section-head .chip');await clickText('＋ 计划任务');

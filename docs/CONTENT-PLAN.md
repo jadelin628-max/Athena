@@ -142,3 +142,11 @@
 - [2026 年中央经济工作会议](https://www.mofcom.gov.cn/xwfb/ldrhd/art/2026/art_b1de8a12b69c42719a086d87166a9669.html)：会议时间、2027 年经济工作方向；会议临近考试，仅作为时效补充。
 - [外交部介绍 APEC《深圳展望》](https://pk.china-embassy.gov.cn/chn/fyrth/202611/t20261120_12063932.htm)：区域合作成果。
 - [新东方考研政治时政复习清单](https://kaoyan.xdf.cn/202612/15557886.html)：公开复习建议，涉及主题是备考参考，不是命题依据。
+
+## 专题卡核验依据
+
+- 行测贡献率与拉动点采用[国家统计局定义](https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912957.html)，零增长和负值情形按分母及符号推导。
+- 申论归纳与证据归属依据[国考公共科目笔试大纲](https://www.forestry.gov.cn/c/www/gsgg/645383.jhtml)的阅读理解与表达要求设计，属于作答建议，不推定评分细则。
+- 韩语状态变化与近似表达参见韩国国立国语院[지다](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=77247)和[-다시피](https://krdict.korean.go.kr/kor/dicSearch/SearchView?ParaWordNo=80319)，例句自拟。
+- 公司金融折现口径与终值参见 [Damodaran 现金流折现讲义](https://pages.stern.nyu.edu/adamodar/pdfiles/eqnotes/dcfall2pg.pdf)。
+- 投资学基点价值参见 [CFA Institute 久期计量](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/yield-based-bond-duration-measures-and-properties)，净值敏感性按资产减负债推导。

@@ -536,10 +536,15 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.4';
+  const VERSION = '2.9.0-alpha.5';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.5', date: '2026-12', items: [
+      '建构支持按章切换和全科进度，研读保留完整原文，分步推演提供独立编写的理由与核对问题。',
+      '关闭网络详情保留高亮，隐藏无关标签。统计整合重复分布，日历增加活动指标和响应式日期格。',
+      '25 科新增 50 张知识卡，补入五首完整唐诗及经典章句研读，重审财经课关联。'
+    ] },
     { v: '2.9.0-alpha.4', date: '2026-12', items: [
       '建构与知识网络互通，可沿严格前置关系定位未完成基础，确认后按原进度继续。',
       '知识网络可按学习状态着色与筛选，首页和统计增加复习负载与建构路线入口。',
@@ -2206,11 +2211,11 @@ function queueRelInDegree(rel, ids) {
  *   - 科目级开关：bySubject[sid].mode = 'construct' | 'retrieval'，只落本地，按科目独立。
  *   - 并列两套会话：建构会话自带 seed / queue / 每卡阶段状态，不复用也不改提取会话的
  *     deck / pos / frontier；切回提取时原有队列与进度原样保留（不在现有队列上加 flag）。
- *   - 六阶段阶梯：0 前置诊断 → 1 工作样例（外显每步理由）→ 2 自我解释（具体提示 +
+ *   - 六阶段阶梯：0 前置诊断 → 1 研读（外显每步理由）→ 2 自我解释（具体提示 +
  *     外显回答 + 参考反馈）→ 3 补全式提取（只写一个关键步骤）→ 4 辨别练习（A 还是 B）
  *     → 5 独立提取。毕业条件①要求前置集 100% 走完阶段 1–5，故诊断不跳过任何阶段，
  *     只记录自评并把「自评能说清」的卡轮到队尾，让真正不会的先练。
- *   - 连续失败退回：失败累计到 FAIL_LIMIT 时回到工作样例并标记「建构中」，不计掌握度。
+ *   - 连续失败退回：失败累计到 FAIL_LIMIT 时回到研读并标记「建构中」，不计掌握度。
  *   - 毕业（可回退、不自动跳）：① 前置集 100% 走完 1–5；② 每卡阶段 4/5 连续
  *     INDEPENDENT_TARGET 次独立成功；③ 用户显式确认。
  *   - 数据迁移（关键）：建构期过程状态**不可换算为 FSRS 初始 stability**，也不做
@@ -2226,7 +2231,7 @@ function queueRelInDegree(rel, ids) {
 const CONSTRUCT_KEY = 'athena_construct_v1';
 const INDEPENDENT_TARGET = 2;   // 阶段 5 连续独立成功次数 N
 const FAIL_LIMIT = 3;           // 连续失败退回阈值
-const PHASE_LABELS = ['前置诊断', '工作样例', '自我解释', '补全式提取', '辨别练习', '独立提取'];
+const PHASE_LABELS = ['前置诊断', '知识研读', '自我解释', '补全式提取', '辨别练习', '独立提取'];
 const STAGE_KEYS = ['1', '2', '3', '4', '5']; // 毕业条件①所说的「阶段 1–5」
 
 // ---------------- 纯状态 ----------------
@@ -2354,7 +2359,7 @@ function diagnoseCard(state, sid, id, knows, t) {
 /**
  * 一次阶段判定。ok=true 走完本阶段并前进一步；阶段 5 连续成功累计 streak，
  * 未达 N 时仍停在阶段 5，靠轮转队列在不同卡之间形成间隔（避免集中练习）。
- * ok=false 清 streak，退回补全式 / 工作样例；连续失败到阈值标记「建构中」。
+ * ok=false 清 streak，退回补全式 / 研读；连续失败到阈值标记「建构中」。
  */
 function advanceCard(state, sid, id, ok, t, gap) {
   const rec = cardRec(state, sid, id);
@@ -2389,11 +2394,19 @@ function advanceCard(state, sid, id, ok, t, gap) {
 }
 
 /** 一次交互后轮转队列：完成的卡出队，未完成的轮到队尾（不同卡之间自然形成间隔）。 */
+function focusChapter(state, sid, chapter, byId) {
+  const sub = subjectState(state,sid);
+  const selected = [], rest = [];
+  for (const id of sub.queue) (byId.get(id) === chapter ? selected : rest).push(id);
+  if (!selected.length) return state;
+  return updateSubject(state,sid,{queue:selected.concat(rest)});
+}
+
 function advanceSession(state, sid, prerequisites, prereqsFor) {
   const sub = subjectState(state, sid);
   const id = sub.queue[0];
   if (!id) return state;
-  const done = cardDone(cardRec(state, sid, id));
+  const done = cardDone(sub.cards[id]);
   let queue = sub.queue.slice(1);
   // 首次失败优先补缺；正常轮转遇到新概念时，先安排尚未准备好的直接前置。
   // 只移动队内一张，不递归、不让刚练过的卡立即重现。
@@ -2417,7 +2430,7 @@ function advanceSession(state, sid, prerequisites, prereqsFor) {
   return updateSubject(state, sid, { queue: queue, turn: sub.turn + 1 });
 }
 
-// 只在未完成的起步章队列内寻找可先练的基础。遇完成节点或章外节点即停止。
+// 只在未完成的学科队列内寻找可先练的基础。遇完成节点或章外节点即停止。
 function constructRoute(sub, id, rel) {
   if (sub.mode !== 'construct') return null;
   const seed = new Set(sub.seed);
@@ -2453,7 +2466,7 @@ function prioritizeConstruct(state, sid, id, expected, rel) {
 function progressOf(state, sid) {
   const sub = subjectState(state, sid);
   const total = sub.seed.length;
-  const done = sub.seed.filter(function (id) { return cardDone(cardRec(state, sid, id)); }).length;
+  const done = sub.seed.filter(function (id) { return cardDone(sub.cards[id]); }).length;
   return {
     total: total,
     done: done,
@@ -2467,7 +2480,7 @@ function progressOf(state, sid) {
 function graduateEligible(state, sid) {
   const sub = subjectState(state, sid);
   if (!sub.seed.length || sub.queue.length) return false;
-  return sub.seed.every(function (id) { return cardDone(cardRec(state, sid, id)); });
+  return sub.seed.every(function (id) { return cardDone(sub.cards[id]); });
 }
 
 /**
@@ -2480,7 +2493,7 @@ function graduate(state, sid, t) {
   const cards = Object.assign({}, sub.cards);
   const at = Number(t) || 0;
   sub.seed.forEach(function (id) {
-    const r = cardRec(state, sid, id);
+    const r = sub.cards[id];
     if (!r.constructedAt) cards[id] = Object.assign({}, r, { constructedAt: at });
   });
   return updateSubject(state, sid, {
@@ -2510,7 +2523,7 @@ function cSplitText(text) {
   const raw = String(text == null ? '' : text);
   if (!raw.trim()) return [];
   const math = [];
-  const guarded = raw.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*/g, function (m) {
+  const guarded = raw.replace(/~~~[\s\S]*?~~~|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\*\*[^*\n]+\*\*/g, function (m) {
     math.push(m);
     return '\u0001' + (math.length - 1) + '\u0001';
   });
@@ -2524,25 +2537,15 @@ function cSplitText(text) {
   return out;
 }
 
-/** 工作样例：把 back 按句读拆成步骤，每一步都写明「为什么」。缺正文就如实没有步骤。 */
+/** 补全练习按句读拆分正文。缺正文就如实没有步骤。 */
 function workedSteps(card, s) {
-  const WHY = {
-    '条件': '先看清结论成立要满足什么条件；条件不满足，后面就不能直接搬用。',
-    '触发': '题面里出现什么信号才该想到它——练的是认得出，不是背得下。',
-    '易混': '把最容易混的、或不能直接套用的情形摆在旁边，才知道本题该选哪一个。',
-    '边界': '越过这条边界结论就不成立，先划清范围再往下用。',
-    '口诀': '口诀是压缩过的记忆线索，把它展开成对应步骤才算真懂。',
-    '步骤': '解题时先做哪一步、再做哪一步，把动作顺序说清楚。',
-    '结论': '先把最终结论说清楚，后面每一步都在解释它为什么成立。'
-  };
   return cSplitText(card && card.back).map(function (text, i) {
     const isMath = text.indexOf('$$') === 0;
     const m = /^\s*([^：:]{1,6})[：:]/.exec(text.replace(/\*\*/g, ''));
     const label = m ? m[1] : (isMath && i === 0 ? '结论' : ('第 ' + (i + 1) + ' 步'));
     return {
       label: label,
-      text: text,
-      reason: WHY[label] || '把这一句和前后连起来，想清楚「由什么推出什么」；能说出理由才算读懂。'
+      text: text
     };
   });
 }
@@ -2559,7 +2562,7 @@ function explainStep(card, s) {
   };
 }
 
-/** 补全式提取：把工作样例里的一步挖空，只写出这一个关键步骤，再显示这一步自检。 */
+/** 补全式提取：把研读里的一步挖空，只写出这一个关键步骤，再显示这一步自检。 */
 function completeStep(card, s, peers) {
   const steps = workedSteps(card, s);
   const base = {
@@ -2643,11 +2646,11 @@ function constructStep(card, s, peers, phase, ctx) {
       kind: 'diagnose',
       prompt: '现在能独立说清这个知识点吗？',
       steps: [], maskAt: -1, choices: null, correct: -1, reference: '', reveal: '',
-      reason: '诊断只记自评并决定先练哪张，不会跳过任何建构阶段（毕业条件①）。'
+      reason: ''
     };
   } else if (p === 1) {
     out = Object.assign({ kind: 'worked', prompt: card.front || safeTitle(card), steps: workedSteps(card), maskAt: -1, choices: null, correct: -1, reference: '', reveal: '' },
-      { reason: '工作样例只要求读懂，不要求回忆；读完再进入自我解释。' });
+      { reason: '' });
   } else if (p === 2) {
     const e = explainStep(card);
     out = Object.assign({ kind: 'explain', steps: [], maskAt: -1, choices: null, correct: -1, reveal: '' }, e,
@@ -6024,15 +6027,50 @@ function renderDeviceBackupStatus(container) {
     const rec = (Array.isArray(subj.BEGINNER)) ? subj.BEGINNER.filter(function (k) { return valid[k]; }) : [];
     return rec.length ? rec : all.slice(0, 2);
   }
-  // 前置集 = 该科起步章，按 REL「前置」拓扑排序。
-  // 只把起步章纳入建构路径，是全量卡片层不被削弱、也不让初学者一次面对整科的边界。
-  function constructSeedIds() {
+  // 默认按入门推荐、教材目录、用户新增章节排序，章内才做前置拓扑排序。
+  function courseChapters() {
     const subj = BASE_SUBJ || {};
-    const rec = constructStartCats(subj);
-    const set = {};
-    rec.forEach(function (k) { set[k] = true; });
-    const ids = DATA.filter(function (f) { return set[f.cat]; }).map(function (f) { return f.id; });
-    return prereqOrder(ids, function (id) { return REL[id] || []; }, function () { return false; });
+    const byCat = new Map();
+    for (const f of DATA) {
+      if (f.archived) continue;
+      if (!byCat.has(f.cat)) byCat.set(f.cat,[]);
+      byCat.get(f.cat).push(f.id);
+    }
+    const order = new Set([...constructStartCats(subj),...(subj.ORDER||[]),...byCat.keys()]);
+    return [...order].filter(k=>byCat.has(k)).map(cat=>({cat,ids:byCat.get(cat)}));
+  }
+  function constructSeedIds() {
+    return courseChapters().flatMap(({ids})=>prereqOrder(ids, id=>REL[id] || [], ()=>false));
+  }
+  function chapterFirst(st,sid,cat) {
+    return focusChapter(st,sid,cat,new Map(DATA.map(f=>[f.id,f.cat])));
+  }
+  function chapterPicker(cur) {
+    const chapters = courseChapters();
+    const picker = el('select','chapter-picker');
+    picker.setAttribute('aria-label','选择建构章节');
+    const pending = new Set(cur.sub.queue);
+    let completed = 0;
+    for (const [i,{cat,ids}] of chapters.entries()) {
+      const done = ids.filter(id=>!pending.has(id)).length;
+      const option = el('option','',(i+1)+' · '+(CATS[cat]||cat)+'  '+done+'/'+ids.length);
+      option.value = cat;
+      option.disabled = done===ids.length;
+      if (option.disabled) completed++;
+      picker.appendChild(option);
+    }
+    picker.value = cur.f.cat;
+    picker.onchange = () => {
+      const st = constructPreview();
+      if (!constructModeOn(st,cur.sid)) return renderApp();
+      if (!constructSave(chapterFirst(st,cur.sid,picker.value))) {
+        picker.value = cur.f.cat; toast('无法保存章节选择'); return;
+      }
+      constructClearTransient(); renderApp(); window.scrollTo(0,0);
+    };
+    const box = el('div','course-picker');
+    box.append(el('span','','已完成 '+completed+' / '+chapters.length+' 章'),picker);
+    return box;
   }
   // 内容增删后按最新章节计算预览，不因打开统计或网络而写入本地队列。
   function constructPreview() {
@@ -6055,6 +6093,26 @@ function renderDeviceBackupStatus(container) {
       reveal = rq.reveal;
     }
     const step = f ? constructStep(f, f, peers, rec.phase, { reveal: reveal }) : null;
+    // 仅使用针对当前原版卡片独立撰写的推演，用户修改过正文时退回原文研读。
+    if (step && ['sishu','wujing','poem'].includes(sid)) {
+      if (step.kind==='explain') step.prompt='用自己的话复述文意，说明相邻句子如何衔接。';
+      if (step.kind==='discriminate' && !step.choices) {
+        step.prompt=f.front+' 按原文顺序背诵，指出容易漏掉或混淆的字句。';
+        step.reason=f.back;
+      }
+    }
+    const guide = BASE_SUBJ?.GUIDED?.[id];
+    const origin = guide && BASE_SUBJ.DATA.find(c=>c.id===id);
+    if (step && guide && f.front===origin?.front && f.back===origin.back) {
+      if (step.kind==='worked') {
+        step.label = '分步推演';
+        step.guide = guide.steps;
+      }
+      if (step.kind==='explain') {
+        step.prompt = guide.ask;
+        step.reference = guide.check;
+      }
+    }
     return { st: st, sid: sid, sub: sub, id: id, f: f, rec: rec, step: step, peers: peers };
   }
   function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
@@ -6062,26 +6120,29 @@ function renderDeviceBackupStatus(container) {
   function constructJudge(ok, gap) {
     const cur = constructCurrent();
     if (!cur.f) return;
-    const prereqs = id => prereqOf(id, key => REL[key] || []);
+    // 自动补缺止于所选章节。跨章改道交给用户在前置路线中确认。
+    const categories = new Map(DATA.map(f=>[f.id,f.cat]));
+    const prereqs = id => prereqOf(id, key => REL[key] || []).filter(k=>categories.get(k)===categories.get(id));
     let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now(), gap);
     const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
     st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
+    st = chapterFirst(st,cur.sid,cur.f.cat);
     constructSave(st);
     constructClearTransient();
     renderApp();
     if (!ok) {
       const next = subjectState(st, cur.sid).queue[0];
       if (revisit && prereqs(cur.id).includes(next)) toast('先回看相关前置，再练这张卡');
-      else if (gap === 'foundation') toast('已安排重看样例');
+      else if (gap === 'foundation') toast('已安排重新研读');
     }
   }
   function constructDiagnose(knows) {
     const cur = constructCurrent();
     if (!cur.f) return;
-    // 诊断不调用 advanceSession：自评「还说不清」的卡立刻进入工作样例；
+    // 诊断不调用 advanceSession：自评「还说不清」的卡立刻进入研读；
     // 自评「能说清」的卡由 diagnoseCard 轮到队尾，让不会的先练。
     const st = diagnoseCard(cur.st, cur.sid, cur.id, !!knows, Date.now());
-    constructSave(st);
+    constructSave(chapterFirst(st,cur.sid,cur.f.cat));
     constructClearTransient();
     renderApp();
   }
@@ -6107,9 +6168,9 @@ function renderDeviceBackupStatus(container) {
   }
   function constructGraduate() {
     const sid = currentSubjectId;
-    let st = constructRead();
+    let st = constructPreview();
     if (!graduateEligible(st, sid)) {
-      toast('还没达到毕业条件：起步章要全部走完五个阶段，并连续独立成功');
+      toast('还没达到毕业条件：全科要全部走完五个阶段，并连续独立成功');
       return;
     }
     st = graduate(st, sid, Date.now());
@@ -6140,31 +6201,24 @@ function renderDeviceBackupStatus(container) {
       return b;
     };
     if (step.kind === 'diagnose') {
-      cardEl.appendChild(el('div', 'construct-reason', step.reason));
-      mk('还说不清，从工作样例开始', 'cdiag', 'no', 'btn primary');
-      mk('能说清，也按步骤核对', 'cdiag', 'yes');
+      mk('还说不清', 'cdiag', 'no', 'btn primary');
+      mk('能说清', 'cdiag', 'yes');
     } else if (step.kind === 'worked') {
-      const box = el('div', 'construct-steps');
-      step.steps.forEach(function (row, i) {
-        const r = el('div', 'construct-step-row');
-        r.appendChild(el('span', 'construct-step-idx', String(i + 1)));
-        const body = el('div', 'construct-step-body');
-        body.appendChild(el('span', 'construct-step-label', row.label));
-        const txt = el('div', 'construct-step-text');
-        renderTex(txt, row.text);
-        body.appendChild(txt);
-        if (cur.rec.diagnosed !== 'yes' || cur.rec.fails) {
-          body.appendChild(el('div', 'construct-step-why', row.reason));
-        } else {
-          const why = el('details', 'construct-step-why');
-          why.appendChild(el('summary', '', '查看理由'));
-          why.appendChild(el('div', '', row.reason));
-          body.appendChild(why);
+      if (step.guide) {
+        const box = el('ol','guided-reasoning');
+        for (const [label,body] of step.guide) {
+          const row = el('li');
+          row.append(el('strong','',label),texEl('div','',body));
+          box.appendChild(row);
         }
-        r.appendChild(body);
-        box.appendChild(r);
-      });
-      cardEl.appendChild(box);
+        const source = el('details','construct-reference');
+        source.append(el('summary','','卡片原文'),texEl('div','',cur.f.back));
+        cardEl.append(box,source);
+      } else {
+        const original = el('div','construct-answer');
+        renderTex(original,cur.f.back);
+        cardEl.appendChild(original);
+      }
       mk('看完了，试着自己解释', 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
@@ -6181,7 +6235,7 @@ function renderDeviceBackupStatus(container) {
       if (cReveal) {
         cardEl.appendChild(texEl('div', 'construct-reference', step.reference));
         mk('我写到了', 'cjudge', 'yes');
-        mk('没写到，回到样例', 'cjudge', 'no');
+        mk('没写到，回到研读', 'cjudge', 'no');
       } else {
         controls.appendChild(refBtn);
       }
@@ -6190,10 +6244,9 @@ function renderDeviceBackupStatus(container) {
         const box = el('div', 'construct-answer');
         renderTex(box, step.reveal);
         cardEl.appendChild(box);
-        cardEl.appendChild(el('div', 'construct-reason', step.reason));
-        mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
+          mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
         mk('漏了步骤，回到补全', 'cjudge', 'no');
-        mk('概念不清，重看样例', 'cjudge', 'concept');
+        mk('概念不清，重新研读', 'cjudge', 'concept');
         const priorIds = new Set(prereqOf(cur.id, id => REL[id] || []));
         const priorCards = DATA.filter(card => priorIds.has(card.id));
         if (priorCards.length) {
@@ -6208,8 +6261,7 @@ function renderDeviceBackupStatus(container) {
         }
         if (cur.peers.length) mk('混淆了，重新辨别', 'cjudge', 'contrast');
       } else {
-        cardEl.appendChild(el('div', 'construct-reason', step.reason));
-        mk('显示答案核对', 'creveal', null, 'btn primary');
+          mk('显示答案核对', 'creveal', null, 'btn primary');
       }
     } else if (step.kind === 'complete') {
       const box = el('div', 'construct-steps');
@@ -6224,7 +6276,7 @@ function renderDeviceBackupStatus(container) {
       cardEl.appendChild(box);
       if (cReveal) {
         mk('补对了', 'cjudge', 'yes', 'btn primary');
-        mk('重看样例', 'cjudge', 'no');
+        mk('重新研读', 'cjudge', 'no');
       } else mk('核对空缺', 'creveal', null, 'btn primary');
     } else if (step.choices) {
       if (!cCue && !cReveal) {
@@ -6290,6 +6342,7 @@ function renderDeviceBackupStatus(container) {
     const switcher = el('button','btn small construct-switch-btn','切到提取练习');
     switcher.setAttribute('data-action','cmode');
     switcher.setAttribute('data-arg','retrieval');
+    heading.appendChild(contextHelp('help-path'));
     tb.append(heading,switcher);
     const meter = el('div','builder-summary');
     meter.append(studyDial(prog.pct,'已完成'),el('strong','',prog.done + ' / ' + prog.total + ' 张'),
@@ -6297,9 +6350,10 @@ function renderDeviceBackupStatus(container) {
     const rail = el('aside','builder-rail');
     rail.appendChild(meter);
     if (cur.f) {
+      rail.appendChild(chapterPicker(cur));
       const path = el('ol','builder-path');
       path.setAttribute('aria-label','当前卡建构阶段');
-      ['诊断','样例','解释','补全','辨别','回想'].forEach((label,i) => {
+      ['诊断',cur.step.guide ? '推演' : '研读','解释','补全','辨别','回想'].forEach((label,i) => {
         const reached = i < cur.rec.phase;
         const item = el('li', reached ? 'passed' : '');
         if (cur.rec.phase === i) item.setAttribute('aria-current','step');
@@ -6322,16 +6376,14 @@ function renderDeviceBackupStatus(container) {
       if (graduateEligible(cur.st, cur.sid)) {
         done.appendChild(el('h2', null, '建构完成'));
         done.appendChild(illus('learn-done'));
-        done.appendChild(el('p', 'muted',
-          '起步章的每张卡都已完成，并连续 ' + INDEPENDENT_TARGET +
-          ' 次不靠提示想起来了。转入提取练习后，这些卡仍按「新卡」从零开始排期，不把建构进度换算成掌握度。'));
+        done.appendChild(contextHelp('help-path'));
         const g = el('button', 'btn primary', '完成建构，转入提取练习');
         g.setAttribute('data-action', 'cgraduate');
         done.appendChild(g);
       } else {
         done.appendChild(el('h2', null, '建构中'));
         done.appendChild(illus('empty-learn'));
-        done.appendChild(el('p', 'muted', '起步章尚未全部建构完成，或本科还没有可用的起步卡。'));
+        done.appendChild(el('p', 'muted', '暂无可建构的卡片。'));
         const again = el('button', 'btn', '重新走一遍建构');
         again.setAttribute('data-action', 'creset');
         done.appendChild(again);
@@ -11685,7 +11737,7 @@ function bankDetailNode(q) {
       const sid = currentSubjectId;
       const pathBox = el('div', 'path-config');
       pathBox.setAttribute('id', 'learning-path-config');
-      const cst = constructRead();
+      const cst = constructPreview();
       const isConstruct = modeOf(cst, sid) === 'construct';
       const prog = progressOf(cst, sid);
       const row = el('div', 'setting-row');
@@ -11710,9 +11762,7 @@ function bankDetailNode(q) {
           g.setAttribute('data-action', 'cgraduate');
           extra.appendChild(g);
         } else {
-          extra.appendChild(el('span', 'muted',
-            '毕业条件：起步章全部走完五个阶段、每张卡连续 ' + INDEPENDENT_TARGET +
-            ' 次不靠提示独立成功；达标后由你显式确认才切换，随时可以切回。建构成功不换算成掌握度。'));
+          extra.appendChild(contextHelp('help-path'));
         }
         const reset = el('button', 'btn small', '重置建构进度');
         reset.setAttribute('data-action', 'creset');
@@ -12726,7 +12776,7 @@ function bankDetailNode(q) {
     return box;
   }
 
-  // 学习日历热力图：按当期（近 16 周）最大日学习量等比四分档，保证最高日始终最深色
+  // 学习日历热力图：按当期（近 8 或 26 周）最大日学习量等比四分档，保证最高日始终最深色
   function heatLevel(cnt, maxCnt) {
     if (cnt <= 0 || maxCnt <= 0) return 0;
     return Math.min(4, Math.max(1, Math.ceil(cnt * 4 / maxCnt)));
@@ -12781,7 +12831,7 @@ function bankDetailNode(q) {
     for (const [value,text] of options) {
       const o = el('option','',text); o.value=value; order.appendChild(o);
     }
-    head.append(el('strong','',sub ? '起步章完成度' : '章节掌握度'),order);
+    head.append(el('strong','',sub ? '分章完成度' : '章节掌握度'),order);
     const list = el('div','chapter-list');
     const more = el('button','net-btn');
     const rows = Array.from(groups.values(),g=>({...g,pct:Math.round((sub ? 100 : 1)*g.sum/Math.max(1,g.weight))}));
@@ -12844,7 +12894,7 @@ function bankDetailNode(q) {
     };
     const ov = el('div', 'stat-overview');
     if (isConstruct) {
-      ov.appendChild(kpi('起步章已走完', prog.done + '/' + prog.total));
+      ov.appendChild(kpi('全科已完成', prog.done + '/' + prog.total));
       ov.appendChild(kpi('建构完成度', prog.pct + '%'));
       ov.appendChild(kpi('本轮剩余', prog.remaining + ' 张'));
       ov.appendChild(kpi('当前轮次', '第 ' + prog.pass + ' 轮'));
@@ -12876,8 +12926,6 @@ function bankDetailNode(q) {
     const wrap = el('div', 'principles-wrap stats-view');
     wrap.appendChild(el('h2', 'workspace-title', '学习统计'));
 
-    const s = stats();
-    const sc = stateCounts();
 
     // —— 学习路径总览（T189 第 5 条：先讲清当前口径，再看下面的 FSRS 数字）——
     wrap.appendChild(el('h3', null, '学习路径'));
@@ -12942,69 +12990,52 @@ function bankDetailNode(q) {
       if (cnt > heatMax) heatMax = cnt;
       if (cnt > 0) { activeDays++; totalCards += cnt; if (cnt > peak) peak = cnt; }
     }
-    const expandRow = el('div', 'heat-expand-row');
-    expandRow.appendChild(el('span', 'muted', heatWeeksExpanded
-      ? '完整视图 · 近 ' + weeks + ' 周'
-      : '预览 · 近 ' + weeks + ' 周（可展开更完整）'));
-    const expandBtn = el('button', 'btn small heat-expand-btn', heatWeeksExpanded ? '收起' : '展开完整日历');
-    expandBtn.addEventListener('click', function () {
-      heatWeeksExpanded = !heatWeeksExpanded;
-      renderApp();
-    });
+    const calendar = el('div','stat-card activity-calendar');
+    const expandRow = el('div','week-head');
+    expandRow.appendChild(el('strong','',heatDays[0].key+' — '+heatDays[total-1].key));
+    const expandBtn = el('button','btn small heat-expand-btn',heatWeeksExpanded ? '近 8 周' : '近 26 周');
+    expandBtn.onclick = () => { heatWeeksExpanded = !heatWeeksExpanded; heatSel = null; renderApp(); };
     expandRow.appendChild(expandBtn);
-    wrap.appendChild(expandRow);
-
-    const grid = el('div', 'heatmap-grid' + (heatWeeksExpanded ? ' expanded' : ' compact'));
-    grid.style.gridTemplateColumns = 'repeat(' + weeks + ', 12px)';
-    heatDays.forEach(function (item) {
-      const cell = el('div', 'heat-cell');
-      cell.title = item.key + '：' + item.cnt + ' 张' + (item.cnt > 0 ? '（点击查看当日明细）' : '');
-      cell.classList.add('l' + heatLevel(item.cnt, heatMax));
-      if (item.cnt > 0) {
-        cell.classList.add('clickable');
-        cell.setAttribute('data-action', 'heatdate');
-        cell.setAttribute('data-arg', item.key);
-      }
-      if (heatSel === item.key) cell.classList.add('sel');
+    calendar.appendChild(expandRow);
+    const summary = el('div','calendar-summary');
+    for (const [label,value] of [['活跃天数',activeDays],['评分次数',totalCards],['单日峰值',peak]]) {
+      const metric = el('div');
+      metric.append(el('small','',label),el('strong','',String(value)));
+      summary.appendChild(metric);
+    }
+    calendar.appendChild(summary);
+    const grid = el('div','activity-days');
+    grid.appendChild(el('span','','周起始'));
+    for (let i=0;i<7;i++) grid.appendChild(el('span','','日一二三四五六'[(start.getDay()+i)%7]));
+    heatDays.forEach(({key,cnt},index)=>{
+      if (!(index%7)) grid.appendChild(el('span','calendar-week',key.slice(5).replace('-','/')));
+      const cell = el('button','activity-day intensity-'+heatLevel(cnt,heatMax),String(Number(key.slice(-2))));
+      cell.title = key+' · '+cnt+' 次评分';
+      cell.setAttribute('aria-label',cell.title);
+      if (index===total-1) cell.setAttribute('aria-current','date');
+      cell.setAttribute('aria-pressed',String(key===heatSel));
+      cell.disabled = !cnt;
+      if (cnt) { cell.dataset.action='heatdate'; cell.dataset.arg=key; }
       grid.appendChild(cell);
     });
-    const hb = el('div', 'stat-card'); hb.appendChild(grid);
-    const legend = el('div', 'heat-legend');
-    legend.appendChild(el('span', 'heat-legend-label', '图例 · 张/日'));
-    if (heatMax <= 0) {
-      legend.appendChild(el('span', 'heat-legend-item', '□ 0'));
-    } else {
-      legend.appendChild(el('span', 'heat-legend-end', '少'));
-      for (let lv = 0; lv <= 4; lv++) {
-        const txt = lv === 0 ? '0' : heatRangeText(lv, heatMax);
-        if (txt == null) continue;
-        const item = el('span', 'heat-legend-item');
-        item.appendChild(el('span', 'heat-cell heat-swatch l' + lv));
-        item.appendChild(el('span', null, txt));
-        legend.appendChild(item);
-      }
-      legend.appendChild(el('span', 'heat-legend-end', '多'));
+    calendar.appendChild(grid);
+    const legend = el('div','activity-key');
+    legend.appendChild(el('span','','评分次数'));
+    for (let lv=0;lv<=4;lv++) {
+      const txt = heatRangeText(lv,heatMax);
+      if (txt==null) continue;
+      const pair = el('span');
+      pair.append(el('i','intensity-'+lv),document.createTextNode(txt));
+      legend.appendChild(pair);
     }
-    hb.appendChild(legend);
-    if (heatWeeksExpanded) {
-      const sum = el('div', 'heat-summary');
-      sum.appendChild(el('span', null, '有记录'));
-      sum.appendChild(el('b', null, activeDays + ' 天'));
-      sum.appendChild(el('span', null, '· 窗口内合计'));
-      sum.appendChild(el('b', null, totalCards + ' 张'));
-      sum.appendChild(el('span', null, '· 日均有记录日'));
-      sum.appendChild(el('b', null, activeDays ? Math.round(totalCards / activeDays) + ' 张' : '—'));
-      sum.appendChild(el('span', null, '· 峰值日'));
-      sum.appendChild(el('b', null, peak + ' 张'));
-      hb.appendChild(sum);
-    }
-    wrap.appendChild(hb);
+    calendar.appendChild(legend);
+    wrap.appendChild(calendar);
 
-    if (heatSel) {
+    if (heatSel && heatDays.some(item=>item.key===heatSel)) {
       const selCnt = daily[heatSel] || 0;
       const det = el('div', 'stat-card heat-detail');
       const dhead = el('div', 'heat-detail-head');
-      dhead.appendChild(el('strong', null, heatSel + ' · 共复习 ' + selCnt + ' 张'));
+      dhead.appendChild(el('strong', null, heatSel + ' · 评分 ' + selCnt + ' 次'));
       const dclose = el('button', 'btn small', '关闭');
       dclose.setAttribute('data-action', 'heatclose');
       dhead.appendChild(dclose);
@@ -13023,50 +13054,16 @@ function bankDetailNode(q) {
         });
         det.appendChild(list);
       } else {
-        det.appendChild(el('p', 'muted', '当天复习 ' + selCnt + ' 张。单卡明细从本次更新后开始记录，历史日期的明细暂未保留。'));
+        det.appendChild(el('p', 'muted', '当天暂无单卡明细'));
       }
-      wrap.appendChild(det);
+      calendar.insertBefore(det,grid);
     }
-
-    // —— 记忆状态分布 ——
-    wrap.appendChild(el('h3', null, '记忆状态分布（共 ' + s.total + ' 张 · 平均掌握 ' + s.avg + '% · 按重要度加权）'));
-    const sd = el('div', 'stat-card');
-    [['新卡', sc.fresh], ['学习中', sc.learn], ['复习中', sc.review], ['已毕业', sc.grad]].forEach(function (p) {
-      const row = el('div', 'cat-bar-row');
-      row.appendChild(el('span', 'cat-bar-name', p[0]));
-      const bar = el('div', 'cat-bar');
-      const fill = el('div', 'cat-bar-fill');
-      fill.style.width = s.total ? Math.round(p[1] / s.total * 100) + '%' : '0%';
-      fill.style.background = p[0] === '已毕业' ? '#2A75C0' : (p[0] === '学习中' ? '#76AFE8' : '#B5D4F4');
-      bar.appendChild(fill);
-      row.appendChild(bar);
-      row.appendChild(el('span', 'cat-bar-val', p[1] + ' 张'));
-      sd.appendChild(row);
-    });
-    wrap.appendChild(sd);
-
-    wrap.appendChild(el('h3', null, '各分类掌握度'));
-    const cc = el('div', 'stat-card');
-    catOrder().forEach(function (c) {
-      const avg = categoryAvg(c);
-      const row = el('div', 'cat-bar-row');
-      row.appendChild(el('span', 'cat-bar-name', CATS[c]));
-      const bar = el('div', 'cat-bar');
-      const fill = el('div', 'cat-bar-fill');
-      fill.style.width = avg + '%';
-      fill.style.background = masteryColor(avg);
-      bar.appendChild(fill);
-      row.appendChild(bar);
-      row.appendChild(el('span', 'cat-bar-val', avg + '%'));
-      cc.appendChild(row);
-    });
-    wrap.appendChild(cc);
 
     const sections = [
       ['overview', '概览'], ['quiz', '自测'], ['forecast', '预测'],
-      ['trend', '趋势'], ['calendar', '日历'], ['distribution', '分布']
+      ['trend', '趋势'], ['calendar', '日历']
     ];
-    const topicMap = { overview:'help-path', quiz:'m-quiz', forecast:'help-forecast', trend:'m-stats', calendar:'m-stats', distribution:'m-stats' };
+    const topicMap = { overview:'help-path', quiz:'m-quiz', forecast:'help-forecast', trend:'m-stats', calendar:'m-stats' };
     const sectionMap = {};
     sections.forEach(function (pair) { const part=el('section','stats-section'); part.id='stats-section-'+pair[0]; part.setAttribute('role','tabpanel'); sectionMap[pair[0]]=part; });
     let group = 'overview';
@@ -13078,8 +13075,7 @@ function bankDetailNode(q) {
         else if (title.indexOf('未来负载') === 0) group = 'forecast';
         else if (title.indexOf('记忆趋势') === 0) group = 'trend';
         else if (title.indexOf('学习日历') === 0) group = 'calendar';
-        else if (title.indexOf('记忆状态') === 0) group = 'distribution';
-        const summary = group === 'calendar' ? '颜色深浅表示学习张数；点击有记录的日期可查看明细。'
+        const summary = group === 'calendar' ? '颜色深浅表示评分次数；点击有记录的日期可查看明细。'
           : group === 'trend' ? '每天打开应用时记录一次指标；积累数据后显示趋势。'
           : title.indexOf('学习报告') === 0 ? '前台时长统计页面可见时间，较早记录可能不完整。' : null;
         child.appendChild(contextHelp(title.indexOf('学习报告') === 0 ? 'm-stats' : topicMap[group], summary));
@@ -13852,7 +13848,7 @@ function bankDetailNode(q) {
     const overview = el('div','subject-pulse');
     overview.appendChild(studyDial(building ? prog.pct : current.avg,building ? '建构进度' : '平均掌握度'));
     const legend = el('div','pulse-legend');
-    const items = building ? [['起步章',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
+    const items = building ? [['全科卡片',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
       : [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
     for (const [name,n] of items) {
       const row = el('div');
@@ -24210,6 +24206,7 @@ function bankDetailNode(q) {
   var netHidden = {};              // 被图例关掉的关系类型
   var netHover = null;             // 悬停节点 id
   var netHoverEdge = null;
+  var netPanelHidden = false;
   var netSelected = null;
   var netLens = null; // 当前局部视图，独立于可关闭的卡片详情
   var netFullMode = null;          // null | 'native' | 'faux'
@@ -24765,7 +24762,7 @@ function bankDetailNode(q) {
     fresh:['未学','#8996ad'], active:['学习中','#5578dc'], weak:['薄弱','#cf5786'],
     due:['到期','#cf811f'], solid:['已掌握','#15977f'],
     waiting:['待诊断','#8996ad'], building:['建构中','#5578dc'], retry:['需巩固','#cf5786'],
-    complete:['已完成','#15977f'], outside:['起步章外','#a3a9b6']
+    complete:['已完成','#15977f'], outside:['课程外','#a3a9b6']
   };
   let netStatus = '', netStudy = true, netSession = null;
 
@@ -25085,7 +25082,7 @@ function bankDetailNode(q) {
     // 选中（点一次）优先于悬停：高亮停留，便于看关联；再点同一个才跳卡
     var hover = (netSelected && byId[netSelected])
       ? netSelected
-      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' && byId[netLens.id] ? netLens.id : null));
+      : (netHover && byId[netHover] ? netHover : null);
     var neighbors = {};
     if (hover) {
       neighbors[hover] = 1;
@@ -25318,10 +25315,15 @@ function bankDetailNode(q) {
       netSyncLabels._key = cacheKey;
     }
     var order = netSyncLabels._order;
+    if (hover) {
+      const active = order.find(n=>n.id===hover);
+      if (active) order = [active,...order.filter(n=>n!==active && neighbors[n.id])];
+    }
     for (var i = 0; i < order.length && shown < budget; i++) {
       var n = order[i];
       if (n._sx == null) continue;
-      var hot = (n.id === hover || n.id === netHover || (hover && neighbors && neighbors[n.id]));
+      if (hover && !neighbors[n.id]) continue;
+      var hot = !!hover;
       // 视口裁剪：留一点余量，拖动时不至于边缘闪烁
       if (!hot && (n._sx < -80 || n._sx > w + 80 || n._sy < -40 || n._sy > h + 40)) continue;
       var box = netLabelEl(n);
@@ -25461,7 +25463,7 @@ function bankDetailNode(q) {
       if (down && !down.moved) {
         var hit = netHitTest(x, y);
         if (hit) {
-          if (netSelected === hit.id) netJump(hit.id);   // 再点同一节点 → 进入卡片
+          if (netSelected === hit.id && !netPanelHidden) netJump(hit.id);   // 再点同一节点 → 进入卡片
           else netSelectNode(hit.id);                     // 首次点击 → 选中并展开关联
         } else if (netSelected) {
           netClearSelection();                            // 点空白 → 取消选中
@@ -25482,7 +25484,7 @@ function bankDetailNode(q) {
     });
     netCanvas.setAttribute('tabindex', '0');
     netCanvas.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') { netClearSelection(); }
+      if (ev.key === 'Escape') { netPanelHidden ? netClearSelection() : netClosePanel(); }
       else if (ev.key === 'Enter' && netSelected) { netJump(netSelected); }
     });
     netCanvas.addEventListener('wheel', function (ev) {
@@ -25526,14 +25528,21 @@ function bankDetailNode(q) {
   // ---------------- 选中与关联面板 ----------------
   function netSelectNode(id) {
     if (!id) return netClearSelection();
-    if (netSelected === id) { netJump(id); return; }   // 再点同一节点 → 进入卡片
+    if (netSelected === id && !netPanelHidden) { netJump(id); return; }   // 再点同一节点 → 进入卡片
     netSelected = id;
+    netPanelHidden = false;
     netUpdateHint(null);
     netRenderPanel(id);
   }
 
   function netClearSelection() {
-    netSelected = null;
+    netSelected = netHover = null;
+    netUpdateHint(null);
+    netClosePanel();
+  }
+
+  function netClosePanel() {
+    netPanelHidden = true;
     var box = document.querySelector('.net-panel');
     if (box) { box.classList.remove('on'); box.innerHTML = ''; }
   }
@@ -25577,6 +25586,7 @@ function bankDetailNode(q) {
   }
 
   function netRenderPanel(id) {
+    netPanelHidden = false;
     var box = document.querySelector('.net-panel');
     if (!box) return;
     var n = null, byId = {};
@@ -25692,7 +25702,6 @@ function bankDetailNode(q) {
     box.appendChild(scroll);
 
     var foot = el('div', 'net-panel-foot');
-    foot.appendChild(el('span', 'net-panel-tip', '再点同一节点也可进入'));
     var open = el('button', 'net-panel-open', '进入卡片');
     open.setAttribute('type', 'button');
     open.setAttribute('data-action', 'jump');
@@ -25776,7 +25785,7 @@ function bankDetailNode(q) {
     var head = el('div', 'net-head');
     var ht = el('div', 'net-head-text');
     ht.appendChild(el('h1', 'net-title', '知识网络'));
-    ht.appendChild(el('p', 'net-sub', '节点越大越基础：被引用次数与前置辐射范围共同决定显著度。点击节点查看关联，再点一次进入卡片。'));
+    ht.firstChild.appendChild(contextHelp('help-network'));
     head.appendChild(ht);
 
     var actions = el('div', 'net-actions');
@@ -25832,8 +25841,6 @@ function bankDetailNode(q) {
     stat.appendChild(el('span', null, visEdges.length + ' 关系'));
     stat.appendChild(el('span', null, roots + ' 前置根'));
     bar.appendChild(stat);
-    var hint = el('div', 'net-tip', netMode === '3d' ? '拖拽旋转 · 滚轮缩放 · 点击查看关联' : '拖拽平移 · 滚轮缩放 · 点击查看关联');
-    bar.appendChild(hint);
     wrap.appendChild(bar);
     wrap.appendChild(filters);
     if (netSession) {
@@ -25876,21 +25883,6 @@ function bankDetailNode(q) {
     wrap.appendChild(sr);
 
     // 说明条：编码规则
-    var foot = el('div', 'net-foot');
-    var items = [
-      ['size', '圆越大 = 被引用更多、支撑更多后继'],
-      ['ring', '外圈 = 前置根（depth 0）'],
-      ['line', '实线 = 有向（放大/悬停显示箭头）'],
-      ['dash', '虚线 = 对称辨析（同类/对比/类比）']
-    ];
-    items.forEach(function (it) {
-      var d = el('div', 'net-foot-item net-foot-' + it[0]);
-      d.appendChild(el('span', 'net-foot-key', ''));
-      d.appendChild(el('span', null, it[1]));
-      foot.appendChild(d);
-    });
-    wrap.appendChild(foot);
-
     var app = document.getElementById('app');
     app.innerHTML = '';
     app.appendChild(wrap);
@@ -25902,7 +25894,7 @@ function bankDetailNode(q) {
     netPrepareLayout(true);
     netAnimStart = 0;
     if (!netRAF) netRAF = requestAnimationFrame(netDraw);
-    if (netSelected) netRenderPanel(netSelected);
+    if (netSelected && !netPanelHidden) netRenderPanel(netSelected);
   }
 
   // ---------------- 全屏 ----------------
@@ -25991,6 +25983,7 @@ function bankDetailNode(q) {
     renderApp();
   }
   function netResetState() {
+    netPanelHidden = false;
     netSession = null; netStudy = true; netStatus = '';
     netLens = null; netMode = '2d'; netCat = 'all'; netHidden = {}; netHover = null; netSelected = null; netFullMode = null;
     netView.zoom = 1; netView.panX = 0; netView.panY = 0;
@@ -26002,7 +25995,6 @@ function bankDetailNode(q) {
     render: renderNetwork,
     setMode: netSetMode,
     select: netSelectNode,
-    select: netSelectNode,
     reset: netResetView,
     toggleTag: netToggleTag,
     resetState: netResetState,
@@ -26011,7 +26003,7 @@ function bankDetailNode(q) {
     layout2d: netLayout2D,
     layout3d: netLayout3D,
     project3d: netProject3D,
-    debug: function () { return { raf: netRAF, w: netSize.w, h: netSize.h, nodes: netNodes.length, screen: netScreen.length, mode: netMode, full: netFullMode, points: netScreen.slice(0, 6), point: function (id) { for (var i = 0; i < netScreen.length; i++) if (netScreen[i].id === id) return netScreen[i]; return null; } }; },
+    debug: function () { return { selected:netSelected, raf: netRAF, w: netSize.w, h: netSize.h, nodes: netNodes.length, screen: netScreen.length, mode: netMode, full: netFullMode, points: netScreen.slice(0, 6), point: function (id) { for (var i = 0; i < netScreen.length; i++) if (netScreen[i].id === id) return netScreen[i]; return null; } }; },
     paint: function () { netAnimStart = performance.now() - 800; netDraw(); }
   };
 
@@ -26098,7 +26090,7 @@ function bankDetailNode(q) {
         netToggleFullscreen();
         break;
       case 'netClear':
-        netClearSelection();
+        netClosePanel();
         break;
       case 'netLegend':
         netToggleTag(arg);
@@ -26126,6 +26118,7 @@ function bankDetailNode(q) {
       case 'heatdate':
         heatSel = arg;
         renderApp();
+        document.querySelector('.activity-calendar .heat-detail')?.scrollIntoView({block:'center'});
         break;
       case 'heatclose':
         heatSel = null;

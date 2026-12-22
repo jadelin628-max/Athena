@@ -81,7 +81,7 @@
         netToggleFullscreen();
         break;
       case 'netClear':
-        netClearSelection();
+        netClosePanel();
         break;
       case 'netLegend':
         netToggleTag(arg);
@@ -109,6 +109,7 @@
       case 'heatdate':
         heatSel = arg;
         renderApp();
+        document.querySelector('.activity-calendar .heat-detail')?.scrollIntoView({block:'center'});
         break;
       case 'heatclose':
         heatSel = null;

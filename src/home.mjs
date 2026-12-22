@@ -369,7 +369,7 @@
     const overview = el('div','subject-pulse');
     overview.appendChild(studyDial(building ? prog.pct : current.avg,building ? '建构进度' : '平均掌握度'));
     const legend = el('div','pulse-legend');
-    const items = building ? [['起步章',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
+    const items = building ? [['全科卡片',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
       : [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
     for (const [name,n] of items) {
       const row = el('div');

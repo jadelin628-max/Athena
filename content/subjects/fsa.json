@@ -448,6 +448,20 @@
       "front": "系统识别一家公司的盈余质量风险，一般按什么顺序做？",
       "back": "先比较净利润与经营现金流的长期背离，再看应计项目规模、收入确认时点与一次性损益占比；然后检查关联交易、资本化政策与减值计提是否异常。最后用可比公司与跨期一致性交叉验证，不凭单项指标下结论。",
       "ctype": "procedure"
+    },
+    {
+      "id": "fs5a",
+      "cat": "cash",
+      "title": "间接法与经营应收的非现金变动",
+      "front": "为什么期末减期初的应收款增加额未必等于现金流量表中的调减额？",
+      "back": "账面余额还会受合并范围变化、汇率折算、核销和重分类影响。先把期初余额、当期经营形成额、回款及其他变动勾稽。\n仅就经营应计与收款的时间差调整利润。已在其他项目处理的非现金影响应避免重复调整。"
+    },
+    {
+      "id": "fs5b",
+      "cat": "dupont",
+      "title": "权益收缩与净资产收益率上升",
+      "front": "如何判断净资产收益率提高是否来自经营改善？",
+      "back": "统一利润归属和平均权益口径，分别查看利润率、资产周转与权益乘数。回购或大额分配可压低权益基数，利润不变时也可能提高比率。\n再核对融资成本、经营现金流和资本投入。平均权益接近零或为负时，常规比率比较容易失真。"
     }
   ],
   "META": {
@@ -698,759 +712,27 @@
     "prg08": [
       3,
       "方法·盈余质量"
+    ],
+    "fs5a": [
+      3,
+      "间接法与经营应收的非现金变动"
+    ],
+    "fs5b": [
+      3,
+      "权益收缩与净资产收益率上升"
     ]
   },
   "REL": {
-    "st01": [
-      {
-        "to": "st02",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "ev01",
-        "tag": "同类",
-        "src": "title-substr:资产负"
-      }
-    ],
-    "st02": [
-      {
-        "to": "st01",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "st03",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      }
-    ],
-    "st03": [
-      {
-        "to": "st02",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "st04",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "cf01",
-        "tag": "同类",
-        "src": "title-substr:现金流"
-      }
-    ],
-    "st04": [
-      {
-        "to": "st03",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "st05",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      }
-    ],
-    "st05": [
-      {
-        "to": "st04",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "st06",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      }
-    ],
-    "st06": [
-      {
-        "to": "st05",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      },
-      {
-        "to": "st07",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      }
-    ],
-    "st07": [
-      {
-        "to": "st06",
-        "tag": "同类",
-        "src": "same-cat:stmt:adjacent"
-      }
-    ],
-    "ra01": [
-      {
-        "to": "ra02",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra03",
-        "tag": "同类",
-        "src": "title-substr:能力比"
-      },
-      {
-        "to": "ra04",
-        "tag": "同类",
-        "src": "title-substr:能力比"
-      }
-    ],
-    "ra02": [
-      {
-        "to": "ra01",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra03",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra04",
-        "tag": "同类",
-        "src": "title-substr:能力比"
-      }
-    ],
-    "ra03": [
-      {
-        "to": "ra02",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra04",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra01",
-        "tag": "同类",
-        "src": "title-substr:能力比"
-      }
-    ],
-    "ra04": [
-      {
-        "to": "ra03",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra05",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra01",
-        "tag": "同类",
-        "src": "title-substr:能力比"
-      },
-      {
-        "to": "ra02",
-        "tag": "同类",
-        "src": "title-substr:能力比"
-      }
-    ],
-    "ra05": [
-      {
-        "to": "ra04",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      },
-      {
-        "to": "ra06",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      }
-    ],
-    "ra06": [
-      {
-        "to": "ra05",
-        "tag": "同类",
-        "src": "same-cat:ratio:adjacent"
-      }
-    ],
-    "du01": [
-      {
-        "to": "du02",
-        "tag": "同类",
-        "src": "same-cat:dupont:adjacent"
-      },
-      {
-        "to": "du04",
-        "tag": "同类",
-        "src": "title-substr:ROE"
-      }
-    ],
-    "du02": [
-      {
-        "to": "du01",
-        "tag": "同类",
-        "src": "same-cat:dupont:adjacent"
-      },
-      {
-        "to": "du03",
-        "tag": "同类",
-        "src": "same-cat:dupont:adjacent"
-      }
-    ],
-    "du03": [
-      {
-        "to": "du02",
-        "tag": "同类",
-        "src": "same-cat:dupont:adjacent"
-      },
-      {
-        "to": "du04",
-        "tag": "同类",
-        "src": "same-cat:dupont:adjacent"
-      }
-    ],
-    "du04": [
-      {
-        "to": "du03",
-        "tag": "同类",
-        "src": "same-cat:dupont:adjacent"
-      },
-      {
-        "to": "du01",
-        "tag": "同类",
-        "src": "title-substr:ROE"
-      }
-    ],
-    "ca01": [
-      {
-        "to": "ca02",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      }
-    ],
-    "ca02": [
-      {
-        "to": "ca01",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      },
-      {
-        "to": "ca03",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      }
-    ],
-    "ca03": [
-      {
-        "to": "ca02",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      },
-      {
-        "to": "ca04",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      }
-    ],
-    "ca04": [
-      {
-        "to": "ca03",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      },
-      {
-        "to": "ca05",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      }
-    ],
-    "ca05": [
-      {
-        "to": "ca04",
-        "tag": "同类",
-        "src": "same-cat:cash:adjacent"
-      }
-    ],
-    "qu01": [
-      {
-        "to": "qu02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "qu02": [
-      {
-        "to": "qu01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "qu03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "rv01",
-        "tag": "同类",
-        "src": "title-substr:收入确"
-      }
-    ],
-    "qu03": [
-      {
-        "to": "qu02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "qu04",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "qu04": [
-      {
-        "to": "qu03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "qu05",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "qu05": [
-      {
-        "to": "qu04",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "iv01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "iv01": [
-      {
-        "to": "qu05",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "iv02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "iv02": [
-      {
-        "to": "iv01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "iv03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "iv03": [
-      {
-        "to": "iv02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "de01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "de01": [
-      {
-        "to": "iv03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "de02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "de02": [
-      {
-        "to": "de01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "de03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ev02",
-        "tag": "同类",
-        "src": "title-substr:政策变"
-      }
-    ],
-    "de03": [
-      {
-        "to": "de02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ia01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ia01": [
-      {
-        "to": "de03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ia02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ia02": [
-      {
-        "to": "ia01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "tx01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "tx01": [
-      {
-        "to": "ia02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ls01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ls01": [
-      {
-        "to": "tx01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "rv01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "rv01": [
-      {
-        "to": "ls01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "rv02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "qu02",
-        "tag": "同类",
-        "src": "title-substr:收入确"
-      }
-    ],
-    "rv02": [
-      {
-        "to": "rv01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "rv03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "rv03": [
-      {
-        "to": "rv02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ea01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ea01": [
-      {
-        "to": "rv03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ea02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ea02": [
-      {
-        "to": "ea01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "cp01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "cp01": [
-      {
-        "to": "ea02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "cp02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "cp02": [
-      {
-        "to": "cp01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "cp03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "cp03": [
-      {
-        "to": "cp02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "cp04",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "cp04": [
-      {
-        "to": "cp03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "cp05",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "cp05": [
-      {
-        "to": "cp04",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ev01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ev01": [
-      {
-        "to": "cp05",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ev02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "st01",
-        "tag": "同类",
-        "src": "title-substr:资产负"
-      }
-    ],
-    "ev02": [
-      {
-        "to": "ev01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ev03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "de02",
-        "tag": "同类",
-        "src": "title-substr:政策变"
-      }
-    ],
-    "ev03": [
-      {
-        "to": "ev02",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ev04",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ev04": [
-      {
-        "to": "ev03",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "cf01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "cf01": [
-      {
-        "to": "ev04",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "qu06",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "st03",
-        "tag": "同类",
-        "src": "title-substr:现金流"
-      },
-      {
-        "to": "st03",
-        "tag": "前置",
-        "src": "meta-in-title:现金流量表"
-      }
-    ],
-    "qu06": [
-      {
-        "to": "cf01",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "qu07",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "qu07": [
-      {
-        "to": "qu06",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      },
-      {
-        "to": "ev05",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "ev05": [
-      {
-        "to": "qu07",
-        "tag": "同类",
-        "src": "same-cat:quality:adjacent"
-      }
-    ],
-    "va01": [
-      {
-        "to": "va02",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      }
-    ],
-    "va02": [
-      {
-        "to": "va01",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      },
-      {
-        "to": "va03",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      }
-    ],
-    "va03": [
-      {
-        "to": "va02",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      },
-      {
-        "to": "va04",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      }
-    ],
-    "va04": [
-      {
-        "to": "va03",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      },
-      {
-        "to": "va05",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      }
-    ],
-    "va05": [
-      {
-        "to": "va04",
-        "tag": "同类",
-        "src": "same-cat:val:adjacent"
-      }
-    ],
     "prg07": [
       {
         "to": "st05",
         "tag": "方法",
         "src": "manual:流程调用的会计核对或报表分析方法"
+      },
+      {
+        "to": "ra06",
+        "tag": "方法",
+        "src": "manual:方法·比率分析的四大局限"
       }
     ],
     "prg08": [
@@ -1463,6 +745,525 @@
         "to": "qu05",
         "tag": "方法",
         "src": "manual:流程调用的会计核对或报表分析方法"
+      },
+      {
+        "to": "ca04",
+        "tag": "方法",
+        "src": "manual:方法·利润与现金流背离的六大信号"
+      }
+    ],
+    "fs5a": [
+      {
+        "to": "cf01",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：直接法与间接法"
+      },
+      {
+        "to": "ca04",
+        "tag": "应用",
+        "src": "manual:应用·利润与现金流背离的六大信号"
+      }
+    ],
+    "fs5b": [
+      {
+        "to": "du01",
+        "tag": "前置",
+        "src": "manual:前置·杜邦分析：ROE 的三分解"
+      },
+      {
+        "to": "ra04",
+        "tag": "方法",
+        "src": "manual:方法·盈利能力比率"
+      }
+    ],
+    "st05": [
+      {
+        "to": "st01",
+        "tag": "前置",
+        "src": "manual:前置·资产负债表的结构与恒等式"
+      },
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      },
+      {
+        "to": "st03",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：三大活动"
+      }
+    ],
+    "ra01": [
+      {
+        "to": "st01",
+        "tag": "前置",
+        "src": "manual:前置·资产负债表的结构与恒等式"
+      },
+      {
+        "to": "ra02",
+        "tag": "对比",
+        "src": "manual:对比·长期偿债能力比率"
+      }
+    ],
+    "ra02": [
+      {
+        "to": "st01",
+        "tag": "前置",
+        "src": "manual:前置·资产负债表的结构与恒等式"
+      },
+      {
+        "to": "ra01",
+        "tag": "对比",
+        "src": "manual:对比·短期偿债能力比率"
+      }
+    ],
+    "ra03": [
+      {
+        "to": "st01",
+        "tag": "前置",
+        "src": "manual:前置·资产负债表的结构与恒等式"
+      },
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      }
+    ],
+    "ra04": [
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      }
+    ],
+    "ra05": [
+      {
+        "to": "ea01",
+        "tag": "前置",
+        "src": "manual:前置·基本每股收益的计算"
+      }
+    ],
+    "du01": [
+      {
+        "to": "ra04",
+        "tag": "前置",
+        "src": "manual:前置·盈利能力比率"
+      },
+      {
+        "to": "du02",
+        "tag": "对比",
+        "src": "manual:对比·五因子扩展与管理用报表"
+      }
+    ],
+    "du02": [
+      {
+        "to": "du01",
+        "tag": "前置",
+        "src": "manual:前置·杜邦分析：ROE 的三分解"
+      },
+      {
+        "to": "du01",
+        "tag": "对比",
+        "src": "manual:对比·杜邦分析：ROE 的三分解"
+      }
+    ],
+    "du03": [
+      {
+        "to": "ra04",
+        "tag": "前置",
+        "src": "manual:前置·盈利能力比率"
+      }
+    ],
+    "du04": [
+      {
+        "to": "du01",
+        "tag": "前置",
+        "src": "manual:前置·杜邦分析：ROE 的三分解"
+      }
+    ],
+    "ca01": [
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      },
+      {
+        "to": "st03",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：三大活动"
+      },
+      {
+        "to": "ca05",
+        "tag": "对比",
+        "src": "manual:对比·利息保障与现金覆盖"
+      }
+    ],
+    "ca02": [
+      {
+        "to": "st03",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：三大活动"
+      }
+    ],
+    "ca03": [
+      {
+        "to": "st03",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：三大活动"
+      }
+    ],
+    "ca04": [
+      {
+        "to": "st04",
+        "tag": "前置",
+        "src": "manual:前置·权责发生制与收付实现制"
+      },
+      {
+        "to": "st03",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：三大活动"
+      }
+    ],
+    "ca05": [
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      },
+      {
+        "to": "ca01",
+        "tag": "对比",
+        "src": "manual:对比·净现比：经营现金流的试金石"
+      }
+    ],
+    "va03": [
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      }
+    ],
+    "va04": [
+      {
+        "to": "ra02",
+        "tag": "前置",
+        "src": "manual:前置·长期偿债能力比率"
+      }
+    ],
+    "iv02": [
+      {
+        "to": "iv01",
+        "tag": "前置",
+        "src": "manual:前置·存货计价方法：个别认定/FIFO/加权平均"
+      }
+    ],
+    "iv03": [
+      {
+        "to": "iv01",
+        "tag": "前置",
+        "src": "manual:前置·存货计价方法：个别认定/FIFO/加权平均"
+      }
+    ],
+    "de02": [
+      {
+        "to": "de01",
+        "tag": "前置",
+        "src": "manual:前置·固定资产折旧的四种方法"
+      }
+    ],
+    "ia02": [
+      {
+        "to": "ia01",
+        "tag": "前置",
+        "src": "manual:前置·研发支出：费用化与资本化的分界"
+      }
+    ],
+    "rv02": [
+      {
+        "to": "rv01",
+        "tag": "前置",
+        "src": "manual:前置·收入确认五步法（CPA 口径详解）"
+      }
+    ],
+    "rv03": [
+      {
+        "to": "rv01",
+        "tag": "前置",
+        "src": "manual:前置·收入确认五步法（CPA 口径详解）"
+      }
+    ],
+    "ea02": [
+      {
+        "to": "ea01",
+        "tag": "前置",
+        "src": "manual:前置·基本每股收益的计算"
+      },
+      {
+        "to": "ea01",
+        "tag": "对比",
+        "src": "manual:对比·基本每股收益的计算"
+      }
+    ],
+    "cp02": [
+      {
+        "to": "cp01",
+        "tag": "前置",
+        "src": "manual:前置·金融资产的三分类"
+      }
+    ],
+    "cp04": [
+      {
+        "to": "st01",
+        "tag": "前置",
+        "src": "manual:前置·资产负债表的结构与恒等式"
+      }
+    ],
+    "cf01": [
+      {
+        "to": "st03",
+        "tag": "前置",
+        "src": "manual:前置·现金流量表：三大活动"
+      }
+    ],
+    "qu06": [
+      {
+        "to": "st02",
+        "tag": "前置",
+        "src": "manual:前置·利润表：多步式结构"
+      }
+    ],
+    "qu07": [
+      {
+        "to": "ra01",
+        "tag": "前置",
+        "src": "manual:前置·短期偿债能力比率"
+      }
+    ],
+    "ev05": [
+      {
+        "to": "ev02",
+        "tag": "前置",
+        "src": "manual:前置·会计政策变更与前期差错更正"
+      }
+    ],
+    "ra06": [
+      {
+        "to": "st05",
+        "tag": "方法",
+        "src": "manual:方法·三表勾稽关系"
+      }
+    ],
+    "qu04": [
+      {
+        "to": "st05",
+        "tag": "方法",
+        "src": "manual:方法·三表勾稽关系"
+      },
+      {
+        "to": "qu01",
+        "tag": "应用",
+        "src": "manual:应用·盈余管理的定义与动机"
+      }
+    ],
+    "qu05": [
+      {
+        "to": "ca01",
+        "tag": "方法",
+        "src": "manual:方法·净现比：经营现金流的试金石"
+      },
+      {
+        "to": "st06",
+        "tag": "应用",
+        "src": "manual:应用·审计意见的类型"
+      }
+    ],
+    "va01": [
+      {
+        "to": "ca03",
+        "tag": "方法",
+        "src": "manual:方法·自由现金流（FCF）与报表映射"
+      }
+    ],
+    "va02": [
+      {
+        "to": "ra06",
+        "tag": "方法",
+        "src": "manual:方法·比率分析的四大局限"
+      }
+    ],
+    "va05": [
+      {
+        "to": "st05",
+        "tag": "方法",
+        "src": "manual:方法·三表勾稽关系"
+      }
+    ],
+    "st07": [
+      {
+        "to": "cp04",
+        "tag": "应用",
+        "src": "manual:应用·合并报表：控制与并表范围"
+      }
+    ],
+    "qu01": [
+      {
+        "to": "st04",
+        "tag": "应用",
+        "src": "manual:应用·权责发生制与收付实现制"
+      }
+    ],
+    "qu02": [
+      {
+        "to": "rv01",
+        "tag": "应用",
+        "src": "manual:应用·收入确认五步法（CPA 口径详解）"
+      }
+    ],
+    "qu03": [
+      {
+        "to": "iv03",
+        "tag": "应用",
+        "src": "manual:应用·存货跌价准备的计提与转回"
+      }
+    ],
+    "de03": [
+      {
+        "to": "st04",
+        "tag": "应用",
+        "src": "manual:应用·权责发生制与收付实现制"
+      }
+    ],
+    "tx01": [
+      {
+        "to": "st04",
+        "tag": "应用",
+        "src": "manual:应用·权责发生制与收付实现制"
+      }
+    ],
+    "ls01": [
+      {
+        "to": "st01",
+        "tag": "应用",
+        "src": "manual:应用·资产负债表的结构与恒等式"
+      }
+    ],
+    "cp03": [
+      {
+        "to": "st01",
+        "tag": "应用",
+        "src": "manual:应用·资产负债表的结构与恒等式"
+      }
+    ],
+    "cp05": [
+      {
+        "to": "st02",
+        "tag": "应用",
+        "src": "manual:应用·利润表：多步式结构"
+      }
+    ],
+    "ev01": [
+      {
+        "to": "st06",
+        "tag": "应用",
+        "src": "manual:应用·审计意见的类型"
+      }
+    ],
+    "ev03": [
+      {
+        "to": "va02",
+        "tag": "应用",
+        "src": "manual:应用·行业报表结构差异"
+      }
+    ],
+    "ev04": [
+      {
+        "to": "qu04",
+        "tag": "应用",
+        "src": "manual:应用·舞弊识别的红旗清单"
+      }
+    ],
+    "ea01": [
+      {
+        "to": "ea02",
+        "tag": "对比",
+        "src": "manual:对比·稀释每股收益"
+      }
+    ],
+    "st01": [
+      {
+        "to": "ra01",
+        "tag": "延伸",
+        "src": "manual:延伸·短期偿债能力比率"
+      }
+    ],
+    "st02": [
+      {
+        "to": "ra04",
+        "tag": "延伸",
+        "src": "manual:延伸·盈利能力比率"
+      }
+    ],
+    "st03": [
+      {
+        "to": "cf01",
+        "tag": "延伸",
+        "src": "manual:延伸·现金流量表：直接法与间接法"
+      }
+    ],
+    "st04": [
+      {
+        "to": "ca04",
+        "tag": "延伸",
+        "src": "manual:延伸·利润与现金流背离的六大信号"
+      }
+    ],
+    "st06": [
+      {
+        "to": "qu05",
+        "tag": "延伸",
+        "src": "manual:延伸·盈余质量的综合评价框架"
+      }
+    ],
+    "iv01": [
+      {
+        "to": "iv02",
+        "tag": "延伸",
+        "src": "manual:延伸·通胀下存货计价对利润的影响"
+      }
+    ],
+    "de01": [
+      {
+        "to": "de02",
+        "tag": "延伸",
+        "src": "manual:延伸·折旧变更：估计变更还是政策变更"
+      }
+    ],
+    "ia01": [
+      {
+        "to": "ia02",
+        "tag": "延伸",
+        "src": "manual:延伸·无形资产的摊销与减值"
+      }
+    ],
+    "rv01": [
+      {
+        "to": "rv03",
+        "tag": "延伸",
+        "src": "manual:延伸·合同资产与合同负债的列报"
+      }
+    ],
+    "cp01": [
+      {
+        "to": "cp02",
+        "tag": "延伸",
+        "src": "manual:延伸·预期信用损失（ECL）模型"
+      }
+    ],
+    "ev02": [
+      {
+        "to": "ev05",
+        "tag": "延伸",
+        "src": "manual:延伸·报表重述的信号意义"
       }
     ]
   },

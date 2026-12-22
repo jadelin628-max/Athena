@@ -15,6 +15,7 @@
   var netHidden = {};              // 被图例关掉的关系类型
   var netHover = null;             // 悬停节点 id
   var netHoverEdge = null;
+  var netPanelHidden = false;
   var netSelected = null;
   var netLens = null; // 当前局部视图，独立于可关闭的卡片详情
   var netFullMode = null;          // null | 'native' | 'faux'
@@ -570,7 +571,7 @@
     fresh:['未学','#8996ad'], active:['学习中','#5578dc'], weak:['薄弱','#cf5786'],
     due:['到期','#cf811f'], solid:['已掌握','#15977f'],
     waiting:['待诊断','#8996ad'], building:['建构中','#5578dc'], retry:['需巩固','#cf5786'],
-    complete:['已完成','#15977f'], outside:['起步章外','#a3a9b6']
+    complete:['已完成','#15977f'], outside:['课程外','#a3a9b6']
   };
   let netStatus = '', netStudy = true, netSession = null;
 
@@ -890,7 +891,7 @@
     // 选中（点一次）优先于悬停：高亮停留，便于看关联；再点同一个才跳卡
     var hover = (netSelected && byId[netSelected])
       ? netSelected
-      : (netHover && byId[netHover] ? netHover : (netLens?.kind === 'near' && byId[netLens.id] ? netLens.id : null));
+      : (netHover && byId[netHover] ? netHover : null);
     var neighbors = {};
     if (hover) {
       neighbors[hover] = 1;
@@ -1123,10 +1124,15 @@
       netSyncLabels._key = cacheKey;
     }
     var order = netSyncLabels._order;
+    if (hover) {
+      const active = order.find(n=>n.id===hover);
+      if (active) order = [active,...order.filter(n=>n!==active && neighbors[n.id])];
+    }
     for (var i = 0; i < order.length && shown < budget; i++) {
       var n = order[i];
       if (n._sx == null) continue;
-      var hot = (n.id === hover || n.id === netHover || (hover && neighbors && neighbors[n.id]));
+      if (hover && !neighbors[n.id]) continue;
+      var hot = !!hover;
       // 视口裁剪：留一点余量，拖动时不至于边缘闪烁
       if (!hot && (n._sx < -80 || n._sx > w + 80 || n._sy < -40 || n._sy > h + 40)) continue;
       var box = netLabelEl(n);
@@ -1266,7 +1272,7 @@
       if (down && !down.moved) {
         var hit = netHitTest(x, y);
         if (hit) {
-          if (netSelected === hit.id) netJump(hit.id);   // 再点同一节点 → 进入卡片
+          if (netSelected === hit.id && !netPanelHidden) netJump(hit.id);   // 再点同一节点 → 进入卡片
           else netSelectNode(hit.id);                     // 首次点击 → 选中并展开关联
         } else if (netSelected) {
           netClearSelection();                            // 点空白 → 取消选中
@@ -1287,7 +1293,7 @@
     });
     netCanvas.setAttribute('tabindex', '0');
     netCanvas.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') { netClearSelection(); }
+      if (ev.key === 'Escape') { netPanelHidden ? netClearSelection() : netClosePanel(); }
       else if (ev.key === 'Enter' && netSelected) { netJump(netSelected); }
     });
     netCanvas.addEventListener('wheel', function (ev) {
@@ -1331,14 +1337,21 @@
   // ---------------- 选中与关联面板 ----------------
   function netSelectNode(id) {
     if (!id) return netClearSelection();
-    if (netSelected === id) { netJump(id); return; }   // 再点同一节点 → 进入卡片
+    if (netSelected === id && !netPanelHidden) { netJump(id); return; }   // 再点同一节点 → 进入卡片
     netSelected = id;
+    netPanelHidden = false;
     netUpdateHint(null);
     netRenderPanel(id);
   }
 
   function netClearSelection() {
-    netSelected = null;
+    netSelected = netHover = null;
+    netUpdateHint(null);
+    netClosePanel();
+  }
+
+  function netClosePanel() {
+    netPanelHidden = true;
     var box = document.querySelector('.net-panel');
     if (box) { box.classList.remove('on'); box.innerHTML = ''; }
   }
@@ -1382,6 +1395,7 @@
   }
 
   function netRenderPanel(id) {
+    netPanelHidden = false;
     var box = document.querySelector('.net-panel');
     if (!box) return;
     var n = null, byId = {};
@@ -1497,7 +1511,6 @@
     box.appendChild(scroll);
 
     var foot = el('div', 'net-panel-foot');
-    foot.appendChild(el('span', 'net-panel-tip', '再点同一节点也可进入'));
     var open = el('button', 'net-panel-open', '进入卡片');
     open.setAttribute('type', 'button');
     open.setAttribute('data-action', 'jump');
@@ -1581,7 +1594,7 @@
     var head = el('div', 'net-head');
     var ht = el('div', 'net-head-text');
     ht.appendChild(el('h1', 'net-title', '知识网络'));
-    ht.appendChild(el('p', 'net-sub', '节点越大越基础：被引用次数与前置辐射范围共同决定显著度。点击节点查看关联，再点一次进入卡片。'));
+    ht.firstChild.appendChild(contextHelp('help-network'));
     head.appendChild(ht);
 
     var actions = el('div', 'net-actions');
@@ -1637,8 +1650,6 @@
     stat.appendChild(el('span', null, visEdges.length + ' 关系'));
     stat.appendChild(el('span', null, roots + ' 前置根'));
     bar.appendChild(stat);
-    var hint = el('div', 'net-tip', netMode === '3d' ? '拖拽旋转 · 滚轮缩放 · 点击查看关联' : '拖拽平移 · 滚轮缩放 · 点击查看关联');
-    bar.appendChild(hint);
     wrap.appendChild(bar);
     wrap.appendChild(filters);
     if (netSession) {
@@ -1681,21 +1692,6 @@
     wrap.appendChild(sr);
 
     // 说明条：编码规则
-    var foot = el('div', 'net-foot');
-    var items = [
-      ['size', '圆越大 = 被引用更多、支撑更多后继'],
-      ['ring', '外圈 = 前置根（depth 0）'],
-      ['line', '实线 = 有向（放大/悬停显示箭头）'],
-      ['dash', '虚线 = 对称辨析（同类/对比/类比）']
-    ];
-    items.forEach(function (it) {
-      var d = el('div', 'net-foot-item net-foot-' + it[0]);
-      d.appendChild(el('span', 'net-foot-key', ''));
-      d.appendChild(el('span', null, it[1]));
-      foot.appendChild(d);
-    });
-    wrap.appendChild(foot);
-
     var app = document.getElementById('app');
     app.innerHTML = '';
     app.appendChild(wrap);
@@ -1707,7 +1703,7 @@
     netPrepareLayout(true);
     netAnimStart = 0;
     if (!netRAF) netRAF = requestAnimationFrame(netDraw);
-    if (netSelected) netRenderPanel(netSelected);
+    if (netSelected && !netPanelHidden) netRenderPanel(netSelected);
   }
 
   // ---------------- 全屏 ----------------
@@ -1796,6 +1792,7 @@
     renderApp();
   }
   function netResetState() {
+    netPanelHidden = false;
     netSession = null; netStudy = true; netStatus = '';
     netLens = null; netMode = '2d'; netCat = 'all'; netHidden = {}; netHover = null; netSelected = null; netFullMode = null;
     netView.zoom = 1; netView.panX = 0; netView.panY = 0;
@@ -1807,7 +1804,6 @@
     render: renderNetwork,
     setMode: netSetMode,
     select: netSelectNode,
-    select: netSelectNode,
     reset: netResetView,
     toggleTag: netToggleTag,
     resetState: netResetState,
@@ -1816,6 +1812,6 @@
     layout2d: netLayout2D,
     layout3d: netLayout3D,
     project3d: netProject3D,
-    debug: function () { return { raf: netRAF, w: netSize.w, h: netSize.h, nodes: netNodes.length, screen: netScreen.length, mode: netMode, full: netFullMode, points: netScreen.slice(0, 6), point: function (id) { for (var i = 0; i < netScreen.length; i++) if (netScreen[i].id === id) return netScreen[i]; return null; } }; },
+    debug: function () { return { selected:netSelected, raf: netRAF, w: netSize.w, h: netSize.h, nodes: netNodes.length, screen: netScreen.length, mode: netMode, full: netFullMode, points: netScreen.slice(0, 6), point: function (id) { for (var i = 0; i < netScreen.length; i++) if (netScreen[i].id === id) return netScreen[i]; return null; } }; },
     paint: function () { netAnimStart = performance.now() - 800; netDraw(); }
   };

@@ -492,6 +492,20 @@
       "title": "线程池与并发工具",
       "front": "为什么不要疯狂 new Thread？现成工具有哪些？",
       "back": "线程有创建销毁成本——用**线程池**复用并控制并发上限。高层工具还有 **BlockingQueue**、原子变量、以及 java.util.concurrent 一族。\n~~~java\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\n\nExecutorService pool = Executors.newFixedThreadPool(2);\npool.submit(() -> System.out.println(\"任务甲\"));\npool.submit(() -> System.out.println(\"任务乙\"));\npool.shutdown();                 // 不再收新任务，已收的跑完\n~~~\n要点：生产代码用线程池与并发容器，少裸起线程。陷阱：用完不 shutdown 可能阻止进程退出；无界队列可能把内存吃穿。"
+    },
+    {
+      "id": "jv5a",
+      "cat": "thr",
+      "title": "可见性与复合更新",
+      "front": "volatile 修饰的共享计数器为什么仍可能丢失递增？",
+      "back": "一次递增包括读取、计算和写回。两个线程可以读到相同旧值，然后分别写入相同的新值。volatile 提供可见性和顺序保证，不能把这三步变成一个不可分割的操作。\n单个计数可用原子递增。跨多个字段维护约束时，需要让相关读写共同遵循同一同步策略。"
+    },
+    {
+      "id": "jv5b",
+      "cat": "thr",
+      "title": "等待条件的重新检查",
+      "front": "线程在 wait 返回后为什么还要循环检查共享条件？",
+      "back": "返回可能源于虚假唤醒，或条件在被通知后又被其他线程改变。收到通知并不等于获得所需资源。\n持有同一监视器检查条件，条件不满足时继续等待。返回并重新取得锁后再次检查，满足时才执行依赖该条件的操作。"
     }
   ],
   "META": {
@@ -766,6 +780,14 @@
     "hf68": [
       4,
       "线程池"
+    ],
+    "jv5a": [
+      3,
+      "可见性与复合更新"
+    ],
+    "jv5b": [
+      3,
+      "等待条件的重新检查"
     ]
   },
   "HELP": [
@@ -1177,6 +1199,10 @@
       {
         "to": "hf64",
         "tag": "应用"
+      },
+      {
+        "to": "jv5a",
+        "tag": "对比"
       }
     ],
     "hf16": [
@@ -1211,6 +1237,26 @@
       {
         "to": "hf06",
         "tag": "应用"
+      }
+    ],
+    "jv5a": [
+      {
+        "to": "hf64",
+        "tag": "前置"
+      },
+      {
+        "to": "hf66",
+        "tag": "对比"
+      }
+    ],
+    "jv5b": [
+      {
+        "to": "hf67",
+        "tag": "前置"
+      },
+      {
+        "to": "hf66",
+        "tag": "方法"
       }
     ]
   },

@@ -167,7 +167,7 @@ test('T181 试点 24 张：id/cat 不变、正面不泄漏结论、四分区已�
     assert.notEqual(c.title, c.front, id + ' title 与 front 重复');
     assert.ok(!/条件：|触发：|易混：|边界：/.test(c.back), id + ' 四分区已清除');
   }
-  assert.equal(DATA.length, 488, 'math3 卡片总数与当前基线一致');
+  assert.equal(DATA.length, JSON.parse(read('content/subjects/math3.json')).DATA.length, '数三卡片与内容源一致');
   // 反证：全库仍有非试点卡命中 cueLeak，说明判据不是恒真的空守卫
   const hits = DATA.filter((c) => cueLeak(c.front, c.back)).length;
   assert.ok(hits > 0, '判据应能判红其他卡，不能是恒 true/false 的空守卫');
@@ -256,11 +256,11 @@ test('T187 错题页接线：二元判定、两阶段重做、关联卡自选、
 });
 
 test('T195 全库数据与五科程序卡：卡片数、ctype 与内容卫生', () => {
-  for (const [sid, n] of Object.entries({ math3: 488, econ: 422, stats: 348 })) {
+  for (const sid of ['math3','econ','stats']) {
     const sb = { window: { SUBJECTS: {} }, String, Math, console, Date, Number, Object, Array };
     vm.createContext(sb);
     vm.runInContext(read('data/' + sid + '.js'), sb);
-    assert.equal(sb.window.SUBJECTS[sid].DATA.length, n, sid + ' 卡片数不变');
+    assert.deepEqual(Array.from(sb.window.SUBJECTS[sid].DATA,c=>c.id), JSON.parse(read('content/subjects/'+sid+'.json')).DATA.map(c=>c.id), sid+' 卡片标识与源一致');
   }
   const prog = {
     corp: ['prg01', 'prg02'], inv: ['prg03', 'prg04'], mon: ['prg05', 'prg06'],
@@ -537,7 +537,7 @@ test('R6 接线反证：建构会话与提取会话并列，不共用队列状�
   const block = browse.slice(begin, end);
   assert.ok(block.includes('constructSeedIds()') && block.includes('prereqOrder('),
     '前置集按 REL 前置拓扑排序');
-  assert.ok(block.includes('constructStartCats(subj)'), '前置集取该科起步章（建构环自带边界）');
+  assert.ok(block.includes('constructStartCats(subj)'), '推荐起步章排在全科目录之前');
   assert.ok(block.includes('constructEnsure(') && block.includes('constructSave('),
     '建构会话自建独立状态');
   assert.ok(!/\bdeck\s*=|\bpos\s*=|\bfrontier\s*=/m.test(block.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n')),
@@ -561,7 +561,7 @@ test('R6 源码级反证：建构状态不进云同步载荷，毕业迁移不�
   assert.ok(actions.includes("constructModeFor(currentSubjectId) === 'construct') return;"),
     '建构模式下不接管提取会话的键盘评分');
   const settings = read('src/settings.mjs');
-  assert.ok(settings.includes("'data-action', 'cmode'") && settings.includes('constructRead()'),
+  assert.ok(settings.includes("'data-action', 'cmode'") && settings.includes('constructPreview()'),
     '设置页提供科目级学习路径开关');
   const css = read('style.css');
   assert.ok(css.includes('.construct-phase-badge') && css.includes('.construct-progress'),

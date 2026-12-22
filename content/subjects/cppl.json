@@ -550,6 +550,20 @@
       "title": "现代 C++ 实战清单",
       "front": "日常写代码，哪些习惯应从第一天养成？",
       "back": "清单：① 变量初始化、默认 const；② 用 string/vector/map，少用裸数组；③ 用 nullptr；④ 用 auto 简化冗长类型；⑤ 资源进智能指针/容器成员（零法则）；⑥ 范围 for + lambda 表达意图；⑦ 编译开 -Wall，进动态内存就开 AddressSanitizer。\n~~~cpp\n#include <iostream>\n#include <memory>\n#include <string>\n#include <vector>\n\nint main()\n{\n    auto names = std::vector<std::string>{\"Ada\", \"Bob\"};\n    auto owner = std::make_unique<std::string>(\"data\");\n    for (const auto &n : names) {\n        std::cout << n << \" \";\n    }\n    std::cout << *owner << std::endl;\n    return 0;\n}\n~~~\n要点：先正确再快；可读性优先于炫技。陷阱：不要为了「新语法而新语法」——每个特性都要有真实收益。"
+    },
+    {
+      "id": "cpp5a",
+      "cat": "seq",
+      "title": "向量扩容与迭代器失效",
+      "front": "vector 调用 reserve 之后，原先保存的引用与迭代器是否仍然有效？",
+      "back": "请求容量超过原容量并成功重分配时，原元素引用、指针和迭代器全部失效，包括旧的尾后迭代器。未发生重分配时，reserve 本身不使它们失效。\n容量增加不会创建新元素。后续插入即使没有重新分配，也要另查插入位置引起的失效规则。"
+    },
+    {
+      "id": "cpp5b",
+      "cat": "mem",
+      "title": "弱引用的安全提升",
+      "front": "访问 weak_ptr 指向的对象时，为什么要先取得 lock 返回值？",
+      "back": "单独检查 expired 后，最后一个强引用可能在实际访问前释放。lock 尝试取得共享所有权，成功时返回持有对象的 shared_ptr，失败返回空指针对象。\n检查并保留这一次提升的结果，直到访问结束。对象存活不代表对象内部成员可以无同步并发修改。"
     }
   ],
   "META": {
@@ -856,6 +870,14 @@
     "pr76": [
       3,
       "实战清单"
+    ],
+    "cpp5a": [
+      3,
+      "向量扩容与迭代器失效"
+    ],
+    "cpp5b": [
+      3,
+      "弱引用的安全提升"
     ]
   },
   "HELP": [
@@ -1161,6 +1183,10 @@
       {
         "to": "pr63",
         "tag": "同类"
+      },
+      {
+        "to": "cpp5a",
+        "tag": "对比"
       }
     ],
     "pr25": [
@@ -1345,6 +1371,26 @@
       {
         "to": "pr71",
         "tag": "方法"
+      }
+    ],
+    "cpp5a": [
+      {
+        "to": "pr23",
+        "tag": "前置"
+      },
+      {
+        "to": "pr22",
+        "tag": "对比"
+      }
+    ],
+    "cpp5b": [
+      {
+        "to": "pr56",
+        "tag": "前置"
+      },
+      {
+        "to": "pr55",
+        "tag": "前置"
       }
     ]
   },

@@ -7,7 +7,7 @@ import {
   CONSTRUCT_KEY, INDEPENDENT_TARGET, FAIL_LIMIT, PHASE_LABELS, STAGE_KEYS,
   constructStateEmpty, subjectState, updateSubject, newCardRec, cardRec, updateCard,
   cardDone, modeOf, constructModeOn, setMode, ensureSession, diagnoseCard,
-  advanceCard, advanceSession, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
+  advanceCard, advanceSession, focusChapter, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
   workedSteps, explainStep, completeStep, discriminateStep, independentStep, constructStep
 } from '../src/construct.mjs';
 
@@ -93,12 +93,12 @@ test('R6：前置诊断不跳过任何建构阶段，「能说清」的卡轮到
 });
 
 // ---------------- 六阶段内容：全部由 front / back 句读 + 邻居 title 派生 ----------------
-test('R6：工作样例按 back 句读拆步，每步写明为什么，正文全来自卡片自身', () => {
+test('R6：补全按 back 句读拆步，不拼接通用理由，正文全来自卡片自身', () => {
   const steps = workedSteps(CARD, CARD);
   assert.deepEqual(steps.map((x) => x.label), ['结论', '条件', '边界', '步骤']);
   assert.equal(steps[0].text, '结论：极限等于 1');
   assert.equal(steps[1].text, '条件：必须是 0/0 型未定式');
-  assert.ok(steps.every((x) => x.reason && x.reason.length > 6), '每一步都写明为什么');
+  assert.ok(steps.every(x => !x.reason));
   const thin = workedSteps({ id: 'b', back: '只有结论' }, null);
   assert.equal(thin.length, 1, '只有一句正文时如实只剩一步，不硬凑');
   const empty = workedSteps({ id: 'e', back: '' }, null);
@@ -293,7 +293,7 @@ test('R6 红线（源码级反证）：建构路径只落本地，不进 DB / �
   assert.ok(/constructModeFor\(currentSubjectId\) === 'construct'\) return;/.test(actions),
     '建构模式下键盘 1-4 / H / Space / 方向键不接管');
   const settings = read('src/settings.mjs');
-  assert.ok(/constructRead\(\)/.test(settings) && /data-action', 'cmode'/.test(settings), '设置页提供科目级开关');
+  assert.ok(/constructPreview\(\)/.test(settings) && /data-action', 'cmode'/.test(settings), '设置页提供科目级开关');
   assert.ok(/graduateEligible\(cst, sid\)/.test(settings), '毕业按钮由资格判定门控');
   const build = read('tools/build.mjs');
   assert.ok(/'construct\.mjs'/.test(build), '新模块已登记构建顺序');
@@ -395,4 +395,19 @@ test('建构路线只走队内未完成前置，显式调整只移动一张且�
   const done = {done:Object.fromEntries(STAGE_KEYS.map(k=>[k,true])),streak:INDEPENDENT_TARGET};
   assert.equal(constructRoute({...sub,cards:{...sub.cards,b:done}},'a',rel).first,'c');
   assert.equal(constructRoute(sub,'a',{a:[pre('b')],b:[pre('a')]}),null);
+});
+
+test('全科扩容保留旧阶段，选章只改变顺序，毕业必须覆盖新章',()=>{
+  let st=ensureSession(constructStateEmpty(),'s',['a','b'],1);
+  st=updateCard(st,'s','b',{phase:3});
+  st=ensureSession(st,'s',['a','b','c','d'],2);
+  const cats=new Map([['a','x'],['b','x'],['c','y'],['d','y']]);
+  const next=focusChapter(st,'s','y',cats);
+  assert.deepEqual(subjectState(next,'s').queue,['c','d','a','b']);
+  assert.equal(cardRec(next,'s','b').phase,3);
+  assert.deepEqual(subjectState(st,'s').queue,['a','b','c','d']);
+  assert.equal(focusChapter(next,'s','absent',cats),next);
+  const done={done:Object.fromEntries(STAGE_KEYS.map(k=>[k,true])),streak:INDEPENDENT_TARGET};
+  const incomplete=updateSubject(next,'s',{queue:[],cards:{a:done,b:done}});
+  assert.equal(graduateEligible(incomplete,'s'),false);
 });

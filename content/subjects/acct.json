@@ -389,6 +389,20 @@
       "front": "试算表不平衡时，如何定位并更正错账？",
       "back": "先复核试算表合计与过账抄录，再用差额特征缩小范围：差额能被二整除查借贷方向记反，能被九整除查数字颠倒或移位。定位后按错误所处阶段选划线更正、红字冲销或补充登记，更正后重编试算表验证。",
       "ctype": "procedure"
+    },
+    {
+      "id": "ac5a",
+      "cat": "rev",
+      "title": "合同资产转为应收款的时点",
+      "front": "已经确认收入但还需完成另一项履约义务才能收款，权利如何列报？",
+      "back": "在适用履约义务模型时，已转让商品对应的对价权利若还取决于时间流逝以外的条件，列为合同资产。\n条件解除、仅需等待约定付款日时转为应收款。权利重分类本身不会再次产生同一笔收入。"
+    },
+    {
+      "id": "ac5b",
+      "cat": "adj",
+      "title": "期后证据与报告日估计",
+      "front": "期后收到客户破产消息，怎样判断是否需要调整报告日的应收款估计？",
+      "back": "先判断相关财务困难在报告日是否已经存在，再判断批准报出前取得的消息是否为已有状况提供进一步证据。若是，据此更新报告日的减值估计。\n若困难完全源于报告日后新发生的事件，则不据此改变报告日金额，另行判断是否需作重大事项披露。"
     }
   ],
   "META": {
@@ -603,606 +617,27 @@
     "prg10": [
       3,
       "方法·错账更正"
+    ],
+    "ac5a": [
+      3,
+      "合同资产转为应收款的时点"
+    ],
+    "ac5b": [
+      3,
+      "期后证据与报告日估计"
     ]
   },
   "REL": {
-    "ac01": [
-      {
-        "to": "ac02",
-        "tag": "同类",
-        "src": "same-cat:gen:adjacent"
-      }
-    ],
-    "ac02": [
-      {
-        "to": "ac01",
-        "tag": "同类",
-        "src": "same-cat:gen:adjacent"
-      },
-      {
-        "to": "ac03",
-        "tag": "同类",
-        "src": "same-cat:gen:adjacent"
-      }
-    ],
-    "ac03": [
-      {
-        "to": "ac02",
-        "tag": "同类",
-        "src": "same-cat:gen:adjacent"
-      },
-      {
-        "to": "ac04",
-        "tag": "同类",
-        "src": "same-cat:gen:adjacent"
-      }
-    ],
-    "ac04": [
-      {
-        "to": "ac03",
-        "tag": "同类",
-        "src": "same-cat:gen:adjacent"
-      }
-    ],
-    "ac05": [
-      {
-        "to": "ac06",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      }
-    ],
-    "ac06": [
-      {
-        "to": "ac05",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      },
-      {
-        "to": "ac07",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      }
-    ],
-    "ac07": [
-      {
-        "to": "ac06",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      },
-      {
-        "to": "ac08",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      }
-    ],
-    "ac08": [
-      {
-        "to": "ac07",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      },
-      {
-        "to": "ac09",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      }
-    ],
-    "ac09": [
-      {
-        "to": "ac08",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      },
-      {
-        "to": "ac10",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      }
-    ],
-    "ac10": [
-      {
-        "to": "ac09",
-        "tag": "同类",
-        "src": "same-cat:dbl:adjacent"
-      }
-    ],
-    "ac11": [
-      {
-        "to": "ac12",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      }
-    ],
-    "ac12": [
-      {
-        "to": "ac11",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      },
-      {
-        "to": "ac13",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      }
-    ],
-    "ac13": [
-      {
-        "to": "ac12",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      },
-      {
-        "to": "ac14",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      }
-    ],
-    "ac14": [
-      {
-        "to": "ac13",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      },
-      {
-        "to": "ac15",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      }
-    ],
-    "ac15": [
-      {
-        "to": "ac14",
-        "tag": "同类",
-        "src": "same-cat:cyc:adjacent"
-      }
-    ],
-    "ca01": [
-      {
-        "to": "ca02",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      }
-    ],
-    "ca02": [
-      {
-        "to": "ca01",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca03",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca04",
-        "tag": "同类",
-        "src": "title-substr:应收账"
-      }
-    ],
-    "ca03": [
-      {
-        "to": "ca02",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca04",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      }
-    ],
-    "ca04": [
-      {
-        "to": "ca03",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca05",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca02",
-        "tag": "同类",
-        "src": "title-substr:应收账"
-      }
-    ],
-    "ca05": [
-      {
-        "to": "ca04",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca06",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "nc01",
-        "tag": "同类",
-        "src": "title-substr:的确认"
-      },
-      {
-        "to": "nc05",
-        "tag": "同类",
-        "src": "title-substr:的确认"
-      }
-    ],
-    "ca06": [
-      {
-        "to": "ca05",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca07",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      }
-    ],
-    "ca07": [
-      {
-        "to": "ca06",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      },
-      {
-        "to": "ca08",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      }
-    ],
-    "ca08": [
-      {
-        "to": "ca07",
-        "tag": "同类",
-        "src": "same-cat:ca:adjacent"
-      }
-    ],
-    "nc01": [
-      {
-        "to": "nc02",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "ca05",
-        "tag": "同类",
-        "src": "title-substr:的确认"
-      },
-      {
-        "to": "nc03",
-        "tag": "同类",
-        "src": "title-substr:固定资"
-      },
-      {
-        "to": "nc04",
-        "tag": "同类",
-        "src": "title-substr:固定资"
-      },
-      {
-        "to": "nc05",
-        "tag": "同类",
-        "src": "title-substr:资产的"
-      }
-    ],
-    "nc02": [
-      {
-        "to": "nc01",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc03",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      }
-    ],
-    "nc03": [
-      {
-        "to": "nc02",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc04",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc01",
-        "tag": "同类",
-        "src": "title-substr:固定资"
-      }
-    ],
-    "nc04": [
-      {
-        "to": "nc03",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc05",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc01",
-        "tag": "同类",
-        "src": "title-substr:固定资"
-      }
-    ],
-    "nc05": [
-      {
-        "to": "nc04",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc06",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "ca05",
-        "tag": "同类",
-        "src": "title-substr:的确认"
-      },
-      {
-        "to": "nc01",
-        "tag": "同类",
-        "src": "title-substr:资产的"
-      }
-    ],
-    "nc06": [
-      {
-        "to": "nc05",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      },
-      {
-        "to": "nc07",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      }
-    ],
-    "nc07": [
-      {
-        "to": "nc06",
-        "tag": "同类",
-        "src": "same-cat:nca:adjacent"
-      }
-    ],
-    "li01": [
-      {
-        "to": "li02",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      }
-    ],
-    "li02": [
-      {
-        "to": "li01",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      },
-      {
-        "to": "li03",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      }
-    ],
-    "li03": [
-      {
-        "to": "li02",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      },
-      {
-        "to": "li04",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      }
-    ],
-    "li04": [
-      {
-        "to": "li03",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      },
-      {
-        "to": "li05",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      }
-    ],
-    "li05": [
-      {
-        "to": "li04",
-        "tag": "同类",
-        "src": "same-cat:lia:adjacent"
-      }
-    ],
-    "eq01": [
-      {
-        "to": "eq02",
-        "tag": "同类",
-        "src": "same-cat:eq:adjacent"
-      }
-    ],
-    "eq02": [
-      {
-        "to": "eq01",
-        "tag": "同类",
-        "src": "same-cat:eq:adjacent"
-      },
-      {
-        "to": "eq03",
-        "tag": "同类",
-        "src": "same-cat:eq:adjacent"
-      }
-    ],
-    "eq03": [
-      {
-        "to": "eq02",
-        "tag": "同类",
-        "src": "same-cat:eq:adjacent"
-      },
-      {
-        "to": "eq04",
-        "tag": "同类",
-        "src": "same-cat:eq:adjacent"
-      }
-    ],
-    "eq04": [
-      {
-        "to": "eq03",
-        "tag": "同类",
-        "src": "same-cat:eq:adjacent"
-      }
-    ],
-    "re01": [
-      {
-        "to": "re02",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      }
-    ],
-    "re02": [
-      {
-        "to": "re01",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      },
-      {
-        "to": "re03",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      }
-    ],
-    "re03": [
-      {
-        "to": "re02",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      },
-      {
-        "to": "re04",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      }
-    ],
-    "re04": [
-      {
-        "to": "re03",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      },
-      {
-        "to": "re05",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      }
-    ],
-    "re05": [
-      {
-        "to": "re04",
-        "tag": "同类",
-        "src": "same-cat:rev:adjacent"
-      }
-    ],
-    "rp01": [
-      {
-        "to": "rp02",
-        "tag": "同类",
-        "src": "same-cat:rpt:adjacent"
-      },
-      {
-        "to": "rp03",
-        "tag": "同类",
-        "src": "title-substr:表的编"
-      },
-      {
-        "to": "ad02",
-        "tag": "同类",
-        "src": "title-substr:资产负"
-      }
-    ],
-    "rp02": [
-      {
-        "to": "rp01",
-        "tag": "同类",
-        "src": "same-cat:rpt:adjacent"
-      },
-      {
-        "to": "rp03",
-        "tag": "同类",
-        "src": "same-cat:rpt:adjacent"
-      }
-    ],
-    "rp03": [
-      {
-        "to": "rp02",
-        "tag": "同类",
-        "src": "same-cat:rpt:adjacent"
-      },
-      {
-        "to": "rp04",
-        "tag": "同类",
-        "src": "same-cat:rpt:adjacent"
-      },
-      {
-        "to": "rp01",
-        "tag": "同类",
-        "src": "title-substr:表的编"
-      }
-    ],
-    "rp04": [
-      {
-        "to": "rp03",
-        "tag": "同类",
-        "src": "same-cat:rpt:adjacent"
-      }
-    ],
-    "ad01": [
-      {
-        "to": "ad02",
-        "tag": "同类",
-        "src": "same-cat:adj:adjacent"
-      }
-    ],
-    "ad02": [
-      {
-        "to": "ad01",
-        "tag": "同类",
-        "src": "same-cat:adj:adjacent"
-      },
-      {
-        "to": "ad03",
-        "tag": "同类",
-        "src": "same-cat:adj:adjacent"
-      },
-      {
-        "to": "rp01",
-        "tag": "同类",
-        "src": "title-substr:资产负"
-      }
-    ],
-    "ad03": [
-      {
-        "to": "ad02",
-        "tag": "同类",
-        "src": "same-cat:adj:adjacent"
-      }
-    ],
     "prg09": [
       {
         "to": "ac11",
         "tag": "方法",
         "src": "manual:流程调用的会计核对或报表分析方法"
+      },
+      {
+        "to": "ac11",
+        "tag": "前置",
+        "src": "manual:前置·会计循环的步骤概览"
       }
     ],
     "prg10": [
@@ -1215,6 +650,457 @@
         "to": "ac13",
         "tag": "方法",
         "src": "manual:流程调用的会计核对或报表分析方法"
+      },
+      {
+        "to": "ac07",
+        "tag": "前置",
+        "src": "manual:前置·试算平衡"
+      }
+    ],
+    "ac5a": [
+      {
+        "to": "re03",
+        "tag": "前置",
+        "src": "manual:前置·合同资产与合同负债"
+      },
+      {
+        "to": "re01",
+        "tag": "应用",
+        "src": "manual:应用·收入确认的五步法"
+      }
+    ],
+    "ac5b": [
+      {
+        "to": "ad02",
+        "tag": "前置",
+        "src": "manual:前置·资产负债表日后事项"
+      },
+      {
+        "to": "ca04",
+        "tag": "应用",
+        "src": "manual:应用·应收账款的入账价值"
+      }
+    ],
+    "ac05": [
+      {
+        "to": "ac04",
+        "tag": "前置",
+        "src": "manual:前置·会计要素与会计恒等式"
+      }
+    ],
+    "ac07": [
+      {
+        "to": "ac05",
+        "tag": "前置",
+        "src": "manual:前置·借贷记账法的记账规则"
+      },
+      {
+        "to": "ac10",
+        "tag": "应用",
+        "src": "manual:应用·复式记账的理论基础"
+      }
+    ],
+    "ac08": [
+      {
+        "to": "ac05",
+        "tag": "前置",
+        "src": "manual:前置·借贷记账法的记账规则"
+      },
+      {
+        "to": "ac06",
+        "tag": "前置",
+        "src": "manual:前置·会计科目与账户结构"
+      }
+    ],
+    "ac09": [
+      {
+        "to": "ac06",
+        "tag": "前置",
+        "src": "manual:前置·会计科目与账户结构"
+      }
+    ],
+    "ac10": [
+      {
+        "to": "ac05",
+        "tag": "前置",
+        "src": "manual:前置·借贷记账法的记账规则"
+      }
+    ],
+    "ac11": [
+      {
+        "to": "ac08",
+        "tag": "前置",
+        "src": "manual:前置·会计分录的编制"
+      }
+    ],
+    "ac12": [
+      {
+        "to": "ac03",
+        "tag": "前置",
+        "src": "manual:前置·会计基础：权责发生制"
+      },
+      {
+        "to": "ac08",
+        "tag": "前置",
+        "src": "manual:前置·会计分录的编制"
+      },
+      {
+        "to": "ac11",
+        "tag": "应用",
+        "src": "manual:应用·会计循环的步骤概览"
+      }
+    ],
+    "ac13": [
+      {
+        "to": "ac11",
+        "tag": "前置",
+        "src": "manual:前置·会计循环的步骤概览"
+      }
+    ],
+    "ac14": [
+      {
+        "to": "ca01",
+        "tag": "前置",
+        "src": "manual:前置·货币资金与内部控制"
+      },
+      {
+        "to": "ac15",
+        "tag": "应用",
+        "src": "manual:应用·财产清查"
+      }
+    ],
+    "ca04": [
+      {
+        "to": "ca03",
+        "tag": "前置",
+        "src": "manual:前置·应收账款预期信用损失与坏账准备"
+      }
+    ],
+    "ca06": [
+      {
+        "to": "ca05",
+        "tag": "前置",
+        "src": "manual:前置·存货的确认与初始计量"
+      }
+    ],
+    "ca07": [
+      {
+        "to": "ca05",
+        "tag": "前置",
+        "src": "manual:前置·存货的确认与初始计量"
+      },
+      {
+        "to": "nc06",
+        "tag": "应用",
+        "src": "manual:应用·资产减值的迹象与测试"
+      }
+    ],
+    "ca08": [
+      {
+        "to": "ac15",
+        "tag": "前置",
+        "src": "manual:前置·财产清查"
+      },
+      {
+        "to": "ca05",
+        "tag": "前置",
+        "src": "manual:前置·存货的确认与初始计量"
+      }
+    ],
+    "nc02": [
+      {
+        "to": "nc01",
+        "tag": "前置",
+        "src": "manual:前置·固定资产的确认与初始计量"
+      }
+    ],
+    "nc03": [
+      {
+        "to": "nc01",
+        "tag": "前置",
+        "src": "manual:前置·固定资产的确认与初始计量"
+      }
+    ],
+    "nc04": [
+      {
+        "to": "nc02",
+        "tag": "前置",
+        "src": "manual:前置·折旧方法与利润影响"
+      },
+      {
+        "to": "ac08",
+        "tag": "应用",
+        "src": "manual:应用·会计分录的编制"
+      }
+    ],
+    "li02": [
+      {
+        "to": "li01",
+        "tag": "前置",
+        "src": "manual:前置·流动负债概览"
+      }
+    ],
+    "eq02": [
+      {
+        "to": "re05",
+        "tag": "前置",
+        "src": "manual:前置·利润的构成：三层次"
+      },
+      {
+        "to": "eq01",
+        "tag": "对比",
+        "src": "manual:对比·实收资本与资本公积"
+      }
+    ],
+    "eq04": [
+      {
+        "to": "eq01",
+        "tag": "前置",
+        "src": "manual:前置·实收资本与资本公积"
+      }
+    ],
+    "re02": [
+      {
+        "to": "re01",
+        "tag": "前置",
+        "src": "manual:前置·收入确认的五步法"
+      }
+    ],
+    "re03": [
+      {
+        "to": "re01",
+        "tag": "前置",
+        "src": "manual:前置·收入确认的五步法"
+      }
+    ],
+    "re05": [
+      {
+        "to": "re04",
+        "tag": "前置",
+        "src": "manual:前置·期间费用的构成"
+      }
+    ],
+    "rp01": [
+      {
+        "to": "ac04",
+        "tag": "前置",
+        "src": "manual:前置·会计要素与会计恒等式"
+      },
+      {
+        "to": "rp02",
+        "tag": "对比",
+        "src": "manual:对比·利润表的编制：分析填列"
+      }
+    ],
+    "rp02": [
+      {
+        "to": "re05",
+        "tag": "前置",
+        "src": "manual:前置·利润的构成：三层次"
+      },
+      {
+        "to": "rp01",
+        "tag": "对比",
+        "src": "manual:对比·资产负债表的编制方法"
+      }
+    ],
+    "rp03": [
+      {
+        "to": "ca01",
+        "tag": "前置",
+        "src": "manual:前置·货币资金与内部控制"
+      }
+    ],
+    "ad03": [
+      {
+        "to": "ad01",
+        "tag": "前置",
+        "src": "manual:前置·会计政策变更与会计估计变更"
+      }
+    ],
+    "ac03": [
+      {
+        "to": "ac02",
+        "tag": "应用",
+        "src": "manual:应用·会计信息质量要求"
+      }
+    ],
+    "nc05": [
+      {
+        "to": "ac04",
+        "tag": "应用",
+        "src": "manual:应用·会计要素与会计恒等式"
+      },
+      {
+        "to": "nc01",
+        "tag": "对比",
+        "src": "manual:对比·固定资产的确认与初始计量"
+      }
+    ],
+    "nc07": [
+      {
+        "to": "ac04",
+        "tag": "应用",
+        "src": "manual:应用·会计要素与会计恒等式"
+      }
+    ],
+    "li03": [
+      {
+        "to": "ac08",
+        "tag": "应用",
+        "src": "manual:应用·会计分录的编制"
+      }
+    ],
+    "li04": [
+      {
+        "to": "ac03",
+        "tag": "应用",
+        "src": "manual:应用·会计基础：权责发生制"
+      },
+      {
+        "to": "li01",
+        "tag": "对比",
+        "src": "manual:对比·流动负债概览"
+      }
+    ],
+    "li05": [
+      {
+        "to": "ac02",
+        "tag": "应用",
+        "src": "manual:应用·会计信息质量要求"
+      }
+    ],
+    "eq03": [
+      {
+        "to": "ac04",
+        "tag": "应用",
+        "src": "manual:应用·会计要素与会计恒等式"
+      }
+    ],
+    "rp04": [
+      {
+        "to": "ac02",
+        "tag": "应用",
+        "src": "manual:应用·会计信息质量要求"
+      }
+    ],
+    "ad02": [
+      {
+        "to": "ac02",
+        "tag": "应用",
+        "src": "manual:应用·会计信息质量要求"
+      }
+    ],
+    "ca02": [
+      {
+        "to": "ca03",
+        "tag": "对比",
+        "src": "manual:对比·应收账款预期信用损失与坏账准备"
+      }
+    ],
+    "ca03": [
+      {
+        "to": "ca02",
+        "tag": "对比",
+        "src": "manual:对比·应收票据与应收账款"
+      }
+    ],
+    "nc01": [
+      {
+        "to": "nc05",
+        "tag": "对比",
+        "src": "manual:对比·无形资产的确认与摊销"
+      }
+    ],
+    "li01": [
+      {
+        "to": "li04",
+        "tag": "对比",
+        "src": "manual:对比·长期借款与借款费用"
+      }
+    ],
+    "eq01": [
+      {
+        "to": "eq02",
+        "tag": "对比",
+        "src": "manual:对比·留存收益：盈余公积与未分配利润"
+      }
+    ],
+    "ac01": [
+      {
+        "to": "ac02",
+        "tag": "延伸",
+        "src": "manual:延伸·会计信息质量要求"
+      }
+    ],
+    "ac02": [
+      {
+        "to": "ac01",
+        "tag": "应用",
+        "src": "manual:应用·会计的定义与基本职能"
+      }
+    ],
+    "ac04": [
+      {
+        "to": "rp01",
+        "tag": "延伸",
+        "src": "manual:延伸·资产负债表的编制方法"
+      }
+    ],
+    "ac06": [
+      {
+        "to": "ac09",
+        "tag": "延伸",
+        "src": "manual:延伸·总账与明细账的平行登记"
+      }
+    ],
+    "ac15": [
+      {
+        "to": "ca08",
+        "tag": "延伸",
+        "src": "manual:延伸·存货盘盈盘亏的处理"
+      }
+    ],
+    "ca01": [
+      {
+        "to": "ac14",
+        "tag": "延伸",
+        "src": "manual:延伸·银行存款余额调节表"
+      }
+    ],
+    "ca05": [
+      {
+        "to": "ca06",
+        "tag": "延伸",
+        "src": "manual:延伸·发出存货的计价方法"
+      }
+    ],
+    "nc06": [
+      {
+        "to": "ca07",
+        "tag": "延伸",
+        "src": "manual:延伸·期末存货：成本与可变现净值孰低"
+      }
+    ],
+    "re01": [
+      {
+        "to": "re03",
+        "tag": "延伸",
+        "src": "manual:延伸·合同资产与合同负债"
+      }
+    ],
+    "re04": [
+      {
+        "to": "re05",
+        "tag": "延伸",
+        "src": "manual:延伸·利润的构成：三层次"
+      }
+    ],
+    "ad01": [
+      {
+        "to": "ad03",
+        "tag": "延伸",
+        "src": "manual:延伸·前期差错更正"
       }
     ]
   },

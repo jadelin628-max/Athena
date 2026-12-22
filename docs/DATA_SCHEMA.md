@@ -69,7 +69,8 @@
 | `MNEM` | 否 | `{ [id]: string }` | 记忆口诀 |
 | `HELP` | 否 | `{ id, title, body }[]` | 帮助栏文章（**不**进学习队列） |
 | `SENTENCES` | 否 | 语言每日一句 | 仅 lang 科 |
-| `BEGINNER` | 否 | string[] | 建构环起步章（catKey）；缺省取 `ORDER` 前两章 |
+| `GUIDED` | 否 | object | 以有效卡 id 为键。每项含自我解释问题 ask、核对依据 check 和推演 steps（按顺序排列的标题与正文二元组）。用户修改题面或答案后回退原文研读。 |
+| `BEGINNER` | 否 | string[] | 建构优先章（catKey），其余章节依然入队；缺省取 `ORDER` 前两章 |
 | `SOURCE_NOTICE` | 否 | string | 学科中特定内容的署名、许可与来源索引说明；不参与调度 |
 
 `check_data` 强制：`META` 覆盖每张 `DATA` 卡；`REL`/`EXAMPLE`/`PITFALL`/`MNEM` 的 key 与 `to` 必须存在；`cat` 必须在 `CATS`。

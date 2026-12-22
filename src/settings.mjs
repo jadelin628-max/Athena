@@ -299,7 +299,7 @@
       const sid = currentSubjectId;
       const pathBox = el('div', 'path-config');
       pathBox.setAttribute('id', 'learning-path-config');
-      const cst = constructRead();
+      const cst = constructPreview();
       const isConstruct = modeOf(cst, sid) === 'construct';
       const prog = progressOf(cst, sid);
       const row = el('div', 'setting-row');
@@ -324,9 +324,7 @@
           g.setAttribute('data-action', 'cgraduate');
           extra.appendChild(g);
         } else {
-          extra.appendChild(el('span', 'muted',
-            '毕业条件：起步章全部走完五个阶段、每张卡连续 ' + INDEPENDENT_TARGET +
-            ' 次不靠提示独立成功；达标后由你显式确认才切换，随时可以切回。建构成功不换算成掌握度。'));
+          extra.appendChild(contextHelp('help-path'));
         }
         const reset = el('button', 'btn small', '重置建构进度');
         reset.setAttribute('data-action', 'creset');

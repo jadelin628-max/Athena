@@ -159,6 +159,10 @@ async function main(){
       }
       ok(await cdp.evalExpr("document.querySelector('.exam-select').selectedIndex===1&&!document.querySelector('.exam-draft').value&&!document.querySelector('.exam-reference')"),sid+' 切章清空答案与自评');
     }
+    if (['interview','xingce','shenlun'].includes(sid)) {
+      await click('#subnav [data-arg="bank"]');
+      ok(await cdp.evalExpr("document.querySelectorAll('.external-papers a[rel~=noopener]').length>=2 && !!document.querySelector('.external-papers .chapter-exam') && !document.querySelector('.bank-item-main')"),sid+' 回忆资料与本地考核分离');
+    }
     if(manifest.banks.includes(sid)) {
       await click('#subnav [data-arg="bank"]');
       await poll("!!document.querySelector('.bank-item-main')");

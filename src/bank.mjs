@@ -20,6 +20,7 @@
 
 var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
+  macro: { label: '宏观经济学', short: '宏观', subject: 'macro' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
   dsa: { label: '数据结构与算法', short: '算法', subject: 'dsa' },
   games: { label: '博弈论', short: '博弈论', subject: 'games' },
@@ -902,7 +903,22 @@ function renderBank() {
   }
   // 学科范围恒等于全局学科选择器：三科外不出筛选区，也不残留上一科的题目
   if (!sid) {
-    app.appendChild(bankSubjectEmpty());
+    const guide=window.ATHENA_GUIDES?.subjects?.[currentSubjectId];
+    if (guide?.papers?.length) {
+      const links=el('section','bank-view external-papers');
+      links.append(el('h2','workspace-title','历年回忆资料'),el('small','muted','非官方整理 · 联网阅读'));
+      for (const paper of guide.papers) {
+        if (!paper.url.startsWith('https://')) continue;
+        const link=el('a','subject-guide-resource',paper.title+' ↗');
+        link.href=paper.url;
+        link.target='_blank';
+        link.rel='noopener noreferrer';
+        links.append(link);
+      }
+      const practice=chapterAssessment(BASE_SUBJ);
+      if (practice) links.append(practice);
+      app.append(links);
+    } else app.appendChild(bankSubjectEmpty());
     return app;
   }
   var q = bankOpen ? bankQuestionById(bankOpen) : null;

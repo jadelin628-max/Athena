@@ -1151,3 +1151,7 @@ html[data-ui="linear"] .stats-view { gap:0; }
   .plan-bar { gap:5px; }
   .plan-bar button { padding-inline:8px; }
 }
+
+.external-papers { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.external-papers > a.subject-guide-resource { display:flex; align-items:center; margin:0; padding:12px 14px; min-height:46px; border:1px solid var(--border); border-radius:10px; background:var(--surface-panel); font-size:14px; color:var(--accent); }
+.external-papers > a:hover { border-color:currentColor; }

@@ -134,8 +134,11 @@ async function main(){
   ok(await cdp.evalExpr("[...document.querySelectorAll('.wrong-link-chips button')].some(b=>b.textContent.includes('凹凸性、拐点与渐近线'))"),'错题重做优先给出源题知识点供选择');
   await click('[data-shell="act"]');await clickText('＋ 新链');await clickText('创建主链');
   ok(await cdp.evalExpr("document.querySelector('.focus-chain-chips .active')?.textContent.includes('主链')"),'创建主链后自动选中新链');
-  await click('[data-shell="settings"]');await clickText('初学建构');await click('[data-shell="cards"]');
-  ok(await cdp.evalExpr("!!document.querySelector('.construct-card-title[data-tex]')"),'建构标题通过公式渲染器输出');
+  await click('[data-shell="settings"]');
+  ok(await cdp.evalExpr("!document.querySelector('.construct-mode-seg')"),'没有重复的学习模式开关');
+  await click('[data-shell="cards"]');
+  await click('[data-action="nav"][data-arg="learn"]');
+  ok(await cdp.evalExpr("!!document.querySelector('.knowledge-card-view .front[data-tex]')"),'统一学习题面通过公式渲染器输出');
   await click('[data-shell="principle"]');
   ok(await cdp.evalExpr("![...document.querySelectorAll('.kb-item')].some(b=>b.textContent==='学习会话：三条队列怎么合成一条')"),'原理页不再混入应用使用说明');
   await click('[data-shell="appHelp"]');

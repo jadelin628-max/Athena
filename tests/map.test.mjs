@@ -58,6 +58,6 @@ test('功能与依据映射覆盖当前学习流程', () => {
   const entry = help.topics.find(e => e.id === 'product-map');
   assert.ok(entry);
   const text = JSON.stringify(entry);
-  for (const term of ['不给线索、开放式主动回忆', '知识卡闭环', '建构与提取分流', '卡面标签可定制', '两次判断与错因定向补卡']) assert.ok(text.includes(term), term);
+  for (const term of ['不给线索、开放式主动回忆', '知识卡闭环', '首次研读与独立回忆', '卡面标签可定制', '两次判断与错因定向补卡']) assert.ok(text.includes(term), term);
   assert.ok(!text.includes('提示后才给选项'));
 });

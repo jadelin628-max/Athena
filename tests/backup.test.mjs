@@ -203,3 +203,11 @@ test('已完成恢复仅清理遗留标记，不重复回退', async () => {
   assert.equal((await recoverDeviceBackup(f.storage, f.mirror, ids)).recovered, false);
   assert.equal(f.storage.getItem(DEVICE_BACKUP_PROGRESS_KEY), null);
 });
+
+test('跨科计划和未评分研读记录可随设备备份往返',()=>{
+  const storage={athena_courses_v1:json(ids),athena_rotate_v1:'true',athena_read_v1_math3:json({lim01:{at:10,gap:1}})};
+  const data={format:'athena-device-backup',version:1,exportedAt:1,storage};
+  assert.deepEqual(planDeviceBackup(data,ids,'math3').entries,storage);
+  storage.athena_read_v1_math3='{"lim01":null}';
+  assert.throws(()=>planDeviceBackup(data,ids,'math3'),/研读记录/);
+});

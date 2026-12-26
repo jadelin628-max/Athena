@@ -7,13 +7,13 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
   'formula_app_subject', 'ms3_formula_theme', 'athena_global_prefs_v1', 'athena_appearance_v1',
   'athena_act_v1', 'athena_habit_groups_v1', 'athena_habit_state_v1', 'athena_act_cfg_v1',
   'athena_focus_v1', 'athena_focus_reminder_ui_v1', 'athena_mile_v1',
-  'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
+  'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
   'athena_wrong_cause_v1', 'athena_view_state_v1', 'athena_pilot_signals_v1'
 ];
 
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
-  return [sid + '_formula_srs_v1', sid + '_formula_session_v2',
+  return ['athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
     'athena_quiz_session_v1:' + sid + ':cards', 'athena_quiz_session_v1:' + sid + ':wrong'];
 }
 function deviceBackupKeys(subjectIds) {
@@ -36,7 +36,11 @@ function backupEntry(key, raw, subjectIds) {
   }
   let value;
   try { value = JSON.parse(raw); } catch (e) { throw new Error('备份中的数据项不是有效 JSON'); }
+  if (key==='athena_rotate_v1' && typeof value==='boolean') return JSON.stringify(value);
+  if (key==='athena_courses_v1' && Array.isArray(value) && value.every(id=>subjectIds.includes(id))) return JSON.stringify(value);
+  if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
+  if (key.startsWith('athena_read_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.at)||!Number.isInteger(v?.gap)||v.gap<0)) throw new Error('研读记录格式不正确');
   if (backupDbKey(key)) {
     if (!backupObject(value.cards) || (value.schemaVersion != null && value.schemaVersion !== 1)) throw new Error('学习库格式或版本不受支持');
     for (const name of ['settings', 'log', 'wrongs', 'custom', 'cardOverrides', 'customRel', 'bankNotes']) {

@@ -465,10 +465,7 @@ test('T196 第 4 条源码级反证：线索与候选项框架已删除，答案
   '答案区不得再按模块分块、不得再有模块编辑器');
   assert.ok(browse.includes('renderTex(frontBox, q.prompt)'), '卡面题面由提问引擎的 prompt 渲染');
   assert.ok(browse.includes('function revealCurrent()'), '显示答案仍是即时 DOM 操作，不重绘');
-  assert.ok(browse.includes("construct-choices' + (cCue ? '' : ' hidden')"),
-    '建构路径的补全 / 辨别仍保留「先独立回想」门槛');
-  assert.ok(actions.includes("case 'ccue'") && browse.includes('function constructCue()'),
-    '门槛按钮必须真的接线到动作分发');
+  assert.ok(browse.includes("introduceCard(id, wrap)") && !actions.includes("case 'ccue'"));
 });
 
 test('T196 公式片段不再被字数硬切出落单的 $，例题题面保持完整', () => {
@@ -529,22 +526,10 @@ test('T189 源码级反证：错题评分写队列后，学习页会重读并同
     '徽标要同时给出总张数与剩余张数（T244 起不再报第 N 张）');
 });
 
-test('R6 接线反证：建构会话与提取会话并列，不共用队列状态', () => {
-  const browse = read('src/browse.mjs');
-  const begin = browse.indexOf('// ---------------- R6 / §11.7');
-  const end = browse.indexOf('  function renderLearn() {');
-  assert.ok(begin > 0 && end > begin, '建构会话代码块存在');
-  const block = browse.slice(begin, end);
-  assert.ok(block.includes('constructSeedIds()') && block.includes('prereqOrder('),
-    '前置集按 REL 前置拓扑排序');
-  assert.ok(block.includes('constructStartCats(subj)'), '推荐起步章排在全科目录之前');
-  assert.ok(block.includes('constructEnsure(') && block.includes('constructSave('),
-    '建构会话自建独立状态');
-  assert.ok(!/\bdeck\s*=|\bpos\s*=|\bfrontier\s*=/m.test(block.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n')),
-    '建构会话不得改写提取会话的 deck / pos / frontier');
-  assert.ok(/if \(constructModeFor\(currentSubjectId\) === 'construct'\) \{\s*renderConstruct\(\);\s*return;\s*\}/.test(browse),
-    '学习页按科目模式分流，原会话原样返回');
-  assert.ok(!read('src/construct.mjs').includes('COMPONENTS'), '建构路径不复活旁路表');
+test('研读和独立回忆共用会话', () => {
+  const src = read('src/browse.mjs');
+  assert.ok(src.includes('unifiedOrder(deck.slice(frontier)') && !src.includes('renderConstruct('));
+  assert.ok(!read('src/sync.mjs').includes('athena_read_v1'));
 });
 
 test('R6 源码级反证：建构状态不进云同步载荷，毕业迁移不写 DB', () => {
@@ -557,15 +542,7 @@ test('R6 源码级反证：建构状态不进云同步载荷，毕业迁移不�
   assert.ok(!/DB\.|saveDB|applyRating|markReviewed|bumpCount|stability\s*[:=]/.test(graduateBody),
     '毕业迁移只改本地状态，绝不换算稳定性或写学习库');
   const actions = read('src/actions.mjs');
-  assert.ok(actions.includes("case 'cgraduate'") && actions.includes("case 'cmode'"));
-  assert.ok(actions.includes("constructModeFor(currentSubjectId) === 'construct') return;"),
-    '建构模式下不接管提取会话的键盘评分');
-  const settings = read('src/settings.mjs');
-  assert.ok(settings.includes("'data-action', 'cmode'") && settings.includes('constructPreview()'),
-    '设置页提供科目级学习路径开关');
-  const css = read('style.css');
-  assert.ok(css.includes('.construct-phase-badge') && css.includes('.construct-progress'),
-    '建构阶段与进度在界面有专属样式');
+  assert.ok(!actions.includes("case 'cmode'"));
 });
 
 test('R6 构建登记：新模块进 ORDER 与 STRIP，产物无残留 export', () => {
@@ -574,7 +551,7 @@ test('R6 构建登记：新模块进 ORDER 与 STRIP，产物无残留 export', 
   const strip = build.slice(build.indexOf('export const STRIP'), build.indexOf('];', build.indexOf('export const STRIP')));
   assert.ok(strip.includes("'construct.mjs'"), '含 TESTABLE 导出的模块必须登记 STRIP');
   const app = read('app.js');
-  assert.ok(app.includes('function renderConstruct('), '生成物包含建构会话渲染器');
+  assert.ok(app.includes('function introduceCard('), '生成物包含首次研读处理');
   assert.ok(!/^\s*export\s*\{/m.test(app), '生成物不得残留顶层 export');
 });
 
@@ -686,7 +663,7 @@ test('T190 第 6 条源码级反证：顶栏主题 / 沉浸快捷键与外观页
     '沉浸模式启动时按全局偏好恢复，设置页也读同一份值');
 });
 
-test('T189 第 5 条源码级反证：统计页按学习路径分流，不与提取口径混算', () => {
+test('T189 第 5 条源码级反证：统计页区分研读与评分，不与提取口径混算', () => {
   const stats = read('src/stats.mjs');
   const actions = read('src/actions.mjs');
   const browse = read('src/browse.mjs');
@@ -696,23 +673,8 @@ test('T189 第 5 条源码级反证：统计页按学习路径分流，不与提
   assert.ok(stats.includes('function renderPathOverview()')
     && stats.includes("wrap.appendChild(el('h3', null, '学习路径'))"),
     '统计页顶部有独立的学习路径总览');
-  assert.ok(stats.includes('progressOf(st, sid)')
-    && stats.includes('subjectState(st, sid)'),
-    '按科目读建构状态与阶段进度，不是写死文案');
-  assert.ok(stats.includes('graduateEligible(st, sid)') && stats.includes("contextHelp('help-path')"),
-    '毕业确认和学习路径说明仍可访问');
-  const begin = stats.indexOf('function renderPathOverview()');
-  const end = stats.indexOf('function renderStatistics()');
-  const block = stats.slice(begin, end);
-  assert.ok(!block.includes('path-subject-list') && !block.includes('Object.keys(subjectList())'), '当前科统计不混入其他学科');
-  assert.ok(!/applyRating|saveDB|DB\.cards\s*=|stability\s*=|markReviewed/.test(block),
-    '总览只读状态，绝不写卡片状态或换算稳定性');
-  assert.ok(actions.includes("case 'pathcfg'")
-    && browse.includes('function openPathSettings()')
-    && settings.includes("'learning-path-config'"),
-    '统计页能直达设置里的学习路径开关');
-  assert.ok(css.includes('.path-overview') && css.includes('.path-badge-construct'),
-    '路径总览有专属样式');
+  assert.ok(stats.includes('研读待回忆') && stats.includes("contextHelp('help-path')"));
+  assert.ok(!settings.includes('constructPreview()') && !stats.includes('graduateEligible('));
 });
 
 test('T189 第 6 条源码级反证：重点队列徽标按队列状态显示，不依赖当前卡或是否已评', () => {

@@ -167,3 +167,9 @@
 ## 学科验收
 
 见[统一学科验收规范](ASSESSMENT.md)。章节清单以内容源和覆盖工具为准。
+
+## 金融与公共部门备考
+
+- 宏观经济学按 [MIT 14.02](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/) 和 [OpenStax](https://openstax.org/details/books/principles-macroeconomics-3e) 组织。利率、信用、政策与开放经济按模型假设核对。MIT 课程卷仅作为对应知识点的课程考核。
+- 复试重在现金流估值、组合风险、报表核验与因果答辩。参考 [MIT 金融课](https://ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/pages/exams/) 和 [光华历年细则](https://www.gsm.pku.edu.cn/__local/9/0C/96/057915E45FAA59758ABE272FF1C_7EEBD5B5_159D4.pdf)。面试素材参照 [OPM 结构化访谈](https://www.opm.gov/frequently-asked-questions/assessment-policy-faq/structured-interviews/what-is-a-structured-interview/) 设计自查维度。
+- 地区金融调查与沟通采用[分支机构公开职责](https://huhehaote.pbc.gov.cn/huhehaote/129797/129848/4541094/5482943/5827620/2025090415074812369.pdf)及[统计口径](https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912960.html)。盟市案例和口试任务为原创训练，不计真题。考试范围以当年公告为准。

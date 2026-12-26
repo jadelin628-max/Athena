@@ -293,46 +293,7 @@
     // ═══ 本课设置（仅当前科目）═══
     secTitle('本课设置 · 仅「' + ((subjectList()[currentSubjectId] && subjectList()[currentSubjectId].name) || currentSubjectId) + '」', '只影响当前科目的学习队列与卡面；切换科目后各科各自独立。');
 
-    // R6 / §11.7：科目级「学习路径」开关。建构与提取是两套并列会话，
-    // 只写独立本地键 athena_construct_v1，不进 DB / 云同步载荷；可随时切回、原进度不丢。
-    {
-      const sid = currentSubjectId;
-      const pathBox = el('div', 'path-config');
-      pathBox.setAttribute('id', 'learning-path-config');
-      const cst = constructPreview();
-      const isConstruct = modeOf(cst, sid) === 'construct';
-      const prog = progressOf(cst, sid);
-      const row = el('div', 'setting-row');
-      row.appendChild(el('span', null, '学习路径'));
-      row.appendChild(contextHelp('help-path'));
-      const seg = el('div', 'construct-mode-seg');
-      [['初学建构', 'construct'], ['提取练习', 'retrieval']].forEach(function (pair) {
-        const active = (pair[1] === 'construct') === isConstruct;
-        const b = el('button', 'chip' + (active ? ' active' : ''), pair[0]);
-        b.type = 'button';
-        b.setAttribute('data-action', 'cmode');
-        b.setAttribute('data-arg', pair[1]);
-        seg.appendChild(b);
-      });
-      row.appendChild(seg);
-      pathBox.appendChild(row);
-      if (isConstruct) pathBox.appendChild(el('p', 'muted', '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）'));
-      if (isConstruct) {
-        const extra = el('div', 'construct-settings-extra');
-        if (graduateEligible(cst, sid)) {
-          const g = el('button', 'btn primary', '完成建构，转入提取练习');
-          g.setAttribute('data-action', 'cgraduate');
-          extra.appendChild(g);
-        } else {
-          extra.appendChild(contextHelp('help-path'));
-        }
-        const reset = el('button', 'btn small', '重置建构进度');
-        reset.setAttribute('data-action', 'creset');
-        extra.appendChild(reset);
-        pathBox.appendChild(extra);
-      }
-      wrap.appendChild(pathBox);
-    }
+
 
     // T190 第 6 条：卡面标签定制已搬到「界面与外观」栏，与统计条标签、主题一起管理。
 

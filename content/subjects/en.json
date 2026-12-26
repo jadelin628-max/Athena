@@ -995,6 +995,20 @@
       "title": "阅读推断的量词陷阱",
       "front": "原文说 some studies suggest 时，选项说 research proves 有何问题？",
       "back": "前者限定部分研究且保留不确定性，后者扩大证据范围并强化为证明。核对主语范围与断言强度两处，不能只匹配主题词。"
+    },
+    {
+      "id": "enb01",
+      "title": "英文答辩中的因果限定",
+      "front": "怎样用英语区分相关发现与因果解释？",
+      "back": "先报告关系和样本范围。In our sample, credit growth is associated with higher employment.\n再交代限制。Local demand may drive both outcomes, so this correlation alone does not establish causality.",
+      "cat": "grammar"
+    },
+    {
+      "id": "enb02",
+      "title": "用英语解释估值敏感性",
+      "front": "如何用两句话解释贴现率上升的影响？",
+      "back": "Holding expected cash flows constant, a higher discount rate reduces their present value.\nCash flows further in the future are more sensitive because the discount factor compounds over time.",
+      "cat": "grammar"
     }
   ],
   "META": {
@@ -1493,6 +1507,14 @@
     "env705": [
       3,
       "阅读推断的量词陷阱"
+    ],
+    "enb01": [
+      3,
+      "英文答辩中的因果限定"
+    ],
+    "enb02": [
+      3,
+      "用英语解释估值敏感性"
     ]
   },
   "REL": {
@@ -2966,6 +2988,18 @@
         "tag": "前置",
         "src": "manual:前置·混合时间的反事实条件句"
       }
+    ],
+    "enb01": [
+      {
+        "to": "eg01",
+        "tag": "应用"
+      }
+    ],
+    "enb02": [
+      {
+        "to": "eg01",
+        "tag": "应用"
+      }
     ]
   },
   "PITFALL": {
@@ -3130,6 +3164,58 @@
       "assessment": [
         "Few participants disagreed 是否等于无人反对？",
         "不等于，仅表示反对者很少。"
+      ]
+    },
+    "enb01": {
+      "ask": "怎样提出下一步检验？",
+      "check": "I would look for an external change in credit supply.",
+      "steps": [
+        [
+          "依据",
+          "先报告关系和样本范围。In our sample, credit growth is associated with higher employment."
+        ],
+        [
+          "判断",
+          "再交代限制。Local demand may drive both outcomes, so this correlation alone does not establish causality."
+        ],
+        [
+          "核对",
+          "怎样提出下一步检验？I would look for an external change in credit supply."
+        ]
+      ],
+      "transfer": [
+        "怎样提出下一步检验？",
+        "I would look for an external change in credit supply."
+      ],
+      "assessment": [
+        "用英文限定利率与房价的相关结论。",
+        "Lower rates coincide with higher house prices, but income growth may explain part of the relationship."
+      ]
+    },
+    "enb02": {
+      "ask": "如何说明不确定方向？",
+      "check": "The net effect depends on how earnings respond.",
+      "steps": [
+        [
+          "依据",
+          "Holding expected cash flows constant, a higher discount rate reduces their present value."
+        ],
+        [
+          "判断",
+          "Cash flows further in the future are more sensitive because the discount factor compounds over time."
+        ],
+        [
+          "核对",
+          "如何说明不确定方向？The net effect depends on how earnings respond."
+        ]
+      ],
+      "transfer": [
+        "如何说明不确定方向？",
+        "The net effect depends on how earnings respond."
+      ],
+      "assessment": [
+        "用英语解释为什么降息不必然提高股价。",
+        "A rate cut may lower discount rates, but it can also signal weaker future earnings."
       ]
     }
   }

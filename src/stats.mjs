@@ -343,18 +343,13 @@
 
   function renderPathOverview() {
     const box = el('div', 'stat-card path-overview');
-    const st = constructPreview();
     const sid = currentSubjectId;
-    const sub = subjectState(st, sid);
-    const isConstruct = sub.mode === 'construct';
-    const prog = progressOf(st, sid);
     const s = stats();
     const name = (subjectList()[sid] && subjectList()[sid].name) || sid;
 
     const head = el('div', 'path-overview-head');
-    head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
-    head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
-      isConstruct ? '建构中' : '按间隔复习'));
+    head.appendChild(el('strong', null, name + ' · 研读与回忆'));
+    head.appendChild(el('span','badge path-badge-retrieval','按间隔复习'));
     head.appendChild(contextHelp('help-path'));
     box.appendChild(head);
 
@@ -365,32 +360,19 @@
       return c;
     };
     const ov = el('div', 'stat-overview');
-    if (isConstruct) {
-      ov.appendChild(kpi('全科已完成', prog.done + '/' + prog.total));
-      ov.appendChild(kpi('建构完成度', prog.pct + '%'));
-      ov.appendChild(kpi('本轮剩余', prog.remaining + ' 张'));
-      ov.appendChild(kpi('当前轮次', '第 ' + prog.pass + ' 轮'));
-    } else {
+    {
+      const read = readIntroductions();
+      ov.appendChild(kpi('研读待回忆', DATA.filter(f=>card(f.id)?.state==='new' && read[f.id]).length+' 张'));
       ov.appendChild(kpi('今日已复习', todayReviewed() + ' 张'));
       ov.appendChild(kpi('待复习', s.due + ' 张'));
       ov.appendChild(kpi('平均掌握度', s.avg + '%'));
     }
     const dashboard = el('div','subject-dashboard');
-    dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
-    box.append(dashboard, ov, studyOutlook(isConstruct ? sub : null), chapterPulse(isConstruct ? sub : null));
-    const bridges = chapterBridges(null,isConstruct ? sub : null);
+    dashboard.append(studyDistribution(s, null), studyWeek(DB.log));
+    box.append(dashboard, ov, studyOutlook(null), chapterPulse(null));
+    const bridges = chapterBridges(null,null);
     if (bridges) box.appendChild(bridges);
 
-    if (isConstruct) {
-      if (graduateEligible(st, sid)) {
-        const g = el('button', 'btn small primary', '完成建构，转入提取练习');
-        g.setAttribute('data-action', 'cgraduate');
-        box.appendChild(g);
-      }
-    }
-    const cfg = el('button', 'btn small', '在设置里切换学习路径');
-    cfg.setAttribute('data-action', 'pathcfg');
-    box.appendChild(cfg);
     return box;
   }
 

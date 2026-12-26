@@ -118,12 +118,15 @@
       case 'goback':
         if (pos > 0) { pos--; pendingAdvance = false; saveSession(); renderApp(); }
         break;
-      case 'gofront':
+      case 'gofront': {
+        const next = plannedNext();
         pos = frontier;
         pendingAdvance = false;
         saveSession();
-        renderApp();
+        if (next) homeOpenSubject(next,'learn');
+        else renderApp();
         break;
+      }
       case 'wgoback':
         if (wrongPos > 0) { wrongPos--; renderApp(); }
         break;
@@ -142,10 +145,6 @@
         // T190 第 6 条：顶部统计条齿轮 → 「界面与外观」里的数据条标签定制区
         openStatsTagSettings();
         break;
-      case 'pathcfg':
-        // T189 第 5 条：统计页 → 设置里的「学习路径」开关
-        openPathSettings();
-        break;
       case 'restart':
         buildSession();
         renderApp();
@@ -158,37 +157,6 @@
         break;
       case 'deactivate':
         deactivateCard(deck[frontier]);
-        break;
-      // R6：初学建构会话的动作。建构模式不使用 rate/reveal 等提取会话动作。
-      case 'cdiag':
-        constructDiagnose(arg === 'yes');
-        break;
-      case 'cadvance':
-        constructJudge(true);
-        break;
-      case 'creveal':
-        constructReveal();
-        break;
-      case 'ccue':
-        constructCue();
-        break;
-      case 'cchoice':
-        constructChoose(parseInt(arg, 10));
-        break;
-      case 'cstep':
-        constructStepContinue();
-        break;
-      case 'cjudge':
-        constructJudge(arg === 'yes' || arg === 'explained', arg);
-        break;
-      case 'cmode':
-        constructSetMode(arg === 'construct' ? 'construct' : 'retrieval');
-        break;
-      case 'cgraduate':
-        constructGraduate();
-        break;
-      case 'creset':
-        constructResetProgress();
         break;
       case 'rate':
         doRate(parseInt(arg, 10));
@@ -525,10 +493,6 @@
   document.addEventListener('keydown', function (e) {
     // 键盘刷卡：知识卡学习页与错题重做页共用（Space/Enter 显示答案，1-4 评分，←/→ 切卡）
     if (currentView !== 'learn' && currentView !== 'wrong') return;
-    // R6：建构会话没有四档评分 / 切卡，1-4、Space、←→ 一概不接管，
-    // 避免把提取会话的快捷键误用到一条完全不同的学习路径上。
-    if (currentView === 'learn' && typeof constructModeFor === 'function'
-      && constructModeFor(currentSubjectId) === 'construct') return;
     // 输入焦点守卫：在输入框/文本域里打字（如错题录入弹窗）绝不能触发刷卡评分
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -882,12 +846,10 @@
     cur.innerHTML = '';
     menu.innerHTML = '';
     const list = subjectList();
-    const GROUP_LABELS = { acad: '学业类', skill: '技能类', lang: '语言类', hobby: '爱好类' };
-    // 按分组渲染二级菜单；未标注 group 的学科归入学业类（兼容）
-    ['acad', 'skill', 'lang', 'hobby'].forEach(function (g) {
-      const sids = Object.keys(list).filter(function (id) { return (list[id].group || 'acad') === g; });
+    Object.entries(studyDomains).forEach(function ([g, ids]) {
+      const sids = ids.filter(id => list[id]);
       if (!sids.length) return;
-      menu.appendChild(el('div', 'subject-dd-group', GROUP_LABELS[g]));
+      menu.appendChild(el('div', 'subject-dd-group', g));
       sids.forEach(function (id) {
         const s = list[id];
         const item = el('button', 'subject-dd-item' + (id === currentSubjectId ? ' active' : ''), '');

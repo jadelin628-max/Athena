@@ -33,7 +33,9 @@
     "dsa",
     "research",
     "games",
-    "cognition"
+    "cognition",
+    "macro",
+    "interview"
   ],
   "banks": [
     "math3",
@@ -44,6 +46,7 @@
     "cognition",
     "games",
     "corp",
-    "dsa"
+    "dsa",
+    "macro"
   ]
 }

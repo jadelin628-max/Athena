@@ -16,10 +16,18 @@ function fixture(t) {
   put('subjects/other.json',{id:'other',name:'另一科',CATS:{},DATA:[],META:{},REL:{}});
   put('banks/demo.json',{id:'demo',questions:[]}); return base;
 }
-async function client(t, base) {
+async function client(t, base, retries=4) {
   const {server,token}=createEditor(base); await new Promise(r=>server.listen(0,'127.0.0.1',r)); t.after(()=>new Promise(r=>server.close(r)));
   const url=`http://127.0.0.1:${server.address().port}`;
-  const health=await fetch(url+'/health',{headers:{origin:'http://127.0.0.1:8080'}});assert.equal(health.status,200);assert.equal(health.headers.get('access-control-allow-origin'),'http://127.0.0.1:8080');const info=await health.json();assert.equal(info.service,'athena-content-editor');assert.equal(info.ready,true);assert.match(info.workspace,/^[a-f0-9]{16}$/);
+  // Windows can assign ephemeral ports denied by fetch. Keep that socket reserved until teardown.
+  let health;
+  try {
+    health=await fetch(url+'/health',{headers:{origin:'http://127.0.0.1:8080'}});
+  } catch(error) {
+    if(error.cause?.message==='bad port' && retries>0) return client(t,base,retries-1);
+    throw error;
+  }
+  assert.equal(health.status,200);assert.equal(health.headers.get('access-control-allow-origin'),'http://127.0.0.1:8080');const info=await health.json();assert.equal(info.service,'athena-content-editor');assert.equal(info.ready,true);assert.match(info.workspace,/^[a-f0-9]{16}$/);
   const official=await fetch(url+'/health',{headers:{origin:'https://jadelin628-max.github.io'}});assert.equal(official.status,200);assert.equal(official.headers.get('access-control-allow-origin'),'https://jadelin628-max.github.io');
   const preflight=await fetch(url+'/health',{method:'OPTIONS',headers:{origin:'https://jadelin628-max.github.io','access-control-request-private-network':'true'}});assert.equal(preflight.status,204);assert.equal(preflight.headers.get('access-control-allow-private-network'),'true');
   assert.equal((await fetch(url+'/health',{headers:{origin:'https://example.com'}})).status,403);

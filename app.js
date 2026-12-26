@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-beta.1';
+  const VERSION = '2.9.0-beta.2';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-beta.2', date: '2026-12', items: [
+      '统计页按首学方式查看次日和一周回忆记录。跨科计划可设置每日时间、学科优先级与目标日。',
+      '重点新卡优先安排同批基础，扩充金融、经济与公共服务等课程内容。'
+    ]},
     { v: '2.9.0-beta.1', date: '2026-12', items: [
       '首次研读和独立回忆共用学习队列，增加跨科学习计划、领域分类和标签筛选。',
       '新增宏观经济学、面试与金融复试练习。'
@@ -3777,13 +3781,13 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
   'formula_app_subject', 'ms3_formula_theme', 'athena_global_prefs_v1', 'athena_appearance_v1',
   'athena_act_v1', 'athena_habit_groups_v1', 'athena_habit_state_v1', 'athena_act_cfg_v1',
   'athena_focus_v1', 'athena_focus_reminder_ui_v1', 'athena_mile_v1',
-  'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
+  'athena_budget_v1', 'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
   'athena_wrong_cause_v1', 'athena_view_state_v1', 'athena_pilot_signals_v1'
 ];
 
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
-  return ['athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
+  return ['athena_outcomes_v1_' + sid, 'athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
     'athena_quiz_session_v1:' + sid + ':cards', 'athena_quiz_session_v1:' + sid + ':wrong'];
 }
 function deviceBackupKeys(subjectIds) {
@@ -3810,6 +3814,8 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_courses_v1' && Array.isArray(value) && value.every(id=>subjectIds.includes(id))) return JSON.stringify(value);
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
+  if (key==='athena_budget_v1' && (!Number.isInteger(value.minutes)||value.minutes<1||value.minutes>1440||!backupObject(value.courses)||Object.values(value.courses).some(c=>![1,2,3].includes(c?.weight)||typeof c.date!=='string'))) throw new Error('计划预算格式不正确');
+  if (key.startsWith('athena_outcomes_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.t)||![1,2,3,4].includes(v.r)||typeof v.read!=='boolean'||!(v.seconds===null||Number.isFinite(v.seconds)))) throw new Error('回忆分组格式不正确');
   if (key.startsWith('athena_read_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.at)||!Number.isInteger(v?.gap)||v.gap<0)) throw new Error('研读记录格式不正确');
   if (backupDbKey(key)) {
     if (!backupObject(value.cards) || (value.schemaVersion != null && value.schemaVersion !== 1)) throw new Error('学习库格式或版本不受支持');
@@ -6089,7 +6095,7 @@ function renderDeviceBackupStatus(container) {
       stepTimer = null;
       // 录入弹窗/其它浮层打开时不要抢渲染（弹窗挂在 body 上，虽然不会被冲掉，但打断输入很讨厌）；
       // 关掉弹窗后的下一次渲染会重新排队列并重设定时器。
-      if (currentView === 'learn' && !document.querySelector('.map-modal')) renderApp();
+      if (currentView === 'learn' && !document.querySelector('.map-modal,.knowledge-card-view.rating-open')) renderApp();
     }, wait);
   }
   function renderLearn() {
@@ -6163,7 +6169,7 @@ function renderDeviceBackupStatus(container) {
       return;
     }
     if (pos === frontier) {
-      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'));
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'), Date.now(),activeIdsForUI);
       if (tail[0] !== deck[pos]) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
@@ -6826,6 +6832,7 @@ function renderDeviceBackupStatus(container) {
     };
     applyRating(id, r);
     lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
+    if (wasNew) saveFirstOutcome(lastRatingUndo.revlog);
     if (wasNew) card(id).firstLearn = todayStr(); // 标记「新进入复习规划」的日期——今日新学标签依据（复习中重学不会刷新此标记）
     const afterM = mastery(id).pct;
     lastMasteryDelta = afterM - beforeM;
@@ -12669,7 +12676,7 @@ function bankDetailNode(q) {
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, null), studyWeek(DB.log));
-    box.append(dashboard, ov, studyOutlook(null), chapterPulse(null));
+    box.append(dashboard, ov, outcomePanel(), studyOutlook(null), chapterPulse(null));
     const bridges = chapterBridges(null,null);
     if (bridges) box.appendChild(bridges);
 
@@ -13236,6 +13243,83 @@ function bankDetailNode(q) {
 
   // ---------------- 动作分发 ----------------
 
+  // Join with live revlogs on the original rating identity. Undo and sync can remove rows.
+  function outcomeRows(log, marks, now, active) {
+    const day=86400000;
+    const groups=['研读后回忆','直接回忆','未标记'].map(name=>({
+      name,first:0,seconds:[],windows:[[0,0,0],[0,0,0]]
+    }));
+    const first=new Map();
+    const rows=(log?.revlogs||[]).filter(r=>r && r.k==='k' && r.t<=now && r.r>=1 && r.r<=4 &&
+      (!active || active.has(r.cid)) && !log.revlogUndos?.[[r.t,r.cid,r.r].join('|')]).sort((a,b)=>a.t-b.t);
+    for(const r of rows) {
+      if(r.st===0) {
+        const m=marks[r.cid];
+        const group=groups[m?.t===r.t && m.r===r.r ? (m.read ? 0 : 1) : 2];
+        first.set(r.cid,{at:r.t,group,seen:[false,false],seconds:m?.t===r.t && m.r===r.r ? m.seconds : null});
+        continue;
+      }
+      const item=first.get(r.cid);
+      if (!item) continue;
+      const age=(r.t-item.at)/day;
+      const i=age>=1 && age<2 ? 0 : age>=7 && age<9 ? 1 : -1;
+      if(i<0 || item.seen[i]) continue;
+      item.seen[i]=true;
+      item.result ||= [];
+      item.result[i]=r.r>1;
+    }
+    for(const item of first.values()) {
+      const g=item.group;
+      g.first++;
+      if(Number.isFinite(item.seconds)) g.seconds.push(item.seconds);
+      for(const i of [0,1]) {
+        if(now-item.at >= (i?7:1)*day) g.windows[i][2]++;
+        if(item.seen[i]) {
+          g.windows[i][1]++;
+          if(item.result[i]) g.windows[i][0]++;
+        }
+      }
+    }
+    return groups;
+  }
+  function saveFirstOutcome(entry) {
+    if(!entry || entry.st!==0) return;
+    const key='athena_outcomes_v1_'+currentSubjectId;
+    const marks=localStudy(key,{});
+    const read=readIntroductions()[entry.cid];
+    const elapsed=Date.now()-cardShownAt;
+    marks[entry.cid]={t:entry.t,r:entry.r,read:!!read,
+      seconds:cardShownAt>0 && elapsed>=0 && elapsed<600000 ? Math.round(elapsed/1000) : null};
+    storeStudy(key,marks);
+  }
+  function outcomePanel() {
+    const section=el('section','retention-panel');
+    const heading=el('h3','','延迟回忆');
+    heading.append(contextHelp('help-retention'));
+    const grid=el('div','retention-grid');
+    const groups=outcomeRows(DB.log,localStudy('athena_outcomes_v1_'+currentSubjectId,{}),Date.now(),new Set(DATA.map(f=>f.id)));
+    for(const g of groups) {
+      if(!g.first && g.name==='未标记') continue;
+      const box=el('div','retention-cell');
+      g.seconds.sort((a,b)=>a-b);
+      const midpoint=Math.floor(g.seconds.length/2);
+      const seconds=g.seconds.length ? Math.round((g.seconds[midpoint]+g.seconds[Math.floor((g.seconds.length-1)/2)])/2) : null;
+      box.append(el('strong','',g.name),el('small','muted',g.first+' 张首评'+(seconds==null?'':' · 中位 '+seconds+' 秒')));
+      g.windows.forEach(([success,n,eligible],i)=>{
+        const line=el('div','retention-line');
+        const rate=n?Math.round(100*success/n)+'%':'—';
+        line.append(el('span','',i?'一周':'次日'),el('b','',rate),el('small','muted',success+' / '+n+' · 已满期 '+eligible));
+        const meter=el('progress');
+        meter.max=n||1;meter.value=success;
+        meter.setAttribute('aria-label',(i?'一周':'次日')+'回忆成功 '+success+' / '+n);
+        line.append(meter); box.append(line);
+      });
+      grid.append(box);
+    }
+    section.append(heading,grid);
+    return section;
+  }
+
   const studyDomains = {
     数学与统计:['math3','stats'], 经济学:['econ','macro','metrics','games'],
     金融与会计:['mon','corp','inv','fsa','acct'], 计算机科学:['py','clang','cppl','java','js','rust','dsa','ai'],
@@ -13268,7 +13352,7 @@ function bankDetailNode(q) {
   }
 
   // Work only with the remaining session. A read counts as exposure, never as a rating.
-  function unifiedOrder(ids, rel, state, read, order, now = Date.now()) {
+  function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];
     for (const id of ids) {
       const phase=state(id);
@@ -13277,7 +13361,18 @@ function bankDetailNode(q) {
       else (read[id].gap>=2 || now-read[id].at>=90000 ? ready : waiting).push(id);
     }
     const byTime=(a,b)=>read[a].at-read[b].at;
-    const learn=ready.sort(byTime).concat(prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
+    // Promote only strict ancestors already in the fresh pool. Stop at a prior exposure.
+    const pool=new Set(fresh);
+    const required=new Set();
+    const stack=priority.filter(id=>pool.has(id));
+    while(stack.length) {
+      const id=stack.pop();
+      if(required.has(id)) continue;
+      required.add(id);
+      for(const p of prereqOf(id,rel)) if(pool.has(p)) stack.push(p);
+    }
+    const ranked=fresh.sort((a,b)=>Number(required.has(b))-Number(required.has(a)));
+    const learn=ready.sort(byTime).concat(prereqOrder(ranked,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
     return steps.concat(order==='new'?learn.concat(review):review.concat(learn));
   }
   function introduceCard(id,wrap) {
@@ -13291,7 +13386,7 @@ function bankDetailNode(q) {
       const details=el('details','study-guide');
       details.append(el('summary','','推演与迁移'));
       for (const [title,body] of guide.steps||[]) {
-        if (!guide.transfer || !body.includes(guide.transfer[0])) details.append(texEl('p','',title+' · '+body));
+        if (!current.back.includes(body) && (!guide.transfer || !body.includes(guide.transfer[0]))) details.append(texEl('p','',title+' · '+body));
       }
       if (guide.transfer) {
         const task=el('details');
@@ -13346,19 +13441,96 @@ function bankDetailNode(q) {
     const ids=localStudy(planKey,[]);
     return Array.isArray(ids)?[...new Set(ids.filter(id=>subjectList()[id]))]:[];
   }
-  function chooseCourse(ids, rows, after) {
+  const budgetKey='athena_budget_v1';
+  function courseBudget() {
+    const b=localStudy(budgetKey,{});
+    return {minutes:Number.isInteger(b.minutes)&&b.minutes>0&&b.minutes<=1440?b.minutes:60,
+      courses:b.courses && typeof b.courses==='object'?b.courses:{}};
+  }
+  function dailyTargets(ids, budget, day) {
+    const weights=ids.map(id=>{
+      const c=budget.courses[id]||{};
+      const days=(Date.parse(c.date)-Date.parse(day))/86400000;
+      const urgency=days>=0 && days<=30 ? 1+(30-days)/30 : 1;
+      return ([1,2,3].includes(c.weight)?c.weight:1)*urgency;
+    });
+    const total=weights.reduce((sum,w)=>sum+w,0);
+    const exact=weights.map(w=>budget.minutes*w/total);
+    const parts=exact.map(Math.floor);
+    const order=ids.map((_,i)=>i).sort((i,j)=>(exact[j]-parts[j])-(exact[i]-parts[i]));
+    const extra=budget.minutes-parts.reduce((sum,p)=>sum+p,0);
+    for(const i of order.slice(0,extra)) parts[i]++;
+    return Object.fromEntries(ids.map((id,i)=>[id,parts[i]]));
+  }
+  function planBudgetEditor(selected,rows) {
+    const budget=courseBudget();
+    const box=el('div','course-budget');
+    const label=el('label','','每日分钟');
+    const minutes=el('input');
+    minutes.type='number';minutes.min='1';minutes.max='1440';minutes.value=budget.minutes;
+    label.append(minutes);
+    const grid=el('div','budget-lines');
+    function refresh(){
+      const targets=dailyTargets([...selected],budget,todayStr());
+      for(const output of grid.querySelectorAll('output')) {
+        const id=output.dataset.id;
+        const used=rows.find(r=>r.sid===id)?.min||0;
+        output.textContent=used+' / '+targets[id]+' 分';
+      }
+    }
+    function save(){storeStudy(budgetKey,budget);refresh();}
+    minutes.onchange=()=>{
+      if(minutes.value && minutes.validity.valid) budget.minutes=Number(minutes.value);
+      minutes.value=budget.minutes;save();
+    };
+    box.append(label,contextHelp('help-budget'),grid);
+    function draw(){
+      grid.replaceChildren();
+      for(const id of selected) {
+        const course=subjectList()[id];
+        const config=budget.courses[id]||{weight:1,date:''};
+        const row=el('div','budget-course');
+        const output=el('output');output.dataset.id=id;
+        const weight=el('select');
+        weight.setAttribute('aria-label',course.name+'优先级');
+        for(const [i,name] of ['常规','重点','优先'].entries()) weight.add(new Option(name,i+1));
+        weight.value=config.weight||1;
+        const date=el('input');date.type='date';date.value=config.date||'';
+        date.setAttribute('aria-label',course.name+'目标日');
+        date.onchange=weight.onchange=()=>{
+          budget.courses[id]={weight:Number(weight.value),date:date.value};save();
+        };
+        row.append(el('strong','',course.short),output,weight,date);
+        grid.append(row);
+      }
+      box.hidden=!selected.size;
+      refresh();
+    }
+    return {box,draw};
+  }
+  function chooseCourse(ids,rows,after,budget={minutes:60,courses:{}},day='') {
+    const targets=dailyTargets(ids,budget,day);
     const i=ids.indexOf(after)+1;
     const round=ids.slice(i).concat(ids.slice(0,i)).filter(id=>id!==after);
-    return round.find(id=>rows.some(r=>r.sid===id && r.due>0)) || round[0];
+    function score(id) {
+      const r=rows.find(row=>row.sid===id);
+      const left=targets[id] ? 1-(r?.min||0)/targets[id] : -1;
+      return (r?.due>0?10000:0)+left+targets[id]/1000000;
+    }
+    return round.sort((a,b)=>score(b)-score(a))[0];
   }
+
+
   function studyPlanner(rows) {
     const box=el('details','today-subjects plan-box');
     const summary=el('summary');
     const selected=new Set(planSubjects());
+    const editor=planBudgetEditor(selected,rows);
     const presets=el('div','plan-tags');
     const grid=el('div','plan-grid');
     const start=el('button','btn primary plan-start','开始计划');
     const refresh=()=>{
+      editor.draw();
       summary.textContent='跨科学习计划'+(selected.size?' · '+selected.size+' 科':'');
       start.disabled=selected.size<2;
       for(const b of grid.children) b.setAttribute('aria-pressed',String(selected.has(b.dataset.sid)));
@@ -13379,7 +13551,7 @@ function bankDetailNode(q) {
     start.onclick=()=>{
       if (!storeStudy(planKey,[...selected])) return;
       sessionStorage.setItem(planKey,'on');
-      homeOpenSubject(chooseCourse([...selected],rows),'learn');
+      homeOpenSubject(chooseCourse([...selected],rows,null,courseBudget(),todayStr()),'learn');
     };
     const option=el('label','plan-rotate');
     const rotate=el('input');
@@ -13387,18 +13559,18 @@ function bankDetailNode(q) {
     rotate.checked=localStudy('athena_rotate_v1',false)===true;
     rotate.onchange=()=>storeStudy('athena_rotate_v1',rotate.checked);
     option.append(rotate,document.createTextNode('每次评分后轮换学科'));
-    refresh();box.append(summary,presets,grid,option,start,contextHelp('help-path'));return box;
+    refresh();box.append(summary,presets,grid,editor.box,option,start,contextHelp('help-path'));return box;
   }
   function plannedNext() {
     if(!pendingAdvance || !localStudy('athena_rotate_v1',false) || sessionStorage.getItem(planKey)!=='on') return null;
     const ids=planSubjects();
     if(ids.length<2 || !ids.includes(currentSubjectId)) return null;
-    return chooseCourse(ids,homeSubjectRows(),currentSubjectId);
+    return chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
   }
   function showPlanBar(app) {
     const ids=planSubjects();
     if(ids.length<2 || !ids.includes(currentSubjectId) || sessionStorage.getItem(planKey)!=='on') return;
-    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId);
+    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
     const bar=el('div','plan-bar');
     const jump=el('button','btn small','下一科 · '+subjectList()[next].short+' →');
     jump.onclick=()=>homeOpenSubject(next,'learn');

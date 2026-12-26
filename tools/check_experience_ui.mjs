@@ -207,6 +207,7 @@ async function main(){
   await poll("!!document.querySelector('.chapter-row')");
   ok(await cdp.evalExpr("document.querySelector('.chapter-pulse').innerText.includes('可估计')"),'复习风险列有估计范围');
   await snap('chapter-stats');
+  ok(await cdp.evalExpr("!!document.querySelector('.retention-panel')"),'统计显示真实回忆窗口');
   await click('#stats-tab-calendar');
   ok(await cdp.evalExpr("!document.querySelector('#stats-tab-distribution')&&document.querySelectorAll('.activity-dots .activity-day:empty').length===56"),'移除重复分布并展示八周日期');
   await screen(998); await snap('calendar-compact');
@@ -261,6 +262,9 @@ async function main(){
   await click('.today-subjects:not(.plan-box) .plan-tags button');
   await click('.today-subjects:not(.plan-box) .plan-tags button:nth-child(2)');
   ok(await cdp.evalExpr("document.querySelectorAll('[data-course]:not([hidden])').length===5"),'金融与央行交集');
+  await cdp.evalExpr(`(()=>{const b=document.querySelector('.course-budget'),m=b.querySelector('[type=number]'),d=b.querySelector('[type=date]'),w=b.querySelector('select');m.value=71;d.value='2027-02-04';w.value=3;for(const el of [m,d,w])el.dispatchEvent(new Event('change'))})()`);
+  ok(await cdp.evalExpr("Array.from(document.querySelectorAll('.budget-course output')).reduce((n,e)=>n+Number(e.textContent.split('/')[1].trim().split(' ')[0]),0)===71"),'跨科学习预算守恒');
+  await screen(320);
   await click('.plan-rotate input');
   await click('.plan-start');
   await poll("!!document.querySelector('.plan-bar')");
@@ -275,6 +279,7 @@ async function main(){
   await click('[data-action=gofront]');
   await poll("!!document.querySelector('.plan-bar')&&localStorage.formula_app_subject!=="+JSON.stringify(sid));
   await click('.plan-bar button:last-child');
+  ok(await cdp.evalExpr("Object.keys(localStorage).some(k=>k.startsWith('athena_outcomes_v1_'))"),'新卡评分才记录首学分组');
   ok(await cdp.evalExpr("!document.querySelector('.plan-bar')"),'跨科切换和退出');
   return;
  }

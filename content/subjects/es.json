@@ -611,6 +611,48 @@
       "title": "让步与动词时态",
       "front": "Aunque llueva, saldremos. 与 Aunque lloviera, saldríamos. 有何语气差异？",
       "back": "现在虚拟式配将来时，把降雨作为仍可能发生且不影响计划的情况。\n过去未完成虚拟式配条件式，拉开与现实的距离，提出更假设性的情景。"
+    },
+    {
+      "id": "esv701",
+      "cat": "phon",
+      "title": "重音符号与裂音",
+      "front": "país 为什么需要书面重音？",
+      "back": "重读闭元音 í 与相邻开元音 a 分属不同音节，写重音表明裂音，分读 pa-ís。不能只按词尾是否为 s 判断。"
+    },
+    {
+      "id": "esv702",
+      "cat": "noun",
+      "title": "阴性名词与单数冠词",
+      "front": "el agua fría 中冠词和形容词为何看似不一致？",
+      "back": "agua 是阴性名词，单数紧邻重读 a 起始的名词时用 el，形容词仍取阴性。复数为 las aguas frías。"
+    },
+    {
+      "id": "esv703",
+      "cat": "verb",
+      "title": "过去时的叙事视角",
+      "front": "Leía cuando llamó 与 Leí el informe 的时间结构有何区别？",
+      "back": "未完成过去时把阅读作为背景，来电作为进入背景的事件。简单过去时则把阅读作为有边界的整体陈述。"
+    },
+    {
+      "id": "esv704",
+      "cat": "sent",
+      "title": "礼貌请求中的人称",
+      "front": "¿Podría ayudarme? 与 ¿Podrías ayudarme? 的受话对象有何不同？",
+      "back": "以第二人称请求理解时，前者对应 usted，后者对应 tú。两者都用条件式缓和请求，仍须结合地区习惯选择。"
+    },
+    {
+      "id": "esv705",
+      "cat": "words",
+      "title": "时间词的搭配",
+      "front": "hace tiempo 与 hace buen tiempo 怎样辨义？",
+      "back": "前者常表过去已有一段时间，如 hace tiempo que no lo veo。后者描述天气好，形容词和后续结构决定解释。"
+    },
+    {
+      "id": "esv706",
+      "cat": "culture",
+      "title": "地区人称与动词配合",
+      "front": "为什么一段面向多人的正式通知不宜混用 vosotros 和 ustedes 的变位？",
+      "back": "vosotros 通常搭配第二人称复数，ustedes 搭配第三人称复数。先确定目标地区和语域，再统一动词及代词。"
     }
   ],
   "META": {
@@ -953,6 +995,30 @@
     "es6x": [
       3,
       "让步与动词时态"
+    ],
+    "esv701": [
+      3,
+      "重音符号与裂音"
+    ],
+    "esv702": [
+      3,
+      "阴性名词与单数冠词"
+    ],
+    "esv703": [
+      3,
+      "过去时的叙事视角"
+    ],
+    "esv704": [
+      3,
+      "礼貌请求中的人称"
+    ],
+    "esv705": [
+      3,
+      "时间词的搭配"
+    ],
+    "esv706": [
+      3,
+      "地区人称与动词配合"
     ]
   },
   "HELP": [
@@ -1094,6 +1160,11 @@
       {
         "to": "xd42",
         "tag": "前置"
+      },
+      {
+        "to": "esv703",
+        "tag": "延伸",
+        "src": "manual:延伸·过去时的叙事视角"
       }
     ],
     "xd44": [
@@ -1244,6 +1315,11 @@
       {
         "to": "xd71",
         "tag": "同类"
+      },
+      {
+        "to": "esv705",
+        "tag": "延伸",
+        "src": "manual:延伸·时间词的搭配"
       }
     ],
     "xd71": [
@@ -1298,6 +1374,11 @@
       {
         "to": "xd78",
         "tag": "应用"
+      },
+      {
+        "to": "esv704",
+        "tag": "延伸",
+        "src": "manual:延伸·礼貌请求中的人称"
       }
     ],
     "xd48": [
@@ -1494,6 +1575,27 @@
         "tag": "前置",
         "src": "manual:前置·西班牙语让步从句的语气"
       }
+    ],
+    "xd01": [
+      {
+        "to": "esv701",
+        "tag": "延伸",
+        "src": "manual:延伸·重音符号与裂音"
+      }
+    ],
+    "xd11": [
+      {
+        "to": "esv702",
+        "tag": "延伸",
+        "src": "manual:延伸·阴性名词与单数冠词"
+      }
+    ],
+    "xd77": [
+      {
+        "to": "esv706",
+        "tag": "延伸",
+        "src": "manual:延伸·地区人称与动词配合"
+      }
     ]
   },
   "PITFALL": {
@@ -1601,6 +1703,42 @@
       "transfer": [
         "lloviera 在此一定表示过去下雨吗？",
         "未必，这里主要表达假设距离，事件可以指向未来。"
+      ]
+    },
+    "esv701": {
+      "transfer": [
+        "为什么 país 要加重音符号",
+        "重读闭元音与相邻开元音分属不同音节。"
+      ]
+    },
+    "esv702": {
+      "transfer": [
+        "agua fría 前选 el 还是 la",
+        "单数紧邻重读 a 音时用 el agua fría，形容词仍是阴性。"
+      ]
+    },
+    "esv703": {
+      "transfer": [
+        "她在读书时电话响了如何表达",
+        "Leía cuando sonó el teléfono. 背景用未完成过去时，事件用简单过去时。"
+      ]
+    },
+    "esv704": {
+      "transfer": [
+        "对 usted 如何礼貌请求重复一遍",
+        "¿Podría repetirlo, por favor?"
+      ]
+    },
+    "esv705": {
+      "transfer": [
+        "如何表达我学西语两年了且仍在学",
+        "Estudio español desde hace dos años."
+      ]
+    },
+    "esv706": {
+      "transfer": [
+        "把 vosotros habláis 换成 ustedes",
+        "ustedes hablan，动词改用第三人称复数形式。"
       ]
     }
   }

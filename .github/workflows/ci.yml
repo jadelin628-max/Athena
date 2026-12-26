@@ -44,6 +44,8 @@ jobs:
           npm run check:home
           npm run check:experience
           npm run check:construct
+          node tools/check_experience_ui.mjs --courses-only
+          node tools/audit-coverage.mjs
           npm run check:wrong-flow
       - name: 内容编辑器
         run: npm run check:editor

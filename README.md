@@ -62,3 +62,7 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 ## 本机内容编辑
 
 在项目所在电脑运行 `npm run preview`，打开终端显示的本机地址，然后从「设置 → 数据与同步 → 本机内容编辑器」进入；也可以单独运行 `npm run content:editor`，使用终端给出的地址。编辑器支持查找、新增或编辑知识卡和题库真题，并预览公式。服务只在启动它的电脑上可用；关闭终端后会停止。保存后的构建与检查步骤见[内容维护说明](docs/DATA_SCHEMA.md#内容维护与生成)。
+
+## 课程试题授权
+
+题库中标有 MIT OpenCourseWare 的条目来自 [14.01SC 微观经济学](https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/)、[15.501 会计](https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/) 与 [9.00SC 心理学](https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/)。作者、试卷和题号见每题出处。Athena 做了中文节译、题型转换、必要条件补录及解析重写。相关改编内容按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 共享，须署名、仅限非商业使用并以相同方式共享，不随程序代码许可重新授权。MIT 未对改编内容作背书。

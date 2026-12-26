@@ -179,7 +179,7 @@
         constructStepContinue();
         break;
       case 'cjudge':
-        constructJudge(arg === 'yes', arg);
+        constructJudge(arg === 'yes' || arg === 'explained', arg);
         break;
       case 'cmode':
         constructSetMode(arg === 'construct' ? 'construct' : 'retrieval');

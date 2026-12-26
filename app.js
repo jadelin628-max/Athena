@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.6';
+  const VERSION = '2.9.0-alpha.7';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.7', date: '2026-12', items: [
+      '按章补充知识、迁移核对与关联，建构分流支持熟悉内容先试后学。',
+      '扩展高校课程考试题库，详情可核对原卷和授权。'
+    ] },
     { v: '2.9.0-alpha.6', date: '2026-12', items: [
       '建构按知识类型组织练习，增加定向追问、分步核对和迁移训练。',
       '新增计量经济学、数据结构与算法、研究设计与学术写作、博弈论和认知心理学。扩充进阶卡和知识关联。',
@@ -2666,8 +2670,12 @@ function teachingStep(step, sid, card, rec, guide) {
   const out = {...step,track,trackName:plan[0]};
   const familiar = rec.diagnosed==='yes' && !rec.fails;
   const transfer = guide?.transfer;
+  // 熟悉卡的首轮先从题面生成，再一次展示完整材料。失败后恢复示范。
+  out.trial = familiar && step.kind==='worked' && !guide?.steps;
+  out.trialPrompt = plan[5];
   out.labels = ['诊断',guide?.steps ? '推演' : plan[1],plan[2],plan[3],transfer ? '迁移' : step.choices ? '辨别' : plan[4],'回想'];
   if (step.phase>0 && step.phase<5) out.label = out.labels[step.phase];
+  if (out.trial) out.label='先试后学';
   if (step.kind==='worked' && guide?.steps) {
     out.label = '分步推演';
     out.guide = guide.steps;
@@ -6169,10 +6177,18 @@ function renderDeviceBackupStatus(container) {
     // 自动补缺止于所选章节。跨章改道交给用户在前置路线中确认。
     const categories = new Map(DATA.map(f=>[f.id,f.cat]));
     const prereqs = id => prereqOf(id, key => REL[key] || []).filter(k=>categories.get(k)===categories.get(id));
-    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now(), gap);
+    const combined = gap==='explained';
+    if (combined && !(ok && cur.step.trial && cReveal && cSelfText.trim().length>=4)) return;
+    const now = Date.now();
+    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, now, gap);
+    if (combined) st=advanceCard(st,cur.sid,cur.id,true,now);
     const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
-    st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
-    st = chapterFirst(st,cur.sid,cur.f.cat);
+    // 新手刚读完材料就解释，避免几百张卡之后才得到反馈。
+    const immediate = ok && cur.rec.phase===1 && !combined && cur.rec.diagnosed!=='yes';
+    if (!immediate) {
+      st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
+      st = chapterFirst(st,cur.sid,cur.f.cat);
+    }
     constructSave(st);
     constructClearTransient();
     renderApp();
@@ -6259,6 +6275,15 @@ function renderDeviceBackupStatus(container) {
       mk('还说不清', 'cdiag', 'no', 'btn primary');
       mk('能说清', 'cdiag', 'yes');
     } else if (step.kind === 'worked') {
+      if (step.trial) {
+        cardEl.appendChild(el('strong','',step.trialPrompt));
+        practiceDraft('凭记忆作答并说明依据');
+        if (!cReveal) {
+          mk('核对原文','creveal',null,'btn primary');
+          cardEl.appendChild(controls);
+          return;
+        }
+      }
       if (step.guide) {
         const box = el('ol','guided-reasoning');
         for (const [label,body] of step.guide) {
@@ -6282,7 +6307,10 @@ function renderDeviceBackupStatus(container) {
         renderTex(original,cur.f.back);
         cardEl.appendChild(original);
       }
-      mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
+      if (step.trial && cSelfText.trim().length>=4) {
+        mk('答案和依据都正确','cjudge','explained','btn primary');
+        mk('重新解释','cadvance');
+      } else mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
       ta.placeholder = '写下你的'+step.labels[2]+'…';
@@ -10154,7 +10182,7 @@ function renderDeviceBackupStatus(container) {
 // 本文件由 tools/build.mjs 拼进 app.js（与其它 src/*.mjs 同处一个 IIFE），函数互相直接调用。
 //
 // 学科范围（t17）：题库不再自带页内学科选择，范围恒等于全局学科选择器当前学科
-// （src/app.mjs 的 currentSubjectId，三科 id 同名 math3/econ/stats）；三科之外渲染空状态。
+// （src/app.mjs 的 currentSubjectId，题库与学科 id 同名）；无题库时渲染空状态。
 // 四组筛选（题型 / 知识点 / 难度≥ / 年份·卷，t14 追加年份）收进自建下拉（trigger button +
 // 弹层 listbox）：原生 <select> 的 <option> 只吃纯文本、承载不了 KaTeX 公式与随选择变化的
 // data-arg，故选项自带 data-action="bankFilter" + data-arg（type= / tag= / star= / year=），
@@ -10170,10 +10198,15 @@ function renderDeviceBackupStatus(container) {
 var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
+  games: { label: '博弈论', short: '博弈论', subject: 'games' },
+  corp: { label: '公司金融', short: '公司金融', subject: 'corp' },
+  acct: { label: '会计学基础', short: '会计', subject: 'acct' },
+  fsa: { label: '财务报表分析', short: '财报分析', subject: 'fsa' },
+  cognition: { label: '认知心理学', short: '认知', subject: 'cognition' },
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====
@@ -10181,7 +10214,7 @@ var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats'];
 // 全部不读写 DOM，单测可直接 import（见 tests/bank.test.mjs）。
 
 // 题库数据范围＝全局学科选择器的当前学科（src/app.mjs 的 currentSubjectId）。
-// 三科 id 与全局学科 id 同名（math3 / econ / stats）；全库 25 科里另外 22 科没有题库数据
+// 题库范围与内容清单同步
 // → 返回 null，由渲染层给空状态提示（不得抛错）。
 function bankCurrentSubjectId() {
   var sid = (typeof currentSubjectId === 'undefined') ? null : currentSubjectId;
@@ -10913,7 +10946,7 @@ function bankEnsureData(onDone) {
 // 只加载当前学科的一个文件；失败也只尝试一次，由调用方显示空态。
 var bankSubjectAttempted = {};
 var bankSubjectLoading = {};
-/** 该科是否有题库文件（只有这三科有 bank_*.js）；无题库的科目不要调 bankEnsureSubject，否则 onDone 会被同步触发。 */
+/** 该科是否有题库文件（见 BANK_SUBJECT_ORDER）；无题库的科目不要调 bankEnsureSubject，否则 onDone 会被同步触发。 */
 function bankSubjectLoadable(subjectId) { return BANK_SUBJECT_ORDER.indexOf(subjectId) >= 0; }
 
 function bankEnsureSubject(subjectId, onDone) {
@@ -11449,6 +11482,16 @@ function bankDetailNode(q) {
     body.appendChild(ansLetter);
   }
   body.appendChild(texEl('div', 'bank-answer', q.answer));
+  if (q.src?.license && typeof q.src.file === 'string' && q.src.file.startsWith('https://ocw.mit.edu/courses/')) {
+    const cite = el('details','bank-attribution');
+    cite.appendChild(el('summary','','原卷与许可 · MIT OpenCourseWare'));
+    cite.appendChild(el('p','',q.src.author+' · '+q.school+' · '+q.src.no+' · '+q.src.note));
+    for (const [url,label] of [[q.src.file,'原卷 PDF'],['https://creativecommons.org/licenses/by-nc-sa/4.0/',q.src.license]]) {
+      const a=el('a','btn small',label);
+      a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; cite.appendChild(a);
+    }
+    body.appendChild(cite);
+  }
 
   // 另解（t32）：卡片派生题的第二解 a2 → bankAltAnswer。只在存在时渲染，缺则整块省略。
   if (q.altAnswer) {
@@ -26337,7 +26380,7 @@ function bankDetailNode(q) {
         constructStepContinue();
         break;
       case 'cjudge':
-        constructJudge(arg === 'yes', arg);
+        constructJudge(arg === 'yes' || arg === 'explained', arg);
         break;
       case 'cmode':
         constructSetMode(arg === 'construct' ? 'construct' : 'retrieval');

@@ -131,6 +131,30 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--courses-only')) {
+  const manifest=JSON.parse(fs.readFileSync(path.join(ROOT,'content/manifest.json'),'utf8'));
+  await cdp.send('Page.navigate',{url});
+  await poll("!!document.querySelector('.home-wrap')");
+  for (const sid of manifest.subjects) {
+    await cdp.evalExpr("localStorage.setItem('formula_app_subject',"+JSON.stringify(sid)+")");
+    await cdp.send('Page.navigate',{url:url+'?course='+sid});
+    const selector='[data-home-subject="'+sid+'"][data-home-task="learn"]';
+    await poll("location.search==='?course="+sid+"' && !!document.querySelector("+JSON.stringify(selector)+")");
+    await click(selector);
+    await poll("!!document.querySelector('.learn-wrap,.builder')");
+    if(manifest.banks.includes(sid)) {
+      await click('#subnav [data-arg="bank"]');
+      await poll("!!document.querySelector('.bank-item-main')");
+      await click('.bank-item-main');
+      await poll("!!document.querySelector('.bank-answer')");
+      if(!['math3','stats','econ'].includes(sid))
+        ok(await cdp.evalExpr("document.querySelectorAll('.bank-attribution a').length===2"),sid+' 原卷与许可');
+    }
+    ok(await cdp.evalExpr("!window.__experienceErrors.length && document.documentElement.scrollWidth<=innerWidth+1"),sid+' 无异常和页面横溢');
+  }
+  console.log('PASS 全科学习与题库',checks);
+  return;
+ }
  if (process.argv.includes('--construct-only')) {
   const openStage = async phase => {
     await cdp.send('Page.navigate',{url:url+'?stage='+phase});
@@ -237,7 +261,12 @@ async function main(){
   await screen(390);
   await snap('dashboard-stats');
   await openStage(1);
+  ok(await cdp.evalExpr("!!document.querySelector('.teaching-draft')&&!document.querySelector('.construct-answer')"),'先试不泄露原文');
+  await cdp.evalExpr("(()=>{const a=document.querySelector('.teaching-draft');a.value='先写出极限和夹逼依据';a.dispatchEvent(new Event('input'));})()");
+  await click('[data-action=creveal]');
   ok(await cdp.evalExpr("!!document.querySelector('.construct-card .construct-answer')&&!document.querySelector('.construct-step-why')"),'普通卡研读显示原文，不拼接理由');
+  await click('[data-action=cjudge][data-arg=explained]');
+  ok(await cdp.evalExpr("(()=>{const r=JSON.parse(localStorage.athena_construct_v1).bySubject.math3.cards.lim01;return r.phase===3&&r.done[1]&&r.done[2]&&!r.streak})()"),'合并核对只推进至补全，不计独立成功');
   await cdp.evalExpr("localStorage.setItem('formula_app_subject','corp')");
   await cdp.send('Page.navigate',{url:url+'?guide5'});
   await poll("!!document.querySelector('.home-wrap')");

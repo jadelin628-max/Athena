@@ -5,7 +5,7 @@
 // 本文件由 tools/build.mjs 拼进 app.js（与其它 src/*.mjs 同处一个 IIFE），函数互相直接调用。
 //
 // 学科范围（t17）：题库不再自带页内学科选择，范围恒等于全局学科选择器当前学科
-// （src/app.mjs 的 currentSubjectId，三科 id 同名 math3/econ/stats）；三科之外渲染空状态。
+// （src/app.mjs 的 currentSubjectId，题库与学科 id 同名）；无题库时渲染空状态。
 // 四组筛选（题型 / 知识点 / 难度≥ / 年份·卷，t14 追加年份）收进自建下拉（trigger button +
 // 弹层 listbox）：原生 <select> 的 <option> 只吃纯文本、承载不了 KaTeX 公式与随选择变化的
 // data-arg，故选项自带 data-action="bankFilter" + data-arg（type= / tag= / star= / year=），
@@ -21,10 +21,15 @@
 var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
+  games: { label: '博弈论', short: '博弈论', subject: 'games' },
+  corp: { label: '公司金融', short: '公司金融', subject: 'corp' },
+  acct: { label: '会计学基础', short: '会计', subject: 'acct' },
+  fsa: { label: '财务报表分析', short: '财报分析', subject: 'fsa' },
+  cognition: { label: '认知心理学', short: '认知', subject: 'cognition' },
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====
@@ -32,7 +37,7 @@ var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats'];
 // 全部不读写 DOM，单测可直接 import（见 tests/bank.test.mjs）。
 
 // 题库数据范围＝全局学科选择器的当前学科（src/app.mjs 的 currentSubjectId）。
-// 三科 id 与全局学科 id 同名（math3 / econ / stats）；全库 25 科里另外 22 科没有题库数据
+// 题库范围与内容清单同步
 // → 返回 null，由渲染层给空状态提示（不得抛错）。
 function bankCurrentSubjectId() {
   var sid = (typeof currentSubjectId === 'undefined') ? null : currentSubjectId;
@@ -764,7 +769,7 @@ function bankEnsureData(onDone) {
 // 只加载当前学科的一个文件；失败也只尝试一次，由调用方显示空态。
 var bankSubjectAttempted = {};
 var bankSubjectLoading = {};
-/** 该科是否有题库文件（只有这三科有 bank_*.js）；无题库的科目不要调 bankEnsureSubject，否则 onDone 会被同步触发。 */
+/** 该科是否有题库文件（见 BANK_SUBJECT_ORDER）；无题库的科目不要调 bankEnsureSubject，否则 onDone 会被同步触发。 */
 function bankSubjectLoadable(subjectId) { return BANK_SUBJECT_ORDER.indexOf(subjectId) >= 0; }
 
 function bankEnsureSubject(subjectId, onDone) {
@@ -1300,6 +1305,16 @@ function bankDetailNode(q) {
     body.appendChild(ansLetter);
   }
   body.appendChild(texEl('div', 'bank-answer', q.answer));
+  if (q.src?.license && typeof q.src.file === 'string' && q.src.file.startsWith('https://ocw.mit.edu/courses/')) {
+    const cite = el('details','bank-attribution');
+    cite.appendChild(el('summary','','原卷与许可 · MIT OpenCourseWare'));
+    cite.appendChild(el('p','',q.src.author+' · '+q.school+' · '+q.src.no+' · '+q.src.note));
+    for (const [url,label] of [[q.src.file,'原卷 PDF'],['https://creativecommons.org/licenses/by-nc-sa/4.0/',q.src.license]]) {
+      const a=el('a','btn small',label);
+      a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; cite.appendChild(a);
+    }
+    body.appendChild(cite);
+  }
 
   // 另解（t32）：卡片派生题的第二解 a2 → bankAltAnswer。只在存在时渲染，缺则整块省略。
   if (q.altAnswer) {

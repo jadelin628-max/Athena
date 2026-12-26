@@ -455,8 +455,12 @@ function teachingStep(step, sid, card, rec, guide) {
   const out = {...step,track,trackName:plan[0]};
   const familiar = rec.diagnosed==='yes' && !rec.fails;
   const transfer = guide?.transfer;
+  // 熟悉卡的首轮先从题面生成，再一次展示完整材料。失败后恢复示范。
+  out.trial = familiar && step.kind==='worked' && !guide?.steps;
+  out.trialPrompt = plan[5];
   out.labels = ['诊断',guide?.steps ? '推演' : plan[1],plan[2],plan[3],transfer ? '迁移' : step.choices ? '辨别' : plan[4],'回想'];
   if (step.phase>0 && step.phase<5) out.label = out.labels[step.phase];
+  if (out.trial) out.label='先试后学';
   if (step.kind==='worked' && guide?.steps) {
     out.label = '分步推演';
     out.guide = guide.steps;

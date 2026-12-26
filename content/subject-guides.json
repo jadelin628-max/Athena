@@ -29,11 +29,19 @@
       "path": "消费者与需求 → 生产成本 → 市场结构 → 一般均衡、福利与市场失灵。",
       "method": "每学一个模型，写明假设、变量和结论，再用图形及数值练习。",
       "pitfalls": "比较市场结构时不要混用短期和长期，也不要忽略模型假设。",
-      "exam": "自命题范围、题型和分值依报考院校公布的大纲确定。",
+      "exam": "对照CFA 一级与二级相关模块练习消费者选择、企业决策与市场结构。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。",
       "resources": [
         {
           "title": "MIT：微观经济学原理课程",
           "url": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
       ],
       "books": [
@@ -47,11 +55,19 @@
       "path": "描述统计 → 概率与分布 → 数字特征 → 抽样分布 → 估计、检验与回归。",
       "method": "每道题先写随机变量和假设，再选择分布或统计方法并解释结果。",
       "pitfalls": "不要把样本统计量当作总体参数，也不要把相关关系直接当成因果。",
-      "exam": "本库包含概率统计知识；具体考试范围和题型以当年或目标院校大纲为准。",
+      "exam": "对照CFA 一级与二级相关模块练习概率、推断与回归。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。",
       "resources": [
         {
           "title": "OpenStax：Introductory Statistics",
           "url": "https://openstax.org/books/introductory-statistics/pages/preface"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
       ],
       "books": [
@@ -97,11 +113,23 @@
       "path": "时间价值 → 投资估值 → 风险与资本成本 → 资本结构、分红和营运资本。",
       "method": "画现金流时间线，明确折现率与现金流口径，再验证假设。",
       "pitfalls": "不要混用股权现金流与企业现金流的折现率；完整课程仍需配合教材案例和真实财报。",
-      "exam": "专业课考试范围和题型依目标院校大纲及指定教材确定。",
+      "exam": "对照中国 CPA 专业阶段、CFA 一级与二级相关模块练习项目评价、融资和营运资金。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。",
       "resources": [
         {
           "title": "OpenStax：Principles of Finance",
           "url": "https://openstax.org/details/books/principles-finance"
+        },
+        {
+          "title": "中注协 · 2026 年全国统一考试大纲",
+          "url": "https://www.cicpa.org.cn/xxfb/tzgg/202603/t20260304_65840.html"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
       ]
     },
@@ -115,8 +143,17 @@
         {
           "title": "OpenStax：Principles of Finance",
           "url": "https://openstax.org/details/books/principles-finance"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
-      ]
+      ],
+      "exam": "对照CFA 一级与二级相关模块练习资产定价、固收和组合风险。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。"
     },
     "music": {
       "prerequisites": "无需乐器基础；准备可听音和观察谱面的工具即可。",
@@ -177,8 +214,17 @@
         {
           "title": "OpenStax：Principles of Economics",
           "url": "https://openstax.org/details/books/principles-economics-3e"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
-      ]
+      ],
+      "exam": "对照CFA 一级与二级相关模块练习利率、货币传导与汇率。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。"
     },
     "fsa": {
       "prerequisites": "会计等式、三大报表和基础财务比率。",
@@ -190,8 +236,21 @@
         {
           "title": "OpenStax：Principles of Accounting",
           "url": "https://openstax.org/details/books/principles-financial-accounting"
+        },
+        {
+          "title": "中注协 · 2026 年全国统一考试大纲",
+          "url": "https://www.cicpa.org.cn/xxfb/tzgg/202603/t20260304_65840.html"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
-      ]
+      ],
+      "exam": "对照中国 CPA 专业阶段、CFA 一级与二级相关模块练习报表重构、现金流质量与会计政策差异。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。"
     },
     "sishu": {
       "prerequisites": "可结合注释阅读文言文，无需预设古汉语基础。",
@@ -224,8 +283,13 @@
         {
           "title": "OpenStax：财务会计原理",
           "url": "https://openstax.org/details/books/principles-financial-accounting"
+        },
+        {
+          "title": "中注协 · 2026 年全国统一考试大纲",
+          "url": "https://www.cicpa.org.cn/xxfb/tzgg/202603/t20260304_65840.html"
         }
-      ]
+      ],
+      "exam": "对照中国 CPA 专业阶段相关模块练习会计确认、计量与合并抵销。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。"
     },
     "clang": {
       "prerequisites": "能编辑文本和使用基本命令行；无须预先掌握其他语言。",
@@ -466,8 +530,17 @@
         {
           "title": "The Effect",
           "url": "https://www.theeffectbook.net/"
+        },
+        {
+          "title": "CFA Institute · Level I",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam"
+        },
+        {
+          "title": "CFA Institute · Level II",
+          "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
         }
-      ]
+      ],
+      "exam": "对照CFA 一级与二级相关模块练习回归假设、模型诊断与预测。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。"
     },
     "dsa": {
       "prerequisites": "一门编程语言、递归和基础离散数学",

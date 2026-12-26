@@ -870,10 +870,18 @@
     // 自动补缺止于所选章节。跨章改道交给用户在前置路线中确认。
     const categories = new Map(DATA.map(f=>[f.id,f.cat]));
     const prereqs = id => prereqOf(id, key => REL[key] || []).filter(k=>categories.get(k)===categories.get(id));
-    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, Date.now(), gap);
+    const combined = gap==='explained';
+    if (combined && !(ok && cur.step.trial && cReveal && cSelfText.trim().length>=4)) return;
+    const now = Date.now();
+    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, now, gap);
+    if (combined) st=advanceCard(st,cur.sid,cur.id,true,now);
     const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
-    st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
-    st = chapterFirst(st,cur.sid,cur.f.cat);
+    // 新手刚读完材料就解释，避免几百张卡之后才得到反馈。
+    const immediate = ok && cur.rec.phase===1 && !combined && cur.rec.diagnosed!=='yes';
+    if (!immediate) {
+      st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
+      st = chapterFirst(st,cur.sid,cur.f.cat);
+    }
     constructSave(st);
     constructClearTransient();
     renderApp();
@@ -960,6 +968,15 @@
       mk('还说不清', 'cdiag', 'no', 'btn primary');
       mk('能说清', 'cdiag', 'yes');
     } else if (step.kind === 'worked') {
+      if (step.trial) {
+        cardEl.appendChild(el('strong','',step.trialPrompt));
+        practiceDraft('凭记忆作答并说明依据');
+        if (!cReveal) {
+          mk('核对原文','creveal',null,'btn primary');
+          cardEl.appendChild(controls);
+          return;
+        }
+      }
       if (step.guide) {
         const box = el('ol','guided-reasoning');
         for (const [label,body] of step.guide) {
@@ -983,7 +1000,10 @@
         renderTex(original,cur.f.back);
         cardEl.appendChild(original);
       }
-      mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
+      if (step.trial && cSelfText.trim().length>=4) {
+        mk('答案和依据都正确','cjudge','explained','btn primary');
+        mk('重新解释','cadvance');
+      } else mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
       ta.placeholder = '写下你的'+step.labels[2]+'…';

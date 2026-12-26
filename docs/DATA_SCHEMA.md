@@ -152,7 +152,7 @@
 | `types` | 是 | Type[] | 题型字典，非空 |
 | `questions` | 是 | Question[] | 真题，非空 |
 
-当前三科口径（`node tools/check_data.mjs` 现算）：合计 **783 题** —— `math3` **385 题 / 13 题型**、`econ` **207 题 / 10 题型**、`stats` **191 题 / 11 题型**。三科均为真题（T201 起无 `origin: card`），卡片派生题 0 条。
+题库范围由 `content/manifest.json` 的 banks 决定，题量以数据校验输出为准。MIT OCW 题目保留 `src.file/no/author/license/note` 原卷链接、原题号、作者、许可和节译说明，题目详情展示署名。不将高校课程题标为资格考试真题。
 
 ### Type（题型）
 

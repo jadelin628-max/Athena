@@ -38,6 +38,11 @@
   "banks": [
     "math3",
     "econ",
-    "stats"
+    "stats",
+    "acct",
+    "fsa",
+    "cognition",
+    "games",
+    "corp"
   ]
 }

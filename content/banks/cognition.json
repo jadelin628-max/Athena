@@ -1,0 +1,79 @@
+{
+  "id": "cognition",
+  "name": "认知心理学",
+  "subjectId": "cognition",
+  "sourceNote": "MIT OpenCourseWare 高校课程考试中文节译，解答重新撰写。",
+  "types": [
+    {
+      "key": "memory",
+      "name": "记忆与判断",
+      "def": "考查记忆与判断",
+      "judge": "识别记忆与判断涉及的条件和结果。",
+      "sample": "原卷采用的经典短时记忆容量估计以组块计，中心值是 9、7、5 还是 3（均上下浮动 2）？"
+    }
+  ],
+  "questions": [
+    {
+      "id": "cg-2010-101",
+      "year": 2010,
+      "no": "1",
+      "type": "memory",
+      "star": 3,
+      "school": "MIT 9.00 Exam 2 2010",
+      "tags": [
+        "cognition09"
+      ],
+      "stem": "原卷采用的经典短时记忆容量估计以组块计，中心值是 9、7、5 还是 3（均上下浮动 2）？",
+      "answer": "原卷选 B，7±2。此为经典口径，组块方式和复述条件会改变测量，不能视作固定的工作记忆上限。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/e951c197626c81fa9822e5c9a67418f6_MIT9_00SCF11_exam2_2010.pdf",
+        "no": "1",
+        "author": "John D. E. Gabrieli",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "cg-2010-102",
+      "year": 2010,
+      "no": "2",
+      "type": "memory",
+      "star": 3,
+      "school": "MIT 9.00 Exam 2 2010",
+      "tags": [
+        "cognition13",
+        "cognition15"
+      ],
+      "stem": "学习后睡眠比等时清醒回忆好，事后提问混入事件记忆，原地测验好于异地测验。依原题分别对应什么机制？",
+      "answer": "原卷选 C。清醒期新信息可能造成倒摄干扰，事后信息也干扰先前记忆，地点匹配支持编码特异性。睡眠对照本身不能排除巩固机制。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/e951c197626c81fa9822e5c9a67418f6_MIT9_00SCF11_exam2_2010.pdf",
+        "no": "2",
+        "author": "John D. E. Gabrieli",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "cg-2010-103",
+      "year": 2010,
+      "no": "3",
+      "type": "memory",
+      "star": 3,
+      "school": "MIT 9.00 Exam 2 2010",
+      "tags": [
+        "cognition21",
+        "cognition23"
+      ],
+      "stem": "关于闪光灯记忆，哪一说法有误？情绪事件更容易记住、记忆会失真、当事人能格外准确地判断自己记得有多准、记忆可包含外界与内心感受。",
+      "answer": "原卷选 C。鲜明感可以提升主观确信程度，却不能保证能准确评估回忆中的错误。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/e951c197626c81fa9822e5c9a67418f6_MIT9_00SCF11_exam2_2010.pdf",
+        "no": "3",
+        "author": "John D. E. Gabrieli",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    }
+  ]
+}

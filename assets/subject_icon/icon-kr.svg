@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- Korean : line art of hangul 한 -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="70" cy="74" r="14" stroke="#D4537E"/>
-    <path d="M 88 58 V 132" stroke="#D4537E"/>
-    <path d="M 112 84 H 168 V 132" stroke="#378ADD"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path transform="translate(5 8)" d="M0 0v8m5-8L0 4l5 4"/>
+  <path transform="translate(14 8)" stroke="#B64980" d="M0 8V0h3q4 2 0 4H0m2 0 3 4"/>
 </svg>

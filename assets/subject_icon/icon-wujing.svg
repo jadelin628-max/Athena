@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- Five Classics : hexagram of six lines (solid and broken) -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 64 58 H 176" stroke="#D4537E"/>
-    <path d="M 64 88 H 108" stroke="#378ADD"/>
-    <path d="M 132 88 H 176" stroke="#378ADD"/>
-    <path d="M 64 118 H 176" stroke="#D4537E"/>
-    <path d="M 64 148 H 176" stroke="#D4537E"/>
-    <path d="M 64 178 H 108" stroke="#378ADD"/>
-    <path d="M 132 178 H 176" stroke="#378ADD"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path d="M6 5h12v14H6M4 3h2v18H4m16-18h-2v18h2"/>
+  <path stroke="#B64980" d="M10 9h4m-4 3h4m-4 3h2"/>
 </svg>

@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- English : speech bubble with capital A -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 58 62 H 182 A 20 20 0 0 1 202 82 V 150 A 20 20 0 0 1 182 170 H 122 L 92 198 V 170 H 58 A 20 20 0 0 1 38 150 V 82 A 20 20 0 0 1 58 62 Z" stroke="#378ADD"/>
-    <path d="M 120 92 L 100 146 M 120 92 L 140 146 M 108 130 H 132" stroke="#D4537E"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path transform="translate(5 8)" d="M5 0H0v8h5M0 4h4"/>
+  <path transform="translate(14 8)" stroke="#B64980" d="M0 8V0l5 8V0"/>
 </svg>

@@ -1842,41 +1842,163 @@
         "若要保留完整的主谓结构呢？",
         "沿用 bien que le prix soit élevé，不把名词短语直接接在 bien que 后。"
       ]
-    },
+    }
+  },
+  "GUIDED": {
     "frv701": {
       "transfer": [
         "les amis 和 les héros 都联诵吗",
         "前者联诵，后者以嘘音 h 开头，阻断联诵。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "比较 les enfants 和 les livres"
+        ],
+        [
+          "依据",
+          "前者元音开头可听到连接的 z，后者以辅音开始"
+        ],
+        [
+          "核对",
+          "不能机械读出所有复数词尾"
+        ]
+      ],
+      "ask": "比较 les enfants 和 les livres。请说明关键依据。",
+      "check": "前者元音开头可听到连接的 z，后者以辅音开始。不能机械读出所有复数词尾。",
+      "assessment": [
+        "比较 les hôtels 与 les haricots 的联诵。",
+        "前者哑音 h 可联诵，后者嘘音 h 阻断。"
       ]
     },
     "frv702": {
       "transfer": [
         "把 Je bois du lait 改为普通否定",
         "Je ne bois pas de lait."
+      ],
+      "steps": [
+        [
+          "情境",
+          "否定 Je mange du pain"
+        ],
+        [
+          "依据",
+          "普通否定中部分冠词改为 de"
+        ],
+        [
+          "核对",
+          "Je ne mange pas de pain."
+        ]
+      ],
+      "ask": "否定 Je mange du pain。请说明关键依据。",
+      "check": "普通否定中部分冠词改为 de。Je ne mange pas de pain.。",
+      "assessment": [
+        "否定 Elle prend du café。",
+        "Elle ne prend pas de café."
       ]
     },
     "frv703": {
       "transfer": [
         "把她们到了译为复合过去时",
         "Elles sont arrivées. 用 être 并与主语配合。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "她昨天去了巴黎"
+        ],
+        [
+          "依据",
+          "aller 的复合过去时使用 être，主语阴性单数"
+        ],
+        [
+          "核对",
+          "Elle est allée à Paris hier."
+        ]
+      ],
+      "ask": "她昨天去了巴黎。请说明关键依据。",
+      "check": "aller 的复合过去时使用 être，主语阴性单数。Elle est allée à Paris hier.。",
+      "assessment": [
+        "他们来了如何用复合过去时表达？",
+        "Ils sont venus. 与主语阳性复数配合。"
       ]
     },
     "frv704": {
       "transfer": [
         "用条件式礼貌请求帮助",
         "Pourriez-vous m’aider ?"
+      ],
+      "steps": [
+        [
+          "情境",
+          "想礼貌地要一杯水"
+        ],
+        [
+          "依据",
+          "把 vouloir 改为第一人称条件式"
+        ],
+        [
+          "核对",
+          "Je voudrais un verre d’eau, s’il vous plaît."
+        ]
+      ],
+      "ask": "想礼貌地要一杯水。请说明关键依据。",
+      "check": "把 vouloir 改为第一人称条件式。Je voudrais un verre d’eau, s’il vous plaît.。",
+      "assessment": [
+        "用条件式请求对方说慢些。",
+        "Pourriez-vous parler plus lentement ?"
       ]
     },
     "frv705": {
       "transfer": [
         "如何区分两小时和天气好",
         "deux heures 表时长，il fait beau 表天气。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "Il fait froid depuis deux jours 中时间和天气各在哪"
+        ],
+        [
+          "依据",
+          "Il fait froid 说明天气，depuis 引入持续时间"
+        ],
+        [
+          "核对",
+          "译为天冷已经两天了"
+        ]
+      ],
+      "ask": "Il fait froid depuis deux jours 中时间和天气各在哪。请说明关键依据。",
+      "check": "Il fait froid 说明天气，depuis 引入持续时间。译为天冷已经两天了。",
+      "assessment": [
+        "Il pleut depuis une heure 表示什么？",
+        "雨已下了一小时，depuis 表示延续至现在。"
       ]
     },
     "frv706": {
       "transfer": [
         "怎样询问能否互称 tu",
         "On peut se tutoyer ? 先等对方同意。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "第一次给陌生人写信"
+        ],
+        [
+          "依据",
+          "关系和偏好尚未明确，先选 vous"
+        ],
+        [
+          "核对",
+          "对方建议互称 tu 后再切换"
+        ]
+      ],
+      "ask": "第一次给陌生人写信。请说明关键依据。",
+      "check": "关系和偏好尚未明确，先选 vous。对方建议互称 tu 后再切换。",
+      "assessment": [
+        "初次给客户发邮件应默认选哪种称呼形式？",
+        "通常用 vous，确认双方认可再改为 tu。"
       ]
     }
   }

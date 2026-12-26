@@ -1,0 +1,53 @@
+# 学科验收规范
+
+内容、教学、考核、效果分别验收。任何一项未验证均保留待核状态。新增学科需先在学科向导声明对象、目标、前备条件、参考书和考核范围。教材与底本见[内容计划](CONTENT-PLAN.md)，教学规则见[建构路径](QUESTION.md)。
+
+## 每章提交要求
+
+| 检查 | 验收证据 | 退回条件 |
+|---|---|---|
+| 范围 | 官方大纲年份或教材版次、章节、能力动词、卡片与未覆盖目标 | 只统计卡数或把局部模块称为整项资格 |
+| 内容 | 可追溯依据、适用条件、结论、反例或易错边界 | 缺条件导致多解、未经复算、把推测写作事实 |
+| 关系 | 依[关联规范](RELATIONS.md)核查依赖方向和易混对象，检查孤点 | 机械串联章节、错误前置、虚构关系 |
+| 教学 | 情境、关键理由和结果可顺序复核。完成补步后再换情境 | 把卡片按换行切开充当推演，或迁移直接复述答案 |
+| 练习 | 学科向导先提交再核对，按任务类型逐项自评 | 预先展示答案、修改提取评分或以自评代替达标证据 |
+| 独立考核 | 保留未参与教学的材料、限时条件、逐项评分和复核人 | 重复同一材料推断迁移或依据自评宣称通过考试 |
+
+## 使用与复核
+
+- 运行 `node tools/audit-coverage.mjs --html` 查看各章有效卡、孤立卡、推演、迁移和真题。跨章题按章计，整库按唯一题目计。背诵篇章允许独立存在。
+- 课程锚点用 `node tools/audit-courses.mjs --check` 复核。锚点只覆盖登记课程，不能与全部在用章节混算。
+- 原卷须能定位课程、考期、题号、可再分发许可与改编内容。样卷、自拟任务和官方真题分别标明。没有授权时仅提供出处。
+- 资格考试按目标年度和卷种复核所有必考模块，使用官方评分规则或明确标出的练习量表。涉及浮动分数线时只报告样本表现。
+- 课程与实作提交可复现产物、失败案例和外部评语。用不同材料复测，记录首次用时、次日无提示正确率与一周迁移表现。没有实际记录时不得推断学习效果。
+- 审查时在 PR 中逐项填写「学科 / 目标与来源 / 覆盖章节 / 样本与评分 / 证据链接 / 缺口」。不在规范文件内堆积轮次结果。
+
+## 进阶能力与验收
+
+知识卡只承担概念、方法与误区。章节锚点表示有对应内容，不能直接据此判定达标。
+
+| 课程 | 待验证能力 | 核验材料与进阶参考 |
+|---|---|---|
+| 数三、统计、经济学 | 证明、模型设定、反例与实证复现 | 多元微分、[回归诊断](https://online.stat.psu.edu/stat501/Lesson12)、[外部性](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/mit14_01_f23_full.pdf) |
+| 公司金融、投资学、货币银行 | 独立估值、样本外回测、资产负债表推演 | [终值](https://pages.stern.nyu.edu/~adamodar/pdfiles/DSV2/DSV2.pdf)、[回测](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation)、[货币创造](https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy) |
+| 会计、报表分析 | 从披露还原确认时点和现金流 | IFRS 15、IAS 10、[间接法](https://openstax.org/books/principles-financial-accounting/pages/16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method) |
+| 政治、行测、申论 | 在公开真题中区分论证层次、控制估算误差和综合多来源材料 | 矛盾论、国考大纲和历年公开试卷，另核省考差异 |
+| 英、日、韩、法、西 | 分别对照 C2、JLPT N1、TOPIK II 6 级、DALF C2、DELE C2，按考试分项验证，另做真实表达评估 | [日语敬语](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93927001_09.pdf)、[法语虚拟式](https://francais.lingolia.com/fr/grammaire/les-verbes/subjonctif/declencheurs)、[西语连接词](https://espanol.lingolia.com/es/gramatica/estructura-de-la-oracion/conjunciones)与各考试公开样卷 |
+| Python、JS、C、C++、Java、Rust、AI | 代码评审、故障复现、并发与资源管理、独立评测 | [mock](https://docs.python.org/3/library/unittest.mock.html#where-to-patch)、[监听器](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)、[realloc](https://en.cppreference.com/c/memory/realloc)、[reserve](https://en.cppreference.com/cpp/container/vector/reserve)、[原子性](https://docs.oracle.com/javase/tutorial/essential/concurrency/atomic.html)、[Sync](https://doc.rust-lang.org/stable/std/marker/trait.Sync.html)、[忠实度](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) |
+| 音乐、社交 | 作品听辨、和声分析、会议主持与反馈复盘 | 真实曲谱、听辨录音与经同意的情境观察 |
+| 四书、五经、古诗词 | 完整背诵、章句衔接与异文辨析 | 使用 `content/classics-sources.json` 登记底本，研读提示独立存放 |
+
+## 考核与内容深度
+
+用 `node tools/audit-coverage.mjs` 按章核查有效卡、科内关联、推演、迁移与真题。每章至少提供一次换情境作答及可核对的反馈。孤立节点按语义复查，独立篇目不强行连边。出现一题不表示已覆盖考纲。
+
+|方向|验收材料与判据|
+|---|---|
+|数三、统计、经济学、政治、英语|按目标年度考纲逐项对应题型，做未见过的整卷并按原评分点复核。概率统计挂统计科。|
+|公司金融、投资学、货币、经济、统计与计量|参考 [CFA 一级](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam) 的独立题与 [二级](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam) 的情境分析，核查假设、量纲、数值与解释。另列伦理及资产类别缺口。|
+|会计、财报、公司金融|依[中注协专业阶段大纲](https://www.cicpa.org.cn/xxfb/tzgg/202603/t20260304_65840.html)核对会计、财管，分开本地准则与海外案例，要求从业务到报表和决策可追溯。审计、税法、经济法、战略另计。|
+|行测、申论|国考分卷限时，省考另查地方要求。申论按材料要点、受众、文种和篇幅分项复核。|
+|语言|按目标考试最高等级核查阅读听力与适用的写作口语，使用未见材料和官方量表。|
+|编程、算法、AI|交付可运行任务、边界测试和复杂度说明。AI 另验来源、失效案例和人工复核。|
+|研究、博弈、认知|复现一份分析、解未见模型或评价一个实验，明确假设与反例。|
+|音乐、社交、典籍|听辨与演奏、情境回应与复盘、随机篇章背诵与版本核对，按真实产出评分。|

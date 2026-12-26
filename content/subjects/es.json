@@ -1704,41 +1704,163 @@
         "lloviera 在此一定表示过去下雨吗？",
         "未必，这里主要表达假设距离，事件可以指向未来。"
       ]
-    },
+    }
+  },
+  "GUIDED": {
     "esv701": {
       "transfer": [
         "为什么 país 要加重音符号",
         "重读闭元音与相邻开元音分属不同音节。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "为什么 día 有两个音节"
+        ],
+        [
+          "依据",
+          "重读的闭元音 í 与 a 分开"
+        ],
+        [
+          "核对",
+          "划分为 dí-a，重音符号保留"
+        ]
+      ],
+      "ask": "为什么 día 有两个音节。请说明关键依据。",
+      "check": "重读的闭元音 í 与 a 分开。划分为 dí-a，重音符号保留。",
+      "assessment": [
+        "为什么 río 要有书面重音？",
+        "重读闭元音 í 与 o 分成两个音节，形成裂音。"
       ]
     },
     "esv702": {
       "transfer": [
         "agua fría 前选 el 还是 la",
         "单数紧邻重读 a 音时用 el agua fría，形容词仍是阴性。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "把 el águila blanca 改成复数"
+        ],
+        [
+          "依据",
+          "冠词仅在该单数环境特殊，名词仍是阴性"
+        ],
+        [
+          "核对",
+          "las águilas blancas"
+        ]
+      ],
+      "ask": "把 el águila blanca 改成复数。请说明关键依据。",
+      "check": "冠词仅在该单数环境特殊，名词仍是阴性。las águilas blancas。",
+      "assessment": [
+        "把 el agua limpia 改为复数。",
+        "las aguas limpias，阴性复数一致。"
       ]
     },
     "esv703": {
       "transfer": [
         "她在读书时电话响了如何表达",
         "Leía cuando sonó el teléfono. 背景用未完成过去时，事件用简单过去时。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "描述过去每天散步和某天突然下雨"
+        ],
+        [
+          "依据",
+          "习惯用未完成过去时，单次发生用简单过去时"
+        ],
+        [
+          "核对",
+          "Paseaba cada día. Un día empezó a llover."
+        ]
+      ],
+      "ask": "描述过去每天散步和某天突然下雨。请说明关键依据。",
+      "check": "习惯用未完成过去时，单次发生用简单过去时。Paseaba cada día. Un día empezó a llover.。",
+      "assessment": [
+        "用西语表达小时候常去海边。",
+        "De niño iba a la playa a menudo. 反复习惯用未完成过去时。"
       ]
     },
     "esv704": {
       "transfer": [
         "对 usted 如何礼貌请求重复一遍",
         "¿Podría repetirlo, por favor?"
+      ],
+      "steps": [
+        [
+          "情境",
+          "对多位使用 ustedes 的听者提出请求"
+        ],
+        [
+          "依据",
+          "动词用第三人称复数条件式"
+        ],
+        [
+          "核对",
+          "¿Podrían ayudarme?"
+        ]
+      ],
+      "ask": "对多位使用 ustedes 的听者提出请求。请说明关键依据。",
+      "check": "动词用第三人称复数条件式。¿Podrían ayudarme?。",
+      "assessment": [
+        "用 usted 礼貌询问能否开窗。",
+        "¿Podría abrir la ventana, por favor?"
       ]
     },
     "esv705": {
       "transfer": [
         "如何表达我学西语两年了且仍在学",
         "Estudio español desde hace dos años."
+      ],
+      "steps": [
+        [
+          "情境",
+          "表示两年前抵达而非一直居住"
+        ],
+        [
+          "依据",
+          "一次完成事件用 hace 加时距"
+        ],
+        [
+          "核对",
+          "Llegué hace dos años."
+        ]
+      ],
+      "ask": "表示两年前抵达而非一直居住。请说明关键依据。",
+      "check": "一次完成事件用 hace 加时距。Llegué hace dos años.。",
+      "assessment": [
+        "用西语表达我从周一起一直在这里。",
+        "Estoy aquí desde el lunes. 起点前用 desde。"
       ]
     },
     "esv706": {
       "transfer": [
         "把 vosotros habláis 换成 ustedes",
         "ustedes hablan，动词改用第三人称复数形式。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "在使用 vos 的地区向朋友说你有时间"
+        ],
+        [
+          "依据",
+          "按当地 voseo 变位选择 tenés"
+        ],
+        [
+          "核对",
+          "¿Tenés tiempo? 与 tú tienes 区分"
+        ]
+      ],
+      "ask": "在使用 vos 的地区向朋友说你有时间。请说明关键依据。",
+      "check": "按当地 voseo 变位选择 tenés。¿Tenés tiempo? 与 tú tienes 区分。",
+      "assessment": [
+        "把 vosotros podéis 换成 ustedes 形式。",
+        "ustedes pueden，改第三人称复数。"
       ]
     }
   }

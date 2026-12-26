@@ -51,3 +51,27 @@ test('全库教学条目定位有效卡，迁移问题和反馈独立于原文',
     for(const cat of Object.keys(s.CATS)) assert.ok(s.DATA.some(c=>!c.archived&&c.cat===cat&&all[c.id]?.transfer),sid+cat);
   }
 });
+
+test('全章具备完整推演、迁移与独立考核材料，抽背排除示范篇目',()=>{
+  for (const sid of load('manifest').subjects) {
+    const s=load('subjects/'+sid);
+    const recite=['poem','sishu','wujing'].includes(sid);
+    const prompts=new Set(Object.values({...s.PRACTICE,...s.GUIDED}).flatMap(g=>[g.ask,g.steps?.[0]?.[1],g.transfer?.[0]]));
+    for(const cat of Object.keys(s.CATS)){
+      const active=s.DATA.filter(c=>!c.archived&&c.cat===cat);
+      const guided=active.map(c=>s.GUIDED?.[c.id]).filter(Boolean);
+      assert.ok(guided.some(g=>g.steps?.length>=3&&g.transfer),sid+cat);
+      if(recite) {
+        assert.ok(active.some(c=>!s.GUIDED?.[c.id]&&!s.PRACTICE?.[c.id]&&c.back.trim()),sid+cat);
+        continue;
+      }
+      const assessments=guided.filter(g=>g.assessment);
+      assert.ok(assessments.length,sid+cat);
+      for(const g of assessments){
+        assert.ok(g.assessment.length===2&&g.assessment.every(v=>typeof v==='string'&&v.trim()),sid+cat);
+        assert.ok(!prompts.has(g.assessment[0]),sid+cat);
+        assert.notEqual(g.assessment[1],g.transfer[1],sid+cat);
+      }
+    }
+  }
+});

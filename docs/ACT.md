@@ -137,17 +137,17 @@ HabitNode {
 - 行动：专注链 / 计划(WOOP) / 习惯树 / 帮助（专注链置首且为默认视图，见 §13.6；归档是专注链内的页签，见 §13.8）；Today 双栏 + 里程碑最多 1 条。
 - ⌘K 模块跳转。设计 Token 与壳细节见 `ARCHITECTURE.md` §设计。
 
-## 12. H 波 · 今日结算与编制树（2026-10 讨论定稿）
+## 11.3 今日结算与编制树
 
-### 11.1 习惯树结算
+### 习惯树结算
 - **禁止 miss**：未检查=未完成；全员检完 →「今日结算」+ 确认框 → 综合判定（minK/强化/内化）。
 - 零点自动结算；单习惯 UI 仅完成/未完成+编辑删除；组 minK 只在组列表。
 
-### 11.2 强化
+### 强化
 - 自动：内化 50/100 → +1/+2（可配置）。
 - 手动：每日 1 次、1 习惯、**内化×0.5**，须更严表述。
 
-### 11.3 专注单元与编制
+### 专注单元与编制
 - 计时结束才完成；内容+达成+完成度；侦查可转正（重选类型）。
 - 番号：`#N` 单元；`●N` 组；`▲N` 群；`◆N` 集团。竖列树归属。
 - 计划模式：确认；到期提醒；未满整链清空（**到期未转正的清空在运行期自动发生**，见 §13.7）。
@@ -155,7 +155,7 @@ HabitNode {
 
 详见 `docs/ACT.md` §10；本波次已落盘的四级归属、计划参数与番号复用规则见 **§13**。
 
-## 12. 里程碑模块（新）
+## 12. 里程碑模块
 
 - 名：里程碑；键 `athena_mile_v1`；无积分/排行/物质奖励。
 - 条件+时间+说明+深链；主页最多 1 条。
@@ -163,7 +163,7 @@ HabitNode {
 - 规则纯函数可测；与习惯/专注/学习统计解耦（观察者读公开状态）。
 - **`athena_mile_v1` 已纳入云同步**：参与合并、本地优先（口径见 `DATA_SCHEMA.md` §云同步合并）；里程碑定义本身是代码常量（三类谓词 `habit`/`focus`/`learn`），不入存储、不入云。
 
-## 13. 专注链层级与节点规则（本波次落盘）
+## 13. 专注链层级与节点规则
 
 ### 13.1 层级语义（四级 · 仅相邻归属）
 
@@ -186,18 +186,9 @@ HabitNode {
 - 取号调用点：新建单元 `src/focus.mjs:1498`、新建编制节点 `src/focus.mjs:1776`（`org.seq = focusNextSeq(next, level)`，随后 `:1770` 抬高同层计数器）、计划模板 `src/focus.mjs:2039`；**级联删除**（`focusDeleteOrg` `src/focus.mjs:1791`，删除节点连同其全部子孙）之后，各级按 `focusMaxSeq`（`src/focus.mjs:739`）把**同层计数器归位**（`src/focus.mjs:1813` `next.seq[lv] = focusMaxSeq(next, lv)`），不留虚高计数。
 - 历史数据里虚高的计数器由 `focusSanitizeState`（`src/focus.mjs:433`，读入路径 `:418` 与 `:2212`）在读入时收敛，避免旧号段把新号顶到很大的数字（旧数据不会因取号规则变化而改号）。
 
-### 13.4 层级视觉与悬浮提醒（UI · t23 去彩色 + t27 结构精修 + t29 视觉落地 + t41 风味层级名 / 类型标签 + t42 标签视觉）
+### 13.4 层级视觉与悬浮提醒
 
-- **层级与节点摘要**：树杈和缩进表达父子关系，节点同时显示番号、名称、层级名称、状态和真实下级数量；层级不能只靠颜色区分。单元行显示实际时长与完成度，点击节点可展开详细字段。节点的添加子级、改名、转正和删除操作收进可用键盘打开的菜单，转正条件仍由现有规则计算。
-- **树杈引导（t27）**：`focusTreeGuides`（`src/focus.mjs:936`）按行视图出字锥，列宽 = `depth × FOCUS_TREE_INDENT_PX`（`src/focus.mjs:1034`）——容器变量 `--focus-tree-indent` 是缩进唯一真源（`src/focus.mjs:3065-3066`），单行拼接 `focusTreeGuideLine`（`src/focus.mjs:904`），引导 span 对读屏隐藏（`src/focus.mjs:3253-3258`）。
-- **层级名两态（风味开关 · t41）**：关闭（`flavor` 默认 false，`src/settings.mjs:58`）＝番号符号 + 序号：编制 `◆1 总目标`、单元 `#82 · 名称`（`focusOrgLabel` `src/focus.mjs:513` / `focusUnitLabel` `src/focus.mjs:495`，序号串由 `focusSeqLabel` `src/focus.mjs:458` 与符号表 `src/focus.mjs:18` 给）；开启＝编制「中文序数 + 层级名 + ` · ` + 自定义名」（`第一任务集团 · 总目标`，**不再输出番号符号**）、单元「阿拉伯数字 + 层级名 + ` · ` + 名称」（`第82任务单元 · 名称`）。中文序数 `focusChineseNumber`（`src/focus.mjs:466`，1..9999，非法返回空串）与可判定性 `focusSeqOrdinalOk`（`src/focus.mjs:487`）决定是否输出「第 N 」：序号非法/缺失/超界时降级为不带序数的层级名（用例 `tests/focus.test.mjs:626-643`）。
-- **单元类型标签（t41 建 · t42 视觉）**：每个单元行**上方**一行 `.focus-unit-type-tag` 胶囊（构造 `focusUnitTypeTagEl` `src/focus.mjs:3974`，挂载 `src/focus.mjs:3397` 先于行 `src/focus.mjs:3398`），**始终显示、与风味开关无关**；文本取 `settings.typeNames[typeKey]`（`focusUnitTypeLabel` `src/focus.mjs:665`），类型键由 `focusUnitTypeKey`（`src/focus.mjs:529`）按 `FOCUS_TYPE_KEYS`（`src/focus.mjs:14`）白名单归一（白名单外归 `focus`），取不到/为空回退内置「专注」；标签**不可拖拽、不绑任何监听**，点击它不改变行的展开/选中状态（契约用例 `tests/focus.test.mjs:646-682`，视觉规则 `style.css:2560-2572`）。
-- **状态文字与归属**：行内状态用中性小标（`.focus-tree-state` `style.css:2392-2398`），文本由 `focusOrgStateLabel`（`src/focus.mjs:793`）给；展开面板的「归属」只有 `.focus-tree-expand-attr` 一个拼接点（`src/focus.mjs:3194`），`focusParentAttribution`（`src/focus.mjs:1120`）返回的实体不含前缀（`src/focus.mjs:1140`）。
-- **两段式面板**：第一段字段由 `focusTreeExpandFields`（`src/focus.mjs:1142`）给（状态 + 形态 + 归属；单元段 `src/focus.mjs:1014-1023`、编制段 `src/focus.mjs:1047-1054`，其中「是否计划中 / 计划截止日期」来自 `focusPlanNodeFields` `src/focus.mjs:806`），第二段三模块由 `focusExpandTagViews`（`src/focus.mjs:1202`，模板来自 `focusTemplateTriad` `src/focus.mjs:2153`）给；面板头部把**番号**（`src/focus.mjs:3139`）与**层次名**（`src/focus.mjs:3140`）拆成独立元素，不再并进标题（`:3042`）。
-- **转正入口与门槛**：节点操作菜单内的提示由 `focusFormalizeHint` 给；判定链 `focusCombineReadiness` → `focusIncompleteUnder` → `focusUnitDone` / `focusOrgPending` / `focusNodeDone`；编制侧由 `focusOrgCanFormalize` / `focusFormalizeOrg` 判断并执行。非计划组合仍要求成员全部完成，不显示截止日期和计划下级数输入。
-- **让位机制与死代码守卫**：折叠键与行展开开关的样式「谁生效」由 `focusTreeFoldDefaults`（`src/focus.mjs:3823`）的死代码守卫决定——`focusCssDeclared`（`src/focus.mjs:3375`）查到 CSS 已声明 `.focus-tree-row .focus-tree-fold-level` 时立即早退（`src/focus.mjs:3078`），渲染端不再内联注入兜底样式；行展开态用 `aria-expanded`（`src/focus.mjs:3299`）+ `data-collapsed`（`src/focus.mjs:3301`）双写。
-- **悬浮提醒**：清单由 `focusReminderInfo`（`src/focus.mjs:1149`）给；「已关闭」记忆键 `FOCUS_REMINDER_UI_KEY`（`src/focus.mjs:3411`），状态读写 `focusReminderUiState`（`src/focus.mjs:3416`，读 `src/focus.mjs:2771`；独立保存器 `focusReminderSaveUi` `src/focus.mjs:2780`，写 `src/focus.mjs:2783`）；`focusReminderClear`（`src/focus.mjs:3619`）清定时器与 `#focusReminder`，`focusReminderStart`（`src/focus.mjs:3663`）起 1s 心跳（`src/focus.mjs:2957-2959`），首挂载 `focusReminderEnsure`（`src/focus.mjs:2787`）→ `focusReminderSync`（`src/focus.mjs:3575`，`show` 分支 `src/focus.mjs:2907`）；箱体 `position: fixed` 锚右上（`style.css:2013`，不遮页头的锚定注释 `style.css:2006-2011`），样式与两态 `style.css:2012-2021` / `style.css:2052-2054` / `style.css:2055-2056`，窄屏收紧 `style.css:2080-2081`。
-- **接线与设置侧**：`syncFocusReminder` 由 `src/learn.mjs` 在「错题」之外的主页视图渲染后调用（早退分支 `src/learn.mjs:624`、正常分支 `src/learn.mjs:655`；实现 `syncFocusReminder`（`src/learn.mjs:658`））；行动设置里**已无**原「层次徽标」开关行（`src/settings.mjs:585` 注），风味行由 `flavor` 给出（`src/settings.mjs:577`）文案「显示中文序数层级名（第一任务集团 / 第82任务单元）；关闭时只留番号（◆1 总目标 / #82 名称）」；旧数据里携带的 `showLevelTag` 键被 `flavor` 静默忽略、不输出也不抛错（`src/settings.mjs:93`，守卫用例与 `focusUnitTypeLabel` / `focusOrgLabel` 同一批：`tests/focus.test.mjs:684-690`）。
+树形视图以缩进、连接线和层级标签表达归属。节点摘要与菜单分开，移动端操作后保持展开状态。专注期间跨页面保留悬浮提醒，不遮挡导航。到期或结束后清理计时器，恢复时以实际时间重新计算。
 
 ### 13.5 里程碑与存储
 

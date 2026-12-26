@@ -198,6 +198,10 @@
 
 题库只收真题：`origin` 一律为 `year`（缺省即为真题）。卡片例题→题库的派生路径已整体删除（生成器、数据块、测试一并移除），卡片详情改为按 `tags` 索引题库中的相关题（见 §渲染文本约定）。
 
+### 章节推演与考核材料
+
+`GUIDED[卡片编号]` 的 steps 为标签与内容的有序对，ask 和 check 用于自我解释。transfer 保存迁移问题和反馈，assessment 保存独立考核问题和参考答案，均为两个非空字符串。背诵从同章在用、无推演和迁移材料的篇目抽取。考核不写学习库。
+
 ## 学习库 DB（每科一份）
 
 `localStorage['<subjId>_formula_srs_v1']`，顶层：
@@ -382,34 +386,9 @@
 | `~~~lang` … `~~~` | 等宽代码块（原样，不经数学/加粗） |
 | `①②③…` / 全角 `（n）` | 长答案分点 |
 
-### 校验归属（勿混淆）
+### 校验归属
 
-| 约束 | 工具 | 级别 |
-|---|---|---|
-| 内部卡片编号泄漏进 title/front/back | `check_data` | **ERR**（exit 1） |
-| 结构：重复 id / META 缺失 / REL·EXAMPLE 断裂 / 非法 cat | `check_data` | **ERR** |
-| 散文 `**` / `$` 未成对（剥 `~~~` 后） | `check_data` | **WARN**（不致 exit 1） |
-| 渲染后 katex-error / 残留 `\textbf`·`\n` 等命令 / 字面 `**` | `check_render` | **ERR** |
-| 题库：`BANK_FILES` 未挂载 `window.BANK.<subj>` / `id` 与文件名不符 / 缺 `name`·`sourceNote` / `types`·`questions` 为空 | `check_data`（`BANK_FILES` 见 `tools/check_data.mjs:36`） | **ERR** |
-| 题库：题目 id 重复；缺 `stem`/`answer`/`year`/`no`/`type`/`tags`/`school`/`src`；`star` 非 1–5 整数；`type` 不在 `types` 内；`tags` 不是真实卡 id（含跨科标签前缀写错或目标卡不存在）；`src.file`·`src.no` 缺失 | `check_data`（标签池 = 本科目真实卡 id；`stats:<id>` 按前缀到对应科目池校验，故要求 `window.SUBJECTS` 先加载） | **ERR** |
-| 题库：`traps`/`hint` **存在但为空串或非字符串**（`traps`/`hint` 为**条件必需**（t58）：来源没有对应内容时整个字段省略——缺失合法，不得编造、不得写空串占位） | `check_data`（判定 `tools/check_data.mjs:225-229`，`for (const fld of ['traps', 'hint'])`；反证 `backup/scratch/bank-validator/prove-conditional.mjs`） | **ERR**（exit 1） |
-| 题库：`school` 缺失/空、`school` 不含 `year`、`school` 与 `src.file` 不同源（`SRC_SCHOOL_RULES`：JYSG 真题册 → **13 院校组之一**（`oneOf` 语义＝school 必须同时命中某一组的全部关键词，命中 0 组报一条 ERR 并点名组清单；组清单 `JYSG_SCHOOL_GROUPS` 内联在 `tools/check_data.mjs:41-55`，取自 `docs/refs/statq.json` 的 `groups`）；数学三解析册 → 必含「数学三」；光华历年真题-修订版（微观）→ 必含「光华」+「431」） | `check_data`（`SRC_SCHOOL_RULES` 见 `tools/check_data.mjs:59-62`、应用处 `:265-278`；同源关键词只取自来源册题块标题，不容许猜测/泛指；反证 17 例见 `backup/scratch/bank-statq/check-src-rule.mjs`，日志 `src-rule-proof.txt`） | **ERR** |
-| 题库：`src.file` 未被同源规则覆盖；`school` 年份与 `src.file` 四位年份不一致 | `check_data` | **WARN**（不致 exit 1） |
-| 题库：同一年同一份卷子出现两种 `school` 写法（先规范化全角/空白/连接符与「入学统一考试↔招生考试」，再按 `(sid, year, 规范化 school)` 分组，同组 ≥2 种原文即 ERR 并打印两种原文与各自题 id） | `check_data`（「题源一致性」段；反证可把 `ATHENA_DATA_DIR` 指向临时副本） | **ERR**（exit 1） |
-| 题库：题型 key 重复、题型缺 `name`·`def`·`judge`·`sample` | `check_data` | **ERR** |
-| 题库：某题型无任何题目命中 | `check_data` | **WARN**（不致 exit 1） |
-| 题库：题干·解析·陷阱·提示泄漏内部编号 / `**`·`$` 未成对 | `check_data` | **ERR** / **WARN** |
-| 题库：数学三答案被改写（选择题字母与期望表不符 / 填空·解答题的结论锚点丢失）、新增或删除 math3 题未同步补期望表、选择题选项数不为 4、填空/解答题带了选项 | `tests/bank.test.mjs`（期望表 `tests/fixtures/bank-answer-manifest.json`，181 条 = choice 118 + fill 63，守卫 `:726-760`（口径注释 `:721-725`）；`letterOf()` 正则 `:717`） | **ERR**（`node --test` 失败） |
-| 题库：界面选项字母 / 「答案：X」标识与 `answer` 派生结果不一致（含无 `options` 的题不得出现标识） | `tests/bank.test.mjs`（渲染管线贯通 `:1824`、选择题标识 `:1894`） | **ERR**（`node --test` 失败） |
-| 题库：题量掉到下限以下（math3 < 380 / econ < 200 / stats < 190 / 合计 < 770） | `tests/bank.test.mjs` 的 `MIN_QUESTIONS` / `MIN_TOTAL`（由三科求和派生）；T201 删除派生题后下限按真题侧实际量重设 | **ERR** |
-| 题库：`subOf` 标记不成立——例题标了「已被某条 year 真题覆盖」但缺 `id`/`item`、`subOf.id` 不在本科题库、指向卡片派生题、或声明压制后题库仍收录该卡片派生题 | `tools/check_data.mjs`（subOf 段；计数输出 `小问级不重复收录(subOf 压制)`）+ `tests/bank.test.mjs:433` 不变量用例（三科；`subOf` 目标必须是覆盖该例题的最高覆盖 year 题且 ≥ 0.25；未标记的 `origin==='card'` 行对任何 year 行覆盖 < 0.9） | **ERR** / `node --test` 失败 |
-| 题库：学生可见字段（`stem`/`answer`/`traps`/`hint`/`altAnswer`/`options`）里出现开发痕迹（裁片、`backup/`、`scratch/`、参考文件路径、`.png`/`.jpg` 等） | `tests/bank.test.mjs:1174`（唯一允许的例外是 econ 的「答案待批」占位，条数只许减少） | **ERR**（`node --test` 失败） |
-| 加粗 `\textbf{}` 与 `**…**` 勿混用 | 风格约定（`AGENTS.md`） | 无工具强制 |
-
-新增/修改字段时：更新本文 + `normalizeDB`/`sanitize*` + 同步合并 + 导入导出，并补 `tests/` 若行为可测。
-
-**答案护栏的期望表是第二个事实源**：`tests/fixtures/bank-answer-manifest.json` 逐题记 `kind`（`choice` → 字母 / `fill` → 锚点）+ 转录出处（`src`），`_meta.provenance` 明写「手工逐题转录、不得由脚本从数据生成」，`_meta.evidence` 指到文本层行号；因此改 `data/bank_math3.js` 的答案必须**同时**改期望表并给出处，否则 `node --test tests/bank.test.mjs` 转红。**第一波终值**：表覆盖 `math3` 全部**非卡片派生题 181 条**（`choice` 118 + `fill` 63）——选择题字母取自 2012/2013/2019 解析册文本层与 2023/2024/2025 扫描件读图，非选择题记源解析末式的关键结论锚点；`econ` 15 条 / `stats` **90 条**手写真题的答案尚无人工转录表（`stats` 手写量为 257 − 167 = 90，与 T142 前 260 − 170 同值：T142 只移除卡片派生题，未动 year 题；t64 期文档写作 92 系 t67 判重删除 2 条 year 题之前的读数），卡片派生题（math3 182 / econ 161 / stats 167）改由「卡片例题逐题同源」对拍块把关（`tests/bank.test.mjs:342`（stats）/`:548`（math3 + econ）），扩表属 2.2.0 后续批次（`docs/refs/2.2.0-PLAN.md` §1.2 Q4c/Q6）。
-
+结构、题号、来源与内部编号检查见 [check_data](../tools/check_data.mjs)。公式和标记残留由 [check_render](../tools/check_render.mjs) 检查。答案对照、题目去重和选项呈现由 [bank.test](../tests/bank.test.mjs) 保护。具体命令见[构建规范](BUILD.md)。
 
 ## 行动侧其它键（与学习库隔离）
 

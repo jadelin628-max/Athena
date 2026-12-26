@@ -66,55 +66,9 @@ flowchart LR
 
 **图标与 emoji 政策（2.1.7 起）**：UI 文案里**不得再出现 emoji**（含 ✅❌➕🔊📚🌳 这类在多数系统下渲染成彩色 emoji 的码位）。承担图标职责的用 `src/home.mjs:176` 起的 `UI_ICONS` + `icon(name)`——24×24 单色手绘线稿、`viewBox="0 0 24 24"`、class `ui-icon`、`aria-hidden="true"`；渲染写法是「`appendChild(icon('plus'))` + `appendChild(document.createTextNode(' 文案'))`」（范例 `src/learn.mjs:642-643`），图标名清单：`home / deck / wrong / search / more / pencil / chart / graph / cap / sliders / help / act / habit / mile / bank / plus / speak / check / cross / archive`。学科图标走 `src/store.mjs` 的 `SUBJECT_ICON_URLS`（`subjectIconUrl(id)` → `assets/subject_icon/icon-<id>.svg`），**数据文件不再带 `icon` 字段**（见 `DATA_SCHEMA.md`）。不承担语义的装饰前缀直接删掉（留文字）；排版符号与纯文字字形不属于 emoji，照旧可用：`→ ← ⇒ ↔ … – — ↻`、`★ ☆ ✓ ✔ ✗ ☰`、乐谱 `♭ ♯ ♮ ♩ ♬`。校验方式：`python backup/scratch/focusplan/verify-emoji-clean.py`（扫 `src/ data/ index.html style.css sw.js`，只放行上面的 KEEP 集；代码注释不计入）。
 
-## `src/` 拼接顺序（`tools/build.mjs` `ORDER`）
+## 源码拼接
 
-| # | 模块 | 职责 |
-|---|---|---|
-| 1 | `config.mjs` | 全局常量：`GOAL_DEFAULT` / `TARGET_S_DEFAULT` / `DAY` / `dayStart`（须最先） |
-| 2 | `relations.mjs` | 中央关系词表、方向与类型语义、关系校验（export） |
-| 3 | `importance.mjs` | 读取并解释静态重要度表，不在浏览器重算 |
-| 4 | `app.mjs` | IIFE 开头、`VERSION`、`CHANGELOG` 数组、`bootKatex` / `splitAnswerBlocks`（卡面分段） |
-| 5 | `fsrs-core.mjs` | FSRS-6 公式层：权重 `FW`、R(t,S)、间隔、D/S 更新（export 供对拍） |
-| 6 | `sched.mjs` | 学习/重学/复习步进状态机 `applySchedRating`（知识卡；export） |
-| 7 | `interleave.mjs` | 交错/辨析聚类 `interleaveRelated`（export） |
-| 8 | `question.mjs` | 所有知识卡统一的自由回忆题面与完整答案路径（export） |
-| 9 | `queues.mjs` | 重点队列、来源权重、重要度纳入与本地队列偏好（export） |
-| 10 | `construct.mjs` | 初学建构会话与阶段推进，只落本地状态（export） |
-| 11 | `store.mjs` | 学科切换、DB 读写、sanitize、导入导出、自建卡/覆盖 |
-| 12 | `backup.mjs` | 完整设备备份、旧格式预览、两份存储核对、恢复保障与同步暂停（export 备份核心） |
-| 13 | `render.mjs` | `renderTex` / `renderProse` / KaTeX 与代码块 `~~~` |
-| 14 | `learn.mjs` | **共享学习核心**（文件名易误导）：会话键、掌握度/毕业、评分 `applyRating`、记忆模块 `memoryBox`、`renderApp`/`renderSubnav`/`renderDock` 壳层 |
-| 15 | `browse.mjs` | **知识卡学习页 + 卡面编辑**（易误导）：`buildSession`/`renderLearn`/`renderLearnCard`/`doRate`、内置卡编辑弹窗 |
-| 16 | `wrong.mjs` | 错题本（录入、重做、浏览、统计）；错题调度 export |
-| 17 | `quiz.mjs` | **帮助 + 浏览列表 + 自测**（易误导）：`renderHelp` / `renderBrowse` / `renderQuiz` |
-| 18 | `bank.mjs` | **题库 POC**：真题浏览（范围恒等于全局学科选择器；题型/知识点/难度（≥）/年份·卷**四组自绘下拉** + 关键字筛选）与详情、徽标「院校 · 年度 · 题号」、选项 (A)–(D) 与「答案：X」标识、一键入错题；徽标/标签/筛选器选项/选项/答案一律经 `texEl`（KaTeX）渲染；数据读 `window.BANK.<subj>`（export 纯函数 `bank*`） |
-| 19 | `settings.mjs` | 设置、更新日志 UI |
-| 20 | `stats.mjs` | 统计、负载预测、考试日展望（export） |
-| 21 | `map.mjs` | 原理页（学习科学 + 认知科学）+ 知识图谱 |
-| 22 | `home.mjs` | **Today 主页**：当前科知识卡和错题分别直达；其他有到期任务的学科分列直达；习惯·专注摘要、全库统计、里程碑、快捷入口、学科网格和每日精选 |
-| 23 | `sync.mjs` | GitHub 云同步合并 `mergeDb`/`runSync`（export） |
-| 24 | `act.mjs` | **行动·计划**：WOOP 主干（P=如果-那么，外部提示并入障碍）、RSIP 设计手册帮助（export 纯校验可测） |
-| 25 | `habit.mjs` | **行动·习惯树**：RSIP 层级/每日检查/组 minK/内化/强化（export `evaluateHabitDay` 等） |
-| 26 | `focus.mjs` | **行动·专注链**：CTDP 神圣座位 `#N`/下必为例/预约 15 分/侦查/继位；四级（unit→group→corps→army）严格逐级归属、番号最小空缺复用、层级由**树杈引导 + 番号 + 名称**表达（t41 起无彩色/字号/文字标层级规则，风味开启时番号升级为中文序数层级名）、剩余时间悬浮提醒（export 纯函数） |
-| 27 | `mile.mjs` | **行动·里程碑**：条件 + 解锁时间 +「这说明…」+ 深链；Def 是代码常量、Hit 记录进云（export 纯函数） |
-| 28 | `network.mjs` | **知识网络**（一级模块）：Canvas 2D/3D 关系图。2D 为「前置深度环 × 章节扇区」径向布局，3D 为球面力导向 + 透视投影；显著度 = 入度 + 前置后代数；关系按 `REL_TAG_META.vizColor` 着色、有向边画箭头、对称边虚线；悬停高亮邻居、点击跳 `jumpToCard`、图例过滤、章节筛选、2D/3D 切换与自转；纯函数在 `BEGIN/END TESTABLE network` 块（`tests/network.test.mjs`） |
-| 29 | `actions.mjs` | 事件总线 `handleAction`、主题/抽屉/学科下拉、导入导出、`initApp`；键盘刷卡：Space/Enter 显示答案、1-4 评分、←/→ 切卡（learn→goback/gofront，wrong→wgoback/wgofront，输入框焦点不触发） |
-
-**知识网络（T210 / T211）**：`src/network.mjs` 不新增静态数据，运行时读 `DATA` + `REL` 建图；节点指标 `netMetrics`（入度/前置深度/后代数 → score）、关联拆分 `netRelations`（入边/出边，自环剔除）、布局 `netLayout2D`（径向）/`netLayout3D`（球面力导向）、投影 `netProject3D` 均为纯函数；画布层只做绘制与交互。
-
-**点击语义（T211 改）**：点节点第一次**只选中**——节点加虚线圈、其余淡出，右下角 `.net-panel` 先显示「知识点内容」（`front`/`back` 经 `texEl` 走 `renderTex`，支持 KaTeX/分点/结构标签，默认限高 172px、超长可展开），再按「前置（本卡依赖）/ 后继（依赖本卡）/ 其他关联」列出所有关联卡；面板标题、关联卡名与悬停提示同样交给 `netTitleEl` → `texEl`（KaTeX），画布节点标签因 Canvas 无法排版 KaTeX，统一走 `netTexShort` 压成可读 Unicode（上标/下标/分式/希腊字母/函数名，`$x^{n}$` → `xⁿ`）；同一张卡只出现一次，多种关系以小标签标在行尾；再点同一节点、点面板里的任一条目或「进入卡片」才 `jumpToCard`。点空白取消选中，`Esc` 取消、`Enter` 进入（画布 `tabindex=0`）。移动端面板固定贴 Dock 上方（`--dock-h`），避免「进入卡片」被底栏压住。入口在 `index.html` 的侧栏/顶栏/抽屉与 `learn.mjs` 的 `SHELL_NAV`，视图分发在 `browse.mjs` 的 `renderApp`，动作 `netMode` / `netReset` / `netLegend` / `netClear` 在 `actions.mjs`。
-
-**全屏（T212）**：网络页右上角「全屏」调用 `netToggleFullscreen()`，优先 `requestFullscreen()` 全屏 `.network-view`；浏览器不支持或拒绝时退化为伪全屏（`body.net-fauxfull` + `position:fixed; inset:0`）。进入/退出后 `netResize()` + `netPrepareLayout(true)` 重排，`fullscreenchange` / `webkitfullscreenchange` / `Esc` 统一收口；离开网络页由 `renderApp` 调 `netExitFull()` 清理，避免遮罩残留。
-
-**关系不变量**：活动卡的前置图须无环，存储方向为后继指向前置，章节展示时从前置读向后继。对称标签要求两向成对。按真实语义审订关系，语言和技能科同样参与检查。检查命令见 [BUILD.md](BUILD.md)。
-
-**文件名 ≠ 职责**（历史命名）：改知识卡学习 UI 去 `browse.mjs`；改掌握度/评分入口/应用壳层去 `learn.mjs`；改浏览列表或帮助或自测去 `quiz.mjs`；改题库（真题筛选/详情/入错题）去 `bank.mjs`。找错文件是本仓最常见的浪费。
-
-`stripExports`（拼接时去掉 `export`，便于 tests 以 ESM 导入）：`fsrs-core` `interleave` `sched` `store` `wrong` `sync` `stats` `act` `habit` `focus` `mile` `bank`（共 12 项）。
-
-改顺序或增删模块时，必须同步：`tools/build.mjs` `ORDER`、`stripExports` 列表（若需测试导出）、以及本文表格。
-
-**漏登记的后果（2.1.0 的真实起因）**：新模块若只加文件、不登记进 `ORDER`，产物里就缺这段代码；若登记了 `ORDER` 却漏进 `stripExports`，产物里会**残留顶层 `export` 行**——浏览器按普通脚本解析时直接 `SyntaxError`，整站白屏（`app.js` 是普通 `<script>`，不是 `type="module"`）。所以「新增模块」= 文件 + `ORDER` + `stripExports` + 本文表格 + `index.html`（若是数据文件）四处同改。
+模块顺序由 [构建脚本](../tools/build.mjs) 的 `ORDER` 维护。浏览器运行同一作用域下的生成脚本。新增模块时检查名称冲突、初始化依赖、构建同步和浏览器启动。禁止直接修改生成文件。
 
 ## 内容加载
 
@@ -201,23 +155,11 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - **本地恢复**：`athena_quiz_session_v1:<科目>:<来源>` 保存会话。刷新后进入自测即可恢复；来源和科目隔离。评分库先落盘、会话快照后落盘；恢复旧快照时，已更新过的卡不重放排期。报告以会话固定时间戳去重。
 - **未到期卡的「立即重学」入口在 `browse.mjs`（不在 `quiz.mjs`）**：`browseRelearnEligible(c)` 判 `review`/`learning`/`relearning` 且 `due` 在未来；`decorateBrowseRelearn(list)` 给每张合格卡补一行 `⏰ 立即重学`（原定时间提示 + 提前复习不重置记忆历史），并包装 `buildBrowseList` 使初级视图与局部重绘都走同一路径；装饰抛错时只丢入口，绝不让浏览列表整体崩掉。
 
-## 题库（`bank.mjs` · POC）
+## 题库与考核
 
-- 数据：`data/bank_math3.js` / `bank_econ.js` / `bank_stats.js` → `window.BANK.<subj>`（形状与 `school` 口径见 `DATA_SCHEMA.md`）；`bank.mjs` 只读不写，知识点标签复用 `window.SUBJECTS.<subj>` 的 id（运行时反查，不复制数据）。T201 起只收真题，三科共 **783 题**（math3 385 / econ 207 / stats 191），卡片派生路径已删除；下限护栏在 `tests/bank.test.mjs` 的 `MIN_QUESTIONS`（380 / 200 / 190，合计由三科求和派生）。
-- 常量：`BANK_SUBJECT_META`（`:21-26`，科 → label/short/subject）、`BANK_SUBJECT_ORDER = ['math3','econ','stats']`（`:27`）。
-- 纯函数块：`src/bank.mjs:30-501` 的 `BEGIN/END TESTABLE bank-helpers`（星级/题型频率/标签归类/匹配/筛选/数据访问/选项/徽标/查重/年份与字母解析），`export` 清单在 `:991-1008`。
-- **题库范围恒等于全局学科选择器**（t17 起）：`bankCurrentSubjectId()`（`:37`）只认 `math3`/`econ`/`stats`，页内科目卡（`.bank-subjects`）与 `subject=` 参数已整体下线；三科之外的学科渲染空状态 `bankSubjectEmpty()`（`:593`，`.bank-empty.bank-empty-subject`，提示用顶部学科选择器切到三科之一），不抛错、不残留上一科题目。`bankOpenFromWrong()`（`:572`）从错题入口进题库时，科目不符会先 `switchSubject(q.subject)` 再写 `bankOpen`（顺序不能反，否则被 `resetSessionState()` 清掉）。
-- **会话状态不在 `bank.mjs`**：`bankType`/`bankTag`/`bankStar`/`bankYear`/`bankQuery`/`bankOpen`/`bankOnlyWrong` 声明在 `src/learn.mjs:525-531`（全部 `src/*.mjs` 拼进同一 IIFE，重复声明会语法错误），新增状态必须同步补进 `resetSessionState()`（`src/learn.mjs:536-545`，题库四键的复位在 `:543`）。
-- **导航接线**：二级导航 `learn.mjs` 的 `renderSubnav`（`:631` 导航项含 `['bank','题库']`、`:636` 图标 `bank: 'bank'`，图标本体是 `src/home.mjs:176` 的 `UI_ICONS.bank`）；视图派发 `src/browse.mjs:7` 的 `else if (currentView === 'bank') renderBank();`；`src/actions.mjs:45` 的 nav 分支把 `bank` 归到 `currentModule = 'cards'`。
-- **六个动作**（`src/actions.mjs`）：`bankFilter`（`:174`，解析 `key=value` 的 **type/tag/star/year/query**；页内科目与频率维度已下线、切科不复位筛选，改筛选清 `bankOpen`）、`bankOpen`（`:193`）、`bankStep`（`:200`，先 `bankFilteredQuestions()` 再退化 `bankAllQuestions()`）、`bankBack`（`:219`）、`bankAddWrong`（`:223`，入错题后自行 `renderApp()`）、`bankReset`（`:230`，四组筛选与关键字一并复位，含「已重置题库筛选」toast）。
-- **四组自绘下拉筛选**（t7 定稿结构 · t20 落视觉 · t14 加年份；不再是原生 `select`）：`bankFilters()`（`:887`）渲染容器 `.bank-filters`（四块 `.bank-filter`：题型 / 知识点 / 难度（≥）/ 年份·卷，顺序固定，年份追加在难度之后），每块 = `label.bank-filter-label` + **触发按钮** `button.bank-select.bank-select-<key>`（`data-bank-facet` / `data-arg` / `aria-haspopup="listbox"` / `aria-expanded`，内含 `span.bank-select-text`（经 `texEl` 渲染当前值）+ `span.bank-select-caret('▾')`）+ **弹层** `div.bank-select-menu[role="listbox"][data-bank-menu=<key>][aria-hidden]`，选项是 `button.bank-select-option[role="option"][data-value][data-arg=<key>=<v>][data-action="bankFilter"][aria-selected]`（选中项加 `.is-selected`），超限禁用项是 `div.bank-select-option.bank-select-option-more[aria-disabled]`。构件工厂 `bankFilterField(labelText, key, options, current)`（`:830`）；展开/收起 `bankOpenSelect`（`:801`），收起走 `bankCloseSelect`（`:789`，点选项即收起），点外部关闭 / Esc 关闭（并 focus 触发按钮）由文档级 `bankBindSelectDismiss`（`:763`，只绑一次）负责，同一时刻只展开一个（`bankSelectOpen`，`:727`；`renderBank`（`:615`）开头清空）。
-- **为什么不用原生 `select`**（t7 的根因）：原生 `<option>` 只能承载纯文本，知识点标签里的公式会以 `$…$` 明文出现；自绘下拉的选项文本经 `texEl`（`src/learn.mjs:555`）进 KaTeX 渲染管线，且能携带随值变化的 `data-arg`——选项点击直接派发 `handleAction('bankFilter', key + '=' + v)`（全局 `[data-action]` 委托在 `src/actions.mjs:360`；动作名与 `type=`/`tag=`/`star=`/`year=` 语义不变）。选项由纯函数 `bankTypeOptions()`（`:260`）/ `bankTagOptions()`（`:308`，超过 `BANK_TAG_OPTION_LIMIT = 60`（`:272`）时附禁用项「其余 N 个知识点（缩小筛选后可见）」）/ `bankStarOptions()`（`:337`，★5→★1）/ `bankYearOptions()`（`:437`）产出；题型频率维度（`.bank-facet-freq`、`typeStar=`）已整体下线，历史参数静默忽略。
-- **年份/卷筛选（t14 起）**：状态键 `bankYear`（`src/learn.mjs:528`，`''` = 全部）。取值编码：该年只有一种来源 → **裸年份**（如 `'2013'`）；同一年多来源 → `'年份|来源'`（来源 = `bankSchoolLabel(q)`）。派生与匹配：`bankYearRows`（`:403`，按 (year, school) 聚合出 `{year, school, count}`，年份降序 / 同年来源升序）、`bankYearOptions`（`:437`，首项「全部年份」，选项文案「2013 年 · 8 题」，多来源时「2013 年 · 来源简称 · N 题」——简称由 `bankYearSourceLabel`（`:380`）去掉尾部年份）、`bankYearSelected`（`:385`，含 `|` 时年份 + 来源双匹配）、渲染前自愈 `bankNormalizeYearFilter`（`:457`，`bankListPage` 在 `:638` 调用：切科后残留的旧年份不在本学科选项里就回全选态）。动作分支写状态在 `src/actions.mjs:204`（`'all'` → `''`），复位在 `bankReset`（`:230`）。值编码与校验口径见 `DATA_SCHEMA.md`。
-- **列表排序（T201）**：工具条右侧 `bankSortBar()` 提供「年份 / 题号 / 难度 × 正序 / 倒序」，状态为 `bankSort` / `bankSortDir`（`learn.mjs` 声明、`resetSessionState` 复位），比较器 `bankSortCompare()` 的次级键固定为「年份降序 → 题号数值升序 → id」，同键内顺序稳定。
-- **概览与命中数是两条口径**：`.bank-count` 恒为「本科目总量」——「数学三 · 共 385 题 · 13 类题型」，不随筛选塌陷；`.bank-hit` 是当前筛选命中数的活数行，未筛选时与总量相等。
-- **徽标与详情（一律经渲染管线）**：列表卡与详情页顶部同一套徽标 =「院校 · 年度 · 题号」（`bankSchoolLabel(q)`，`:367`：`q.school` → `q.subjectLabel` → `BANK_SUBJECT_META` 兜底）+ `.bank-badge-year`（`year + ' · ' + no`）+ 题型 `bankTypeName`（`:532`）+ 题型频率星级 `bankTypeStars`（`:57`）+ 库内难度星级；列表卡的徽标与标签 chip（含「+N」）在 `bankItemNode`（`:904`）、详情页同款在 `bankDetailNode`（`:961`）——**全部经 `texEl`（KaTeX）渲染**，含公式的标签（按标签 id 去重、口径 = `bankTagTitle()` 反查到的卡片 `title` 含 `$`：math3 43 条 / econ 8 条 / stats 12 条，量具 `backup/scratch/docs-wave-a/probe-facts-t64.mjs`）渲染后节点文本里不再有明文 `$`（修复前是纯文本 `el()`）。详情页的「来源」整块已移除（t17，注释留痕 `src/bank.mjs:1002-1003`，并说明 `q.src` 仅供数据侧审计），`q.src` 只供数据侧审计（`check_data` / t19 溯源表）与 2.2.0 全量入库。
-- **选择题字母与答案标识（t7 起，纯派生、不落盘）**：有 `options` 的题（math3 现 **148 题**，每题恰 4 项；econ/stats 无选择题）选项逐项加 `(A)`–`(D)` 前缀——`div.bank-option[data-option-letter]` > `span.bank-option-letter`（**纯文本** `'(A)'`，不渲染） + `span.bank-option-text`（`texEl`），与答案字母一致的那一项加 `.is-answer`；答案区在散文前多一行 `div.bank-answer-letter`「答案：X」（带 `data-answer-letter`），解析不出字母则不渲染这一行。字母由纯函数 `bankChoiceLetter(q)`（`:513`）从 `answer` 派生，三条正则 `BANK_CHOICE_RES`（`:512`）与 `tests/bank.test.mjs` 期望表护栏的 `letterOf()`（`:717`，正则表 `LETTER_RES` 在 `:716`）同口径；无 `options` 的题、以及解析不出字母的题一律不显示标识（界面不出现空「答案：」）。
-- **入错题查重与错题本同源**：`bankSameQuestion`（`:482`）的口径是「题干 `trim()` 后严格相等」（不做全半角/大小写/内部空白归一），与 `src/wrong.mjs` 的 `markAsWrong()` 查重判定逐字镜像；`bankLookupWrongEntry`（`:470`）/ `bankWrongState`（`:483`）委托该判定，列表卡按钮与详情页按钮据此显示「已在错题本」（点按定位到错题本），第二次点击由 `markAsWrong` 的同类查重兜住、不会产生重复错题。
+- `content/manifest.json` 列出启用的题库。每科 JSON 生成独立脚本，由 `src/bank.mjs` 根据全局学科按需加载。新增题库同步注册元数据、顺序和离线缓存。无库、加载中和加载失败分别处理。
+- 类型、年份与试卷、难度、频率和排序只影响当前结果。总量与命中数分开显示。选择题选项在列表展示，答案与原卷授权在详情展示。详情返回保留列表位置，加入错题前按题目身份查重。
+- `src/quiz.mjs` 的章节考核按在用卡的独立考核材料分组。背诵从未用作推演的篇目中抽查并核对原文。草稿、选题和自评仅在当前向导视图中存在，不写学习库。详见[学科验收规范](ASSESSMENT.md)。
 
 ## 错题模块二级导航（错题自测 · t18）
 
@@ -235,21 +177,9 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - **跳转指向**：导图三处「专注链」芯片（`src/map.mjs:258` 注意三网络 / `:345` 专注链 · CTDP / `:498` 功能 ↔ 科学依据）均为 `nav: 'actFocus'`（“环境审计”类标签仍指 `actPlan`，因其内容已并入计划页）；帮助页顶部目录 `.act-help-toc` 与三枚「去专注链 / 去计划 / 去习惯树 →」入口由 `actHelpNavChip`（`src/act.mjs:478`）生成，分别指向 `actFocus`/`actPlan`/`actHabit`；帮助页小节物理顺序 = 专注链 → 计划 → 习惯树（攻略 + 规则）→ 详见知识库，由 `src/act.mjs:614` 的 `[sec2, sec3, sec1, sec4, sec5].forEach(...)` 追加序决定。
 - **切科不丢视图**：`switchSubject()` 默认保留当前页面和模块，显式跨科入口可指定目标；`loadDBAsync()` 丢弃过期的异步读盘结果，避免快速切科时串入其他学科数据。
 
-## 专注链视觉与悬浮提醒（`focus.mjs`）
+## 专注链
 
-- **结构契约**：任务树 `#focusTree` 由 `focusTreeRows`（`src/focus.mjs:2062`）出**行视图**，行元素在 `src/focus.mjs:3230` 构造：`data-id` / `data-kind` / `data-depth`（`src/focus.mjs:3232-3234`）+ `data-indent`（`src/focus.mjs:3236`）+ `data-level`（`src/focus.mjs:3242`）+ `focus-level-*` 类（`src/focus.mjs:3243`）+ 树杈引导 span（`src/focus.mjs:3252`）+ 多选框（`src/focus.mjs:3262-3271`）+ 行尾折叠键（`src/focus.mjs:3296`）+ 主行（`src/focus.mjs:3311`）。**行即展开开关**：`focusBindRowExpand`（`src/focus.mjs:3105`）给行加 `role=button` / `tabindex`（`src/focus.mjs:3108-3109`，交互判定在 `focusRowInteractive` `src/focus.mjs:3098`），Enter/Space 等价点击；展开态由 `focusIsExpanded`（`src/focus.mjs:3876`）与 `focusToggleExpanded`（`src/focus.mjs:3090`）管理。
-- **层级表达（t41 起）**：层级**不再用颜色**，也不再有「层级文字标 / 层次徽标」元素——`focusLevelBadge` / `focusLevelBadgeEl` 与其 CSS 已整体删除（删除依据注释 `src/focus.mjs:972-974`；死代码守卫 `tests/focus.test.mjs:1550-1583`），只剩三样：**树杈引导线**（同层列宽一致、按 `depth` 递进）、**层级番号**、**名称**。缩进唯一真源是 `FOCUS_TREE_INDENT_PX = 14`（`src/focus.mjs:1034`），渲染端只读容器上的 `--focus-tree-indent` 变量（`src/focus.mjs:3065-3066`），不再硬编码像素。
-- **树杈引导（t27）**：纯函数 `focusTreeGuides(rows, indentPx)`（`src/focus.mjs:936`）返回每行要画的字锥；字符表是渲染端常量（`src/focus.mjs:890-893`），列宽 = `depth × FOCUS_TREE_INDENT_PX`（契约注释 `src/focus.mjs:1034-898`）；单行拼接在 `focusTreeGuideLine`（`src/focus.mjs:904`）；引导 span 带 `aria-hidden`（`src/focus.mjs:3253-3258`）。
-- **行回收与折叠键**：**默认逐层收起（T157 起）**——`focusTreeRows(state, { expanded })`（`src/focus.mjs:2203`）的 `expanded` 是**显式展开集合**（键 = 编制 id / 伪根 `'__unassigned'`，值严格 `=== true` 才算展开，缺省 `{}`），根层之外的子层只在父级显式展开时才出；`r.collapsed = !focusLevelOpen(id)` 是折叠键/`aria-expanded`/`data-collapsed` 的单一真源（`src/focus.mjs:2233-2235` / `:2238` / `:2264` / `:2275`）。展开态存内存 `focusUiState.foldOpen`（`src/focus.mjs:2925`，**不写 localStorage**，刷新/重进回落全收起）；唯一刻意例外是新建计划节点后展开该节点一级（`src/focus.mjs:4850`）。折叠键唯一构造点 `focusTreeFoldKeyEl(r)`（模块级，`src/focus.mjs:3700`；编制行与「未编入 / 已编入」伪根共用，另有 `:3935` / `:4028` 两处挂载），原生 `button` + `▸/▾` + `aria-expanded` + `data-collapsed` + `data-fold-id`，点击 `focusUiState.foldOpen[r.id] = r.collapsed` 后 `renderApp()` 并 `stopPropagation`（不连带切行详情）。热区由 `focusTreeFoldDefaults(btn)`（`src/focus.mjs:3684`）给内联兜底：桌面 28×28、≤420px 或触屏 40×40，**用 `focusCssDeclared('.focus-tree-row .focus-tree-fold-level')`（`src/focus.mjs:3391`）做「CSS 里已有这条规则就早退」的死代码守卫**；`.focus-tree-fold-level` 规则在 `style.css:2431`，≤420px 放大在 `style.css:2506-2508`。列对齐（T157）：单元行补 `.focus-tree-fold-slot`（28×28，`style.css:2613`）、伪根行补 `.focus-tree-check-slot`（18×18，`style.css:2618`）两个纯占位 span（无监听、不进 tab 序），使「多选框 18 + 折叠键 28」两列在编制 / 单元 / 伪根三类行上一致；窄屏 `style.css:2624` 与触屏 `style.css:2633` 同步放大到 40×40。
-- **层级名口径（风味两态 · t41）**：`focusSeqLabel`（`src/focus.mjs:458`）只给「符号 + 序号」（符号表 `FOCUS_SEQ_KEYS` `src/focus.mjs:18`）；`focusUnitLabel`（`src/focus.mjs:495`）风味关＝`#82 · 名称`、风味开＝`第82任务单元 · 名称`（阿拉伯数字）；`focusOrgLabel`（`src/focus.mjs:513`）风味关＝`◆1 总目标`、风味开＝**中文序数 + 层级名 + ` · ` + 自定义名**（`第一任务集团 · 总目标`，风味开**不再输出番号符号**）；中文序数由 `focusChineseNumber`（`src/focus.mjs:466`，1..9999，非法返回空串）与 `focusSeqOrdinalOk`（`src/focus.mjs:487`）给出；序号非法/缺失时降级为不带「第 N 」的层级名（用例 `tests/focus.test.mjs:626-643`）。`focusWorkLabel`（`src/focus.mjs:545`）是单元「形态」文案（`focusPlanNodeFields` `src/focus.mjs:942` 消费）。
-- **单元类型标签（t41 建 · t42 视觉）**：`focusUnitTypeTagEl(unit, depth, settings)`（`src/focus.mjs:3974`）渲染 `.focus-unit-type-tag` 元素，挂载在该单元行**上方**（`src/focus.mjs:3397` 先于 `src/focus.mjs:3398` 的行挂载），带 `data-id` / `data-type` / `data-depth` / `data-indent`（`src/focus.mjs:3219-3222`）与 `title`；文本取 `settings.typeNames[typeKey]`，`typeKey` 由 `focusUnitTypeKey`（`src/focus.mjs:529`）按 `FOCUS_TYPE_KEYS`（`src/focus.mjs:14`）白名单归一（白名单外归 `focus`），取不到/为空时由 `focusUnitTypeLabel`（`src/focus.mjs:665`）回退内置「专注」；标签**始终显示**（与风味开关无关，用例 `tests/focus.test.mjs:664-665`）、**不可拖拽**（不设 `draggable`）、**不绑任何监听**（点它不改变展开/选中状态，契约用例 `tests/focus.test.mjs:668-682`）；视觉规则 `.focus-unit-type-tag`（`style.css:2560-2572`，落地说明与死规则清理记录 `style.css:2538-2582`）。
-- **两段式面板**：`focusTreeExpandKey`（`src/focus.mjs:1115`）给出行膨胀键（`kind:id`）；第一段 `focusTreeExpandFields`（`src/focus.mjs:1142`）＝状态 + 形态 + 归属（字段与顺序有逐字契约，紧邻该函数上方），单元段与编制段的字段名由同函数产出（「状态」取自 `focusOrgStateLabel` `src/focus.mjs:793`，「是否计划中 / 计划截止日期」来自 `focusPlanNodeFields` `src/focus.mjs:942`）；第二段 `focusExpandTagViews`（`src/focus.mjs:1202`，数据来自 `focusTemplateTriad` `src/focus.mjs:2153`）＝「判例 / 易混 / 记念」三模块，编制另有 `focusExpandModuleViews`＝编制完成度（`focusOrgAggregates` `src/focus.mjs:2090`）/ 下一级完成情况（`focusNextLevelCount` `src/focus.mjs:2051`）/ 成员 / 截止与提醒。面板由 `focusTreeExpandPanelEl`（`src/focus.mjs:3921`）渲染：头部含独立**番号** `src/focus.mjs:3885` / **层次名** `src/focus.mjs:3886` / 标题 `src/focus.mjs:3887`，判例三模块 `src/focus.mjs:3893-3902`，编制模块 `src/focus.mjs:3906-3913`，底部归属行 `src/focus.mjs:3919`（**全仓唯一「归属 」前缀拼接点**；`focusParentAttribution`（`src/focus.mjs:1257`）返回实体，`parentLabel` / `text` 都不含前缀）。
-- **番号与层级名**：`focusTreeLabelEl`（`src/focus.mjs:4215`）拼「番号 + 名称」；取号 `focusNextSeq`（`src/focus.mjs:718`）、上限 `focusMaxSeq`（`src/focus.mjs:739`）；`focusNextLevelCount`（`src/focus.mjs:2051`）t41 后只供面板「下一级完成情况」，不再有行内徽标消费方。
-- **转正入口与门槛**：行内转正小字由 `focusFormalizeHint`（`src/focus.mjs:841`）给；判定链 `focusCombineReadiness`（`src/focus.mjs:665`）→ `focusIncompleteUnder`（`src/focus.mjs:679`）→ `focusUnitDone`（`src/focus.mjs:640`）/ `focusOrgPending`（`src/focus.mjs:645`）/ `focusNodeDone`（`src/focus.mjs:650`）；编制侧 `focusOrgCanFormalize`（`src/focus.mjs:1982`）/ `focusFormalizeOrg`（`src/focus.mjs:2001`）；多选与拖放挂载点 `src/focus.mjs:3262-3271` / `src/focus.mjs:3275-3290`。
-- **悬浮提醒**：`focusReminderInfo`（`src/focus.mjs:1149`）从计划节点算「未完成 / 已过期」清单；提醒箱状态 `focusReminderUiState`（`src/focus.mjs:3416`，读 `src/focus.mjs:2771`）以 `FOCUS_REMINDER_UI_KEY`（`src/focus.mjs:3411`）持久化「已关闭」标记（写入 `src/focus.mjs:2783`，独立保存器 `focusReminderSaveUi` `src/focus.mjs:2780`）；`focusReminderClear`（`src/focus.mjs:3619`）清掉定时器与 `#focusReminder`，`focusReminderStart`（`src/focus.mjs:3663`）起 1s `setInterval`（`src/focus.mjs:2957-2959`）；计时器变量 `focusReminderTimer`（`src/focus.mjs:2764`）、元素 `focusReminderEl`（`src/focus.mjs:2763`）；首挂载由 `focusReminderEnsure`（`src/focus.mjs:2787`）→ `focusReminderSync`（`src/focus.mjs:3575`，`show` 分支 `src/focus.mjs:2907`）。UX 约束：提醒箱 `position: fixed` 锚右上（`style.css:2013`），不遮页头（锚定规则注释 `style.css:2006-2011`）；样式 `style.css:2012-2021`（`head` / `level` / `title` / `.focus-reminder-fold` / `.focus-reminder-close` / `.focus-reminder-clock` / `meta` 分别在 `style.css:2022` / `style.css:2023` / `style.css:2028` / `style.css:2033` / `style.css:2040` / `style.css:2041` / `style.css:2047`）、收起与过期两态 `style.css:2052-2054` / `style.css:2055-2056`、窄屏收紧 `style.css:2080-2081`、已删样式说明 `style.css:2057-2062`。
-- **接线**：`src/learn.mjs` 在「错题」之外的主页视图渲染后统一调 `syncFocusReminder`（早退分支 `src/learn.mjs:624`、正常分支 `src/learn.mjs:655`；实现 `src/learn.mjs:658`）；`handleAction('focusCombine' / 'focusFormalize' / 'focusCreateOrg' / 'focusDeleteOrg' / 'focusToggle' / 'focusTick')` 都从 `src/actions.mjs:37` 进（`src/actions.mjs` 只透传参数，不碰树结构）；建编制弹窗的「截止日期」与「可转正最低下一级任务数」两个可选输入在 `src/focus.mjs:3977-3988`（下限 `FOCUS_MIN_CHILD_MIN` `src/focus.mjs:22` / 上限 `FOCUS_MIN_CHILD_MAX` `src/focus.mjs:23`），提交走 `focusCombineNodes`（`src/focus.mjs:1847`，来自计划时 `fromPlan=true`）；显式建/删编制入口 `focusCreateOrg`（`src/focus.mjs:1742`）/ `focusDeleteOrg`（`src/focus.mjs:1791`）。
-- **层级视觉样式位置（t23/t24/t42 后现状）**：层级视觉注释块 `style.css:1986-2000`；基础树杈引导规则 `style.css:2003`、视觉切片 `style.css:2409-2414`；层级折叠键规则 `style.css:2420-2427`（注释 `style.css:2416-2419`）；t42 死规则纯减法说明 `style.css:2384-2391`、`.focus-tree-state` `style.css:2392-2398`；t29 树 UI 切片段 `style.css:2346-2499`（含窄屏媒体 `style.css:2495-2499`）。
-- **设置侧（风味开关）**：默认值由 `actDefaultFocusSettings` 给（`src/settings.mjs:50`，`flavor: false` 在 `src/settings.mjs:58`）；sanitize 逐字段构造输出（`actSanitizeFocusSettings` `src/settings.mjs:82` / `src/settings.mjs:86-96`），保存写回 `saveActSettings`（`src/settings.mjs:147`）；风味行由 `flavor` 给出（`src/settings.mjs:577`）＝「显示中文序数层级名（第一任务集团 / 第82任务单元）；关闭时只留番号（◆1 总目标 / #82 名称）」；原「层次徽标」开关设置行已删除（`src/settings.mjs:585` 注，设置段只剩 `flavor` / `typeNames` / `levelNames` 三个开关），旧数据携带的 `showLevelTag` 键被 `flavor` 静默忽略（`src/settings.mjs:93`，回归用例与 `focusUnitTypeLabel` / `focusOrgLabel` 同一批：`tests/focus.test.mjs:684-690`）。
+`src/focus.mjs` 负责计时、编制、生命周期和归档。进入或离开视图时同步悬浮提醒与计时器，避免重复挂载。导航、层级、截止日与提醒行为统一见[行动规范](ACT.md)第 13 节。
 
 ## 校验闸门
 
@@ -274,4 +204,3 @@ CI（`.github/workflows/ci.yml`）= 上述闸门的无渲染子集。
 ---
 
 > 本文件只保留现行架构。历史派单、实测基线与过程记录不作为现行依据（见 `AGENTS.md` §6）；提问、队列、关联、内容批次、构建、功能模块的权威文档见 `AGENTS.md` §2。
-

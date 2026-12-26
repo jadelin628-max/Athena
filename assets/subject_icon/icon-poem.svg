@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- Classical poetry : hanging scroll with two ink columns -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 56 76 H 184" stroke="#378ADD"/>
-    <path d="M 56 168 H 184" stroke="#378ADD"/>
-    <path d="M 78 84 V 160" stroke="#378ADD"/>
-    <path d="M 162 84 V 160" stroke="#378ADD"/>
-    <path d="M 108 100 V 146" stroke="#D4537E"/>
-    <path d="M 134 100 V 146" stroke="#D4537E"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path d="M4 20L16 8M7 17Q5 5 20 4q0 14-13 13"/>
+  <path stroke="#B64980" d="M4 21h15"/>
 </svg>

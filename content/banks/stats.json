@@ -5414,6 +5414,424 @@
         "no": "2024 数理统计部分 九",
         "note": "题面取自真题册 txt 第 130 页「北京大学数院-431 金融学综合-2024 年」数理统计部分九、；答案独立重推，与解析册 L49194-L49222 核对一致（解析册亦用投影阵与二次型期望公式，并补出 $\\mathrm{tr}(I_n-P_Y)=n-d$）。"
       }
+    },
+    {
+      "id": "st-2022-301",
+      "year": 2022,
+      "no": "Concept 1",
+      "type": "dist",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "rv03"
+      ],
+      "stem": "甲表有六个互斥完备结果，各赋概率 1/5。乙表的五项依次为 0.4、0.2、0、0.1、0.3。哪些表有效？",
+      "answer": "只有乙。概率允许取零，但各项非负且总和必须为一，甲的总和为 1.2。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 1",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-302",
+      "year": 2022,
+      "no": "Concept 2",
+      "type": "prob",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "pb03"
+      ],
+      "stem": "若两个事件的概率之和大于一，它们的并集概率必为一吗？交集概率一定为正吗？",
+      "answer": "只有交集必为正。由加法公式，交集概率至少是两概率之和减一。取两事件相同且概率为 0.6，并集仍只有 0.6。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 2",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-303",
+      "year": 2022,
+      "no": "Concept 3",
+      "type": "prob",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "pb08",
+        "pb01-2"
+      ],
+      "stem": "独立事件的交集概率是否必等于概率之积，是否必等于概率之和？互斥能否推出独立？",
+      "answer": "依次为是、否、否。独立使用乘法。两个正概率互斥事件交集概率为零，不等于正的乘积。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 3",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-304",
+      "year": 2022,
+      "no": "Concept 4",
+      "type": "sampdist",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "sm15",
+        "sm02"
+      ],
+      "stem": "五次列车迟到时间来自速率未知的指数分布。总体均值、样本均值、二者之差、样本标准差中，哪些属于统计量？",
+      "answer": "样本均值和样本标准差。另两项依赖未知速率，不能只由观测和已知常数确定。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 4",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-305",
+      "year": 2022,
+      "no": "Concept 5",
+      "type": "estimate",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "ts13",
+        "pb07"
+      ],
+      "stem": "似然函数、先验赔率、p 值之中，哪些用于原卷所说的贝叶斯赔率更新？",
+      "answer": "采用似然函数和先验赔率。两个简单假设下，后验赔率等于先验赔率乘似然比，无需 p 值。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 5",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-306",
+      "year": 2022,
+      "no": "Concept 6",
+      "type": "dist",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "rv05"
+      ],
+      "stem": "伯努利试验的成功率 θ 未知且可在零到一之间取值。观测变量和参数空间分别是离散还是连续？",
+      "answer": "观测只有零和一，是离散的。参数允许在整个区间变化，假设空间连续。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 6",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-307",
+      "year": 2022,
+      "no": "Concept 7",
+      "type": "testing",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "test05",
+        "test02"
+      ],
+      "stem": "每局收一元，中奖总付两元，厂商报中奖率 0.48。若以此为原假设，经营者只担心实际中奖率偏高，该取哪侧备择？",
+      "answer": "右侧，备择为中奖率大于 0.48。中奖率升高会降低期望收益。未拒绝该假设本身不能保证盈利。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 7",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-308",
+      "year": 2022,
+      "no": "Concept 8",
+      "type": "testing",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "test02",
+        "test05"
+      ],
+      "stem": "伯努利成功率分别限定为等于 0.48、不等于 0.48、大于 0.48。哪些是假设单点，哪些是复合假设？备择方向如何？",
+      "answer": "等号给出简单假设。不等号覆盖两个方向，为双侧复合备择。大于号对应单侧复合备择。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 8",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-309",
+      "year": 2022,
+      "no": "Concept 9",
+      "type": "testing",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "test09",
+        "test04"
+      ],
+      "stem": "p 值是否描述数据的极端程度？它是第一类错误概率吗？若小于阈值能否断言原假设一定错误？原假设为真时它是否一定较大？属于哪种推断框架？",
+      "answer": "在原假设及模型条件下，用指定统计量衡量至少同样极端的尾部概率，属频率学派。它不是预设的第一类错误率。真原假设也可能产生小值，拒绝不代表逻辑上证伪。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 9",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-310",
+      "year": 2022,
+      "no": "Concept 10",
+      "type": "testing",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "test20",
+        "test07"
+      ],
+      "stem": "双侧两样本均值 t 检验得到 p＝0.08。按 5% 水平是否拒绝？配套的 90% 和 95% 均值差区间分别包含零吗？能把本次 95% 区间解释为参数有 95% 概率在其中吗？",
+      "answer": "不拒绝。与同一检验对偶的 90% 区间排除零，95% 区间包含零。频率学派的覆盖率描述重复抽样中的构造程序，不给固定参数分配概率。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 10",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-311",
+      "year": 2022,
+      "no": "Concept 12",
+      "type": "testing",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "test03"
+      ],
+      "stem": "拒绝一个实际为假的原假设、拒绝一个实际为真的原假设，分别属于哪类错误？",
+      "answer": "前者正确拒绝，不属于两类错误。后者是第一类错误。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 12",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-312",
+      "year": 2022,
+      "no": "Concept 13",
+      "type": "limit",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "ll04",
+        "sm04"
+      ],
+      "stem": "独立同分布样本的总体均值为 μ，有限正标准差为 σ。大样本时单个观测必近似对称吗？样本均值是否近似对称且正态？均值减 μ 后仅除以 σ 是否近似标准正态？",
+      "answer": "单个观测未必对称。样本均值近似以 μ 为中心的正态，方差为 σ²/n。仅除以 σ 后方差为 1/n，标准化还要乘根号 n。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 13",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-313",
+      "year": 2022,
+      "no": "Concept 14",
+      "type": "estimate",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "sx02",
+        "ts13"
+      ],
+      "stem": "成功率的先验是 Beta(5,5)，条件独立的三十次试验中二十次成功、十次失败。求后验分布。",
+      "answer": "似然贡献成功与失败的幂次分别为二十和十。将它们加到先验两个形状参数上，后验为 Beta(25,15)。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 14",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-314",
+      "year": 2022,
+      "no": "Concept 15",
+      "type": "estimate",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "sm15",
+        "est07"
+      ],
+      "stem": "当统计量的理论抽样分布很难求时，是否就不宜用自助法构造区间？",
+      "answer": "否。可按抽样结构重采样，并用反复计算的统计量近似抽样分布。仍须检查样本代表性、依赖结构和该统计量的适用条件。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Concept 15",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-315",
+      "year": 2022,
+      "no": "Problem 1",
+      "type": "dist",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "rv06",
+        "nc02"
+      ],
+      "stem": "独立投掷公平六面骰八次。求一次六点都没有的概率、恰好一次六点的概率，以及六点总次数的期望。",
+      "answer": "① 每次避开六点的概率为 5/6，连乘得 (5/6)⁸。② 选择六点所在位置得 8×(1/6)×(5/6)⁷。③ 指示变量期望相加为 8/6＝4/3。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 1",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-316",
+      "year": 2022,
+      "no": "Problem 2",
+      "type": "dist",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "rv04",
+        "rv01",
+        "nc01"
+      ],
+      "stem": "随机变量在闭区间 [1,2] 上的密度为 kx²，其他位置为零。求 k、分布函数、小于 1.5 的概率及期望。",
+      "answer": "① 积分为 7k/3，故 k＝3/7。② x＜1 时为零，1≤x≤2 时为 (x³−1)/7，x＞2 时为一。③ 代入 1.5 得 19/56。④ 积分 3x³/7 得 45/28。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 2",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-317",
+      "year": 2022,
+      "no": "Problem 3",
+      "type": "numchar",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "nc02",
+        "nc06",
+        "nc07"
+      ],
+      "stem": "以美元计的 X、Y 均值分别为 5、10，标准差为 6、7。求和的期望、独立时和的方差、协方差为 21 时和的方差与相关系数，并求 (X−5)/6 的均值和方差。",
+      "answer": "① 期望为 15 美元。② 独立时方差为 36＋49＝85 平方美元。③ 计入两倍协方差后为 127 平方美元。④ 相关系数为 21/(6×7)＝0.5，无量纲。⑤ 标准化变量均值为零、方差为一。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 3",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-318",
+      "year": 2022,
+      "no": "Problem 10a",
+      "type": "limit",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "ll14",
+        "sm04"
+      ],
+      "stem": "某候选人支持率为 50%，随机独立访问一百人。用原卷不作连续性修正的正态近似估计样本支持率至少为 45% 的概率。",
+      "answer": "样本比例标准误为 0.05，阈值标准化为 −1。取标准正态的右尾，约 0.8413。离散精确值与这一近似有差异。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 10a",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-319",
+      "year": 2022,
+      "no": "Problem 10b",
+      "type": "estimate",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "sy02",
+        "est07"
+      ],
+      "stem": "民调报告支持率 53%，95% 置信水平下误差约为正负五个百分点。用保守经验公式反推样本量，并用 1.96 作比较。",
+      "answer": "按最大比例方差 0.25，用 2 作临界值时误差近似为根号 n 的倒数，得 400。换用 1.96 时需将 384.16 向上取整为 385。报告中有舍入，无法据此唯一还原实际人数。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 10b",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-320",
+      "year": 2022,
+      "no": "Problem 11",
+      "type": "testing",
+      "star": 3,
+      "school": "MIT 18.05 Final 2022",
+      "tags": [
+        "test15",
+        "test06"
+      ],
+      "stem": "独立抽取一百个方差为一、均值未知的正态观测。以 5% 水平双侧检验均值为零。当真实均值为 0.4 时，检验功效约为多少？",
+      "answer": "样本均值标准误为 0.1，拒绝域为绝对值大于 0.196。在真实均值 0.4 下，两端标准化界限为 −5.96 和 −2.04，功效约为 0.9793。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 11",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
     }
   ]
 }

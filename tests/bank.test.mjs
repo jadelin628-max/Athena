@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 789, '原三科真题及 MIT 微观经济学六小问');
+  assert.equal(yearRows, 809, '原三科真题及 MIT 微观经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 

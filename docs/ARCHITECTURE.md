@@ -161,46 +161,14 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - 类型、年份与试卷、难度、频率和排序只影响当前结果。总量与命中数分开显示。选择题选项在列表展示，答案与原卷授权在详情展示。详情返回保留列表位置，加入错题前按题目身份查重。
 - `src/quiz.mjs` 的章节考核按在用卡的独立考核材料分组。背诵从未用作推演的篇目中抽查并核对原文。草稿、选题和自评仅在当前向导视图中存在，不写学习库。详见[学科验收规范](ASSESSMENT.md)。
 
-## 错题模块二级导航（错题自测 · t18）
+## 导航
 
-- **二级项 = 重做 → 自测 → 浏览 → 统计**（t18 起）：`src/learn.mjs:628` 的 items `[['wrong','重做'],['wrongQuiz','自测'],['wrongBrowse','浏览'],['wrongStats','统计']]`，图标表 `:633`（`wrongQuiz` 复用与卡片模块自测同一枚 `pencil`）；**页内「错题自测」按钮已在 t28 整体删除**（原 `wrongQuizEntry()` 函数与三处调用一并移除，只留 `src/wrong.mjs` 中「页内入口已删除」的说明注释），二级栏是唯一入口。
-- **功能入口清单与死链护栏**：导图两处功能清单都已补「错题自测」（`src/map.mjs:26`「注意三网络」与 `:467`「专注链 · CTDP」的同一条目 `{ label: '错题自测', nav: 'wrongQuiz' }`，紧随「错题本」）；`tests/map.test.mjs`（5 用例）把 map 里的 `nav` 取值与 `src/actions.mjs` 的 `case 'nav'` / `case 'module'` 取值集合对齐——map 里出现取不到的死值就转红（可用 `ATHENA_MAP_FILE` / `ATHENA_ACTIONS_FILE` 指向临时副本反证），`package.json` 的 `test` 脚本已把该文件列进 17 个测试文件。
-- **高亮按「模块 + 视图」判定**：`src/learn.mjs:639` 的 `activeKey = (currentModule === 'wrong' && currentView === 'quiz') ? 'wrongQuiz' : currentView`——视图值 `quiz` 在两个模块共用，必须先按模块判定，否则错题自测会被高亮成卡片自测。
-- **导航键 `wrongQuiz` → 视图值 `quiz`**：`renderApp` 没有 `wrongQuiz` 分支，故 `src/actions.mjs:43` 的 nav 分支 `currentView = (arg === 'wrongQuiz') ? 'quiz' : arg;`，`:44` 把 `wrongQuiz` 归进错题组（`currentModule = 'wrong'`）；`case 'module'`（`:54`/`:55`）同改写。
-- **进入前的会话守卫 `enterWrongQuiz()`**（`src/actions.mjs:33-35`；nav 在 `:48`、module 在 `:56` 调用）：只在「没有进行中的错题自测会话」时清 `quiz`——`quiz.mode === 'wrong'` 的会话（二级项在自测进行中可见，误点不丢进度）与 `mode === 'cards'` 的卡片会话都保留，清掉卡片会话是为了避免错题自测视图里出现知识卡题。**页内入口已删**（t28）：原先 `src/wrong.mjs` 的「重开一场」按钮（`wrongQuizEntry()` 函数 + 调用点 `:165`/`:410`/`:511`）整体移除，因此「重开一场」现在等价于从二级栏重新进入（进行中的会话按上面的守卫保留，要真正重开先退出自测视图）。
-
-## 行动模块导航（顺序与默认视图）
-
-- **二级导航顺序 = 专注链 → 计划 → 习惯树 → 帮助**（t18 起；T151 曾插入「归档」，**T152 已撤下**——归档改为专注链自己的页签）：`src/learn.mjs:630` 的 items `[['actFocus','专注链'],['actPlan','计划'],['actHabit','习惯树'],['actHelp','帮助']]`，图标表在 `src/learn.mjs:635`（`actFocus`/`actPlan` → `act`、`actHabit` → `habit`、`actHelp` → `help`）——改顺序时两处同改。
-- **打开「行动」默认落 `actFocus`**：`src/actions.mjs:55` 的 `currentView = (arg === 'wrong') ? 'wrong' : (arg === 'wrongQuiz') ? 'quiz' : (arg === 'act') ? 'actFocus' : 'learn';`；命令面板四条行动条目同序，另有一条「行动 · 归档」直达专注链的归档页签（`src/actions.mjs:716`，调 `focusGoArchive()`）。
-- **归档页签是专注链的下一级（T151 建 / T152 移位 / T178 扩到全链单元 / T179 加手动清空 / 2.1.9 / 2.4.1 / 2.4.2）**：不再有 `actArchive` 视图——焦点页签表在 `src/focus.mjs:3098`（`专注 | 状态 | 归档 | 统计`），渲染分支 `focusUiState.tab === 'archive'` 走 `renderFocusArchiveSection`（`src/focus.mjs:4163`）、卡片 `src/focus.mjs:4225`；入口 `focusGoArchive()`（`src/focus.mjs:2941`：`currentModule = 'act'; currentView = 'actFocus'; focusUiState.tab = 'archive'`）。数据写入专注链状态的 archive 字段（默认值 `src/focus.mjs:111`），读入清洗在 `src/focus.mjs:519-524`，上限常量在 `src/focus.mjs:31`；写入方为计划到期结算与 T179 手动清空（见 `ACT.md` §13.7 / §13.8 / §13.9）。**T178**：计划违约时该计划挂靠的普通链整条清空，链上不属于本计划的单元也在归档记录的 `chainUnits[]` 留档、卡片展开后另列一段；其他普通链与预约链不动。**T179**：计划下没有已编入单元时回退到当前座位链，链上「未编入」单元同样移出并留档；另加手动「清空所有链」按钮（带确认窗），把全部非预约链整条清空并写一条 `manual_clear_all` 归档，预约链永不参与。
-- **跳转指向**：导图三处「专注链」芯片（`src/map.mjs:258` 注意三网络 / `:345` 专注链 · CTDP / `:498` 功能 ↔ 科学依据）均为 `nav: 'actFocus'`（“环境审计”类标签仍指 `actPlan`，因其内容已并入计划页）；帮助页顶部目录 `.act-help-toc` 与三枚「去专注链 / 去计划 / 去习惯树 →」入口由 `actHelpNavChip`（`src/act.mjs:478`）生成，分别指向 `actFocus`/`actPlan`/`actHabit`；帮助页小节物理顺序 = 专注链 → 计划 → 习惯树（攻略 + 规则）→ 详见知识库，由 `src/act.mjs:614` 的 `[sec2, sec3, sec1, sec4, sec5].forEach(...)` 追加序决定。
-- **切科不丢视图**：`switchSubject()` 默认保留当前页面和模块，显式跨科入口可指定目标；`loadDBAsync()` 丢弃过期的异步读盘结果，避免快速切科时串入其他学科数据。
+错题、自测与统计的视图状态见[功能规范](MODULES.md)。行动默认打开专注链，归档在专注链内部。交互约束见[行动规范](ACT.md)。
 
 ## 专注链
 
 `src/focus.mjs` 负责计时、编制、生命周期和归档。进入或离开视图时同步悬浮提醒与计时器，避免重复挂载。导航、层级、截止日与提醒行为统一见[行动规范](ACT.md)第 13 节。
 
-## 校验闸门
+## 校验
 
-| 工具 | 拦什么 | 何时 |
-|---|---|---|
-| `build.mjs --check` | `app.js` 与 `src/` 不同步 | CI / 提交前 |
-| `check_data.mjs` | 重复 id、REL/META/EXAMPLE 断裂、非法 cat、id 泄漏、`**`/`$` 未闭合、题库 `window.BANK.<subj>`（结构/题型 key/标签是否真实卡 id/来源字段 `src` 与 `school` 同源）、题源一致性（同一卷子不得两种写法） | 改 `data/`（含 `bank_*.js`） |
-| `check_render.mjs` | 真实 KaTeX 渲染后 katex-error / 残留命令 / 字面 `**` | 改 data 或 render |
-| `check_version.mjs` | 版本标记一致 | 升版 |
-| `changelog.mjs --check` | `CHANGELOG.md` 与 `src/app.mjs` 同步 | 改日志 |
-| `node --test tests/…` | FSRS 对拍、交错、调度状态机、错题、同步、预测、习惯/专注/里程碑、题库、自测、构建产物（`package.json` 的 `test` 脚本列出测试文件，含 `tests/map.test.mjs`、`tests/card-content.test.mjs`、`tests/queue-order.test.mjs`、`tests/queue-prereq.test.mjs`、`tests/render-bullets.test.mjs`） | 改调度/同步/题库/自测/构建 |
-| `node --test tests/bank.test.mjs`（题库答案护栏） | 数学三非卡片派生题（**385 条** = 选择题 148 + 填空/解答 237）的答案被悄悄改写（选择题字母不一致 / 填空与解答题结论锚点丢失）、新增 math3 题没同步补进期望表、选择题选项数不为 4 | 改 `data/bank_math3.js` 或增删 math3 题 |
-
-**版本与生成物**：版本位置、构建方式及检查命令以 `BUILD.md` 为准；应用版本、缓存版本和资源缓存戳由对应检查核对。
-
-**题库答案护栏**：`tests/fixtures/bank-answer-manifest.json` 为数学三人工核对的答案期望表，`tests/bank.test.mjs` 检查题目集合、选择题字母与非选择题答案锚点。微观、统计的独立人工答案期望表待后续内容批次补齐。
-
-完整闸门命令、版本标记与「改 X 跑 Y」见 [`docs/BUILD.md`](BUILD.md)。
-
-CI（`.github/workflows/ci.yml`）= 上述闸门的无渲染子集。
-
----
-
-> 本文件只保留现行架构。历史派单、实测基线与过程记录不作为现行依据（见 `AGENTS.md` §6）；提问、队列、关联、内容批次、构建、功能模块的权威文档见 `AGENTS.md` §2。
+按[构建规范](BUILD.md)选择检查项。

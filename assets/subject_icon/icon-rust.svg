@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- Rust : gear of the crab mascot -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="120" cy="120" r="46" stroke="#D4537E"/>
-    <path d="M 120 50 V 74 M 120 166 V 190 M 50 120 H 74 M 166 120 H 190 M 71 71 L 89 89 M 151 151 L 169 169 M 169 71 L 151 89 M 89 151 L 71 169" stroke="#378ADD"/>
-    <circle cx="120" cy="120" r="16" stroke="#378ADD"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path d="M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M12 3v2m0 14v2M3 12h2m14 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>
+  <path stroke="#B64980" d="M10 15V9h3q3 1.5 0 3h-3m3 0 2 3"/>
 </svg>

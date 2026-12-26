@@ -1,11 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- Financial statement analysis : ledger rows crossed by a rising trend arrow -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 58 84 H 182" stroke="#378ADD"/>
-    <path d="M 58 120 H 150" stroke="#378ADD"/>
-    <path d="M 58 156 H 120" stroke="#378ADD"/>
-    <path d="M 62 180 C 100 168 128 128 166 76" stroke="#D4537E"/>
-    <path d="M 146 74 L 168 72 L 162 94" stroke="#D4537E"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path d="M5 20V4h10l4 4v12H5M14 4v5h5"/>
+  <path stroke="#B64980" d="M9 16v-3m3 3v-5m3 5v-2"/>
 </svg>

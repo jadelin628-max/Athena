@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- 申论 : written essay draft with a pen putting down the last line -->
-  <g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="44" y="46" width="152" height="148" rx="18" stroke="#378ADD"/>
-    <path d="M 72 84 H 166" stroke="#378ADD"/>
-    <path d="M 72 118 H 166" stroke="#378ADD"/>
-    <path d="M 72 152 H 124" stroke="#378ADD"/>
-    <path d="M 206 106 L 140 172" stroke="#D4537E"/>
-  </g>
-  <circle cx="140" cy="172" r="9" fill="#D4537E"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path d="M5 4h9M5 8h6M5 12h3M5 20h14"/>
+  <path stroke="#B64980" d="M10 16l1-4 7-7 3 3-7 7z"/>
 </svg>

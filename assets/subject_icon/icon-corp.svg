@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="52" fill="#FFF8F5"/>
-  <!-- Corporate finance : balance scale, weighing capital structure -->
-  <g fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 56 92 H 184" stroke="#D4537E"/>
-    <path d="M 120 92 V 158" stroke="#D4537E"/>
-    <path d="M 92 170 H 148" stroke="#D4537E"/>
-    <path d="M 56 92 V 116" stroke="#378ADD"/>
-    <path d="M 184 92 V 116" stroke="#378ADD"/>
-    <path d="M 40 116 Q 56 138 72 116" stroke="#378ADD"/>
-    <path d="M 168 116 Q 184 138 200 116" stroke="#378ADD"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 24 24" fill="none" stroke="#4756B8" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <rect x=".25" y=".25" width="23.5" height="23.5" rx="5.5" fill="#F0F2FF" stroke="none"/>
+  <path d="M5 20V5l9-2v17M3 20h18M14 9h5v11"/>
+  <path stroke="#B64980" d="M9 8h1m-1 4h1m-1 4h1"/>
 </svg>

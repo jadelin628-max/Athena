@@ -65,4 +65,4 @@ npm run check:render  # 渲染不变量（需 Chrome/Edge）
 
 ## 课程试题授权
 
-题库中标有 MIT OpenCourseWare 的条目来自 [14.01SC 微观经济学](https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/)、[15.501 会计](https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/) 与 [9.00SC 心理学](https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/)。作者、试卷和题号见每题出处。Athena 做了中文节译、题型转换、必要条件补录及解析重写。相关改编内容按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 共享，须署名、仅限非商业使用并以相同方式共享，不随程序代码许可重新授权。MIT 未对改编内容作背书。
+题库中标有 MIT OpenCourseWare 的条目来自 [6.006 算法](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/)、[14.01SC 微观经济学](https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/)、[15.501 会计](https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/) 与 [9.00SC 心理学](https://ocw.mit.edu/courses/9-00sc-introduction-to-psychology-fall-2011/)。作者、试卷和题号见每题出处。Athena 做了中文节译、题型转换、必要条件补录及解析重写。相关改编内容按 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 共享，须署名、仅限非商业使用并以相同方式共享，不随程序代码许可重新授权。MIT 未对改编内容作背书。

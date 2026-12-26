@@ -877,7 +877,7 @@
     if (combined) st=advanceCard(st,cur.sid,cur.id,true,now);
     const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
     // 新手刚读完材料就解释，避免几百张卡之后才得到反馈。
-    const immediate = ok && cur.rec.phase===1 && !combined && cur.rec.diagnosed!=='yes';
+    const immediate = ok && cur.rec.phase===1 && !combined;
     if (!immediate) {
       st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
       st = chapterFirst(st,cur.sid,cur.f.cat);

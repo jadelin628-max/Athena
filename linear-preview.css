@@ -1112,3 +1112,20 @@ html[data-ui="linear"] .stats-view { gap:0; }
 .bridge-jump:hover,.bridge-link:hover { color:var(--accent); }
 .builder .teaching-draft { display:block; width:100%; box-sizing:border-box; min-height:78px; margin-block:14px; resize:vertical; }
 .builder .teaching-draft:read-only { color:var(--text-muted); background:var(--bg-sunken); }
+
+.chapter-exam { margin-block: 14px; }
+.chapter-exam summary { cursor:pointer; font-size:15px; font-weight:600; }
+.exam-toolbar,.exam-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+.exam-select,.exam-draft { font:inherit; font-size:16px; color:inherit; background:var(--surface-panel); border:1px solid var(--border); padding:10px; border-radius:9px; }
+.exam-select { min-width:0; max-width:calc(100% - 48px); }
+.exam-stage { margin-top:16px; overflow-wrap:anywhere; }
+.exam-stage small,.exam-actions output { color:var(--text-muted); }
+.exam-prompt { margin:8px 0 12px; font-weight:550; }
+.exam-draft { width:100%; min-height:116px; resize:vertical; box-sizing:border-box; }
+.exam-reference { white-space:pre-wrap; padding:14px; line-height:1.75; max-height:42dvh; overflow:auto; border-radius:10px; background:var(--bg-sunken); margin-block:12px; }
+.exam-stage fieldset { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:0 16px; min-inline-size:0; }
+.exam-stage legend { font-weight:600; }
+.exam-stage label { display:flex; align-items:center; gap:6px; font-size:14px; min-height:44px; }
+.exam-stage input[type=checkbox] { width:18px; height:18px; margin:0; }
+.exam-actions { justify-content:flex-end; }
+.exam-actions output { margin-right:auto; }

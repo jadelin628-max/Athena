@@ -160,32 +160,6 @@
 - AI 的数据切分、验证、分类指标及评估（pr17–pr22、fr08）参照 [scikit-learn 数据泄漏](https://scikit-learn.org/stable/common_pitfalls.html)、[交叉验证](https://scikit-learn.org/stable/modules/cross_validation.html)和 [Google 分类指标](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)。fr09 结合本科检索增强和模型评估知识拆解误差来源。
 - 乐理的分组、转位、和声终止与调性辨认（rh06–rh08、ch08–ch11、ke08）参照 Open Music Theory 的[节拍](https://openmusictheory.github.io/meter.html)、[数字低音](https://viva.pressbooks.pub/app/uploads/sites/12/2021/10/WK-Inversion-and-Figured-Bass-1.pdf)和[终止式](https://hybrid-pedagogy.github.io/openmusictheory/cadenceTypes.html)。
 
-## 进阶能力与验收
+## 学科验收
 
-知识卡只承担概念、方法与误区。章节锚点表示有对应内容，不能直接据此判定达标。
-
-| 课程 | 待验证能力 | 核验材料与进阶参考 |
-|---|---|---|
-| 数三、统计、经济学 | 证明、模型设定、反例与实证复现 | 多元微分、[回归诊断](https://online.stat.psu.edu/stat501/Lesson12)、[外部性](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/mit14_01_f23_full.pdf) |
-| 公司金融、投资学、货币银行 | 独立估值、样本外回测、资产负债表推演 | [终值](https://pages.stern.nyu.edu/~adamodar/pdfiles/DSV2/DSV2.pdf)、[回测](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation)、[货币创造](https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy) |
-| 会计、报表分析 | 从披露还原确认时点和现金流 | IFRS 15、IAS 10、[间接法](https://openstax.org/books/principles-financial-accounting/pages/16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method) |
-| 政治、行测、申论 | 在公开真题中区分论证层次、控制估算误差和综合多来源材料 | 矛盾论、国考大纲和历年公开试卷，另核省考差异 |
-| 英、日、韩、法、西 | 分别对照 C2、JLPT N1、TOPIK II 6 级、DALF C2、DELE C2，按考试分项验证，另做真实表达评估 | [日语敬语](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93927001_09.pdf)、[法语虚拟式](https://francais.lingolia.com/fr/grammaire/les-verbes/subjonctif/declencheurs)、[西语连接词](https://espanol.lingolia.com/es/gramatica/estructura-de-la-oracion/conjunciones)与各考试公开样卷 |
-| Python、JS、C、C++、Java、Rust、AI | 代码评审、故障复现、并发与资源管理、独立评测 | [mock](https://docs.python.org/3/library/unittest.mock.html#where-to-patch)、[监听器](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)、[realloc](https://en.cppreference.com/c/memory/realloc)、[reserve](https://en.cppreference.com/cpp/container/vector/reserve)、[原子性](https://docs.oracle.com/javase/tutorial/essential/concurrency/atomic.html)、[Sync](https://doc.rust-lang.org/stable/std/marker/trait.Sync.html)、[忠实度](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) |
-| 音乐、社交 | 作品听辨、和声分析、会议主持与反馈复盘 | 真实曲谱、听辨录音与经同意的情境观察 |
-| 四书、五经、古诗词 | 完整背诵、章句衔接与异文辨析 | 使用 `content/classics-sources.json` 登记底本，研读提示独立存放 |
-
-## 考核与内容深度
-
-用 `node tools/audit-coverage.mjs` 按章核查有效卡、科内关联、推演、迁移与真题。每章至少提供一次换情境作答及可核对的反馈。孤立节点按语义复查，独立篇目不强行连边。出现一题不表示已覆盖考纲。
-
-|方向|验收材料与判据|
-|---|---|
-|数三、统计、经济学、政治、英语|按目标年度考纲逐项对应题型，做未见过的整卷并按原评分点复核。概率统计挂统计科。|
-|公司金融、投资学、货币、经济、统计与计量|参考 [CFA 一级](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam) 的独立题与 [二级](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam) 的情境分析，核查假设、量纲、数值与解释。另列伦理及资产类别缺口。|
-|会计、财报、公司金融|依[中注协专业阶段大纲](https://www.cicpa.org.cn/xxfb/tzgg/202603/t20260304_65840.html)核对会计、财管，分开本地准则与海外案例，要求从业务到报表和决策可追溯。审计、税法、经济法、战略另计。|
-|行测、申论|国考分卷限时，省考另查地方要求。申论按材料要点、受众、文种和篇幅分项复核。|
-|语言|按目标考试最高等级核查阅读听力与适用的写作口语，使用未见材料和官方量表。|
-|编程、算法、AI|交付可运行任务、边界测试和复杂度说明。AI 另验来源、失效案例和人工复核。|
-|研究、博弈、认知|复现一份分析、解未见模型或评价一个实验，明确假设与反例。|
-|音乐、社交、典籍|听辨与演奏、情境回应与复盘、随机篇章背诵与版本核对，按真实产出评分。|
+见[统一学科验收规范](ASSESSMENT.md)。章节清单以内容源和覆盖工具为准。

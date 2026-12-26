@@ -142,6 +142,23 @@ async function main(){
     await poll("location.search==='?course="+sid+"' && !!document.querySelector("+JSON.stringify(selector)+")");
     await click(selector);
     await poll("!!document.querySelector('.learn-wrap,.builder')");
+    await click('#subnav [data-arg="help"]');
+    await click('.chapter-exam summary');
+    await poll("!!document.querySelector('.exam-draft')");
+    ok(await cdp.evalExpr("document.querySelector('.exam-actions button.primary').disabled&&!document.querySelector('.exam-reference')"),sid+' 作答前隐藏答案');
+    await cdp.evalExpr(`(()=>{const d=document.querySelector('.exam-draft');d.value='独立回答';d.dispatchEvent(new Event('input'));window.beforeExam=localStorage.athena_construct_v1;})()`);
+    await click('.exam-actions button.primary');
+    await click('.exam-stage label');
+    ok(await cdp.evalExpr("!!document.querySelector('.exam-reference').textContent.trim()&&document.querySelector('.exam-actions output').textContent.includes('1 / 3')&&window.beforeExam===localStorage.athena_construct_v1&&document.documentElement.scrollWidth<=innerWidth+1"),sid+' 核对与自评不改变建构进度');
+    if (sid==='math3'||sid==='poem') {
+      const prior=await cdp.evalExpr("document.querySelector('.exam-prompt').textContent");
+      await click('.exam-actions button.primary');
+      if (sid==='poem') {
+        ok(await cdp.evalExpr("document.querySelector('.exam-select').selectedIndex===0&&document.querySelector('.exam-prompt').textContent!=="+JSON.stringify(prior)+"&&!document.querySelector('.exam-reference')"),'抽背先切同章下一篇');
+        await cdp.evalExpr("(()=>{const s=document.querySelector('.exam-select');s.selectedIndex=1;s.dispatchEvent(new Event('change'));})()");
+      }
+      ok(await cdp.evalExpr("document.querySelector('.exam-select').selectedIndex===1&&!document.querySelector('.exam-draft').value&&!document.querySelector('.exam-reference')"),sid+' 切章清空答案与自评');
+    }
     if(manifest.banks.includes(sid)) {
       await click('#subnav [data-arg="bank"]');
       await poll("!!document.querySelector('.bank-item-main')");

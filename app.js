@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.7';
+  const VERSION = '2.9.0-alpha.8';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.8', date: '2026-12', items: [
+      '全科章节推演与分类型考核，学科向导支持独立作答及自评。',
+      '扩展算法、计量、研究、博弈与认知课程，新增 MIT 算法期末试题。'
+    ]},
     { v: '2.9.0-alpha.7', date: '2026-12', items: [
       '按章补充知识、迁移核对与关联，建构分流支持熟悉内容先试后学。',
       '扩展高校课程考试题库，详情可核对原卷和授权。'
@@ -6184,7 +6188,7 @@ function renderDeviceBackupStatus(container) {
     if (combined) st=advanceCard(st,cur.sid,cur.id,true,now);
     const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
     // 新手刚读完材料就解释，避免几百张卡之后才得到反馈。
-    const immediate = ok && cur.rec.phase===1 && !combined && cur.rec.diagnosed!=='yes';
+    const immediate = ok && cur.rec.phase===1 && !combined;
     if (!immediate) {
       st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
       st = chapterFirst(st,cur.sid,cur.f.cat);
@@ -8576,6 +8580,88 @@ function renderDeviceBackupStatus(container) {
     draw(); app.appendChild(wrap);
   }
 
+  // 章节考核仅持有当前视图的草稿，评分不写入学习库。
+  function chapterAssessment(subject) {
+    const byChapter = new Map();
+    const recite = ['poem','sishu','wujing'].includes(subject.id);
+    for (const c of subject.DATA) {
+      if (c.archived) continue;
+      const guide = subject.GUIDED?.[c.id] || subject.PRACTICE?.[c.id];
+      if (recite ? !!guide : !guide?.assessment) continue;
+      if (!byChapter.has(c.cat)) byChapter.set(c.cat, []);
+      byChapter.get(c.cat).push({c,guide});
+    }
+    if (!byChapter.size) return null;
+    if (recite) for (const tasks of byChapter.values()) {
+      const index=Math.floor(Math.random()*tasks.length);
+      [tasks[0],tasks[index]]=[tasks[index],tasks[0]];
+    }
+    const rubrics = {
+      reasoning:['推理检验','写出假设、推理和结论','适用条件正确','推导可复核','结论或单位正确'],
+      procedure:['操作检验','写出状态变化和边界测试','初始状态明确','步骤可复现','能检查边界输入'],
+      language:['语境表达','写出表达并说明选择理由','语义准确','形式与搭配正确','语体符合情境'],
+      recite:['篇章默写','默写后再核对原文','字词准确','次序正确','没有漏句'],
+      concept:['概念辨析','解释判断，并举出适用边界','定义准确','依据充分','能指出边界'],
+      practice:['情境决策','给出行动方案和验证方式','识别限制','行动可执行','有验证方法'],
+      music:['乐理实作','写出判断，并用谱例或节奏验证','术语准确','节拍或音程可核对','能实际示范'],
+      research:['研究评议','写出判断、证据缺口和补救办法','问题明确','证据支持判断','说明局限与改进']
+    };
+    const root=el('details','chapter-exam subject-guide-section');
+    root.appendChild(el('summary',null,'章节考核 · '+byChapter.size+' 章'));
+    const header=el('div','exam-toolbar'), select=el('select','exam-select');
+    select.setAttribute('aria-label','考核章节');
+    for (const key of Object.keys(subject.CATS)) if (byChapter.has(key)) select.add(new Option(subject.CATS[key],key));
+    header.append(select,contextHelp('help-assess'));
+    const stage=el('div','exam-stage');
+    root.append(header,stage);
+    const progress=new Map(), drafts=new Map();
+    function button(title,action,primary=false) {
+      const b=el('button',primary?'btn primary':'btn',title);
+      b.type='button'; b.addEventListener('click',action); return b;
+    }
+    function present() {
+      const cat=select.value, tasks=byChapter.get(cat);
+      const index=progress.get(cat)||0;
+      const {c,guide}=tasks[index];
+      const type=['research','music'].includes(subject.id)?subject.id:teachingTrack(subject.id,c,guide);
+      const [label,hint,...criteria]=rubrics[type];
+      const [prompt,answer]=type==='recite'?[c.title,c.back]:guide.assessment;
+      const draft=el('textarea','exam-draft');
+      draft.placeholder=hint; draft.setAttribute('aria-label',hint);
+      const bar=el('div','exam-actions');
+      const reveal=button('核对答案',()=>{
+        draft.readOnly=true;
+        const reference=texEl('div','exam-reference',answer);
+        const score=el('output'), checks=el('fieldset');
+        checks.appendChild(el('legend',null,'自评'));
+        criteria.forEach(text=>{
+          const row=el('label'), box=el('input');
+          box.type='checkbox'; row.append(box,document.createTextNode(text)); checks.appendChild(row);
+        });
+        const update=()=>{score.textContent='符合 '+checks.querySelectorAll(':checked').length+' / '+criteria.length+' 项';};
+        checks.addEventListener('change',update); update();
+        bar.replaceChildren(score,button('重做',()=>{drafts.delete(c.id); present();}),button(index+1<tasks.length?(recite?'下一篇':'下一题'):'下一章',()=>{
+          drafts.delete(c.id);
+          progress.set(cat,(index+1)%tasks.length);
+          if (index+1===tasks.length) select.selectedIndex=(select.selectedIndex+1)%select.length;
+          present(); select.focus();
+        },true));
+        bar.before(reference,checks);
+        reference.tabIndex=-1; reference.focus();
+      },true);
+      draft.value=drafts.get(c.id)||'';
+      reveal.disabled=!draft.value.trim();
+      draft.addEventListener('input',()=>{drafts.set(c.id,draft.value);reveal.disabled=!draft.value.trim();});
+      bar.appendChild(reveal);
+      stage.replaceChildren(el('small',null,label+' · '+(index+1)+' / '+tasks.length),
+        texEl('div','exam-prompt',prompt),draft,bar);
+    }
+    select.addEventListener('change',present);
+    root.addEventListener('toggle',()=>{if(root.open&&!stage.children.length)present();});
+    return root;
+  }
+
+
   function renderHelp() {
     if (!helpState.open) helpState.open = {};
     if (helpState.subject !== currentSubjectId) { helpState.subject = currentSubjectId; helpState.q = ''; helpState.open = {}; }
@@ -8583,6 +8669,8 @@ function renderDeviceBackupStatus(container) {
     app.innerHTML = ''; // 搜索/展开会直接重入本函数：先清容器，避免 DOM 叠加
     const wrap = el('div', 'help-wrap');
     wrap.appendChild(el('h2', 'workspace-title', '学科向导 · ' + (BASE_SUBJ ? BASE_SUBJ.name : '')));
+    const assessment = BASE_SUBJ && chapterAssessment(BASE_SUBJ);
+    if (assessment) wrap.appendChild(assessment);
     const guide = window.ATHENA_GUIDES && window.ATHENA_GUIDES.subjects[currentSubjectId];
     if (guide) {
       const guideGrid = el('div', 'subject-guide-grid');
@@ -10198,6 +10286,7 @@ function renderDeviceBackupStatus(container) {
 var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
+  dsa: { label: '数据结构与算法', short: '算法', subject: 'dsa' },
   games: { label: '博弈论', short: '博弈论', subject: 'games' },
   corp: { label: '公司金融', short: '公司金融', subject: 'corp' },
   acct: { label: '会计学基础', short: '会计', subject: 'acct' },
@@ -10206,7 +10295,7 @@ var BANK_SUBJECT_META = {
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====

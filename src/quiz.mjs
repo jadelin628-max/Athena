@@ -123,6 +123,88 @@
     draw(); app.appendChild(wrap);
   }
 
+  // 章节考核仅持有当前视图的草稿，评分不写入学习库。
+  function chapterAssessment(subject) {
+    const byChapter = new Map();
+    const recite = ['poem','sishu','wujing'].includes(subject.id);
+    for (const c of subject.DATA) {
+      if (c.archived) continue;
+      const guide = subject.GUIDED?.[c.id] || subject.PRACTICE?.[c.id];
+      if (recite ? !!guide : !guide?.assessment) continue;
+      if (!byChapter.has(c.cat)) byChapter.set(c.cat, []);
+      byChapter.get(c.cat).push({c,guide});
+    }
+    if (!byChapter.size) return null;
+    if (recite) for (const tasks of byChapter.values()) {
+      const index=Math.floor(Math.random()*tasks.length);
+      [tasks[0],tasks[index]]=[tasks[index],tasks[0]];
+    }
+    const rubrics = {
+      reasoning:['推理检验','写出假设、推理和结论','适用条件正确','推导可复核','结论或单位正确'],
+      procedure:['操作检验','写出状态变化和边界测试','初始状态明确','步骤可复现','能检查边界输入'],
+      language:['语境表达','写出表达并说明选择理由','语义准确','形式与搭配正确','语体符合情境'],
+      recite:['篇章默写','默写后再核对原文','字词准确','次序正确','没有漏句'],
+      concept:['概念辨析','解释判断，并举出适用边界','定义准确','依据充分','能指出边界'],
+      practice:['情境决策','给出行动方案和验证方式','识别限制','行动可执行','有验证方法'],
+      music:['乐理实作','写出判断，并用谱例或节奏验证','术语准确','节拍或音程可核对','能实际示范'],
+      research:['研究评议','写出判断、证据缺口和补救办法','问题明确','证据支持判断','说明局限与改进']
+    };
+    const root=el('details','chapter-exam subject-guide-section');
+    root.appendChild(el('summary',null,'章节考核 · '+byChapter.size+' 章'));
+    const header=el('div','exam-toolbar'), select=el('select','exam-select');
+    select.setAttribute('aria-label','考核章节');
+    for (const key of Object.keys(subject.CATS)) if (byChapter.has(key)) select.add(new Option(subject.CATS[key],key));
+    header.append(select,contextHelp('help-assess'));
+    const stage=el('div','exam-stage');
+    root.append(header,stage);
+    const progress=new Map(), drafts=new Map();
+    function button(title,action,primary=false) {
+      const b=el('button',primary?'btn primary':'btn',title);
+      b.type='button'; b.addEventListener('click',action); return b;
+    }
+    function present() {
+      const cat=select.value, tasks=byChapter.get(cat);
+      const index=progress.get(cat)||0;
+      const {c,guide}=tasks[index];
+      const type=['research','music'].includes(subject.id)?subject.id:teachingTrack(subject.id,c,guide);
+      const [label,hint,...criteria]=rubrics[type];
+      const [prompt,answer]=type==='recite'?[c.title,c.back]:guide.assessment;
+      const draft=el('textarea','exam-draft');
+      draft.placeholder=hint; draft.setAttribute('aria-label',hint);
+      const bar=el('div','exam-actions');
+      const reveal=button('核对答案',()=>{
+        draft.readOnly=true;
+        const reference=texEl('div','exam-reference',answer);
+        const score=el('output'), checks=el('fieldset');
+        checks.appendChild(el('legend',null,'自评'));
+        criteria.forEach(text=>{
+          const row=el('label'), box=el('input');
+          box.type='checkbox'; row.append(box,document.createTextNode(text)); checks.appendChild(row);
+        });
+        const update=()=>{score.textContent='符合 '+checks.querySelectorAll(':checked').length+' / '+criteria.length+' 项';};
+        checks.addEventListener('change',update); update();
+        bar.replaceChildren(score,button('重做',()=>{drafts.delete(c.id); present();}),button(index+1<tasks.length?(recite?'下一篇':'下一题'):'下一章',()=>{
+          drafts.delete(c.id);
+          progress.set(cat,(index+1)%tasks.length);
+          if (index+1===tasks.length) select.selectedIndex=(select.selectedIndex+1)%select.length;
+          present(); select.focus();
+        },true));
+        bar.before(reference,checks);
+        reference.tabIndex=-1; reference.focus();
+      },true);
+      draft.value=drafts.get(c.id)||'';
+      reveal.disabled=!draft.value.trim();
+      draft.addEventListener('input',()=>{drafts.set(c.id,draft.value);reveal.disabled=!draft.value.trim();});
+      bar.appendChild(reveal);
+      stage.replaceChildren(el('small',null,label+' · '+(index+1)+' / '+tasks.length),
+        texEl('div','exam-prompt',prompt),draft,bar);
+    }
+    select.addEventListener('change',present);
+    root.addEventListener('toggle',()=>{if(root.open&&!stage.children.length)present();});
+    return root;
+  }
+
+
   function renderHelp() {
     if (!helpState.open) helpState.open = {};
     if (helpState.subject !== currentSubjectId) { helpState.subject = currentSubjectId; helpState.q = ''; helpState.open = {}; }
@@ -130,6 +212,8 @@
     app.innerHTML = ''; // 搜索/展开会直接重入本函数：先清容器，避免 DOM 叠加
     const wrap = el('div', 'help-wrap');
     wrap.appendChild(el('h2', 'workspace-title', '学科向导 · ' + (BASE_SUBJ ? BASE_SUBJ.name : '')));
+    const assessment = BASE_SUBJ && chapterAssessment(BASE_SUBJ);
+    if (assessment) wrap.appendChild(assessment);
     const guide = window.ATHENA_GUIDES && window.ATHENA_GUIDES.subjects[currentSubjectId];
     if (guide) {
       const guideGrid = el('div', 'subject-guide-grid');

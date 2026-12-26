@@ -2999,35 +2999,137 @@
         "若结果也发生在过去怎样改？",
         "可写 I would have been there yesterday，并相应改变时间状语。"
       ]
-    },
+    }
+  },
+  "GUIDED": {
     "env701": {
       "transfer": [
         "She put the keys on the table 中地点能删吗",
         "该义项的 put 需要地点补足语，删后句子不完整。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "They made her captain 中 captain 有何作用"
+        ],
+        [
+          "依据",
+          "her 指人，captain 说明她获得的身份"
+        ],
+        [
+          "核对",
+          "两者构成宾语与宾语补足语关系"
+        ]
+      ],
+      "ask": "They made her captain 中 captain 有何作用。请说明关键依据。",
+      "check": "her 指人，captain 说明她获得的身份。两者构成宾语与宾语补足语关系。",
+      "assessment": [
+        "指出 They kept the door open 中 open 的功能。",
+        "宾语补足语，说明门维持的状态。"
       ]
     },
     "env702": {
       "transfer": [
         "look forward to 后接 meet 怎样写",
         "用 meeting，这里的 to 是介词。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "She is used to 后接 work late"
+        ],
+        [
+          "依据",
+          "此处 to 引出习惯的对象，需要名词性表达"
+        ],
+        [
+          "核对",
+          "She is used to working late. 区别于过去常常工作的 used to work"
+        ]
+      ],
+      "ask": "She is used to 后接 work late。请说明关键依据。",
+      "check": "此处 to 引出习惯的对象，需要名词性表达。She is used to working late. 区别于过去常常工作的 used to work。",
+      "assessment": [
+        "完成 We object to 后接 pay twice。",
+        "We object to paying twice. 此处 to 是介词。"
       ]
     },
     "env703": {
       "transfer": [
         "从百分之二十升到百分之三十，涨了多少",
         "Ten percentage points 或 a fifty percent increase，基准不同。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "人数由四百降至三百"
+        ],
+        [
+          "依据",
+          "差额一百除以原有四百"
+        ],
+        [
+          "核对",
+          "The number fell by 25% to 300."
+        ]
+      ],
+      "ask": "人数由四百降至三百。请说明关键依据。",
+      "check": "差额一百除以原有四百。The number fell by 25% to 300.。",
+      "assessment": [
+        "把从八十上升到一百译成带相对增幅的英语。",
+        "It rose by 25% from 80 to 100."
       ]
     },
     "env704": {
       "transfer": [
         "把 Send it now 改成有期限的礼貌请求",
         "Could you send it by noon on Friday, please?"
+      ],
+      "steps": [
+        [
+          "情境",
+          "请同事周一前确认座位"
+        ],
+        [
+          "依据",
+          "用 could 降低命令感，写清动作和期限"
+        ],
+        [
+          "核对",
+          "Could you confirm your seat by Monday?"
+        ]
+      ],
+      "ask": "请同事周一前确认座位。请说明关键依据。",
+      "check": "用 could 降低命令感，写清动作和期限。Could you confirm your seat by Monday?。",
+      "assessment": [
+        "请用英文礼貌要求对方在周三前发议程。",
+        "Could you send me the agenda by Wednesday, please?"
       ]
     },
     "env705": {
       "transfer": [
         "Most applicants passed 能推出人人通过吗",
         "不能，多数不蕴含全部。"
+      ],
+      "steps": [
+        [
+          "情境",
+          "原文 Some studies found no effect，选项称所有研究都无效"
+        ],
+        [
+          "依据",
+          "some 仅保证至少存在一部分"
+        ],
+        [
+          "核对",
+          "不能推出 all，也不能断定其他研究一定有效"
+        ]
+      ],
+      "ask": "原文 Some studies found no effect，选项称所有研究都无效。请说明关键依据。",
+      "check": "some 仅保证至少存在一部分。不能推出 all，也不能断定其他研究一定有效。",
+      "assessment": [
+        "Few participants disagreed 是否等于无人反对？",
+        "不等于，仅表示反对者很少。"
       ]
     }
   }

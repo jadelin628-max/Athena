@@ -140,6 +140,7 @@
       [tasks[0],tasks[index]]=[tasks[index],tasks[0]];
     }
     const rubrics = {
+      interview:['模拟口试','先脱稿回答，再记下核心论据','回应全部任务','证据与职责可核对','说明限制与下一步'],
       reasoning:['推理检验','写出假设、推理和结论','适用条件正确','推导可复核','结论或单位正确'],
       procedure:['操作检验','写出状态变化和边界测试','初始状态明确','步骤可复现','能检查边界输入'],
       language:['语境表达','写出表达并说明选择理由','语义准确','形式与搭配正确','语体符合情境'],
@@ -150,7 +151,7 @@
       research:['研究评议','写出判断、证据缺口和补救办法','问题明确','证据支持判断','说明局限与改进']
     };
     const root=el('details','chapter-exam subject-guide-section');
-    root.appendChild(el('summary',null,'章节考核 · '+byChapter.size+' 章'));
+    root.appendChild(el('summary',null,(subject.id==='interview'?'原创模拟口试':'章节考核')+' · '+byChapter.size+' 章'));
     const header=el('div','exam-toolbar'), select=el('select','exam-select');
     select.setAttribute('aria-label','考核章节');
     for (const key of Object.keys(subject.CATS)) if (byChapter.has(key)) select.add(new Option(subject.CATS[key],key));
@@ -166,7 +167,7 @@
       const cat=select.value, tasks=byChapter.get(cat);
       const index=progress.get(cat)||0;
       const {c,guide}=tasks[index];
-      const type=['research','music'].includes(subject.id)?subject.id:teachingTrack(subject.id,c,guide);
+      const type=['research','music','interview'].includes(subject.id)?subject.id:teachingTrack(subject.id,c,guide);
       const [label,hint,...criteria]=rubrics[type];
       const [prompt,answer]=type==='recite'?[c.title,c.back]:guide.assessment;
       const draft=el('textarea','exam-draft');

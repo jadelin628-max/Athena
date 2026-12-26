@@ -139,38 +139,6 @@ const SIGNALS = `(function(){try{var o=JSON.parse(localStorage.getItem('athena_p
 const VIEW_STATE = `(function(){try{return JSON.parse(localStorage.getItem('athena_view_state_v1')||'null');}catch(e){return null;}})()`;
 const click = (sel) => `(function(){var e=document.querySelector(${JSON.stringify(sel)});if(!e)return false;e.click();return true;})()`;
 const clickNth = (sel, i) => `(function(){var a=document.querySelectorAll(${JSON.stringify(sel)});if(!a[${Number(i)}])return false;a[${Number(i)}].click();return true;})()`;
-const READ_CONSTRUCT = `(function(){try{return JSON.parse(localStorage.getItem('athena_construct_v1')||'null');}catch(e){return null;}})()`;
-const DAILY = `(function(){try{var d=JSON.parse(localStorage.getItem('math3_formula_srs_v1')||'{}');return JSON.stringify([(d.log&&d.log.daily)||{},(d.log&&d.log.detail)||{}]);}catch(e){return '';}})()`;
-// T188 / R6 建构会话界面快照
-const CSNAP = `(function(){var q=function(s){return document.querySelector(s);};return {
-  path:(q('.construct-path-badge')||{}).textContent||'',
-  progress:(q('.construct-progress-badge')||{}).textContent||'',
-  phase:(q('.construct-phase-badge')||{}).textContent||'',
-  constructing:(q('.constructing-badge')||{}).textContent||'',
-  streak:(q('.construct-streak-badge')||{}).textContent||'',
-  front:(q('.construct-card .front')||{}).textContent||'',
-  stepRows:document.querySelectorAll('.construct-step-row').length,
-  whyRows:document.querySelectorAll('.construct-step-why').length,
-  masked:document.querySelectorAll('.construct-step-row.masked').length,
-  selfInput:!!q('.construct-self-input'),
-  refBtn:(q('[data-action="creveal"]')||{}).textContent||'',
-  refBtnDisabled:(function(){var b=q('[data-action="creveal"]');return b?b.disabled:null;})(),
-  reference:(q('.construct-reference')||{}).textContent||'',
-  answer:(q('.construct-answer')||{}).textContent||'',
-  choices:document.querySelectorAll('.construct-choice').length,
-  choicesHid:(function(){var e=q('.construct-choices');return e?e.classList.contains('hidden'):null;})(),
-  cueBtn:!!q('[data-action="ccue"]'),
-  correctIdx:(function(){var a=document.querySelectorAll('.construct-choice');for(var i=0;i<a.length;i++){if(a[i].classList.contains('is-correct'))return i;}return -1;})(),
-  feedback:(q('.construct-feedback')||{}).textContent||'',
-  rating:document.querySelectorAll('.rating').length,
-  rateBtns:document.querySelectorAll('[data-action="rate"]').length,
-  mastery:(q('.mastery-badge')||{}).textContent||'',
-  stars:(q('.star-badge')||{}).textContent||'',
-  gradBtn:!!q('[data-action="cgraduate"]'),
-  switchBtn:!!q('[data-action="cmode"][data-arg="retrieval"]'),
-  constructCard:!!q('.construct-card'),
-  viewBadge:(q('.question-view-badge')||{}).textContent||''
-};})()`;
 
 async function main() {
   const chrome = CHROME_CANDIDATES.find((p) => p && fs.existsSync(p));
@@ -454,7 +422,7 @@ async function main() {
       '队列状态不写进 DB / 云同步载荷');
 
     // ---------------- ⑦ T188 / R6：科目级初学建构路径 ----------------
-    const injectConstruct = (o) => cdp.evalExpr("localStorage.setItem('athena_construct_v1'," + JSON.stringify(JSON.stringify(o)) + "); true");
+
     const reloadConstruct = async () => {
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
       await sleep(850);
@@ -469,128 +437,7 @@ async function main() {
         v: 1, bySubject: { math3: { mode: 'construct', startedAt: Date.now(), graduatedAt: 0, seed: [], queue: [], cards: {}, turn: 0 } }
       })) + "); true"
     );
-    await reloadConstruct();
-    let cs = await cdp.evalExpr(CSNAP);
-    ok(/建构路径/.test(cs.path), '学习页切到「建构路径」：' + cs.path);
-    ok(/建构进度/.test(cs.progress), '显示建构进度与轮次：' + cs.progress);
-    ok(/前置诊断/.test(cs.phase), '从阶段 0 前置诊断开始：' + cs.phase);
-    ok(cs.rating === 0 && cs.rateBtns === 0, '建构页没有四档评分栏');
-    ok(cs.mastery === '' && cs.stars === '', '建构页没有掌握度%与星标');
-    ok(cs.switchBtn && cs.constructCard, '建构卡片可见，且可随时切回提取练习');
-
-    // 读回真实前置集，把其余卡标记为已完成，聚焦一张卡走完整个阶梯
-    let cstate = await cdp.evalExpr(READ_CONSTRUCT);
-    const seedIds = (cstate && cstate.bySubject && cstate.bySubject.math3 && cstate.bySubject.math3.seed) || [];
-    ok(seedIds.length > 0, '前置集取自该科起步章，共 ' + seedIds.length + ' 张');
-    const focus = seedIds[0];
-    const cardsDone = {};
-    seedIds.forEach(function (id) {
-      cardsDone[id] = (id === focus)
-        ? { phase: 0, streak: 0, fails: 0, constructing: false, diagnosed: '', done: {}, lastAt: 0, constructedAt: 0 }
-        : { phase: 5, streak: 2, fails: 0, constructing: false, diagnosed: 'no', done: { '1': true, '2': true, '3': true, '4': true, '5': true }, lastAt: 1, constructedAt: 0 };
-    });
-    cstate.bySubject.math3.cards = cardsDone;
-    cstate.bySubject.math3.queue = [focus];
-    await injectConstruct(cstate);
-    await reloadConstruct();
-    const dailyBefore = await cdp.evalExpr(DAILY);
-    cs = await cdp.evalExpr(CSNAP);
-    ok(/前置诊断/.test(cs.phase), '聚焦卡仍从前置诊断开始');
-
-    ok(await cdp.evalExpr(click('[data-action="cdiag"][data-arg="no"]')), '能做前置诊断自评');
-    await sleep(320); cs = await cdp.evalExpr(CSNAP);
-    ok(/工作样例/.test(cs.phase), '诊断后进入工作样例（不跳过阶段）：' + cs.phase);
-    ok(cs.stepRows >= 1 && cs.whyRows >= cs.stepRows,
-      '工作样例每步外显理由：' + cs.stepRows + ' 步 / ' + cs.whyRows + ' 条');
-    ok(await cdp.evalExpr(click('[data-action="cadvance"]')), '工作样例可读完继续');
-    await sleep(320); cs = await cdp.evalExpr(CSNAP);
-    ok(/自我解释/.test(cs.phase), '进入自我解释：' + cs.phase);
-    ok(cs.selfInput && cs.refBtnDisabled === true, '必须先写出一句话，才给参考解释');
-    await cdp.evalExpr("(function(){var t=document.querySelector('.construct-self-input');t.value='因为这个结论只在前提成立时才成立。';t.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
-    await sleep(180); cs = await cdp.evalExpr(CSNAP);
-    ok(cs.refBtnDisabled === false, '写出理由后「对照参考解释」可用');
-    await cdp.evalExpr(click('[data-action="creveal"]'));
-    await sleep(280); cs = await cdp.evalExpr(CSNAP);
-    ok(/参考/.test(cs.reference) && cs.reference.length > 12, '自我解释给具体参考反馈');
-    await cdp.evalExpr(click('[data-action="cjudge"][data-arg="yes"]'));
-    await sleep(320); cs = await cdp.evalExpr(CSNAP);
-    ok(/补全式提取/.test(cs.phase), '进入补全式提取：' + cs.phase);
-    ok(cs.choices === 0 && cs.masked <= 1, '补全式提取不预先摆出候选项，遮罩不超过一步');
-
-    // 补全 / 辨别两阶段：先点一次读到正确项，必要时重入本阶段点正确项
-    const walkChoicePhase = async (label, nextRe) => {
-      let snap = await cdp.evalExpr(CSNAP);
-      if (snap.choices === 0) {
-        // 干扰项不足时如实退化：显示参考 → 自评通过
-        await cdp.evalExpr(click('[data-action="creveal"]'));
-        await sleep(260);
-        snap = await cdp.evalExpr(CSNAP);
-        ok(/参考|自检|不硬凑/.test(snap.reference || snap.reason || '') || snap.reference.length > 0,
-          label + '：缺可比对象时退化为自检，不硬凑选项');
-        await cdp.evalExpr(click('[data-action="cjudge"][data-arg="yes"]'));
-      } else {
-        ok(snap.choicesHid === true && snap.cueBtn, label + '：T189 第 2 条候选项默认隐藏，要先独立回想');
-        ok(await cdp.evalExpr(click('[data-action="ccue"]')), label + '：能点「需要候选」');
-        await sleep(240);
-        snap = await cdp.evalExpr(CSNAP);
-        ok(snap.choicesHid === false, label + '：点过门槛后候选项才展开');
-        await cdp.evalExpr(clickNth('.construct-choice', 0));
-        await sleep(260);
-        snap = await cdp.evalExpr(CSNAP);
-        const ci = snap.correctIdx;
-        ok(ci >= 0 && /补对了|再看一遍/.test(snap.feedback), label + '：选项有即时反馈：' + snap.feedback);
-        if (!/补对了/.test(snap.feedback)) {
-          await reloadConstruct();
-          await cdp.evalExpr(click('[data-action="ccue"]'));
-          await sleep(240);
-          ok(await cdp.evalExpr(clickNth('.construct-choice', ci)), label + '：重入本阶段能点正确项');
-          await sleep(260);
-          snap = await cdp.evalExpr(CSNAP);
-          ok(/补对了/.test(snap.feedback), label + '：点中正确项后反馈为补对');
-        }
-        ok(await cdp.evalExpr(click('[data-action="cstep"]')), label + '：反馈后能继续');
-      }
-      await sleep(320);
-      snap = await cdp.evalExpr(CSNAP);
-      ok(nextRe.test(snap.phase), label + ' 之后进入下一阶段：' + snap.phase);
-      return snap;
-    };
-    await walkChoicePhase('补全式提取', /辨别练习/);
-    await walkChoicePhase('辨别练习', /独立提取/);
-
-    cs = await cdp.evalExpr(CSNAP);
-    ok(cs.choices === 0 && /显示答案/.test(cs.refBtn), '独立提取不给选项，先自己回想');
-    await cdp.evalExpr(click('[data-action="creveal"]'));
-    await sleep(280); cs = await cdp.evalExpr(CSNAP);
-    ok(cs.answer.length > 5, '核对时一次显示完整答案正文：' + cs.answer.length + ' 字');
-    await cdp.evalExpr(click('[data-action="cjudge"][data-arg="yes"]'));
-    await sleep(320); cs = await cdp.evalExpr(CSNAP);
-    ok(/连续独立 1\/2/.test(cs.streak), '第一次独立成功累计连续次数：' + cs.streak);
-    await cdp.evalExpr(click('[data-action="creveal"]'));
-    await sleep(240);
-    await cdp.evalExpr(click('[data-action="cjudge"][data-arg="yes"]'));
-    await sleep(340);
-    cs = await cdp.evalExpr(CSNAP);
-    ok(cs.gradBtn, '前置集走完 + 连续 2 次独立成功 → 出现毕业确认按钮');
-    ok(!cs.constructCard, '建构队列清空后进入毕业画面');
-
-    const dailyAfter = await cdp.evalExpr(DAILY);
-    ok(dailyAfter === dailyBefore, '整个建构过程没有计入今日复习数');
-    ok(await cdp.evalExpr("!((localStorage.getItem('math3_formula_srs_v1')||'').includes('athena_construct_v1'))"),
-      '建构状态没有写进学习库 / 云同步载荷');
-
-    // 毕业：显式确认才切换；只留 constructedAt，不做掌握度换算
-    await cdp.evalExpr(click('[data-action="cgraduate"]'));
-    await sleep(380);
-    cstate = await cdp.evalExpr(READ_CONSTRUCT);
-    ok(cstate.bySubject.math3.mode === 'retrieval', '显式确认后才切到提取模式');
-    ok(cstate.bySubject.math3.graduatedAt > 0, '记录毕业时间');
-    ok(cstate.bySubject.math3.cards[focus].constructedAt > 0, '只留本地 constructedAt 标记用于统计');
-    ok(!/stability|mastery|掌握度/i.test(JSON.stringify(cstate)), '建构状态里没有稳定性 / 掌握度换算');
-    cs = await cdp.evalExpr(CSNAP);
-    ok(!cs.constructCard && await cdp.evalExpr("!!document.querySelector('.card .front')"), '切回后恢复正常知识卡提取会话');
-
-    // 可回退：设置页切回建构，进度仍在
+    ok(await cdp.evalExpr("!!document.querySelector('.knowledge-card-view')&&!document.querySelector('.builder')"),'旧路径配置进入统一学习页');
     ok(await cdp.evalExpr(click('[data-shell="settings"]')), '能进设置页');
     await sleep(350);
     ok(await cdp.evalExpr("(function(){var b=[...document.querySelectorAll('.settings-wrap button')].find(x=>x.textContent==='数据与同步');if(!b)return false;b.click();return true})()"), '可打开数据与同步设置');
@@ -606,12 +453,7 @@ async function main() {
 
     ok(await cdp.evalExpr("(function(){var b=[...document.querySelectorAll('.settings-wrap button')].find(x=>x.textContent==='学习偏好');if(!b)return false;b.click();return true})()"), '可返回学习设置');
     await sleep(150);
-    ok(await cdp.evalExpr("!!document.querySelector('.construct-mode-seg')"), '设置页提供科目级「学习路径」开关');
-    ok(await cdp.evalExpr(click('[data-action="cmode"][data-arg="construct"]')), '可切回初学建构');
-    await sleep(350);
-    cstate = await cdp.evalExpr(READ_CONSTRUCT);
-    ok(cstate.bySubject.math3.mode === 'construct', '毕业可回退，科目开关可逆');
-    ok(cstate.bySubject.math3.cards[focus].streak >= 2, '回退后建构进度没有丢');
+    ok(await cdp.evalExpr("!document.querySelector('.construct-mode-seg')"),'统一学习无需切换');
 
     // ---------------- ⑧ T189 第 3 / 4 / 5 条：卡面定制、原理依据、统计分流 ----------------
     const setConstructMode = (mode) => cdp.evalExpr(
@@ -719,15 +561,8 @@ async function main() {
       cfg:!!q('[data-action="pathcfg"]')
     };})()`);
     ok(ps.box && ps.kpis >= 3, 'T189 第 5 条：统计页有学习路径总览与关键数字');
-    ok(/提取练习/.test(ps.text) && !/共 \d+ 科/.test(ps.text) && !(await cdp.evalExpr("!!document.querySelector('.path-subject-row')")), '只展示当前学科路径');
-    ok(ps.cfg, '统计页能直达学习路径设置');
-    await setConstructMode('construct');
-    await reload();
-    await cdp.evalExpr(click('[data-shell="stats"]'));
-    await sleep(420);
-    const pc = await cdp.evalExpr("(function(){var e=document.querySelector('.path-overview');return e?e.textContent:'';})()");
-    ok(/建构中/.test(pc), '切到建构模式后统计页随之改口径');
-    ok(/起步章已走完/.test(pc) && /建构完成度/.test(pc), '建构模式改看阶段进度，而非今日复习数');
+    ok(/研读与回忆/.test(ps.text) && !/共 \d+ 科/.test(ps.text) && !(await cdp.evalExpr("!!document.querySelector('.path-subject-row')")), '只展示当前学科路径');
+    ok(!ps.cfg && /研读待回忆/.test(ps.text), '研读数量单列，不显示路径切换');
     ok(await cdp.evalExpr("!!document.querySelector('.path-overview .context-help')"), '路径口径通过就近帮助说明');
 
     // ---------------- ⑨ T190 七条问题的界面实测 ----------------
@@ -791,7 +626,9 @@ async function main() {
       ]};
       localStorage.setItem('athena_active_queue_v1',JSON.stringify(st));
       var ss=JSON.parse(localStorage.getItem('math3_formula_session_v2')||'{}');
-      ss.deck=['lim02','lim03'].concat((ss.deck||[]).filter(function(x){return x!=='lim02'&&x!=='lim03';}));
+      ss.deck=['lim02','lim03','lim01'];
+      localStorage.removeItem('athena_read_v1_math3');
+      localStorage.removeItem('athena_construct_v1');
       ss.pos=0;ss.frontier=0;localStorage.setItem('math3_formula_session_v2',JSON.stringify(ss));
       return true;}catch(e){return false;}})()`);
     ok(pri, '可注入重点队列用于优先级实测');
@@ -801,11 +638,13 @@ async function main() {
     const pq = await cdp.evalExpr(`(function(){var q=function(s){return document.querySelector(s);};return {
       badge:(q('.active-queue-badge')||{}).textContent||'',
       first:(function(){try{var d=JSON.parse(localStorage.getItem('math3_formula_session_v2')||'{}');return (d.deck||[])[d.frontier||0];}catch(e){return '';}})(),
+      pending:JSON.parse(localStorage.math3_formula_session_v2).deck,
       activeValue:(q('[data-stat-key="active"] .stat-value')||{}).textContent||'',
       activeLabel:(q('[data-stat-key="active"]')||{}).title||''
     };})()`);
     ok(/重点队列 \d+ 张 · 剩余 \d+ 张/.test(pq.badge) && !/第/.test(pq.badge), '重点队列显示总数与剩余数：' + pq.badge);
-    ok(pq.first === 'lim03', 'T190 第 5 条：到期吸附后仍按权重把重点卡压在待学区最前：' + pq.first);
+    const subset=pq.pending.filter(id=>['lim01','lim02','lim03'].includes(id));
+    ok(subset.join(',')==='lim01,lim03,lim02','前置优先，同层按重点排序 '+subset);
     ok(/重点队列/.test(pq.activeLabel) && /\d+\s*\/\s*\d+/.test(pq.activeValue), '统计条也能看到重点队列总数与剩余数');
 
     // 9.4 更多菜单 → 外观页，勾掉一项后真的不再显示

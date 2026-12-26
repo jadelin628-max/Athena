@@ -592,7 +592,9 @@
     // 已引入但仍未学的新卡：受每日上限约束（再来一批的 pendingBoost 额外放量），先乱序再辨析交错；判空防御同上
     // 推送顺序：REL 里的「前置」卡先推出。候选池先分层取前 room + boost 张（前缀天然「前置封闭」），
     // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
+    const exposures = readIntroductions();
     const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
+    newPool.sort((a,b)=>Number(!!exposures[b])-Number(!!exposures[a]));
     const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, room + (skipPending ? (pendingBoost || 0) : 0));
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
@@ -629,10 +631,10 @@
     if (!DB.log.counts) DB.log.counts = {};
     const t = todayStr();
     if (!DB.log.counts[t]) DB.log.counts[t] = {};
-    const rest = shuffle(DATA.filter(function (f) {
+    const rest = prereqOrder(shuffle(DATA.filter(function (f) {
       if (card(f.id).state !== 'new' || st.ids.indexOf(f.id) !== -1) return false;
       return true;
-    }).map(function (f) { return f.id; })).slice(0, cap);
+    }).map(function (f) { return f.id; })), REL, id=>card(id)?.state!=='new').slice(0, cap);
     if (!rest.length) { toast('新卡已全部引入'); return; }
     st.ids = st.ids.concat(rest);
     DB.log.counts[t].intro = (DB.log.counts[t].intro || 0) + rest.length;
@@ -766,443 +768,7 @@
       if (currentView === 'learn' && !document.querySelector('.map-modal')) renderApp();
     }, wait);
   }
-  // ---------------- R6 / §11.7：初学建构会话（与提取会话并列，不在现有队列上加 flag） ----------------
-  // 建构会话自带 seed / queue / 每卡阶段状态，全部落在独立本地键；切回提取时
-  // deck / pos / frontier / 已学进度原样不动，不调用 surfaceDue() 也不重建队列。
-  // 界面不出现四档评分、掌握度%、星标；不调用 applyRating / markReviewed / bumpCount，
-  // 因此建构过程天然不计入「今日复习数」，也不写 DB / 云同步载荷 / FSRS 输入。
-  let cChoice = -1;
-  let cReveal = false;
-  let cSelfText = '';
-  let cCardId = null;
-  let cCue = false; // T189 第 2 条：补全 / 辨别阶段的候选线索默认不出现，点过「需要候选」才展开
-  function cResetFor(id) {
-    if (cCardId === id) return;
-    cCardId = id;
-    cChoice = -1; cReveal = false; cSelfText = ''; cCue = false;
-  }
-  // 建构路径的起步章：该科 BEGINNER 声明的章，缺省取 ORDER 前两章。
-  // 优先排序后保留全科所有有效章节。
-  function constructStartCats(subj) {
-    const all = (Array.isArray(subj.ORDER) && subj.ORDER.length) ? subj.ORDER.slice() : Object.keys(subj.CATS || {});
-    const valid = {};
-    all.forEach(function (k) { valid[k] = true; });
-    const rec = (Array.isArray(subj.BEGINNER)) ? subj.BEGINNER.filter(function (k) { return valid[k]; }) : [];
-    return rec.length ? rec : all.slice(0, 2);
-  }
-  // 默认按入门推荐、教材目录、用户新增章节排序，章内才做前置拓扑排序。
-  function courseChapters() {
-    const subj = BASE_SUBJ || {};
-    const byCat = new Map();
-    for (const f of DATA) {
-      if (f.archived) continue;
-      if (!byCat.has(f.cat)) byCat.set(f.cat,[]);
-      byCat.get(f.cat).push(f.id);
-    }
-    const order = new Set([...constructStartCats(subj),...(subj.ORDER||[]),...byCat.keys()]);
-    return [...order].filter(k=>byCat.has(k)).map(cat=>({cat,ids:byCat.get(cat)}));
-  }
-  function constructSeedIds() {
-    return courseChapters().flatMap(({ids})=>prereqOrder(ids, id=>REL[id] || [], ()=>false));
-  }
-  function chapterFirst(st,sid,cat) {
-    return focusChapter(st,sid,cat,new Map(DATA.map(f=>[f.id,f.cat])));
-  }
-  function chapterPicker(cur) {
-    const chapters = courseChapters();
-    const picker = el('select','chapter-picker');
-    picker.setAttribute('aria-label','选择建构章节');
-    const pending = new Set(cur.sub.queue);
-    let completed = 0;
-    for (const [i,{cat,ids}] of chapters.entries()) {
-      const done = ids.filter(id=>!pending.has(id)).length;
-      const option = el('option','',(i+1)+' · '+(CATS[cat]||cat)+'  '+done+'/'+ids.length);
-      option.value = cat;
-      option.disabled = done===ids.length;
-      if (option.disabled) completed++;
-      picker.appendChild(option);
-    }
-    picker.value = cur.f.cat;
-    picker.onchange = () => {
-      const st = constructPreview();
-      if (!constructModeOn(st,cur.sid)) return renderApp();
-      if (!constructSave(chapterFirst(st,cur.sid,picker.value))) {
-        picker.value = cur.f.cat; toast('无法保存章节选择'); return;
-      }
-      constructClearTransient(); renderApp(); window.scrollTo(0,0);
-    };
-    const box = el('div','course-picker');
-    box.append(el('span','','已完成 '+completed+' / '+chapters.length+' 章'),picker);
-    return box;
-  }
-  // 内容增删后按最新章节计算预览，不因打开统计或网络而写入本地队列。
-  function constructPreview() {
-    const state = constructRead();
-    return constructModeOn(state,currentSubjectId)
-      ? ensureSession(state,currentSubjectId,constructSeedIds(),Date.now()) : state;
-  }
-  function constructCurrent() {
-    const sid = currentSubjectId;
-    const st = constructEnsure(sid, constructSeedIds(), Date.now());
-    const sub = subjectState(st, sid);
-    const id = sub.queue[0];
-    const f = id ? DATA.find(function (x) { return x.id === id; }) : null;
-    const peers = f ? constructPeers(f, DATA, REL, isDiscrimTag) : [];
-    const rec = f ? cardRec(st, sid, id) : null;
-    // 独立提取阶段的答案仍由提问引擎生成，与提取会话共用同一条提问路径。
-    let reveal = '';
-    if (f) {
-      const rq = buildQuestion(Object.assign({ catLabel: CATS[f.cat] }, f), 'recall', { peers: peers });
-      reveal = rq.reveal;
-    }
-    const step = f ? constructStep(f, f, peers, rec.phase, { reveal: reveal }) : null;
-    const guide = BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
-    const origin = guide && BASE_SUBJ.DATA.find(c=>c.id===id);
-    const valid = origin && f && f.front===origin.front && f.back===origin.back;
-    const task = step && teachingStep(step,sid,f,rec,valid ? guide : null);
-    return {st,sub,sid,id,f,rec,step:task,peers};
-  }
-  function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
-  /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
-  function constructJudge(ok, gap) {
-    const cur = constructCurrent();
-    if (!cur.f) return;
-    // 自动补缺止于所选章节。跨章改道交给用户在前置路线中确认。
-    const categories = new Map(DATA.map(f=>[f.id,f.cat]));
-    const prereqs = id => prereqOf(id, key => REL[key] || []).filter(k=>categories.get(k)===categories.get(id));
-    const combined = gap==='explained';
-    if (combined && !(ok && cur.step.trial && cReveal && cSelfText.trim().length>=4)) return;
-    const now = Date.now();
-    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, now, gap);
-    if (combined) st=advanceCard(st,cur.sid,cur.id,true,now);
-    const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
-    // 新手刚读完材料就解释，避免几百张卡之后才得到反馈。
-    const immediate = ok && cur.rec.phase===1 && !combined;
-    if (!immediate) {
-      st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
-      st = chapterFirst(st,cur.sid,cur.f.cat);
-    }
-    constructSave(st);
-    constructClearTransient();
-    renderApp();
-    if (!ok) {
-      const next = subjectState(st, cur.sid).queue[0];
-      if (revisit && prereqs(cur.id).includes(next)) toast('先回看相关前置，再练这张卡');
-      else if (gap === 'foundation') toast('已安排重新研读');
-    }
-  }
-  function constructDiagnose(knows) {
-    const cur = constructCurrent();
-    if (!cur.f) return;
-    // 诊断不调用 advanceSession：自评「还说不清」的卡立刻进入研读；
-    // 自评「能说清」的卡由 diagnoseCard 轮到队尾，让不会的先练。
-    const st = diagnoseCard(cur.st, cur.sid, cur.id, !!knows, Date.now());
-    constructSave(chapterFirst(st,cur.sid,cur.f.cat));
-    constructClearTransient();
-    renderApp();
-  }
-  function constructChoose(i) { cChoice = Number(i); renderApp(); }
-  function constructReveal() { cReveal = true; renderApp(); }
-  function constructCue() { cCue = true; renderApp(); }
-  function constructStepContinue() {
-    const cur = constructCurrent();
-    if (!cur.f || !cur.step || cChoice < 0) return;
-    constructJudge(cChoice === cur.step.correct, 'contrast');
-  }
-  function constructSetMode(mode) {
-    const sid = currentSubjectId;
-    let st = constructRead();
-    if (mode === 'construct') st = constructEnsure(sid, constructSeedIds(), Date.now());
-    st = setMode(st, sid, mode, Date.now());
-    constructSave(st);
-    cCardId = null;
-    renderApp();
-    toast(mode === 'construct'
-      ? '已切到「初学建构」路径：不打分、按阶段一步步建起来'
-      : '已切回提取练习：原有队列与学习进度保持不动');
-  }
-  function constructGraduate() {
-    const sid = currentSubjectId;
-    let st = constructPreview();
-    if (!graduateEligible(st, sid)) {
-      toast('还没达到毕业条件：全科要全部走完五个阶段，并连续独立成功');
-      return;
-    }
-    st = graduate(st, sid, Date.now());
-    constructSave(st);
-    cCardId = null;
-    renderApp();
-    toast('建构完成：已转入提取练习，这些卡按新卡从零排期，不换算掌握度');
-  }
-  function constructResetProgress() {
-    const sid = currentSubjectId;
-    let st = resetSession(constructRead(), sid);
-    st = ensureSession(st, sid, constructSeedIds(), Date.now());
-    constructSave(st);
-    cCardId = null;
-    renderApp();
-    toast('建构进度已重置，从头开始');
-  }
-
-  function renderConstructStage(cardEl, cur) {
-    const step = cur.step;
-    if (!step) return;
-    const controls = el('div', 'construct-controls');
-    const mk = function (label, action, arg, cls) {
-      const b = el('button', cls || 'btn small', label);
-      b.setAttribute('data-action', action);
-      if (arg != null) b.setAttribute('data-arg', String(arg));
-      controls.appendChild(b);
-      return b;
-    };
-    function practiceDraft(label) {
-      const draft = el('textarea','construct-self-input teaching-draft');
-      draft.placeholder = label;
-      draft.setAttribute('aria-label',label);
-      draft.value = cSelfText;
-      draft.readOnly = cReveal;
-      draft.addEventListener('input',()=>{cSelfText=draft.value;});
-      if (!cReveal || cSelfText) cardEl.appendChild(draft);
-    }
-    if (step.kind === 'diagnose') {
-      mk('还说不清', 'cdiag', 'no', 'btn primary');
-      mk('能说清', 'cdiag', 'yes');
-    } else if (step.kind === 'worked') {
-      if (step.trial) {
-        cardEl.appendChild(el('strong','',step.trialPrompt));
-        practiceDraft('凭记忆作答并说明依据');
-        if (!cReveal) {
-          mk('核对原文','creveal',null,'btn primary');
-          cardEl.appendChild(controls);
-          return;
-        }
-      }
-      if (step.guide) {
-        const box = el('ol','guided-reasoning');
-        for (const [label,body] of step.guide) {
-          const row = el('li');
-          row.append(el('strong','',label),texEl('div','',body));
-          if (!step.predict || !box.children.length || cReveal) box.appendChild(row);
-        }
-        if (step.predict && !cReveal) {
-          cardEl.appendChild(box);
-          practiceDraft('预测下一步和依据');
-          cardEl.appendChild(controls);
-          mk('核对推演','creveal',null,'btn primary');
-          return;
-        }
-        if (step.predict && cReveal) practiceDraft('我的预测');
-        const source = el('details','construct-reference');
-        source.append(el('summary','','卡片原文'),texEl('div','',cur.f.back));
-        cardEl.append(box,source);
-      } else {
-        const original = el('div','construct-answer');
-        renderTex(original,cur.f.back);
-        cardEl.appendChild(original);
-      }
-      if (step.trial && cSelfText.trim().length>=4) {
-        mk('答案和依据都正确','cjudge','explained','btn primary');
-        mk('重新解释','cadvance');
-      } else mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
-    } else if (step.kind === 'explain') {
-      const ta = el('textarea', 'construct-self-input');
-      ta.placeholder = '写下你的'+step.labels[2]+'…';
-      ta.value = cSelfText;
-      const refBtn = el('button', 'btn primary', '对照参考解释');
-      refBtn.setAttribute('data-action', 'creveal');
-      refBtn.disabled = cSelfText.trim().length < 4;
-      ta.addEventListener('input', function () {
-        cSelfText = ta.value;
-        refBtn.disabled = cSelfText.trim().length < 4;
-      });
-      cardEl.appendChild(ta);
-      if (cReveal) {
-        cardEl.appendChild(texEl('div', 'construct-reference', step.reference));
-        mk('我写到了', 'cjudge', 'yes');
-        mk('没写到，回到研读', 'cjudge', 'no');
-      } else {
-        controls.appendChild(refBtn);
-      }
-    } else if (step.kind === 'independent') {
-      if (cReveal) {
-        const box = el('div', 'construct-answer');
-        renderTex(box, step.reveal);
-        cardEl.appendChild(box);
-          mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
-        mk('漏了步骤，回到补全', 'cjudge', 'no');
-        mk('概念不清，重新研读', 'cjudge', 'concept');
-        const priorIds = new Set(prereqOf(cur.id, id => REL[id] || []));
-        const priorCards = DATA.filter(card => priorIds.has(card.id));
-        if (priorCards.length) {
-          const review = el('details','construct-reference');
-          review.appendChild(el('summary','','核对前置知识'));
-          for (const prior of priorCards) {
-            review.appendChild(texEl('strong','',prior.title));
-            review.appendChild(texEl('div','',prior.back));
-          }
-          cardEl.appendChild(review);
-          mk('前置不熟', 'cjudge', 'foundation');
-        }
-        if (cur.peers.length) mk('混淆了，重新辨别', 'cjudge', 'contrast');
-      } else {
-          mk('显示答案核对', 'creveal', null, 'btn primary');
-      }
-    } else if (step.kind === 'complete') {
-      const box = el('div', 'construct-steps');
-      step.steps.forEach(function (row, i) {
-        const masked = i === step.maskAt || (step.track==='recite' && i>=step.hideTail);
-        const line = el('div', 'construct-step-row' + (masked ? ' masked' : ''));
-        line.appendChild(el('span', 'construct-step-idx', String(i+1)));
-        line.appendChild(masked && !cReveal ? el('span','construct-step-text','＿＿＿＿') :
-          texEl('div','construct-step-text',row.text));
-        box.appendChild(line);
-      });
-      cardEl.appendChild(box);
-      practiceDraft(({procedure:'中间状态与执行结果',language:'补写原表达',reasoning:'推导与条件',recite:'默写原句'})[step.track] || '写下缺失内容');
-      if (cReveal) {
-        mk('补对了', 'cjudge', 'yes', 'btn primary');
-        mk('重新研读', 'cjudge', 'no');
-      } else mk('核对空缺', 'creveal', null, 'btn primary');
-    } else if (step.choices) {
-      if (!cCue && !cReveal) {
-        mk('已想好，核对依据', 'creveal', null, 'btn primary');
-        mk('需要候选', 'ccue', null, 'btn small');
-      }
-      const ch = el('div', 'construct-choices' + (cCue ? '' : ' hidden'));
-      step.choices.forEach(function (text, i) {
-        const cls = 'btn construct-choice' +
-          (cChoice === i ? (i === step.correct ? ' is-correct' : ' is-wrong') : '') +
-          (cChoice >= 0 && i === step.correct ? ' is-correct' : '');
-        const b = el('button', cls, '');
-        b.appendChild(el('span', 'construct-choice-key', step.choices.length === 2 ? (i === 0 ? 'A' : 'B') : String.fromCharCode(65 + i)));
-        const t = el('span');
-        renderTex(t, text);
-        b.appendChild(t);
-        if (cChoice < 0) { b.setAttribute('data-action', 'cchoice'); b.setAttribute('data-arg', String(i)); }
-        else b.disabled = true;
-        ch.appendChild(b);
-      });
-      cardEl.appendChild(ch);
-      if (cChoice >= 0 || cReveal) {
-        const peer = cur.peers.find(p => safeTitle(p) === step.choices[1-step.correct]);
-        if (cChoice >= 0) {
-          const hit = cChoice === step.correct;
-          cardEl.appendChild(el('div','construct-feedback' + (hit ? ' ok' : ' no'),
-            hit ? '选择正确，核对判断依据。' : '两者容易混淆，请对照后再练一次。'));
-        }
-        for (const item of [cur.f, peer].filter(Boolean)) {
-          const comparison = el('div','construct-reference');
-          comparison.appendChild(texEl('strong','',item.title));
-          comparison.appendChild(texEl('div','',item.back));
-          cardEl.appendChild(comparison);
-        }
-        if (cChoice >= 0) mk('继续', 'cstep', null, 'btn primary');
-        else {
-          mk('能区分', 'cjudge', 'yes', 'btn primary');
-          mk('仍然混淆', 'cjudge', 'contrast');
-        }
-      }
-    } else {
-      if (step.transfer) practiceDraft('你的判断和理由');
-      if (cReveal) {
-        cardEl.appendChild(texEl('div', 'construct-reference', step.reason));
-        mk(step.transfer ? '判断正确' : '我做到了', 'cjudge', 'yes', 'btn primary');
-        mk(step.transfer ? '回看推演' : '还没做到', 'cjudge', step.transfer ? 'concept' : 'no');
-      } else {
-        mk('显示参考并自检', 'creveal', null, 'btn primary');
-      }
-    }
-    cardEl.appendChild(controls);
-  }
-
-  function renderConstruct() {
-    const app = document.getElementById('app');
-    const cur = constructCurrent();
-    const prog = progressOf(cur.st, cur.sid);
-    const subjName = (subjectList()[cur.sid] && subjectList()[cur.sid].name) || cur.sid;
-
-    const workspace = el('section','builder');
-    const tb = el('div','builder-head');
-    const heading = el('div','builder-heading');
-    heading.append(el('strong','','初学建构'), el('span','',subjName));
-    const switcher = el('button','btn small construct-switch-btn','切到提取练习');
-    switcher.setAttribute('data-action','cmode');
-    switcher.setAttribute('data-arg','retrieval');
-    heading.appendChild(contextHelp('help-path'));
-    tb.append(heading,switcher);
-    const meter = el('div','builder-summary');
-    meter.append(studyDial(prog.pct,'已完成'),el('strong','',prog.done + ' / ' + prog.total + ' 张'),
-      el('span','','第 ' + prog.pass + ' 轮 · 剩余 ' + prog.remaining + ' 张'));
-    const rail = el('aside','builder-rail');
-    rail.appendChild(meter);
-    if (cur.f) {
-      rail.appendChild(chapterPicker(cur));
-      const path = el('ol','builder-path');
-      path.setAttribute('aria-label','当前卡建构阶段');
-      cur.step.labels.forEach((label,i) => {
-        const reached = i < cur.rec.phase;
-        const item = el('li', reached ? 'passed' : '');
-        if (cur.rec.phase === i) item.setAttribute('aria-current','step');
-        item.append(el('span','',reached ? '✓' : String(i+1)),el('strong','',label));
-        path.appendChild(item);
-      });
-      rail.appendChild(path);
-      // 独立提取和辨别作答前不展示关联知识点。
-      if (cur.rec.phase < 3 || cReveal || cChoice >= 0) {
-        const route = constructRoute(cur.sub,cur.id,REL);
-        const b = el('button','route-entry',route?.gaps ? '查看前置 · '+route.gaps+' 张未完成' : '查看知识网络');
-        b.onclick = () => openStudyMap(cur.id,route?.gaps ? 'before' : 'near');
-        rail.appendChild(b);
-      }
-    }
-    workspace.append(tb,rail);
-    app.appendChild(workspace);
-    if (!cur.f) {
-      const done = el('div', 'center-card');
-      if (graduateEligible(cur.st, cur.sid)) {
-        done.appendChild(el('h2', null, '建构完成'));
-        done.appendChild(illus('learn-done'));
-        done.appendChild(contextHelp('help-path'));
-        const g = el('button', 'btn primary', '完成建构，转入提取练习');
-        g.setAttribute('data-action', 'cgraduate');
-        done.appendChild(g);
-      } else {
-        done.appendChild(el('h2', null, '建构中'));
-        done.appendChild(illus('empty-learn'));
-        done.appendChild(el('p', 'muted', '暂无可建构的卡片。'));
-        const again = el('button', 'btn', '重新走一遍建构');
-        again.setAttribute('data-action', 'creset');
-        done.appendChild(again);
-      }
-      workspace.appendChild(done);
-      return;
-    }
-
-    cResetFor(JSON.stringify([cur.sid, cur.id, cur.rec.phase]));
-    const f = cur.f;
-    const wrap = el('div', 'construct-wrap');
-    const top = el('div','builder-context');
-    top.append(el('strong','',cur.step.label),el('span','',cur.step.trackName+' · '+CATS[f.cat]));
-    if (cur.rec.fails) top.appendChild(el('span','builder-retry','回练'));
-    if (cur.rec.streak) top.appendChild(el('span','', '独立成功 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
-    wrap.appendChild(top);
-    if (cur.rec.phase === 0) wrap.appendChild(texEl('div','construct-card-title',f.title || ''));
-
-    const cardEl = el('div', 'card construct-card');
-    const frontBox = el('div', 'front');
-    renderTex(frontBox, cur.step.prompt);
-    cardEl.appendChild(frontBox);
-    renderConstructStage(cardEl, cur);
-    wrap.appendChild(cardEl);
-    workspace.appendChild(wrap);
-  }
-
   function renderLearn() {
-    // §11.7：建构与提取是两套并列会话。建构模式不触碰提取会话的 surfaceDue / 队列状态。
-    if (constructModeFor(currentSubjectId) === 'construct') {
-      renderConstruct();
-      return;
-    }
     // T189 第 6 条：进入提取会话前重读本地重点队列。错题页 / 浏览页也可能写入队列，
     // 这些写入不会走 buildSession()，必须在这里把新卡补进待学区、并刷新剩余张数徽标。
     syncActiveQueueForUI();
@@ -1221,6 +787,7 @@
     tb.appendChild(requeue);
     app.appendChild(tb);
     app.appendChild(statsBar());
+    showPlanBar(app);
 
     const done = (deck.length === 0) || (frontier >= deck.length && pos >= frontier);
     if (done) {
@@ -1270,6 +837,13 @@
       }
       app.appendChild(wrap);
       return;
+    }
+    if (pos === frontier) {
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'));
+      if (tail[0] !== deck[pos]) {
+        deck = deck.slice(0,frontier).concat(tail);
+        saveSession();
+      }
     }
     renderLearnCard(deck[pos]);
   }
@@ -1617,7 +1191,7 @@
     }, 40);
   }
   function openBadgeSettings() { openSettingsSection('card-badge-config'); }
-  function openPathSettings() { openSettingsSection('learning-path-config'); }
+
   function openStatsTagSettings() { openSettingsSection('stats-tag-config'); }
 
   // 语言科卡面朗读（Web Speech，零依赖）：按学科映射语音 locale，语速放缓便于跟读
@@ -1830,7 +1404,7 @@
       nav.appendChild(undo);
     }
     if (reviewed) {
-      const go = el('button', 'btn small primary', pendingAdvance ? '下一张 ▶' : '回到当前卡片 →');
+      const go = el('button', 'btn small primary', plannedNext() ? '下一科 →' : pendingAdvance ? '下一张 ▶' : '回到当前卡片 →');
       go.setAttribute('data-action', 'gofront');
       nav.appendChild(go);
     }
@@ -1840,6 +1414,16 @@
       const controls = el('div', 'controls');
       const reveal = el('button', 'btn primary', '显示答案');
       reveal.setAttribute('data-action', 'reveal');
+      if (st.state === 'new' && !readIntroductions()[id]) {
+        const study = el('button','btn primary first-study','首次研读');
+        study.onclick = () => introduceCard(id, wrap);
+        frontBox.removeAttribute('data-action');
+        frontBox.title='首次研读';
+        frontBox.onclick=()=>{ if(!wrap.classList.contains('rating-open')) study.click(); };
+        reveal.textContent = '已回想，核对';
+        reveal.classList.remove('primary');
+        controls.append(study);
+      }
       controls.appendChild(reveal);
       wrap.appendChild(controls);
 
@@ -1896,7 +1480,7 @@
   }
 
   function doRate(r) {
-    if (frontier >= deck.length) return;
+    if (frontier >= deck.length || document.querySelector('.reading-now')) return;
     const id = deck[frontier];
     // T181：记录一次提取的过程信号（独立本地键；不进 DB、不进云同步载荷、不进 FSRS 输入）
     pilotSignalSave(pilotSignal(id, r, Date.now() - (cardShownAt || Date.now()), Date.now()));

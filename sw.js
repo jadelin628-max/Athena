@@ -2,7 +2,7 @@
  * Service Worker：缓存应用与 KaTeX，实现离线可用
  * 说明：仅在 http(s) 环境下生效（file:// 下浏览器不注册 SW）。
  */
-const VERSION = 'ms3-v214';
+const VERSION = 'ms3-v215';
 const APP_CACHE = VERSION + '-app';
 const KATEX_CACHE = VERSION + '-katex';
 
@@ -21,6 +21,8 @@ const APP_ASSETS = [
   './data/en.js',
   './data/corp.js',
   './data/inv.js',
+  './data/macro.js',
+  './data/interview.js',
   './data/metrics.js',
   './data/dsa.js',
   './data/research.js',
@@ -58,6 +60,7 @@ const APP_ASSETS = [
   './data/bank_games.js',
   './data/bank_dsa.js',
   './data/bank_corp.js',
+  './data/bank_macro.js',
   './data/bank_acct.js',
   './data/bank_fsa.js',
   './data/bank_cognition.js',
@@ -77,6 +80,8 @@ const APP_ASSETS = [
   './assets/subject_icon/icon-en.svg',
   './assets/subject_icon/icon-corp.svg',
   './assets/subject_icon/icon-inv.svg',
+  './assets/subject_icon/icon-macro.svg',
+  './assets/subject_icon/icon-interview.svg',
   './assets/subject_icon/icon-metrics.svg',
   './assets/subject_icon/icon-dsa.svg',
   './assets/subject_icon/icon-research.svg',

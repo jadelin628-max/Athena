@@ -274,27 +274,9 @@ test('R6 红线（源码级反证）：建构路径只落本地，不进 DB / �
   assert.ok(/localStorage/.test(core), '状态确实落在独立本地键');
   assert.equal((core.match(/athena_construct_v1/g) || []).length, 1, '只用这一个本地键');
 
-  const browse = read('src/browse.mjs');
-  const begin = browse.indexOf('// ---------------- R6 / §11.7');
-  const end = browse.indexOf('  function renderLearn() {');
-  assert.ok(begin > 0 && end > begin, '建构会话代码块存在');
-  const block = browse.slice(begin, end);
-  const blockCode = codeOnly(block);
-  assert.ok(/renderConstruct\(\)/.test(blockCode), '学习页按 mode 分流到建构会话');
-  assert.ok(/buildQuestion\(/.test(blockCode), '独立提取仍复用单一提问引擎');
-  assert.ok(!/applyRating|markReviewed|bumpCount|saveDB\(|mastery\(|\.rating|四档/.test(blockCode),
-    '建构界面不评分、不记掌握度、不写今日复习数');
-  assert.ok(/renderLearn\(\)[\s\S]{0,200}constructModeFor\(currentSubjectId\)/.test(browse),
-    '分流发生在 surfaceDue 之前，不触碰提取会话');
-  assert.ok(!/^\s*surfaceDue\(\);/m.test(blockCode), '建构模式不调用提取会话的到期重排');
-
-  const actions = read('src/actions.mjs');
-  assert.ok(/case 'cdiag':/.test(actions) && /case 'cgraduate':/.test(actions) && /case 'cmode':/.test(actions));
-  assert.ok(/constructModeFor\(currentSubjectId\) === 'construct'\) return;/.test(actions),
-    '建构模式下键盘 1-4 / H / Space / 方向键不接管');
-  const settings = read('src/settings.mjs');
-  assert.ok(/constructPreview\(\)/.test(settings) && /data-action', 'cmode'/.test(settings), '设置页提供科目级开关');
-  assert.ok(/graduateEligible\(cst, sid\)/.test(settings), '毕业按钮由资格判定门控');
+  const source = read('src/unified.mjs');
+  assert.ok(!/applyRating|markReviewed|bumpCount|saveDB\(|mastery\(/.test(codeOnly(source)));
+  assert.ok(!read('src/settings.mjs').includes("'data-action', 'cmode'"));
   const build = read('tools/build.mjs');
   assert.ok(/'construct\.mjs'/.test(build), '新模块已登记构建顺序');
 });

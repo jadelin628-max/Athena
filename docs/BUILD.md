@@ -83,7 +83,7 @@
 - **新增学科**：`content/manifest.json` 和学科 JSON + `content/subject-guides.json` 中的完整向导 + `index.html` 加载清单 + `tools/check_data.mjs` 的 `FILES` + `sw.js` 的 `APP_ASSETS`（data 文件与学科 SVG 两处）+ `src/store.mjs` 的 `SUBJECT_ICON_URLS`。向导字段与校验见 [`DATA_SCHEMA.md`](DATA_SCHEMA.md)。
 - **新增题库文件**：`src/bank.mjs` 的 `BANK_SUBJECT_ORDER` + `sw.js` 的 `APP_ASSETS`（题库首屏不加载，进题库视图时按需动态注入）。
 
-建构路径变更时运行 npm run check:construct，在隔离的浏览器配置下验证移动视口中的样例、补全、辨别和回练。
+建构路径变更时运行 npm run check:construct，在隔离的浏览器配置下验证窄屏与桌面上的首次研读、交集筛选及跨科轮换。
 
 ## 全科回归
 

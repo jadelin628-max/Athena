@@ -40,6 +40,8 @@
     en: 'assets/subject_icon/icon-en.svg',
     corp: 'assets/subject_icon/icon-corp.svg',
     inv: 'assets/subject_icon/icon-inv.svg',
+    macro: 'assets/subject_icon/icon-macro.svg',
+    interview: 'assets/subject_icon/icon-interview.svg',
     metrics: 'assets/subject_icon/icon-metrics.svg',
     dsa: 'assets/subject_icon/icon-dsa.svg',
     research: 'assets/subject_icon/icon-research.svg',

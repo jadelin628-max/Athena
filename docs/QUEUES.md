@@ -80,7 +80,11 @@
 | `athena_active_queue_v1` | 重点队列 | 本文 §2 |
 | `athena_wrong_cause_v1` | 错因记录 | [`QUESTION.md`](QUESTION.md) |
 | `athena_view_state_v1` | L2 视图状态 | [`QUESTION.md`](QUESTION.md) |
-| `athena_construct_v1` | 建构会话 | [`QUESTION.md`](QUESTION.md) |
+| `athena_construct_v1` | 已研读卡兼容读取 | [`QUESTION.md`](QUESTION.md) |
 | `athena_appearance_v1` | 外观偏好 | [`MODULES.md`](MODULES.md) |
 
 L1 卡级 FSRS（`DB.cards`）独占时间轴；L2 只记 `{ lastAt, lastResult, streak }`，不跑 FSRS、不产生独立到期日。
+
+## 最终出卡次序
+
+只调整尚未作答的尾部。到期步进优先，其后遵循先复习或先新学设置。重点卡在同一前置层内保留顺序，已研读的前置视作接触过，记忆状态只由评分确定。研读记录按科目写入 athena_read_v1_ 前缀键。跨科计划只协调下一科，不绕过每日上限。用 tests/unified.test.mjs 比较五组重点卡扰动下的前置倒置和卡片守恒。

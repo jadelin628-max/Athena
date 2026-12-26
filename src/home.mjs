@@ -286,19 +286,8 @@
 
   function studyDistribution(s, sub) {
     const panel = el('section','study-distribution');
-    let groups;
-    if (sub) {
-      groups = ['待诊断','理解','练习','独立','完成'].map(label => [label,0]);
-      for (const id of sub.seed) {
-        const rec = sub.cards[id] || newCardRec();
-        const phase = rec.phase || 0;
-        const complete = rec.done && cardDone(rec);
-        groups[complete ? 4 : phase === 0 ? 0 : phase < 3 ? 1 : phase < 5 ? 2 : 3][1]++;
-      }
-    } else {
-      groups = [['未学',s.fresh],['学习中',s.learn],['待复习',s.due],['未到期',s.review]];
-    }
-    const heading = el('strong','',sub ? '建构阶段分布' : '卡片状态分布');
+    const groups = [['未学',s.fresh],['学习中',s.learn],['待复习',s.due],['未到期',s.review]];
+    const heading = el('strong','','卡片状态分布');
     const track = el('div','study-stack');
     track.setAttribute('aria-hidden','true');
     const legend = el('div','study-key');
@@ -318,23 +307,7 @@
 
   function studyOutlook(sub) {
     const box = el('div','study-outlook');
-    if (sub) {
-      const id = sub.queue[0];
-      const route = id && constructRoute(sub,id,REL);
-      const need = sub.queue.filter(k=>sub.cards[k]?.fails > 0).length;
-      const lead = el('strong','',id ? '当前前置 · '+(route?.gaps || 0)+' 张未完成' : '本轮已完成');
-      box.appendChild(lead);
-      if (need) {
-        const retry = el('button','route-entry','需巩固 '+need);
-        retry.onclick = () => openStudyMap(null,null,'retry');
-        box.appendChild(retry);
-      }
-      if (id) {
-        const go = el('button','route-entry','建构路线 ↗');
-        go.onclick = () => openStudyMap(id,route?.gaps ? 'before' : 'near');
-        box.appendChild(go);
-      }
-    } else {
+    {
       const now = Date.now(), target = Math.round(desiredRetention()*100);
       const start = new Date(now); start.setHours(0,0,0,0);
       const end = new Date(start); end.setDate(end.getDate()+7);
@@ -363,21 +336,17 @@
   function subjectDashboard(current) {
     const panel = el('section','subject-dashboard');
     panel.setAttribute('aria-label','本学科概览');
-    const state = constructPreview(), sid = currentSubjectId;
-    const building = modeOf(state,sid) === 'construct';
-    const prog = building && progressOf(state,sid);
     const overview = el('div','subject-pulse');
-    overview.appendChild(studyDial(building ? prog.pct : current.avg,building ? '建构进度' : '平均掌握度'));
+    overview.appendChild(studyDial(current.avg, '平均掌握度'));
     const legend = el('div','pulse-legend');
-    const items = building ? [['全科卡片',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
-      : [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
+    const items = [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
     for (const [name,n] of items) {
       const row = el('div');
       row.append(el('span','',name),el('strong','',n + ' 张'));
       legend.appendChild(row);
     }
     overview.appendChild(legend);
-    const sub = building ? subjectState(state,sid) : null;
+    const sub = null;
     panel.append(overview,studyWeek(DB.log),studyOutlook(sub));
     const priority = chapterBridges(null,sub,true);
     if (priority) panel.appendChild(priority);
@@ -388,7 +357,7 @@
   function renderTodayWorkspace(app) {
     const rows = homeSubjectRows();
     const cur = rows.find(function (r) { return r.current; });
-    const building = constructModeFor(currentSubjectId) === 'construct';
+
     const sum = homeActionSummary();
     const totalDue = rows.reduce(function (n, r) { return n + r.due; }, 0);
     const totalWrong = rows.reduce(function (n, r) { return n + r.wrongDue; }, 0);
@@ -412,7 +381,7 @@
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
-      const taskTitle = building && !cur.due && !cur.wrongDue ? '初学建构' : cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
+      const taskTitle = cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
       body.appendChild(el('h3', 'today-task-title home-hero-title', taskTitle));
       const summary = el('span', 'sr-only home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 道');
       body.appendChild(summary);
@@ -422,7 +391,7 @@
         b.addEventListener('click', function () { homeOpenSubject(cur.sid, kind); });
         return b;
       };
-      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', building && (cur.due || !cur.wrongDue) ? '继续建构' : cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
+      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
       if (cur.wrongDue && !cur.due) body.appendChild(action('learn', cur.started ? '继续学习' : '开始学习', false));
       hero.appendChild(body);
       if (cur.due && cur.wrongDue) {
@@ -472,15 +441,15 @@
     subjects.open = !!renderHome._subjectsOpen;
     subjects.addEventListener('toggle', function () { renderHome._subjectsOpen = subjects.open; });
     subjects.appendChild(el('summary', null, '全部学科'));
-    const groups = [['acad', '学业类'], ['skill', '技能类'], ['lang', '语言类'], ['hobby', '爱好类']];
-    groups.forEach(function (group) {
-      const members = rows.filter(function (r) { return (subjectList()[r.sid].group || 'acad') === group[0]; });
+    const filter = courseFilters(subjects);
+    Object.entries(studyDomains).forEach(function ([domain, ids]) {
+      const members = rows.filter(r => ids.includes(r.sid));
       if (!members.length) return;
-      const section = el('section', 'today-subject-group'); section.appendChild(el('h4', null, group[1]));
+      const section = el('section', 'today-subject-group'); section.appendChild(el('h4', null, domain));
       const cards = el('div', 'home-grid');
       members.forEach(function (r) {
         const card = el('button', 'home-card' + (r.current ? ' current' : ''));
-        card.type = 'button';
+        card.dataset.course = r.sid; card.type = 'button';
         const url = subjectIconUrl(r.sid);
         if (url) { const img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'home-card-icon'; card.appendChild(img); }
         card.appendChild(el('span', 'home-card-name', r.short || r.name));
@@ -489,7 +458,7 @@
       });
       section.appendChild(cards); subjects.appendChild(section);
     });
-    main.appendChild(subjects);
+    filter(); main.append(studyPlanner(rows),subjects);
 
     const overview = el('section', 'today-overview');
     overview.appendChild(el('h3', null, '全科概览'));

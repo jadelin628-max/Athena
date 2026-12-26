@@ -46,7 +46,7 @@
 | `SENTENCES` | 否 | 语言每日一句 | 仅 lang 科 |
 | `PRACTICE` | 否 | object | 以有效卡 id 为键，transfer 是迁移追问与反馈二元组。与 GUIDED 单卡互斥。两者可用 track 指定任务类型，用户改写正文后不再沿用原教学内容。 |
 | `GUIDED` | 否 | object | 以有效卡 id 为键。每项含自我解释问题 ask、核对依据 check 和推演 steps（按顺序排列的标题与正文二元组）。可另含 transfer。用户修改题面或答案后回退原文研读。 |
-| `BEGINNER` | 否 | string[] | 建构优先章（catKey），其余章节依然入队；缺省取 `ORDER` 前两章 |
+| `BEGINNER` | 否 | string[] | 兼容字段，统一会话按依赖和重要度选卡 |
 | `SOURCE_NOTICE` | 否 | string | 学科中特定内容的署名、许可与来源索引说明；不参与调度 |
 
 `check_data` 强制：`META` 覆盖每张 `DATA` 卡；`REL`/`EXAMPLE`/`PITFALL`/`MNEM` 的 key 与 `to` 必须存在；`cat` 必须在 `CATS`。
@@ -85,7 +85,7 @@
 | `REL` | 关联边 `{ [id]: { to, tag }[] }`，tag 词表见 `RELATIONS.md` |
 | `EXAMPLE` | 真题例题（仅 formula 类有） |
 | `PITFALL` / `MNEM` | 陷阱短文 / 记忆口诀 |
-| `HELP` / `SENTENCES` / `BEGINNER` | 帮助栏文章 / 语言每日一句 / 建构环起步章 |
+| `HELP` / `SENTENCES` / `BEGINNER` | 帮助栏文章 / 语言每日一句 / 兼容章节 |
 | `data/bank_*.js` | 独立于学科数据的题库（形状见下「题库数据」） |
 | `data/link_candidates.js` | 重点队列候选精简表：覆盖 12 科学业类、每科 40 条、带 `relSig`（见 `RELATIONS.md` / `QUEUES.md`） |
 

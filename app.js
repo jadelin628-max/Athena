@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.9';
+  const VERSION = '2.9.0-beta.1';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-beta.1', date: '2026-12', items: [
+      '首次研读和独立回忆共用学习队列，增加跨科学习计划、领域分类和标签筛选。',
+      '新增宏观经济学、面试与金融复试练习。'
+    ]},
     { v: '2.9.0-alpha.9', date: '2026-12', items: [
       '统一学科图标，统计学题库增加 MIT 18.05 期末试题与原卷出处。'
     ]},
@@ -2810,6 +2814,8 @@ function constructEnsure(sid, seedIds, t) {
     en: 'assets/subject_icon/icon-en.svg',
     corp: 'assets/subject_icon/icon-corp.svg',
     inv: 'assets/subject_icon/icon-inv.svg',
+    macro: 'assets/subject_icon/icon-macro.svg',
+    interview: 'assets/subject_icon/icon-interview.svg',
     metrics: 'assets/subject_icon/icon-metrics.svg',
     dsa: 'assets/subject_icon/icon-dsa.svg',
     research: 'assets/subject_icon/icon-research.svg',
@@ -3771,13 +3777,13 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
   'formula_app_subject', 'ms3_formula_theme', 'athena_global_prefs_v1', 'athena_appearance_v1',
   'athena_act_v1', 'athena_habit_groups_v1', 'athena_habit_state_v1', 'athena_act_cfg_v1',
   'athena_focus_v1', 'athena_focus_reminder_ui_v1', 'athena_mile_v1',
-  'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
+  'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
   'athena_wrong_cause_v1', 'athena_view_state_v1', 'athena_pilot_signals_v1'
 ];
 
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
-  return [sid + '_formula_srs_v1', sid + '_formula_session_v2',
+  return ['athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
     'athena_quiz_session_v1:' + sid + ':cards', 'athena_quiz_session_v1:' + sid + ':wrong'];
 }
 function deviceBackupKeys(subjectIds) {
@@ -3800,7 +3806,11 @@ function backupEntry(key, raw, subjectIds) {
   }
   let value;
   try { value = JSON.parse(raw); } catch (e) { throw new Error('备份中的数据项不是有效 JSON'); }
+  if (key==='athena_rotate_v1' && typeof value==='boolean') return JSON.stringify(value);
+  if (key==='athena_courses_v1' && Array.isArray(value) && value.every(id=>subjectIds.includes(id))) return JSON.stringify(value);
+  if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
+  if (key.startsWith('athena_read_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.at)||!Number.isInteger(v?.gap)||v.gap<0)) throw new Error('研读记录格式不正确');
   if (backupDbKey(key)) {
     if (!backupObject(value.cards) || (value.schemaVersion != null && value.schemaVersion !== 1)) throw new Error('学习库格式或版本不受支持');
     for (const name of ['settings', 'log', 'wrongs', 'custom', 'cardOverrides', 'customRel', 'bankNotes']) {
@@ -5906,7 +5916,9 @@ function renderDeviceBackupStatus(container) {
     // 已引入但仍未学的新卡：受每日上限约束（再来一批的 pendingBoost 额外放量），先乱序再辨析交错；判空防御同上
     // 推送顺序：REL 里的「前置」卡先推出。候选池先分层取前 room + boost 张（前缀天然「前置封闭」），
     // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
+    const exposures = readIntroductions();
     const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
+    newPool.sort((a,b)=>Number(!!exposures[b])-Number(!!exposures[a]));
     const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, room + (skipPending ? (pendingBoost || 0) : 0));
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
@@ -5943,10 +5955,10 @@ function renderDeviceBackupStatus(container) {
     if (!DB.log.counts) DB.log.counts = {};
     const t = todayStr();
     if (!DB.log.counts[t]) DB.log.counts[t] = {};
-    const rest = shuffle(DATA.filter(function (f) {
+    const rest = prereqOrder(shuffle(DATA.filter(function (f) {
       if (card(f.id).state !== 'new' || st.ids.indexOf(f.id) !== -1) return false;
       return true;
-    }).map(function (f) { return f.id; })).slice(0, cap);
+    }).map(function (f) { return f.id; })), REL, id=>card(id)?.state!=='new').slice(0, cap);
     if (!rest.length) { toast('新卡已全部引入'); return; }
     st.ids = st.ids.concat(rest);
     DB.log.counts[t].intro = (DB.log.counts[t].intro || 0) + rest.length;
@@ -6080,443 +6092,7 @@ function renderDeviceBackupStatus(container) {
       if (currentView === 'learn' && !document.querySelector('.map-modal')) renderApp();
     }, wait);
   }
-  // ---------------- R6 / §11.7：初学建构会话（与提取会话并列，不在现有队列上加 flag） ----------------
-  // 建构会话自带 seed / queue / 每卡阶段状态，全部落在独立本地键；切回提取时
-  // deck / pos / frontier / 已学进度原样不动，不调用 surfaceDue() 也不重建队列。
-  // 界面不出现四档评分、掌握度%、星标；不调用 applyRating / markReviewed / bumpCount，
-  // 因此建构过程天然不计入「今日复习数」，也不写 DB / 云同步载荷 / FSRS 输入。
-  let cChoice = -1;
-  let cReveal = false;
-  let cSelfText = '';
-  let cCardId = null;
-  let cCue = false; // T189 第 2 条：补全 / 辨别阶段的候选线索默认不出现，点过「需要候选」才展开
-  function cResetFor(id) {
-    if (cCardId === id) return;
-    cCardId = id;
-    cChoice = -1; cReveal = false; cSelfText = ''; cCue = false;
-  }
-  // 建构路径的起步章：该科 BEGINNER 声明的章，缺省取 ORDER 前两章。
-  // 优先排序后保留全科所有有效章节。
-  function constructStartCats(subj) {
-    const all = (Array.isArray(subj.ORDER) && subj.ORDER.length) ? subj.ORDER.slice() : Object.keys(subj.CATS || {});
-    const valid = {};
-    all.forEach(function (k) { valid[k] = true; });
-    const rec = (Array.isArray(subj.BEGINNER)) ? subj.BEGINNER.filter(function (k) { return valid[k]; }) : [];
-    return rec.length ? rec : all.slice(0, 2);
-  }
-  // 默认按入门推荐、教材目录、用户新增章节排序，章内才做前置拓扑排序。
-  function courseChapters() {
-    const subj = BASE_SUBJ || {};
-    const byCat = new Map();
-    for (const f of DATA) {
-      if (f.archived) continue;
-      if (!byCat.has(f.cat)) byCat.set(f.cat,[]);
-      byCat.get(f.cat).push(f.id);
-    }
-    const order = new Set([...constructStartCats(subj),...(subj.ORDER||[]),...byCat.keys()]);
-    return [...order].filter(k=>byCat.has(k)).map(cat=>({cat,ids:byCat.get(cat)}));
-  }
-  function constructSeedIds() {
-    return courseChapters().flatMap(({ids})=>prereqOrder(ids, id=>REL[id] || [], ()=>false));
-  }
-  function chapterFirst(st,sid,cat) {
-    return focusChapter(st,sid,cat,new Map(DATA.map(f=>[f.id,f.cat])));
-  }
-  function chapterPicker(cur) {
-    const chapters = courseChapters();
-    const picker = el('select','chapter-picker');
-    picker.setAttribute('aria-label','选择建构章节');
-    const pending = new Set(cur.sub.queue);
-    let completed = 0;
-    for (const [i,{cat,ids}] of chapters.entries()) {
-      const done = ids.filter(id=>!pending.has(id)).length;
-      const option = el('option','',(i+1)+' · '+(CATS[cat]||cat)+'  '+done+'/'+ids.length);
-      option.value = cat;
-      option.disabled = done===ids.length;
-      if (option.disabled) completed++;
-      picker.appendChild(option);
-    }
-    picker.value = cur.f.cat;
-    picker.onchange = () => {
-      const st = constructPreview();
-      if (!constructModeOn(st,cur.sid)) return renderApp();
-      if (!constructSave(chapterFirst(st,cur.sid,picker.value))) {
-        picker.value = cur.f.cat; toast('无法保存章节选择'); return;
-      }
-      constructClearTransient(); renderApp(); window.scrollTo(0,0);
-    };
-    const box = el('div','course-picker');
-    box.append(el('span','','已完成 '+completed+' / '+chapters.length+' 章'),picker);
-    return box;
-  }
-  // 内容增删后按最新章节计算预览，不因打开统计或网络而写入本地队列。
-  function constructPreview() {
-    const state = constructRead();
-    return constructModeOn(state,currentSubjectId)
-      ? ensureSession(state,currentSubjectId,constructSeedIds(),Date.now()) : state;
-  }
-  function constructCurrent() {
-    const sid = currentSubjectId;
-    const st = constructEnsure(sid, constructSeedIds(), Date.now());
-    const sub = subjectState(st, sid);
-    const id = sub.queue[0];
-    const f = id ? DATA.find(function (x) { return x.id === id; }) : null;
-    const peers = f ? constructPeers(f, DATA, REL, isDiscrimTag) : [];
-    const rec = f ? cardRec(st, sid, id) : null;
-    // 独立提取阶段的答案仍由提问引擎生成，与提取会话共用同一条提问路径。
-    let reveal = '';
-    if (f) {
-      const rq = buildQuestion(Object.assign({ catLabel: CATS[f.cat] }, f), 'recall', { peers: peers });
-      reveal = rq.reveal;
-    }
-    const step = f ? constructStep(f, f, peers, rec.phase, { reveal: reveal }) : null;
-    const guide = BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
-    const origin = guide && BASE_SUBJ.DATA.find(c=>c.id===id);
-    const valid = origin && f && f.front===origin.front && f.back===origin.back;
-    const task = step && teachingStep(step,sid,f,rec,valid ? guide : null);
-    return {st,sub,sid,id,f,rec,step:task,peers};
-  }
-  function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
-  /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
-  function constructJudge(ok, gap) {
-    const cur = constructCurrent();
-    if (!cur.f) return;
-    // 自动补缺止于所选章节。跨章改道交给用户在前置路线中确认。
-    const categories = new Map(DATA.map(f=>[f.id,f.cat]));
-    const prereqs = id => prereqOf(id, key => REL[key] || []).filter(k=>categories.get(k)===categories.get(id));
-    const combined = gap==='explained';
-    if (combined && !(ok && cur.step.trial && cReveal && cSelfText.trim().length>=4)) return;
-    const now = Date.now();
-    let st = advanceCard(cur.st, cur.sid, cur.id, !!ok, now, gap);
-    if (combined) st=advanceCard(st,cur.sid,cur.id,true,now);
-    const revisit = !ok && gap !== 'contrast' && gap !== 'concept';
-    // 新手刚读完材料就解释，避免几百张卡之后才得到反馈。
-    const immediate = ok && cur.rec.phase===1 && !combined;
-    if (!immediate) {
-      st = advanceSession(st, cur.sid, revisit ? prereqs(cur.id) : [], prereqs);
-      st = chapterFirst(st,cur.sid,cur.f.cat);
-    }
-    constructSave(st);
-    constructClearTransient();
-    renderApp();
-    if (!ok) {
-      const next = subjectState(st, cur.sid).queue[0];
-      if (revisit && prereqs(cur.id).includes(next)) toast('先回看相关前置，再练这张卡');
-      else if (gap === 'foundation') toast('已安排重新研读');
-    }
-  }
-  function constructDiagnose(knows) {
-    const cur = constructCurrent();
-    if (!cur.f) return;
-    // 诊断不调用 advanceSession：自评「还说不清」的卡立刻进入研读；
-    // 自评「能说清」的卡由 diagnoseCard 轮到队尾，让不会的先练。
-    const st = diagnoseCard(cur.st, cur.sid, cur.id, !!knows, Date.now());
-    constructSave(chapterFirst(st,cur.sid,cur.f.cat));
-    constructClearTransient();
-    renderApp();
-  }
-  function constructChoose(i) { cChoice = Number(i); renderApp(); }
-  function constructReveal() { cReveal = true; renderApp(); }
-  function constructCue() { cCue = true; renderApp(); }
-  function constructStepContinue() {
-    const cur = constructCurrent();
-    if (!cur.f || !cur.step || cChoice < 0) return;
-    constructJudge(cChoice === cur.step.correct, 'contrast');
-  }
-  function constructSetMode(mode) {
-    const sid = currentSubjectId;
-    let st = constructRead();
-    if (mode === 'construct') st = constructEnsure(sid, constructSeedIds(), Date.now());
-    st = setMode(st, sid, mode, Date.now());
-    constructSave(st);
-    cCardId = null;
-    renderApp();
-    toast(mode === 'construct'
-      ? '已切到「初学建构」路径：不打分、按阶段一步步建起来'
-      : '已切回提取练习：原有队列与学习进度保持不动');
-  }
-  function constructGraduate() {
-    const sid = currentSubjectId;
-    let st = constructPreview();
-    if (!graduateEligible(st, sid)) {
-      toast('还没达到毕业条件：全科要全部走完五个阶段，并连续独立成功');
-      return;
-    }
-    st = graduate(st, sid, Date.now());
-    constructSave(st);
-    cCardId = null;
-    renderApp();
-    toast('建构完成：已转入提取练习，这些卡按新卡从零排期，不换算掌握度');
-  }
-  function constructResetProgress() {
-    const sid = currentSubjectId;
-    let st = resetSession(constructRead(), sid);
-    st = ensureSession(st, sid, constructSeedIds(), Date.now());
-    constructSave(st);
-    cCardId = null;
-    renderApp();
-    toast('建构进度已重置，从头开始');
-  }
-
-  function renderConstructStage(cardEl, cur) {
-    const step = cur.step;
-    if (!step) return;
-    const controls = el('div', 'construct-controls');
-    const mk = function (label, action, arg, cls) {
-      const b = el('button', cls || 'btn small', label);
-      b.setAttribute('data-action', action);
-      if (arg != null) b.setAttribute('data-arg', String(arg));
-      controls.appendChild(b);
-      return b;
-    };
-    function practiceDraft(label) {
-      const draft = el('textarea','construct-self-input teaching-draft');
-      draft.placeholder = label;
-      draft.setAttribute('aria-label',label);
-      draft.value = cSelfText;
-      draft.readOnly = cReveal;
-      draft.addEventListener('input',()=>{cSelfText=draft.value;});
-      if (!cReveal || cSelfText) cardEl.appendChild(draft);
-    }
-    if (step.kind === 'diagnose') {
-      mk('还说不清', 'cdiag', 'no', 'btn primary');
-      mk('能说清', 'cdiag', 'yes');
-    } else if (step.kind === 'worked') {
-      if (step.trial) {
-        cardEl.appendChild(el('strong','',step.trialPrompt));
-        practiceDraft('凭记忆作答并说明依据');
-        if (!cReveal) {
-          mk('核对原文','creveal',null,'btn primary');
-          cardEl.appendChild(controls);
-          return;
-        }
-      }
-      if (step.guide) {
-        const box = el('ol','guided-reasoning');
-        for (const [label,body] of step.guide) {
-          const row = el('li');
-          row.append(el('strong','',label),texEl('div','',body));
-          if (!step.predict || !box.children.length || cReveal) box.appendChild(row);
-        }
-        if (step.predict && !cReveal) {
-          cardEl.appendChild(box);
-          practiceDraft('预测下一步和依据');
-          cardEl.appendChild(controls);
-          mk('核对推演','creveal',null,'btn primary');
-          return;
-        }
-        if (step.predict && cReveal) practiceDraft('我的预测');
-        const source = el('details','construct-reference');
-        source.append(el('summary','','卡片原文'),texEl('div','',cur.f.back));
-        cardEl.append(box,source);
-      } else {
-        const original = el('div','construct-answer');
-        renderTex(original,cur.f.back);
-        cardEl.appendChild(original);
-      }
-      if (step.trial && cSelfText.trim().length>=4) {
-        mk('答案和依据都正确','cjudge','explained','btn primary');
-        mk('重新解释','cadvance');
-      } else mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
-    } else if (step.kind === 'explain') {
-      const ta = el('textarea', 'construct-self-input');
-      ta.placeholder = '写下你的'+step.labels[2]+'…';
-      ta.value = cSelfText;
-      const refBtn = el('button', 'btn primary', '对照参考解释');
-      refBtn.setAttribute('data-action', 'creveal');
-      refBtn.disabled = cSelfText.trim().length < 4;
-      ta.addEventListener('input', function () {
-        cSelfText = ta.value;
-        refBtn.disabled = cSelfText.trim().length < 4;
-      });
-      cardEl.appendChild(ta);
-      if (cReveal) {
-        cardEl.appendChild(texEl('div', 'construct-reference', step.reference));
-        mk('我写到了', 'cjudge', 'yes');
-        mk('没写到，回到研读', 'cjudge', 'no');
-      } else {
-        controls.appendChild(refBtn);
-      }
-    } else if (step.kind === 'independent') {
-      if (cReveal) {
-        const box = el('div', 'construct-answer');
-        renderTex(box, step.reveal);
-        cardEl.appendChild(box);
-          mk('不靠提示，独立想起来了', 'cjudge', 'yes', 'btn primary');
-        mk('漏了步骤，回到补全', 'cjudge', 'no');
-        mk('概念不清，重新研读', 'cjudge', 'concept');
-        const priorIds = new Set(prereqOf(cur.id, id => REL[id] || []));
-        const priorCards = DATA.filter(card => priorIds.has(card.id));
-        if (priorCards.length) {
-          const review = el('details','construct-reference');
-          review.appendChild(el('summary','','核对前置知识'));
-          for (const prior of priorCards) {
-            review.appendChild(texEl('strong','',prior.title));
-            review.appendChild(texEl('div','',prior.back));
-          }
-          cardEl.appendChild(review);
-          mk('前置不熟', 'cjudge', 'foundation');
-        }
-        if (cur.peers.length) mk('混淆了，重新辨别', 'cjudge', 'contrast');
-      } else {
-          mk('显示答案核对', 'creveal', null, 'btn primary');
-      }
-    } else if (step.kind === 'complete') {
-      const box = el('div', 'construct-steps');
-      step.steps.forEach(function (row, i) {
-        const masked = i === step.maskAt || (step.track==='recite' && i>=step.hideTail);
-        const line = el('div', 'construct-step-row' + (masked ? ' masked' : ''));
-        line.appendChild(el('span', 'construct-step-idx', String(i+1)));
-        line.appendChild(masked && !cReveal ? el('span','construct-step-text','＿＿＿＿') :
-          texEl('div','construct-step-text',row.text));
-        box.appendChild(line);
-      });
-      cardEl.appendChild(box);
-      practiceDraft(({procedure:'中间状态与执行结果',language:'补写原表达',reasoning:'推导与条件',recite:'默写原句'})[step.track] || '写下缺失内容');
-      if (cReveal) {
-        mk('补对了', 'cjudge', 'yes', 'btn primary');
-        mk('重新研读', 'cjudge', 'no');
-      } else mk('核对空缺', 'creveal', null, 'btn primary');
-    } else if (step.choices) {
-      if (!cCue && !cReveal) {
-        mk('已想好，核对依据', 'creveal', null, 'btn primary');
-        mk('需要候选', 'ccue', null, 'btn small');
-      }
-      const ch = el('div', 'construct-choices' + (cCue ? '' : ' hidden'));
-      step.choices.forEach(function (text, i) {
-        const cls = 'btn construct-choice' +
-          (cChoice === i ? (i === step.correct ? ' is-correct' : ' is-wrong') : '') +
-          (cChoice >= 0 && i === step.correct ? ' is-correct' : '');
-        const b = el('button', cls, '');
-        b.appendChild(el('span', 'construct-choice-key', step.choices.length === 2 ? (i === 0 ? 'A' : 'B') : String.fromCharCode(65 + i)));
-        const t = el('span');
-        renderTex(t, text);
-        b.appendChild(t);
-        if (cChoice < 0) { b.setAttribute('data-action', 'cchoice'); b.setAttribute('data-arg', String(i)); }
-        else b.disabled = true;
-        ch.appendChild(b);
-      });
-      cardEl.appendChild(ch);
-      if (cChoice >= 0 || cReveal) {
-        const peer = cur.peers.find(p => safeTitle(p) === step.choices[1-step.correct]);
-        if (cChoice >= 0) {
-          const hit = cChoice === step.correct;
-          cardEl.appendChild(el('div','construct-feedback' + (hit ? ' ok' : ' no'),
-            hit ? '选择正确，核对判断依据。' : '两者容易混淆，请对照后再练一次。'));
-        }
-        for (const item of [cur.f, peer].filter(Boolean)) {
-          const comparison = el('div','construct-reference');
-          comparison.appendChild(texEl('strong','',item.title));
-          comparison.appendChild(texEl('div','',item.back));
-          cardEl.appendChild(comparison);
-        }
-        if (cChoice >= 0) mk('继续', 'cstep', null, 'btn primary');
-        else {
-          mk('能区分', 'cjudge', 'yes', 'btn primary');
-          mk('仍然混淆', 'cjudge', 'contrast');
-        }
-      }
-    } else {
-      if (step.transfer) practiceDraft('你的判断和理由');
-      if (cReveal) {
-        cardEl.appendChild(texEl('div', 'construct-reference', step.reason));
-        mk(step.transfer ? '判断正确' : '我做到了', 'cjudge', 'yes', 'btn primary');
-        mk(step.transfer ? '回看推演' : '还没做到', 'cjudge', step.transfer ? 'concept' : 'no');
-      } else {
-        mk('显示参考并自检', 'creveal', null, 'btn primary');
-      }
-    }
-    cardEl.appendChild(controls);
-  }
-
-  function renderConstruct() {
-    const app = document.getElementById('app');
-    const cur = constructCurrent();
-    const prog = progressOf(cur.st, cur.sid);
-    const subjName = (subjectList()[cur.sid] && subjectList()[cur.sid].name) || cur.sid;
-
-    const workspace = el('section','builder');
-    const tb = el('div','builder-head');
-    const heading = el('div','builder-heading');
-    heading.append(el('strong','','初学建构'), el('span','',subjName));
-    const switcher = el('button','btn small construct-switch-btn','切到提取练习');
-    switcher.setAttribute('data-action','cmode');
-    switcher.setAttribute('data-arg','retrieval');
-    heading.appendChild(contextHelp('help-path'));
-    tb.append(heading,switcher);
-    const meter = el('div','builder-summary');
-    meter.append(studyDial(prog.pct,'已完成'),el('strong','',prog.done + ' / ' + prog.total + ' 张'),
-      el('span','','第 ' + prog.pass + ' 轮 · 剩余 ' + prog.remaining + ' 张'));
-    const rail = el('aside','builder-rail');
-    rail.appendChild(meter);
-    if (cur.f) {
-      rail.appendChild(chapterPicker(cur));
-      const path = el('ol','builder-path');
-      path.setAttribute('aria-label','当前卡建构阶段');
-      cur.step.labels.forEach((label,i) => {
-        const reached = i < cur.rec.phase;
-        const item = el('li', reached ? 'passed' : '');
-        if (cur.rec.phase === i) item.setAttribute('aria-current','step');
-        item.append(el('span','',reached ? '✓' : String(i+1)),el('strong','',label));
-        path.appendChild(item);
-      });
-      rail.appendChild(path);
-      // 独立提取和辨别作答前不展示关联知识点。
-      if (cur.rec.phase < 3 || cReveal || cChoice >= 0) {
-        const route = constructRoute(cur.sub,cur.id,REL);
-        const b = el('button','route-entry',route?.gaps ? '查看前置 · '+route.gaps+' 张未完成' : '查看知识网络');
-        b.onclick = () => openStudyMap(cur.id,route?.gaps ? 'before' : 'near');
-        rail.appendChild(b);
-      }
-    }
-    workspace.append(tb,rail);
-    app.appendChild(workspace);
-    if (!cur.f) {
-      const done = el('div', 'center-card');
-      if (graduateEligible(cur.st, cur.sid)) {
-        done.appendChild(el('h2', null, '建构完成'));
-        done.appendChild(illus('learn-done'));
-        done.appendChild(contextHelp('help-path'));
-        const g = el('button', 'btn primary', '完成建构，转入提取练习');
-        g.setAttribute('data-action', 'cgraduate');
-        done.appendChild(g);
-      } else {
-        done.appendChild(el('h2', null, '建构中'));
-        done.appendChild(illus('empty-learn'));
-        done.appendChild(el('p', 'muted', '暂无可建构的卡片。'));
-        const again = el('button', 'btn', '重新走一遍建构');
-        again.setAttribute('data-action', 'creset');
-        done.appendChild(again);
-      }
-      workspace.appendChild(done);
-      return;
-    }
-
-    cResetFor(JSON.stringify([cur.sid, cur.id, cur.rec.phase]));
-    const f = cur.f;
-    const wrap = el('div', 'construct-wrap');
-    const top = el('div','builder-context');
-    top.append(el('strong','',cur.step.label),el('span','',cur.step.trackName+' · '+CATS[f.cat]));
-    if (cur.rec.fails) top.appendChild(el('span','builder-retry','回练'));
-    if (cur.rec.streak) top.appendChild(el('span','', '独立成功 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
-    wrap.appendChild(top);
-    if (cur.rec.phase === 0) wrap.appendChild(texEl('div','construct-card-title',f.title || ''));
-
-    const cardEl = el('div', 'card construct-card');
-    const frontBox = el('div', 'front');
-    renderTex(frontBox, cur.step.prompt);
-    cardEl.appendChild(frontBox);
-    renderConstructStage(cardEl, cur);
-    wrap.appendChild(cardEl);
-    workspace.appendChild(wrap);
-  }
-
   function renderLearn() {
-    // §11.7：建构与提取是两套并列会话。建构模式不触碰提取会话的 surfaceDue / 队列状态。
-    if (constructModeFor(currentSubjectId) === 'construct') {
-      renderConstruct();
-      return;
-    }
     // T189 第 6 条：进入提取会话前重读本地重点队列。错题页 / 浏览页也可能写入队列，
     // 这些写入不会走 buildSession()，必须在这里把新卡补进待学区、并刷新剩余张数徽标。
     syncActiveQueueForUI();
@@ -6535,6 +6111,7 @@ function renderDeviceBackupStatus(container) {
     tb.appendChild(requeue);
     app.appendChild(tb);
     app.appendChild(statsBar());
+    showPlanBar(app);
 
     const done = (deck.length === 0) || (frontier >= deck.length && pos >= frontier);
     if (done) {
@@ -6584,6 +6161,13 @@ function renderDeviceBackupStatus(container) {
       }
       app.appendChild(wrap);
       return;
+    }
+    if (pos === frontier) {
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'));
+      if (tail[0] !== deck[pos]) {
+        deck = deck.slice(0,frontier).concat(tail);
+        saveSession();
+      }
     }
     renderLearnCard(deck[pos]);
   }
@@ -6931,7 +6515,7 @@ function renderDeviceBackupStatus(container) {
     }, 40);
   }
   function openBadgeSettings() { openSettingsSection('card-badge-config'); }
-  function openPathSettings() { openSettingsSection('learning-path-config'); }
+
   function openStatsTagSettings() { openSettingsSection('stats-tag-config'); }
 
   // 语言科卡面朗读（Web Speech，零依赖）：按学科映射语音 locale，语速放缓便于跟读
@@ -7144,7 +6728,7 @@ function renderDeviceBackupStatus(container) {
       nav.appendChild(undo);
     }
     if (reviewed) {
-      const go = el('button', 'btn small primary', pendingAdvance ? '下一张 ▶' : '回到当前卡片 →');
+      const go = el('button', 'btn small primary', plannedNext() ? '下一科 →' : pendingAdvance ? '下一张 ▶' : '回到当前卡片 →');
       go.setAttribute('data-action', 'gofront');
       nav.appendChild(go);
     }
@@ -7154,6 +6738,16 @@ function renderDeviceBackupStatus(container) {
       const controls = el('div', 'controls');
       const reveal = el('button', 'btn primary', '显示答案');
       reveal.setAttribute('data-action', 'reveal');
+      if (st.state === 'new' && !readIntroductions()[id]) {
+        const study = el('button','btn primary first-study','首次研读');
+        study.onclick = () => introduceCard(id, wrap);
+        frontBox.removeAttribute('data-action');
+        frontBox.title='首次研读';
+        frontBox.onclick=()=>{ if(!wrap.classList.contains('rating-open')) study.click(); };
+        reveal.textContent = '已回想，核对';
+        reveal.classList.remove('primary');
+        controls.append(study);
+      }
       controls.appendChild(reveal);
       wrap.appendChild(controls);
 
@@ -7210,7 +6804,7 @@ function renderDeviceBackupStatus(container) {
   }
 
   function doRate(r) {
-    if (frontier >= deck.length) return;
+    if (frontier >= deck.length || document.querySelector('.reading-now')) return;
     const id = deck[frontier];
     // T181：记录一次提取的过程信号（独立本地键；不进 DB、不进云同步载荷、不进 FSRS 输入）
     pilotSignalSave(pilotSignal(id, r, Date.now() - (cardShownAt || Date.now()), Date.now()));
@@ -8600,6 +8194,7 @@ function renderDeviceBackupStatus(container) {
       [tasks[0],tasks[index]]=[tasks[index],tasks[0]];
     }
     const rubrics = {
+      interview:['模拟口试','先脱稿回答，再记下核心论据','回应全部任务','证据与职责可核对','说明限制与下一步'],
       reasoning:['推理检验','写出假设、推理和结论','适用条件正确','推导可复核','结论或单位正确'],
       procedure:['操作检验','写出状态变化和边界测试','初始状态明确','步骤可复现','能检查边界输入'],
       language:['语境表达','写出表达并说明选择理由','语义准确','形式与搭配正确','语体符合情境'],
@@ -8610,7 +8205,7 @@ function renderDeviceBackupStatus(container) {
       research:['研究评议','写出判断、证据缺口和补救办法','问题明确','证据支持判断','说明局限与改进']
     };
     const root=el('details','chapter-exam subject-guide-section');
-    root.appendChild(el('summary',null,'章节考核 · '+byChapter.size+' 章'));
+    root.appendChild(el('summary',null,(subject.id==='interview'?'原创模拟口试':'章节考核')+' · '+byChapter.size+' 章'));
     const header=el('div','exam-toolbar'), select=el('select','exam-select');
     select.setAttribute('aria-label','考核章节');
     for (const key of Object.keys(subject.CATS)) if (byChapter.has(key)) select.add(new Option(subject.CATS[key],key));
@@ -8626,7 +8221,7 @@ function renderDeviceBackupStatus(container) {
       const cat=select.value, tasks=byChapter.get(cat);
       const index=progress.get(cat)||0;
       const {c,guide}=tasks[index];
-      const type=['research','music'].includes(subject.id)?subject.id:teachingTrack(subject.id,c,guide);
+      const type=['research','music','interview'].includes(subject.id)?subject.id:teachingTrack(subject.id,c,guide);
       const [label,hint,...criteria]=rubrics[type];
       const [prompt,answer]=type==='recite'?[c.title,c.back]:guide.assessment;
       const draft=el('textarea','exam-draft');
@@ -10298,7 +9893,7 @@ var BANK_SUBJECT_META = {
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====
@@ -11931,46 +11526,7 @@ function bankDetailNode(q) {
     // ═══ 本课设置（仅当前科目）═══
     secTitle('本课设置 · 仅「' + ((subjectList()[currentSubjectId] && subjectList()[currentSubjectId].name) || currentSubjectId) + '」', '只影响当前科目的学习队列与卡面；切换科目后各科各自独立。');
 
-    // R6 / §11.7：科目级「学习路径」开关。建构与提取是两套并列会话，
-    // 只写独立本地键 athena_construct_v1，不进 DB / 云同步载荷；可随时切回、原进度不丢。
-    {
-      const sid = currentSubjectId;
-      const pathBox = el('div', 'path-config');
-      pathBox.setAttribute('id', 'learning-path-config');
-      const cst = constructPreview();
-      const isConstruct = modeOf(cst, sid) === 'construct';
-      const prog = progressOf(cst, sid);
-      const row = el('div', 'setting-row');
-      row.appendChild(el('span', null, '学习路径'));
-      row.appendChild(contextHelp('help-path'));
-      const seg = el('div', 'construct-mode-seg');
-      [['初学建构', 'construct'], ['提取练习', 'retrieval']].forEach(function (pair) {
-        const active = (pair[1] === 'construct') === isConstruct;
-        const b = el('button', 'chip' + (active ? ' active' : ''), pair[0]);
-        b.type = 'button';
-        b.setAttribute('data-action', 'cmode');
-        b.setAttribute('data-arg', pair[1]);
-        seg.appendChild(b);
-      });
-      row.appendChild(seg);
-      pathBox.appendChild(row);
-      if (isConstruct) pathBox.appendChild(el('p', 'muted', '建构进度 ' + prog.done + '/' + prog.total + '（' + prog.pct + '%）'));
-      if (isConstruct) {
-        const extra = el('div', 'construct-settings-extra');
-        if (graduateEligible(cst, sid)) {
-          const g = el('button', 'btn primary', '完成建构，转入提取练习');
-          g.setAttribute('data-action', 'cgraduate');
-          extra.appendChild(g);
-        } else {
-          extra.appendChild(contextHelp('help-path'));
-        }
-        const reset = el('button', 'btn small', '重置建构进度');
-        reset.setAttribute('data-action', 'creset');
-        extra.appendChild(reset);
-        pathBox.appendChild(extra);
-      }
-      wrap.appendChild(pathBox);
-    }
+
 
     // T190 第 6 条：卡面标签定制已搬到「界面与外观」栏，与统计条标签、主题一起管理。
 
@@ -13071,18 +12627,13 @@ function bankDetailNode(q) {
 
   function renderPathOverview() {
     const box = el('div', 'stat-card path-overview');
-    const st = constructPreview();
     const sid = currentSubjectId;
-    const sub = subjectState(st, sid);
-    const isConstruct = sub.mode === 'construct';
-    const prog = progressOf(st, sid);
     const s = stats();
     const name = (subjectList()[sid] && subjectList()[sid].name) || sid;
 
     const head = el('div', 'path-overview-head');
-    head.appendChild(el('strong', null, name + ' · ' + (isConstruct ? '初学建构' : '提取练习')));
-    head.appendChild(el('span', 'badge ' + (isConstruct ? 'path-badge-construct' : 'path-badge-retrieval'),
-      isConstruct ? '建构中' : '按间隔复习'));
+    head.appendChild(el('strong', null, name + ' · 研读与回忆'));
+    head.appendChild(el('span','badge path-badge-retrieval','按间隔复习'));
     head.appendChild(contextHelp('help-path'));
     box.appendChild(head);
 
@@ -13093,32 +12644,19 @@ function bankDetailNode(q) {
       return c;
     };
     const ov = el('div', 'stat-overview');
-    if (isConstruct) {
-      ov.appendChild(kpi('全科已完成', prog.done + '/' + prog.total));
-      ov.appendChild(kpi('建构完成度', prog.pct + '%'));
-      ov.appendChild(kpi('本轮剩余', prog.remaining + ' 张'));
-      ov.appendChild(kpi('当前轮次', '第 ' + prog.pass + ' 轮'));
-    } else {
+    {
+      const read = readIntroductions();
+      ov.appendChild(kpi('研读待回忆', DATA.filter(f=>card(f.id)?.state==='new' && read[f.id]).length+' 张'));
       ov.appendChild(kpi('今日已复习', todayReviewed() + ' 张'));
       ov.appendChild(kpi('待复习', s.due + ' 张'));
       ov.appendChild(kpi('平均掌握度', s.avg + '%'));
     }
     const dashboard = el('div','subject-dashboard');
-    dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
-    box.append(dashboard, ov, studyOutlook(isConstruct ? sub : null), chapterPulse(isConstruct ? sub : null));
-    const bridges = chapterBridges(null,isConstruct ? sub : null);
+    dashboard.append(studyDistribution(s, null), studyWeek(DB.log));
+    box.append(dashboard, ov, studyOutlook(null), chapterPulse(null));
+    const bridges = chapterBridges(null,null);
     if (bridges) box.appendChild(bridges);
 
-    if (isConstruct) {
-      if (graduateEligible(st, sid)) {
-        const g = el('button', 'btn small primary', '完成建构，转入提取练习');
-        g.setAttribute('data-action', 'cgraduate');
-        box.appendChild(g);
-      }
-    }
-    const cfg = el('button', 'btn small', '在设置里切换学习路径');
-    cfg.setAttribute('data-action', 'pathcfg');
-    box.appendChild(cfg);
     return box;
   }
 
@@ -13682,6 +13220,177 @@ function bankDetailNode(q) {
 
   // ---------------- 动作分发 ----------------
 
+  const studyDomains = {
+    数学与统计:['math3','stats'], 经济学:['econ','macro','metrics','games'],
+    金融与会计:['mon','corp','inv','fsa','acct'], 计算机科学:['py','clang','cppl','java','js','rust','dsa','ai'],
+    外国语言:['en','jp','kr','fr','es'], 人文与艺术:['poem','sishu','wujing','music'],
+    心理与研究:['cognition','research'], 政治与公共事务:['politics','xingce','shenlun'], 职业与沟通:['interview','social']
+  };
+  const studyGoals = {
+    金融硕士复试:['corp','inv','mon','macro','econ','stats','fsa','metrics','en','interview'],
+    央行面试:['mon','macro','interview','stats','metrics','shenlun'],
+    省考笔试:['xingce','shenlun','politics'], CFA:['inv','corp','fsa','mon','stats','econ','macro'],
+    CPA:['acct','fsa','corp'], 考研统考:['math3','stats','politics','en'],
+    编程实践:['py','clang','cppl','java','js','rust','ai','dsa'], 经典背诵:['poem','sishu','wujing']
+  };
+  function localStudy(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+  }
+  function storeStudy(key,value) {
+    try { localStorage.setItem(key,JSON.stringify(value)); return true; }
+    catch { warnStorageFailure(); return false; }
+  }
+  function readIntroductions() {
+    const saved=localStudy('athena_read_v1_'+currentSubjectId,null);
+    if (saved && typeof saved==='object' && !Array.isArray(saved)) return saved;
+    const prior=subjectState(constructRead(),currentSubjectId);
+    const result={};
+    for (const [id,rec] of Object.entries(prior.cards||{})) {
+      if (rec?.done?.[1] || rec?.phase>1) result[id]={at:0,gap:2};
+    }
+    return result;
+  }
+
+  // Work only with the remaining session. A read counts as exposure, never as a rating.
+  function unifiedOrder(ids, rel, state, read, order, now = Date.now()) {
+    const review=[], fresh=[], ready=[], waiting=[], steps=[];
+    for (const id of ids) {
+      const phase=state(id);
+      if (phase!=='new') (phase==='learning'||phase==='relearning'?steps:review).push(id);
+      else if (!read[id]) fresh.push(id);
+      else (read[id].gap>=2 || now-read[id].at>=90000 ? ready : waiting).push(id);
+    }
+    const byTime=(a,b)=>read[a].at-read[b].at;
+    const learn=ready.sort(byTime).concat(prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
+    return steps.concat(order==='new'?learn.concat(review):review.concat(learn));
+  }
+  function introduceCard(id,wrap) {
+    const sid=currentSubjectId;
+    revealCurrent();
+    wrap.classList.add('reading-now');
+    const guide=BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
+    const original=BASE_SUBJ?.DATA?.find(f=>f.id===id);
+    const current=DATA.find(f=>f.id===id);
+    if (guide && original && original.front===current.front && original.back===current.back) {
+      const details=el('details','study-guide');
+      details.append(el('summary','','推演与迁移'));
+      for (const [title,body] of guide.steps||[]) {
+        if (!guide.transfer || !body.includes(guide.transfer[0])) details.append(texEl('p','',title+' · '+body));
+      }
+      if (guide.transfer) {
+        const task=el('details');
+        task.append(texEl('summary','',guide.transfer[0]),texEl('p','',guide.transfer[1]));
+        details.append(task);
+      }
+      wrap.querySelector('.back').append(details);
+    }
+    const rating=wrap.querySelector('.rating');
+    const done=el('button','btn primary finish-reading','已研读 · 继续');
+    done.onclick=()=>{
+      if (sid!==currentSubjectId || id!==deck[frontier] || !wrap.isConnected) return;
+      const read=readIntroductions();
+      for (const key of Object.keys(read)) {
+        if (card(key)?.state!=='new') delete read[key];
+        else read[key].gap++;
+      }
+      read[id]={at:Date.now(),gap:0};
+      if (!storeStudy('athena_read_v1_'+sid,read)) return;
+      renderApp(); window.scrollTo(0,0);
+    };
+    rating.replaceChildren(done);
+  }
+
+  const filterSet=new Set();
+  function courseFilters(root) {
+    const tags=el('div','plan-tags');
+    const apply=()=>{
+      for(const group of root.querySelectorAll('.today-subject-group')) {
+        for(const b of group.querySelectorAll('[data-course]')) {
+          b.hidden=![...filterSet].every(k=>studyGoals[k].includes(b.dataset.course));
+        }
+        group.hidden=!group.querySelector('[data-course]:not([hidden])');
+      }
+      empty.hidden=!!root.querySelector('[data-course]:not([hidden])');
+    };
+    const empty=el('p','muted','没有同时符合这些标签的学科');
+    for(const key of Object.keys(studyGoals)) {
+      const b=el('button','btn small',key);
+      b.setAttribute('aria-pressed',String(filterSet.has(key)));
+      b.onclick=()=>{
+        if(filterSet.has(key)) filterSet.delete(key); else filterSet.add(key);
+        b.setAttribute('aria-pressed',String(filterSet.has(key))); apply();
+      };
+      tags.append(b);
+    }
+    root.append(tags,empty);
+    return apply;
+  }
+  const planKey='athena_courses_v1';
+  function planSubjects() {
+    const ids=localStudy(planKey,[]);
+    return Array.isArray(ids)?[...new Set(ids.filter(id=>subjectList()[id]))]:[];
+  }
+  function chooseCourse(ids, rows, after) {
+    const i=ids.indexOf(after)+1;
+    const round=ids.slice(i).concat(ids.slice(0,i)).filter(id=>id!==after);
+    return round.find(id=>rows.some(r=>r.sid===id && r.due>0)) || round[0];
+  }
+  function studyPlanner(rows) {
+    const box=el('details','today-subjects plan-box');
+    const summary=el('summary');
+    const selected=new Set(planSubjects());
+    const presets=el('div','plan-tags');
+    const grid=el('div','plan-grid');
+    const start=el('button','btn primary plan-start','开始计划');
+    const refresh=()=>{
+      summary.textContent='跨科学习计划'+(selected.size?' · '+selected.size+' 科':'');
+      start.disabled=selected.size<2;
+      for(const b of grid.children) b.setAttribute('aria-pressed',String(selected.has(b.dataset.sid)));
+    };
+    const update=()=>{ storeStudy(planKey,[...selected]); refresh(); };
+    for (const [label,list] of Object.entries({...studyGoals,清空:[]})) {
+      const b=el('button','btn small',list.length?'＋ '+label:label);
+      b.onclick=()=>{ if(!list.length) selected.clear(); else list.forEach(id=>selected.add(id)); update(); };
+      presets.append(b);
+    }
+    for (const ids of Object.values(studyDomains)) for(const sid of ids) {
+      if (!subjectList()[sid]) continue;
+      const b=el('button','btn small',subjectList()[sid].short);
+      b.dataset.sid=sid;
+      b.onclick=()=>{ if(selected.has(sid)) selected.delete(sid); else selected.add(sid); update(); };
+      grid.append(b);
+    }
+    start.onclick=()=>{
+      if (!storeStudy(planKey,[...selected])) return;
+      sessionStorage.setItem(planKey,'on');
+      homeOpenSubject(chooseCourse([...selected],rows),'learn');
+    };
+    const option=el('label','plan-rotate');
+    const rotate=el('input');
+    rotate.type='checkbox';
+    rotate.checked=localStudy('athena_rotate_v1',false)===true;
+    rotate.onchange=()=>storeStudy('athena_rotate_v1',rotate.checked);
+    option.append(rotate,document.createTextNode('每次评分后轮换学科'));
+    refresh();box.append(summary,presets,grid,option,start,contextHelp('help-path'));return box;
+  }
+  function plannedNext() {
+    if(!pendingAdvance || !localStudy('athena_rotate_v1',false) || sessionStorage.getItem(planKey)!=='on') return null;
+    const ids=planSubjects();
+    if(ids.length<2 || !ids.includes(currentSubjectId)) return null;
+    return chooseCourse(ids,homeSubjectRows(),currentSubjectId);
+  }
+  function showPlanBar(app) {
+    const ids=planSubjects();
+    if(ids.length<2 || !ids.includes(currentSubjectId) || sessionStorage.getItem(planKey)!=='on') return;
+    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId);
+    const bar=el('div','plan-bar');
+    const jump=el('button','btn small','下一科 · '+subjectList()[next].short+' →');
+    jump.onclick=()=>homeOpenSubject(next,'learn');
+    const stop=el('button','btn small','退出计划');
+    stop.onclick=()=>{ sessionStorage.removeItem(planKey);renderApp(); };
+    bar.append(el('strong','',ids.length+' 科联学'),jump,stop); app.append(bar);
+  }
+
   // ---------------- 仪表盘主页：多学科总控 + 功能分发 ----------------
   // 数据口径：各科快照直接读 localStorage（不切换学科）；当前学科用实时 stats()。
   function homeSubjectRows() {
@@ -13970,19 +13679,8 @@ function bankDetailNode(q) {
 
   function studyDistribution(s, sub) {
     const panel = el('section','study-distribution');
-    let groups;
-    if (sub) {
-      groups = ['待诊断','理解','练习','独立','完成'].map(label => [label,0]);
-      for (const id of sub.seed) {
-        const rec = sub.cards[id] || newCardRec();
-        const phase = rec.phase || 0;
-        const complete = rec.done && cardDone(rec);
-        groups[complete ? 4 : phase === 0 ? 0 : phase < 3 ? 1 : phase < 5 ? 2 : 3][1]++;
-      }
-    } else {
-      groups = [['未学',s.fresh],['学习中',s.learn],['待复习',s.due],['未到期',s.review]];
-    }
-    const heading = el('strong','',sub ? '建构阶段分布' : '卡片状态分布');
+    const groups = [['未学',s.fresh],['学习中',s.learn],['待复习',s.due],['未到期',s.review]];
+    const heading = el('strong','','卡片状态分布');
     const track = el('div','study-stack');
     track.setAttribute('aria-hidden','true');
     const legend = el('div','study-key');
@@ -14002,23 +13700,7 @@ function bankDetailNode(q) {
 
   function studyOutlook(sub) {
     const box = el('div','study-outlook');
-    if (sub) {
-      const id = sub.queue[0];
-      const route = id && constructRoute(sub,id,REL);
-      const need = sub.queue.filter(k=>sub.cards[k]?.fails > 0).length;
-      const lead = el('strong','',id ? '当前前置 · '+(route?.gaps || 0)+' 张未完成' : '本轮已完成');
-      box.appendChild(lead);
-      if (need) {
-        const retry = el('button','route-entry','需巩固 '+need);
-        retry.onclick = () => openStudyMap(null,null,'retry');
-        box.appendChild(retry);
-      }
-      if (id) {
-        const go = el('button','route-entry','建构路线 ↗');
-        go.onclick = () => openStudyMap(id,route?.gaps ? 'before' : 'near');
-        box.appendChild(go);
-      }
-    } else {
+    {
       const now = Date.now(), target = Math.round(desiredRetention()*100);
       const start = new Date(now); start.setHours(0,0,0,0);
       const end = new Date(start); end.setDate(end.getDate()+7);
@@ -14047,21 +13729,17 @@ function bankDetailNode(q) {
   function subjectDashboard(current) {
     const panel = el('section','subject-dashboard');
     panel.setAttribute('aria-label','本学科概览');
-    const state = constructPreview(), sid = currentSubjectId;
-    const building = modeOf(state,sid) === 'construct';
-    const prog = building && progressOf(state,sid);
     const overview = el('div','subject-pulse');
-    overview.appendChild(studyDial(building ? prog.pct : current.avg,building ? '建构进度' : '平均掌握度'));
+    overview.appendChild(studyDial(current.avg, '平均掌握度'));
     const legend = el('div','pulse-legend');
-    const items = building ? [['全科卡片',prog.total],['已完成',prog.done],['待建构',prog.remaining]]
-      : [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
+    const items = [['知识卡',current.total],['重点队列',activeIdsForUI.length],['重点剩余',activeStudyCount()]];
     for (const [name,n] of items) {
       const row = el('div');
       row.append(el('span','',name),el('strong','',n + ' 张'));
       legend.appendChild(row);
     }
     overview.appendChild(legend);
-    const sub = building ? subjectState(state,sid) : null;
+    const sub = null;
     panel.append(overview,studyWeek(DB.log),studyOutlook(sub));
     const priority = chapterBridges(null,sub,true);
     if (priority) panel.appendChild(priority);
@@ -14072,7 +13750,7 @@ function bankDetailNode(q) {
   function renderTodayWorkspace(app) {
     const rows = homeSubjectRows();
     const cur = rows.find(function (r) { return r.current; });
-    const building = constructModeFor(currentSubjectId) === 'construct';
+
     const sum = homeActionSummary();
     const totalDue = rows.reduce(function (n, r) { return n + r.due; }, 0);
     const totalWrong = rows.reduce(function (n, r) { return n + r.wrongDue; }, 0);
@@ -14096,7 +13774,7 @@ function bankDetailNode(q) {
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
-      const taskTitle = building && !cur.due && !cur.wrongDue ? '初学建构' : cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
+      const taskTitle = cur.due ? cur.due + ' 张知识卡待复习' : cur.wrongDue ? cur.wrongDue + ' 道错题待重做' : '暂无到期任务';
       body.appendChild(el('h3', 'today-task-title home-hero-title', taskTitle));
       const summary = el('span', 'sr-only home-hero-summary', '知识卡待复习 ' + cur.due + ' 张 · 错题待重做 ' + cur.wrongDue + ' 道');
       body.appendChild(summary);
@@ -14106,7 +13784,7 @@ function bankDetailNode(q) {
         b.addEventListener('click', function () { homeOpenSubject(cur.sid, kind); });
         return b;
       };
-      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', building && (cur.due || !cur.wrongDue) ? '继续建构' : cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
+      body.appendChild(action(cur.due || !cur.wrongDue ? 'learn' : 'wrong', cur.due ? '开始学习' : cur.wrongDue ? '去重做' : cur.started ? '继续学习' : '开始学习', true));
       if (cur.wrongDue && !cur.due) body.appendChild(action('learn', cur.started ? '继续学习' : '开始学习', false));
       hero.appendChild(body);
       if (cur.due && cur.wrongDue) {
@@ -14156,15 +13834,15 @@ function bankDetailNode(q) {
     subjects.open = !!renderHome._subjectsOpen;
     subjects.addEventListener('toggle', function () { renderHome._subjectsOpen = subjects.open; });
     subjects.appendChild(el('summary', null, '全部学科'));
-    const groups = [['acad', '学业类'], ['skill', '技能类'], ['lang', '语言类'], ['hobby', '爱好类']];
-    groups.forEach(function (group) {
-      const members = rows.filter(function (r) { return (subjectList()[r.sid].group || 'acad') === group[0]; });
+    const filter = courseFilters(subjects);
+    Object.entries(studyDomains).forEach(function ([domain, ids]) {
+      const members = rows.filter(r => ids.includes(r.sid));
       if (!members.length) return;
-      const section = el('section', 'today-subject-group'); section.appendChild(el('h4', null, group[1]));
+      const section = el('section', 'today-subject-group'); section.appendChild(el('h4', null, domain));
       const cards = el('div', 'home-grid');
       members.forEach(function (r) {
         const card = el('button', 'home-card' + (r.current ? ' current' : ''));
-        card.type = 'button';
+        card.dataset.course = r.sid; card.type = 'button';
         const url = subjectIconUrl(r.sid);
         if (url) { const img = document.createElement('img'); img.src = url; img.alt = ''; img.className = 'home-card-icon'; card.appendChild(img); }
         card.appendChild(el('span', 'home-card-name', r.short || r.name));
@@ -14173,7 +13851,7 @@ function bankDetailNode(q) {
       });
       section.appendChild(cards); subjects.appendChild(section);
     });
-    main.appendChild(subjects);
+    filter(); main.append(studyPlanner(rows),subjects);
 
     const overview = el('section', 'today-overview');
     overview.appendChild(el('h3', null, '全科概览'));
@@ -24969,7 +24647,7 @@ function bankDetailNode(q) {
   const studyPalette = {
     fresh:['未学','#8996ad'], active:['学习中','#5578dc'], weak:['薄弱','#cf5786'],
     due:['到期','#cf811f'], solid:['已掌握','#15977f'],
-    waiting:['待诊断','#8996ad'], building:['建构中','#5578dc'], retry:['需巩固','#cf5786'],
+    waiting:['待诊断','#8996ad'], building:['已研读','#5578dc'], retry:['需巩固','#cf5786'],
     complete:['已完成','#15977f'], outside:['课程外','#a3a9b6']
   };
   let netStatus = '', netStudy = true, netSession = null;
@@ -24985,24 +24663,18 @@ function bankDetailNode(q) {
   }
 
   function studySnapshot(nodes) {
-    const sub = subjectState(constructPreview(),currentSubjectId);
-    const seed = new Set(sub.seed);
-    const building = sub.mode === 'construct';
+    const read = readIntroductions();
     const now = Date.now(), goal = Math.round(desiredRetention()*100);
     for (const n of nodes) {
-      if (building) {
-        const rec = sub.cards[n.id] || newCardRec();
-        n.status = !seed.has(n.id) ? 'outside' : cardDone(rec) ? 'complete' :
-          rec.fails ? 'retry' : rec.phase ? 'building' : 'waiting';
-        n.detail = seed.has(n.id) && !cardDone(rec) ? PHASE_LABELS[rec.phase || 0] : '';
-      } else {
+      {
         const c = card(n.id);
         const r = c ? currentR(n.id) : null;
         n.status = studyNodeState(c,r,goal,c && isGraduated(c),now);
+        if (c?.state==='new' && read[n.id]) { n.status='building'; n.detail='已研读 · 待回忆'; continue; }
         n.detail = r == null ? '' : '预计回忆率 '+r+'%';
       }
     }
-    return building ? sub : null;
+    return null;
   }
 
   function studyFilters(scope) {
@@ -25033,43 +24705,6 @@ function bankDetailNode(q) {
       row.appendChild(b);
     }
     return row;
-  }
-
-  function resumeConstruction(id,first) {
-    const sid = currentSubjectId;
-    const state = constructRead();
-    if (!constructModeOn(state,sid)) { renderApp(); return; }
-    const synced = ensureSession(state,sid,constructSeedIds(),Date.now());
-    const sub = subjectState(synced,sid);
-    if (id && constructRoute(sub,id,REL)?.first !== first) {
-      toast('建构进度已变化，请重新选择'); renderApp(); return;
-    }
-    const next = id ? prioritizeConstruct(synced,sid,id,first,REL) : synced;
-    if (next !== state && !constructSave(next)) { toast('无法保存建构队列'); return; }
-    currentView = 'learn'; currentModule = 'cards';
-    renderApp(); window.scrollTo(0,0);
-  }
-
-  function studyRouteBox(id) {
-    const box = el('div','study-route');
-    const route = constructRoute(netSession,id,REL);
-    if (route) {
-      const line = el('div','route-line');
-      for (const key of route.path) {
-        const b = el('button','route-point',netLabelText(netNodeTitle(key)));
-        b.title = b.textContent;
-        b.onclick = () => netExplore(key,'before');
-        line.appendChild(b);
-      }
-      box.appendChild(line);
-      const start = el('button','route-start',route.gaps ? '先补基础 · '+route.gaps+' 张前置未完成' : '从这里继续建构');
-      start.onclick = () => resumeConstruction(id,route.first);
-      box.appendChild(start);
-    }
-    const back = el('button','route-back','返回建构');
-    back.onclick = () => resumeConstruction();
-    box.appendChild(back);
-    return box;
   }
 
   function netExplore(id, kind) {
@@ -25910,7 +25545,7 @@ function bankDetailNode(q) {
     head.appendChild(routes);
     var scroll = el('div', 'net-panel-scroll');
 
-    if (netSession) scroll.appendChild(studyRouteBox(id));
+
     // 卡面内容：正面问题 + 背面答案，按生产渲染管线走 KaTeX / 分点 / 结构标签
     var card = null;
     for (var ci = 0; ci < DATA.length; ci++) if (DATA[ci] && DATA[ci].id === id) { card = DATA[ci]; break; }
@@ -26127,11 +25762,6 @@ function bankDetailNode(q) {
     wrap.appendChild(filters);
     const bridges = !netLens && chapterBridges(netCat,netSession);
     if (bridges) wrap.appendChild(bridges);
-    if (netSession) {
-      const origin = netLens?.id || netSession.queue[0];
-      if (origin) wrap.appendChild(studyRouteBox(origin));
-    }
-
     // 画布舞台
     var stage = el('div', 'net-stage');
     var canvas = document.createElement('canvas');
@@ -26411,12 +26041,15 @@ function bankDetailNode(q) {
       case 'goback':
         if (pos > 0) { pos--; pendingAdvance = false; saveSession(); renderApp(); }
         break;
-      case 'gofront':
+      case 'gofront': {
+        const next = plannedNext();
         pos = frontier;
         pendingAdvance = false;
         saveSession();
-        renderApp();
+        if (next) homeOpenSubject(next,'learn');
+        else renderApp();
         break;
+      }
       case 'wgoback':
         if (wrongPos > 0) { wrongPos--; renderApp(); }
         break;
@@ -26435,10 +26068,6 @@ function bankDetailNode(q) {
         // T190 第 6 条：顶部统计条齿轮 → 「界面与外观」里的数据条标签定制区
         openStatsTagSettings();
         break;
-      case 'pathcfg':
-        // T189 第 5 条：统计页 → 设置里的「学习路径」开关
-        openPathSettings();
-        break;
       case 'restart':
         buildSession();
         renderApp();
@@ -26451,37 +26080,6 @@ function bankDetailNode(q) {
         break;
       case 'deactivate':
         deactivateCard(deck[frontier]);
-        break;
-      // R6：初学建构会话的动作。建构模式不使用 rate/reveal 等提取会话动作。
-      case 'cdiag':
-        constructDiagnose(arg === 'yes');
-        break;
-      case 'cadvance':
-        constructJudge(true);
-        break;
-      case 'creveal':
-        constructReveal();
-        break;
-      case 'ccue':
-        constructCue();
-        break;
-      case 'cchoice':
-        constructChoose(parseInt(arg, 10));
-        break;
-      case 'cstep':
-        constructStepContinue();
-        break;
-      case 'cjudge':
-        constructJudge(arg === 'yes' || arg === 'explained', arg);
-        break;
-      case 'cmode':
-        constructSetMode(arg === 'construct' ? 'construct' : 'retrieval');
-        break;
-      case 'cgraduate':
-        constructGraduate();
-        break;
-      case 'creset':
-        constructResetProgress();
         break;
       case 'rate':
         doRate(parseInt(arg, 10));
@@ -26818,10 +26416,6 @@ function bankDetailNode(q) {
   document.addEventListener('keydown', function (e) {
     // 键盘刷卡：知识卡学习页与错题重做页共用（Space/Enter 显示答案，1-4 评分，←/→ 切卡）
     if (currentView !== 'learn' && currentView !== 'wrong') return;
-    // R6：建构会话没有四档评分 / 切卡，1-4、Space、←→ 一概不接管，
-    // 避免把提取会话的快捷键误用到一条完全不同的学习路径上。
-    if (currentView === 'learn' && typeof constructModeFor === 'function'
-      && constructModeFor(currentSubjectId) === 'construct') return;
     // 输入焦点守卫：在输入框/文本域里打字（如错题录入弹窗）绝不能触发刷卡评分
     const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -27175,12 +26769,10 @@ function bankDetailNode(q) {
     cur.innerHTML = '';
     menu.innerHTML = '';
     const list = subjectList();
-    const GROUP_LABELS = { acad: '学业类', skill: '技能类', lang: '语言类', hobby: '爱好类' };
-    // 按分组渲染二级菜单；未标注 group 的学科归入学业类（兼容）
-    ['acad', 'skill', 'lang', 'hobby'].forEach(function (g) {
-      const sids = Object.keys(list).filter(function (id) { return (list[id].group || 'acad') === g; });
+    Object.entries(studyDomains).forEach(function ([g, ids]) {
+      const sids = ids.filter(id => list[id]);
       if (!sids.length) return;
-      menu.appendChild(el('div', 'subject-dd-group', GROUP_LABELS[g]));
+      menu.appendChild(el('div', 'subject-dd-group', g));
       sids.forEach(function (id) {
         const s = list[id];
         const item = el('button', 'subject-dd-item' + (id === currentSubjectId ? ' active' : ''), '');

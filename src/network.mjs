@@ -570,7 +570,7 @@
   const studyPalette = {
     fresh:['未学','#8996ad'], active:['学习中','#5578dc'], weak:['薄弱','#cf5786'],
     due:['到期','#cf811f'], solid:['已掌握','#15977f'],
-    waiting:['待诊断','#8996ad'], building:['建构中','#5578dc'], retry:['需巩固','#cf5786'],
+    waiting:['待诊断','#8996ad'], building:['已研读','#5578dc'], retry:['需巩固','#cf5786'],
     complete:['已完成','#15977f'], outside:['课程外','#a3a9b6']
   };
   let netStatus = '', netStudy = true, netSession = null;
@@ -586,24 +586,18 @@
   }
 
   function studySnapshot(nodes) {
-    const sub = subjectState(constructPreview(),currentSubjectId);
-    const seed = new Set(sub.seed);
-    const building = sub.mode === 'construct';
+    const read = readIntroductions();
     const now = Date.now(), goal = Math.round(desiredRetention()*100);
     for (const n of nodes) {
-      if (building) {
-        const rec = sub.cards[n.id] || newCardRec();
-        n.status = !seed.has(n.id) ? 'outside' : cardDone(rec) ? 'complete' :
-          rec.fails ? 'retry' : rec.phase ? 'building' : 'waiting';
-        n.detail = seed.has(n.id) && !cardDone(rec) ? PHASE_LABELS[rec.phase || 0] : '';
-      } else {
+      {
         const c = card(n.id);
         const r = c ? currentR(n.id) : null;
         n.status = studyNodeState(c,r,goal,c && isGraduated(c),now);
+        if (c?.state==='new' && read[n.id]) { n.status='building'; n.detail='已研读 · 待回忆'; continue; }
         n.detail = r == null ? '' : '预计回忆率 '+r+'%';
       }
     }
-    return building ? sub : null;
+    return null;
   }
 
   function studyFilters(scope) {
@@ -634,43 +628,6 @@
       row.appendChild(b);
     }
     return row;
-  }
-
-  function resumeConstruction(id,first) {
-    const sid = currentSubjectId;
-    const state = constructRead();
-    if (!constructModeOn(state,sid)) { renderApp(); return; }
-    const synced = ensureSession(state,sid,constructSeedIds(),Date.now());
-    const sub = subjectState(synced,sid);
-    if (id && constructRoute(sub,id,REL)?.first !== first) {
-      toast('建构进度已变化，请重新选择'); renderApp(); return;
-    }
-    const next = id ? prioritizeConstruct(synced,sid,id,first,REL) : synced;
-    if (next !== state && !constructSave(next)) { toast('无法保存建构队列'); return; }
-    currentView = 'learn'; currentModule = 'cards';
-    renderApp(); window.scrollTo(0,0);
-  }
-
-  function studyRouteBox(id) {
-    const box = el('div','study-route');
-    const route = constructRoute(netSession,id,REL);
-    if (route) {
-      const line = el('div','route-line');
-      for (const key of route.path) {
-        const b = el('button','route-point',netLabelText(netNodeTitle(key)));
-        b.title = b.textContent;
-        b.onclick = () => netExplore(key,'before');
-        line.appendChild(b);
-      }
-      box.appendChild(line);
-      const start = el('button','route-start',route.gaps ? '先补基础 · '+route.gaps+' 张前置未完成' : '从这里继续建构');
-      start.onclick = () => resumeConstruction(id,route.first);
-      box.appendChild(start);
-    }
-    const back = el('button','route-back','返回建构');
-    back.onclick = () => resumeConstruction();
-    box.appendChild(back);
-    return box;
   }
 
   function netExplore(id, kind) {
@@ -1511,7 +1468,7 @@
     head.appendChild(routes);
     var scroll = el('div', 'net-panel-scroll');
 
-    if (netSession) scroll.appendChild(studyRouteBox(id));
+
     // 卡面内容：正面问题 + 背面答案，按生产渲染管线走 KaTeX / 分点 / 结构标签
     var card = null;
     for (var ci = 0; ci < DATA.length; ci++) if (DATA[ci] && DATA[ci].id === id) { card = DATA[ci]; break; }
@@ -1728,11 +1685,6 @@
     wrap.appendChild(filters);
     const bridges = !netLens && chapterBridges(netCat,netSession);
     if (bridges) wrap.appendChild(bridges);
-    if (netSession) {
-      const origin = netLens?.id || netSession.queue[0];
-      if (origin) wrap.appendChild(studyRouteBox(origin));
-    }
-
     // 画布舞台
     var stage = el('div', 'net-stage');
     var canvas = document.createElement('canvas');

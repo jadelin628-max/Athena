@@ -130,6 +130,10 @@
         {
           "title": "CFA Institute · Level II",
           "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
+        },
+        {
+          "title": "MIT 15.402 期末卷与解答 · 原站阅读",
+          "url": "https://ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/pages/exams/"
         }
       ]
     },
@@ -222,6 +226,10 @@
         {
           "title": "CFA Institute · Level II",
           "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam"
+        },
+        {
+          "title": "中国货币政策执行报告 · 2024 年第四季度",
+          "url": "https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/5587716/2025022618190099812.pdf"
         }
       ],
       "exam": "对照CFA 一级与二级相关模块练习利率、货币传导与汇率。先限时独立作答，换一份材料核查依据、计算和结论。全科范围以当年大纲为准。"
@@ -503,6 +511,10 @@
         {
           "title": "国家公务员局",
           "url": "https://www.scs.gov.cn/"
+        },
+        {
+          "title": "国家统计局 · 同比与环比",
+          "url": "https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912960.html"
         }
       ]
     },
@@ -595,6 +607,46 @@
         {
           "title": "OpenStax Psychology 2e",
           "url": "https://openstax.org/books/psychology-2e/pages/8-1-how-memory-functions"
+        }
+      ]
+    },
+    "macro": {
+      "exam": "面向金融复试及本科宏观课程。分章检验核算、冲击推导和政策分析，另有 MIT 课程试卷。",
+      "prerequisites": "百分比、供求分析与基础代数",
+      "start": "先手算两期产出，再练习口述政策冲击。",
+      "path": "国民账户与价格 → 消费、投资与总需求 → 货币、信用与总供求 → 劳动市场与通胀 → 长期增长与生产率 → 财政与公共债务 → 开放经济与政策约束 → 跨期决策与政策评估",
+      "method": "逐次改变一个假设，核对方向、数量和时间尺度。",
+      "pitfalls": "把核算恒等式当因果关系或混用名义和实际量。",
+      "resources": [
+        {
+          "title": "MIT 14.02",
+          "url": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/"
+        },
+        {
+          "title": "OpenStax Principles of Macroeconomics",
+          "url": "https://openstax.org/details/books/principles-macroeconomics-3e"
+        }
+      ]
+    },
+    "interview": {
+      "exam": "面向金融硕士专业面试及公共部门面试。通过限时陈述、追问和情境作答检验论证与沟通，评分标准以当年通知为准。",
+      "prerequisites": "岗位职责与真实经历",
+      "start": "用一段录音回答一次真实经历，再核对本人贡献。",
+      "path": "审题与口头组织 → 经历、动机与真实性 → 学术与研究追问 → 金融专业口试 → 公共服务与岗位职责 → 情境处置与协作 → 追问与模拟复盘",
+      "method": "先书面列要点，再闭卷口述并接受变式追问。训练任务均为原创，不代表具体单位命题。",
+      "pitfalls": "背诵套话、虚构经历或泄露保密信息。",
+      "resources": [
+        {
+          "title": "OPM 结构化访谈",
+          "url": "https://www.opm.gov/frequently-asked-questions/assessment-policy-faq/structured-interviews/how-do-i-create-structured-interview-questions"
+        },
+        {
+          "title": "人民银行分支机构职责",
+          "url": "https://huhehaote.pbc.gov.cn/huhehaote/129797/129848/4541094/5482943/5827620/2025090415074812369.pdf"
+        },
+        {
+          "title": "光华 2026 年复试细则 · 历年参考",
+          "url": "https://www.gsm.pku.edu.cn/__local/9/0C/96/057915E45FAA59758ABE272FF1C_7EEBD5B5_159D4.pdf"
         }
       ]
     }

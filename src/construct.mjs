@@ -431,6 +431,58 @@ function independentStep(card, s, reveal) {
 }
 
 /** 当前阶段的界面描述。素材一律取自 card.front / card.back / peers；ctx.reveal 由提问引擎的 recall 视图提供。 */
+// 共用毕业条件与存档。教学路径只决定当次任务、支架和核对依据。
+const teachingTracks = {
+  reasoning: ['推理','研读','论证','补式','变式','写出关键前提，说明如何推出结论。','改变一个前提，原推导在哪一步失效？'],
+  concept: ['概念','研读','解释','补全','辨析','解释核心关系，并说明它成立的条件。','指出一个容易误用的情形，并说明边界。'],
+  language: ['语言','语境','释义','复原','换用','写出含义和语境，说明形式或语气的选择。','换一个语境表达同一意思，核对搭配和语体。'],
+  procedure: ['操作','示范','追踪','补步','排错','写下初始状态、关键操作和执行后的变化。','指出一个边界输入或失败条件，说明如何检查。'],
+  practice: ['应用','观察','分析','复现','迁移','写明场景、判断依据和下一步行动。','改变一个情境条件，说明应如何调整做法。'],
+  recite: ['背诵','通读','串联','续句','校勘','用自己的话串联文意，指出相邻句的照应。','按原句顺序默背，找出容易漏掉或混淆的字句。']
+};
+function teachingTrack(sid, card, guide) {
+  if (guide && Object.hasOwn(teachingTracks,guide.track)) return guide.track;
+  if (['poem','sishu','wujing'].includes(sid)) return 'recite';
+  if (['en','jp','kr','fr','es'].includes(sid)) return 'language';
+  if (['py','js','java','rust','clang','cppl','dsa'].includes(sid) || /~~~/.test(card.back)) return 'procedure';
+  if (['research','social','shenlun','music'].includes(sid)) return 'practice';
+  if (['math3','stats'].includes(sid) || /推导|计算|证明|估算|公式|定价|求解/.test(card.title) || /\$[^$]+\$/.test(card.back)) return 'reasoning';
+  return 'concept';
+}
+function teachingStep(step, sid, card, rec, guide) {
+  const track = teachingTrack(sid,card,guide);
+  const plan = teachingTracks[track];
+  const out = {...step,track,trackName:plan[0]};
+  const familiar = rec.diagnosed==='yes' && !rec.fails;
+  const transfer = guide?.transfer;
+  out.labels = ['诊断',guide?.steps ? '推演' : plan[1],plan[2],plan[3],transfer ? '迁移' : step.choices ? '辨别' : plan[4],'回想'];
+  if (step.phase>0 && step.phase<5) out.label = out.labels[step.phase];
+  if (step.kind==='worked' && guide?.steps) {
+    out.label = '分步推演';
+    out.guide = guide.steps;
+    out.predict = familiar;
+  } else if (step.kind==='explain') {
+    out.prompt = guide?.ask || ('「'+safeTitle(card)+'」'+plan[5]);
+    out.reference = guide?.check || card.back;
+  } else if (step.kind==='complete') {
+    if (track==='recite') {
+      const lines = card.back.split(/\n+/).filter(Boolean);
+      if (lines.length>1) out.steps = lines.map(text=>({text}));
+    } else if (guide?.steps) out.steps=guide.steps.map(([,text])=>({text}));
+    const n = out.steps.length;
+    if (n) {
+      out.maskAt = (track==='recite' || familiar) ? n-1 : Math.min(1,n-1);
+      out.hideTail = track==='recite' && familiar && n>2 ? Math.ceil(n/2) : out.maskAt;
+      out.prompt = card.front+' '+({recite:'续出缺失的原文。',procedure:'补出缺失操作或结果。',reasoning:'补出关键推理。',language:'还原缺失表达。',practice:'补全判断或行动。',concept:'补全关键内容。'})[track];
+    }
+  } else if (step.kind==='discriminate') {
+    if (transfer) Object.assign(out,{choices:null,label:'迁移检验',prompt:transfer[0],reason:transfer[1],transfer:true});
+    else if (!step.choices) Object.assign(out,{prompt:card.front+' '+plan[6],reason:card.back});
+  }
+  return out;
+}
+
+
 function constructStep(card, s, peers, phase, ctx) {
   const p = Math.max(0, Math.min(PHASE_LABELS.length - 1, Number(phase) || 0));
   const label = PHASE_LABELS[p];
@@ -492,7 +544,7 @@ export {
   constructStateEmpty, subjectState, updateSubject, newCardRec, cardRec, updateCard,
   cardDone, modeOf, constructModeOn, setMode, ensureSession, diagnoseCard,
   advanceCard, advanceSession, focusChapter, constructRoute, prioritizeConstruct, progressOf, graduateEligible, graduate, resetSession,
-  workedSteps, explainStep, completeStep, constructPeers, discriminateStep, independentStep, constructStep,
+  workedSteps, explainStep, completeStep, constructPeers, discriminateStep, independentStep, constructStep, teachingTrack, teachingStep,
   constructRead, constructSave, constructModeFor, constructEnsure
 };
 // ===== END TESTABLE construct helpers =====

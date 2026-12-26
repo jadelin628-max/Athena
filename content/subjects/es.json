@@ -604,6 +604,13 @@
       "title": "近形词的搭配核验",
       "front": "如何避免把西班牙语 asistir a una reunión 误读成协助会议？",
       "back": "asistir a 后接活动通常表示出席。La directora asistió a la reunión. 意为负责人出席了会议。\n表示帮助时可以用 ayudar a alguien。近形词辨义要同时看介词、宾语类型和句子中的角色，不能只比英语拼写。"
+    },
+    {
+      "id": "es6x",
+      "cat": "sent",
+      "title": "让步与动词时态",
+      "front": "Aunque llueva, saldremos. 与 Aunque lloviera, saldríamos. 有何语气差异？",
+      "back": "现在虚拟式配将来时，把降雨作为仍可能发生且不影响计划的情况。\n过去未完成虚拟式配条件式，拉开与现实的距离，提出更假设性的情景。"
     }
   ],
   "META": {
@@ -942,6 +949,10 @@
     "es5b": [
       3,
       "近形词的搭配核验"
+    ],
+    "es6x": [
+      3,
+      "让步与动词时态"
     ]
   },
   "HELP": [
@@ -1476,6 +1487,13 @@
         "to": "xd40",
         "tag": "方法"
       }
+    ],
+    "es6x": [
+      {
+        "to": "es5a",
+        "tag": "前置",
+        "src": "manual:前置·西班牙语让步从句的语气"
+      }
     ]
   },
   "PITFALL": {
@@ -1577,5 +1595,13 @@
     "sent",
     "words",
     "culture"
-  ]
+  ],
+  "PRACTICE": {
+    "es6x": {
+      "transfer": [
+        "lloviera 在此一定表示过去下雨吗？",
+        "未必，这里主要表达假设距离，事件可以指向未来。"
+      ]
+    }
+  }
 }

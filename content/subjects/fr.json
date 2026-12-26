@@ -646,6 +646,13 @@
       "title": "跨地区法语词义的语境核对",
       "front": "在不同法语地区看到 déjeuner，怎样判断实际约定的用餐时段？",
       "back": "法国常见用法中 déjeuner 指午餐。在魁北克等地，这个词也常指早餐。不能只凭英语近形词或一本词典的首义推断时间。\n正式确认时可问 À quelle heure est prévu le repas ? 先明确当地用法与钟点，再安排日程。"
+    },
+    {
+      "id": "fr6x",
+      "cat": "sent",
+      "title": "让步与名词化",
+      "front": "如何把 Bien que le prix soit élevé 改写为介词结构？",
+      "back": "bien que 后接带变位动词的从句，soit 是 être 的虚拟式。\nmalgré 后改接名词短语，可写 malgré le prix élevé，保留让步关系。"
     }
   ],
   "META": {
@@ -1008,6 +1015,10 @@
     "fr5b": [
       3,
       "跨地区法语词义的语境核对"
+    ],
+    "fr6x": [
+      3,
+      "让步与名词化"
     ]
   },
   "HELP": [
@@ -1613,6 +1624,13 @@
         "to": "fr5b",
         "tag": "对比"
       }
+    ],
+    "fr6x": [
+      {
+        "to": "fr5a",
+        "tag": "前置",
+        "src": "manual:前置·法语让步与转折的句法选择"
+      }
     ]
   },
   "PITFALL": {
@@ -1719,5 +1737,13 @@
     "sent",
     "words",
     "culture"
-  ]
+  ],
+  "PRACTICE": {
+    "fr6x": {
+      "transfer": [
+        "若要保留完整的主谓结构呢？",
+        "沿用 bien que le prix soit élevé，不把名词短语直接接在 bien que 后。"
+      ]
+    }
+  }
 }

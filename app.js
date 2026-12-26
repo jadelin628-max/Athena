@@ -536,10 +536,15 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-alpha.5';
+  const VERSION = '2.9.0-alpha.6';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-alpha.6', date: '2026-12', items: [
+      '建构按知识类型组织练习，增加定向追问、分步核对和迁移训练。',
+      '新增计量经济学、数据结构与算法、研究设计与学术写作、博弈论和认知心理学。扩充进阶卡和知识关联。',
+      '学习日历默认显示点阵，展开详情查看日期。仪表盘和知识网络展示章间依赖。'
+    ] },
     { v: '2.9.0-alpha.5', date: '2026-12', items: [
       '建构支持按章切换和全科进度，研读保留完整原文，分步推演提供独立编写的理由与核对问题。',
       '关闭网络详情保留高亮，隐藏无关标签。统计整合重复分布，日历增加活动指标和响应式日期格。',
@@ -2637,6 +2642,58 @@ function independentStep(card, s, reveal) {
 }
 
 /** 当前阶段的界面描述。素材一律取自 card.front / card.back / peers；ctx.reveal 由提问引擎的 recall 视图提供。 */
+// 共用毕业条件与存档。教学路径只决定当次任务、支架和核对依据。
+const teachingTracks = {
+  reasoning: ['推理','研读','论证','补式','变式','写出关键前提，说明如何推出结论。','改变一个前提，原推导在哪一步失效？'],
+  concept: ['概念','研读','解释','补全','辨析','解释核心关系，并说明它成立的条件。','指出一个容易误用的情形，并说明边界。'],
+  language: ['语言','语境','释义','复原','换用','写出含义和语境，说明形式或语气的选择。','换一个语境表达同一意思，核对搭配和语体。'],
+  procedure: ['操作','示范','追踪','补步','排错','写下初始状态、关键操作和执行后的变化。','指出一个边界输入或失败条件，说明如何检查。'],
+  practice: ['应用','观察','分析','复现','迁移','写明场景、判断依据和下一步行动。','改变一个情境条件，说明应如何调整做法。'],
+  recite: ['背诵','通读','串联','续句','校勘','用自己的话串联文意，指出相邻句的照应。','按原句顺序默背，找出容易漏掉或混淆的字句。']
+};
+function teachingTrack(sid, card, guide) {
+  if (guide && Object.hasOwn(teachingTracks,guide.track)) return guide.track;
+  if (['poem','sishu','wujing'].includes(sid)) return 'recite';
+  if (['en','jp','kr','fr','es'].includes(sid)) return 'language';
+  if (['py','js','java','rust','clang','cppl','dsa'].includes(sid) || /~~~/.test(card.back)) return 'procedure';
+  if (['research','social','shenlun','music'].includes(sid)) return 'practice';
+  if (['math3','stats'].includes(sid) || /推导|计算|证明|估算|公式|定价|求解/.test(card.title) || /\$[^$]+\$/.test(card.back)) return 'reasoning';
+  return 'concept';
+}
+function teachingStep(step, sid, card, rec, guide) {
+  const track = teachingTrack(sid,card,guide);
+  const plan = teachingTracks[track];
+  const out = {...step,track,trackName:plan[0]};
+  const familiar = rec.diagnosed==='yes' && !rec.fails;
+  const transfer = guide?.transfer;
+  out.labels = ['诊断',guide?.steps ? '推演' : plan[1],plan[2],plan[3],transfer ? '迁移' : step.choices ? '辨别' : plan[4],'回想'];
+  if (step.phase>0 && step.phase<5) out.label = out.labels[step.phase];
+  if (step.kind==='worked' && guide?.steps) {
+    out.label = '分步推演';
+    out.guide = guide.steps;
+    out.predict = familiar;
+  } else if (step.kind==='explain') {
+    out.prompt = guide?.ask || ('「'+safeTitle(card)+'」'+plan[5]);
+    out.reference = guide?.check || card.back;
+  } else if (step.kind==='complete') {
+    if (track==='recite') {
+      const lines = card.back.split(/\n+/).filter(Boolean);
+      if (lines.length>1) out.steps = lines.map(text=>({text}));
+    } else if (guide?.steps) out.steps=guide.steps.map(([,text])=>({text}));
+    const n = out.steps.length;
+    if (n) {
+      out.maskAt = (track==='recite' || familiar) ? n-1 : Math.min(1,n-1);
+      out.hideTail = track==='recite' && familiar && n>2 ? Math.ceil(n/2) : out.maskAt;
+      out.prompt = card.front+' '+({recite:'续出缺失的原文。',procedure:'补出缺失操作或结果。',reasoning:'补出关键推理。',language:'还原缺失表达。',practice:'补全判断或行动。',concept:'补全关键内容。'})[track];
+    }
+  } else if (step.kind==='discriminate') {
+    if (transfer) Object.assign(out,{choices:null,label:'迁移检验',prompt:transfer[0],reason:transfer[1],transfer:true});
+    else if (!step.choices) Object.assign(out,{prompt:card.front+' '+plan[6],reason:card.back});
+  }
+  return out;
+}
+
+
 function constructStep(card, s, peers, phase, ctx) {
   const p = Math.max(0, Math.min(PHASE_LABELS.length - 1, Number(phase) || 0));
   const label = PHASE_LABELS[p];
@@ -2738,6 +2795,11 @@ function constructEnsure(sid, seedIds, t) {
     en: 'assets/subject_icon/icon-en.svg',
     corp: 'assets/subject_icon/icon-corp.svg',
     inv: 'assets/subject_icon/icon-inv.svg',
+    metrics: 'assets/subject_icon/icon-metrics.svg',
+    dsa: 'assets/subject_icon/icon-dsa.svg',
+    research: 'assets/subject_icon/icon-research.svg',
+    games: 'assets/subject_icon/icon-games.svg',
+    cognition: 'assets/subject_icon/icon-cognition.svg',
     music: 'assets/subject_icon/icon-music.svg',
     poem: 'assets/subject_icon/icon-poem.svg',
     py: 'assets/subject_icon/icon-py.svg',
@@ -6019,7 +6081,7 @@ function renderDeviceBackupStatus(container) {
     cChoice = -1; cReveal = false; cSelfText = ''; cCue = false;
   }
   // 建构路径的起步章：该科 BEGINNER 声明的章，缺省取 ORDER 前两章。
-  // 这只是建构环自己的范围边界，不再是可配置的「初学者模式」。
+  // 优先排序后保留全科所有有效章节。
   function constructStartCats(subj) {
     const all = (Array.isArray(subj.ORDER) && subj.ORDER.length) ? subj.ORDER.slice() : Object.keys(subj.CATS || {});
     const valid = {};
@@ -6093,27 +6155,11 @@ function renderDeviceBackupStatus(container) {
       reveal = rq.reveal;
     }
     const step = f ? constructStep(f, f, peers, rec.phase, { reveal: reveal }) : null;
-    // 仅使用针对当前原版卡片独立撰写的推演，用户修改过正文时退回原文研读。
-    if (step && ['sishu','wujing','poem'].includes(sid)) {
-      if (step.kind==='explain') step.prompt='用自己的话复述文意，说明相邻句子如何衔接。';
-      if (step.kind==='discriminate' && !step.choices) {
-        step.prompt=f.front+' 按原文顺序背诵，指出容易漏掉或混淆的字句。';
-        step.reason=f.back;
-      }
-    }
-    const guide = BASE_SUBJ?.GUIDED?.[id];
+    const guide = BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
     const origin = guide && BASE_SUBJ.DATA.find(c=>c.id===id);
-    if (step && guide && f.front===origin?.front && f.back===origin.back) {
-      if (step.kind==='worked') {
-        step.label = '分步推演';
-        step.guide = guide.steps;
-      }
-      if (step.kind==='explain') {
-        step.prompt = guide.ask;
-        step.reference = guide.check;
-      }
-    }
-    return { st: st, sid: sid, sub: sub, id: id, f: f, rec: rec, step: step, peers: peers };
+    const valid = origin && f && f.front===origin.front && f.back===origin.back;
+    const task = step && teachingStep(step,sid,f,rec,valid ? guide : null);
+    return {st,sub,sid,id,f,rec,step:task,peers};
   }
   function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
   /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
@@ -6200,6 +6246,15 @@ function renderDeviceBackupStatus(container) {
       controls.appendChild(b);
       return b;
     };
+    function practiceDraft(label) {
+      const draft = el('textarea','construct-self-input teaching-draft');
+      draft.placeholder = label;
+      draft.setAttribute('aria-label',label);
+      draft.value = cSelfText;
+      draft.readOnly = cReveal;
+      draft.addEventListener('input',()=>{cSelfText=draft.value;});
+      if (!cReveal || cSelfText) cardEl.appendChild(draft);
+    }
     if (step.kind === 'diagnose') {
       mk('还说不清', 'cdiag', 'no', 'btn primary');
       mk('能说清', 'cdiag', 'yes');
@@ -6209,8 +6264,16 @@ function renderDeviceBackupStatus(container) {
         for (const [label,body] of step.guide) {
           const row = el('li');
           row.append(el('strong','',label),texEl('div','',body));
-          box.appendChild(row);
+          if (!step.predict || !box.children.length || cReveal) box.appendChild(row);
         }
+        if (step.predict && !cReveal) {
+          cardEl.appendChild(box);
+          practiceDraft('预测下一步和依据');
+          cardEl.appendChild(controls);
+          mk('核对推演','creveal',null,'btn primary');
+          return;
+        }
+        if (step.predict && cReveal) practiceDraft('我的预测');
         const source = el('details','construct-reference');
         source.append(el('summary','','卡片原文'),texEl('div','',cur.f.back));
         cardEl.append(box,source);
@@ -6219,10 +6282,10 @@ function renderDeviceBackupStatus(container) {
         renderTex(original,cur.f.back);
         cardEl.appendChild(original);
       }
-      mk('看完了，试着自己解释', 'cadvance', null, 'btn primary');
+      mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
-      ta.placeholder = '先写一句话说明理由，再对照参考解释…';
+      ta.placeholder = '写下你的'+step.labels[2]+'…';
       ta.value = cSelfText;
       const refBtn = el('button', 'btn primary', '对照参考解释');
       refBtn.setAttribute('data-action', 'creveal');
@@ -6266,7 +6329,7 @@ function renderDeviceBackupStatus(container) {
     } else if (step.kind === 'complete') {
       const box = el('div', 'construct-steps');
       step.steps.forEach(function (row, i) {
-        const masked = i === step.maskAt;
+        const masked = i === step.maskAt || (step.track==='recite' && i>=step.hideTail);
         const line = el('div', 'construct-step-row' + (masked ? ' masked' : ''));
         line.appendChild(el('span', 'construct-step-idx', String(i+1)));
         line.appendChild(masked && !cReveal ? el('span','construct-step-text','＿＿＿＿') :
@@ -6274,6 +6337,7 @@ function renderDeviceBackupStatus(container) {
         box.appendChild(line);
       });
       cardEl.appendChild(box);
+      practiceDraft(({procedure:'中间状态与执行结果',language:'补写原表达',reasoning:'推导与条件',recite:'默写原句'})[step.track] || '写下缺失内容');
       if (cReveal) {
         mk('补对了', 'cjudge', 'yes', 'btn primary');
         mk('重新研读', 'cjudge', 'no');
@@ -6318,10 +6382,11 @@ function renderDeviceBackupStatus(container) {
         }
       }
     } else {
+      if (step.transfer) practiceDraft('你的判断和理由');
       if (cReveal) {
         cardEl.appendChild(texEl('div', 'construct-reference', step.reason));
-        mk('我做到了', 'cjudge', 'yes', 'btn primary');
-        mk('还没做到', 'cjudge', 'no');
+        mk(step.transfer ? '判断正确' : '我做到了', 'cjudge', 'yes', 'btn primary');
+        mk(step.transfer ? '回看推演' : '还没做到', 'cjudge', step.transfer ? 'concept' : 'no');
       } else {
         mk('显示参考并自检', 'creveal', null, 'btn primary');
       }
@@ -6353,7 +6418,7 @@ function renderDeviceBackupStatus(container) {
       rail.appendChild(chapterPicker(cur));
       const path = el('ol','builder-path');
       path.setAttribute('aria-label','当前卡建构阶段');
-      ['诊断',cur.step.guide ? '推演' : '研读','解释','补全','辨别','回想'].forEach((label,i) => {
+      cur.step.labels.forEach((label,i) => {
         const reached = i < cur.rec.phase;
         const item = el('li', reached ? 'passed' : '');
         if (cur.rec.phase === i) item.setAttribute('aria-current','step');
@@ -6396,7 +6461,7 @@ function renderDeviceBackupStatus(container) {
     const f = cur.f;
     const wrap = el('div', 'construct-wrap');
     const top = el('div','builder-context');
-    top.append(el('strong','',cur.step.label),el('span','',CATS[f.cat]));
+    top.append(el('strong','',cur.step.label),el('span','',cur.step.trackName+' · '+CATS[f.cat]));
     if (cur.rec.fails) top.appendChild(el('span','builder-retry','回练'));
     if (cur.rec.streak) top.appendChild(el('span','', '独立成功 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
     wrap.appendChild(top);
@@ -12906,6 +12971,8 @@ function bankDetailNode(q) {
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
     box.append(dashboard, ov, studyOutlook(isConstruct ? sub : null), chapterPulse(isConstruct ? sub : null));
+    const bridges = chapterBridges(null,isConstruct ? sub : null);
+    if (bridges) box.appendChild(bridges);
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {
@@ -12993,7 +13060,8 @@ function bankDetailNode(q) {
     const calendar = el('div','stat-card activity-calendar');
     const expandRow = el('div','week-head');
     expandRow.appendChild(el('strong','',heatDays[0].key+' — '+heatDays[total-1].key));
-    const expandBtn = el('button','btn small heat-expand-btn',heatWeeksExpanded ? '近 8 周' : '近 26 周');
+    const expandBtn = el('button','btn small heat-expand-btn',heatWeeksExpanded ? '返回点阵' : '详细');
+    expandBtn.setAttribute("aria-expanded",String(heatWeeksExpanded));
     expandBtn.onclick = () => { heatWeeksExpanded = !heatWeeksExpanded; heatSel = null; renderApp(); };
     expandRow.appendChild(expandBtn);
     calendar.appendChild(expandRow);
@@ -13004,12 +13072,14 @@ function bankDetailNode(q) {
       summary.appendChild(metric);
     }
     calendar.appendChild(summary);
-    const grid = el('div','activity-days');
+    const grid = el('div',heatWeeksExpanded ? 'activity-days' : 'activity-dots');
+    if (heatWeeksExpanded) {
     grid.appendChild(el('span','','周起始'));
     for (let i=0;i<7;i++) grid.appendChild(el('span','','日一二三四五六'[(start.getDay()+i)%7]));
+    }
     heatDays.forEach(({key,cnt},index)=>{
-      if (!(index%7)) grid.appendChild(el('span','calendar-week',key.slice(5).replace('-','/')));
-      const cell = el('button','activity-day intensity-'+heatLevel(cnt,heatMax),String(Number(key.slice(-2))));
+      if (heatWeeksExpanded && !(index%7)) grid.appendChild(el('span','calendar-week',key.slice(5).replace('-','/')));
+      const cell = el('button','activity-day intensity-'+heatLevel(cnt,heatMax),heatWeeksExpanded ? String(Number(key.slice(-2))) : '');
       cell.title = key+' · '+cnt+' 次评分';
       cell.setAttribute('aria-label',cell.title);
       if (index===total-1) cell.setAttribute('aria-current','date');
@@ -13856,7 +13926,10 @@ function bankDetailNode(q) {
       legend.appendChild(row);
     }
     overview.appendChild(legend);
-    panel.append(overview,studyWeek(DB.log),studyOutlook(building ? subjectState(state,sid) : null));
+    const sub = building ? subjectState(state,sid) : null;
+    panel.append(overview,studyWeek(DB.log),studyOutlook(sub));
+    const priority = chapterBridges(null,sub,true);
+    if (priority) panel.appendChild(priority);
     return panel;
   }
 
@@ -24878,6 +24951,80 @@ function bankDetailNode(q) {
     renderApp();
   }
 
+  // 按严格前置边聚合章节。只读取当前科目，未学与未达标分开处理。
+  function courseLinks(cards, edges) {
+    const byId = new Map(cards.filter(f=>!f.archived).map(f=>[f.id,f]));
+    const pairs = new Map();
+    for (const [id,f] of byId) {
+      for (const base of prereqOf(id,edges)) {
+        const parent = byId.get(base);
+        if (!parent || parent.cat===f.cat) continue;
+        const key = JSON.stringify([parent.cat,f.cat]);
+        if (!pairs.has(key)) pairs.set(key,{from:parent.cat,to:f.cat,links:[]});
+        pairs.get(key).links.push([parent,f]);
+      }
+    }
+    return [...pairs.values()].sort((a,b)=>b.links.length-a.links.length);
+  }
+  function chapterBridges(cat, sub, compact=false) {
+    const pairs = courseLinks(DATA,REL).filter(p=>!cat || cat==='all' || p.from===cat || p.to===cat);
+    if (!pairs.length) return null;
+    const pending = sub && new Set(sub.queue);
+    const now = Date.now();
+    const trouble = id => {
+      if (pending) return pending.has(id) && sub.cards[id]?.fails>0;
+      const c = card(id);
+      return c?.state==='review' && c.due<=now;
+    };
+    const needs = new Map();
+    for (const p of pairs) for (const [a,b] of p.links) if (trouble(a.id)) {
+      if (!needs.has(a.id)) needs.set(a.id,{a,next:new Set()});
+      needs.get(a.id).next.add(b.id);
+    }
+    const top = [...needs.values()].sort((a,b)=>b.next.size-a.next.size)[0];
+    const box = el('section','bridge-card');
+    if (top) {
+      const jump = el('button','bridge-jump');
+      jump.append(el('small','',sub?'需巩固的前置':'已到期的前置'),el('strong','',netLabelText(top.a.title)),el('span','','跨章支撑 '+top.next.size+' 张 ↗'));
+      jump.onclick=()=>openStudyMap(top.a.id,'after');
+      box.appendChild(jump);
+    }
+    if (compact) return top ? box : null;
+    const all = el('details','bridge-list');
+    all.appendChild(el('summary','','章节依赖 · '+pairs.length+' 组'));
+    let limit=6;
+    const rows=el('div');
+    const more=el('button','net-btn','查看更多');
+    function draw() {
+      rows.replaceChildren();
+      more.hidden = limit>=pairs.length;
+      for (const {from,to,links} of pairs.slice(0,limit)) {
+        const row = el('details','bridge-pair');
+        const heading=el('summary');
+        heading.append(el('span','',CATS[from]||from),el('b','','→'),el('span','',CATS[to]||to),el('small','',links.length+' 条'));
+        const fill=el('i');
+        fill.style.width=100*links.length/pairs[0].links.length+'%';
+        heading.appendChild(fill);
+        row.appendChild(heading);
+        row.ontoggle=()=>{
+          if (!row.open || row.children.length>1) return;
+          for (const [a,b] of links) {
+            const btn=el('button','bridge-link',netLabelText(a.title)+' → '+netLabelText(b.title));
+            btn.onclick=()=>openStudyMap(b.id,'before');
+            row.appendChild(btn);
+          }
+        };
+        rows.appendChild(row);
+      }
+    }
+    more.onclick=()=>{limit+=6;draw();};
+    all.ontoggle=()=>{if(all.open && !rows.children.length)draw();};
+    all.append(rows,more);
+    box.appendChild(all);
+    return box;
+  }
+
+
   function netExplorer(nodes) {
     const root = el('div','atlas-tools');
     const search = el('div','atlas-search');
@@ -25843,6 +25990,8 @@ function bankDetailNode(q) {
     bar.appendChild(stat);
     wrap.appendChild(bar);
     wrap.appendChild(filters);
+    const bridges = !netLens && chapterBridges(netCat,netSession);
+    if (bridges) wrap.appendChild(bridges);
     if (netSession) {
       const origin = netLens?.id || netSession.queue[0];
       if (origin) wrap.appendChild(studyRouteBox(origin));

@@ -377,7 +377,10 @@
       legend.appendChild(row);
     }
     overview.appendChild(legend);
-    panel.append(overview,studyWeek(DB.log),studyOutlook(building ? subjectState(state,sid) : null));
+    const sub = building ? subjectState(state,sid) : null;
+    panel.append(overview,studyWeek(DB.log),studyOutlook(sub));
+    const priority = chapterBridges(null,sub,true);
+    if (priority) panel.appendChild(priority);
     return panel;
   }
 

@@ -69,7 +69,8 @@
 | `MNEM` | 否 | `{ [id]: string }` | 记忆口诀 |
 | `HELP` | 否 | `{ id, title, body }[]` | 帮助栏文章（**不**进学习队列） |
 | `SENTENCES` | 否 | 语言每日一句 | 仅 lang 科 |
-| `GUIDED` | 否 | object | 以有效卡 id 为键。每项含自我解释问题 ask、核对依据 check 和推演 steps（按顺序排列的标题与正文二元组）。用户修改题面或答案后回退原文研读。 |
+| `PRACTICE` | 否 | object | 以有效卡 id 为键，transfer 是迁移追问与反馈二元组。与 GUIDED 单卡互斥。两者可用 track 指定任务类型，用户改写正文后不再沿用原教学内容。 |
+| `GUIDED` | 否 | object | 以有效卡 id 为键。每项含自我解释问题 ask、核对依据 check 和推演 steps（按顺序排列的标题与正文二元组）。可另含 transfer。用户修改题面或答案后回退原文研读。 |
 | `BEGINNER` | 否 | string[] | 建构优先章（catKey），其余章节依然入队；缺省取 `ORDER` 前两章 |
 | `SOURCE_NOTICE` | 否 | string | 学科中特定内容的署名、许可与来源索引说明；不参与调度 |
 
@@ -130,7 +131,7 @@
 - 运行时卡片仍通过五参工厂 `F(id, cat, title, front, back)` 生成，另保留可选的 `ctype` / `archived` 字段。
 - 新增学科需要更新 `content/manifest.json`、`index.html`、`sw.js`、数据校验清单和学科图标映射；运行构建及数据检查。
 
-当前 28 科 id：`math3 econ stats politics en corp inv music poem py mon fsa sishu acct clang cppl java js rust ai social jp kr fr es wujing xingce shenlun`。
+当前 33 科 id：`math3 econ stats politics en corp inv music poem py mon fsa sishu acct clang cppl java js rust ai social jp kr fr es wujing xingce shenlun metrics dsa research games cognition`。
 
 > **公考两科（2.3.0 新增）**：`xingce`（行政职业能力测验 / 行测）与 `shenlun`（申论）均 `group:'acad'` / `kind:'qa'`，按用户裁定**暂不配 `EXAMPLE`，也不建 `bank_*.js` 题库**。卡片层无独立标签字段：关联走 `REL`、常见陷阱走 `PITFALL`、技巧口诀走 `MNEM`、考查方式走 `META[id][1]`，且只给重点与易混卡配（覆盖约 30–50%）。内容按国考/省考通用大纲与主流备考共识编写，不引教材页码、不编政策文号与年份数据。
 

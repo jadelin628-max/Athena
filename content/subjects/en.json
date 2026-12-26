@@ -953,6 +953,13 @@
       "title": "限制成分前置与倒装范围",
       "front": "Only after the figures were revised did the discrepancy emerge. 哪个分句发生了倒装？",
       "back": "句首 only 限制由 after 引出的时间状语。倒装发生在主句，过去时由 did 承担，emerge 用原形。从句 the figures were revised 保持陈述语序。\n若 only 直接限制主语，例如 Only the editor noticed，主句不因 only 出现而倒装。"
+    },
+    {
+      "id": "en6x",
+      "cat": "grammar",
+      "title": "反事实条件的省略倒装",
+      "front": "Had I known earlier, I would be there now. 两个时间怎样衔接？",
+      "back": "Had I known 还原为 If I had known，设想过去已获知信息。\nwould be 与 now 指向现在的假想状态，主句无需机械改成完成式。"
     }
   ],
   "META": {
@@ -1427,6 +1434,10 @@
     "eng5b": [
       3,
       "限制成分前置与倒装范围"
+    ],
+    "en6x": [
+      3,
+      "反事实条件的省略倒装"
     ]
   },
   "REL": {
@@ -2868,6 +2879,13 @@
         "to": "ew15",
         "tag": "应用"
       }
+    ],
+    "en6x": [
+      {
+        "to": "eng5a",
+        "tag": "前置",
+        "src": "manual:前置·混合时间的反事实条件句"
+      }
     ]
   },
   "PITFALL": {
@@ -2894,5 +2912,13 @@
     "sentence",
     "template",
     "skill"
-  ]
+  ],
+  "PRACTICE": {
+    "en6x": {
+      "transfer": [
+        "若结果也发生在过去怎样改？",
+        "可写 I would have been there yesterday，并相应改变时间状语。"
+      ]
+    }
+  }
 }

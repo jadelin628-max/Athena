@@ -106,7 +106,7 @@ flowchart LR
 
 **全屏（T212）**：网络页右上角「全屏」调用 `netToggleFullscreen()`，优先 `requestFullscreen()` 全屏 `.network-view`；浏览器不支持或拒绝时退化为伪全屏（`body.net-fauxfull` + `position:fixed; inset:0`）。进入/退出后 `netResize()` + `netPrepareLayout(true)` 重排，`fullscreenchange` / `webkitfullscreenchange` / `Esc` 统一收口；离开网络页由 `renderApp` 调 `netExitFull()` 清理，避免遮罩残留。
 
-**关系不变量（T211）**：`tools/check_data.mjs` 新增前置成环硬校验（只对活动卡做 Kahn 拓扑，残留节点判 `ERR`）。全库 28 科当前 0 环；前置方向统一「后继 → 前置」，互为前置的一对保留更基础的一条、反向降为「延伸」；无法成对翻转的长环边降为「相关」。对称标签要求两向成对；考研五科（数三 / 微观 / 统计 / 政治 / 英语一）孤立活动卡为 0（其余语言/技能科暂无 REL，不在本轮范围）。
+**关系不变量**：活动卡的前置图须无环，存储方向为后继指向前置，章节展示时从前置读向后继。对称标签要求两向成对。按真实语义审订关系，语言和技能科同样参与检查。检查命令见 [BUILD.md](BUILD.md)。
 
 **文件名 ≠ 职责**（历史命名）：改知识卡学习 UI 去 `browse.mjs`；改掌握度/评分入口/应用壳层去 `learn.mjs`；改浏览列表或帮助或自测去 `quiz.mjs`；改题库（真题筛选/详情/入错题）去 `bank.mjs`。找错文件是本仓最常见的浪费。
 

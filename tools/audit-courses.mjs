@@ -7,7 +7,7 @@ import {isPrereqTag, isDiscrimTag, validateRel} from '../src/relations.mjs';
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const matrix = read('docs/COURSE-MATRIX.md');
 const rows = [];
-for (const sid of ['xingce','shenlun','kr','corp','inv']) {
+for (const sid of ['xingce','shenlun','kr','corp','inv','metrics','dsa','research','games','cognition']) {
   const subject = JSON.parse(read('content/subjects/' + sid + '.json'));
   const block = matrix.split(/^## /m).find(s => s.split('\n')[0].endsWith(' · ' + sid));
   assert.ok(block, sid + ' 未列入课程矩阵');
@@ -19,7 +19,7 @@ for (const sid of ['xingce','shenlun','kr','corp','inv']) {
   assert.deepEqual(validateRel(rel,cards.map(c=>c.id)).errors, [], sid);
   const incoming = new Set(Object.values(rel).flat().map(e=>e.to));
   const chapters = new Set();
-  for (const line of block.split('\n').filter(l => /^\| [a-z]+ \|/.test(l))) {
+  for (const line of block.split('\n').filter(l => /^\| [a-z0-9]+ \|/.test(l))) {
     const [cat,unit,ids,gap] = line.slice(1,-1).split('|').map(s => s.trim());
     assert.ok(!chapters.has(cat) && unit && gap, sid+'/'+cat);
     chapters.add(cat);

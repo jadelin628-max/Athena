@@ -378,6 +378,8 @@
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, isConstruct ? sub : null), studyWeek(DB.log));
     box.append(dashboard, ov, studyOutlook(isConstruct ? sub : null), chapterPulse(isConstruct ? sub : null));
+    const bridges = chapterBridges(null,isConstruct ? sub : null);
+    if (bridges) box.appendChild(bridges);
 
     if (isConstruct) {
       if (graduateEligible(st, sid)) {
@@ -465,7 +467,8 @@
     const calendar = el('div','stat-card activity-calendar');
     const expandRow = el('div','week-head');
     expandRow.appendChild(el('strong','',heatDays[0].key+' — '+heatDays[total-1].key));
-    const expandBtn = el('button','btn small heat-expand-btn',heatWeeksExpanded ? '近 8 周' : '近 26 周');
+    const expandBtn = el('button','btn small heat-expand-btn',heatWeeksExpanded ? '返回点阵' : '详细');
+    expandBtn.setAttribute("aria-expanded",String(heatWeeksExpanded));
     expandBtn.onclick = () => { heatWeeksExpanded = !heatWeeksExpanded; heatSel = null; renderApp(); };
     expandRow.appendChild(expandBtn);
     calendar.appendChild(expandRow);
@@ -476,12 +479,14 @@
       summary.appendChild(metric);
     }
     calendar.appendChild(summary);
-    const grid = el('div','activity-days');
+    const grid = el('div',heatWeeksExpanded ? 'activity-days' : 'activity-dots');
+    if (heatWeeksExpanded) {
     grid.appendChild(el('span','','周起始'));
     for (let i=0;i<7;i++) grid.appendChild(el('span','','日一二三四五六'[(start.getDay()+i)%7]));
+    }
     heatDays.forEach(({key,cnt},index)=>{
-      if (!(index%7)) grid.appendChild(el('span','calendar-week',key.slice(5).replace('-','/')));
-      const cell = el('button','activity-day intensity-'+heatLevel(cnt,heatMax),String(Number(key.slice(-2))));
+      if (heatWeeksExpanded && !(index%7)) grid.appendChild(el('span','calendar-week',key.slice(5).replace('-','/')));
+      const cell = el('button','activity-day intensity-'+heatLevel(cnt,heatMax),heatWeeksExpanded ? String(Number(key.slice(-2))) : '');
       cell.title = key+' · '+cnt+' 次评分';
       cell.setAttribute('aria-label',cell.title);
       if (index===total-1) cell.setAttribute('aria-current','date');

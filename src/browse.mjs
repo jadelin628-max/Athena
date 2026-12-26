@@ -782,7 +782,7 @@
     cChoice = -1; cReveal = false; cSelfText = ''; cCue = false;
   }
   // 建构路径的起步章：该科 BEGINNER 声明的章，缺省取 ORDER 前两章。
-  // 这只是建构环自己的范围边界，不再是可配置的「初学者模式」。
+  // 优先排序后保留全科所有有效章节。
   function constructStartCats(subj) {
     const all = (Array.isArray(subj.ORDER) && subj.ORDER.length) ? subj.ORDER.slice() : Object.keys(subj.CATS || {});
     const valid = {};
@@ -856,27 +856,11 @@
       reveal = rq.reveal;
     }
     const step = f ? constructStep(f, f, peers, rec.phase, { reveal: reveal }) : null;
-    // 仅使用针对当前原版卡片独立撰写的推演，用户修改过正文时退回原文研读。
-    if (step && ['sishu','wujing','poem'].includes(sid)) {
-      if (step.kind==='explain') step.prompt='用自己的话复述文意，说明相邻句子如何衔接。';
-      if (step.kind==='discriminate' && !step.choices) {
-        step.prompt=f.front+' 按原文顺序背诵，指出容易漏掉或混淆的字句。';
-        step.reason=f.back;
-      }
-    }
-    const guide = BASE_SUBJ?.GUIDED?.[id];
+    const guide = BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
     const origin = guide && BASE_SUBJ.DATA.find(c=>c.id===id);
-    if (step && guide && f.front===origin?.front && f.back===origin.back) {
-      if (step.kind==='worked') {
-        step.label = '分步推演';
-        step.guide = guide.steps;
-      }
-      if (step.kind==='explain') {
-        step.prompt = guide.ask;
-        step.reference = guide.check;
-      }
-    }
-    return { st: st, sid: sid, sub: sub, id: id, f: f, rec: rec, step: step, peers: peers };
+    const valid = origin && f && f.front===origin.front && f.back===origin.back;
+    const task = step && teachingStep(step,sid,f,rec,valid ? guide : null);
+    return {st,sub,sid,id,f,rec,step:task,peers};
   }
   function constructClearTransient() { cChoice = -1; cReveal = false; cSelfText = ''; cCue = false; }
   /** 一次阶段判定：写本地阶段状态 → 轮转队列（未完成轮到队尾）→ 重绘。 */
@@ -963,6 +947,15 @@
       controls.appendChild(b);
       return b;
     };
+    function practiceDraft(label) {
+      const draft = el('textarea','construct-self-input teaching-draft');
+      draft.placeholder = label;
+      draft.setAttribute('aria-label',label);
+      draft.value = cSelfText;
+      draft.readOnly = cReveal;
+      draft.addEventListener('input',()=>{cSelfText=draft.value;});
+      if (!cReveal || cSelfText) cardEl.appendChild(draft);
+    }
     if (step.kind === 'diagnose') {
       mk('还说不清', 'cdiag', 'no', 'btn primary');
       mk('能说清', 'cdiag', 'yes');
@@ -972,8 +965,16 @@
         for (const [label,body] of step.guide) {
           const row = el('li');
           row.append(el('strong','',label),texEl('div','',body));
-          box.appendChild(row);
+          if (!step.predict || !box.children.length || cReveal) box.appendChild(row);
         }
+        if (step.predict && !cReveal) {
+          cardEl.appendChild(box);
+          practiceDraft('预测下一步和依据');
+          cardEl.appendChild(controls);
+          mk('核对推演','creveal',null,'btn primary');
+          return;
+        }
+        if (step.predict && cReveal) practiceDraft('我的预测');
         const source = el('details','construct-reference');
         source.append(el('summary','','卡片原文'),texEl('div','',cur.f.back));
         cardEl.append(box,source);
@@ -982,10 +983,10 @@
         renderTex(original,cur.f.back);
         cardEl.appendChild(original);
       }
-      mk('看完了，试着自己解释', 'cadvance', null, 'btn primary');
+      mk('继续 · '+step.labels[2], 'cadvance', null, 'btn primary');
     } else if (step.kind === 'explain') {
       const ta = el('textarea', 'construct-self-input');
-      ta.placeholder = '先写一句话说明理由，再对照参考解释…';
+      ta.placeholder = '写下你的'+step.labels[2]+'…';
       ta.value = cSelfText;
       const refBtn = el('button', 'btn primary', '对照参考解释');
       refBtn.setAttribute('data-action', 'creveal');
@@ -1029,7 +1030,7 @@
     } else if (step.kind === 'complete') {
       const box = el('div', 'construct-steps');
       step.steps.forEach(function (row, i) {
-        const masked = i === step.maskAt;
+        const masked = i === step.maskAt || (step.track==='recite' && i>=step.hideTail);
         const line = el('div', 'construct-step-row' + (masked ? ' masked' : ''));
         line.appendChild(el('span', 'construct-step-idx', String(i+1)));
         line.appendChild(masked && !cReveal ? el('span','construct-step-text','＿＿＿＿') :
@@ -1037,6 +1038,7 @@
         box.appendChild(line);
       });
       cardEl.appendChild(box);
+      practiceDraft(({procedure:'中间状态与执行结果',language:'补写原表达',reasoning:'推导与条件',recite:'默写原句'})[step.track] || '写下缺失内容');
       if (cReveal) {
         mk('补对了', 'cjudge', 'yes', 'btn primary');
         mk('重新研读', 'cjudge', 'no');
@@ -1081,10 +1083,11 @@
         }
       }
     } else {
+      if (step.transfer) practiceDraft('你的判断和理由');
       if (cReveal) {
         cardEl.appendChild(texEl('div', 'construct-reference', step.reason));
-        mk('我做到了', 'cjudge', 'yes', 'btn primary');
-        mk('还没做到', 'cjudge', 'no');
+        mk(step.transfer ? '判断正确' : '我做到了', 'cjudge', 'yes', 'btn primary');
+        mk(step.transfer ? '回看推演' : '还没做到', 'cjudge', step.transfer ? 'concept' : 'no');
       } else {
         mk('显示参考并自检', 'creveal', null, 'btn primary');
       }
@@ -1116,7 +1119,7 @@
       rail.appendChild(chapterPicker(cur));
       const path = el('ol','builder-path');
       path.setAttribute('aria-label','当前卡建构阶段');
-      ['诊断',cur.step.guide ? '推演' : '研读','解释','补全','辨别','回想'].forEach((label,i) => {
+      cur.step.labels.forEach((label,i) => {
         const reached = i < cur.rec.phase;
         const item = el('li', reached ? 'passed' : '');
         if (cur.rec.phase === i) item.setAttribute('aria-current','step');
@@ -1159,7 +1162,7 @@
     const f = cur.f;
     const wrap = el('div', 'construct-wrap');
     const top = el('div','builder-context');
-    top.append(el('strong','',cur.step.label),el('span','',CATS[f.cat]));
+    top.append(el('strong','',cur.step.label),el('span','',cur.step.trackName+' · '+CATS[f.cat]));
     if (cur.rec.fails) top.appendChild(el('span','builder-retry','回练'));
     if (cur.rec.streak) top.appendChild(el('span','', '独立成功 ' + cur.rec.streak + '/' + INDEPENDENT_TARGET));
     wrap.appendChild(top);

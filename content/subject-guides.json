@@ -455,6 +455,75 @@
           "url": "https://www.scs.gov.cn/"
         }
       ]
+    },
+    "metrics": {
+      "prerequisites": "线性代数、统计推断和经济学基础",
+      "start": "写下处理、结果和目标人群，再画出可能的共同原因。",
+      "path": "因果问题与识别 → 回归与误差结构 → 面板与政策评估 → 工具变量 → 断点与局部比较 → 稳健性与推广",
+      "method": "为同一个政策分别提出对照组、识别假设和证伪检查，复现公开研究。",
+      "pitfalls": "把显著相关当成识别，或把局部估计推广到所有人。",
+      "resources": [
+        {
+          "title": "The Effect",
+          "url": "https://www.theeffectbook.net/"
+        }
+      ]
+    },
+    "dsa": {
+      "prerequisites": "一门编程语言、递归和基础离散数学",
+      "start": "先手绘数组扩容与链表指针，再实现并检查空表和单元素。",
+      "path": "成本模型与线性结构 → 查找与散列 → 有序树与优先队列 → 排序与分治 → 图搜索与优化 → 动态规划与证明",
+      "method": "写下不变量，手推边界，再做正确性证明和时间空间分析。",
+      "pitfalls": "混淆摊还、期望和最坏复杂度，忽略输入前提。",
+      "resources": [
+        {
+          "title": "Open Data Structures",
+          "url": "https://opendatastructures.org/"
+        }
+      ]
+    },
+    "research": {
+      "prerequisites": "基础统计与学术文献阅读",
+      "start": "选一篇论文，标出研究问题、证据、替代解释和可重复步骤。",
+      "path": "问题与理论 → 文献与证据 → 设计与测量 → 分析计划 → 论文论证 → 复现与开放研究",
+      "method": "从文献矩阵写到预注册方案，交换审稿并独立复现图表。",
+      "pitfalls": "事后改变主要结局、遗漏相反证据或扩大因果结论。",
+      "resources": [
+        {
+          "title": "Harvard College Writing Center",
+          "url": "https://writingcenter.fas.harvard.edu/anatomy-body-paragraph"
+        },
+        {
+          "title": "Center for Open Science",
+          "url": "https://www.cos.io/initiatives/prereg"
+        }
+      ]
+    },
+    "games": {
+      "prerequisites": "微观经济学、条件概率及基础微积分",
+      "start": "先列出参与者和完整策略，逐一检查单方偏离。",
+      "path": "策略与均衡 → 混合与零和 → 动态博弈 → 重复与合作 → 不完全信息 → 机制与拍卖",
+      "method": "分别用收益矩阵、博弈树与信念更新表示互动，并解释均衡依赖的条件。",
+      "pitfalls": "混同动作与策略，或只核对均衡路径上的行动。",
+      "resources": [
+        {
+          "title": "MIT 14.12",
+          "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2025/"
+        }
+      ]
+    },
+    "cognition": {
+      "prerequisites": "实验设计和描述统计基础",
+      "start": "先比较两种任务中的反应速度、正确率与判断标准。",
+      "path": "实验与测量 → 知觉与注意 → 工作记忆 → 长期记忆与学习 → 概念与推理 → 元认知与调节",
+      "method": "每个理论写一个可区分预测，指出实验操纵、测量指标与潜在混杂。",
+      "pitfalls": "用单项行为表现直接断定心理机制，忽视任务和人群差异。",
+      "resources": [
+        {
+          "title": "OpenStax Psychology 2e",
+          "url": "https://openstax.org/books/psychology-2e/pages/8-1-how-memory-functions"
+        }
+      ]
     }
   }
 }

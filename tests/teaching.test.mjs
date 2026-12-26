@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { constructStep,teachingStep,teachingTrack } from '../src/construct.mjs';
+
+const load = path => JSON.parse(readFileSync(new URL('../content/'+path+'.json',import.meta.url),'utf8'));
+const task = (sid,card,phase,g,rec={}) => teachingStep(constructStep(card,card,[],phase,{}),sid,card,rec,g);
+const dsa=load('subjects/dsa');
+const pack=dsa.DATA.find(c=>c.id==='dsa22');
+
+test('知识类型优先使用卡级设计，普通卡不冒充分步推演',()=>{
+  for(const [sid,type] of Object.entries({py:'procedure',math3:'reasoning',poem:'recite',social:'practice',kr:'language',politics:'concept'})) {
+    assert.equal(teachingTrack(sid,pack),type);
+    assert.equal(task(sid,pack,1).guide,undefined);
+  }
+  assert.equal(teachingTrack('dsa',pack,{track:'reasoning'}),'reasoning');
+});
+test('分步预测只对自评熟悉且未失败的卡开放，错后恢复完整依据',()=>{
+  const g=dsa.GUIDED.dsa22;
+  assert.equal(task('dsa',pack,1,g,{diagnosed:'yes'}).predict,true);
+  assert.equal(task('dsa',pack,1,g,{diagnosed:'yes',fails:1}).predict,false);
+  assert.equal(task('dsa',pack,3,g).maskAt,1);
+  assert.equal(task('dsa',pack,3,g,{diagnosed:'yes'}).maskAt,2);
+  assert.equal(task('dsa',pack,2,g).reference,g.check);
+});
+test('背诵按原行续写，独立回想不带提示',()=>{
+  const poem=load('subjects/poem').DATA.find(c=>c.id==='pa034');
+  const t=task('poem',poem,3,null,{diagnosed:'yes'});
+  assert.equal(t.steps.map(x=>x.text).join('\n'),poem.back);
+  assert.equal(t.hideTail,2);
+  const recall=task('dsa',pack,5,dsa.GUIDED.dsa22);
+  assert.equal(recall.prompt,pack.front);
+  assert.equal(recall.reveal,pack.back);
+  assert.equal(recall.choices,null);
+});
+test('全库教学条目定位有效卡，迁移问题和反馈独立于原文',()=>{
+  for(const sid of load('manifest').subjects) {
+    const s=load('subjects/'+sid),cards=new Map(s.DATA.filter(c=>!c.archived).map(c=>[c.id,c]));
+    const all={...s.PRACTICE,...s.GUIDED};
+    for(const [id,g] of Object.entries(all)) {
+      assert.ok(cards.has(id)&&!(s.PRACTICE?.[id]&&s.GUIDED?.[id]),id);
+      if(!g.transfer) continue;
+      const c=cards.get(id),t=task(sid,c,4,g);
+      assert.ok(g.transfer.length===2&&g.transfer.every(x=>typeof x==='string'&&x.trim()),id);
+      assert.equal(t.prompt,g.transfer[0]);
+      assert.equal(t.reason,g.transfer[1]);
+      assert.notEqual(t.prompt,c.front);
+      assert.notEqual(t.reason,c.back);
+      assert.equal(t.choices,null);
+    }
+    if(['metrics','research','games','dsa','cognition'].includes(sid)) {
+      for(const cat of s.ORDER) assert.ok(s.DATA.some(c=>c.cat===cat&&all[c.id]?.transfer),sid+cat);
+    }
+  }
+});

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Athena · 五科课程覆盖矩阵</title>
+<title>Athena · 课程覆盖矩阵</title>
 <style>
 :root{color-scheme:light dark;--page:#f6f7fc;--panel:#fff;--ink:#202539;--dim:#5e6782;--line:#e1e5f0;--blue:#4857c9;--weak:#edf0ff;--rose:#a23e6b}
 @media(prefers-color-scheme:dark){:root{--page:#151622;--panel:#202233;--ink:#eceefa;--dim:#b2b9d1;--line:#34394c;--blue:#b3bdff;--weak:#34365a;--rose:#ffb2d3}}
@@ -29,7 +29,7 @@ code{color:var(--blue);font-size:12px}a{color:var(--blue)}footer{display:flex;fl
 <script type="application/json" id="matrix">__DATA__</script>
 <script>
 const rows=JSON.parse(document.querySelector('#matrix').textContent);
-const names={all:'全部',xingce:'行测',shenlun:'申论',kr:'韩语',corp:'公司金融',inv:'投资学'};
+const names={all:'全部',xingce:'行测',shenlun:'申论',kr:'韩语',corp:'公司金融',inv:'投资学',metrics:'计量经济学',dsa:'数据结构与算法',research:'研究设计与学术写作',games:'博弈论',cognition:'认知心理学'};
 const nav=document.querySelector('nav'),main=document.querySelector('main'),query=document.querySelector('#query');
 let subject='all';
 function add(parent,tag,text){const el=document.createElement(tag);if(text!=null)el.textContent=text;parent.append(el);return el}

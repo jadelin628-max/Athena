@@ -687,6 +687,80 @@
     renderApp();
   }
 
+  // 按严格前置边聚合章节。只读取当前科目，未学与未达标分开处理。
+  function courseLinks(cards, edges) {
+    const byId = new Map(cards.filter(f=>!f.archived).map(f=>[f.id,f]));
+    const pairs = new Map();
+    for (const [id,f] of byId) {
+      for (const base of prereqOf(id,edges)) {
+        const parent = byId.get(base);
+        if (!parent || parent.cat===f.cat) continue;
+        const key = JSON.stringify([parent.cat,f.cat]);
+        if (!pairs.has(key)) pairs.set(key,{from:parent.cat,to:f.cat,links:[]});
+        pairs.get(key).links.push([parent,f]);
+      }
+    }
+    return [...pairs.values()].sort((a,b)=>b.links.length-a.links.length);
+  }
+  function chapterBridges(cat, sub, compact=false) {
+    const pairs = courseLinks(DATA,REL).filter(p=>!cat || cat==='all' || p.from===cat || p.to===cat);
+    if (!pairs.length) return null;
+    const pending = sub && new Set(sub.queue);
+    const now = Date.now();
+    const trouble = id => {
+      if (pending) return pending.has(id) && sub.cards[id]?.fails>0;
+      const c = card(id);
+      return c?.state==='review' && c.due<=now;
+    };
+    const needs = new Map();
+    for (const p of pairs) for (const [a,b] of p.links) if (trouble(a.id)) {
+      if (!needs.has(a.id)) needs.set(a.id,{a,next:new Set()});
+      needs.get(a.id).next.add(b.id);
+    }
+    const top = [...needs.values()].sort((a,b)=>b.next.size-a.next.size)[0];
+    const box = el('section','bridge-card');
+    if (top) {
+      const jump = el('button','bridge-jump');
+      jump.append(el('small','',sub?'需巩固的前置':'已到期的前置'),el('strong','',netLabelText(top.a.title)),el('span','','跨章支撑 '+top.next.size+' 张 ↗'));
+      jump.onclick=()=>openStudyMap(top.a.id,'after');
+      box.appendChild(jump);
+    }
+    if (compact) return top ? box : null;
+    const all = el('details','bridge-list');
+    all.appendChild(el('summary','','章节依赖 · '+pairs.length+' 组'));
+    let limit=6;
+    const rows=el('div');
+    const more=el('button','net-btn','查看更多');
+    function draw() {
+      rows.replaceChildren();
+      more.hidden = limit>=pairs.length;
+      for (const {from,to,links} of pairs.slice(0,limit)) {
+        const row = el('details','bridge-pair');
+        const heading=el('summary');
+        heading.append(el('span','',CATS[from]||from),el('b','','→'),el('span','',CATS[to]||to),el('small','',links.length+' 条'));
+        const fill=el('i');
+        fill.style.width=100*links.length/pairs[0].links.length+'%';
+        heading.appendChild(fill);
+        row.appendChild(heading);
+        row.ontoggle=()=>{
+          if (!row.open || row.children.length>1) return;
+          for (const [a,b] of links) {
+            const btn=el('button','bridge-link',netLabelText(a.title)+' → '+netLabelText(b.title));
+            btn.onclick=()=>openStudyMap(b.id,'before');
+            row.appendChild(btn);
+          }
+        };
+        rows.appendChild(row);
+      }
+    }
+    more.onclick=()=>{limit+=6;draw();};
+    all.ontoggle=()=>{if(all.open && !rows.children.length)draw();};
+    all.append(rows,more);
+    box.appendChild(all);
+    return box;
+  }
+
+
   function netExplorer(nodes) {
     const root = el('div','atlas-tools');
     const search = el('div','atlas-search');
@@ -1652,6 +1726,8 @@
     bar.appendChild(stat);
     wrap.appendChild(bar);
     wrap.appendChild(filters);
+    const bridges = !netLens && chapterBridges(netCat,netSession);
+    if (bridges) wrap.appendChild(bridges);
     if (netSession) {
       const origin = netLens?.id || netSession.queue[0];
       if (origin) wrap.appendChild(studyRouteBox(origin));

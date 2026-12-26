@@ -1,4 +1,4 @@
-# 五科课程覆盖矩阵
+# 课程覆盖矩阵
 
 按教学主题对齐，表中卡号用于定位内容源。教材编号按下方指定版本，考试类按大纲能力与教材模块归并，未指定章号的条目属于专题映射。每行列出一组可核查的卡片及下一项需验证的能力，不能据此推定整章已学完。
 
@@ -89,3 +89,68 @@
 | pe | 第 24、26–28 章·绩效与政策 | pe02 ivx036 ivx037 ivx038 ivx048 ivx051 iv5a iv5b | 因子预算 |
 
 教材第 19 章财报分析与财报科有交叉，需核对跨科先修，暂不按投资学独立覆盖计入。
+
+## 计量经济学 · metrics
+
+[The Effect](https://www.theeffectbook.net/)
+
+| 章节 | 能力单元 | 卡片锚点 | 后续深化 |
+|---|---|---|---|
+| unit1 | 因果问题与识别 | metrics01 metrics02 metrics03 metrics04 | 未观测混杂 |
+| unit2 | 回归与误差结构 | metrics05 metrics06 metrics07 metrics08 | 定义误差 |
+| unit3 | 面板与政策评估 | metrics09 metrics10 metrics11 metrics12 | 动态面板 |
+| unit4 | 工具变量 | metrics13 metrics14 metrics15 metrics16 | 多工具检验 |
+| unit5 | 断点与局部比较 | metrics17 metrics18 metrics19 metrics20 | 离散门槛 |
+| unit6 | 稳健性与推广 | metrics21 metrics22 metrics23 metrics24 | 结构估计 |
+
+## 数据结构与算法 · dsa
+
+[Open Data Structures](https://opendatastructures.org/)
+
+| 章节 | 能力单元 | 卡片锚点 | 后续深化 |
+|---|---|---|---|
+| unit1 | 成本模型与线性结构 | dsa01 dsa02 dsa03 dsa04 | 缓存模型 |
+| unit2 | 查找与散列 | dsa05 dsa06 dsa07 dsa08 | 布隆过滤器 |
+| unit3 | 有序树与优先队列 | dsa09 dsa10 dsa11 dsa12 | 红黑树 |
+| unit4 | 排序与分治 | dsa13 dsa14 dsa15 dsa16 | 外部排序 |
+| unit5 | 图搜索与优化 | dsa17 dsa18 dsa19 dsa20 | 最大流 |
+| unit6 | 动态规划与证明 | dsa21 dsa22 dsa23 dsa24 | 近似算法 |
+
+## 研究设计与学术写作 · research
+
+[Harvard College Writing Center](https://writingcenter.fas.harvard.edu/anatomy-body-paragraph)、[Center for Open Science](https://www.cos.io/initiatives/prereg)
+
+| 章节 | 能力单元 | 卡片锚点 | 后续深化 |
+|---|---|---|---|
+| unit1 | 问题与理论 | research01 research02 research03 research04 | 理论建模 |
+| unit2 | 文献与证据 | research05 research06 research07 research08 | 系统综述 |
+| unit3 | 设计与测量 | research09 research10 research11 research12 | 偏差评估 |
+| unit4 | 分析计划 | research13 research14 research15 research16 | 贝叶斯分析 |
+| unit5 | 论文论证 | research17 research18 research19 research20 | 图表报告 |
+| unit6 | 复现与开放研究 | research21 research22 research23 research24 | 复现审查 |
+
+## 博弈论 · games
+
+[MIT 14.12](https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2025/)
+
+| 章节 | 能力单元 | 卡片锚点 | 后续深化 |
+|---|---|---|---|
+| unit1 | 策略与均衡 | games01 games02 games03 games04 | 均衡存在性 |
+| unit2 | 混合与零和 | games05 games06 games07 games08 | 演化稳定性 |
+| unit3 | 动态博弈 | games09 games10 games11 games12 | 谈判解 |
+| unit4 | 重复与合作 | games13 games14 games15 games16 | 民间定理 |
+| unit5 | 不完全信息 | games17 games18 games19 games20 | 完美贝叶斯均衡 |
+| unit6 | 机制与拍卖 | games21 games22 games23 games24 | 最优拍卖 |
+
+## 认知心理学 · cognition
+
+[OpenStax Psychology 2e](https://openstax.org/books/psychology-2e/pages/8-1-how-memory-functions)
+
+| 章节 | 能力单元 | 卡片锚点 | 后续深化 |
+|---|---|---|---|
+| unit1 | 实验与测量 | cognition01 cognition02 cognition03 cognition04 | 扩散模型 |
+| unit2 | 知觉与注意 | cognition05 cognition06 cognition07 cognition08 | 注意瞬脱 |
+| unit3 | 工作记忆 | cognition09 cognition10 cognition11 cognition12 | 执行控制 |
+| unit4 | 长期记忆与学习 | cognition13 cognition14 cognition15 cognition16 | 记忆巩固 |
+| unit5 | 概念与推理 | cognition17 cognition18 cognition19 cognition20 | 启发式判断 |
+| unit6 | 元认知与调节 | cognition21 cognition22 cognition23 cognition24 | 元认知效率 |

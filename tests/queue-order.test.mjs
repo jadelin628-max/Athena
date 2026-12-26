@@ -183,5 +183,5 @@ test('接线：三处队列编排都读 queueOrder，设置页有对应选项', 
   assert.match(src, /queueSortFront\(front, stateOfCard/);
   assert.match(src, /function scheduleStepRefresh\(now\)/);
   assert.match(src, /scheduleStepRefresh\(now\);/);
-  assert.match(src, /if \(currentView === 'learn' && !document\.querySelector\('\.map-modal'\)\) renderApp\(\);/);
+  assert.match(src, /if \(currentView === 'learn' && !document\.querySelector\('\.map-modal,\.knowledge-card-view\.rating-open'\)\) renderApp\(\);/);
 });

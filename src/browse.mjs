@@ -765,7 +765,7 @@
       stepTimer = null;
       // 录入弹窗/其它浮层打开时不要抢渲染（弹窗挂在 body 上，虽然不会被冲掉，但打断输入很讨厌）；
       // 关掉弹窗后的下一次渲染会重新排队列并重设定时器。
-      if (currentView === 'learn' && !document.querySelector('.map-modal')) renderApp();
+      if (currentView === 'learn' && !document.querySelector('.map-modal,.knowledge-card-view.rating-open')) renderApp();
     }, wait);
   }
   function renderLearn() {
@@ -839,7 +839,7 @@
       return;
     }
     if (pos === frontier) {
-      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'));
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'), Date.now(),activeIdsForUI);
       if (tail[0] !== deck[pos]) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
@@ -1502,6 +1502,7 @@
     };
     applyRating(id, r);
     lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
+    if (wasNew) saveFirstOutcome(lastRatingUndo.revlog);
     if (wasNew) card(id).firstLearn = todayStr(); // 标记「新进入复习规划」的日期——今日新学标签依据（复习中重学不会刷新此标记）
     const afterM = mastery(id).pct;
     lastMasteryDelta = afterM - beforeM;

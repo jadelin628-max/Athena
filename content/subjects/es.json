@@ -653,6 +653,13 @@
       "title": "地区人称与动词配合",
       "front": "为什么一段面向多人的正式通知不宜混用 vosotros 和 ustedes 的变位？",
       "back": "vosotros 通常搭配第二人称复数，ustedes 搭配第三人称复数。先确定目标地区和语域，再统一动词及代词。"
+    },
+    {
+      "id": "esb2x01",
+      "title": "让步从句中的已知信息",
+      "front": "aunque 后使用虚拟式是否一定表示事实不确定？",
+      "back": "直陈式可将让步内容作为新事实断言。虚拟式也可把已知信息当作对结论无影响的背景。\nAunque sea caro, lo compraré. 即使贵也会买，说话人可能已经知道价格。",
+      "cat": "sent"
     }
   ],
   "META": {
@@ -1019,6 +1026,10 @@
     "esv706": [
       3,
       "地区人称与动词配合"
+    ],
+    "esb2x01": [
+      3,
+      "让步从句中的已知信息"
     ]
   },
   "HELP": [
@@ -1596,6 +1607,13 @@
         "tag": "延伸",
         "src": "manual:延伸·地区人称与动词配合"
       }
+    ],
+    "esb2x01": [
+      {
+        "to": "es6x",
+        "tag": "应用",
+        "src": "manual:应用·让步与动词时态"
+      }
     ]
   },
   "PITFALL": {
@@ -1861,6 +1879,32 @@
       "assessment": [
         "把 vosotros podéis 换成 ustedes 形式。",
         "ustedes pueden，改第三人称复数。"
+      ]
+    },
+    "esb2x01": {
+      "ask": "明确报告正在下雨仍出门怎么说？",
+      "check": "Aunque está lloviendo, salgo.",
+      "steps": [
+        [
+          "依据",
+          "直陈式可将让步内容作为新事实断言。虚拟式也可把已知信息当作对结论无影响的背景。"
+        ],
+        [
+          "判断",
+          "Aunque sea caro, lo compraré. 即使贵也会买，说话人可能已经知道价格。"
+        ],
+        [
+          "检验",
+          "明确报告正在下雨仍出门怎么说？Aunque está lloviendo, salgo."
+        ]
+      ],
+      "transfer": [
+        "明确报告正在下雨仍出门怎么说？",
+        "Aunque está lloviendo, salgo."
+      ],
+      "assessment": [
+        "尚不确定明天是否下雨仍打算去呢？",
+        "Aunque llueva mañana, iré."
       ]
     }
   }

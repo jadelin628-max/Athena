@@ -9,7 +9,7 @@ const read = path => fs.readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const browse = read('src/browse.mjs');
 const ctx = vm.createContext({isPrereqTag});
 vm.runInContext(browse.slice(browse.indexOf('// ===== BEGIN TESTABLE prereq'),browse.indexOf('// ===== END TESTABLE prereq'))+
-  read('src/unified.mjs')+'\nthis.domains=studyDomains;',ctx);
+  read('src/outcomes.mjs')+read('src/unified.mjs')+'\nthis.domains=studyDomains;',ctx);
 const subjects=JSON.parse(read('content/manifest.json')).subjects;
 test('每科唯一归类，所有目标都能启动',()=>{
   assert.deepEqual(Object.values(ctx.domains).flat().sort(),subjects.slice().sort());
@@ -19,7 +19,7 @@ test('每科唯一归类，所有目标都能启动',()=>{
   assert.equal(ctx.chooseCourse(['mon','macro','inv'],[{sid:'inv',due:3}],'mon'),'inv');
 });
 test('固定重点卡扰动，比较各科前置次序及卡片守恒',()=>{
-  let base=0,after=0,total=0;
+  let base=0,after=0,total=0,prior=0,current=0,count=0;
   for(const sid of subjects){
     const {DATA,REL}=JSON.parse(read('content/subjects/'+sid+'.json'));
     const all=DATA.filter(f=>!f.archived).map(f=>f.id);
@@ -31,12 +31,21 @@ test('固定重点卡扰动，比较各科前置次序及卡片守恒',()=>{
     }
     for(let k=0;k<5;k++){
       const baseline=mergeQueues(batch.filter((_,i)=>i%5===k),batch);
-      const result=ctx.unifiedOrder(baseline,REL,()=>'new',{},'review');
+      const result=ctx.unifiedOrder(baseline,REL,()=>'new',{},'review',1,batch.filter((_,i)=>i%5===k));
+      const previous=ctx.unifiedOrder(batch,REL,()=>'new',{},'review');
+      const targets=new Set(batch.filter((_,i)=>i%5===k));
+      const positions=seq=>seq.reduce((n,id,i)=>n+(targets.has(id)?i+1:0),0);
+      prior+=positions(previous);
+      const resumed=ctx.unifiedOrder(batch,REL,()=>'new',{},'review',1,[...targets]);
+      assert.equal(inversions(resumed),0);
+      current+=positions(resumed);
+      count+=targets.size;
       assert.deepEqual([...result].sort(),all.slice().sort());
       base+=inversions(baseline);after+=inversions(result);total+=edges.length;
     }
   }
-  console.log({total,base,after});
+  console.log({total,base,after,count,previousMean:prior/count,currentMean:current/count});
+  assert.ok(current<prior);
   assert.ok(after<base);
   assert.equal(after,0);
 });
@@ -49,4 +58,38 @@ test('到期、首次、隔卡回忆、孤卡和环路',()=>{
   assert.deepEqual(sorted(['x'],0),['x']);
   for(const order of ['review','new']) assert.deepEqual([...ctx.unifiedOrder(['r','s','t'],{},id=>({r:'review',s:'learning',t:'relearning'})[id],{},order)],['s','t','r']);
   assert.equal(new Set(sorted(['a','b'],0)).size,2);
+});
+
+test('复习窗口边界、重复评分、撤回、自测、未标记与删卡',()=>{
+  const day=86400000;
+  const event=(cid,d,r=3,k='k')=>({cid,t:100+d*day,r,k,st:d===0?0:2});
+  const log={revlogs:[event('a',0),event('a',1,1),event('a',1.1),event('a',7),event('b',0),event('b',1,1,'q'),event('b',2),event('b',9),event('c',0),event('c',1),event('d',0)].reverse()};
+  const marks={a:{read:true,t:100,r:3,seconds:15},b:{read:false,t:100,r:3}};
+  const report=()=>ctx.outcomeRows(log,marks,10*day,new Set(['a','b','c']));
+  assert.deepEqual(Array.from(report()[0].windows[0]),[0,1,1]);
+  assert.deepEqual(Array.from(report()[0].windows[1]),[1,1,1]);
+  assert.deepEqual(Array.from(report()[1].windows[0]),[0,0,1]);
+  assert.equal(report()[1].windows[1][1],0);
+  assert.equal(report()[2].first,1);
+  log.revlogUndos={[(100+day)+'|a|1']:1};
+  assert.equal(report()[0].windows[0][0],1);
+  log.revlogUndos['100|a|3']=1;
+  assert.equal(report()[0].first,0);
+});
+test('计划分钟守恒，优先级、临期和到期复习',()=>{
+  const ids=['a','b','c'];
+  const b={minutes:61,courses:{a:{weight:2},b:{weight:2,date:'2027-03-01'}}};
+  const targets=ctx.dailyTargets(ids,b,'2027-03-01');
+  assert.equal(Object.values(targets).reduce((a,b)=>a+b),61);
+  assert.ok(targets.b>targets.a&&targets.a>targets.c);
+  assert.equal(ctx.chooseCourse(ids,[{sid:'c',due:1}],'a',b,'2027-03-01'),'c');
+  assert.equal(ctx.chooseCourse(ids,[{sid:'b',min:60}],'a',b,'2027-03-01'),'c');
+  assert.equal(ctx.dailyTargets(ids,{...b,minutes:3},'2027-04-01').b,1);
+});
+test('重点卡向前追溯严格依赖，不新增批外卡，不跨过已读节点',()=>{
+  const links={target:[{tag:'前置',to:'x'},{tag:'对比',to:'other'}],x:[{tag:'前置',to:'base'}],base:[{tag:'前置',to:'outside'}]};
+  const order=read=>[...ctx.unifiedOrder(['other','target','x','base'],links,()=>'new',read,'review',20,['target'])];
+  assert.equal(order({})[0],'base');
+  assert.equal(order({x:{gap:0,at:10}})[0],'target');
+  assert.ok(!order({}).includes('outside'));
 });

@@ -38,6 +38,7 @@ export const ORDER = [
   'settings.mjs',
   'stats.mjs',
   'map.mjs',
+  'outcomes.mjs',
   'unified.mjs',
   'home.mjs',
   'sync.mjs',

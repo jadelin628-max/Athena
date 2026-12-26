@@ -369,7 +369,7 @@
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, null), studyWeek(DB.log));
-    box.append(dashboard, ov, studyOutlook(null), chapterPulse(null));
+    box.append(dashboard, ov, outcomePanel(), studyOutlook(null), chapterPulse(null));
     const bridges = chapterBridges(null,null);
     if (bridges) box.appendChild(bridges);
 

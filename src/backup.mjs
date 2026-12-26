@@ -7,13 +7,13 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
   'formula_app_subject', 'ms3_formula_theme', 'athena_global_prefs_v1', 'athena_appearance_v1',
   'athena_act_v1', 'athena_habit_groups_v1', 'athena_habit_state_v1', 'athena_act_cfg_v1',
   'athena_focus_v1', 'athena_focus_reminder_ui_v1', 'athena_mile_v1',
-  'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
+  'athena_budget_v1', 'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
   'athena_wrong_cause_v1', 'athena_view_state_v1', 'athena_pilot_signals_v1'
 ];
 
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
-  return ['athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
+  return ['athena_outcomes_v1_' + sid, 'athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
     'athena_quiz_session_v1:' + sid + ':cards', 'athena_quiz_session_v1:' + sid + ':wrong'];
 }
 function deviceBackupKeys(subjectIds) {
@@ -40,6 +40,8 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_courses_v1' && Array.isArray(value) && value.every(id=>subjectIds.includes(id))) return JSON.stringify(value);
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
+  if (key==='athena_budget_v1' && (!Number.isInteger(value.minutes)||value.minutes<1||value.minutes>1440||!backupObject(value.courses)||Object.values(value.courses).some(c=>![1,2,3].includes(c?.weight)||typeof c.date!=='string'))) throw new Error('计划预算格式不正确');
+  if (key.startsWith('athena_outcomes_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.t)||![1,2,3,4].includes(v.r)||typeof v.read!=='boolean'||!(v.seconds===null||Number.isFinite(v.seconds)))) throw new Error('回忆分组格式不正确');
   if (key.startsWith('athena_read_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.at)||!Number.isInteger(v?.gap)||v.gap<0)) throw new Error('研读记录格式不正确');
   if (backupDbKey(key)) {
     if (!backupObject(value.cards) || (value.schemaVersion != null && value.schemaVersion !== 1)) throw new Error('学习库格式或版本不受支持');

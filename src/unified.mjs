@@ -30,7 +30,7 @@
   }
 
   // Work only with the remaining session. A read counts as exposure, never as a rating.
-  function unifiedOrder(ids, rel, state, read, order, now = Date.now()) {
+  function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];
     for (const id of ids) {
       const phase=state(id);
@@ -39,7 +39,18 @@
       else (read[id].gap>=2 || now-read[id].at>=90000 ? ready : waiting).push(id);
     }
     const byTime=(a,b)=>read[a].at-read[b].at;
-    const learn=ready.sort(byTime).concat(prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
+    // Promote only strict ancestors already in the fresh pool. Stop at a prior exposure.
+    const pool=new Set(fresh);
+    const required=new Set();
+    const stack=priority.filter(id=>pool.has(id));
+    while(stack.length) {
+      const id=stack.pop();
+      if(required.has(id)) continue;
+      required.add(id);
+      for(const p of prereqOf(id,rel)) if(pool.has(p)) stack.push(p);
+    }
+    const ranked=fresh.sort((a,b)=>Number(required.has(b))-Number(required.has(a)));
+    const learn=ready.sort(byTime).concat(prereqOrder(ranked,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
     return steps.concat(order==='new'?learn.concat(review):review.concat(learn));
   }
   function introduceCard(id,wrap) {
@@ -53,7 +64,7 @@
       const details=el('details','study-guide');
       details.append(el('summary','','推演与迁移'));
       for (const [title,body] of guide.steps||[]) {
-        if (!guide.transfer || !body.includes(guide.transfer[0])) details.append(texEl('p','',title+' · '+body));
+        if (!current.back.includes(body) && (!guide.transfer || !body.includes(guide.transfer[0]))) details.append(texEl('p','',title+' · '+body));
       }
       if (guide.transfer) {
         const task=el('details');
@@ -108,19 +119,96 @@
     const ids=localStudy(planKey,[]);
     return Array.isArray(ids)?[...new Set(ids.filter(id=>subjectList()[id]))]:[];
   }
-  function chooseCourse(ids, rows, after) {
+  const budgetKey='athena_budget_v1';
+  function courseBudget() {
+    const b=localStudy(budgetKey,{});
+    return {minutes:Number.isInteger(b.minutes)&&b.minutes>0&&b.minutes<=1440?b.minutes:60,
+      courses:b.courses && typeof b.courses==='object'?b.courses:{}};
+  }
+  function dailyTargets(ids, budget, day) {
+    const weights=ids.map(id=>{
+      const c=budget.courses[id]||{};
+      const days=(Date.parse(c.date)-Date.parse(day))/86400000;
+      const urgency=days>=0 && days<=30 ? 1+(30-days)/30 : 1;
+      return ([1,2,3].includes(c.weight)?c.weight:1)*urgency;
+    });
+    const total=weights.reduce((sum,w)=>sum+w,0);
+    const exact=weights.map(w=>budget.minutes*w/total);
+    const parts=exact.map(Math.floor);
+    const order=ids.map((_,i)=>i).sort((i,j)=>(exact[j]-parts[j])-(exact[i]-parts[i]));
+    const extra=budget.minutes-parts.reduce((sum,p)=>sum+p,0);
+    for(const i of order.slice(0,extra)) parts[i]++;
+    return Object.fromEntries(ids.map((id,i)=>[id,parts[i]]));
+  }
+  function planBudgetEditor(selected,rows) {
+    const budget=courseBudget();
+    const box=el('div','course-budget');
+    const label=el('label','','每日分钟');
+    const minutes=el('input');
+    minutes.type='number';minutes.min='1';minutes.max='1440';minutes.value=budget.minutes;
+    label.append(minutes);
+    const grid=el('div','budget-lines');
+    function refresh(){
+      const targets=dailyTargets([...selected],budget,todayStr());
+      for(const output of grid.querySelectorAll('output')) {
+        const id=output.dataset.id;
+        const used=rows.find(r=>r.sid===id)?.min||0;
+        output.textContent=used+' / '+targets[id]+' 分';
+      }
+    }
+    function save(){storeStudy(budgetKey,budget);refresh();}
+    minutes.onchange=()=>{
+      if(minutes.value && minutes.validity.valid) budget.minutes=Number(minutes.value);
+      minutes.value=budget.minutes;save();
+    };
+    box.append(label,contextHelp('help-budget'),grid);
+    function draw(){
+      grid.replaceChildren();
+      for(const id of selected) {
+        const course=subjectList()[id];
+        const config=budget.courses[id]||{weight:1,date:''};
+        const row=el('div','budget-course');
+        const output=el('output');output.dataset.id=id;
+        const weight=el('select');
+        weight.setAttribute('aria-label',course.name+'优先级');
+        for(const [i,name] of ['常规','重点','优先'].entries()) weight.add(new Option(name,i+1));
+        weight.value=config.weight||1;
+        const date=el('input');date.type='date';date.value=config.date||'';
+        date.setAttribute('aria-label',course.name+'目标日');
+        date.onchange=weight.onchange=()=>{
+          budget.courses[id]={weight:Number(weight.value),date:date.value};save();
+        };
+        row.append(el('strong','',course.short),output,weight,date);
+        grid.append(row);
+      }
+      box.hidden=!selected.size;
+      refresh();
+    }
+    return {box,draw};
+  }
+  function chooseCourse(ids,rows,after,budget={minutes:60,courses:{}},day='') {
+    const targets=dailyTargets(ids,budget,day);
     const i=ids.indexOf(after)+1;
     const round=ids.slice(i).concat(ids.slice(0,i)).filter(id=>id!==after);
-    return round.find(id=>rows.some(r=>r.sid===id && r.due>0)) || round[0];
+    function score(id) {
+      const r=rows.find(row=>row.sid===id);
+      const left=targets[id] ? 1-(r?.min||0)/targets[id] : -1;
+      return (r?.due>0?10000:0)+left+targets[id]/1000000;
+    }
+    return round.sort((a,b)=>score(b)-score(a))[0];
   }
+
+
   function studyPlanner(rows) {
     const box=el('details','today-subjects plan-box');
     const summary=el('summary');
     const selected=new Set(planSubjects());
+    const editor=planBudgetEditor(selected,rows);
     const presets=el('div','plan-tags');
     const grid=el('div','plan-grid');
     const start=el('button','btn primary plan-start','开始计划');
     const refresh=()=>{
+      editor.draw();
       summary.textContent='跨科学习计划'+(selected.size?' · '+selected.size+' 科':'');
       start.disabled=selected.size<2;
       for(const b of grid.children) b.setAttribute('aria-pressed',String(selected.has(b.dataset.sid)));
@@ -141,7 +229,7 @@
     start.onclick=()=>{
       if (!storeStudy(planKey,[...selected])) return;
       sessionStorage.setItem(planKey,'on');
-      homeOpenSubject(chooseCourse([...selected],rows),'learn');
+      homeOpenSubject(chooseCourse([...selected],rows,null,courseBudget(),todayStr()),'learn');
     };
     const option=el('label','plan-rotate');
     const rotate=el('input');
@@ -149,18 +237,18 @@
     rotate.checked=localStudy('athena_rotate_v1',false)===true;
     rotate.onchange=()=>storeStudy('athena_rotate_v1',rotate.checked);
     option.append(rotate,document.createTextNode('每次评分后轮换学科'));
-    refresh();box.append(summary,presets,grid,option,start,contextHelp('help-path'));return box;
+    refresh();box.append(summary,presets,grid,editor.box,option,start,contextHelp('help-path'));return box;
   }
   function plannedNext() {
     if(!pendingAdvance || !localStudy('athena_rotate_v1',false) || sessionStorage.getItem(planKey)!=='on') return null;
     const ids=planSubjects();
     if(ids.length<2 || !ids.includes(currentSubjectId)) return null;
-    return chooseCourse(ids,homeSubjectRows(),currentSubjectId);
+    return chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
   }
   function showPlanBar(app) {
     const ids=planSubjects();
     if(ids.length<2 || !ids.includes(currentSubjectId) || sessionStorage.getItem(planKey)!=='on') return;
-    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId);
+    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
     const bar=el('div','plan-bar');
     const jump=el('button','btn small','下一科 · '+subjectList()[next].short+' →');
     jump.onclick=()=>homeOpenSubject(next,'learn');

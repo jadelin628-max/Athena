@@ -463,8 +463,15 @@ async function main() {
       + "localStorage.setItem('athena_construct_v1',JSON.stringify(s));return true;}catch(e){return false;}})()"
     );
     const reload = async () => {
+      await cdp.evalExpr('window.__previousPilotPage=true');
       await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
-      await sleep(900);
+      for(let i=0;i<100;i++) {
+        await sleep(100);
+        try {
+          if(await cdp.evalExpr(`!window.__previousPilotPage && document.readyState==='complete' && !!document.querySelector('.nav-btn.module-tab[data-arg="cards"]')`)) return;
+        } catch { /* execution context replaced on navigation */ }
+      }
+      throw new Error('重新加载后未出现学习入口');
     };
 
     // 8.1 学习页：数据与操作分栏，操作全部线稿图标

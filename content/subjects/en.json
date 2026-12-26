@@ -1009,6 +1009,13 @@
       "front": "如何用两句话解释贴现率上升的影响？",
       "back": "Holding expected cash flows constant, a higher discount rate reduces their present value.\nCash flows further in the future are more sensitive because the discount factor compounds over time.",
       "cat": "grammar"
+    },
+    {
+      "id": "enb2x01",
+      "title": "收益率与债券价格的英文表述",
+      "front": "如何用英语解释利率变化对固定息票债券价格的影响？",
+      "back": "Holding cash flows fixed, a higher yield reduces the present value of future payments. 先限定现金流不变，再说明折现关系。\nA rise of 50 basis points means an increase of half a percentage point. 基点表达绝对利差。",
+      "cat": "grammar"
     }
   ],
   "META": {
@@ -1515,6 +1522,10 @@
     "enb02": [
       3,
       "用英语解释估值敏感性"
+    ],
+    "enb2x01": [
+      3,
+      "收益率与债券价格的英文表述"
     ]
   },
   "REL": {
@@ -3000,6 +3011,13 @@
         "to": "eg01",
         "tag": "应用"
       }
+    ],
+    "enb2x01": [
+      {
+        "to": "enb02",
+        "tag": "应用",
+        "src": "manual:应用·用英语解释估值敏感性"
+      }
     ]
   },
   "PITFALL": {
@@ -3216,6 +3234,32 @@
       "assessment": [
         "用英语解释为什么降息不必然提高股价。",
         "A rate cut may lower discount rates, but it can also signal weaker future earnings."
+      ]
+    },
+    "enb2x01": {
+      "ask": "如何说收益率从 3% 升至 4%？",
+      "check": "The yield rose by 100 basis points.",
+      "steps": [
+        [
+          "依据",
+          "Holding cash flows fixed, a higher yield reduces the present value of future payments. 先限定现金流不变，再说明折现关系。"
+        ],
+        [
+          "判断",
+          "A rise of 50 basis points means an increase of half a percentage point. 基点表达绝对利差。"
+        ],
+        [
+          "检验",
+          "如何说收益率从 3% 升至 4%？The yield rose by 100 basis points."
+        ]
+      ],
+      "transfer": [
+        "如何说收益率从 3% 升至 4%？",
+        "The yield rose by 100 basis points."
+      ],
+      "assessment": [
+        "如何表达久期只是近似？",
+        "Duration gives a first-order estimate of the price change."
       ]
     }
   }

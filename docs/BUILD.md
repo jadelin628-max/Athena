@@ -84,3 +84,7 @@
 - **新增题库文件**：`src/bank.mjs` 的 `BANK_SUBJECT_ORDER` + `sw.js` 的 `APP_ASSETS`（题库首屏不加载，进题库视图时按需动态注入）。
 
 建构路径变更时运行 npm run check:construct，在隔离的浏览器配置下验证移动视口中的样例、补全、辨别和回练。
+
+## 全科回归
+
+`node tools/audit-coverage.mjs` 输出逐章覆盖，支持 `--json` 和 `--html`。另核对 MIT 试卷题号唯一性及署名。用 `node tools/check_experience_ui.mjs --courses-only` 在临时浏览器配置中逐科打开学习页、每库首题与解析，检查异常和页面横溢。

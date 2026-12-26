@@ -653,6 +653,48 @@
       "title": "让步与名词化",
       "front": "如何把 Bien que le prix soit élevé 改写为介词结构？",
       "back": "bien que 后接带变位动词的从句，soit 是 être 的虚拟式。\nmalgré 后改接名词短语，可写 malgré le prix élevé，保留让步关系。"
+    },
+    {
+      "id": "frv701",
+      "cat": "phon",
+      "title": "联诵与词尾辅音",
+      "front": "les amis 和 les héros 为什么读法不同？",
+      "back": "前者限定词与元音开头的名词发生联诵，发出 z 音。héros 的 h 属于嘘音 h，阻断联诵与省音，不能只看书写元音。"
+    },
+    {
+      "id": "frv702",
+      "cat": "noun",
+      "title": "否定与部分冠词",
+      "front": "Je bois du café 否定后为何常改用 de？",
+      "back": "通常写 Je ne bois pas de café，否定未定量的对象。对比中保留指定对象，或在 être 后作表语时，不能机械套用这一替换。"
+    },
+    {
+      "id": "frv703",
+      "cat": "verb",
+      "title": "复合过去时的配合",
+      "front": "les lettres que j’ai écrites 为什么有 es？",
+      "back": "助动词 avoir 前已有直接宾语 que，先行词 lettres 为阴性复数，过去分词与之配合。若先行词是间接宾语则不由此触发。"
+    },
+    {
+      "id": "frv704",
+      "cat": "sent",
+      "title": "礼貌请求与条件式",
+      "front": "Je voudrais 与 Je veux 在服务场景怎样选择？",
+      "back": "前者用条件式缓和直接要求，后者直陈意愿，更依赖语气与关系。明确请求还可用 Pourriez-vous 加不定式。"
+    },
+    {
+      "id": "frv705",
+      "cat": "words",
+      "title": "时长与天气的歧义",
+      "front": "怎样区分 avoir le temps 与 quel temps fait-il？",
+      "back": "前者指有空或有足够时间，后者询问天气。结合动词和句子功能识别，不逐词固定翻译 temps。"
+    },
+    {
+      "id": "frv706",
+      "cat": "culture",
+      "title": "称谓转换的协商",
+      "front": "正式合作中对方直呼名字是否意味着可以立即改用 tu？",
+      "back": "名字与人称选择不完全等价。关系不明时可保留 vous，或询问 On peut se tutoyer ? 待双方同意后切换。"
     }
   ],
   "META": {
@@ -1019,6 +1061,30 @@
     "fr6x": [
       3,
       "让步与名词化"
+    ],
+    "frv701": [
+      3,
+      "联诵与词尾辅音"
+    ],
+    "frv702": [
+      3,
+      "否定与部分冠词"
+    ],
+    "frv703": [
+      3,
+      "复合过去时的配合"
+    ],
+    "frv704": [
+      3,
+      "礼貌请求与条件式"
+    ],
+    "frv705": [
+      3,
+      "时长与天气的歧义"
+    ],
+    "frv706": [
+      3,
+      "称谓转换的协商"
     ]
   },
   "HELP": [
@@ -1143,6 +1209,11 @@
       {
         "to": "mj37",
         "tag": "前置"
+      },
+      {
+        "to": "frv703",
+        "tag": "延伸",
+        "src": "manual:延伸·复合过去时的配合"
       }
     ],
     "mj39": [
@@ -1185,6 +1256,11 @@
       {
         "to": "mj17",
         "tag": "对比"
+      },
+      {
+        "to": "frv702",
+        "tag": "延伸",
+        "src": "manual:延伸·否定与部分冠词"
       }
     ],
     "mj23": [
@@ -1429,6 +1505,11 @@
       {
         "to": "mj81",
         "tag": "应用"
+      },
+      {
+        "to": "frv704",
+        "tag": "延伸",
+        "src": "manual:延伸·礼貌请求与条件式"
       }
     ],
     "mj50": [
@@ -1543,6 +1624,11 @@
       {
         "to": "mj25",
         "tag": "应用"
+      },
+      {
+        "to": "frv706",
+        "tag": "延伸",
+        "src": "manual:延伸·称谓转换的协商"
       }
     ],
     "mj83": [
@@ -1573,6 +1659,11 @@
       {
         "to": "mj59",
         "tag": "应用"
+      },
+      {
+        "to": "frv705",
+        "tag": "延伸",
+        "src": "manual:延伸·时长与天气的歧义"
       }
     ],
     "mj69": [
@@ -1630,6 +1721,13 @@
         "to": "fr5a",
         "tag": "前置",
         "src": "manual:前置·法语让步与转折的句法选择"
+      }
+    ],
+    "mj01": [
+      {
+        "to": "frv701",
+        "tag": "延伸",
+        "src": "manual:延伸·联诵与词尾辅音"
       }
     ]
   },
@@ -1743,6 +1841,42 @@
       "transfer": [
         "若要保留完整的主谓结构呢？",
         "沿用 bien que le prix soit élevé，不把名词短语直接接在 bien que 后。"
+      ]
+    },
+    "frv701": {
+      "transfer": [
+        "les amis 和 les héros 都联诵吗",
+        "前者联诵，后者以嘘音 h 开头，阻断联诵。"
+      ]
+    },
+    "frv702": {
+      "transfer": [
+        "把 Je bois du lait 改为普通否定",
+        "Je ne bois pas de lait."
+      ]
+    },
+    "frv703": {
+      "transfer": [
+        "把她们到了译为复合过去时",
+        "Elles sont arrivées. 用 être 并与主语配合。"
+      ]
+    },
+    "frv704": {
+      "transfer": [
+        "用条件式礼貌请求帮助",
+        "Pourriez-vous m’aider ?"
+      ]
+    },
+    "frv705": {
+      "transfer": [
+        "如何区分两小时和天气好",
+        "deux heures 表时长，il fait beau 表天气。"
+      ]
+    },
+    "frv706": {
+      "transfer": [
+        "怎样询问能否互称 tu",
+        "On peut se tutoyer ? 先等对方同意。"
       ]
     }
   }

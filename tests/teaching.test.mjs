@@ -48,8 +48,6 @@ test('全库教学条目定位有效卡，迁移问题和反馈独立于原文',
       assert.notEqual(t.reason,c.back);
       assert.equal(t.choices,null);
     }
-    if(['metrics','research','games','dsa','cognition'].includes(sid)) {
-      for(const cat of s.ORDER) assert.ok(s.DATA.some(c=>c.cat===cat&&all[c.id]?.transfer),sid+cat);
-    }
+    for(const cat of Object.keys(s.CATS)) assert.ok(s.DATA.some(c=>!c.archived&&c.cat===cat&&all[c.id]?.transfer),sid+cat);
   }
 });

@@ -960,6 +960,41 @@
       "title": "反事实条件的省略倒装",
       "front": "Had I known earlier, I would be there now. 两个时间怎样衔接？",
       "back": "Had I known 还原为 If I had known，设想过去已获知信息。\nwould be 与 now 指向现在的假想状态，主句无需机械改成完成式。"
+    },
+    {
+      "id": "env701",
+      "cat": "grammar",
+      "title": "补足语与状语",
+      "front": "She left the door open 中 open 为什么不是方式状语？",
+      "back": "open 描写宾语 the door 所处的状态，形成宾语与补足语的述谓关系。若改为 quietly，则修饰离开的方式，句法角色随之改变。"
+    },
+    {
+      "id": "env702",
+      "cat": "phrase",
+      "title": "介词后的非谓语",
+      "front": "如何判断 look forward to 后应接什么形式？",
+      "back": "这里的 to 是介词，可接名词或动名词。用名词替换检验后可写 look forward to hearing from you，不按不定式处理。"
+    },
+    {
+      "id": "env703",
+      "cat": "sentence",
+      "title": "描述趋势的数量基准",
+      "front": "rose by 和 rose to 在图表写作中如何分工？",
+      "back": "by 引出变化量，to 引出终点。由 30 上升至 45 可表述为 rose by 15 to 45，另报相对增幅时为 50%。"
+    },
+    {
+      "id": "env704",
+      "cat": "template",
+      "title": "请求信的语气与行动",
+      "front": "怎样把笼统的求助改成可执行的英文请求？",
+      "back": "交代用途，明确需要的材料与时间，再留出对方回应余地。Could you confirm the venue by Friday? 指定了动作、对象和期限。"
+    },
+    {
+      "id": "env705",
+      "cat": "skill",
+      "title": "阅读推断的量词陷阱",
+      "front": "原文说 some studies suggest 时，选项说 research proves 有何问题？",
+      "back": "前者限定部分研究且保留不确定性，后者扩大证据范围并强化为证明。核对主语范围与断言强度两处，不能只匹配主题词。"
     }
   ],
   "META": {
@@ -1438,6 +1473,26 @@
     "en6x": [
       3,
       "反事实条件的省略倒装"
+    ],
+    "env701": [
+      3,
+      "补足语与状语"
+    ],
+    "env702": [
+      3,
+      "介词后的非谓语"
+    ],
+    "env703": [
+      3,
+      "描述趋势的数量基准"
+    ],
+    "env704": [
+      3,
+      "请求信的语气与行动"
+    ],
+    "env705": [
+      3,
+      "阅读推断的量词陷阱"
     ]
   },
   "REL": {
@@ -1598,6 +1653,11 @@
         "to": "eg01-q2",
         "tag": "前置",
         "src": "t222-split"
+      },
+      {
+        "to": "env701",
+        "tag": "延伸",
+        "src": "manual:延伸·补足语与状语"
       }
     ],
     "eg03": [
@@ -1828,6 +1888,11 @@
         "to": "eg28",
         "tag": "延伸",
         "src": "t218"
+      },
+      {
+        "to": "env702",
+        "tag": "延伸",
+        "src": "manual:延伸·介词后的非谓语"
       }
     ],
     "eg18": [
@@ -2169,6 +2234,11 @@
         "to": "ez13",
         "tag": "延伸",
         "src": "t218"
+      },
+      {
+        "to": "env703",
+        "tag": "延伸",
+        "src": "manual:延伸·描述趋势的数量基准"
       }
     ],
     "ew06": [
@@ -2369,6 +2439,11 @@
         "to": "ew01",
         "tag": "前置",
         "src": "t218"
+      },
+      {
+        "to": "env704",
+        "tag": "延伸",
+        "src": "manual:延伸·请求信的语气与行动"
       }
     ],
     "ez02": [
@@ -2670,6 +2745,11 @@
         "to": "ek12",
         "tag": "前置",
         "src": "t218"
+      },
+      {
+        "to": "env705",
+        "tag": "延伸",
+        "src": "manual:延伸·阅读推断的量词陷阱"
       }
     ],
     "ek08": [
@@ -2918,6 +2998,36 @@
       "transfer": [
         "若结果也发生在过去怎样改？",
         "可写 I would have been there yesterday，并相应改变时间状语。"
+      ]
+    },
+    "env701": {
+      "transfer": [
+        "She put the keys on the table 中地点能删吗",
+        "该义项的 put 需要地点补足语，删后句子不完整。"
+      ]
+    },
+    "env702": {
+      "transfer": [
+        "look forward to 后接 meet 怎样写",
+        "用 meeting，这里的 to 是介词。"
+      ]
+    },
+    "env703": {
+      "transfer": [
+        "从百分之二十升到百分之三十，涨了多少",
+        "Ten percentage points 或 a fifty percent increase，基准不同。"
+      ]
+    },
+    "env704": {
+      "transfer": [
+        "把 Send it now 改成有期限的礼貌请求",
+        "Could you send it by noon on Friday, please?"
+      ]
+    },
+    "env705": {
+      "transfer": [
+        "Most applicants passed 能推出人人通过吗",
+        "不能，多数不蕴含全部。"
       ]
     }
   }

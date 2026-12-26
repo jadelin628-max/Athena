@@ -5334,6 +5334,126 @@
         "no": "2026 微观部分 九",
         "note": "题面取自真题册 2026 北大光华 431「微观部分真题」第 31 页；答案为按期望效用与确定性等值独立重推。"
       }
+    },
+    {
+      "id": "ec-2007-101",
+      "year": 2007,
+      "no": "1(a)",
+      "type": "producer",
+      "star": 3,
+      "school": "MIT 14.01 Exam 2 2007",
+      "tags": [
+        "ct02"
+      ],
+      "stem": "企业边际成本高于平均可变成本时，后者是否随产量增加而上升？论证。",
+      "answer": "正确。正产量且成本可微时，平均可变成本对产量的导数为两者之差除以产量，故导数为正。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "1(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-102",
+      "year": 2007,
+      "no": "1(b)",
+      "type": "market",
+      "star": 3,
+      "school": "MIT 14.01 Exam 2 2007",
+      "tags": [
+        "el20"
+      ],
+      "stem": "完全竞争下，若长期边际成本恒定，消费者是否承担全部从量税？说明条件。",
+      "answer": "在原题的长期水平供给设定下成立。生产者净价固定在单位成本，税额进入买方价格。若只是单厂边际成本不变，行业还有稀缺投入限制，则需另看供给弹性。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "1(b)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-103",
+      "year": 2007,
+      "no": "1(c)",
+      "type": "market",
+      "star": 3,
+      "school": "MIT 14.01 Exam 2 2007",
+      "tags": [
+        "mk01"
+      ],
+      "stem": "竞争厂商是价格接受者，能否据此判断整个市场的需求完全有弹性？",
+      "answer": "不能。水平的是单个微小厂商面临的需求，市场需求依然可随价格上升而减少。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "1(c)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-104",
+      "year": 2007,
+      "no": "1(d)",
+      "type": "welfare",
+      "star": 3,
+      "school": "MIT 14.01 Exam 2 2007",
+      "tags": [
+        "wf02"
+      ],
+      "stem": "交换经济中，个人是否必然更喜欢效用可能性边界上的任何点，而非内部点？",
+      "answer": "不必然。效率要求无法在不损害他人的前提下继续改进，未规定利益分配。偏向他人的边界点可能给自己更低效用。",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "1(d)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-201",
+      "year": 2007,
+      "no": "1(a)",
+      "type": "information",
+      "tags": [
+        "fl13"
+      ],
+      "star": 3,
+      "stem": "教师承诺无人不及格后，学生停止学习和交作业。判断这是否为逆向选择。",
+      "answer": "不是。保障改变了承诺之后的努力激励，属于道德风险。逆向选择涉及缔约前难以观察的类型差异。",
+      "school": "MIT 14.01 Final 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/39c21ac1c3eb1c3de18b206bab7f287c_MIT14_01SCF11_final_f07.pdf",
+        "no": "1(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-202",
+      "year": 2007,
+      "no": "1(e)",
+      "type": "externality",
+      "tags": [
+        "fl08"
+      ],
+      "star": 3,
+      "stem": "河流污染影响居民。若双方可谈判，只有把产权给居民才能达到效率吗？",
+      "answer": "不必。产权清晰、交易成本可忽略且能达成有效协议时，不同产权归属都可能达到效率，但转移支付和最终分配可不同。",
+      "school": "MIT 14.01 Final 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/39c21ac1c3eb1c3de18b206bab7f287c_MIT14_01SCF11_final_f07.pdf",
+        "no": "1(e)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
     }
   ]
 }

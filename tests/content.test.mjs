@@ -90,3 +90,15 @@ test('汇率复合与作答自查的边界', () => {
   assert.match(answer('inv','ivx043'),/r\+e\+re/);
   assert.doesNotMatch(answer('shenlun','wz01'),/阅卷先定/);
 });
+
+test('金融相关九科的活动卡在本科内不重复提问', () => {
+  for (const id of ['corp','inv','mon','macro','metrics','econ','stats','acct','fsa']) {
+    const subject = JSON.parse(read('content/subjects/' + id + '.json'));
+    const seen = new Map();
+    for (const card of subject.DATA.filter(c => !c.archived)) {
+      const question = card.front.trim();
+      assert.ok(!seen.has(question), id + ' 重复题面 ' + seen.get(question) + ' 和 ' + card.id);
+      seen.set(question, card.id);
+    }
+  }
+});

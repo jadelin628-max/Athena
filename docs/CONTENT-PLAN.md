@@ -137,6 +137,8 @@
 
 银行账簿利率风险对照 [BIS 的收入与价值视角](https://www.bis.org/publications/qr-202309/interest-rate-risk-management-eme-banks)，公开市场操作以[人民银行 2024 年第二季度货币政策执行报告](https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/5347949/2025100917195573922/2025081217013923839.pdf)为制度背景。宏观模型和计量推断分别参考 [MIT 14.02](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/) 与 [MIT 14.382](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/pages/exams/)，按原卷学期记录年份。
 
+资产定价参考 [MIT 15.450](https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/)，跨币种基差与银行资本缓冲分别参考 [BIS 工作论文 590](https://www.bis.org/publications/working-paper-590-failure-covered-interest-parity-fx-hedging-demand-and-costly-balance-sheets) 和 [BCBS 逆周期缓冲定义](https://data.bis.org/help/glossary?item=Countercyclical+capital+buffer+%28CCyB%29)。减值计量注明 [IFRS 9 一般模型](https://www.ifrs.org/content/dam/ifrs/project/fi-impairment/ifrs-standard/published-documents/project-summary-july-2014.pdf)，历史退出政策以[美联储正常化记录](https://www.federalreserve.gov/monetarypolicy/policy-normalization-discussions-communications-history.htm)为准。
+
 ### 题库覆盖与补录
 
 题库科目以 [内容清单](../content/manifest.json) 为准。优先选目标院校及高水平院校公开原卷，其他院校优选推导可复核、考点有代表性且不重复的经典题。标明初试、复试或课程考试，独立解析与校方答案分开标识。只收录可核实的真实试题，样卷、撤题与不可辨识的扫描题留空。高校课程卷保留院校、课程、年份和题号，不能标为国内复试真题。MIT OpenCourseWare 节译题逐题保留署名、原卷链接和 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可，分拆小问需保留独立作答条件。历史会计题按原卷口径核对。

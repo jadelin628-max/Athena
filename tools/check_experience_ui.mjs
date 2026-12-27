@@ -94,7 +94,19 @@ async function main(){
  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'athena-experience-ui-'));const proc=spawn(chrome,['--headless=new','--disable-gpu','--no-sandbox','--no-first-run','--disable-extensions','--disable-background-networking','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore',windowsHide:true});let cdp,checks=0;
  const ok=(v,label)=>{assert.ok(v,label);console.log('PASS '+label);checks++;};
  try{
- let port;for(let i=0;i<80;i++){try{port=fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0].trim();if(port)break}catch{}await sleep(100)}assert.ok(port);
+ // 浏览器可能仍在写入启动文件。等端口和浏览器路径两行都可读。
+ let port;
+ for(let i=0;i<80;i++){
+   try{
+     const [line,endpoint]=fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split(/\r?\n/);
+     if(endpoint?.startsWith('/devtools/browser/') && /^\d+$/.test(line) && +line>0 && +line<=65535){
+       port=Number(line);
+       break;
+     }
+   }catch(error){if(error.code!=='ENOENT' && error.code!=='EBUSY')throw error;}
+   await sleep(100);
+ }
+ assert.ok(port,'浏览器未写入完整调试地址');
  const tabs=await(await fetch(`http://127.0.0.1:${port}/json/list`)).json();cdp=new CDP(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await cdp.send('Page.enable');await cdp.send('Runtime.enable');await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__experienceErrors=[];addEventListener('error',e=>window.__experienceErrors.push(String(e.message)));addEventListener('unhandledrejection',e=>window.__experienceErrors.push(String(e.reason)));"});await cdp.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  const poll=async exp=>{for(let i=0;i<120;i++){try{if(await cdp.evalExpr(exp))return}catch{}await sleep(100)}throw Error('等待超时 '+exp)};
  const realClick=async selector=>{
@@ -166,8 +178,8 @@ async function main(){
     if(manifest.banks.includes(sid)) {
       await click('#subnav [data-arg="bank"]');
       await poll("!!document.querySelector('.bank-item-main')");
-      const domestic = ['corp','inv','mon'].includes(sid);
-      await click(domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
+      const domestic = ['corp','inv','mon','fsa'].includes(sid);
+      await click(sid==='fsa' ? '.bank-item-main[data-arg="fs-2019-513"]' : domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
       await poll("!!document.querySelector('.bank-answer')");
       if(sid==='metrics') {
         await click('.bank-attribution summary');
@@ -175,7 +187,8 @@ async function main(){
       }
       if(domestic) {
         await click('.bank-attribution summary');
-        ok(await cdp.evalExpr("document.querySelector('.bank-attribution a')?.hostname==='yz.jnu.edu.cn' && document.querySelector('.bank-attribution').innerText.includes('非校方参考答案')"),sid+' 国内原卷与解析声明');
+        const host = sid==='fsa' ? 'gs.nau.edu.cn' : 'yz.jnu.edu.cn';
+        ok(await cdp.evalExpr("document.querySelector('.bank-attribution a')?.hostname==='"+host+"' && document.querySelector('.bank-attribution').innerText.includes('非校方参考答案')"),sid+' 国内原卷与解析声明');
       } else if(!['math3','stats','econ'].includes(sid))
         ok(await cdp.evalExpr("document.querySelectorAll('.bank-attribution a').length===2"),sid+' 原卷与许可');
     }
@@ -739,4 +752,9 @@ async function main(){
     }
   }
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+// 系统偶尔分配到 Fetch 禁用的端口，仅在连接浏览器前重启一次。
+main().catch(error=>{
+  if(error.cause?.message!=='bad port')throw error;
+  console.warn('本地调试端口不可用，重新启动独立浏览器。');
+  return main();
+}).catch(e=>{console.error(e);process.exitCode=1});

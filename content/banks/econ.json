@@ -5605,6 +5605,405 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
       }
+    },
+    {
+      "id": "ec-2007-720",
+      "year": 2007,
+      "no": "2(a)",
+      "type": "producer",
+      "tags": [
+        "pd09",
+        "econv705"
+      ],
+      "star": 3,
+      "stem": "生产函数 $q=10K^{2/3}+L^{1/2}$，判断规模报酬并说明理由。",
+      "answer": "同时将投入扩大到 t 倍，t 大于1。两项的放大倍数分别为 $t^{2/3}$ 与 $t^{1/2}$，均小于 t。只要原产出为正，新产出就小于原来的 t 倍。不能把加法形式中的指数相加。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "2(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-721",
+      "year": 2007,
+      "no": "2(b)",
+      "type": "producer",
+      "tags": [
+        "ct16",
+        "ct03"
+      ],
+      "star": 3,
+      "stem": "机器已花1000美元购入，只能用于本厂生产，无其他用途和可回收价值，按五年直线折旧、残值为零。年度固定成本是多少？与沉没成本有何关系？",
+      "answer": "每年分摊折旧200美元。购置支出既已发生且无法收回，属于沉没投入。折旧是会计分摊，短期是否继续生产不应把它当作可节省的现金支出。固定成本本身并不必然沉没。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "2(b)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-722",
+      "year": 2007,
+      "no": "2(c)",
+      "type": "producer",
+      "tags": [
+        "pd12",
+        "ct13"
+      ],
+      "star": 3,
+      "stem": "产量为 $10K^{2/3}+L^{1/2}$，只有一台机器且不能增加，求给定年产量的劳动需求。",
+      "answer": "固定 K 为1，若目标产量至少为10，解得 $L=(q-10)^2$。若目标是至少生产 q 且允许处置多余产品，目标低于10时劳动需求为零。不能把平方后的式子直接外推到根号为负的区域。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "2(c)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-723",
+      "year": 2007,
+      "no": "2(d)",
+      "type": "producer",
+      "tags": [
+        "ct01",
+        "ct13"
+      ],
+      "star": 3,
+      "stem": "一台固定机器使年产量为 $10+\\sqrt L$，每单位劳动成本1，机器购价1000、五年直线折旧且无残值。对不低于10的产量求年度总成本。",
+      "answer": "年度固定成本200，劳动需求等于产量与10之差的平方。总成本 $C(q)=200+(q-10)^2$。若判断新增订单的增量成本，固定折旧会在前后两种方案中抵消。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "2(d)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-724",
+      "year": 2007,
+      "no": "3(a)",
+      "type": "producer",
+      "tags": [
+        "rv12",
+        "ct14"
+      ],
+      "star": 3,
+      "stem": "竞争厂商已经沉没固定成本10，变动成本为 $q^2+2q$。推导短期供给。",
+      "answer": "边际成本为2q＋2，平均可变成本为q＋2。价格大于2时按边际成本等于价格生产，供给为(p−2)/2。价格不高于2时最优产量为零。固定成本不改变边际条件。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "3(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-725",
+      "year": 2007,
+      "no": "3(b)",
+      "type": "producer",
+      "tags": [
+        "rv10",
+        "ct16"
+      ],
+      "star": 3,
+      "stem": "完全竞争，市场价格6，固定成本10已经沉没，变动成本为 $q^2+2q$。求生产者剩余和利润。",
+      "answer": "边际成本等于6得产量2。收入12，变动成本8，生产者剩余4。扣除固定成本后利润负6。停产利润为负10，所以亏损同时继续生产是合理的。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "3(b)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-726",
+      "year": 2007,
+      "no": "4(a)",
+      "type": "market",
+      "tags": [
+        "el03",
+        "el01"
+      ],
+      "star": 3,
+      "stem": "玉米需求量为10−2p，供给量为3p−5，分别使用买方价和生产者实收价。求无干预时的均衡价格与数量。",
+      "answer": "需求与供给相等得到5p＝15，价格3，数量4。代回需求与供给两边均为4。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "4(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-727",
+      "year": 2007,
+      "no": "4(b)",
+      "type": "market",
+      "tags": [
+        "we17",
+        "el03"
+      ],
+      "star": 3,
+      "stem": "玉米需求量为10−2p，供给量为3p−5，分别使用买方价和生产者实收价。政府按4的价格收购所有过剩供给。求生产量、私人购买量和政府购买量。",
+      "answer": "价格4时供给7，私人需求2，政府买入5。不能把市场总产量7当成居民消费量。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "4(b)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-728",
+      "year": 2007,
+      "no": "4(c)",
+      "type": "welfare",
+      "tags": [
+        "rv10",
+        "we17"
+      ],
+      "star": 3,
+      "stem": "玉米需求量为10−2p，供给量为3p−5，分别使用买方价和生产者实收价。政府按4收购过剩供给。用供给曲线上方的面积计算生产者剩余变化。",
+      "answer": "原均衡价格3、数量4。价格升至4时销量增至7。旧销量每单位多得1，形成矩形4；新增3单位的三角形为1.5。合计增加5.5。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "4(c)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-729",
+      "year": 2007,
+      "no": "4(d)",
+      "type": "welfare",
+      "tags": [
+        "cu11",
+        "we17"
+      ],
+      "star": 3,
+      "stem": "玉米需求量为10−2p，供给量为3p−5，分别使用买方价和生产者实收价。政府按4收购过剩供给。用需求曲线下方的面积计算消费者剩余变化。",
+      "answer": "需求截距价格5。原价3、消费4时剩余为4，新价4、消费2时剩余为1，消费者损失3。政府购买的产品不计入私人消费。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "4(d)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-730",
+      "year": 2007,
+      "no": "4(e)",
+      "type": "welfare",
+      "tags": [
+        "we17",
+        "el03"
+      ],
+      "star": 3,
+      "stem": "玉米需求量为10−2p，供给量为3p−5，分别使用买方价和生产者实收价。政府按4收购过剩供给，计算财政支出并描述图中对应面积。",
+      "answer": "供给7减私人需求2，政府收购5。支出20，图上对应数量从2至7、价格从零至4的矩形。支出与净福利损失是两个概念。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "4(e)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-731",
+      "year": 2007,
+      "no": "4(f)",
+      "type": "welfare",
+      "tags": [
+        "we17",
+        "el03"
+      ],
+      "star": 5,
+      "stem": "玉米需求量为10−2p，供给量为3p−5，分别使用买方价和生产者实收价。取消收购，改为每单位向生产者补贴5/3。求新的买方价、交易量和财政支出。",
+      "answer": "令买方价格为 p，则卖方收到 p＋5/3。需求10−2p等于供给3(p＋5/3)−5，得买价2，卖价11/3，交易量6。政府对全部6单位补贴，支出10。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "4(f)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-732",
+      "year": 2007,
+      "no": "5(a)",
+      "type": "producer",
+      "tags": [
+        "pd12",
+        "pd11"
+      ],
+      "star": 4,
+      "stem": "技术为 $q=(K-8)^{1/4}L^{1/4}$，资本与劳动单价均为1。对正产量求成本最低的投入组合。",
+      "answer": "有效资本为 K−8。给定产量要求有效资本与劳动的乘积为 q 的四次方。等价格下两者相等时成本最低，故 $K=8+q^2$，$L=q^2$。固定门槛8不能漏掉。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "5(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-733",
+      "year": 2007,
+      "no": "5(b)",
+      "type": "producer",
+      "tags": [
+        "ct01",
+        "pd12"
+      ],
+      "star": 4,
+      "stem": "技术为 $q=(K-8)^{1/4}L^{1/4}$，两种投入单价均为1。证明正产量时的长期成本函数。",
+      "answer": "令有效资本为 z＝K−8，约束为 $zL=q^4$。均值不等式给出 $z+L\\ge 2q^2$，取相等投入时达到。加回8得到 $C(q)=8+2q^2$。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "5(b)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-734",
+      "year": 2007,
+      "no": "5(c)",
+      "type": "market",
+      "tags": [
+        "ct02",
+        "ct05"
+      ],
+      "star": 4,
+      "stem": "所有竞争厂商均可自由进出，正产量成本 $C(q)=8+2q^2$，市场逆需求 $P=40-Q$。求长期价格和单厂产量。",
+      "answer": "长期价格等于最低平均成本。令 $8/q+2q$ 的导数为零得 q＝2，此时平均成本和边际成本均为8，故价格为8。厂商收入16正好覆盖成本。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "5(c)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-735",
+      "year": 2007,
+      "no": "5(d)",
+      "type": "market",
+      "tags": [
+        "ct02",
+        "el03"
+      ],
+      "star": 4,
+      "stem": "行业逆需求 $P=40-Q$，正产量成本 $8+2q^2$，相同技术、自由进入退出且完全竞争。长期有多少家企业？",
+      "answer": "平均成本在单厂产量2时最低，为8。价格8对应总需求32，因此企业数为32除以2，即16家。需使用行业需求确定总量。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "5(d)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-736",
+      "year": 2007,
+      "no": "6(a)",
+      "type": "consumer",
+      "tags": [
+        "cu08",
+        "cu02"
+      ],
+      "star": 4,
+      "stem": "甲禀赋为9单位 x，乙禀赋为6单位 y，各自另一商品为零。效用分别为 $x_A y_A^2$ 和 $x_B^2 y_B$。分别写出两人用多少 y 换一单位 x 的边际替代率。",
+      "answer": "按 x 的边际效用除以 y 的边际效用，甲为 $y_A/(2x_A)$，乙为 $2y_B/x_B$。这里取绝对值，若写无差异曲线斜率还需负号。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "6(a)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-737",
+      "year": 2007,
+      "no": "6(b)",
+      "type": "welfare",
+      "tags": [
+        "wf08",
+        "wf04"
+      ],
+      "star": 4,
+      "stem": "甲禀赋为9单位 x，乙禀赋为6单位 y，各自另一商品为零。效用分别为 $x_A y_A^2$ 和 $x_B^2 y_B$。推导内部契约曲线。",
+      "answer": "内点效率要求 $y_A/(2x_A)=2(6-y_A)/(9-x_A)$。整理为 $y_A=8x_A/(3+x_A)$，横轴范围为0至9。两端点通过极限补入，端点不能直接相除。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "6(b)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-738",
+      "year": 2007,
+      "no": "6(c)",
+      "type": "welfare",
+      "tags": [
+        "wf04",
+        "cu10"
+      ],
+      "star": 5,
+      "stem": "甲禀赋为9单位 x，乙禀赋为6单位 y，各自另一商品为零。效用分别为 $x_A y_A^2$ 和 $x_B^2 y_B$。求竞争均衡下的分配与相对价格。",
+      "answer": "令 x 的价格为1，y 的价格为 p。甲收入9，支出三分之一购买 x，需求为3和6/p。乙收入6p，支出三分之二买 x，需求为4p和2。由3＋4p＝9得 p＝1.5，甲获(3,4)，乙获(6,2)。两人的预算和市场同时出清。",
+      "school": "MIT 14.01 Exam 2 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/1e7f3ad24377c2ce5b92c9017d63e2fc_MIT14_01SCF11_exam02_f07.pdf",
+        "no": "6(c)",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
     }
   ]
 }

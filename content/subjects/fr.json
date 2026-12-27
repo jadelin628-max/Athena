@@ -1854,14 +1854,7 @@
     "words",
     "culture"
   ],
-  "PRACTICE": {
-    "fr6x": {
-      "transfer": [
-        "若要保留完整的主谓结构呢？",
-        "沿用 bien que le prix soit élevé，不把名词短语直接接在 bien que 后。"
-      ]
-    }
-  },
+  "PRACTICE": {},
   "GUIDED": {
     "frv701": {
       "transfer": [
@@ -2043,6 +2036,32 @@
       "assessment": [
         "我不喝牛奶怎么说？",
         "Je ne bois pas de lait."
+      ]
+    },
+    "fr6x": {
+      "ask": "虽然需求下降，投资仍在增长。 如何推断？",
+      "check": "从句用 bien que 加虚拟式，名词短语用 malgré。Bien que la demande baisse, l’investissement augmente. 也可写 Malgré la baisse de la demande, l’investissement augmente.",
+      "steps": [
+        [
+          "条件",
+          "虽然需求下降，投资仍在增长。"
+        ],
+        [
+          "分析",
+          "从句用 bien que 加虚拟式，名词短语用 malgré。"
+        ],
+        [
+          "核对",
+          "Bien que la demande baisse, l’investissement augmente. 也可写 Malgré la baisse de la demande, l’investissement augmente."
+        ]
+      ],
+      "transfer": [
+        "把 Bien qu’il soit prudent 改成名词短语。",
+        "Malgré sa prudence。"
+      ],
+      "assessment": [
+        "若要保留完整的主谓结构呢？",
+        "沿用 bien que le prix soit élevé，不把名词短语直接接在 bien que 后。"
       ]
     }
   }

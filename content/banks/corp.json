@@ -9,6 +9,41 @@
       "def": "现值与收益率的判断与计算",
       "judge": "区分投资规模与相对回报。",
       "sample": "比较多个项目时，现值最高者一定也有最高收益率吗？判断并解释。"
+    },
+    {
+      "key": "exam4",
+      "name": "风险与收益",
+      "def": "风险与收益课程试题",
+      "judge": "按风险与收益的定义、假设和适用范围作答。",
+      "sample": "进入亚洲市场的项目现金流预测极不确定，是否应据此提高资本成本？"
+    },
+    {
+      "key": "exam5",
+      "name": "资本结构",
+      "def": "资本结构课程试题",
+      "judge": "按资本结构的定义、假设和适用范围作答。",
+      "sample": "如何判断股票市场对增发公告的负面反应？"
+    },
+    {
+      "key": "exam3",
+      "name": "资本预算",
+      "def": "资本预算课程试题",
+      "judge": "按资本预算的定义、假设和适用范围作答。",
+      "sample": "包装公司现有业务资本成本8%，所有新项目都应以8%作为门槛吗？"
+    },
+    {
+      "key": "exam1",
+      "name": "估值基础与现金流",
+      "def": "估值基础与现金流课程试题",
+      "judge": "按估值基础与现金流的定义、假设和适用范围作答。",
+      "sample": "与主营风险相同的项目投资5000万，永续税后经营现金流每年800万，拟全额借款。原目标资本成本约9.23%，求净现值。"
+    },
+    {
+      "key": "exam2",
+      "name": "债券与股票估值",
+      "def": "债券与股票估值课程试题",
+      "judge": "按债券与股票估值的定义、假设和适用范围作答。",
+      "sample": "相对普通股，优先股通常在哪项分配上有优先权？"
     }
   ],
   "questions": [
@@ -31,7 +66,237 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
       }
+    },
+    {
+      "id": "cf-2001-501",
+      "year": 2001,
+      "no": "1a",
+      "type": "exam4",
+      "tags": [
+        "rr04",
+        "op06"
+      ],
+      "star": 3,
+      "stem": "进入亚洲市场的项目现金流预测极不确定，是否应据此提高资本成本？",
+      "answer": "不充分。现金流预测误差可能是可分散风险。把情境概率计入现金流，再根据项目与市场共同波动的风险确定折现率。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "1a",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-502",
+      "year": 2001,
+      "no": "1b",
+      "type": "exam5",
+      "tags": [
+        "cs04"
+      ],
+      "star": 3,
+      "stem": "如何判断股票市场对增发公告的负面反应？",
+      "answer": "信息不对称下管理层可能偏在估值偏高时发行，公告平均异常收益可能为负。但这是经验倾向，非每次增发都必然下跌。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "1b",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-503",
+      "year": 2001,
+      "no": "1c",
+      "type": "exam3",
+      "tags": [
+        "op06"
+      ],
+      "star": 3,
+      "stem": "包装公司现有业务资本成本8%，所有新项目都应以8%作为门槛吗？",
+      "answer": "只有经营风险及融资政策与现有业务可比才适合。否则应从项目同业估计资产风险，再按目标杠杆调整。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "1c",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-504",
+      "year": 2001,
+      "no": "1f",
+      "type": "exam5",
+      "tags": [
+        "cs06",
+        "cs03"
+      ],
+      "star": 3,
+      "stem": "融资2000万，增发后预计每股收益1.45，举债后1.55，能否据此选举债？",
+      "answer": "不能。举债改变权益风险和困境成本，较高每股收益可能对应较低市盈率。应比较融资后的总价值与风险。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "1f",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-505",
+      "year": 2001,
+      "no": "3a",
+      "type": "exam5",
+      "tags": [
+        "cs05",
+        "rr05"
+      ],
+      "star": 3,
+      "stem": "债务市值权重12.7%，利率6%，所得税率40%，权益贝塔1.11，短债收益4.5%，市场风险溢价5%，估算 WACC。",
+      "answer": "权益成本4.5%＋1.11×5%＝10.05%。税后债务成本3.6%。市值加权后为9.23%。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "3a",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-506",
+      "year": 2001,
+      "no": "3b",
+      "type": "exam5",
+      "tags": [
+        "cs03",
+        "cs07"
+      ],
+      "star": 3,
+      "stem": "印刷企业近年销售增长约6%、利润率约12%、利息保障约15倍，债务市值权重12.7%，能确定最优杠杆吗？",
+      "answer": "现有利息保障提示有债务空间，但无法给出唯一比例。估算边际税盾、衰退现金流、抵押价值与困境成本，在各杠杆情景下比较总价值。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "3b",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-507",
+      "year": 2001,
+      "no": "3c",
+      "type": "exam5",
+      "tags": [
+        "cs02",
+        "div03"
+      ],
+      "star": 3,
+      "stem": "增发一亿债务回购股票，年息6%、税率40%，年初交易且可充分抵税，当年利息、税款及净利怎样变化？",
+      "answer": "利息增加600万，应纳税所得减少600万，税款下降240万，净利润净减360万。回购股数不改变总净利。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "3c",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-508",
+      "year": 2001,
+      "no": "3d",
+      "type": "exam5",
+      "tags": [
+        "cs02",
+        "cs05",
+        "div03"
+      ],
+      "star": 3,
+      "stem": "增债一亿回购，税率40%，这对价值和加权资本成本有何影响？",
+      "answer": "若永久维持新增债务、可全额抵税且忽略困境成本，新增税盾现值4000万，企业价值上升，加权资本成本下降。有限期限或信用恶化时需重估。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "3d",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2001-509",
+      "year": 2001,
+      "no": "3e",
+      "type": "exam1",
+      "tags": [
+        "tv05",
+        "cs05",
+        "op06"
+      ],
+      "star": 4,
+      "stem": "与主营风险相同的项目投资5000万，永续税后经营现金流每年800万，拟全额借款。原目标资本成本约9.23%，求净现值。",
+      "answer": "若公司维持原目标杠杆，按项目资本成本折现得800÷0.0923−5000，约3667万。永久改变债务政策时应另评融资效应，不能按贷款利率直接折现。",
+      "school": "MIT 15.414 Final II 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/5334fb211583f40d555b074ca4ca369f_final2001.pdf",
+        "no": "3e",
+        "author": "Jonathan Lewellen",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2003-510",
+      "year": 2003,
+      "no": "I.2",
+      "type": "exam2",
+      "tags": [
+        "sec06"
+      ],
+      "star": 2,
+      "stem": "相对普通股，优先股通常在哪项分配上有优先权？",
+      "answer": "通常优先取得约定股息。优先顺序不等于企业每期一定支付股息。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "I.2",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2003-511",
+      "year": 2003,
+      "no": "II.2",
+      "type": "exam2",
+      "tags": [
+        "sec01",
+        "tv02"
+      ],
+      "star": 3,
+      "stem": "零息债20年到期支付655000千元，实际年利率7.5%，按年复利，发行收入约多少？",
+      "answer": "只有到期一笔现金流，折现得655000÷1.075²⁰，约154196千元。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "II.2",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
     }
   ],
-  "sourceNote": "MIT 14.01 课程期末卷，按考查知识归入本学科。"
+  "sourceNote": "MIT OpenCourseWare 高校课程试题中文节译，部分选择题转为简答。原卷与许可见各题。"
 }

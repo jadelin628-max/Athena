@@ -1716,14 +1716,7 @@
     "words",
     "culture"
   ],
-  "PRACTICE": {
-    "es6x": {
-      "transfer": [
-        "lloviera 在此一定表示过去下雨吗？",
-        "未必，这里主要表达假设距离，事件可以指向未来。"
-      ]
-    }
-  },
+  "PRACTICE": {},
   "GUIDED": {
     "esv701": {
       "transfer": [
@@ -1905,6 +1898,32 @@
       "assessment": [
         "尚不确定明天是否下雨仍打算去呢？",
         "Aunque llueva mañana, iré."
+      ]
+    },
+    "es6x": {
+      "ask": "尚不确定明天是否下雨，但出行决定不变。 如何推断？",
+      "check": "aunque 引导尚未确定的将来情况，用现在虚拟式。Aunque llueva mañana, saldremos. 将来时放在主句。",
+      "steps": [
+        [
+          "条件",
+          "尚不确定明天是否下雨，但出行决定不变。"
+        ],
+        [
+          "分析",
+          "aunque 引导尚未确定的将来情况，用现在虚拟式。"
+        ],
+        [
+          "核对",
+          "Aunque llueva mañana, saldremos. 将来时放在主句。"
+        ]
+      ],
+      "transfer": [
+        "把正在下雨作为已确认的新事实报告呢？",
+        "Aunque está lloviendo, salimos."
+      ],
+      "assessment": [
+        "lloviera 在此一定表示过去下雨吗？",
+        "未必，这里主要表达假设距离，事件可以指向未来。"
       ]
     }
   }

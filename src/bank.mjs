@@ -1,7 +1,7 @@
 // ===== 题库（Bank）模块 =====
 // POC：以「真题」为唯一题源，题型（自带五星出现频率，由库内实际频次统计）与
 // 知识点标签（复用现有 data/<subj>.js 的 id，自带五星难度）并列两套体系 + 难度五星筛选。
-// 数据来自 data/bank_math3.js / data/bank_econ.js / data/bank_stats.js（window.BANK.<subj>）。
+// 按内容清单加载当前科目的 data/bank_<subj>.js（window.BANK.<subj>）。
 // 本文件由 tools/build.mjs 拼进 app.js（与其它 src/*.mjs 同处一个 IIFE），函数互相直接调用。
 //
 // 学科范围（t17）：题库不再自带页内学科选择，范围恒等于全局学科选择器当前学科
@@ -20,6 +20,8 @@
 
 var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
+  inv: { label: '投资学', short: '投资', subject: 'inv' },
+  mon: { label: '货币金融学', short: '货银', subject: 'mon' },
   macro: { label: '宏观经济学', short: '宏观', subject: 'macro' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
   dsa: { label: '数据结构与算法', short: '算法', subject: 'dsa' },
@@ -31,7 +33,7 @@ var BANK_SUBJECT_META = {
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro', 'inv', 'mon'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====

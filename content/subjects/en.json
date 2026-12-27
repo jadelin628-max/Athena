@@ -3261,6 +3261,32 @@
         "如何表达久期只是近似？",
         "Duration gives a first-order estimate of the price change."
       ]
+    },
+    "eng5a": {
+      "ask": "若当初锁定利率，现在的财务成本就会更低。 如何推断？",
+      "check": "过去没有锁定，用过去完成时表示未实现的条件。结果指向现在，用 would be 连接当前状态。If we had fixed the rate, our financing costs would be lower now.",
+      "steps": [
+        [
+          "条件",
+          "若当初锁定利率，现在的财务成本就会更低。"
+        ],
+        [
+          "分析",
+          "过去没有锁定，用过去完成时表示未实现的条件。结果指向现在，用 would be 连接当前状态。"
+        ],
+        [
+          "核对",
+          "If we had fixed the rate, our financing costs would be lower now."
+        ]
+      ],
+      "transfer": [
+        "把结果改成去年少付利息。",
+        "If we had fixed the rate, we would have paid less interest last year."
+      ],
+      "assessment": [
+        "若去年接受了工作，现在就会住在上海。用英语表达。",
+        "If I had taken the job last year, I would be living in Shanghai now."
+      ]
     }
   }
 }

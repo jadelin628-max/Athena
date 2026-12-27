@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 809, '原三科真题及 MIT 微观经济学和概率统计试题');
+  assert.equal(yearRows, 820, '原三科真题及 MIT 微观经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
@@ -2219,4 +2219,28 @@ test('出现频率按星级精确筛选，排序只比较星级', () => {
   const ascending = B.bankFilteredQuestions();
   assert.ok(ascending.every((q, i) => !i || ascending[i - 1].typeStars <= q.typeStars));
   resetBankFilter();
+});
+
+test('课程题库的注册、离线资源、原卷定位及知识点一致', () => {
+  const manifest = JSON.parse(read('content/manifest.json'));
+  const sw = read('sw.js');
+  const seen = new Set();
+  for (const sid of manifest.banks) {
+    assert.equal(sandbox.BANK_SUBJECT_META[sid].subject, sid);
+    assert.ok(sandbox.BANK_SUBJECT_ORDER.includes(sid));
+    assert.ok(sw.includes('./data/bank_' + sid + '.js'));
+    const bank = JSON.parse(read('content/banks/' + sid + '.json'));
+    const active = new Set(JSON.parse(read('content/subjects/' + sid + '.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
+    for (const q of bank.questions) {
+      if (!q.src?.file?.startsWith('https://ocw.mit.edu/')) continue;
+      const ref = q.src.file + '#' + q.src.no;
+      assert.ok(!seen.has(ref), ref);
+      seen.add(ref);
+      assert.equal(q.no, q.src.no, q.id);
+      assert.ok(q.src.author && q.src.note.includes('节译') && q.school.includes('MIT'), q.id);
+      assert.equal(q.src.license, 'CC BY-NC-SA 4.0', q.id);
+      assert.ok(q.tags.some(t=>active.has(t)), q.id);
+      assert.ok(bank.types.some(t=>t.key===q.type), q.id);
+    }
+  }
 });

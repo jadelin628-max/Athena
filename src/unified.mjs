@@ -29,6 +29,14 @@
     return result;
   }
 
+  // 已经研读的卡仍占新卡名额，按研读时间续接。未读部分保留原拓扑序。
+  function resumeBatch(ordered, read, limit) {
+    const seen=[], fresh=[];
+    for(const id of ordered) (read[id] ? seen : fresh).push(id);
+    seen.sort((a,b)=>read[a].at-read[b].at);
+    return seen.concat(fresh).slice(0,Math.max(0,limit));
+  }
+
   // Work only with the remaining session. A read counts as exposure, never as a rating.
   function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];
@@ -49,9 +57,13 @@
       required.add(id);
       for(const p of prereqOf(id,rel)) if(pool.has(p)) stack.push(p);
     }
-    const ranked=fresh.sort((a,b)=>Number(required.has(b))-Number(required.has(a)));
-    const learn=ready.sort(byTime).concat(prereqOrder(ranked,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
-    return steps.concat(order==='new'?learn.concat(review):review.concat(learn));
+    // 闭包包含所有批内未读前置。先分层再稳定分组，避免其他根节点拆散重点路径。
+    const ranked=prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new');
+    const learn=ready.sort(byTime);
+    for (const id of ranked) if(required.has(id)) learn.push(id);
+    for (const id of ranked) if(!required.has(id)) learn.push(id);
+    // 优先使用其他可学卡穿插。没有替代卡时仍可立即回忆。
+    return steps.concat(order==='new'?learn.concat(review):review.concat(learn),waiting.sort(byTime));
   }
   function introduceCard(id,wrap) {
     const sid=currentSubjectId;

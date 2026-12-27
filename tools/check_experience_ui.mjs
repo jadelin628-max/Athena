@@ -266,12 +266,23 @@ async function main(){
   await poll("!document.querySelector('.atlas-origin')");
   await screen(390);
   await openStage(1);
+  const firstPrompt = await cdp.evalExpr("document.querySelector('.knowledge-card-view .front').textContent");
   await screen(320);
   await click('.first-study');
   ok(await cdp.evalExpr("!!document.querySelector('.reading-now .back:not(.hidden)')&&!document.querySelector('.rating .rate')"),'研读阶段显示完整答案且不能评分');
   await screen(390);
   await click('.finish-reading');
   ok(await cdp.evalExpr("Object.keys(JSON.parse(localStorage.athena_read_v1_math3)).length===1&&!!document.querySelector('.back.hidden')"),'旧进度可进入统一队列，研读后独立作答');
+  for (let i=0;i<2;i++) {
+    ok(await cdp.evalExpr("document.querySelector('.knowledge-card-view .front').textContent")!==firstPrompt,'穿插另一张未读卡 '+(i+1));
+    await click('.first-study');
+    await click('.finish-reading');
+  }
+  ok(await cdp.evalExpr("document.querySelector('.knowledge-card-view .front').textContent")===firstPrompt &&
+    await cdp.evalExpr("!document.querySelector('.first-study') && !!document.querySelector('.back.hidden') && JSON.parse(localStorage.math3_formula_session_v2).frontier===0"),'隔两张后回到原题，隐藏答案，研读不计评分');
+  await click('.controls [data-action="reveal"]');
+  await click('.rating [data-arg="2"]');
+  ok(await cdp.evalExpr("JSON.parse(localStorage.math3_formula_session_v2).frontier===1"),'首次独立评分才推进学习进度');
   await cdp.send('Page.navigate',{url:url+'?planner'});
   await poll("!!document.querySelector('.plan-box')");
   await click('.plan-box summary');

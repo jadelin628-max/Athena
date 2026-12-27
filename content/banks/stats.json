@@ -5914,6 +5914,29 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
       }
+    },
+    {
+      "id": "st-2022-678",
+      "year": 2022,
+      "no": "Problem 9",
+      "type": "testing",
+      "tags": [
+        "test11",
+        "de02",
+        "sm03",
+        "est09"
+      ],
+      "star": 4,
+      "stem": "从两校各抽取11名学生，甲校样本均值115、样本标准差8，乙校分别为110与6。说明双侧比较的假设，在5%水平检验均值差异，并给出甲校总体均值的95%置信区间。",
+      "answer": "按原题采用独立正态样本且总体方差相等的假设。原假设为均值相同，备择为不同。合并方差为 $(10×64+10×36)/20=50$，均值差标准误为 $\\sqrt{100/11}$，统计量约1.66，自由度20，未超过双侧临界值约2.086。不能拒绝原假设。甲校单独估计用10个自由度，区间为 $115\\pm 2.228×8/\\sqrt{11}$。样本标准差与均值标准误不能互换。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 9",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
     }
   ]
 }

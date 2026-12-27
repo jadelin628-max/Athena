@@ -101,21 +101,22 @@ async function main() {
   const port = srv.address().port;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'athena-selftest-'));
 
-  // 远程调试端口随机取一个高位端口
-  const dbgPort = 9300 + Math.floor(Math.random() * 400);
+  // 让浏览器绑定空闲端口，仅连接本次临时配置目录对应的实例。
   const chromeProc = spawn(chrome, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--no-first-run',
     '--disable-extensions', '--disable-background-networking',
-    `--remote-debugging-port=${dbgPort}`, `--user-data-dir=${profile}`,
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     'about:blank'
   ], { stdio: 'ignore' });
 
   let target = null;
   try {
     // 等 DevTools 端点就绪
-    let versions = null;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 120; i++) {
+      if (chromeProc.exitCode !== null) throw new Error('浏览器提前退出，退出码 ' + chromeProc.exitCode);
       try {
+        const dbgPort = parseInt(fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8'), 10);
+        if (!dbgPort) throw new Error('等待浏览器分配端口');
         const r = await fetch(`http://127.0.0.1:${dbgPort}/json/list`);
         const list = await r.json();
         const page = list.find((t) => t.type === 'page');
@@ -123,7 +124,7 @@ async function main() {
       } catch (e) { /* not ready */ }
       await sleep(250);
     }
-    if (!target) { console.error('❌ 无法连接 Chrome DevTools 端点'); process.exit(2); }
+    if (!target) throw new Error('无法连接 Chrome DevTools 端点');
 
     const cdp = new CDP(target);
     await cdp.send('Page.enable');

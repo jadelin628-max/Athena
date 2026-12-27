@@ -23,6 +23,13 @@
       "judge": "区分变换方法、参数含义与推断单位。",
       "sample": "解释各含时间效应的学校面板回归表。因变量为数学成绩，解释变量按当期生均开支对数、滞后一期生均开支对数、学生数对数和午餐指标排列。FD 列依次为 −1.41(4.93)[4.65]、11.04(5.12)[5.10]、2.14(1.64)[1.59]、0.02(0.17)[0.15]，FE 列为 −0.41(2.79)[2.74]、7.00(4.24)[4.20]、0.25(0.95)[0.95]、0.06(0.13)[0.12]。圆括号按学校聚类，方括号用500次自助抽样。说明估计方法及数字含义。",
       "def": "面板与政策评估推导与解释"
+    },
+    {
+      "key": "exam1",
+      "name": "因果问题与识别",
+      "judge": "明确比较组和识别条件，再解释估计量。",
+      "sample": "巴罗达的120所学校都得到一名补习教师，研究者如何仍能做随机实验？应比较哪些学生，可能有什么偏差？",
+      "def": "因果问题与识别原卷选题"
     }
   ],
   "questions": [
@@ -108,6 +115,115 @@
         "author": "Victor Chernozhukov / MIT OpenCourseWare",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "metrics-2009-659",
+      "year": 2009,
+      "no": "11",
+      "type": "exam4",
+      "tags": [
+        "metrics13",
+        "metrics14",
+        "metrics10"
+      ],
+      "star": 4,
+      "stem": "印尼建校较多地区的年轻一代相对年长一代，受教育年限和工资都增长得更多。利用建校强度与年龄组的交互作为教育的工具变量，需要什么识别条件？",
+      "answer": "年限差异支持相关性，却不能证明外生性。控制地区与出生组别效应后，建校强度不能与本来就会出现的差异工资趋势相关，且不能通过教育以外的渠道改变工资。若同期道路投资直接改善当地就业，排除限制便受到威胁。解释为局部效应还需相应单调性。",
+      "school": "MIT 14.73 Final 2009",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
+        "no": "11",
+        "author": "Dave Donaldson / Esther Duflo",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "metrics-2009-660",
+      "year": 2009,
+      "no": "12",
+      "type": "exam1",
+      "tags": [
+        "metrics02",
+        "metrics01",
+        "metrics08"
+      ],
+      "star": 4,
+      "stem": "巴罗达的120所学校都得到一名补习教师，研究者如何仍能做随机实验？应比较哪些学生，可能有什么偏差？",
+      "answer": "把教师服务的年级随机分配到三年级或四年级。比较不同学校中同一年级有无该服务的学生，另一年级也可对称比较，不能把不同年级的成绩直接相减。若教师重新分配时间或其他年级间接受益，对照组也受干预。随机单位为学校，推断要考虑校内相关。",
+      "school": "MIT 14.73 Final 2009",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
+        "no": "12",
+        "author": "Dave Donaldson / Esther Duflo",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "metrics-2009-661",
+      "year": 2009,
+      "no": "14",
+      "type": "exam3",
+      "tags": [
+        "metrics10",
+        "metrics01"
+      ],
+      "star": 4,
+      "stem": "以分地区建校为例，为什么使用双重差分可能优于只比较前后或只比较地区？",
+      "answer": "先求建校多地区的前后变化，再减去建校少地区的同期变化。第一次差分去除固定地区差异，第二次去除共同时间变化。若没有干预时两组变化趋势不同，或同期发生只影响一组的其他政策，双重差分仍可能有偏。",
+      "school": "MIT 14.73 Final 2009",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
+        "no": "14",
+        "author": "Dave Donaldson / Esther Duflo",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "metrics-2009-662",
+      "year": 2009,
+      "no": "17",
+      "type": "exam1",
+      "tags": [
+        "metrics01",
+        "metricsv701",
+        "metrics24"
+      ],
+      "star": 4,
+      "stem": "一家小额信贷机构先选出104个可进入地区，再随机进入52个。进入地区观察到的企业平均利润高4810卢比。能否断言进入使一家平均企业的利润增加了这个数额？",
+      "answer": "随机分配支持估计入选地区的进入政策效应，但进入还可能改变企业开业、退出及样本构成。仅比较事后仍存在的企业不能自动识别同一批企业的平均处理效应。应明确以地区、基期企业还是家庭为单位，检查失访、外溢和抽样误差，并区分服务可用与实际借款。",
+      "school": "MIT 14.73 Final 2009",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
+        "no": "17",
+        "author": "Dave Donaldson / Esther Duflo",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "metrics-2009-663",
+      "year": 2009,
+      "no": "21",
+      "type": "exam4",
+      "tags": [
+        "metrics13",
+        "metrics03",
+        "metricsv704"
+      ],
+      "star": 4,
+      "stem": "旧殖民地样本中，产权保护和收入正相关，早期移民死亡率与二者均负相关。说明如何用这些关系论证制度影响收入，并提出一个反驳。",
+      "answer": "以移民死亡率为工具，第一阶段对产权的斜率为负，收入的简约式斜率也为负，单工具比值因而为正。相关性本身不能证明因果。若持续疾病负担通过劳动生产率直接影响今天的收入，即使控制产权仍有路径存在，排除限制就不成立。",
+      "school": "MIT 14.73 Final 2009",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
+        "no": "21",
+        "author": "Dave Donaldson / Esther Duflo",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
       }
     }
   ],

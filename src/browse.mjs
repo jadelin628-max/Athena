@@ -594,8 +594,8 @@
     // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
     const exposures = readIntroductions();
     const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
-    newPool.sort((a,b)=>Number(!!exposures[b])-Number(!!exposures[a]));
-    const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, room + (skipPending ? (pendingBoost || 0) : 0));
+    const newOrdered = resumeBatch(prereqOrder(newPool, prereqRel, prereqLearned), exposures,
+      room + (skipPending ? (pendingBoost || 0) : 0));
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);

@@ -66,7 +66,7 @@
 
 - 只保留「本批内 + 未学」的前置边；迭代 Tarjan 收缩强连通分量（互标前置收成同一层，环内边是唯一允许违反的边）。
 - 层号 = `1 + max(跨分量前置层号)`，输出按 `(层, 输入序)` 排（同层保持 `shuffle` / `interleave` 的输入顺序）。
-- `buildSession` 接两次：截断前（`shuffle` 之后）先排，使入选集合成为「层前缀」＝天然前置封闭，不改变 `dailyNew` 数量语义；`interleaveByIds` 之后再排一次定最终顺序。
+- `buildSession` 接两次：截断前（`shuffle` 之后）先排，在每日额度内优先续接已研读卡，其余名额取未读卡的拓扑前缀，不改变 `dailyNew` 数量语义；`interleaveByIds` 之后再排一次定最终顺序。
 - 无前置边时原样返回（语言 / 技能等学科逐字不变）；`surfaceDue` / `reorderQueue` 不接前置（只改「推送新卡」这一出口）。
 - 纯函数 `prereqRelOf` / `prereqOf` / `prereqOrder` 在 `BEGIN/END TESTABLE prereq helpers` 块，测试 `tests/queue-prereq.test.mjs`。
 - **`前置` 只标真正的先修关系**；互标成环时环内顺序由当日洗牌决定（任何拓扑序无解），需改数据标注。

@@ -6004,6 +6004,28 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
       }
+    },
+    {
+      "id": "ec-2009-664",
+      "year": 2009,
+      "no": "23",
+      "type": "market",
+      "tags": [
+        "mk14",
+        "econb3x14",
+        "pd09"
+      ],
+      "star": 4,
+      "stem": "说明两国发生贸易的两种机制，并分别讨论潜在受益者和受损者。",
+      "answer": "比较优势来自相对机会成本差异，专业化使消费机会扩大，但进口竞争部门的专用要素可能受损。另一机制是差异化产品与固定生产成本。垄断竞争下扩大市场可支持更大生产规模和更多品种，消费者和有竞争力的企业可能受益，退出企业及转岗成本高的劳动者可能受损。区分总剩余和实际补偿。",
+      "school": "MIT 14.73 Final 2009",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
+        "no": "23",
+        "author": "Dave Donaldson / Esther Duflo",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
     }
   ]
 }

@@ -58,6 +58,13 @@
       "judge": "先核对汇率标价，再区分直接效应与进口反馈。",
       "sample": "无抛补利率平价成立时，本国债券和外国债券的预期收益率一定相等吗？",
       "def": "开放经济与政策约束推导与解释"
+    },
+    {
+      "key": "exam6",
+      "name": "财政与公共债务",
+      "judge": "写出部门预算约束并区分存量与流量。",
+      "sample": "原卷给定，危机前爱沙尼亚财政平衡但经常账户赤字较大，汇率固定。财政部长以本国相当于产出9%的财政整顿为例，建议欧洲各国照做。如何回应？",
+      "def": "财政与公共债务原卷选题"
     }
   ],
   "questions": [
@@ -994,6 +1001,94 @@
         "author": "Ricardo Caballero / MIT OpenCourseWare",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2010-654",
+      "year": 2010,
+      "no": "1",
+      "type": "exam7",
+      "tags": [
+        "macro31",
+        "macro05",
+        "macro26"
+      ],
+      "star": 4,
+      "stem": "按原卷假设，一名美国参议员希望从经常账户赤字迅速转为占国内生产总值3%的顺差，理由是国家安全。给出政策简报，区分经济机制与政策论证。",
+      "answer": "经常账户等于国民储蓄减国内投资。若初始赤字率为 d，目标要求净储蓄率相对提高 d 加3个百分点。比较财政整顿、私人储蓄提高和投资下降的代价。衰退压低投资也能带来顺差，但可能削弱生产能力。国家安全论证应另查关键供应依赖、外币短债和资产负债结构，不能从顺差目标直接推出福利改善。",
+      "school": "MIT 15.015 Exam 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/19d3bcd912b41e5ac850a535cc19171f_MIT15_015F11_examf10.pdf",
+        "no": "1",
+        "author": "Simon Johnson",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "macro-2010-655",
+      "year": 2010,
+      "no": "2",
+      "type": "exam7",
+      "tags": [
+        "macro31",
+        "macro32",
+        "macro05"
+      ],
+      "star": 4,
+      "stem": "原卷设想中国将经常账户顺差率限制在4%，此前约为5%至6%。从美国财政部门角度评估该承诺，提出可能的中国政策和美国配套方案。",
+      "answer": "若产出口径不变，需要净储蓄相对减少约1至2个百分点。提高居民可支配收入与保障、扩大有效国内需求或调整相对价格都可能起作用。顺差还受海外需求影响，宜跟踪多年趋势和政策行动。美国可提出可信的中期公共储蓄改善方案并支持国内再平衡。双边贸易余额不等于经常账户。",
+      "school": "MIT 15.015 Exam 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/19d3bcd912b41e5ac850a535cc19171f_MIT15_015F11_examf10.pdf",
+        "no": "2",
+        "author": "Simon Johnson",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "macro-2010-656",
+      "year": 2010,
+      "no": "3",
+      "type": "exam6",
+      "tags": [
+        "macro26",
+        "macro29",
+        "macro31"
+      ],
+      "star": 4,
+      "stem": "原卷给定，危机前爱沙尼亚财政平衡但经常账户赤字较大，汇率固定。财政部长以本国相当于产出9%的财政整顿为例，建议欧洲各国照做。如何回应？",
+      "answer": "财政平衡下经常账户仍为负，说明私人部门净储蓄为负。固定汇率下，财政紧缩可压缩进口并缓解融资压力，但也可能降低收入、就业和税基。先用周期调整余额识别主动紧缩，再与未整顿的反事实比较。若各国同时紧缩，彼此出口需求也会下降，单一小国的经验不能直接加总。",
+      "school": "MIT 15.015 Exam 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/19d3bcd912b41e5ac850a535cc19171f_MIT15_015F11_examf10.pdf",
+        "no": "3",
+        "author": "Simon Johnson",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "macro-2010-657",
+      "year": 2010,
+      "no": "4",
+      "type": "exam6",
+      "tags": [
+        "macro27",
+        "macro30",
+        "macrob5x01"
+      ],
+      "star": 4,
+      "stem": "题设中希腊和冰岛债务率都很高、境外债权人较多。以2010年前后的危机为背景，比较两国调整空间，说明何时应讨论主权债务重组。",
+      "answer": "先区分政府与银行负债、债权人居住地与债务币种。欧元区成员不能单独贬值本国货币，冰岛可调整本币但外币净负债可能因贬值恶化。再比较融资期限、银行救助负担、可实现的基本盈余与利息增长差。若短期资金断裂但现值可偿付，可考虑展期和流动性支持。若合理情景下仍无法稳定债务，才进一步权衡重组与金融系统损失。",
+      "school": "MIT 15.015 Exam 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/19d3bcd912b41e5ac850a535cc19171f_MIT15_015F11_examf10.pdf",
+        "no": "4",
+        "author": "Simon Johnson",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
       }
     }
   ],

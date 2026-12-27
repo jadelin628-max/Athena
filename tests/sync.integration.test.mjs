@@ -225,7 +225,7 @@ test('云端大文件不内联内容时按 blob 版本读取并合并', async ()
 });
 
 test('目录读取禁用缓存，鉴权或网络失败时不向每门课重发请求',async()=>{
-  for(const status of [401,403,429,0]){
+  for(const status of [401,403,429,500,503,0]){
     fixture();
     let hits=0;
     globalThis.fetch=async(url,init)=>{
@@ -254,4 +254,64 @@ test('响应体挂起后中止，释放同步锁并允许下一次手动同步',
     await assert.rejects(runSync(),/同步请求超时/);
   } finally { globalThis.setTimeout=realTimer;globalThis.fetch=original; }
   assert.deepEqual((await runSync()).failed,[]);
+});
+
+test('索引命中仍恢复丢失或回退的本地分科库，恢复后不重复拉取',async()=>{
+  for(const restored of [null,makeDb({offline:{lastR:12}},40)]) {
+    const f=fixture();
+    const key='corp_formula_srs_v1', path='athena-sync/data/corp.json';
+    globalThis.subjectList=()=>({math3:{},corp:{}});
+    f.seed(path,makeDb({cloud:{lastR:18}},200));
+    assert.deepEqual((await runSync()).failed,[]);
+    assert.ok(JSON.parse(f.values.get(key)).cards.cloud);
+    if(restored) f.values.set(key,JSON.stringify(restored));
+    else f.values.delete(key);
+    const fetch=globalThis.fetch;
+    let gets=0;
+    globalThis.fetch=(url,init)=>{
+      if(url.endsWith(path)&&init.method==='GET') gets++;
+      return fetch(url,init);
+    };
+    assert.deepEqual((await runSync()).failed,[]);
+    assert.equal(gets,1);
+    assert.ok(JSON.parse(f.values.get(key)).cards.cloud);
+    if(restored) assert.ok((await f.read(path)).cards.offline);
+    assert.deepEqual((await runSync()).failed,[]);
+    assert.equal(gets,1);
+  }
+});
+
+test('两端断网各自评分再交替同步，重复合并不复活撤回记录',async()=>{
+  const f=fixture();
+  const a=new Map(f.values), b=new Map(f.values);
+  const rating=(cid,t)=>({k:'k',cid,t,r:3,st:0});
+  function device(cid,t){
+    const db=makeDb({[cid]:{state:'review',lastR:t}},t);
+    db.log.revlogs=[rating(cid,t)];
+    return db;
+  }
+  async function sync(store,db){
+    f.values.clear();
+    for(const [k,v] of store) f.values.set(k,v);
+    globalThis.DB=structuredClone(db);
+    assert.deepEqual((await runSync()).failed,[]);
+    for(const [k,v] of f.values) store.set(k,v);
+    return structuredClone(globalThis.DB);
+  }
+  let x=await sync(a,device('A',100));
+  let y=await sync(b,device('B',200));
+  x=await sync(a,x);
+  assert.deepEqual(x.log.revlogs.map(r=>r.cid),['A','B']);
+  y.log.revlogUndos={'200|B|3':300};
+  y.log.revlogs=y.log.revlogs.filter(r=>r.cid!=='B');
+  y.cards.B={state:'new',lastR:0,stateUpdatedAt:300};
+  y.updatedAt=300;
+  y=await sync(b,y);
+  x=await sync(a,x);
+  y=await sync(b,y);
+  for(const db of [x,y,await f.read(DATA)]){
+    assert.deepEqual(db.log.revlogs.map(r=>r.cid),['A']);
+    assert.equal(db.cards.B.state,'new');
+    assert.equal(db.cards.A.lastR,100);
+  }
 });

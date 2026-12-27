@@ -536,10 +536,13 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-rc.1';
+  const VERSION = '2.9.0-rc.2';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-rc.2', date: '2026-12', items: [
+      '同步时重新核对本机缺失或恢复旧备份的科目。云端目录超时或服务异常时停止逐科重试。'
+    ] },
     { v: '2.9.0-rc.1', date: '2026-12', items: [
       '离线缓存按版本和部署目录隔离，预存公式字体，核心资源下载失败时保留旧版本。',
       '同步读取绕开缓存，增加超时与连接失败提示。深化金融课程推导与院校原卷考核。'
@@ -14700,7 +14703,7 @@ function bankDetailNode(q) {
         if (resp.status === 401) msg = 'Token 无效或过期（' + msg + '）';
         if (resp.status === 403) msg = '无权限或触发限流（' + msg + '）';
         const error = new Error(msg);
-        error.stopIndexFallback = [401,403,429].includes(resp.status);
+        error.stopIndexFallback = [401,403,408,429].includes(resp.status) || resp.status >= 500;
         throw error;
       }
       return resp.json();
@@ -15219,11 +15222,11 @@ function bankDetailNode(q) {
     }
   }
   // 纯函数判据：索引缺失 / 没有历史 sha / 云端 sha 变了 ⇒ 必须拉；
-  // 否则只有「本机自上次同步后有新改动」才需要拉（否则漏推本地变化）。
+  // 本机时间戳回退也需核对，防止恢复旧备份后沿用原索引。
   function syncNeedFetch(remoteSha, lastSha, localUp, seenUp, tolerance) {
     if (remoteSha == null || !lastSha) return true;
     if (remoteSha !== lastSha) return true;
-    return (Number(localUp) || 0) > (Number(seenUp) || 0);
+    return (Number(localUp) || 0) !== (Number(seenUp) || 0);
   }
 
   function syncLastUp(sid) {
@@ -15314,7 +15317,8 @@ function bankDetailNode(q) {
           action = changedFromRemote ? 'merge' : 'push';
         }
         const finalUp = Math.max(remoteUp, mergedUp);
-        syncSetLastUp(sid, finalUp);
+        // 记住实际参与本轮的本地快照，避免云端仅时间戳领先导致重复读取。
+        syncSetLastUp(sid, changedFromRemote ? mergedUp : localUp);
         return { action: action, up: finalUp, sha: put ? syncPutSha(put) : (remote.sha || ''), archived: archived };
       } catch (err) {
         if (isShaConflict(err)) { lastErr = err; continue; }
@@ -15368,7 +15372,7 @@ function bankDetailNode(q) {
     const todo = sids.filter(function (sid) {
       // 索引可用、本机没这份库、云端也没有这个文件 ⇒ 两边都空，连 404 的 GET 都省掉。
       // 从未学过的学科通常占 27 科里的大半，不省这一步索引就白建了。
-      if (index && !localPresent[sid] && index[sid] == null) return false;
+      if (index && !localPresent[sid]) return index[sid] != null;
       return syncNeedFetch(index ? index[sid] : null, syncLastSha(sid), localUps[sid], syncLastUp(sid), SYNC_TOLERANCE_MS);
     });
     const todoSet = {};

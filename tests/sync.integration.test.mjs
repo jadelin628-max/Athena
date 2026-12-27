@@ -223,3 +223,35 @@ test('云端大文件不内联内容时按 blob 版本读取并合并', async ()
   assert.ok(globalThis.DB.cards.local && globalThis.DB.cards.remote);
   assert.ok((await f.read(DATA)).cards.remote);
 });
+
+test('目录读取禁用缓存，鉴权或网络失败时不向每门课重发请求',async()=>{
+  for(const status of [401,403,429,0]){
+    fixture();
+    let hits=0;
+    globalThis.fetch=async(url,init)=>{
+      hits++;
+      assert.equal(init.cache,'no-store');
+      assert.ok(init.signal instanceof AbortSignal);
+      if(!status) throw new TypeError('network');
+      return new Response('{}',{status});
+    };
+    const progress=[];
+    await assert.rejects(runSync(x=>progress.push(x)),status ? new RegExp('HTTP '+status) : /检查网络/);
+    assert.equal(hits,1);
+    assert.equal(progress.at(-1),null);
+  }
+});
+
+test('响应体挂起后中止，释放同步锁并允许下一次手动同步',async()=>{
+  fixture();
+  const original=globalThis.fetch;
+  const realTimer=globalThis.setTimeout;
+  try {
+    globalThis.setTimeout=(fn,ms,...args)=>realTimer(fn,ms===30000?5:ms,...args);
+    globalThis.fetch=async(url,init)=>({ok:true,status:200,json:()=>new Promise((resolve,reject)=>{
+      init.signal.addEventListener('abort',()=>reject(init.signal.reason),{once:true});
+    })});
+    await assert.rejects(runSync(),/同步请求超时/);
+  } finally { globalThis.setTimeout=realTimer;globalThis.fetch=original; }
+  assert.deepEqual((await runSync()).failed,[]);
+});

@@ -449,7 +449,9 @@
         const clearCaches = function () {
           if (!('caches' in window) || !window.caches.keys) return Promise.resolve();
           return window.caches.keys().then(function (keys) {
-            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+            const prefix='athena:'+new URL('./',location.href).href+':';
+            return Promise.all(keys.filter(k=>k.startsWith(prefix)||/^ms3-v\d+-(app|katex)$/.test(k))
+              .map(function (k) { return window.caches.delete(k); }));
           });
         };
         const unregisterAll = function () {
@@ -457,11 +459,11 @@
           const sw = navigator.serviceWorker;
           if (sw.getRegistrations) {
             return sw.getRegistrations().then(function (regs) {
-              return Promise.all((regs || []).map(function (r) { return r.unregister(); }));
+              return Promise.all((regs || []).filter(r=>r.scope===new URL('./',location.href).href).map(function (r) { return r.unregister(); }));
             });
           }
           if (sw.getRegistration) {
-            return sw.getRegistration().then(function (r) { return r ? r.unregister() : null; });
+            return sw.getRegistration().then(function (r) { return r && r.scope===new URL('./',location.href).href ? r.unregister() : null; });
           }
           return Promise.resolve();
         };

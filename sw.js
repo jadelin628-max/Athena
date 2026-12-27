@@ -2,9 +2,9 @@
  * Service Worker：缓存应用与 KaTeX，实现离线可用
  * 说明：仅在 http(s) 环境下生效（file:// 下浏览器不注册 SW）。
  */
-const VERSION = 'ms3-v221';
-const APP_CACHE = VERSION + '-app';
-const KATEX_CACHE = VERSION + '-katex';
+const VERSION = 'ms3-v222';
+const PREFIX = 'athena:' + self.registration.scope + ':';
+const APP_CACHE = PREFIX + VERSION;
 
 const APP_ASSETS = [
   './',
@@ -71,6 +71,27 @@ const APP_ASSETS = [
   './manifest-linear.webmanifest',
   './katex/katex.min.js',
   './katex/katex.min.css',
+  './katex/fonts/KaTeX_AMS-Regular.woff2',
+  './katex/fonts/KaTeX_Caligraphic-Bold.woff2',
+  './katex/fonts/KaTeX_Caligraphic-Regular.woff2',
+  './katex/fonts/KaTeX_Fraktur-Bold.woff2',
+  './katex/fonts/KaTeX_Fraktur-Regular.woff2',
+  './katex/fonts/KaTeX_Main-Bold.woff2',
+  './katex/fonts/KaTeX_Main-BoldItalic.woff2',
+  './katex/fonts/KaTeX_Main-Italic.woff2',
+  './katex/fonts/KaTeX_Main-Regular.woff2',
+  './katex/fonts/KaTeX_Math-BoldItalic.woff2',
+  './katex/fonts/KaTeX_Math-Italic.woff2',
+  './katex/fonts/KaTeX_SansSerif-Bold.woff2',
+  './katex/fonts/KaTeX_SansSerif-Italic.woff2',
+  './katex/fonts/KaTeX_SansSerif-Regular.woff2',
+  './katex/fonts/KaTeX_Script-Regular.woff2',
+  './katex/fonts/KaTeX_Size1-Regular.woff2',
+  './katex/fonts/KaTeX_Size2-Regular.woff2',
+  './katex/fonts/KaTeX_Size3-Regular.woff2',
+  './katex/fonts/KaTeX_Size4-Regular.woff2',
+  './katex/fonts/KaTeX_Typewriter-Regular.woff2',
+
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
@@ -122,88 +143,48 @@ const APP_ASSETS = [
   './assets/empty-help-search.png'
 ];
 
-self.addEventListener('install', function (e) {
-  e.waitUntil(
-    caches.open(APP_CACHE).then(function (cache) {
-      // 逐条 add，并强制 cache: 'reload' 回源。cache.addAll 用默认 cache 模式，会命中
-      // HTTP 缓存——GitHub Pages 的静态资源带 max-age，发版后可能把旧 app.js / data
-      // 预缓存进来，用户拿到的「新版本」里跑的还是旧代码。
-      // 单条失败不阻塞安装：少一个图标不该让整次 SW 更新失败。
-      return Promise.all(APP_ASSETS.map(function (url) {
-        return cache.add(new Request(url, { cache: 'reload' })).catch(function () { return null; });
-      }));
-    }).then(function () { return self.skipWaiting(); })
-  );
+// 仅接管当前部署目录内的清单资源。同步、编辑器、跨源请求不经过应用缓存。
+const assets = new Set(APP_ASSETS.map(path => new URL(path, self.registration.scope).href));
+const shell = new URL('./index.html', self.registration.scope).href;
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(APP_CACHE);
+    // 核心文件成批提交。任一缺失时保留正在服务的旧版本，避免半套题库离线生效。
+    const core = APP_ASSETS.filter(p => !/^\.\/(icons|assets)\//.test(p) && p !== './');
+    await cache.addAll(core.map(p => new Request(p, {cache:'reload'})));
+    await Promise.all(APP_ASSETS.filter(p => /^\.\/(icons|assets)\//.test(p))
+      .map(p => cache.add(new Request(p,{cache:'reload'})).catch(() => null)));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.filter(function (k) { return k.indexOf(VERSION) === -1; })
-          .map(function (k) { return caches.delete(k); })
-      );
-    }).then(function () { return self.clients.claim(); })
-  );
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => (k.startsWith(PREFIX) && k !== APP_CACHE) ||
+      /^ms3-v\d+-(app|katex)$/.test(k)).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', function (e) {
+self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
+  if (req.method !== 'GET' || req.headers.has('authorization') || req.headers.has('range')) return;
   const url = new URL(req.url);
-
-  // KaTeX（本地或 CDN）：缓存优先 + 后台更新（首次联网加载后即可离线）
-  if (/katex/i.test(url.href)) {
-    e.respondWith(
-      caches.match(req).then(function (cached) {
-        const network = fetch(req).then(function (resp) {
-          if (resp && (resp.status === 200 || resp.type === 'opaque')) {
-            const clone = resp.clone();
-            caches.open(KATEX_CACHE).then(function (c) { c.put(req, clone); });
-          }
-          return resp;
-        }).catch(function () { return cached; });
-        return cached || network;
-      })
-    );
-    return;
-  }
-
-  // 页面导航：网络优先，回退缓存
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (resp) {
-        const clone = resp.clone();
-        caches.open(APP_CACHE).then(function (c) { c.put('./index.html', clone); });
-        return resp;
-      }).catch(function () {
-        return caches.match('./index.html').then(function (cached) {
-          return cached || caches.match(req);
-        });
-      })
-    );
-    return;
-  }
-
-  // 其他静态资源（app.js / style.css / data/*.js / 图标等）：缓存优先 + 后台更新
-  // T180：原来一律网络优先，在线刷新时 30+ 个文件仍要逐个回源，首屏被 4.55 MB 数据文件拖住。
-  // 现在命中缓存即刻返回，网络请求只负责把新版本写回缓存、不阻塞渲染（stale-while-revalidate）。
-  // 发版时 VERSION 必须 bump：activate 会清掉所有不含新版本号的缓存并重新预缓存，
-  // 所以「缓存优先」不会让用户永远停在旧数据上。
-  // 匹配时忽略 query：预缓存的是规范路径（./app.js），页面请求带 ?v=117——
-  // Cache API 默认把两者当不同 key，不 ignoreSearch 就等于预缓存从未命中过。
-  e.respondWith(
-    caches.match(req, { ignoreSearch: true }).then(function (cached) {
-      const network = fetch(req).then(function (resp) {
-        if (resp && resp.status === 200) {
-          const clone = resp.clone();
-          // 回写也用规范 key：否则每发一版就在缓存里多一份只有 query 不同的副本。
-          const key = new Request(url.origin + url.pathname);
-          caches.open(APP_CACHE).then(function (c) { c.put(key, clone); });
-        }
-        return resp;
-      }).catch(function () { return cached; });
-      return cached || network;
-    })
-  );
+  url.search = '';
+  url.hash = '';
+  if (!assets.has(url.href)) return;
+  const key = url.href === self.registration.scope ? shell : url.href;
+  // 同一版本只读同一套资源。更新由注册时的 SW 版本检查触发。
+  e.respondWith((async () => {
+    const cache = await caches.open(APP_CACHE);
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    const response = await fetch(req);
+    if (response.status === 200 && !response.redirected) {
+      try { await cache.put(key,response.clone()); } catch { /* 配额不足仍可在线使用 */ }
+    }
+    return response;
+  })());
 });

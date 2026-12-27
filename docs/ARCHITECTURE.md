@@ -74,8 +74,7 @@ flowchart LR
 
 `index.html` 按固定列表加载 28 个 `data/*.js`（`math3`…`wujing`，末尾追加 `xingce` / `shenlun`，全清单见 `DATA_SCHEMA.md`），最后加载 `app.js`。每个数据文件写入 `window.SUBJECTS.<id>`。**T180**：这 29 个脚本统一带 `defer`——浏览器并行下载、HTML 解析不再被 4.55 MB 数据阻塞，执行顺序仍按文档顺序（defer 保序），学科注册先于 `app.js` 的关系不变。新增学科须四处同改：`index.html` 加载清单、`tools/check_data.mjs` 的 `FILES`、`sw.js` 的 `APP_ASSETS`（data 文件与学科 SVG 两处）、`src/store.mjs` 的 `SUBJECT_ICON_URLS`。
 
-- **题库数据另成一套**：三个 `data/bank_*.js` 各自写入 `window.BANK.<subj>`，不在首屏加载。进入题库时 `bankEnsureData()` 并行请求尚未载入的数据；未加载、当前科目没有题库、筛选无结果和请求失败分别展示不同状态，失败可手动重试。文件仍由 Service Worker 预缓存。新增题库文件要同步 `src/bank.mjs` 的 `BANK_SUBJECT_ORDER` 与 `sw.js` 的 `APP_ASSETS`。
-- **Service Worker 缓存策略（T180）**：导航仍网络优先（骨架要新）；`app.js` / `style.css` / `data/*.js` / 图标等静态资源改为**缓存优先 + 后台更新**（stale-while-revalidate）——命中缓存即刻返回，网络请求只把新版本写回缓存、不阻塞渲染。原来一律网络优先，在线刷新时 30+ 个文件仍要逐个回源。发版时 `sw.js` 的 `VERSION` 必须 bump：`activate` 会清掉所有不含新版本号的缓存并重新预缓存，所以缓存优先不会让用户停在旧数据上（这也意味着**同一版本内改静态资源必须同步 bump `ms3-vN`**）。
+- **题库数据另成一套**：各科 `data/bank_*.js` 各自写入 `window.BANK.<subj>`，不在首屏加载。进入题库时 `bankEnsureData()` 并行请求尚未载入的数据；未加载、当前科目没有题库、筛选无结果和请求失败分别展示不同状态，失败可手动重试。文件仍由 Service Worker 预缓存。新增题库文件要同步 `src/bank.mjs` 的 `BANK_SUBJECT_ORDER` 与 `sw.js` 的 `APP_ASSETS`。
 - `store.setSubject(id)` 切换当前科：绑定 `CATS` / `DATA` / `META` / `EXAMPLE` / `REL` / …，写 `localStorage` 记住上次科目。
 - `refreshData()` 把静态卡 + 用户覆盖（`cardOverrides`，可 hidden）+ 自建卡（`custom`）合成当前展示用 `DATA`；`archived` 卡与孤儿 id 会被排除/清理。
 
@@ -104,7 +103,13 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - IndexedDB 同一事务写入学习库镜像与恢复前副本。随后替换本地存储，逐键核对两份存储，再标记完成；失败回退，启动时先处理未完成恢复，再加载学习库。
 - 完成后重新载入以清除各模块内存缓存，自动同步保持暂停；设置页显示核对摘要并可下载恢复前副本。备份与副本不包含同步账号凭据。
 
+## 离线版本与请求边界
+
+应用壳、学科、题库和公式字体随服务工作线程版本整批预缓存，装饰图标允许缺失。仅对作用域内清单资源使用版本缓存，页面与脚本一同切换。新版本接管后重新打开或刷新页面即可使用。核心下载失败时保留旧版。同步和编辑器请求不进入离线缓存。
+
 ## 云同步（`sync.mjs`）
+
+GitHub 请求使用 `no-store`，读请求限时 30 秒，写请求 60 秒，包含响应体。目录请求遇到连接失败、超时、鉴权或限流错误立即停止；目录不存在时仍逐科核对。写入超时后先双向同步核对远端状态，不自动重放覆盖。
 
 - 通道：用户 GitHub 私仓 `athena-sync/` 目录。**T180 起载荷为 gzip 字节的 base64**（`CompressionStream` 缺席或压缩失败时自动退回明文 JSON），读取侧按 gzip 魔数双读，升级前写入的明文文件照旧读得懂。
 - 启动拉取；评分落盘约 30s 后防抖上传；回前台超 5 分钟自动同步。
@@ -113,9 +118,9 @@ IndexedDB `kv` 作为同 key 备份；加载时 `localStorage` 优先，缺失�
 - **畸形载荷防御**：`mergeDb` 起手用 `syncSafeMap` / `syncSafeList` 把「非对象 / 非数组」的容器降级为空对象 / 空数组，按「该侧没有这段数据」继续合并，不因 `TypeError` 中断整条同步链路（修复后 `out.log.revlogs` 恒为数组）。口径是**只守外层容器、不深度净化日值**：曾尝试净化 `counts` 日值，会把 `counts: { d2: 4 }` 洗成 `{}`，已回退。
 - **行动模块**（`athena-sync/data/_act.json`）：载荷 `{ act, habitGroups, focus, mile, settings }` 一并同步（`runSync` / `forceUploadAll` / `forceDownloadAll` 三条路径共用同一组装/写回漏斗）；里程碑只同步 Hit 记录（`defId` 去重、同 `defId` 取 `at` 较新并集），Def 是代码常量不入云；老云端载荷无 `mile` 字段按空结构 `{ hits: [] }` 处理。
 - 同一设备**同一时刻只跑一轮**（`runExclusive` 总闸）；一轮内部由「28 个文件完全串行」改为 `mapLimit(..., SYNC_CONCURRENCY = 4)` 受限并发——不同学科的读取并发，向云端写文件则在本机排队，降低同一分支并发提交冲突；每科自己的 409 重拉合并重试照旧；收尾的 `loadDBAsync` / `buildSession` / `renderApp` 仍串行。
-- **T180 提速三件套**：
+- **加载与同步优化**：
   - **载荷**：`ghPutJson` 用 `CompressionStream('gzip')` 把 DB 压成字节再 base64，`ghGetJson` 按魔数 `1f 8b` 区分为 gzip / 明文两种格式（`syncEncodeContent` / `syncDecodeContent` / `syncIsGzipBytes` 均为可测纯函数）。中文 + 日志重复度高的库实测 821 KB → 45 KB。`b64encodeUtf8` / `b64decodeUtf8` 保留作明文回退与旧格式兼容。**兼容边界**：升级前的旧客户端读到 gzip 会在 `JSON.parse` 处抛错、该科计入 `failed`；异常发生在任何写回之前，**不会用本机旧数据覆盖云端**（fail-safe），所有设备刷新到新版后即恢复，升级窗口内旧设备该科暂不同步。
-  - **索引**：一轮开始先 `GET athena-sync/data/`（Contents 目录 API）拿全部文件的 blob sha，与本机 `athena_sync.lastSyncSha` 比对；`syncNeedFetch` 判据是「云端 sha 变了 ∨ 本机 `updatedAt` 自上次同步后有新改动」，两边都没变就整科跳过；「本机无此库 ∧ 云端无此文件」直接跳过，连 404 的 GET 都省掉。刻意**不另维护云端 manifest 文件**：目录 API 是服务端真值，旧版设备直接写 `data/` 也能被立刻发现，还省掉一次 PUT 与一处多设备并发冲突点。目录请求失败 / 404 时退回全量扫描（宁可多拉不可漏拉）。
+  - **索引**：一轮开始先 `GET athena-sync/data/`（Contents 目录 API）拿全部文件的 blob sha，与本机 `athena_sync.lastSyncSha` 比对；`syncNeedFetch` 判据是「云端 sha 变了 ∨ 本机 `updatedAt` 自上次同步后有新改动」，两边都没变就整科跳过；「本机无此库 ∧ 云端无此文件」直接跳过，连 404 的 GET 都省掉。刻意**不另维护云端 manifest 文件**：目录 API 是服务端真值，旧版设备直接写 `data/` 也能被立刻发现，还省掉一次 PUT 与一处多设备并发冲突点。目录未建立（404）或无法识别目录结构时退回全量扫描。网络、鉴权和限流错误不展开扫描。
   - **修剪**：归档修剪只对这一轮确实写了归档的学科跑（`syncSubject` 返回 `archived`），并同样 4 路并发；原来每科无条件 GET 一次归档目录。`forceUploadAll` / `forceDownloadAll` 三条路径一并并发化。
 - **实测**（`backup/scratch/perf-loading/probe-sync.mjs`，GitHub API 桩驱动真实 `runSync()`）：3 科样本稳态 **学科 GET 0 / PUT 0**（原来 27 科 GET + 27 次修剪 GET ≈ 56 次串行往返）；一端变更只拉 1 科；本机改动 GET + PUT 各 1 次且 PUT 为 gzip；目录索引 404 时退回全量 3 科。加载侧另有 `backup/scratch/perf-loading/check-loading.mjs`（13 项 PASS：首屏 0 个题库请求、进题库才拉 3 个、全程无未捕获异常）。
 

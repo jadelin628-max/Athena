@@ -353,6 +353,246 @@
         "author": "美国西北大学",
         "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
       }
+    },
+    {
+      "id": "metrics-2016-2115",
+      "year": 2016,
+      "no": "I.1",
+      "type": "exam1",
+      "tags": [
+        "metrics01",
+        "metricsb3x05"
+      ],
+      "star": 5,
+      "stem": "总分在0到100之间，严格超过50分才通过，已知通过率为八成。仅据这些信息给出总体均值的最紧范围。",
+      "answer": "两组权重分别为0.8和0.2。通过者分数严格大于50，未通过者最低为零，所以均值严格大于40。上界为 $0.8(100)+0.2(50)=90$，可取。令通过者成绩从上方趋近50可任意逼近下界。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "I.1",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2116",
+      "year": 2016,
+      "no": "I.2",
+      "type": "exam1",
+      "tags": [
+        "metrics01",
+        "metricsb3x05"
+      ],
+      "star": 5,
+      "stem": "分数限于0至100，超过50分者占80%。总体中位数可以落在哪些值？",
+      "answer": "不超过50的质量只有0.2，不能容纳分布的一半。故中位数在 $(50,100]$ 内。对其中任一点，把80%概率放到该点，其余放在零，即可构造唯一中位数为该点的分布。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "I.2",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2117",
+      "year": 2016,
+      "no": "I.3",
+      "type": "exam1",
+      "tags": [
+        "metrics01",
+        "metricsb3x05"
+      ],
+      "star": 5,
+      "stem": "成绩在0至100之间且均匀分布于未知区间 $[a,b]$，通过线为严格大于50，通过率为80%。求端点的联合识别集。",
+      "answer": "由 $(50-a)/(b-a)=0.2$ 得 $b=250-4a$。由 $b\\le100$ 得 $a\\ge37.5$，又须 $a<50$ 以保证区间有正长度。故端点落在 $37.5\\le a<50$ 的这条线段上，不能独立选择上下界。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "I.3",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2118",
+      "year": 2016,
+      "no": "I.4",
+      "type": "exam1",
+      "tags": [
+        "metrics01",
+        "metricsb3x01"
+      ],
+      "star": 5,
+      "stem": "总分0至100，超过50者占80%。一半学生如实报告成绩，其成绩服从区间50至90的连续均匀分布。未报告者未知。求总体均值的最紧范围。",
+      "answer": "报告者几乎必然通过，贡献总体均值35。未报告者中的通过和未通过者分别占总体0.3和0.2。故下确界为 $35+0.3(50)=50$，不可达；上界为 $35+0.3(100)+0.2(50)=75$。无需假定报告行为随机。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "I.4",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2119",
+      "year": 2016,
+      "no": "I.5",
+      "type": "exam1",
+      "tags": [
+        "metrics01",
+        "metrics22"
+      ],
+      "star": 5,
+      "stem": "总体通过率为80%，男生占七成。只知道这两个边际比例，男女通过率的联合范围是什么？",
+      "answer": "令两率为 $p_m,p_f$，则 $0.7p_m+0.3p_f=0.8$。与单位方形相交得到 $5/7\\le p_m\\le1$、$1/3\\le p_f\\le1$。只能取线段上的点，不能同时取两个下界。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "I.5",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2120",
+      "year": 2016,
+      "no": "II.1",
+      "type": "exam2",
+      "tags": [
+        "metrics05",
+        "metrics06"
+      ],
+      "star": 5,
+      "stem": "独立抽样，$Y=\\beta X+u$，两变量 $X,u$ 均值为零，$E[Xu]=\\rho$，二阶矩有限且解释变量方差为正。无截距最小二乘斜率收敛到哪里？",
+      "answer": "把斜率写成 $\\beta+\\overline{Xu}/\\overline{X^2}$。大数定律分别给分子和分母的极限，得到 $\\beta+\\rho/E[X^2]$。误差的无条件均值为零不能消除这项偏误。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.1",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2121",
+      "year": 2016,
+      "no": "II.2",
+      "type": "exam2",
+      "tags": [
+        "metrics05",
+        "metrics06"
+      ],
+      "star": 5,
+      "stem": "无截距模型 $Y=\\beta X+u$，解释变量和误差均值为零，有限二阶矩，$E[X^2]>0$。写出最小二乘一致性的充要矩条件。",
+      "answer": "样本斜率与真值的差收敛到 $E[Xu]/E[X^2]$，故充要条件是 $E[Xu]=0$。条件均值独立足够但非必要，非线性的条件均值也可能与解释变量正交。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.2",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2122",
+      "year": 2016,
+      "no": "II.3",
+      "type": "exam2",
+      "tags": [
+        "metrics06",
+        "metrics05"
+      ],
+      "star": 5,
+      "stem": "线性模型 $Y=\\beta X+u$ 的解释变量与误差相关，已知交叉矩 $\\rho=E[Xu]$。仅使用样本与该常数构造一致估计量。",
+      "answer": "把正交条件改成 $E[X(Y-\\beta X)]-\\rho=0$。样本对应式给 $\\tilde\\beta=(\\overline{XY}-\\rho)/\\overline{X^2}$。有限矩、独立抽样且总体分母为正时，由连续映射得到一致性。不能从斜率直接减去交叉矩。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.3",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2123",
+      "year": 2016,
+      "no": "II.4",
+      "type": "exam2",
+      "tags": [
+        "metrics06",
+        "metrics13"
+      ],
+      "star": 5,
+      "stem": "在 $Y=\\beta X+u$ 中仅知解释变量与误差均值为零，二者相关程度未知。为什么一般无法从观测对一致估计结构斜率？",
+      "answer": "对任意常数 $d$，改取斜率 $\\beta+d$ 和误差 $u-dX$。误差仍为零均值，观测联合分布完全不变，相关矩改为 $\\rho-dE[X^2]$。同一分布可对应不同结构参数，需外部限制恢复识别。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.4",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2124",
+      "year": 2016,
+      "no": "II.5",
+      "type": "exam2",
+      "tags": [
+        "metrics07",
+        "metrics06"
+      ],
+      "star": 5,
+      "stem": "无截距模型的真实斜率等于原假设值，误差与解释变量的交叉矩为 $\\rho_0/\\sqrt n$。令 $Q=E[X^2]>0$ 且常规中心极限定理成立，斜率渐近标准差趋于 $s>0$。求通常双侧检验统计量的极限分布。",
+      "answer": "把 $\\sqrt n(\\hat\\beta-\\beta_0)$ 分成样本矩的中心化部分和漂移。后者趋于 $\\rho_0/Q$，前者趋于均值零、方差 $s^2$ 的正态分布。除以一致标准差后极限为 $N(\\rho_0/(Qs),1)$。局部偏误与标准误同阶。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.5",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2125",
+      "year": 2016,
+      "no": "II.6",
+      "type": "exam2",
+      "tags": [
+        "metrics07",
+        "metrics06"
+      ],
+      "star": 5,
+      "stem": "在原假设成立而局部内生性使统计量极限为 $N(\\delta,1)$、$\\delta\\ne0$ 时，用绝对值超过1.96拒绝，实际渐近拒绝率如何变化？",
+      "answer": "极限概率为 $\\Phi(-1.96-\\delta)+1-\\Phi(1.96-\\delta)$。它关于漂移对称，正半轴上导数为 $\\phi(1.96-\\delta)-\\phi(1.96+\\delta)>0$。相对零漂移的约5%基准更高，检验过度拒绝。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.6",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-2126",
+      "year": 2016,
+      "no": "II.7",
+      "type": "exam2",
+      "tags": [
+        "metrics06",
+        "metrics13"
+      ],
+      "star": 5,
+      "stem": "在零均值无截距回归中，仅有解释变量和结果的样本，能否检验结构误差与解释变量正交？",
+      "answer": "一般不能。任一观测分布都可选总体投影斜率令残差正交，也可另选斜率令残差相关。二者观测等价。用样本最小二乘残差检验还会机械得到零交叉矩，因为正交恰是正规方程。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "II.7",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
     }
   ],
   "sourceNote": "MIT 计量与发展经济学试卷、美国西北大学计量经济学资格试卷。逐题标注来源，中文解析独立撰写。"

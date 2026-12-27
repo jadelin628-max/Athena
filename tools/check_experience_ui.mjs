@@ -42,6 +42,14 @@ function startServer() {
     const srv = http.createServer((req, res) => {
       const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+      if (srv.previous) {
+        const previous=path.resolve(srv.previous,rel);
+        if (!previous.startsWith(srv.previous+path.sep) || !fs.existsSync(previous) || !fs.statSync(previous).isFile()) {
+          res.writeHead(404); res.end(); return;
+        }
+        res.writeHead(200,{'Content-Type':MIME[path.extname(previous)]||'application/octet-stream'});
+        fs.createReadStream(previous).pipe(res); return;
+      }
       if (srv.blockBank && rel === 'data/bank_math3.js') { res.writeHead(503); res.end('test failure'); return; }
       if (rel === 'app.js') { res.writeHead(200, { 'Content-Type': MIME['.js'] }); res.end(product); return; }
       const file = path.normalize(path.join(ROOT, rel));
@@ -143,6 +151,46 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--upgrade-only')) {
+  assert.ok(process.env.ATHENA_PREVIOUS,'请指定上一版静态产物目录 ATHENA_PREVIOUS');
+  server.previous=path.resolve(process.env.ATHENA_PREVIOUS);
+  const previous=fs.readFileSync(path.join(server.previous,'app.js'),'utf8').match(/const VERSION = '([^']+)'/)[1];
+  const current=buildProduct().match(/const VERSION = '([^']+)'/)[1];
+  assert.notEqual(current,previous);
+  await cdp.send('Page.navigate',{url});
+  await poll("!!navigator.serviceWorker.controller && !!document.querySelector('.home-wrap')");
+  ok(await cdp.evalExpr("document.querySelector('.app-version').innerText.includes("+JSON.stringify(previous)+")"),'旧版已接管');
+  await click('[data-home-subject="math3"][data-home-task="learn"]');
+  await click('.first-study');
+  await click('.finish-reading');
+  await click('.controls [data-action="reveal"]');
+  await click('.rating [data-arg="2"]');
+  await sleep(800);
+  const history="JSON.parse(localStorage.math3_formula_srs_v1).log.revlogs.filter(r=>r.k==='k')";
+  const baseline=await cdp.evalExpr(history);
+  assert.equal(baseline.length,1);
+  const update=async()=>{
+    await cdp.evalExpr("window.up='';navigator.serviceWorker.getRegistration().then(async r=>{await r.update();const w=r.installing||r.waiting||r.active;const report=()=>window.up=w.state;w.onstatechange=report;report()}).catch(()=>window.up='redundant')");
+    await poll("['activated','redundant'].includes(window.up)");
+    return cdp.evalExpr("window.up");
+  };
+  await cdp.evalExpr("caches.open('unrelated-site')");
+  server.previous=null;
+  server.blockBank=true;
+  ok(await update()==='redundant','故障注入，题库缺失时拒绝不完整升级');
+  ok(await cdp.evalExpr("!!navigator.serviceWorker.controller && navigator.serviceWorker.controller.state==='activated'"),'旧版本仍可服务');
+  server.blockBank=false;
+  ok(await update()==='activated','恢复网络后升级成功');
+  await cdp.evalExpr("caches.keys().then(keys=>window.retained=keys.includes('unrelated-site'))");
+  await poll("window.retained");
+  server.close();server.closeAllConnections();
+  await cdp.send('Page.navigate',{url:url+'?upgraded'});
+  await poll("location.search==='?upgraded' && !!document.querySelector('.app-version')");
+  ok(await cdp.evalExpr("document.querySelector('.app-version').innerText.includes("+JSON.stringify(current)+")"),'离线启动新版本');
+  assert.deepEqual(await cdp.evalExpr(history),baseline);
+  ok(await cdp.evalExpr("Object.keys(JSON.parse(localStorage.athena_read_v1_math3)).length===1 && !window.__experienceErrors.length"),'升级保留旧版评分与研读，其他站点缓存未删除');
+  return;
+ }
  if (process.argv.includes('--offline-only')) {
   await cdp.send('Page.navigate',{url});
   await poll("!!document.querySelector('.home-wrap') && !!navigator.serviceWorker.controller");
@@ -202,7 +250,7 @@ async function main(){
       await click('#subnav [data-arg="bank"]');
       await poll("!!document.querySelector('.bank-item-main')");
       const domestic = ['corp','inv','mon','fsa'].includes(sid);
-      await click(sid==='metrics' ? '.bank-item-main[data-arg="metrics-2016-900"]' : sid==='fsa' ? '.bank-item-main[data-arg="fs-2019-513"]' : domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
+      await click(sid==='acct' ? '.bank-item-main[data-arg="ac-2004-101"]' : sid==='metrics' ? '.bank-item-main[data-arg="metrics-2016-900"]' : sid==='fsa' ? '.bank-item-main[data-arg="fs-2019-513"]' : domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
       await poll("!!document.querySelector('.bank-answer')");
       if(sid==='metrics') {
         await click('.bank-attribution summary');

@@ -6,7 +6,11 @@ const {subjects,banks}=read('manifest');
 const refs=new Map(), originals=new Set();
 for(const sid of banks) for(const q of read('banks/'+sid).questions){
   if(q.src?.file?.startsWith?.('https://ocw.mit.edu/')){
-    assert.ok(q.src.author && q.src.no && q.src.license==='CC BY-NC-SA 4.0' && q.src.note.includes('节译'),q.id);
+    if(q.src.file==='https://ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/1b7794a483837216bde34614ff89f51b_final02.pdf'){
+      assert.ok(q.src.author==='John Chalmers' && q.src.no && !q.src.license && q.src.note.includes('许可'),q.id);
+    }else{
+      assert.ok(q.src.author && q.src.no && q.src.license==='CC BY-NC-SA 4.0' && q.src.note.includes('节译'),q.id);
+    }
     const key=q.src.file+'#'+q.src.no;
     assert.ok(!originals.has(key),key);
     originals.add(key);

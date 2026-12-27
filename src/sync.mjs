@@ -501,6 +501,24 @@
   }
 
   // Contents API 在同一分支上并发提交可能发生引用冲突；读请求并发，写请求排队。
+  // 读取目录、内容和大文件均绕开 HTTP 缓存。超时覆盖响应体，绝不盲重发写请求。
+  async function ghTransfer(url,init,consume) {
+    const ctrl = new AbortController();
+    const write = init.method && init.method !== 'GET';
+    const timer = setTimeout(()=>ctrl.abort(),write ? 60000 : 30000);
+    try {
+      const response = await fetch(url,{...init,cache:'no-store',signal:ctrl.signal});
+      return await consume(response);
+    } catch (error) {
+      if (ctrl.signal.aborted || error instanceof TypeError) {
+        const reason = ctrl.signal.aborted ? '同步请求超时' : '无法连接 GitHub，请检查网络';
+        const failure = new Error(reason + (write ? '。写入状态未知，请联网后先执行立即同步核对。' : '。'));
+        failure.stopIndexFallback = true;
+        throw failure;
+      }
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
   let ghWriteChain = Promise.resolve();
   async function ghRequest(path, opts) {
     const cfg = syncCfg();
@@ -508,18 +526,19 @@
     if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
     const init = { method: (opts && opts.method) || 'GET', headers: headers };
     if (opts && opts.body) { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
-    const perform = async function () {
-      const resp = await fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + path, init);
+    const perform = () => ghTransfer('https://api.github.com/repos/' + cfg.repo + '/contents/' + path, init, async resp => {
       if (resp.status === 404 && init.method === 'GET') return { notFound: true };
       if (!resp.ok) {
         let msg = 'HTTP ' + resp.status;
         try { const j = await resp.json(); if (j && j.message) msg += '：' + j.message; } catch (e) {}
         if (resp.status === 401) msg = 'Token 无效或过期（' + msg + '）';
         if (resp.status === 403) msg = '无权限或触发限流（' + msg + '）';
-        throw new Error(msg);
+        const error = new Error(msg);
+        error.stopIndexFallback = [401,403,429].includes(resp.status);
+        throw error;
       }
       return resp.json();
-    };
+    });
     if (init.method === 'GET') return perform();
     const pending = ghWriteChain.then(perform);
     ghWriteChain = pending.catch(function () {});
@@ -534,9 +553,10 @@
       const cfg = syncCfg();
       const headers = { 'Accept': 'application/vnd.github.raw+json' };
       if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
-      const response = await fetch('https://api.github.com/repos/' + cfg.repo + '/git/blobs/' + encodeURIComponent(j.sha), { headers: headers });
-      if (!response.ok) throw new Error('读取大文件失败：HTTP ' + response.status);
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      const bytes = await ghTransfer('https://api.github.com/repos/' + cfg.repo + '/git/blobs/' + encodeURIComponent(j.sha), { headers }, async response=>{
+        if (!response.ok) throw new Error('读取大文件失败：HTTP ' + response.status);
+        return new Uint8Array(await response.arrayBuffer());
+      });
       return { sha: j.sha, data: syncIsGzipBytes(bytes) ? await syncGzipDecode(bytes) : JSON.parse(new TextDecoder().decode(bytes)) };
     }
     if (j.encoding !== 'base64' || typeof j.content !== 'string') throw new Error('文件内容编码异常：' + path);
@@ -557,12 +577,13 @@
     if (!cfg.repo || !/^[^/\s]+\/[^/\s]+$/.test(cfg.repo)) throw new Error('仓库路径格式应为：用户名/仓库名');
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
-    const resp = await fetch('https://api.github.com/repos/' + cfg.repo, { headers: headers });
-    if (resp.status === 404) throw new Error('仓库不存在，或 Token 无权访问（404）');
-    if (resp.status === 401) throw new Error('Token 无效或过期（401）');
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const j = await resp.json();
-    return (j.private === true) ? '验证成功：私有仓库 ✓' : '验证成功，但这是公开仓库——学习数据对外可见，强烈建议改用私有仓库！';
+    return ghTransfer('https://api.github.com/repos/' + cfg.repo, { headers }, async resp => {
+      if (resp.status === 404) throw new Error('仓库不存在，或 Token 无权访问（404）');
+      if (resp.status === 401) throw new Error('Token 无效或过期（401）');
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const j = await resp.json();
+      return (j.private === true) ? '验证成功：私有仓库 ✓' : '验证成功，但这是公开仓库——学习数据对外可见，强烈建议改用私有仓库！';
+    });
   }
 
   // —— 行动模块合并（H4）：athena_act_v1 / athena_habit_groups_v1 / athena_focus_v1 / athena_mile_v1 ——
@@ -1026,7 +1047,10 @@
         files[f.name.replace(/\.json$/, '')] = String(f.sha || '');
       });
       return files;
-    } catch (e) { return null; } // 索引不可用 → 回退全量扫描，宁可多拉不可漏拉
+    } catch (e) {
+      if (e.stopIndexFallback) throw e;
+      return null; // 目录未建立或目录接口不可用时仍逐科核对
+    }
   }
   // 纯函数判据：索引缺失 / 没有历史 sha / 云端 sha 变了 ⇒ 必须拉；
   // 否则只有「本机自上次同步后有新改动」才需要拉（否则漏推本地变化）。
@@ -1148,6 +1172,7 @@
     if (typeof fetch === 'undefined') return Promise.reject(new Error('当前环境不支持网络请求'));
     const p = syncChain.then(function () {
       if (typeof deviceBackupLocked !== 'undefined' && deviceBackupLocked) throw new Error('正在恢复备份，请完成后再同步');
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('当前离线，学习记录保留在本机。联网后请重新同步。');
       if (!syncConfigured()) throw new Error('云同步未配置完整：请先在设置中填写 Token 与仓库名');
       return fn();
     });

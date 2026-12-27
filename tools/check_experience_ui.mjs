@@ -166,9 +166,13 @@ async function main(){
     if(manifest.banks.includes(sid)) {
       await click('#subnav [data-arg="bank"]');
       await poll("!!document.querySelector('.bank-item-main')");
-      await click('.bank-item-main');
+      const domestic = ['corp','inv','mon'].includes(sid);
+      await click(domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
       await poll("!!document.querySelector('.bank-answer')");
-      if(!['math3','stats','econ'].includes(sid))
+      if(domestic) {
+        await click('.bank-attribution summary');
+        ok(await cdp.evalExpr("document.querySelector('.bank-attribution a')?.hostname==='yz.jnu.edu.cn' && document.querySelector('.bank-attribution').innerText.includes('非校方参考答案')"),sid+' 国内原卷与解析声明');
+      } else if(!['math3','stats','econ'].includes(sid))
         ok(await cdp.evalExpr("document.querySelectorAll('.bank-attribution a').length===2"),sid+' 原卷与许可');
     }
     ok(await cdp.evalExpr("!window.__experienceErrors.length && document.documentElement.scrollWidth<=innerWidth+1"),sid+' 无异常和页面横溢');

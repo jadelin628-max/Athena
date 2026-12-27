@@ -2,7 +2,7 @@
   "id": "acct",
   "name": "会计学基础",
   "subjectId": "acct",
-  "sourceNote": "MIT OpenCourseWare 高校课程考试中文节译，解答重新撰写。",
+  "sourceNote": "MIT OpenCourseWare 高校课程试题中文节译，保留原卷编号，部分选择题转为简答。解析重写，历史会计题按原卷制度背景作答。",
   "types": [
     {
       "key": "equity",
@@ -24,6 +24,27 @@
       "def": "考查固定资产处置",
       "judge": "识别固定资产处置涉及的条件和结果。",
       "sample": "CMC 固定资产原价由 7406 增至 8156，购置 1500。累计折旧由 3864 增至 4070，本期折旧 777。求出售资产账面净值。"
+    },
+    {
+      "key": "exam8",
+      "name": "收入费用利润",
+      "def": "收入费用利润课程试题",
+      "judge": "按收入费用利润的定义、假设和适用范围作答。",
+      "sample": "按原卷普通赊销条件，收款较晚、销售折让、无法收回的账款与销售退回中，哪些通常直接调整销售收入？"
+    },
+    {
+      "key": "exam5",
+      "name": "非流动资产",
+      "def": "非流动资产课程试题",
+      "judge": "按非流动资产的定义、假设和适用范围作答。",
+      "sample": "本年设备漏提折旧，累计折旧、留存收益和折旧费用分别怎样错报？"
+    },
+    {
+      "key": "exam6",
+      "name": "负债",
+      "def": "负债课程试题",
+      "judge": "按负债的定义、假设和适用范围作答。",
+      "sample": "附追索权转让应收票据为何可能形成或有义务？"
     }
   ],
   "questions": [
@@ -126,6 +147,149 @@
         "author": "Sugata Roychowdhury",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-505",
+      "year": 2003,
+      "no": "I.4",
+      "type": "exam8",
+      "tags": [
+        "re01"
+      ],
+      "star": 3,
+      "stem": "按原卷普通赊销条件，收款较晚、销售折让、无法收回的账款与销售退回中，哪些通常直接调整销售收入？",
+      "answer": "销售折让和退回直接影响净收入。正常赊销延迟收款不改变确认金额，销售后形成的信用损失另行处理。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "I.4",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-506",
+      "year": 2003,
+      "no": "I.5",
+      "type": "exam5",
+      "tags": [
+        "nc02",
+        "eq02"
+      ],
+      "star": 2,
+      "stem": "本年设备漏提折旧，累计折旧、留存收益和折旧费用分别怎样错报？",
+      "answer": "累计折旧和当期折旧费用低估，利润高估，结转后留存收益高估。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "I.5",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-507",
+      "year": 2003,
+      "no": "I.8",
+      "type": "credit",
+      "tags": [
+        "ca03",
+        "ac12"
+      ],
+      "star": 3,
+      "stem": "按原卷历史备抵法，赊销比例法和应收余额比例法分别估计什么？",
+      "answer": "前者从当期赊销估计本期费用，后者先求期末备抵目标，再扣除调整前贷方余额。该历史习题不替代现行预期信用损失要求。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "I.8",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-508",
+      "year": 2003,
+      "no": "I.10",
+      "type": "exam8",
+      "tags": [
+        "re01"
+      ],
+      "star": 3,
+      "stem": "销售发生后才确认收入是否一定不恰当？",
+      "answer": "不一定。应核查履约和确认条件，若销售安排成立时控制权尚未转移，收入可以晚于签约确认。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "I.10",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-509",
+      "year": 2003,
+      "no": "I.11",
+      "type": "exam6",
+      "tags": [
+        "li05"
+      ],
+      "star": 3,
+      "stem": "附追索权转让应收票据为何可能形成或有义务？",
+      "answer": "若付款人到期违约，转让人可能按追索条款承担付款责任。需进一步判断风险是否转移以及是否继续确认。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "I.11",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-510",
+      "year": 2003,
+      "no": "II.1",
+      "type": "exam6",
+      "tags": [
+        "li04",
+        "rp01"
+      ],
+      "star": 3,
+      "stem": "零息债账面额154718千元，尚未摊销折价500282千元，求到期本金。",
+      "answer": "面值为账面额加未摊折价，合计655000千元。无需假定报告日恰好为发行日。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "II.1",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2003-511",
+      "year": 2003,
+      "no": "II.3",
+      "type": "exam6",
+      "tags": [
+        "li04"
+      ],
+      "star": 3,
+      "stem": "年初零息债账面154718千元，实际年利率7.5%，求当年利息与年末账面价值。",
+      "answer": "利息11603.85千元，因不付现，全部增加账面余额，年末166321.85千元。",
+      "school": "MIT 15.501 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-501-introduction-to-financial-and-managerial-accounting-spring-2004/9d47bb82c03ff731d3abaf978d63bf7c_final_exas03_sol.pdf",
+        "no": "II.3",
+        "author": "MIT Sloan School of Management / Sugata Roychowdhury",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
       }
     }
   ]

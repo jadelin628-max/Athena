@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 809, '原三科真题及 MIT 微观经济学和概率统计试题');
+  assert.equal(yearRows, 820, '原三科真题及 MIT 微观经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
@@ -2219,4 +2219,53 @@ test('出现频率按星级精确筛选，排序只比较星级', () => {
   const ascending = B.bankFilteredQuestions();
   assert.ok(ascending.every((q, i) => !i || ascending[i - 1].typeStars <= q.typeStars));
   resetBankFilter();
+});
+
+test('课程题库的注册、离线资源、原卷定位及知识点一致', () => {
+  const manifest = JSON.parse(read('content/manifest.json'));
+  const sw = read('sw.js');
+  const seen = new Set();
+  for (const sid of manifest.banks) {
+    assert.equal(sandbox.BANK_SUBJECT_META[sid].subject, sid);
+    assert.ok(sandbox.BANK_SUBJECT_ORDER.includes(sid));
+    assert.ok(sw.includes('./data/bank_' + sid + '.js'));
+    const bank = JSON.parse(read('content/banks/' + sid + '.json'));
+    const active = new Set(JSON.parse(read('content/subjects/' + sid + '.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
+    for (const q of bank.questions) {
+      if (!q.src?.file?.startsWith('https://ocw.mit.edu/')) continue;
+      const ref = q.src.file + '#' + q.src.no;
+      assert.ok(!seen.has(ref), ref);
+      seen.add(ref);
+      assert.equal(q.no, q.src.no, q.id);
+      assert.ok(q.src.author && q.src.note.includes('节译') && q.school.includes('MIT'), q.id);
+      assert.equal(q.src.license, 'CC BY-NC-SA 4.0', q.id);
+      assert.ok(q.tags.some(t=>active.has(t)), q.id);
+      assert.ok(bank.types.some(t=>t.key===q.type), q.id);
+    }
+  }
+});
+
+test('国内 431 原卷出处、章节归属与典型计算可复核', () => {
+  const papers = new Set();
+  const answers = new Map();
+  for (const sid of ['corp','inv','mon']) {
+    const cards = new Set(JSON.parse(read('content/subjects/'+sid+'.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
+    for (const q of JSON.parse(read('content/banks/'+sid+'.json')).questions) {
+      if (!q.school.includes('431 金融学综合')) continue;
+      assert.match(q.src.file,/^https:\/\/(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files\/[a-z0-9/-]+\.pdf$/i);
+      assert.equal(q.src.no,q.no);
+      assert.ok(q.school.includes(q.src.author) && q.src.note.includes('非校方参考答案'));
+      assert.ok(q.tags.length && q.tags.every(t=>cards.has(t)),q.id);
+      const key = q.src.file+'#'+q.no;
+      assert.ok(!papers.has(key),key);
+      papers.add(key);
+      answers.set(q.id,q.answer);
+    }
+  }
+  assert.ok(papers.size >= 25);
+  const r = 1+.03+1.5*.03+.8*.04+.6*.05;
+  const d3 = (102-3*(.98+.95))/103, d4 = (105-4*(.98+.95+d3))/104;
+  assert.ok(answers.get('iv-2023-829').includes((2.2/r+2.31/r**2+(2.4255+4.85*50)/r**3).toFixed(4)));
+  assert.ok(answers.get('iv-2023-830').includes((2.5*(.98+.95+d3)+102.5*d4).toFixed(4)));
+  assert.ok(answers.get('cf-2018-821').includes(((2000*.165+9500*(1000/950-1)*.7)/11500*100).toFixed(4)));
 });

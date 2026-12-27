@@ -2,7 +2,7 @@
   "id": "econ",
   "name": "微观经济学",
   "subjectId": "econ",
-  "sourceNote": "POC 首批 15 题取自北大光华-431 微观 2016–2020 真题（JYSG 真题册与解析册文字层完整可读）。2010–2015 年**未入库**：本部真题册只含 2016–2026，2021–2026 的微观题面亦在册但本波次未收录（按 15 题配额优先收录 2016–2020 的代表题型）；早年题面见 参考文件/真题/微观/光华历年真题-修订版.pdf，其拉丁字母/数学符号为坏字体映射（仅汉字可读），不能忠实复原题干，待 refs-eng 的 OCR 流水线补齐后再入 2.2.0 全量。",
+  "sourceNote": "POC 首批 15 题取自北大光华-431 微观 2016–2020 真题（JYSG 真题册与解析册文字层完整可读）。2010–2015 年**未入库**：本部真题册只含 2016–2026，2021–2026 的微观题面亦在册但本波次未收录（按 15 题配额优先收录 2016–2020 的代表题型）；早年题面见 参考文件/真题/微观/光华历年真题-修订版.pdf，其拉丁字母/数学符号为坏字体映射（仅汉字可读），不能忠实复原题干，待 refs-eng 的 OCR 流水线补齐后再入 2.2.0 全量。 MIT OpenCourseWare 课程试题由原卷中文节译，来源和许可见各题。",
   "types": [
     {
       "key": "consumer",
@@ -73,6 +73,13 @@
       "def": "不对称信息下的市场定价（逆向选择）、信号传递与分离/混同均衡、借贷市场与股权融资的信息结构。",
       "judge": "卡片章节 cat=information（信息经济学）：题干出现「只有公司/企业家知道」「银行/投资者不知」等不对称信息语汇。",
       "sample": "fl12、fl13、fl14"
+    },
+    {
+      "key": "exam7",
+      "name": "不确定性",
+      "def": "不确定性课程试题",
+      "judge": "按不确定性的定义、假设和适用范围作答。",
+      "sample": "风险厌恶者在两个彩票之间是否总选风险较小的那个？"
     }
   ],
   "questions": [
@@ -5453,6 +5460,150 @@
         "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2023-713",
+      "year": 2023,
+      "no": "3.1",
+      "type": "producer",
+      "tags": [
+        "pd09"
+      ],
+      "star": 3,
+      "stem": "技术为1，产出为资本的α次方乘劳动的1−α次方，0＜α＜1。证明规模报酬不变且各要素边际产量递减。",
+      "answer": "两要素同乘λ，产出乘λ的指数为α＋1−α＝1。单独增加任一要素，其指数小于1且为正，故一阶偏导正、二阶偏导负。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "3.1",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-714",
+      "year": 2007,
+      "no": "1a",
+      "type": "exam7",
+      "tags": [
+        "un03",
+        "un01"
+      ],
+      "star": 3,
+      "stem": "风险厌恶者在两个彩票之间是否总选风险较小的那个？",
+      "answer": "不一定。凹效用保证厌恶均值保持扩散，期望收益不同则要比较期望效用，不能只按波动排序。",
+      "school": "MIT 14.01 Exam 1 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/a899c18986c0667965a59915d7e587b1_MIT14_01SCF11_exam01_f07.pdf",
+        "no": "1a",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-715",
+      "year": 2007,
+      "no": "1b",
+      "type": "consumer",
+      "tags": [
+        "cu13",
+        "cu28"
+      ],
+      "star": 3,
+      "stem": "只消费X与Y且预算花尽，若X是吉芬品，Y是否必须为正常品？",
+      "answer": "正价格、内点且需求可微时成立。X是低档品，收入提高时其支出减少。总支出随收入增加，余下的Y支出及需求必增加。",
+      "school": "MIT 14.01 Exam 1 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/a899c18986c0667965a59915d7e587b1_MIT14_01SCF11_exam01_f07.pdf",
+        "no": "1b",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-716",
+      "year": 2007,
+      "no": "1c",
+      "type": "consumer",
+      "tags": [
+        "cu08",
+        "cu24"
+      ],
+      "star": 3,
+      "stem": "两人效用分别为衣食数量对数的正加权和，偏好权重不同，面临同样价格。最优点的边际替代率相等吗？",
+      "answer": "相等。正权重确保内点，两人最优边际替代率都等于同一价格比，最优数量比却可不同。",
+      "school": "MIT 14.01 Exam 1 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/a899c18986c0667965a59915d7e587b1_MIT14_01SCF11_exam01_f07.pdf",
+        "no": "1c",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-717",
+      "year": 2007,
+      "no": "1d",
+      "type": "consumer",
+      "tags": [
+        "cu16"
+      ],
+      "star": 3,
+      "stem": "两种商品完全互补，消费者在组合(1,1)与(2,1)间必定无差异吗？",
+      "answer": "不必。若两份第一种才搭配一份第二种，效用可写成两数中较小者，第一数取第一种数量的一半，第二数取第二种数量。两组合效用为0.5与1。",
+      "school": "MIT 14.01 Exam 1 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/a899c18986c0667965a59915d7e587b1_MIT14_01SCF11_exam01_f07.pdf",
+        "no": "1d",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-718",
+      "year": 2007,
+      "no": "2a",
+      "type": "demand",
+      "tags": [
+        "el04"
+      ],
+      "star": 3,
+      "stem": "需求量为10−2P，点价格弹性为−2/3，求价格。",
+      "answer": "将斜率乘价格再除以需求量，令−2P÷(10−2P)＝−2/3，解得P＝2。",
+      "school": "MIT 14.01 Exam 1 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/a899c18986c0667965a59915d7e587b1_MIT14_01SCF11_exam01_f07.pdf",
+        "no": "2a",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "ec-2007-719",
+      "year": 2007,
+      "no": "2b",
+      "type": "demand",
+      "tags": [
+        "el19",
+        "el01"
+      ],
+      "star": 4,
+      "stem": "两人逆需求为5−Q乙÷2和10−2Q甲，求家庭需求以及价格为4、6时的总量。",
+      "answer": "需求量分别截在零以上。价格不超过5时总量为15−2.5P，高于5而低于10时为5−0.5P，达到10后为零。两价格对应5和2。",
+      "school": "MIT 14.01 Exam 1 2007",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-01sc-principles-of-microeconomics-fall-2011/a899c18986c0667965a59915d7e587b1_MIT14_01SCF11_exam01_f07.pdf",
+        "no": "2b",
+        "author": "William Wheaton, Chia-Hui Chen, Rongzhu Ke, Monica Martinez-Bravo, Marco Migueis, Peter Schnabl, Hongliang Zhang",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
       }
     }
   ]

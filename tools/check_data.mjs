@@ -60,6 +60,9 @@ const JYSG_SCHOOL_GROUPS = [
 // 关键词取自来源册的题块标题（如 JYSG 真题册的「北京大学光华-431 金融学统计 20XX 年」、
 // 数学三解析册的「全国硕士研究生…考试 数学三」），不允许猜测/泛指。
 const SRC_SCHOOL_RULES = [
+  { fileMatch: /^https:\/\/yz\.jnu\.edu\.cn\//, need: ['暨南大学','431'], label:'暨南大学 431' },
+  { fileMatch: /^https:\/\/gs\.njust\.edu\.cn\//, need: ['南京理工大学','431'], label:'南京理工大学 431' },
+  { fileMatch: /^https:\/\/gs\.nau\.edu\.cn\//, need: ['南京审计','431'], label:'南京审计院校原卷 431' },
   { fileMatch: /^https:\/\/ocw\.mit\.edu\/courses\//, need: ['MIT'], label:'MIT OpenCourseWare' },
   { fileMatch: /JYSG真题册/, oneOf: JYSG_SCHOOL_GROUPS, label: 'JYSG 真题册 13 院校组之一' },
   { fileMatch: /(?:数学三真题答案解析|考研数学三真题)/, need: ['数学三'], label: '数学三真题答案解析册' },

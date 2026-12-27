@@ -2,7 +2,7 @@
   "id": "dsa",
   "name": "数据结构与算法",
   "subjectId": "dsa",
-  "sourceNote": "MIT 6.006 Fall 2011 期末试卷及解答，按小问节译。",
+  "sourceNote": "MIT OpenCourseWare 高校课程试题中文节译，部分选择题转为简答。原卷与许可见各题。",
   "types": [
     {
       "key": "sort",
@@ -334,6 +334,131 @@
         "no": "2(c)",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原卷中文节译，判断与选择改为简答，重写解释。原卷链接含答案。"
+      }
+    },
+    {
+      "id": "dsa-2011-515",
+      "year": 2011,
+      "no": "8a",
+      "type": "dp",
+      "tags": [
+        "dsa23",
+        "dsa21"
+      ],
+      "star": 3,
+      "stem": "序列13、93、86、50、63、4，求各位置结尾且末步上升、下降的最长严格交替子序列长度。单项两类均计1。",
+      "answer": "上升依次1、2、2、2、4、1。下降依次1、1、3、3、3、5。最后的5可由13、93、50、63、4验证。",
+      "school": "MIT 6.006 Final 2011",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6a81686dc8431dbc9e27dbe42eb683d7_MIT6_006F11_final_sol.pdf",
+        "no": "8a",
+        "author": "Erik Demaine, Srini Devadas",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "dsa-2011-516",
+      "year": 2011,
+      "no": "8b",
+      "type": "dp",
+      "tags": [
+        "dsa21",
+        "dsa23"
+      ],
+      "star": 4,
+      "stem": "最长严格交替子序列按末步方向与末尾下标分状态，如何递推？",
+      "answer": "上升状态在所有更早且值更小的元素中取下降长度最大值加一，下降状态对称。没有可接前驱则取1，相等不能接。",
+      "school": "MIT 6.006 Final 2011",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6a81686dc8431dbc9e27dbe42eb683d7_MIT6_006F11_final_sol.pdf",
+        "no": "8b",
+        "author": "Erik Demaine, Srini Devadas",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "dsa-2011-517",
+      "year": 2011,
+      "no": "8c",
+      "type": "dp",
+      "tags": [
+        "dsa21"
+      ],
+      "star": 2,
+      "stem": "单元素同时视作两种末步方向，交替子序列递推如何初始化？",
+      "answer": "首元素两个状态都为1，所有位置也以1为保底值，避免没有合法前驱时访问空集合。",
+      "school": "MIT 6.006 Final 2011",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6a81686dc8431dbc9e27dbe42eb683d7_MIT6_006F11_final_sol.pdf",
+        "no": "8c",
+        "author": "Erik Demaine, Srini Devadas",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "dsa-2011-518",
+      "year": 2011,
+      "no": "8d",
+      "type": "dp",
+      "tags": [
+        "dsa21",
+        "dsa18"
+      ],
+      "star": 2,
+      "stem": "以末尾下标及方向为状态，最长交替子序列如何自底向上计算？",
+      "answer": "按下标递增，每个位置的两个方向次序任选，因为只依赖严格更早的位置。",
+      "school": "MIT 6.006 Final 2011",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6a81686dc8431dbc9e27dbe42eb683d7_MIT6_006F11_final_sol.pdf",
+        "no": "8d",
+        "author": "Erik Demaine, Srini Devadas",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "dsa-2011-519",
+      "year": 2011,
+      "no": "8e",
+      "type": "dp",
+      "tags": [
+        "dsa23",
+        "dsa21"
+      ],
+      "star": 3,
+      "stem": "已知每个下标、每个末步方向的最优交替子序列长度，如何求全局最优长度？",
+      "answer": "遍历全部下标并同时考虑两种方向，取最大值。最优解未必包含最后一个元素。",
+      "school": "MIT 6.006 Final 2011",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6a81686dc8431dbc9e27dbe42eb683d7_MIT6_006F11_final_sol.pdf",
+        "no": "8e",
+        "author": "Erik Demaine, Srini Devadas",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "dsa-2011-520",
+      "year": 2011,
+      "no": "8f",
+      "type": "dp",
+      "tags": [
+        "dsa21",
+        "dsa01"
+      ],
+      "star": 3,
+      "stem": "最长交替子序列每个末尾和方向均枚举全部更早位置，时间复杂度是多少？",
+      "answer": "每个位置扫描两遍此前下标，累积扫描次数与n平方同阶，存储两列状态需线性空间。",
+      "school": "MIT 6.006 Final 2011",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6a81686dc8431dbc9e27dbe42eb683d7_MIT6_006F11_final_sol.pdf",
+        "no": "8f",
+        "author": "Erik Demaine, Srini Devadas",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
       }
     }
   ]

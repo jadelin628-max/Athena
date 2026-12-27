@@ -2,7 +2,7 @@
   "id": "stats",
   "name": "统计学",
   "subjectId": "stats",
-  "sourceNote": "POC 首批 16 题取自北大光华-431 统计 2016–2020 真题（JYSG 真题册与解析册文字层完整可读）。t32 追加 170 条卡片派生题：data/stats.js 的 EXAMPLE 共 166 键 177 条，其中 7 条因例题 src 无四位年份（例题仅真题红线，不编造年份）被排除；这些题目的 src 为卡片例题自带来源（各校 432/431/805/849/861 统计学真题与考研数学三真题），字段口径见 docs/DATA_SCHEMA.md 的 Question 字段表（origin=card：traps/hint 允许省略、溯源主体为 src.card/src.note）。",
+  "sourceNote": "POC 首批 16 题取自北大光华-431 统计 2016–2020 真题（JYSG 真题册与解析册文字层完整可读）。t32 追加 170 条卡片派生题：data/stats.js 的 EXAMPLE 共 166 键 177 条，其中 7 条因例题 src 无四位年份（例题仅真题红线，不编造年份）被排除；这些题目的 src 为卡片例题自带来源（各校 432/431/805/849/861 统计学真题与考研数学三真题），字段口径见 docs/DATA_SCHEMA.md 的 Question 字段表（origin=card：traps/hint 允许省略、溯源主体为 src.card/src.note）。 MIT OpenCourseWare 课程试题由原卷中文节译，来源和许可见各题。",
   "types": [
     {
       "key": "estimate",
@@ -5831,6 +5831,88 @@
         "no": "Problem 11",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-711",
+      "year": 2022,
+      "no": "Problem 4a",
+      "type": "dist",
+      "tags": [
+        "rv01",
+        "pb08"
+      ],
+      "star": 3,
+      "stem": "掷两颗公平骰，和大于9获100，否则再独立掷一次，第二次超过9获50，仍未超过获0。列奖金分布。",
+      "answer": "单次有6种成功结果，共36种等可能结果。100、50、0对应概率分别为1/6、5/36、25/36，合计为1。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "no": "Problem 4a",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "st-2022-712",
+      "year": 2022,
+      "no": "Problem 5",
+      "type": "estimate",
+      "tags": [
+        "est06",
+        "est12"
+      ],
+      "star": 4,
+      "stem": "独立样本来自下界1的帕累托分布，密度为θ乘x的负θ减一次方，θ为正。求极大似然估计。",
+      "answer": "对数似然为n ln θ−(θ＋1)Σln x。令导数为零得n÷Σln x，二阶导为负。若所有观测恰为1则没有有限极大值。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "no": "Problem 5",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "st-2022-713",
+      "year": 2022,
+      "no": "Problem 6a",
+      "type": "prob",
+      "tags": [
+        "pb07"
+      ],
+      "star": 2,
+      "stem": "某事件先验发生率1%，求发生与不发生的先验赔率。",
+      "answer": "赔率以不发生的概率作分母，故为1∶99。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "no": "Problem 6a",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "st-2022-714",
+      "year": 2022,
+      "no": "Problem 6b",
+      "type": "prob",
+      "tags": [
+        "pb07"
+      ],
+      "star": 3,
+      "stem": "某事件先验率1%，信号无漏报，误报率4%。出现阳性信号后的赔率是多少？",
+      "answer": "阳性似然比为25。先验赔率1∶99乘以25，得25∶99，换成概率为25÷124。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "no": "Problem 6b",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
       }
     }
   ]

@@ -30,6 +30,27 @@
       "def": "总需求与乘数的判断与计算",
       "judge": "固定外生变量，求支出对产出的反馈。",
       "sample": "固定投资等外生支出，自主消费减少使意愿储蓄增加，均衡产出是否下降？"
+    },
+    {
+      "key": "exam4",
+      "name": "劳动市场与通胀",
+      "def": "劳动市场与通胀课程试题",
+      "judge": "按劳动市场与通胀的定义、假设和适用范围作答。",
+      "sample": "在工资设定与价格设定模型中，议价能力改变不会影响自然失业率吗？"
+    },
+    {
+      "key": "exam5",
+      "name": "长期增长与生产率",
+      "def": "长期增长与生产率课程试题",
+      "judge": "按长期增长与生产率的定义、假设和适用范围作答。",
+      "sample": "技术进步外生的扩展索洛模型加入人力资本后，是否改变平衡路径的人均增长率？"
+    },
+    {
+      "key": "exam3",
+      "name": "货币、信用与总供求",
+      "def": "货币、信用与总供求课程试题",
+      "judge": "按货币、信用与总供求的定义、假设和适用范围作答。",
+      "sample": "初始处于自然产出，劳动供给意愿下降使自然失业率上升。需求和政策利率未变、预期锚定，短期产出与通胀如何变？"
     }
   ],
   "questions": [
@@ -492,7 +513,232 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，简化符号，解析重写。"
       }
+    },
+    {
+      "id": "mac-2023-523",
+      "year": 2023,
+      "no": "1.1",
+      "type": "exam4",
+      "tags": [
+        "macro17"
+      ],
+      "star": 2,
+      "stem": "在工资设定与价格设定模型中，议价能力改变不会影响自然失业率吗？",
+      "answer": "会影响。给定失业率时工人要求更高实际工资，价格设定不变时需更高失业率才能恢复一致。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "1.1",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-524",
+      "year": 2023,
+      "no": "1.3",
+      "type": "exam4",
+      "tags": [
+        "macro18",
+        "macro17"
+      ],
+      "star": 3,
+      "stem": "采用上年通胀形成预期且失业持续低于自然率，通胀率如何变化？",
+      "answer": "每期失业缺口为负，乘以负系数形成正的通胀增量。缺口恒定时通胀逐期等量上升。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "1.3",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-525",
+      "year": 2023,
+      "no": "1.5",
+      "type": "exam5",
+      "tags": [
+        "macro22"
+      ],
+      "star": 3,
+      "stem": "技术进步外生的扩展索洛模型加入人力资本后，是否改变平衡路径的人均增长率？",
+      "answer": "在可积累要素合计报酬递减时不改变。长期人均增长由劳动增进型技术进步决定。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "1.5",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-526",
+      "year": 2023,
+      "no": "1.6",
+      "type": "exam5",
+      "tags": [
+        "macro21",
+        "macro22"
+      ],
+      "star": 3,
+      "stem": "人力资本是否对平衡增长路径上每工人的产出水平没有影响？",
+      "answer": "有影响。相同技术水平下，人力资本积累提高有效劳动生产率，可抬高水平而保持长期增速不变。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "1.6",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-527",
+      "year": 2023,
+      "no": "1.7",
+      "type": "exam5",
+      "tags": [
+        "macro23"
+      ],
+      "star": 3,
+      "stem": "按原卷的增长核算比较，假设各国生产率相同，会高估还是低估观察到的工人产出差异？",
+      "answer": "低估。仅用资本和人力资本差异无法解释该比较中的全部产出差距，生产率差异也重要。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "1.7",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-528",
+      "year": 2023,
+      "no": "2.1",
+      "type": "demand",
+      "tags": [
+        "macro07"
+      ],
+      "star": 3,
+      "stem": "消费为a＋c(Y−T)，投资为b＋dY−r，政府购买G，c＋d小于1。求均衡产出。",
+      "answer": "由商品市场出清，把诱发消费和投资移到左侧，得 Y＝(a＋b＋G−cT−r)÷(1−c−d)。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "2.1",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-529",
+      "year": 2023,
+      "no": "2.2",
+      "type": "exam4",
+      "tags": [
+        "macro18",
+        "macro17"
+      ],
+      "star": 3,
+      "stem": "Y＝(1−u)L，自然失业率为(m＋z)÷α，通胀偏离预期等于−α倍失业缺口。改写为产出缺口形式。",
+      "answer": "自然产出为[1−(m＋z)÷α]L。失业缺口等于负产出缺口除以L，故通胀偏差为α乘产出缺口再除以L。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "2.2",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-530",
+      "year": 2023,
+      "no": "2.4",
+      "type": "exam3",
+      "tags": [
+        "macro15",
+        "macro18"
+      ],
+      "star": 3,
+      "stem": "初始处于自然产出，劳动供给意愿下降使自然失业率上升。需求和政策利率未变、预期锚定，短期产出与通胀如何变？",
+      "answer": "需求决定的实际产出暂时不变，潜在产出下降使正缺口出现。菲利普斯曲线上移，通胀上升。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "2.4",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-531",
+      "year": 2023,
+      "no": "2.5",
+      "type": "demand",
+      "tags": [
+        "macro08",
+        "macro07"
+      ],
+      "star": 4,
+      "stem": "已知自然产出降低H，需求变化为(ΔG−cΔT)÷(1−c−d)，0＜c＜1且c＋d＜1。分别用购买或税收恢复中期均衡。",
+      "answer": "令需求下降H。购买应削减(1−c−d)H，或增税(1−c−d)H÷c。税收仅部分传至消费，所以所需绝对量更大，两者均使IS左移。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "2.5",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-532",
+      "year": 2023,
+      "no": "3.2",
+      "type": "exam5",
+      "tags": [
+        "macro22"
+      ],
+      "star": 4,
+      "stem": "技术固定为1，人均产出为k的α次方，储蓄率s、折旧率δ、人口增长率n，求人均资本递推。",
+      "answer": "下期总资本为投资加未折旧资本，除以下期人口得下期k＝[s乘k的α次方＋(1−δ)k]÷(1＋n)。增长率很小时可近似按δ＋n扣减。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "3.2",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "mac-2023-533",
+      "year": 2023,
+      "no": "3.3",
+      "type": "exam5",
+      "tags": [
+        "macro22"
+      ],
+      "star": 3,
+      "stem": "人均产出为k的α次方，技术固定，储蓄率s、人口增长率n、折旧率δ。求正稳态及折旧的影响。",
+      "answer": "令投资等于资本维持需要，正稳态为[s÷(n＋δ)]的1÷(1−α)次方。折旧越快，同量储蓄能维持的资本越少。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "3.3",
+        "author": "Ricardo Caballero",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
     }
   ],
-  "sourceNote": "MIT 14.02 Spring 2023 Quiz 1，中文节译与独立解析。"
+  "sourceNote": "MIT OpenCourseWare 高校课程试题中文节译，部分选择题转为简答。原卷与许可见各题。"
 }

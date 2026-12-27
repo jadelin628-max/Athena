@@ -169,6 +169,10 @@ async function main(){
       const domestic = ['corp','inv','mon'].includes(sid);
       await click(domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
       await poll("!!document.querySelector('.bank-answer')");
+      if(sid==='metrics') {
+        await click('.bank-attribution summary');
+        ok(await cdp.evalExpr("document.querySelector('.bank-attribution a')?.pathname.includes('14-382-econometrics') && document.querySelector('.bank-attribution').innerText.includes('2016') && !document.querySelector('.bank-answer .katex-error')"),'计量期末卷定位与公式');
+      }
       if(domestic) {
         await click('.bank-attribution summary');
         ok(await cdp.evalExpr("document.querySelector('.bank-attribution a')?.hostname==='yz.jnu.edu.cn' && document.querySelector('.bank-attribution').innerText.includes('非校方参考答案')"),sid+' 国内原卷与解析声明');

@@ -51,6 +51,13 @@
       "def": "货币、信用与总供求课程试题",
       "judge": "按货币、信用与总供求的定义、假设和适用范围作答。",
       "sample": "初始处于自然产出，劳动供给意愿下降使自然失业率上升。需求和政策利率未变、预期锚定，短期产出与通胀如何变？"
+    },
+    {
+      "key": "exam7",
+      "name": "开放经济与政策约束",
+      "judge": "先核对汇率标价，再区分直接效应与进口反馈。",
+      "sample": "无抛补利率平价成立时，本国债券和外国债券的预期收益率一定相等吗？",
+      "def": "开放经济与政策约束推导与解释"
     }
   ],
   "questions": [
@@ -737,6 +744,256 @@
         "author": "Ricardo Caballero",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原卷中文节译，部分选择或图形题改为简答，按小问补齐已知条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-934",
+      "year": 2023,
+      "no": "1.4",
+      "type": "exam7",
+      "tags": [
+        "macro34"
+      ],
+      "star": 3,
+      "stem": "无抛补利率平价成立时，本国债券和外国债券的预期收益率一定相等吗？",
+      "answer": "在原题无风险溢价假设下，折成同一种货币、按同一期限比较时相等。两个本币票面利率仍可不同，事后汇率意外也会使实现收益不同。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "1.4",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-935",
+      "year": 2023,
+      "no": "2.1",
+      "type": "policy",
+      "tags": [
+        "macro14",
+        "macro37"
+      ],
+      "star": 3,
+      "stem": "含预期的 IS–LM 模型中，央行直接设定实际利率。若只下调当期利率，未来预期及其他外生量不变，如何作图判断产出？",
+      "answer": "横轴为产出，纵轴为实际利率。水平的政策线下移，沿原先向下的 IS 曲线移到右下方。利率敏感支出增加，均衡产出上升。不能同时把当期降息重复画成 IS 位移。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "2.1",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-936",
+      "year": 2023,
+      "no": "2.2",
+      "type": "policy",
+      "tags": [
+        "macrob4x02",
+        "macro37"
+      ],
+      "star": 3,
+      "stem": "在央行已降低当期实际利率的基础上，投资者又预期未来实际利率持续偏低。其他预期不变，与仅当期降息相比，产出如何变化？",
+      "answer": "未来实际利率下降提高未来净收入的现值，在给定当期利率下刺激今天的需求。IS 右移，与降息后的水平政策线在更右方相交。产出增幅更大，前提是该预期进入当前支出决策。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "2.2",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-937",
+      "year": 2023,
+      "no": "4.1",
+      "type": "exam7",
+      "tags": [
+        "macro34"
+      ],
+      "star": 4,
+      "stem": "用每单位本币的外币价格 E 表示即期汇率，预期下期汇率为 F。写出无抛补利率平价并解释投资者的两条路线。",
+      "answer": "投入一单位本币，国内投资得到1+i。先换成 E 单位外币，再投资并按预期未来汇率折回，在题设确定性预期写法下得到 E(1+i*)/F。两条路线收益相等，故 E＝F(1+i)/(1+i*)。汇率标价倒置时公式也要相应调整。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.1",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-938",
+      "year": 2023,
+      "no": "4.2",
+      "type": "exam7",
+      "tags": [
+        "macrob4x01",
+        "macro34"
+      ],
+      "star": 4,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n求均衡产出关于国内利率的表达式。",
+      "answer": "定义 A＝a−cT+b+G，D＝1−c+d。进口按本国商品计价后为 dY。商品市场出清给出 DY＝A−ki+eY*/E，代入利率平价得 $Y=[A-ki+eY^*(1+i^*)/(F(1+i))]/D$。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.2",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-939",
+      "year": 2023,
+      "no": "4.3",
+      "type": "exam7",
+      "tags": [
+        "macrob4x01",
+        "macro34"
+      ],
+      "star": 4,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n国内政策利率不动，求外币利率上升对产出的导数，并说明图中汇率和产出的移动。",
+      "answer": "记 D＝1−c+d。代入汇率平价后出口为 eY*(1+i*)/[F(1+i)]，产出对国外利率的导数为 eY*/[DF(1+i)]，为正。给定国内利率时 E 下降，本币贬值，IS 右移，均衡产出增加。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.3",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-940",
+      "year": 2023,
+      "no": "4.4",
+      "type": "exam7",
+      "tags": [
+        "macro34",
+        "macrob4x01"
+      ],
+      "star": 4,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n预期未来汇率 F 上升，国内政策利率不动。如何在图上判断即期汇率与产出的变化？",
+      "answer": "由 E＝F(1+i)/(1+i*)，同一国内利率对应更高的 E，即本币升值。出口下降，IS 左移，均衡点沿水平政策线向左。预期升值的影响已体现在即期汇率中。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.4",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-941",
+      "year": 2023,
+      "no": "4.5",
+      "type": "exam7",
+      "tags": [
+        "macrob4x01",
+        "macro33"
+      ],
+      "star": 5,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n国内政策利率固定，求净出口对国外利率的导数并解释。",
+      "answer": "令 D＝1−c+d，出口直接增加的边际量为 H＝eY*/[F(1+i)]。产出增加 H/D，进口随之增加 dH/D。净出口导数为 H(1−c)/D，大于零且小于直接出口效应。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.5",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-942",
+      "year": 2023,
+      "no": "4.6",
+      "type": "exam7",
+      "tags": [
+        "macrob4x01",
+        "macro31"
+      ],
+      "star": 5,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n写出只含国内利率及外生量的净出口函数，求它对国外产出的导数，并说明 IS 如何移动。",
+      "answer": "记 A＝a−cT+b+G，D＝1−c+d，B＝e(1+i*)/[F(1+i)]。代入产出后，净出口为 [(1−c)BY*−d(A−ki)]/D。对国外产出求导得 (1−c)B/D，大于零。国外需求增加使 IS 右移。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.6",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-943",
+      "year": 2023,
+      "no": "4.7",
+      "type": "demand",
+      "tags": [
+        "macro07",
+        "macrob3x02"
+      ],
+      "star": 4,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n国内政策利率不变，比较本模型与完全封闭经济的政府购买乘数。",
+      "answer": "开放经济出清式左侧为 (1−c+d)Y，故乘数为1/(1−c+d)。封闭时进出口同时为零，乘数为1/(1−c)。开放经济每轮支出有一部分转向进口，国内产出增幅较小。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.7",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-944",
+      "year": 2023,
+      "no": "4.8",
+      "type": "exam7",
+      "tags": [
+        "macro06",
+        "macro34"
+      ],
+      "star": 4,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n居民变悲观，自主消费 a 下降。央行维持利率不变，图中的产出与汇率怎样变？",
+      "answer": "在每一国内利率下需求减少，IS 左移。水平政策线不变，均衡产出下降。国内外利率与预期汇率都不变，利率平价对应的即期汇率不变。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.8",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "macro-2023-945",
+      "year": 2023,
+      "no": "4.9",
+      "type": "exam7",
+      "tags": [
+        "macro14",
+        "macro34"
+      ],
+      "star": 4,
+      "stem": "浮动汇率，内外价格均为1。消费 a+c(Y−T)，投资 b−ki，政府购买 G，出口 eY*/E，按本国产品计进口 dY。Y* 为国外产出，E 为每单位本币的外币价格，预期值 F。国内外利率为 i、i*，满足无抛补利率平价。参数为正，d≤c<1，未指定的外生量不变。\n国外产出上升，国内央行提高利率以部分抵消产出变化。说明图中两种冲击及最终汇率、产出方向。",
+      "answer": "国外需求先使 IS 右移。水平政策线上移后，国内投资受抑，本币升值也会削弱出口。题设是部分抵消，故最终产出仍高于起点，即期 E 上升。升值渠道已包含在开放经济 IS 的斜率中。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "4.9",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
       }
     }
   ],

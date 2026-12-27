@@ -2,7 +2,7 @@
  * Service Worker：缓存应用与 KaTeX，实现离线可用
  * 说明：仅在 http(s) 环境下生效（file:// 下浏览器不注册 SW）。
  */
-const VERSION = 'ms3-v217';
+const VERSION = 'ms3-v218';
 const APP_CACHE = VERSION + '-app';
 const KATEX_CACHE = VERSION + '-katex';
 
@@ -63,6 +63,7 @@ const APP_ASSETS = [
   './data/bank_macro.js',
   './data/bank_inv.js',
   './data/bank_mon.js',
+  './data/bank_metrics.js',
   './data/bank_acct.js',
   './data/bank_fsa.js',
   './data/bank_cognition.js',

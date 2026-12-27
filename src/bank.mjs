@@ -22,6 +22,7 @@ var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
   inv: { label: '投资学', short: '投资', subject: 'inv' },
   mon: { label: '货币金融学', short: '货银', subject: 'mon' },
+  metrics: { label: '计量经济学', short: '计量', subject: 'metrics' },
   macro: { label: '宏观经济学', short: '宏观', subject: 'macro' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
   dsa: { label: '数据结构与算法', short: '算法', subject: 'dsa' },
@@ -33,7 +34,7 @@ var BANK_SUBJECT_META = {
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro', 'inv', 'mon'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro', 'inv', 'mon', 'metrics'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====

@@ -2244,3 +2244,28 @@ test('课程题库的注册、离线资源、原卷定位及知识点一致', ()
     }
   }
 });
+
+test('国内 431 原卷出处、章节归属与典型计算可复核', () => {
+  const papers = new Set();
+  const answers = new Map();
+  for (const sid of ['corp','inv','mon']) {
+    const cards = new Set(JSON.parse(read('content/subjects/'+sid+'.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
+    for (const q of JSON.parse(read('content/banks/'+sid+'.json')).questions) {
+      if (!q.school.includes('431 金融学综合')) continue;
+      assert.match(q.src.file,/^https:\/\/(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files\/[a-z0-9/-]+\.pdf$/i);
+      assert.equal(q.src.no,q.no);
+      assert.ok(q.school.includes(q.src.author) && q.src.note.includes('非校方参考答案'));
+      assert.ok(q.tags.length && q.tags.every(t=>cards.has(t)),q.id);
+      const key = q.src.file+'#'+q.no;
+      assert.ok(!papers.has(key),key);
+      papers.add(key);
+      answers.set(q.id,q.answer);
+    }
+  }
+  assert.ok(papers.size >= 25);
+  const r = 1+.03+1.5*.03+.8*.04+.6*.05;
+  const d3 = (102-3*(.98+.95))/103, d4 = (105-4*(.98+.95+d3))/104;
+  assert.ok(answers.get('iv-2023-829').includes((2.2/r+2.31/r**2+(2.4255+4.85*50)/r**3).toFixed(4)));
+  assert.ok(answers.get('iv-2023-830').includes((2.5*(.98+.95+d3)+102.5*d4).toFixed(4)));
+  assert.ok(answers.get('cf-2018-821').includes(((2000*.165+9500*(1000/950-1)*.7)/11500*100).toFixed(4)));
+});

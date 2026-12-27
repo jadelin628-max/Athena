@@ -1324,11 +1324,14 @@ function bankDetailNode(q) {
     body.appendChild(ansLetter);
   }
   body.appendChild(texEl('div', 'bank-answer', q.answer));
-  if (q.src?.license && typeof q.src.file === 'string' && q.src.file.startsWith('https://ocw.mit.edu/courses/')) {
+  const domestic = typeof q.src?.file === 'string' && /^https:\/\/(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files\/[a-z0-9/-]+\.pdf$/i.test(q.src.file);
+  if (domestic || (q.src?.license && typeof q.src.file === 'string' && q.src.file.startsWith('https://ocw.mit.edu/courses/'))) {
     const cite = el('details','bank-attribution');
-    cite.appendChild(el('summary','','原卷与许可 · MIT OpenCourseWare'));
-    cite.appendChild(el('p','',q.src.author+' · '+q.school+' · '+q.src.no+' · '+q.src.note));
-    for (const [url,label] of [[q.src.file,'原卷 PDF'],['https://creativecommons.org/licenses/by-nc-sa/4.0/',q.src.license]]) {
+    cite.appendChild(el('summary','',domestic ? '原卷与解析说明 · '+q.src.author : '原卷与许可 · MIT OpenCourseWare'));
+    cite.appendChild(el('p','',(domestic ? '' : q.src.author+' · ')+q.school+' · '+q.src.no+' · '+q.src.note));
+    const sources = [[q.src.file,'原卷 PDF']];
+    if (!domestic) sources.push(['https://creativecommons.org/licenses/by-nc-sa/4.0/',q.src.license]);
+    for (const [url,label] of sources) {
       const a=el('a','btn small',label);
       a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; cite.appendChild(a);
     }

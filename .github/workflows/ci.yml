@@ -34,11 +34,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: 真实浏览器渲染
         run: npm run check:render
+      - name: 跨版本升级与核心资源下载失败回退
+        run: |
+          previous=$(git show HEAD^1:package.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
+          if [ "$previous" != "$(node -p "require('./package.json').version")" ]; then
+            export ATHENA_PREVIOUS="$(mktemp -d)"
+            git archive HEAD^1 | tar -x -C "$ATHENA_PREVIOUS"
+            node tools/check_experience_ui.mjs --upgrade-only
+          fi
       - name: 主页、主要交互与错题流程
         run: |
           npm run check:home

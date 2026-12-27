@@ -87,6 +87,10 @@
 
 建构路径变更时运行 npm run check:construct，在隔离的浏览器配置下验证窄屏与桌面上的首次研读、交集筛选及跨科轮换。
 
+## 升级与回滚验收
+
+将上一版已构建的静态目录绝对路径放入环境变量 `ATHENA_PREVIOUS`，运行 `node tools/check_experience_ui.mjs --upgrade-only`。探针使用同一临时源站，先在旧版研读和评分，再模拟核心题库返回 503，核对旧服务仍工作，恢复后停服并离线重载新版，逐条比较评分与研读标记。
+
 ## 全科回归
 
 `node tools/audit-coverage.mjs` 输出逐章覆盖，支持 `--json` 和 `--html`。另核对 MIT 试卷题号唯一性及署名。用 `node tools/check_experience_ui.mjs --courses-only` 在临时浏览器配置中逐科打开学习页、每库首题与解析，检查异常和页面横溢。

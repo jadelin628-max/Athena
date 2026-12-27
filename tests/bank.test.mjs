@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 842, '原三科及海外经济学和概率统计试题');
+  assert.equal(yearRows, 843, '原三科及海外经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
@@ -2237,8 +2237,13 @@ test('课程题库的注册、离线资源、原卷定位及知识点一致', ()
       assert.ok(!seen.has(ref), ref);
       seen.add(ref);
       assert.equal(q.no, q.src.no, q.id);
-      assert.ok(q.src.author && q.src.note.includes('节译') && q.school.includes('MIT'), q.id);
-      assert.equal(q.src.license, 'CC BY-NC-SA 4.0', q.id);
+      if(q.src.file.endsWith('/1b7794a483837216bde34614ff89f51b_final02.pdf')){
+        assert.equal(q.src.author,'John Chalmers');
+        assert.ok(!q.src.license && q.src.note.includes('许可') && q.school.includes('15.402'));
+      } else {
+        assert.ok(q.src.author && q.src.note.includes('节译') && q.school.includes('MIT'), q.id);
+        assert.equal(q.src.license, 'CC BY-NC-SA 4.0', q.id);
+      }
       assert.ok(q.tags.some(t=>active.has(t)), q.id);
       assert.ok(bank.types.some(t=>t.key===q.type), q.id);
     }
@@ -2248,7 +2253,7 @@ test('课程题库的注册、离线资源、原卷定位及知识点一致', ()
 test('国内 431 原卷出处、章节归属与典型计算可复核', () => {
   const papers = new Set();
   const answers = new Map();
-  for (const sid of ['corp','inv','mon','fsa']) {
+  for (const sid of ['corp','inv','mon','fsa','acct','econ']) {
     const cards = new Set(JSON.parse(read('content/subjects/'+sid+'.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
     for (const q of JSON.parse(read('content/banks/'+sid+'.json')).questions) {
       if (!q.school.includes('431 金融学综合')) continue;
@@ -2308,4 +2313,20 @@ test('金融九科的直接章节命中、跨来源题号和现金流勾稽',()=
     }
   }
   assert.ok(refs.size>=28);
+});
+
+test('影片项目现金流、融资临界值与期限升水按原卷条件复核',()=>{
+  const q=JSON.parse(read('content/banks/corp.json')).questions.filter(x=>x.school.includes('MIT 15.402'));
+  const solve=no=>q.find(x=>x.no===no).answer;
+  const base=3+50-3.2,tax=base/3*.4;
+  const flows=[-base-.3,45*.6+tax+1.5+.3-.1,8*.6+tax+1.5,4*.6+tax+1.5+.6+.1];
+  const pv=k=>flows.reduce((sum,f,t)=>sum+f/(1+k)**t,0);
+  for(const f of flows) assert.ok(solve('4(a)').includes(Math.abs(f).toFixed(2)));
+  const k=(.041+1.3*.06)*(1-.4*9.35/29.35);
+  assert.ok(solve('5').includes(pv(k).toFixed(3)));
+  assert.ok(solve('5').includes((-pv(.119)).toFixed(3)));
+  assert.ok(solve('6(b)').includes((195-200/1.041**3).toFixed(2)));
+  const curve=JSON.parse(read('content/banks/mon.json')).questions.find(x=>x.id==='mo-2021-1735');
+  assert.match(curve.stem,/流动性升水/);
+  assert.match(curve.answer,/正溢价/);
 });

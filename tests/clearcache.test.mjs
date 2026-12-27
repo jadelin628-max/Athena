@@ -31,7 +31,8 @@ test('清缓存分支存在，且按「注销 → 清缓存 → 跳转」串联'
   );
 });
 
-test('注销的是全部 registration，不是当前 scope 的一个', () => {
+test('只注销本应用作用域并清理自己的缓存', () => {
+  assert.ok(BLOCK.includes('r.scope===') && BLOCK.includes('k.startsWith(prefix)'));
   assert.ok(BLOCK.includes('getRegistrations'), '优先用 getRegistrations 取全部 worker');
   assert.ok(BLOCK.includes('r.unregister()'), '逐个 unregister，多 scope / 多 worker 才清得干净');
   assert.ok(BLOCK.includes('getRegistration'), '旧浏览器没有 getRegistrations 时仍要能降级');

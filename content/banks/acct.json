@@ -2,7 +2,7 @@
   "id": "acct",
   "name": "会计学基础",
   "subjectId": "acct",
-  "sourceNote": "MIT OpenCourseWare 高校课程试题中文节译，保留原卷编号，部分选择题转为简答。解析重写，历史会计题按原卷制度背景作答。",
+  "sourceNote": "MIT 会计课程及南京理工大学 431 原卷选题。按题设的会计期间和制度口径作答，逐题说明出处。",
   "types": [
     {
       "key": "equity",
@@ -461,6 +461,26 @@
         "author": "Sugata Roychowdhury",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，部分选项转为简答，独立补足表格条件，解析重写。"
+      }
+    },
+    {
+      "id": "ac-2021-2107",
+      "year": 2021,
+      "no": "二(19)",
+      "type": "equity",
+      "tags": [
+        "eq01",
+        "ac04"
+      ],
+      "star": 3,
+      "stem": "发行普通股200股，每股票面4元，发行价10元。忽略发行费，面值股本与股本溢价之比是多少？",
+      "answer": "收款2000元，其中股本800元，资本公积中的股本溢价1200元，比例为2比3。不能把2000元全部作为股本，也不能把1200元记入营业收入。",
+      "school": "南京理工大学 431 金融学综合 2021",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/5f/c5/7548303f436597689a6e7ed77163/8e8e2ed0-d4f1-41e8-acab-b2fe3721e42d.pdf",
+        "no": "二(19)",
+        "author": "南京理工大学",
+        "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
       }
     }
   ]

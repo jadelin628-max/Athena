@@ -143,6 +143,8 @@
 
 ### 题库覆盖与补录
 
+项目估值对照 [MIT 15.402 讲义](https://ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/51227cf624ebb0b4043c743d84e1335d_lec14awaccapv.pdf)。该课 2002 年原卷单独标记 John Chalmers 授权提供，不沿用网站通用许可。片商估值须明示补充假设。平台案例按[交易所历史决定](https://www.sse.com.cn/disclosure/announcement/general/c/c_20201103_5253315.shtml)区分事实和推断。宏观计量参照[局部投影](https://www.frbsf.org/research-and-insights/publications/working-papers/2023/07/local-projections-for-applied-economics/)，货币理论区分[中性与超中性](https://files.stlouisfed.org/files/htdocs/wp/1994/94-011.pdf)。
+
 山东大学、南京理工大学 431 归入初试。美国西北大学计量资格考试补充离散断点和非线性投影，AQA 经济学卷用于企业理论中的可竞争市场基础辨析，不能替代研究生难度的企业边界考核。原题链接、年份、题号跟随题目，来源另由构建检查核验。
 
 题库科目以 [内容清单](../content/manifest.json) 为准。优先选目标院校及高水平院校公开原卷，其他院校优选推导可复核、考点有代表性且不重复的经典题。标明初试、复试或课程考试，独立解析与校方答案分开标识。只收录可核实的真实试题，样卷、撤题与不可辨识的扫描题留空。高校课程卷保留院校、课程、年份和题号，不能标为国内复试真题。MIT OpenCourseWare 节译题逐题保留署名、原卷链接和 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可，分拆小问需保留独立作答条件。历史会计题按原卷口径核对。

@@ -323,7 +323,7 @@ test('接线：buildSession 用 prereqOrder 排序，且块内不留 export（br
   assert.match(body, /const prereqRel = function \(id\) \{ return REL\[id\] \|\| \[\]; \};/, '关系表取自 REL');
   assert.match(
     body,
-    /\.slice\(0, room \+ \(skipPending \? \(pendingBoost \|\| 0\) : 0\)\)/,
+    /resumeBatch\(prereqOrder\(newPool, prereqRel, prereqLearned\), exposures,\s*room \+ \(skipPending \? \(pendingBoost \|\| 0\) : 0\)\)/,
     '每日上限 / 再来一批的数量语义必须保持原样'
   );
   assert.match(body, /queueOrderOf\(prefGet\('queueOrder'\)\) === 'new' \? segNew\.concat\(segReview\) : segReview\.concat\(segNew\);/,

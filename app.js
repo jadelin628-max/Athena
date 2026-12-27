@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-beta.5';
+  const VERSION = '2.9.0-beta.6';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-beta.6', date: '2026-12', items: [
+      '金融与经管课程补充数学推导、适用条件与迁移自测，新增 MIT 与南京审计大学原卷小问。',
+      '首次研读后保留待回想卡，优先补齐重点卡的前置知识，等待期间可穿插到期复习。'
+    ] },
     { v: '2.9.0-beta.5', date: '2026-12', items: [
       '补充金融九科的推演与迁移练习，区分重复考点，补全知识关联。',
       '新增国内 431 与 MIT 微观经济学原卷选题，覆盖投资、货币、财务分析和市场均衡。'
@@ -5936,8 +5940,8 @@ function renderDeviceBackupStatus(container) {
     // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
     const exposures = readIntroductions();
     const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
-    newPool.sort((a,b)=>Number(!!exposures[b])-Number(!!exposures[a]));
-    const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, room + (skipPending ? (pendingBoost || 0) : 0));
+    const newOrdered = resumeBatch(prereqOrder(newPool, prereqRel, prereqLearned), exposures,
+      room + (skipPending ? (pendingBoost || 0) : 0));
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
@@ -13369,6 +13373,14 @@ function bankDetailNode(q) {
     return result;
   }
 
+  // 已经研读的卡仍占新卡名额，按研读时间续接。未读部分保留原拓扑序。
+  function resumeBatch(ordered, read, limit) {
+    const seen=[], fresh=[];
+    for(const id of ordered) (read[id] ? seen : fresh).push(id);
+    seen.sort((a,b)=>read[a].at-read[b].at);
+    return seen.concat(fresh).slice(0,Math.max(0,limit));
+  }
+
   // Work only with the remaining session. A read counts as exposure, never as a rating.
   function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];
@@ -13389,9 +13401,13 @@ function bankDetailNode(q) {
       required.add(id);
       for(const p of prereqOf(id,rel)) if(pool.has(p)) stack.push(p);
     }
-    const ranked=fresh.sort((a,b)=>Number(required.has(b))-Number(required.has(a)));
-    const learn=ready.sort(byTime).concat(prereqOrder(ranked,rel,id=>!!read[id] || state(id)!=='new'),waiting.sort(byTime));
-    return steps.concat(order==='new'?learn.concat(review):review.concat(learn));
+    // 闭包包含所有批内未读前置。先分层再稳定分组，避免其他根节点拆散重点路径。
+    const ranked=prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new');
+    const learn=ready.sort(byTime);
+    for (const id of ranked) if(required.has(id)) learn.push(id);
+    for (const id of ranked) if(!required.has(id)) learn.push(id);
+    // 优先使用其他可学卡穿插。没有替代卡时仍可立即回忆。
+    return steps.concat(order==='new'?learn.concat(review):review.concat(learn),waiting.sort(byTime));
   }
   function introduceCard(id,wrap) {
     const sid=currentSubjectId;

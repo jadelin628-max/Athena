@@ -93,3 +93,27 @@ test('重点卡向前追溯严格依赖，不新增批外卡，不跨过已读�
   assert.equal(order({x:{gap:0,at:10}})[0],'target');
   assert.ok(!order({}).includes('outside'));
 });
+
+test('先新学时，刚研读且仍在等待的卡可用到期复习穿插',()=>{
+  const order=(ids,gap,now=1200)=>Array.from(ctx.unifiedOrder(ids,{},id=>id==='due'?'review':'new',{x:{at:1000,gap}},'new',now));
+  assert.deepEqual(order(['x','due','fresh'],0),['fresh','due','x']);
+  assert.deepEqual(order(['x','due'],1),['due','x']);
+  assert.deepEqual(order(['x','due'],2),['x','due']);
+  assert.deepEqual(order(['x','due'],0,91000),['x','due']);
+  assert.deepEqual(order(['x'],0),['x']);
+});
+test('重建会话时，已研读的多层路径不会被无关根卡挤出每日上限',()=>{
+  const rel={b:[{tag:'前置',to:'a'}],c:[{tag:'前置',to:'b'}]};
+  const read={a:{at:20,gap:1},b:{at:30,gap:0}};
+  const pool=['z','c','b','a'];
+  const ordered=ctx.prereqOrder(pool,rel,id=>!!read[id]);
+  assert.deepEqual(Array.from(ctx.resumeBatch(ordered,read,2)),['a','b']);
+  assert.deepEqual(Array.from(ctx.resumeBatch(ordered,read,0)),[]);
+  assert.deepEqual(Array.from(ctx.resumeBatch(ordered,read,4)),['a','b','z','c']);
+  assert.deepEqual(pool,['z','c','b','a']);
+});
+test('重点路径按依赖闭包连续排列，不将同类或应用边当作前置',()=>{
+  const rel={goal:[{tag:'前置',to:'mid'},{tag:'应用',to:'other'}],mid:[{tag:'前置',to:'root'}]};
+  const ids=['other','goal','mid','root'];
+  assert.deepEqual(Array.from(ctx.unifiedOrder(ids,rel,()=>'new',{},'review',0,['goal'])),['root','mid','goal','other']);
+});

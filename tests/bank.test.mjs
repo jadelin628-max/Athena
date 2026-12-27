@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 820, '原三科真题及 MIT 微观经济学和概率统计试题');
+  assert.equal(yearRows, 839, '原三科真题及 MIT 微观经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
@@ -2248,7 +2248,7 @@ test('课程题库的注册、离线资源、原卷定位及知识点一致', ()
 test('国内 431 原卷出处、章节归属与典型计算可复核', () => {
   const papers = new Set();
   const answers = new Map();
-  for (const sid of ['corp','inv','mon']) {
+  for (const sid of ['corp','inv','mon','fsa']) {
     const cards = new Set(JSON.parse(read('content/subjects/'+sid+'.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
     for (const q of JSON.parse(read('content/banks/'+sid+'.json')).questions) {
       if (!q.school.includes('431 金融学综合')) continue;
@@ -2262,10 +2262,27 @@ test('国内 431 原卷出处、章节归属与典型计算可复核', () => {
       answers.set(q.id,q.answer);
     }
   }
-  assert.ok(papers.size >= 25);
+  assert.ok(papers.size >= 49);
   const r = 1+.03+1.5*.03+.8*.04+.6*.05;
   const d3 = (102-3*(.98+.95))/103, d4 = (105-4*(.98+.95+d3))/104;
   assert.ok(answers.get('iv-2023-829').includes((2.2/r+2.31/r**2+(2.4255+4.85*50)/r**3).toFixed(4)));
   assert.ok(answers.get('iv-2023-830').includes((2.5*(.98+.95+d3)+102.5*d4).toFixed(4)));
   assert.ok(answers.get('cf-2018-821').includes(((2000*.165+9500*(1000/950-1)*.7)/11500*100).toFixed(4)));
+});
+
+test('金融综合原卷的现金流时点与组合权重可复算', () => {
+  const questions = ['corp','inv'].flatMap(s=>JSON.parse(read('content/banks/'+s+'.json')).questions);
+  const verify = (id, amount) => {
+    const q = questions.find(row=>row.id===id);
+    assert.ok(q?.answer.includes(amount.toFixed(2)),id);
+  };
+  let savings=0, home=0;
+  for(let i=0;i<5;i++) savings=(savings+3000)*1.05;
+  for(let i=0;i<6;i++) home=15000+home/1.06;
+  verify('cf-2018-526',savings);
+  verify('cf-2018-527',home);
+  const cash=[-12000,2000,2500,3500,5000,3000];
+  verify('cf-2019-528',Math.abs(cash.reduceRight((v,c)=>c+v/1.1,0)));
+  assert.match(questions.find(q=>q.id==='cf-2019-528').answer,/负208\.27/);
+  verify('iv-2019-538',(1000*.96+3000*.8+4000*1.16+2000*1.2)/10000);
 });

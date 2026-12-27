@@ -2,7 +2,7 @@
   "id": "econ",
   "name": "微观经济学",
   "subjectId": "econ",
-  "sourceNote": "POC 首批 15 题取自北大光华-431 微观 2016–2020 真题（JYSG 真题册与解析册文字层完整可读）。2010–2015 年**未入库**：本部真题册只含 2016–2026，2021–2026 的微观题面亦在册但本波次未收录（按 15 题配额优先收录 2016–2020 的代表题型）；早年题面见 参考文件/真题/微观/光华历年真题-修订版.pdf，其拉丁字母/数学符号为坏字体映射（仅汉字可读），不能忠实复原题干，待 refs-eng 的 OCR 流水线补齐后再入 2.2.0 全量。 MIT OpenCourseWare 课程试题由原卷中文节译，来源和许可见各题。",
+  "sourceNote": "北京大学光华历年题、MIT 公开试卷与 AQA 经济学考试选题。按题目所列年份、来源和题号区分，解析独立编写。",
   "types": [
     {
       "key": "consumer",
@@ -6025,6 +6025,27 @@
         "author": "Dave Donaldson / Esther Duflo",
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
+      }
+    },
+    {
+      "id": "ec-2023-1727",
+      "year": 2023,
+      "no": "13",
+      "type": "market",
+      "tags": [
+        "ec11",
+        "mk05",
+        "mk01"
+      ],
+      "star": 4,
+      "stem": "潜在进入的难易会怎样改变一个行业的经营表现？",
+      "answer": "进入和退出容易、沉没成本低时，即使卖方很少，超额利润也会吸引快速进入，迫使在位者压低加成并控制成本。若存在不可回收投入、用户锁定或迅速反击，威胁会减弱。评价还需比较规模经济和创新投入，企业数量本身不足以判断效率。",
+      "school": "AQA A-level Economics 7136 Paper 1 2023",
+      "src": {
+        "file": "https://filestore.aqa.org.uk/sample-papers-and-mark-schemes/2023/june/AQA-71361-QP-JUN23.PDF",
+        "no": "13",
+        "author": "AQA",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
       }
     }
   ]

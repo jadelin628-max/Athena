@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-beta.6';
+  const VERSION = '2.9.0-beta.7';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-beta.7', date: '2026-12', items: [
+      '金融九科深化分步推导，新增山东大学、南京理工大学及海外考试原题，补齐断点与企业理论考核。',
+      '研读后穿插的其他知识卡评分也可形成回想间隔。学习统计并列呈现首评、次日和一周回忆表现。'
+    ] },
     { v: '2.9.0-beta.6', date: '2026-12', items: [
       '金融与经管课程补充数学推导、适用条件与迁移自测，新增 MIT 与南京审计大学原卷小问。',
       '首次研读后保留待回想卡，优先补齐重点卡的前置知识，等待期间可穿插到期复习。'
@@ -6185,7 +6189,8 @@ function renderDeviceBackupStatus(container) {
       return;
     }
     if (pos === frontier) {
-      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'), Date.now(),activeIdsForUI);
+      const now=Date.now();
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, recallSpacing(readIntroductions(),DB.log,now), prefGet('queueOrder'), now,activeIdsForUI);
       if (tail[0] !== deck[pos]) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
@@ -11211,13 +11216,15 @@ function bankDetailNode(q) {
     body.appendChild(ansLetter);
   }
   body.appendChild(texEl('div', 'bank-answer', q.answer));
-  const domestic = typeof q.src?.file === 'string' && /^https:\/\/(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files\/[a-z0-9/-]+\.pdf$/i.test(q.src.file);
-  if (domestic || (q.src?.license && typeof q.src.file === 'string' && q.src.file.startsWith('https://ocw.mit.edu/courses/'))) {
+  const file = typeof q.src?.file === 'string' ? q.src.file : '';
+  const ocw = q.src?.license && file.startsWith('https://ocw.mit.edu/courses/');
+  const original = /^https:\/\/(?:(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files|www\.yz\.sdu\.edu\.cn\/__local|economics\.northwestern\.edu\/graduate|filestore\.aqa\.org\.uk\/sample-papers-and-mark-schemes)\/[a-z0-9_/-]+\.pdf$/i.test(file);
+  if (original || ocw) {
     const cite = el('details','bank-attribution');
-    cite.appendChild(el('summary','',domestic ? '原卷与解析说明 · '+q.src.author : '原卷与许可 · MIT OpenCourseWare'));
-    cite.appendChild(el('p','',(domestic ? '' : q.src.author+' · ')+q.school+' · '+q.src.no+' · '+q.src.note));
+    cite.appendChild(el('summary','',original ? '原卷与解析说明 · '+q.src.author : '原卷与许可 · MIT OpenCourseWare'));
+    cite.appendChild(el('p','',(original ? '' : q.src.author+' · ')+q.school+' · '+q.src.no+' · '+q.src.note));
     const sources = [[q.src.file,'原卷 PDF']];
-    if (!domestic) sources.push(['https://creativecommons.org/licenses/by-nc-sa/4.0/',q.src.license]);
+    if (ocw) sources.push(['https://creativecommons.org/licenses/by-nc-sa/4.0/',q.src.license]);
     for (const [url,label] of sources) {
       const a=el('a','btn small',label);
       a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; cite.appendChild(a);
@@ -13269,7 +13276,7 @@ function bankDetailNode(q) {
   function outcomeRows(log, marks, now, active) {
     const day=86400000;
     const groups=['研读后回忆','直接回忆','未标记'].map(name=>({
-      name,first:0,seconds:[],windows:[[0,0,0],[0,0,0]]
+      name,first:0,recalled:0,seconds:[],windows:[[0,0,0],[0,0,0]]
     }));
     const first=new Map();
     const rows=(log?.revlogs||[]).filter(r=>r && r.k==='k' && r.t<=now && r.r>=1 && r.r<=4 &&
@@ -13278,7 +13285,7 @@ function bankDetailNode(q) {
       if(r.st===0) {
         const m=marks[r.cid];
         const group=groups[m?.t===r.t && m.r===r.r ? (m.read ? 0 : 1) : 2];
-        first.set(r.cid,{at:r.t,group,seen:[false,false],seconds:m?.t===r.t && m.r===r.r ? m.seconds : null});
+        first.set(r.cid,{at:r.t,group,recalled:r.r>1,seen:[false,false],seconds:m?.t===r.t && m.r===r.r ? m.seconds : null});
         continue;
       }
       const item=first.get(r.cid);
@@ -13293,6 +13300,7 @@ function bankDetailNode(q) {
     for(const item of first.values()) {
       const g=item.group;
       g.first++;
+      if (item.recalled) g.recalled++;
       if(Number.isFinite(item.seconds)) g.seconds.push(item.seconds);
       for(const i of [0,1]) {
         if(now-item.at >= (i?7:1)*day) g.windows[i][2]++;
@@ -13327,13 +13335,13 @@ function bankDetailNode(q) {
       const midpoint=Math.floor(g.seconds.length/2);
       const seconds=g.seconds.length ? Math.round((g.seconds[midpoint]+g.seconds[Math.floor((g.seconds.length-1)/2)])/2) : null;
       box.append(el('strong','',g.name),el('small','muted',g.first+' 张首评'+(seconds==null?'':' · 中位 '+seconds+' 秒')));
-      g.windows.forEach(([success,n,eligible],i)=>{
+      [[g.recalled,g.first,null],...g.windows].forEach(([success,n,eligible],i)=>{
         const line=el('div','retention-line');
         const rate=n?Math.round(100*success/n)+'%':'—';
-        line.append(el('span','',i?'一周':'次日'),el('b','',rate),el('small','muted',success+' / '+n+' · 已满期 '+eligible));
+        line.append(el('span','',['首评','次日','一周'][i]),el('b','',rate),el('small','muted',success+' / '+n+(i?' · 已满期 '+eligible:'')));
         const meter=el('progress');
         meter.max=n||1;meter.value=success;
-        meter.setAttribute('aria-label',(i?'一周':'次日')+'回忆成功 '+success+' / '+n);
+        meter.setAttribute('aria-label',(['首评','次日','一周'][i])+'回忆成功 '+success+' / '+n);
         line.append(meter); box.append(line);
       });
       grid.append(box);
@@ -13379,6 +13387,26 @@ function bankDetailNode(q) {
     for(const id of ordered) (read[id] ? seen : fresh).push(id);
     seen.sort((a,b)=>read[a].at-read[b].at);
     return seen.concat(fresh).slice(0,Math.max(0,limit));
+  }
+
+  // 从现存记录计算短时穿插，撤回后无需回写研读记录。同一卡研读与评分只计一次。
+  function recallSpacing(read,log,now) {
+    const pending=Object.keys(read).filter(id=>read[id].gap<2 && now-read[id].at<90000);
+    if (!pending.length) return read;
+    const recent=new Map();
+    for (const [id,m] of Object.entries(read)) if (m.at>now-90000 && m.at<=now) recent.set(id,m.at);
+    for (const r of log?.revlogs || []) {
+      if (!r || r.k!=='k' || r.t<=now-90000 || r.t>now || ![1,2,3,4].includes(r.r) ||
+          log.revlogUndos?.[[r.t,r.cid,r.r].join('|')]) continue;
+      recent.set(r.cid,Math.max(recent.get(r.cid)||0,r.t));
+    }
+    const out={...read};
+    for (const id of pending) {
+      let gap=0;
+      for(const [other,t] of recent) if(other!==id && t>read[id].at && ++gap===2) break;
+      if(gap>read[id].gap) out[id]={...read[id],gap};
+    }
+    return out;
   }
 
   // Work only with the remaining session. A read counts as exposure, never as a rating.
@@ -27290,6 +27318,12 @@ function bankDetailNode(q) {
           checkField(sid, c.id, 'title', c.title, holder, problems, stats);
           checkField(sid, c.id, 'front', c.front, holder, problems, stats);
           checkField(sid, c.id, 'back', c.back, holder, problems, stats);
+        }
+        for (const [id, guide] of Object.entries(mod.GUIDED || {})) {
+          for (const key of ['ask','check','steps','transfer','assessment']) {
+            [guide[key]].flat(2).forEach((text,i) =>
+              checkField(sid,id,'guide.'+key+'['+i+']',text,holder,problems,stats));
+          }
         }
         const ex = mod.EXAMPLE || {};
         for (const id of Object.keys(ex)) {

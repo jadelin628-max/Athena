@@ -30,6 +30,13 @@
       "judge": "明确比较组和识别条件，再解释估计量。",
       "sample": "巴罗达的120所学校都得到一名补习教师，研究者如何仍能做随机实验？应比较哪些学生，可能有什么偏差？",
       "def": "因果问题与识别原卷选题"
+    },
+    {
+      "key": "exam5",
+      "name": "断点与局部比较",
+      "judge": "区分观测到的组差异和阈值处反事实。",
+      "sample": "运行变量只取负二至二的五个整数，各点均有正概率。零及以上接受处理，其余不接受，潜在结果可积。如何用观测分布表示零点的处理均值减负一点的未处理均值？",
+      "def": "断点与局部比较原卷分析"
     }
   ],
   "questions": [
@@ -225,7 +232,128 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
       }
+    },
+    {
+      "id": "metrics-2016-1721",
+      "year": 2016,
+      "no": "III.1(a)",
+      "type": "exam5",
+      "tags": [
+        "metrics17",
+        "metrics01"
+      ],
+      "star": 4,
+      "stem": "运行变量只取负二至二的五个整数，各点均有正概率。零及以上接受处理，其余不接受，潜在结果可积。如何用观测分布表示零点的处理均值减负一点的未处理均值？",
+      "answer": "记 $m(z)=E[Y\\mid Z=z]$。零点观察到处理结果，负一点观察到未处理结果，因此差值就是 $m(0)-m(-1)$。两组均有正概率，可由组内样本均值一致估计，但比较的是不同人群。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "III.1(a)",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-1722",
+      "year": 2016,
+      "no": "III.1(b)",
+      "type": "exam5",
+      "tags": [
+        "metrics17",
+        "metrics01",
+        "metrics19"
+      ],
+      "star": 4,
+      "stem": "运行变量只有负二、负一、零、一、二，各点均有正概率，达到零即处理。仅有可积性与独立同分布抽样时，能否识别零点人群的平均处理效应？",
+      "answer": "不能。保持所有观测不变，只将零点人群未受处理时的潜在结果整体增加常数，观测分布不变，目标效应却减少该常数。离散支持下不能从左侧无限逼近零点；样本扩大也不会填补这个缺口。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "III.1(b)",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-1723",
+      "year": 2016,
+      "no": "III.1(c)",
+      "type": "exam5",
+      "tags": [
+        "metrics17",
+        "metrics19"
+      ],
+      "star": 4,
+      "stem": "运行变量取负二至二的五个整数且各点有正概率，零及以上接受处理。未处理结果为 $(1-Z)^2U$，负一和零处的 $U$ 条件均值相同。如何恢复零点平均处理效应？",
+      "answer": "设共同均值为 $C$，观测条件均值为 $m(z)$。在负一点有 $m(-1)=4C$，故零点未处理反事实均值为 $m(-1)/4$。效应为 $m(0)-m(-1)/4$。识别来自函数形式约束，不能直接使用相邻组差。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "III.1(c)",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-1724",
+      "year": 2016,
+      "no": "III.2(a)",
+      "type": "exam2",
+      "tags": [
+        "metrics05",
+        "metrics06"
+      ],
+      "star": 4,
+      "stem": "数据满足 $Y=a+bX+cX^2+U$，$c$ 非零，误差与解释变量独立且均值为零。解释变量均值为零、方差为一且四阶矩有限。仅回归常数与一次项何时能一致估计 $b$？",
+      "answer": "总体斜率是 $\\operatorname{Cov}(X,Y)/\\operatorname{Var}(X)=b+cE[X^3]$。因此在独立同分布抽样下三阶原点矩为零是充要条件。对称分布充分但不必要，斜率正确也不代表条件均值是直线。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "III.2(a)",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-1725",
+      "year": 2016,
+      "no": "III.2(b)i",
+      "type": "exam4",
+      "tags": [
+        "metrics14",
+        "metrics13"
+      ],
+      "star": 4,
+      "stem": "含截距的单解释变量模型采用一个二元工具变量，两组都有样本且解释变量组均值不同。证明工具变量斜率等于结果组均值差除以解释变量组均值差。",
+      "answer": "工具矩令工具取一组的平均残差为零；截距矩令总体平均残差为零，于是另一组均值也为零。两条组均值方程相减消去截距，得 $\\hat b=(\\bar Y_1-\\bar Y_0)/(\\bar X_1-\\bar X_0)$。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "III.2(b)i",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2016-1726",
+      "year": 2016,
+      "no": "III.2(b)ii",
+      "type": "exam4",
+      "tags": [
+        "metrics14",
+        "metrics06"
+      ],
+      "star": 4,
+      "stem": "设 $Y=a+bX+cX^2+U$，均值为零的误差独立于二元工具。总体上 $E[X]=0,E[X^2]=1$，工具为一时 $X$ 的均值非零且二阶矩为一。两组概率均为正。为何组均值差比率一致估计 $b$？",
+      "answer": "全期望公式使另一组二阶矩也为一，故非线性项在两组均值相减后消失。总体均值为零又保证两组一阶矩不同。误差均值相同，取差后只剩 $b$ 乘解释变量均值差，样本矩收敛即得结论。",
+      "school": "美国西北大学 Econometrics Preliminary Exam 2016",
+      "src": {
+        "file": "https://economics.northwestern.edu/graduate/goals-requirements/first-year-goals/preliminary-exams/2016-metrics.pdf",
+        "no": "III.2(b)ii",
+        "author": "美国西北大学",
+        "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
     }
   ],
-  "sourceNote": "MIT 14.382 研究生计量经济学期末考试，2016年秋季原卷。题意节译，解析独立编写。"
+  "sourceNote": "MIT 计量与发展经济学试卷、美国西北大学计量经济学资格试卷。逐题标注来源，中文解析独立撰写。"
 }

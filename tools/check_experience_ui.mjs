@@ -143,6 +143,29 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--offline-only')) {
+  await cdp.send('Page.navigate',{url});
+  await poll("!!document.querySelector('.home-wrap') && !!navigator.serviceWorker.controller");
+  await cdp.evalExpr("localStorage.setItem('formula_app_subject','metrics')");
+  // 停掉本地源站。网络模拟仅作用于标签页时，SW 仍可能回源。
+  server.close();
+  server.closeAllConnections();
+  await cdp.send('Page.navigate',{url:url+'?offline'});
+  await poll(`location.search==='?offline' && !!document.querySelector('[data-home-subject="metrics"][data-home-task="learn"]')`);
+  await click('[data-home-subject="metrics"][data-home-task="learn"]');
+  await click('.first-study');
+  await click('.finish-reading');
+  ok(await cdp.evalExpr("Object.keys(JSON.parse(localStorage.athena_read_v1_metrics)).length===1"),'断网重载后可研读');
+  await click('#subnav [data-arg="bank"]');
+  await poll(`!!document.querySelector('[data-arg="metrics-2016-1723"]')`);
+  await click('.bank-item-main[data-arg="metrics-2016-1723"]');
+  await click('.bank-attribution summary');
+  ok(await cdp.evalExpr("document.querySelector('.bank-attribution a').hostname==='economics.northwestern.edu' && !!document.querySelector('.bank-answer .katex') && !document.querySelector('.katex-error')"),'无网络打开新增断点题并渲染公式和来源');
+  await cdp.send('Page.navigate',{url:url+'?offline2'});
+  await poll("location.search==='?offline2' && !!document.querySelector('.home-wrap')");
+  ok(await cdp.evalExpr("Object.keys(JSON.parse(localStorage.athena_read_v1_metrics)).length===1 && !window.__experienceErrors.length"),'二次离线重载保留本机研读');
+  return;
+ }
  if (process.argv.includes('--courses-only')) {
   const manifest=JSON.parse(fs.readFileSync(path.join(ROOT,'content/manifest.json'),'utf8'));
   await cdp.send('Page.navigate',{url});
@@ -179,7 +202,7 @@ async function main(){
       await click('#subnav [data-arg="bank"]');
       await poll("!!document.querySelector('.bank-item-main')");
       const domestic = ['corp','inv','mon','fsa'].includes(sid);
-      await click(sid==='fsa' ? '.bank-item-main[data-arg="fs-2019-513"]' : domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
+      await click(sid==='metrics' ? '.bank-item-main[data-arg="metrics-2016-900"]' : sid==='fsa' ? '.bank-item-main[data-arg="fs-2019-513"]' : domestic ? '.bank-item-main[data-arg*="-2023-8"]' : '.bank-item-main');
       await poll("!!document.querySelector('.bank-answer')");
       if(sid==='metrics') {
         await click('.bank-attribution summary');
@@ -283,6 +306,12 @@ async function main(){
   await click('.controls [data-action="reveal"]');
   await click('.rating [data-arg="2"]');
   ok(await cdp.evalExpr("JSON.parse(localStorage.math3_formula_session_v2).frontier===1"),'首次独立评分才推进学习进度');
+  await click('[data-action="undo"]');
+  await poll("JSON.parse(localStorage.math3_formula_session_v2).frontier===0");
+  await screen(1280);
+  await click('[data-shell="stats"]');
+  await poll("!!document.querySelector('.retention-line')");
+  ok(await cdp.evalExpr("document.querySelector('.retention-cell .retention-line b').textContent==='—'"),'撤回后研读首评不计入分母');
   await cdp.send('Page.navigate',{url:url+'?planner'});
   await poll("!!document.querySelector('.plan-box')");
   await click('.plan-box summary');

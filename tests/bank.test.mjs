@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 841, '原三科真题及 MIT 微观经济学和概率统计试题');
+  assert.equal(yearRows, 842, '原三科及海外经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
@@ -2252,7 +2252,8 @@ test('国内 431 原卷出处、章节归属与典型计算可复核', () => {
     const cards = new Set(JSON.parse(read('content/subjects/'+sid+'.json')).DATA.filter(c=>!c.archived).map(c=>c.id));
     for (const q of JSON.parse(read('content/banks/'+sid+'.json')).questions) {
       if (!q.school.includes('431 金融学综合')) continue;
-      assert.match(q.src.file,/^https:\/\/(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files\/[a-z0-9/-]+\.pdf$/i);
+      if (q.src.author==='山东大学') assert.equal(q.src.file,'https://www.yz.sdu.edu.cn/__local/4/4D/25/9053D14CB73B0E8AA6E643A7B8D_F5515DDB_1D025.pdf');
+      else assert.match(q.src.file,/^https:\/\/(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files\/[a-z0-9/-]+\.pdf$/i);
       assert.equal(q.src.no,q.no);
       assert.ok(q.school.includes(q.src.author) && q.src.note.includes('非校方参考答案'));
       assert.ok(q.tags.length && q.tags.every(t=>cards.has(t)),q.id);
@@ -2285,4 +2286,26 @@ test('金融综合原卷的现金流时点与组合权重可复算', () => {
   verify('cf-2019-528',Math.abs(cash.reduceRight((v,c)=>c+v/1.1,0)));
   assert.match(questions.find(q=>q.id==='cf-2019-528').answer,/负208\.27/);
   verify('iv-2019-538',(1000*.96+3000*.8+4000*1.16+2000*1.2)/10000);
+});
+
+test('金融九科的直接章节命中、跨来源题号和现金流勾稽',()=>{
+  const refs=new Set();
+  for(const sid of ['acct','fsa','corp','inv','mon','macro','metrics','econ','stats']){
+    const {DATA,CATS}=JSON.parse(read('content/subjects/'+sid+'.json'));
+    const {questions}=JSON.parse(read('content/banks/'+sid+'.json'));
+    const tags=new Set(questions.flatMap(q=>q.tags));
+    const hit=new Set(DATA.filter(c=>!c.archived && tags.has(c.id)).map(c=>c.cat));
+    for(const key of Object.keys(CATS)) assert.ok(hit.has(key),sid+'/'+key);
+    for(const q of questions.filter(q=>['山东大学','美国西北大学','AQA'].includes(q.src?.author))){
+      const ref=q.src.file+'#'+q.no;
+      assert.ok(!refs.has(ref) && q.src.no===q.no && q.school.includes(q.src.author),ref);
+      refs.add(ref);
+      if(q.id==='cf-2016-1719'){
+        const net=219+90-71-(1118-1035+90)-(54-31);
+        assert.equal(net,49+73-86+43+6-43);
+        assert.ok(q.answer.includes('='+net));
+      }
+    }
+  }
+  assert.ok(refs.size>=28);
 });

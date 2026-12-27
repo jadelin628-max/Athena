@@ -71,6 +71,13 @@ test('复习窗口边界、重复评分、撤回、自测、未标记与删卡',
   assert.deepEqual(Array.from(report()[1].windows[0]),[0,0,1]);
   assert.equal(report()[1].windows[1][1],0);
   assert.equal(report()[2].first,1);
+  assert.equal(report()[0].recalled,1);
+  log.revlogs=log.revlogs.filter(r=>r.cid!=='d');
+  log.revlogs.push(event('d',0,1));
+  const again=ctx.outcomeRows(log,{d:{read:true,t:100,r:1}},10*day,new Set(['d']));
+  assert.equal(again[0].first,1);
+  assert.equal(again[0].recalled,0);
+  log.revlogs.pop();
   log.revlogUndos={[(100+day)+'|a|1']:1};
   assert.equal(report()[0].windows[0][0],1);
   log.revlogUndos['100|a|3']=1;
@@ -116,4 +123,39 @@ test('重点路径按依赖闭包连续排列，不将同类或应用边当作�
   const rel={goal:[{tag:'前置',to:'mid'},{tag:'应用',to:'other'}],mid:[{tag:'前置',to:'root'}]};
   const ids=['other','goal','mid','root'];
   assert.deepEqual(Array.from(ctx.unifiedOrder(ids,rel,()=>'new',{},'review',0,['goal'])),['root','mid','goal','other']);
+});
+
+test('穿插两张独立评分可回想，同卡去重，撤回和自测不算，重放不污染持久状态',()=>{
+  const read={a:{at:100,gap:0},b:{at:110,gap:0}};
+  const log={revlogs:['a','b','b','c','d'].map((cid,i)=>({cid,t:120+i,r:3,k:cid==='d'?'q':'k'}))};
+  const run=()=>ctx.recallSpacing(read,log,200);
+  assert.equal(run().a.gap,2);
+  const next=()=>[...ctx.unifiedOrder(['x','a'],{},()=> 'new',run(),'new',200)];
+  assert.deepEqual(next(),['a','x']);
+  log.revlogUndos={'123|c|3':1};
+  assert.equal(run().a.gap,1);
+  assert.deepEqual(next(),['x','a']);
+  assert.equal(read.a.gap,0);
+});
+
+test('全科混合学习重放：两次复习填补研读间隔，重开后不遗漏待回忆卡',()=>{
+  let runs=0;
+  for(const sid of subjects){
+    const {DATA,REL}=JSON.parse(read('content/subjects/'+sid+'.json'));
+    const all=DATA.filter(c=>!c.archived).map(c=>c.id);
+    const batch=[...ctx.prereqOrder(all,REL,()=>false)];
+    for(let i=0;i<5;i++){
+      const [a,b,c,...fresh]=batch.slice(i,i+10);
+      if(!fresh.length) continue;
+      const read={[a]:{at:1000,gap:0}};
+      const log={revlogs:[b,c].map((cid,k)=>({cid,t:1100+k,r:3,k:'k'}))};
+      const resumed=ctx.resumeBatch([...fresh,a],read,4);
+      const first=marks=>ctx.unifiedOrder(resumed,REL,()=> 'new',marks,'new',1500)[0];
+      assert.notEqual(first(read),a);
+      assert.equal(first(ctx.recallSpacing(read,log,1500)),a);
+      assert.equal(resumed.length,Math.min(4,fresh.length+1));
+      runs++;
+    }
+  }
+  assert.equal(runs,subjects.length*5);
 });

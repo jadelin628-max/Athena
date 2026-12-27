@@ -49,6 +49,7 @@
     "dsa",
     "macro",
     "inv",
-    "mon"
+    "mon",
+    "metrics"
   ]
 }

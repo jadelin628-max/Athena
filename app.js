@@ -536,10 +536,14 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-beta.3';
+  const VERSION = '2.9.0-beta.4';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-beta.4', date: '2026-12', items: [
+      '新增计量经济学题库，补充宏观经济学与公司金融课程原卷。',
+      '补充银行风险、货币政策、估值与计量识别的分步推演和迁移练习。'
+    ]},
     { v: '2.9.0-beta.3', date: '2026-12', items: [
       '新增国内高校 431 金融学综合原卷选题与独立解析。投资学与货币金融学新增课程题库，扩展金融、财会、经济、统计、认知和算法试题。',
       '按章节补充分步推演、迁移练习与知识关联。'
@@ -9896,6 +9900,7 @@ var BANK_SUBJECT_META = {
   math3: { label: '数学三', short: '数三', subject: 'math3' },
   inv: { label: '投资学', short: '投资', subject: 'inv' },
   mon: { label: '货币金融学', short: '货银', subject: 'mon' },
+  metrics: { label: '计量经济学', short: '计量', subject: 'metrics' },
   macro: { label: '宏观经济学', short: '宏观', subject: 'macro' },
   econ: { label: '微观经济学', short: '微观', subject: 'econ' },
   dsa: { label: '数据结构与算法', short: '算法', subject: 'dsa' },
@@ -9907,7 +9912,7 @@ var BANK_SUBJECT_META = {
   stats: { label: '统计学', short: '统计', subject: 'stats' }
 };
 
-var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro', 'inv', 'mon'];
+var BANK_SUBJECT_ORDER = ['math3', 'econ', 'stats', 'acct', 'fsa', 'cognition', 'games', 'corp', 'dsa', 'macro', 'inv', 'mon', 'metrics'];
 
 // ---- 纯函数（可测）----
 // ===== BEGIN TESTABLE bank-helpers =====

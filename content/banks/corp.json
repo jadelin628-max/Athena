@@ -517,6 +517,69 @@
         "author": "南京审计大学",
         "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
       }
+    },
+    {
+      "id": "cf-2023-922",
+      "year": 2023,
+      "no": "3.1",
+      "type": "exam1",
+      "tags": [
+        "corpb4x02",
+        "tv04"
+      ],
+      "star": 4,
+      "stem": "企业在两个项目中选择。项目 j 在第一年末收取实际现金 xⱼ，此后每年末永续收取 j，j 为1或2。实际贴现率 r 恒定且介于0和1之间，无另列初始成本。求各项目现值。",
+      "answer": "第二年开始的永续流在第一年末价值为 j/r。与首笔收入一起折现，得 $V_j=(x_j+j/r)/(1+r)$。若另有相同初始投入，两项净现值再各减相同金额。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "3.1",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2023-923",
+      "year": 2023,
+      "no": "3.2",
+      "type": "exam3",
+      "tags": [
+        "corpb4x01",
+        "corpb4x02"
+      ],
+      "star": 4,
+      "stem": "甲乙第一年末分别支付 x₁、x₂，自第二年末起每年永续支付1、2。两者初始成本相同，实际贴现率 r 为正且恒定，求企业无差异的条件。",
+      "answer": "甲减乙的首年收入差为 x₁−x₂，后续每年少1。折至第一年末的差额为 x₁−x₂−1/r，除以1+r不改变零点。因此要求 x₁−x₂＝1/r。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "3.2",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
+    },
+    {
+      "id": "cf-2023-924",
+      "year": 2023,
+      "no": "3.3",
+      "type": "exam3",
+      "tags": [
+        "corpb4x01",
+        "tv05"
+      ],
+      "star": 5,
+      "stem": "甲、乙首年末支付 x₁、x₂，第二年起每年末分别永续支付1和2。成本相同，原实际利率为正且两者等值。用利率敏感度说明利率上升后选哪个项目。",
+      "answer": "令 $V_j=(x_j+j/r)/(1+r)$，则 $V'_j=-V_j/(1+r)-j/[r^2(1+r)]$。在等值点，乙的边际跌幅更大。若新利率高于原利率，则首年收入差仍等于原利率的倒数，大于新利率的倒数，所以甲的现值更高。",
+      "school": "MIT 14.02 Quiz 3 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz3_no_sol.pdf",
+        "no": "3.3",
+        "author": "Ricardo Caballero / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，简化符号并保留独立作答条件，解析重写。"
+      }
     }
   ],
   "sourceNote": "高校公开考试选题。国内 431 按初试原卷标注，MIT OpenCourseWare 课程题为中文节译，保留原卷许可。各题解析独立撰写。"

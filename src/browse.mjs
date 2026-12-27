@@ -839,7 +839,8 @@
       return;
     }
     if (pos === frontier) {
-      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, readIntroductions(), prefGet('queueOrder'), Date.now(),activeIdsForUI);
+      const now=Date.now();
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, recallSpacing(readIntroductions(),DB.log,now), prefGet('queueOrder'), now,activeIdsForUI);
       if (tail[0] !== deck[pos]) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();

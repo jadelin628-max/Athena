@@ -37,6 +37,26 @@
     return seen.concat(fresh).slice(0,Math.max(0,limit));
   }
 
+  // 从现存记录计算短时穿插，撤回后无需回写研读记录。同一卡研读与评分只计一次。
+  function recallSpacing(read,log,now) {
+    const pending=Object.keys(read).filter(id=>read[id].gap<2 && now-read[id].at<90000);
+    if (!pending.length) return read;
+    const recent=new Map();
+    for (const [id,m] of Object.entries(read)) if (m.at>now-90000 && m.at<=now) recent.set(id,m.at);
+    for (const r of log?.revlogs || []) {
+      if (!r || r.k!=='k' || r.t<=now-90000 || r.t>now || ![1,2,3,4].includes(r.r) ||
+          log.revlogUndos?.[[r.t,r.cid,r.r].join('|')]) continue;
+      recent.set(r.cid,Math.max(recent.get(r.cid)||0,r.t));
+    }
+    const out={...read};
+    for (const id of pending) {
+      let gap=0;
+      for(const [other,t] of recent) if(other!==id && t>read[id].at && ++gap===2) break;
+      if(gap>read[id].gap) out[id]={...read[id],gap};
+    }
+    return out;
+  }
+
   // Work only with the remaining session. A read counts as exposure, never as a rating.
   function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];

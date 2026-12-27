@@ -1146,6 +1146,12 @@
           checkField(sid, c.id, 'front', c.front, holder, problems, stats);
           checkField(sid, c.id, 'back', c.back, holder, problems, stats);
         }
+        for (const [id, guide] of Object.entries(mod.GUIDED || {})) {
+          for (const key of ['ask','check','steps','transfer','assessment']) {
+            [guide[key]].flat(2).forEach((text,i) =>
+              checkField(sid,id,'guide.'+key+'['+i+']',text,holder,problems,stats));
+          }
+        }
         const ex = mod.EXAMPLE || {};
         for (const id of Object.keys(ex)) {
           const arr = Array.isArray(ex[id]) ? ex[id] : [ex[id]];

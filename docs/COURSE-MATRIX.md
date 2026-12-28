@@ -63,14 +63,14 @@
 
 | 章节 | 教材或大纲单元 | 核查卡 | 待补与深查 |
 |---|---|---|---|
-| tv | 第 7–8 章·时间价值 | tv02 tv03 tv04 cfx037 corpb3x01 corpb3x09 | 非整期折现 |
-| sec | 第 10–11 章·债券与股票 | sec01 sec04 cfx038 cfx045 cf5a cf5b corpb3x02 corpb3x10 | 信用期权联合估值 |
+| tv | 第 7–8 章·时间价值 | cfbase1 cfbase2 cfbase3 cfbase4 tv02 tv03 tv04 cfx037 corpb3x01 corpb3x09 | 非整期折现 |
+| sec | 第 10–11 章·债券与股票 | cfbase11 sec01 sec04 cfx038 cfx045 cf5a cf5b corpb3x02 corpb3x10 | 信用期权联合估值 |
 | cb | 第 16、18 章·项目评价与预测 | cb01 cfx029 cfx030 cfx031 cfx032 cfx039 cfx046 corpv709 corpb3x11 | 多期放弃权 |
-| rr | 第 15 章·风险和收益 | rr02 rr05 cfx040 corpb3x12 | 同业风险调整 |
-| cs | 第 17 章·融资结构 | cs05 ap01 cfx036 cfx041 corpb3x05 corpb3x13 | 破产清偿顺序 |
-| div | 股权估值延伸·股利与回购 | div01 div03 cfx042 corpb3x06 corpb3x14 | 多次配股衔接 |
-| wc | 第 19 章·营运资本 | wc01 cfx033 cfx034 cfx035 cfx043 corpv712 corpb3x15 | 循环授信费用 |
-| ma | 治理与并购估值延伸 | ma01 ma03 cfx024 cfx044 corpb3x08 | 或有对价 |
+| rr | 第 15 章·风险和收益 | cfbase6 cfbase7 rr02 rr05 cfx040 corpb3x12 | 同业风险调整 |
+| cs | 第 17 章·融资结构 | cfbase8 cfbase9 cs05 ap01 cfx036 cfx041 corpb3x05 corpb3x13 | 破产清偿顺序 |
+| div | 股权估值延伸·股利与回购 | cfbase12 div01 div03 cfx042 corpb3x06 corpb3x14 | 多次配股衔接 |
+| wc | 第 19 章·营运资本 | cfbase5 wc01 cfx033 cfx034 cfx035 cfx043 corpv712 corpb3x15 | 循环授信费用 |
+| ma | 治理与并购估值延伸 | cfbase10 ma01 ma03 cfx024 cfx044 corpb3x08 | 或有对价 |
 
 ## 投资学 · inv
 
@@ -80,13 +80,13 @@
 
 | 章节 | 教材或大纲单元 | 核查卡 | 待补与深查 |
 |---|---|---|---|
-| mk | 第 1–4 章·市场与工具 | mk06 ivx034 ivx035 ivx042 invb3x01 invb3x08 | 指数换样冲击 |
-| pt | 第 5–7、25 章·组合与分散 | pt01 pt02 pt08 ivx043 ivx050 invb3x02 invb3x09 | 动态汇率套保 |
-| cm | 第 8–10、13、17 章·定价与实证 | cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
+| mk | 第 1–4 章·市场与工具 | ivbase1 ivbase9 mk06 ivx034 ivx035 ivx042 invb3x01 invb3x08 | 指数换样冲击 |
+| pt | 第 5–7、25 章·组合与分散 | ivbase2 ivbase3 ivbase4 ivbase10 pt01 pt02 pt08 ivx043 ivx050 invb3x02 invb3x09 | 动态汇率套保 |
+| cm | 第 8–10、13、17 章·定价与实证 | ivbase7 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
 | em | 第 11–12、18 章·效率与估值 | em01 em03 ivx017 ivx045 invb3x04 | 事件窗稳健性 |
-| fi | 第 14–16 章·固定收益 | fi02 fi04 ivx033 ivx046 ivx049 invb3x05 invb3x11 | 非平行曲线变动 |
-| dr | 第 20–23 章·期权和期货 | dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
-| pe | 第 24、26–28 章·绩效与政策 | pe02 ivx036 ivx037 ivx038 ivx048 ivx051 iv5a iv5b invb3x07 invb3x13 | 约束风险平价 |
+| fi | 第 14–16 章·固定收益 | ivbase5 fi02 fi04 ivx033 ivx046 ivx049 invb3x05 invb3x11 | 非平行曲线变动 |
+| dr | 第 20–23 章·期权和期货 | ivbase6 dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
+| pe | 第 24、26–28 章·绩效与政策 | ivbase8 pe02 ivx036 ivx037 ivx038 ivx048 ivx051 iv5a iv5b invb3x07 invb3x13 | 约束风险平价 |
 
 教材第 19 章财报分析与财报科有交叉，需核对跨科先修，暂不按投资学独立覆盖计入。
 
@@ -96,11 +96,11 @@
 
 | 章节 | 能力单元 | 卡片锚点 | 后续深化 |
 |---|---|---|---|
-| unit1 | 因果问题与识别 | metrics01 metrics02 metrics03 metrics04 metricsb3x01 | 敏感性界限 |
-| unit2 | 回归与误差结构 | metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
-| unit3 | 面板与政策评估 | metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
-| unit4 | 工具变量 | metrics13 metrics14 metrics15 metrics16 | 多工具检验 |
-| unit5 | 断点与局部比较 | metrics17 metrics18 metrics19 metrics20 metricsb3x05 | 离散门槛偏误界 |
+| unit1 | 因果问题与识别 | mtbase1 mtbase2 metrics01 metrics02 metrics03 metrics04 metricsb3x01 | 敏感性界限 |
+| unit2 | 回归与误差结构 | mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
+| unit3 | 面板与政策评估 | mtbase7 metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
+| unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 | 多工具检验 |
+| unit5 | 断点与局部比较 | mtbase9 metrics17 metrics18 metrics19 metrics20 metricsb3x05 | 离散门槛偏误界 |
 | unit6 | 稳健性与推广 | metrics21 metrics22 metrics23 metrics24 metricsv812 | 结构估计 |
 
 ## 数据结构与算法 · dsa
@@ -161,14 +161,14 @@
 
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
-| money | 第14章·货币与货币制度 | mo04 monb3x01 | 货币统计重分类 |
-| rate | 第15章·利率 | ra06 monb3x02 | 通胀互换基差 |
-| bank | 第14章·银行与货币创造 | ba02 monb3x03 | 日内头寸压力 |
+| money | 第14章·货币与货币制度 | mobase1 mo04 monb3x01 | 货币统计重分类 |
+| rate | 第15章·利率 | mobase4 ra06 monb3x02 | 通胀互换基差 |
+| bank | 第14章·银行与货币创造 | mobase2 mobase3 ba02 monb3x03 | 日内头寸压力 |
 | cb | 第15章·中央银行与货币政策 | cb03 monb3x04 | 利率走廊分层 |
-| islm | 第12章·IS-LM 与总需求 | is02 monb3x05 | 非线性挤出 |
-| infl | 第9章·通货膨胀 | in02 monb3x06 | 工资指数化 |
-| fx | 第16章·汇率与国际金融 | fx01 monb3x07 | 多币种敞口 |
-| reg | 巴塞尔流动性标准·金融监管与危机 | re02 monb3x08 | 压力下存款迁移 |
+| islm | 第12章·IS-LM 与总需求 | mobase6 mobase7 is02 monb3x05 | 非线性挤出 |
+| infl | 第9章·通货膨胀 | mobase5 in02 monb3x06 | 工资指数化 |
+| fx | 第16章·汇率与国际金融 | mobase9 fx01 monb3x07 | 多币种敞口 |
+| reg | 巴塞尔流动性标准·金融监管与危机 | mobase8 re02 monb3x08 | 压力下存款迁移 |
 
 ## 宏观经济学 · macro
 
@@ -194,18 +194,18 @@
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
 | production | 第7章·生产理论 | pd09 econb3x01 | 多产出技术 |
-| cost | 第7章·成本理论 | pd12 econb3x02 | 成本函数对偶 |
-| profit | 第8章·利润最大化与供给 | pd20 econb3x03 | 随机退出 |
-| consumer | 第6章·消费者行为理论 | cu08 econb3x04 | 预算折点 |
+| cost | 第7章·成本理论 | ecbase4 pd12 econb3x02 | 成本函数对偶 |
+| profit | 第8章·利润最大化与供给 | ecbase5 pd20 econb3x03 | 随机退出 |
+| consumer | 第6章·消费者行为理论 | ecbase1 ecbase2 ecbase3 cu08 econb3x04 | 预算折点 |
 | demand | 第5章·需求理论 | el04 econb3x05 | 网络需求 |
 | slutsky | 消费者选择·斯勒茨基方程与显示偏好 | cu12 econb3x06 | 显示偏好检验 |
-| uncertainty | 不确定性·不确定性 | un01 econb3x07 | 随机占优 |
-| equilibrium | 交换均衡·一般均衡 | wf08 econb3x08 | 生产交换联立 |
+| uncertainty | 不确定性·不确定性 | ecbase7 un01 econb3x07 | 随机占优 |
+| equilibrium | 交换均衡·一般均衡 | ecbase8 wf08 econb3x08 | 生产交换联立 |
 | welfare | 福利分析·福利经济学 | wf03 econb3x09 | 次优问题 |
 | competition | 第8章·完全竞争市场 | mk02 econb3x10 | 行业长期供给 |
 | monopoly | 第9章·垄断 | mk06 econb3x11 | 耐用品定价 |
 | oligopoly | 第10章·寡头垄断 | mk18 econb3x12 | 差异化定价 |
-| game | 策略互动·博弈论 | gm02 econb3x13 | 混合策略精炼 |
+| game | 策略互动·博弈论 | ecbase6 gm02 econb3x13 | 混合策略精炼 |
 | moncomp | 第10章·垄断竞争 | mk14 econb3x14 | 进入过度 |
 | factor | 第14章·要素市场 | cu35 econb3x15 | 搜寻工资 |
 | externality | 第12至13章·外部性与公共物品 | fl02 econb3x16 | 动态排污许可 |
@@ -219,15 +219,15 @@
 
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
-| describe | 第2章·描述统计 | de01 statsb3x01 | 厚尾位置估计 |
-| prob_basic | 第3章·随机事件与概率 | pb07 statsb3x02 | 多信号依赖 |
+| describe | 第2章·描述统计 | stbase1 de01 statsb3x01 | 厚尾位置估计 |
+| prob_basic | 第3章·随机事件与概率 | stbase2 pb07 statsb3x02 | 多信号依赖 |
 | dist | 第4至6章·随机变量及分布 | rv01 statsb3x03 | 混合分布 |
 | multidim | 联合分布·多维随机变量 | mv01 statsb3x04 | 尾部依赖 |
-| numchar | 期望与方差·数字特征 | nc01 statsb3x05 | 重尾矩条件 |
-| limit | 第7章·大数定律与中心极限定理 | ll01 statsb3x06 | 非同分布极限 |
-| sampling | 第7章·抽样分布 | sm02 statsb3x07 | 有限总体校正 |
-| estimation | 第8章·参数估计 | est07 statsb3x08 | 轮廓似然 |
-| testing | 第9至11章·假设检验 | test01 statsb3x09 | 序贯检验 |
+| numchar | 期望与方差·数字特征 | stbase3 nc01 statsb3x05 | 重尾矩条件 |
+| limit | 第7章·大数定律与中心极限定理 | stbase7 ll01 statsb3x06 | 非同分布极限 |
+| sampling | 第7章·抽样分布 | stbase4 sm02 statsb3x07 | 有限总体校正 |
+| estimation | 第8章·参数估计 | stbase5 est07 statsb3x08 | 轮廓似然 |
+| testing | 第9至11章·假设检验 | stbase6 test01 statsb3x09 | 序贯检验 |
 | regress | 第12至13章·方差分析与回归 | reg02 statsb3x10 | 异方差检验 |
 
 ## 会计学基础 · acct
@@ -236,15 +236,15 @@
 
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
-| gen | 概念框架·总论与信息质量 | ac02 acctb3x01 | 定性重要性复核 |
-| dbl | 第3章·借贷记账法 | ac05 acctb3x02 | 复合分录 |
-| cyc | 第4章·会计循环 | ac12 acctb3x03 | 试算表更正 |
+| gen | 概念框架·总论与信息质量 | acbase1 acbase2 acbase3 ac02 acctb3x01 | 定性重要性复核 |
+| dbl | 第3章·借贷记账法 | acbase4 ac05 acctb3x02 | 复合分录 |
+| cyc | 第4章·会计循环 | acbase5 ac12 acctb3x03 | 试算表更正 |
 | ca | IAS2·流动资产 | ca07 acctb3x04 | 合同存货估计 |
 | nca | IAS16·非流动资产 | nc04 acctb3x05 | 分部件折旧 |
 | lia | IAS37·负债 | li05 acctb3x06 | 折现率重估 |
 | eq | IAS32·所有者权益 | eq04 acctb3x07 | 发行成本分配 |
 | rev | IFRS15·收入费用利润 | re01 acctb3x08 | 可变对价约束 |
-| rpt | IAS7·财务报告 | rp03 acctb3x09 | 筹资负债附注 |
+| rpt | IAS7·财务报告 | acbase6 rp03 acctb3x09 | 筹资负债附注 |
 | adj | IAS10·会计调整 | ad02 acctb3x10 | 持续经营判断 |
 
 ## 财务报表分析 · fsa
@@ -253,9 +253,9 @@
 
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
-| stmt | 报表勾稽·三大报表结构 | st05 fsab3x01 | 集团抵销 |
+| stmt | 报表勾稽·三大报表结构 | fsbase1 fsbase2 st05 fsab3x01 | 集团抵销 |
 | ratio | 第6章·比率分析 | ra01 fsab3x02 | 授信条款约束 |
 | dupont | 第6章·杜邦与分析体系 | du02 fsab3x03 | 跨行业拆解 |
-| cash | 现金流量表·现金流分析 | ca04 fsab3x04 | 反向保理识别 |
-| quality | 报告质量·盈余质量与操纵 | qu02 fsab3x05 | 收入审计抽样 |
-| val | 权益估值·估值衔接与行业 | va01 fsab3x06 | 非经营资产重估 |
+| cash | 现金流量表·现金流分析 | fsbase3 fsbase4 ca04 fsab3x04 | 反向保理识别 |
+| quality | 报告质量·盈余质量与操纵 | fsbase6 qu02 fsab3x05 | 收入审计抽样 |
+| val | 权益估值·估值衔接与行业 | fsbase5 va01 fsab3x06 | 非经营资产重估 |

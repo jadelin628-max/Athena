@@ -93,3 +93,33 @@ test('全科按全部严格前置分层，回查缺失、循环、同层误排�
   }
   assert.ok(!nodes.get('macro06').needs.includes('macro09'),'同类辨析不能强制排序');
 });
+
+test('财经真题从考点沿严格前置能够回溯到定义和推导依据',()=>{
+  const routes = [
+    'econ ec-2007-738 cu10 ecbase3 ecbase2 ecbase1',
+    'stats st-2022-312 ll04 stbase7 stbase4 stbase3 rv01 stbase2',
+    'metrics metrics-2009-659 metrics14 mtbase8 mtbase5 mtbase3',
+    'acct ac-2004-673 ac04 acbase2 acbase1 ac01',
+    'mon mo-2021-816 ba03 mobase3 ba01 mobase2',
+    'fsa fs-2002-665 ca04 fsbase4 fsbase3 st01 fsbase1',
+    'corp cf-2002-2130 cs05 rr05 cfbase7 cfbase6 rr01',
+    'inv iv-2019-538 cm01 pt02 ivbase4 ivbase2 ivbase1',
+    'macro macro-2023-16 macrof37 macrof36 macro10 macro07 macrof09 macrof03 macro04 macro01'
+  ];
+  for(const row of routes){
+    const [sid,qid,topic,...anchors]=row.split(' ');
+    const {REL,DATA}=JSON.parse(read('content/subjects/'+sid+'.json'));
+    const q=JSON.parse(read('content/banks/'+sid+'.json')).questions.find(x=>x.id===qid);
+    assert.ok(q.tags.includes(topic),qid);
+    const active=new Set(DATA.filter(c=>!c.archived).map(c=>c.id));
+    const found=new Set();
+    function visit(id){
+      if(found.has(id)) return;
+      assert.ok(active.has(id),qid+' → '+id);
+      found.add(id);
+      for(const edge of REL[id]||[]) if(edge.tag==='前置') visit(edge.to);
+    }
+    visit(topic);
+    for(const id of anchors) assert.ok(found.has(id),qid+' 缺失前置 '+id);
+  }
+});

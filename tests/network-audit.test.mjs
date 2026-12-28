@@ -284,3 +284,17 @@ test('复算折现、组合波动和拟合优度，保留梯度符号',()=>{
   const {DATA}=JSON.parse(read('content/subjects/math3.json'));
   assert.match(DATA.find(c=>c.id==='kn42').back,/\\nabla f/);
 });
+
+test('从导数定义到原函数，再进入性质、存在性和求积公式',()=>{
+  const {REL}=JSON.parse(read('content/subjects/math3.json'));
+  const prerequisites=k=>REL[k].filter(e=>e.tag==='前置').map(e=>e.to);
+  assert.ok(prerequisites('int34').includes('ext01'));
+  for(const id of ['gx29','int34-q2','gx29-q2']){
+    assert.ok(prerequisites(id).includes('int34'),id);
+    assert.ok(!prerequisites('int34').includes(id),id);
+  }
+  for(const [integral,rule] of Object.entries({int04:'d02',int05:'d03',int06:'d07',int07:'d06',int10:'d10',int11:'d11',int16:'d14',int17:'d12'})){
+    assert.ok(prerequisites(integral).includes(rule),integral);
+    assert.ok(prerequisites(integral).includes('int34'),integral);
+  }
+});

@@ -62,3 +62,34 @@ test('全科审查覆盖体系科目并输出可定位的起步章依赖', () =>
     assert.ok(r.maxDegree < r.active);
   }
 });
+
+test('全科按全部严格前置分层，回查缺失、循环、同层误排与重复节点',()=>{
+  const rows=JSON.parse(execFileSync(process.execPath,[
+    fileURLToPath(new URL('tools/audit-network.mjs',root)), '--all','--layers','--json'
+  ], {maxBuffer:32*1024*1024}));
+  assert.deepEqual(rows.map(r=>r.id),JSON.parse(read('content/manifest.json')).subjects);
+  for (const row of rows) {
+    const seen=new Map();
+    assert.deepEqual(row.blocked,[],row.id);
+    assert.deepEqual(row.missing,[],row.id);
+    row.layers.forEach((level,i)=>{
+      for (const card of level) {
+        assert.ok(!seen.has(card.id),card.id);
+        assert.equal(i,1+Math.max(-1,...card.needs.map(id=>seen.get(id))),card.id);
+        seen.set(card.id,i);
+      }
+    });
+    assert.equal(seen.size,row.count,row.id);
+  }
+  const macro=rows.find(r=>r.id==='macro');
+  const nodes=new Map(macro.layers.flat().map(c=>[c.id,c]));
+  for (const [child,parents] of [
+    ['macro05',['macrof03','macrof06']],['macro07',['macro06','macrof09']],
+    ['macrof37',['macrof35','macrof36']],['macro39',['macrof27','macrof28']],
+    ['macrob2x01',['macro34']],['macrob3x04',['macro16']],['macrob3x08',['macro36']]
+  ]) for(const parent of parents){
+    assert.ok(nodes.get(child).needs.includes(parent),child);
+    assert.ok(nodes.get(parent).next.includes(child),parent);
+  }
+  assert.ok(!nodes.get('macro06').needs.includes('macro09'),'同类辨析不能强制排序');
+});

@@ -174,16 +174,18 @@
 
 [OpenStax 宏观经济学第 3 版](https://openstax.org/details/books/principles-macroeconomics-3e) 与 [MIT 14.02](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/)。单元按主题对照，延伸专题不代表指定考试范围。
 
+基础核对用 [BEA 核算口径](https://www.bea.gov/news/gdp-release-additional-information)、[BLS 劳动力定义](https://www.bls.gov/Cps/lfcharacteristics.htm)、[美联储公开市场操作](https://www.federalreserve.gov/monetarypolicy/bst_openmarketops.htm)。[MIT 14.02 课序](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/video_galleries/1402-lecture-videos/) 第 2–7 讲对应核算、商品与金融市场，第 8–12 讲对应劳动与通胀，第 13–16 讲对应增长，第 17–21 讲对应开放经济。跨期与实证扩展分别参照 [MIT 14.451 第四章](https://ocw.mit.edu/courses/14-451-macroeconomic-theory-i-spring-2007/notes_ch_4.pdf) 和 [Jordà 与 Taylor 的局部投影综述](https://www.frbsf.org/research-and-insights/publications/working-papers/2023/07/local-projections-for-applied-economics/)。
+
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
-| unit1 | 第6章·国民账户与价格 | macro02 macrob3x01 | 链式指数 |
-| unit2 | 第12章·消费、投资与总需求 | macro07 macrob3x02 | 平衡预算乘数 |
-| unit3 | 第15章·货币、信用与总供求 | macro12 macrob3x03 | 非常规政策退出 |
-| unit4 | 第8至9章·劳动市场与通胀 | macro16 macrob3x04 | 失业流量核算 |
-| unit5 | 第7章·长期增长与生产率 | macro21 macrob3x05 | 增长路径分解 |
-| unit6 | 第17至18章·财政与公共债务 | macro27 macrob3x06 | 随机债务压力 |
-| unit7 | 第16章·开放经济与政策约束 | macro32 macrob3x07 | 贸易条件冲击 |
-| unit8 | 跨期扩展·跨期决策与政策评估 | macro36 macrob3x08 | 消费约束异质性 |
+| unit1 | 第6章·国民账户与价格 | macrof01 macrof02 macro01 macrof03 macro02 macrob3x01 | 链式指数 |
+| unit2 | 第12章·消费、投资与总需求 | macro06 macrof09 macro07 macrof36 macrof38 macrob3x02 | 多期消费中的异质边际消费倾向 |
+| unit3 | 第15章·货币、信用与总供求 | macrof33 macrof34 macrof35 macrof37 macro12 macrob3x03 | 非常规政策退出 |
+| unit4 | 第8至9章·劳动市场与通胀 | macrof16 macro16 macro17 macro18 macrob3x04 | 失业流量核算 |
+| unit5 | 第7章·长期增长与生产率 | macrof19 macro21 macro22 macrof39 macrof40 macrob3x05 | 增长路径分解 |
+| unit6 | 第17至18章·财政与公共债务 | macro26 macrof22 macro27 macrob3x06 | 随机债务压力 |
+| unit7 | 第16章·开放经济与政策约束 | macrof23 macro32 macro34 macrof42 macrob3x07 | 贸易条件冲击 |
+| unit8 | 跨期扩展·跨期决策与政策评估 | macrof26 macro36 macro37 macrof27 macrof28 macro39 macrob3x08 | 消费约束异质性 |
 
 ## 微观经济学 · econ
 

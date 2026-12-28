@@ -1117,6 +1117,324 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 原题中文节译，补齐小问所需条件，解析独立撰写。"
       }
+    },
+    {
+      "id": "macro-2024-2442",
+      "year": 2024,
+      "no": "1a",
+      "type": "exam5",
+      "tags": [
+        "macfactor",
+        "macrof20"
+      ],
+      "star": 3,
+      "stem": "竞争企业按市场租金与工资租入资本和劳动。新古典生产技术是否保证最优经济利润为零？",
+      "answer": "按课程中规模报酬不变的定义，在正投入内点，租金和工资分别等于两种边际产出。一次齐次函数的欧拉恒等式表明要素报酬恰好耗尽产出。若仅有边际报酬递减而没有一次齐次，不能推出这一结论。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1a"
+      }
+    },
+    {
+      "id": "macro-2024-2443",
+      "year": 2024,
+      "no": "1b(i)",
+      "type": "exam5",
+      "tags": [
+        "macro22",
+        "macrof39"
+      ],
+      "star": 3,
+      "stem": "索洛模型中，乘在生产函数外的全要素生产率永久翻倍，产出是否从冲击起一直恰好为原路径两倍？",
+      "answer": "冲击当期资本既定，劳动不变时当期产出翻倍。正储蓄率使下一期资本高于原路径，生产率又维持两倍，故下一期产出超过原路径两倍。不能把当期静态比较延伸到转轨过程。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1b(i)"
+      }
+    },
+    {
+      "id": "macro-2024-2444",
+      "year": 2024,
+      "no": "1b(ii)",
+      "type": "exam5",
+      "tags": [
+        "macro22",
+        "macro23"
+      ],
+      "star": 3,
+      "stem": "标准索洛模型提高储蓄率后，短期增长与长期增长如何变化？",
+      "answer": "由原稳态出发，投资先超过维持投资，资本深化带来过渡增长。新稳态每单位有效劳动资本更高，但人均产出的长期增长率仍由外生劳动效率增速决定。比较的是增长率，不是水平。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1b(ii)"
+      }
+    },
+    {
+      "id": "macro-2024-2445",
+      "year": 2024,
+      "no": "1c(i)",
+      "type": "exam5",
+      "tags": [
+        "macro36",
+        "macfactor",
+        "macreturn"
+      ],
+      "star": 4,
+      "stem": "规划者的欧拉方程含资本边际产出，家庭方程含租金率。这是否证明分散均衡无法实现规划配置？",
+      "answer": "在无楔子的竞争经济中，企业最优租金率等于资本边际产出。代回后两式都使用一加边际产出减折旧。结合相同资源约束、初值及终端条件，符号差异不构成配置差异。税收或外部性可破坏这一步。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1c(i)"
+      }
+    },
+    {
+      "id": "macro-2024-2446",
+      "year": 2024,
+      "no": "1c(ii)",
+      "type": "exam5",
+      "tags": [
+        "macfactor",
+        "macreturn",
+        "macro36"
+      ],
+      "star": 4,
+      "stem": "在标准新古典增长模型中，生产率永久上升能否提高稳态资本却让稳态实际工资不变？",
+      "answer": "固定劳动、同一贴现因子与折旧下，稳态要求资本边际产出恢复到贴现率加折旧的水平。提高生产率后，资本须上升以抵消边际报酬递减。以一次齐次的资本劳动技术为例，工资为人均产出减资本租金支付，生产率和资本深化均抬高劳动边际产出，工资不会保持不变。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1c(ii)"
+      }
+    },
+    {
+      "id": "macro-2024-2447",
+      "year": 2024,
+      "no": "2a",
+      "type": "exam5",
+      "tags": [
+        "macrof39",
+        "macrof40"
+      ],
+      "star": 4,
+      "stem": "劳动为一，产出为资本的α次方乘有效劳动(Ah)的1−α次方，0<α<1。给定固定生产率、人力资本、储蓄率s及折旧率δ，求离散路径、正稳态及从下方收敛的图形逻辑。",
+      "answer": "下一期资本等于(1−δ)k+s k^α(Ah)^(1−α)。在正稳态令投资等于折旧，得稳态资本Ah(s/δ)^[1/(1−α)]，稳态产出Ah(s/δ)^[α/(1−α)]。\n横轴画资本、纵轴画投资与折旧，正交点左侧投资在折旧线上方。递推函数单调递增，正的初值低于稳态时资本上升且不越过稳态。零初值是例外。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2a"
+      }
+    },
+    {
+      "id": "macro-2024-2448",
+      "year": 2024,
+      "no": "2b",
+      "type": "exam5",
+      "tags": [
+        "macrof40",
+        "macrof39"
+      ],
+      "star": 4,
+      "stem": "生产函数为 $k^\\alpha(Ah)^{1-\\alpha}$。从正稳态出发，人力资本指数永久翻倍，其他参数固定。比较改革当期与长期产出。",
+      "answer": "当期实物资本不能跳变，产出乘 $2^{1-\\alpha}$。稳态有 $k^*=Ah(s/\\delta)^{1/(1-\\alpha)}$，所以资本最终翻倍，产出也翻倍。短期缺少随后资本积累带来的放大。",
+      "school": "MIT 14.05 Midterm 1 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm12024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2b"
+      }
+    },
+    {
+      "id": "macro-2024-2449",
+      "year": 2024,
+      "no": "1a",
+      "type": "exam5",
+      "tags": [
+        "macfactor",
+        "macrof19"
+      ],
+      "star": 2,
+      "stem": "只用劳动且产出等于生产率乘工时的竞争模型，生产率上升会不会抬高实际工资？",
+      "answer": "有正就业的竞争均衡要求实际工资等于劳动边际产出。线性技术下该边际产出就是生产率，因此上升。若工资预先锁定，则不能直接用这一均衡条件描述当期调整。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1a"
+      }
+    },
+    {
+      "id": "macro-2024-2450",
+      "year": 2024,
+      "no": "1b",
+      "type": "demand",
+      "tags": [
+        "macrob7x02",
+        "macro09"
+      ],
+      "star": 3,
+      "stem": "永久收入理论是否预言小额一次性转移会让消费大幅增加？",
+      "answer": "一般不会。无约束家庭把新增现值分摊到剩余期限，零利率且偏好对称时，每期只增加转移额除以剩余期数。若家庭本来受借款限制，则当期反应可能显著放大。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1b"
+      }
+    },
+    {
+      "id": "macro-2024-2451",
+      "year": 2024,
+      "no": "1c",
+      "type": "demand",
+      "tags": [
+        "macrob5x04",
+        "macrob5x03"
+      ],
+      "star": 3,
+      "stem": "短暂房价下跌也可能大幅压低受限家庭的消费吗？",
+      "answer": "可以。若抵押品决定借款额度且约束已绑定，房价下降会缩小可借资金，家庭可能必须立刻缩减支出。房价未来恢复也不能自动解除今天的融资约束。若房产不参与抵押，不能机械套用此机制。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1c"
+      }
+    },
+    {
+      "id": "macro-2024-2452",
+      "year": 2024,
+      "no": "1d",
+      "type": "policy",
+      "tags": [
+        "macro12",
+        "macro14"
+      ],
+      "star": 3,
+      "stem": "费雪关系是否足以证明央行提高名义利率会引起通胀上升？",
+      "answer": "不足。名义总回报等于实际总回报乘价格增长因子是回报换算，事前分析还需区分预期与实际通胀。紧缩可提高实际利率并压低需求，也可能是央行先观察到通胀压力而加息。要推断因果须给出政策规则和冲击。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1d"
+      }
+    },
+    {
+      "id": "macro-2024-2453",
+      "year": 2024,
+      "no": "1e",
+      "type": "exam5",
+      "tags": [
+        "macreturn",
+        "macrof20"
+      ],
+      "star": 3,
+      "stem": "企业面对实际利率上升，依据资本边际产出与折旧的最优条件，怎样判断资本与投资变化？",
+      "answer": "内点条件是资本边际产出等于实际利率加折旧。技术不变且边际产出严格递减时，利率上升使目标资本下降。给定期初存量，若无调整摩擦，当期为达到目标所需的投资也下降。不能解释成已安装资本瞬间消失。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1e"
+      }
+    },
+    {
+      "id": "macro-2024-2454",
+      "year": 2024,
+      "no": "2a",
+      "type": "demand",
+      "tags": [
+        "macro09",
+        "macro36",
+        "maclife"
+      ],
+      "star": 4,
+      "stem": "三期对数效用，收入依次为10、110、0，初始资产为零，贴现率和利率均为零，无额外借款限制。求消费与期末资产。",
+      "answer": "终期不留遗产，三期消费总额为120。欧拉条件使边际效用相等，故每期消费40。首期末资产10−40=−30，第二期末资产110−30−40=40。先借入，再还债并储备退休消费。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2a"
+      }
+    },
+    {
+      "id": "macro-2024-2455",
+      "year": 2024,
+      "no": "2b",
+      "type": "demand",
+      "tags": [
+        "maclife",
+        "macrob5x04"
+      ],
+      "star": 4,
+      "stem": "三期对数效用，零利率零贴现，收入10、110、0。若首期不能借款，首期消费多少？首期收入增至20时与自由借贷相比有何区别？",
+      "answer": "无约束希望消费40，超过首期资源，故首期消费10，后两期各55。首期收入升到20仍受限，首期消费增加10。自由借贷时增加的10由三期平分，首期仅多10/3。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2b"
+      }
+    },
+    {
+      "id": "macro-2024-2456",
+      "year": 2024,
+      "no": "2c",
+      "type": "demand",
+      "tags": [
+        "maclife",
+        "macrob5x04"
+      ],
+      "star": 3,
+      "stem": "三期收入10、110、0，对数效用、零利率和零贴现。首期由不可借款放宽至可借10，求新的首期消费。",
+      "answer": "完全平滑需要先借30，故上限10仍绑定。首期用完可用的20，第二期先还10，剩余100在后两期各消费50。检验总消费20+50+50=120。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "author": "MIT OpenCourseWare · 14.05",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2c"
+      }
     }
   ],
   "sourceNote": "MIT OpenCourseWare 高校课程试题中文节译，部分选择题转为简答。原卷与许可见各题。"

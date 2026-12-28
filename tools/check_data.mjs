@@ -60,6 +60,7 @@ const JYSG_SCHOOL_GROUPS = [
 // 关键词取自来源册的题块标题（如 JYSG 真题册的「北京大学光华-431 金融学统计 20XX 年」、
 // 数学三解析册的「全国硕士研究生…考试 数学三」），不允许猜测/泛指。
 const SRC_SCHOOL_RULES = [
+  { fileMatch: /^https:\/\/pages\.stern\.nyu\.edu\/~adamodar\/pdfiles\/cfexams\/CFQuiz[1-3]Spr23\.pdf$/, need:['纽约大学','Stern','Corporate Finance'],label:'纽约大学公司金融测验' },
   { fileMatch: /^https:\/\/www\.yz\.sdu\.edu\.cn\/__local\//, need: ['山东大学','431'], label:'山东大学 431' },
   { fileMatch: /^https:\/\/economics\.northwestern\.edu\/graduate\//, need: ['美国西北大学','Econometrics'], label:'美国西北大学计量考试' },
   { fileMatch: /^https:\/\/filestore\.aqa\.org\.uk\/sample-papers-and-mark-schemes\//, need: ['AQA','7136'], label:'AQA 经济学' },

@@ -5927,6 +5927,70 @@
         "license": "CC BY-NC-SA 4.0",
         "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
       }
+    },
+    {
+      "id": "st-2022-2467",
+      "year": 2022,
+      "no": "Problem 4b–c",
+      "type": "numchar",
+      "tags": [
+        "nc01",
+        "nc03"
+      ],
+      "star": 3,
+      "stem": "一次游戏以1/6概率获100，以5/36概率获50，其他情形得零。求期望，并说明合理入场费是否唯一。",
+      "answer": "期望为100/6+250/36=850/36≈23.61。风险中性且无额外成本时，这是盈亏平衡入场费。风险厌恶者可能只愿付更低金额，因为有25/36概率一无所获。未给偏好与财富，不能唯一确定个人报价。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 4b–c",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-2468",
+      "year": 2022,
+      "no": "Problem 7",
+      "type": "prob",
+      "tags": [
+        "pb07",
+        "pb08",
+        "stmove"
+      ],
+      "star": 4,
+      "stem": "四扇门按橙橙蓝蓝环排，起点等可能，识色准确率70%。先报橙，再右移一门。求起初在第二门的先验与报橙后后验、移动后分布及下一次报蓝的概率。",
+      "answer": "先验各1/4。报橙的边际概率为1/2，按贝叶斯公式更新为(0.35,0.35,0.15,0.15)，第二门从0.25变为0.35。\n右移后分布为(0.15,0.35,0.35,0.15)。两种真实颜色各占一半，给定门色独立读数时，下次报蓝概率为0.5×0.3+0.5×0.7=0.5。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 7",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
+    },
+    {
+      "id": "st-2022-2469",
+      "year": 2022,
+      "no": "Problem 8",
+      "type": "chi",
+      "tags": [
+        "test14",
+        "xt14"
+      ],
+      "star": 4,
+      "stem": "六种颜色宣称占比依次为20%、20%、20%、15%、15%、10%。1000颗糖实测分别为180、190、185、160、165、120。在5%水平检验总体比例。",
+      "answer": "原假设为六项概率同时等于公布值。按独立多项抽样，期望频数200、200、200、150、150、100，Pearson 统计量为2+0.5+1.125+2/3+1.5+4≈9.792。未拟合参数，自由度5，临界值约11.07。不拒绝原假设，不能据此证明比例完全正确。同包内若有相关性，还应复核抽样模型。",
+      "school": "MIT 18.05 Final 2022",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_exam_final_sol.pdf",
+        "author": "Jeremy Orloff, Jennifer French Kamrin",
+        "no": "Problem 8",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答，同题小问合并，解析重写。原卷链接含解答。"
+      }
     }
   ]
 }

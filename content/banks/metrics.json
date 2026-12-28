@@ -595,6 +595,217 @@
         "author": "美国西北大学",
         "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
       }
+    },
+    {
+      "id": "metrics-2006-2457",
+      "year": 2006,
+      "no": "1",
+      "type": "exam2",
+      "tags": [
+        "mtbase5",
+        "mtbase6"
+      ],
+      "star": 3,
+      "stem": "线性模型各行独立同分布，设计与误差独立，误差为 $u_i=\\sigma(e_i-1)$，其中 $\\sigma>0$ 未知，$e_i$ 为相互独立的标准指数变量。高斯–马尔可夫条件是否满足？",
+      "answer": "标准指数变量均值和方差均为1，居中并缩放后，条件均值为零、方差为σ²，跨行协方差为零。若设计矩阵列满秩，条件满足。独立性本身不保证满秩，偏态也不违反上述二阶矩要求。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1"
+      }
+    },
+    {
+      "id": "metrics-2006-2458",
+      "year": 2006,
+      "no": "2",
+      "type": "exam2",
+      "tags": [
+        "mtbase4",
+        "mtbase6",
+        "mtblue"
+      ],
+      "star": 4,
+      "stem": "满列秩线性回归中误差独立于设计，各项为独立的居中指数变量乘σ。求最小二乘估计量的条件均值、协方差及有限样本分布特征。",
+      "answer": "令 $A=(X^\\top X)^{-1}X^\\top$，估计误差为 $Au$。故条件均值为真实系数，条件协方差为 $\\sigma^2AA^\\top=\\sigma^2(X^\\top X)^{-1}$。非退化的指数误差线性组合一般不是正态，不能把正态近似当成精确分布。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2"
+      }
+    },
+    {
+      "id": "metrics-2006-2459",
+      "year": 2006,
+      "no": "3",
+      "type": "exam2",
+      "tags": [
+        "mtblue",
+        "mtbase6"
+      ],
+      "star": 4,
+      "stem": "独立同方差但偏态的居中指数误差下，怎样解释并证明最小二乘的 BLUE 性质？",
+      "answer": "给定满列秩设计，BLUE 指在对结果向量线性且无偏的估计量中协方差最小。其他线性无偏权重写成 A+D，A 为最小二乘权重且 DX=0。交叉项消失，协方差差为σ²DDᵀ，半正定。证明不要求正态。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "3"
+      }
+    },
+    {
+      "id": "metrics-2006-2460",
+      "year": 2006,
+      "no": "4",
+      "type": "exam2",
+      "tags": [
+        "mtblue",
+        "mtbase3"
+      ],
+      "star": 4,
+      "stem": "线性条件均值模型中比较两组给定特征的期望结果，例如只改变受教育年限比较预测工资。用特征差乘最小二乘估计是否仍为最优线性无偏估计？",
+      "answer": "记特征差为列向量c，目标为cᵀβ。任何线性无偏行权重都可写作cᵀA+dᵀ，其中dᵀX=0。与最小二乘对比之差的方差增量为σ²dᵀd，不小于零。该预测对比的因果含义仍取决于识别条件。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "4"
+      }
+    },
+    {
+      "id": "metrics-2006-2461",
+      "year": 2006,
+      "no": "5",
+      "type": "exam2",
+      "tags": [
+        "mtblue",
+        "mtmin"
+      ],
+      "star": 4,
+      "stem": "居中指数误差回归中，最小二乘的最优性是否覆盖所有无偏估计量？",
+      "answer": "不保证。仅有截距且尺度已知时，误差有下界。样本最小值加σ(1−1/n)是无偏的，方差为σ²/n²；样本均值方差为σ²/n。样本量大于一时前者更小，说明非线性估计可以打破线性类的界。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "5"
+      }
+    },
+    {
+      "id": "metrics-2006-2462",
+      "year": 2006,
+      "no": "6",
+      "type": "exam2",
+      "tags": [
+        "mtasym",
+        "mtbase6"
+      ],
+      "star": 5,
+      "stem": "独立同分布线性回归，误差为独立于解释变量的居中标准指数乘σ。给出原始矩条件并推出最小二乘的大样本分布。",
+      "answer": "设维度固定，解释向量二阶矩有限且 $Q=E[xx^\\top]$ 正定。根号样本量乘估计误差可写成样本二阶矩逆乘 $n^{-1/2}\\sum x_i u_i$。前者依概率趋于 $Q^{-1}$，后者由中心极限定理趋于协方差为 $\\sigma^2Q$ 的零均值正态。合并得极限协方差 $\\sigma^2Q^{-1}$。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "6"
+      }
+    },
+    {
+      "id": "metrics-2006-2463",
+      "year": 2006,
+      "no": "7",
+      "type": "exam2",
+      "tags": [
+        "mtasym",
+        "mtbase6"
+      ],
+      "star": 5,
+      "stem": "在设计与居中指数误差独立、解释向量二阶矩正定有限时，如何一致估计最小二乘的根号样本量极限协方差？",
+      "answer": "用残差平方和除以 n−k 得尺度平方估计，再乘 $(X^\\top X/n)^{-1}$。由正规方程，残差均方等于误差均方减去系数估计误差在样本二阶矩下的二次型。第一项趋于σ²，第二项趋零，固定k时自由度校正趋一。估计系数本身的协方差还要再除以n。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "7"
+      }
+    },
+    {
+      "id": "metrics-2006-2464",
+      "year": 2006,
+      "no": "8",
+      "type": "exam2",
+      "tags": [
+        "mtasym",
+        "mttest"
+      ],
+      "star": 4,
+      "stem": "在同方差、独立居中指数误差的回归里，如何按5%水平检验某个系数为零对小于零？",
+      "answer": "用该系数估计除以 $\\sqrt{\\hat\\sigma^2[(X^\\top X)^{-1}]_{jj}}$。原假设下，渐近正态性与标准误的一致性给出标准正态极限。备择在左侧，统计量低于约−1.645时拒绝。小样本不保证精确的 t 分布。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "8"
+      }
+    },
+    {
+      "id": "metrics-2006-2465",
+      "year": 2006,
+      "no": "9",
+      "type": "exam2",
+      "tags": [
+        "mttest",
+        "mtbase4"
+      ],
+      "star": 5,
+      "stem": "只有六个观测，误差为 $u_i=\\sigma(e_i-1)$，其中 $\\sigma>0$ 未知，$e_i$ 为相互独立的标准指数变量，且独立于设计。如何为系数为零的左尾检验构造有效小样本 p 值？",
+      "answer": "固定满秩设计且有剩余自由度。零假设下，分子中的其他系数被投影消去，未知正尺度在分子和残差标准误中约掉。反复生成六个独立标准指数减一，用原设计重算同一个统计量。\n把模拟值小于等于观测值的次数加一，除以模拟次数加一。交换性给出有效的秩检验，精度受模拟次数限制。普通大样本临界值在六个观测时可能很差。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "9"
+      }
+    },
+    {
+      "id": "metrics-2006-2466",
+      "year": 2006,
+      "no": "10",
+      "type": "exam2",
+      "tags": [
+        "mtmin",
+        "mtblue"
+      ],
+      "star": 5,
+      "stem": "仅有截距时，观察值等于未知位置加上独立居中指数误差，尺度也未知。怎样利用分布边界改善样本均值？",
+      "answer": "最小值期望为位置减σ(1−1/n)。用最小值与均值之差得到尺度信息，但直接无偏修正会回到样本均值。可改按均方误差比较。\n令估计量为$\\bar Y+a(Y_{(1)}-\\bar Y)$，其中 $Y_{(1)}$ 为样本最小值。均值与该差的协方差为 −σ²(n−1)/n²，差的二阶矩为 σ²(n−1)/n。故 a=1/n 时均方误差严格下降（n>1），代价是引入偏差。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "10"
+      }
     }
   ],
   "sourceNote": "MIT 计量与发展经济学试卷、美国西北大学计量经济学资格试卷。逐题标注来源，中文解析独立撰写。"

@@ -1079,6 +1079,242 @@
         "author": "南京理工大学",
         "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
       }
+    },
+    {
+      "id": "iv-2015-2400",
+      "year": 2015,
+      "no": "一(1)",
+      "type": "exam5",
+      "tags": [
+        "fi01",
+        "fi02"
+      ],
+      "star": 2,
+      "stem": "固定正现金流债券的价格，是否与到期收益率反向、与市场要求利率同向？",
+      "answer": "后半句错误。给定各期正支付，提高统一折现率会使每项现值下降，故价格与要求收益率反向。市场利率变动若传递到同风险同期限的要求收益率，方向也相反。这里的反向并非严格的倒数比例。",
+      "school": "南京审计学院 431 金融学综合 A 卷 2015",
+      "src": {
+        "file": "https://gs.nau.edu.cn/_upload/article/files/3d/26/57eaa1bf40dda3f6ea5a4be32148/3ef4dcef-a86c-4fa2-9db6-09841d88214b.pdf",
+        "no": "一(1)",
+        "author": "南京审计学院",
+        "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2015-2402",
+      "year": 2015,
+      "no": "一(4)",
+      "type": "exam1",
+      "tags": [
+        "mk03",
+        "ivbase9"
+      ],
+      "star": 2,
+      "stem": "能否把参与日常经营、转让、分红与优先认股都当成优先股当然享有的权利？",
+      "answer": "不能。典型优先股的优先主要指约定股息和清算剩余分配顺位，仍排在债权人之后。普通表决权往往受限，特殊事项或欠息可能触发例外。是否可转让或享有认购权要看条款，不能从名称推断。",
+      "school": "南京审计学院 431 金融学综合 A 卷 2015",
+      "src": {
+        "file": "https://gs.nau.edu.cn/_upload/article/files/3d/26/57eaa1bf40dda3f6ea5a4be32148/3ef4dcef-a86c-4fa2-9db6-09841d88214b.pdf",
+        "no": "一(4)",
+        "author": "南京审计学院",
+        "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2413",
+      "year": 2016,
+      "no": "一(4)",
+      "type": "exam5",
+      "tags": [
+        "fi01",
+        "fi08",
+        "ivbase1"
+      ],
+      "star": 3,
+      "stem": "两年期年付息债面值1000，票息率与市场收益率均为10%。利率不变时求买价、持有一年收息后的卖价和收益率。",
+      "answer": "买价为100/1.1+1100/1.1²=1000。一年后除息卖价为1100/1.1=1000。总收益为(100+1000−1000)/1000=10%。若在付息前报价，不能把待收票息重复加入。",
+      "school": "南京审计学院 431 金融学综合 A 卷 2016",
+      "src": {
+        "file": "https://gs.nau.edu.cn/_upload/article/files/76/ca/5b1217094c90838bdd3b03ed4721/a7c4bd8f-fc79-4a27-a42b-d2cbe6e9f780.pdf",
+        "no": "一(4)",
+        "author": "南京审计学院",
+        "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2417",
+      "year": 2016,
+      "no": "三(2)",
+      "type": "exam4",
+      "tags": [
+        "em01",
+        "em02",
+        "invv704"
+      ],
+      "star": 5,
+      "stem": "如何把有效市场假说与行为金融的证据放进同一套可检验的分析？",
+      "answer": "限定信息集与风险调整模型，再检验可交易规则扣除成本后能否稳定获得超额收益。公告后漂移可与反应不足相符，也可能来自基准风险遗漏。卖空约束、资金期限和噪声交易风险会限制套利。需做样本外复核，拒绝某个定价模型与效率的联合假设，不能单独确定是哪一项失效。",
+      "school": "南京审计学院 431 金融学综合 A 卷 2016",
+      "src": {
+        "file": "https://gs.nau.edu.cn/_upload/article/files/76/ca/5b1217094c90838bdd3b03ed4721/a7c4bd8f-fc79-4a27-a42b-d2cbe6e9f780.pdf",
+        "no": "三(2)",
+        "author": "南京审计学院",
+        "note": "硕士研究生入学初试。题意精编，解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2003-2435",
+      "year": 2003,
+      "no": "a–b",
+      "type": "exam7",
+      "tags": [
+        "pe01",
+        "pt03",
+        "ivfee"
+      ],
+      "star": 4,
+      "stem": "主动基金的预期回报和波动为18%、28%，指数基金为13%、25%，无风险利率8%。若原有70%投主动基金，换为同权重指数基金有何代价？按等风险机会集求主动基金年末收费上限。",
+      "answer": "剩余持无风险资产。换仓使预期回报由15%降到11.5%，波动由19.6%降到17.5%。若允许调整比例，主动基金只需35%仓位即可达到11.5%，波动为9.8%。\n收费按期初基金投入扣减年末收益。令净夏普比相等，(0.18−费用率−0.08)/0.28=0.05/0.25，得最高4.4%。",
+      "school": "MIT 15.433 Quiz 1 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/bc503eb5674d4b13dee476ae659fb83c_quizfebruary_25.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "a–b"
+      }
+    },
+    {
+      "id": "iv-2003-2436",
+      "year": 2003,
+      "no": "股债配置",
+      "type": "exam2",
+      "tags": [
+        "pt02",
+        "pt03",
+        "ivbase3",
+        "ivcal1"
+      ],
+      "star": 5,
+      "stem": "股票与债券预期收益20%、12%，波动30%、15%，目标24%。先只用股债、允许卖空，再允许按8%借款。比较最低波动。原题未列协方差，数值部分采用课程解答中的0.0045。",
+      "answer": "令股票权重为w，0.20w+0.12(1−w)=0.24，得股票150%、债券−50%。代入协方差得方差0.201375，波动约44.87%。\n允许借贷时用超额均值向量(0.12,0.04)，最大夏普比平方约0.211897，故目标波动为0.16/√0.211897≈34.76%，按未舍入值相减，下降约10.12个百分点。若不补协方差，只能确定首问权重。",
+      "school": "MIT 15.433 Quiz 2 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/1dc43e8a9b6df299cbe90b7ca2002586_quizfebruary_27.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。 协方差另据课程 Quiz 2 solution 补充，题面未列出。",
+        "no": "股债配置"
+      }
+    },
+    {
+      "id": "iv-2003-2437",
+      "year": 2003,
+      "no": "双因子",
+      "type": "exam3",
+      "tags": [
+        "cm04",
+        "ivx013",
+        "ivfactor"
+      ],
+      "star": 4,
+      "stem": "两充分分散组合对两独立因子的暴露分别为(1.5,2)与(2.2,−0.2)，期望收益31%与27%，无风险利率6%。求收益与暴露的关系。",
+      "answer": "扣去无风险利率，以百分点计，1.5λ₁+2λ₂=25，2.2λ₁−0.2λ₂=21。消元得λ₁=10、λ₂=5。故预期收益为6%+10%β₁+5%β₂。代回分别得到31%和27%，特质波动没有独立价格。",
+      "school": "MIT 15.433 Quiz 4 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/a6e0be5985b9baf8fa62fb67a98d4448_QuizMarch_7.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "双因子"
+      }
+    },
+    {
+      "id": "iv-2003-2438",
+      "year": 2003,
+      "no": "1",
+      "type": "exam3",
+      "tags": [
+        "cm02",
+        "cm01"
+      ],
+      "star": 3,
+      "stem": "横截面回归以平均超额收益为因变量，同时解释市场贝塔和残差方差。标准 CAPM 成立时，后者总体斜率应是多少？",
+      "answer": "为零。控制市场贝塔后，可分散风险不另获补偿。有限样本中贝塔本身估计有误，残差方差的样本系数不一定恰为零。",
+      "school": "MIT 15.433 Quiz 5 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/3f23dec58b291f1cc282638408dc6350_quizmarch_11.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1"
+      }
+    },
+    {
+      "id": "iv-2003-2439",
+      "year": 2003,
+      "no": "2",
+      "type": "exam3",
+      "tags": [
+        "cm04",
+        "ivx013"
+      ],
+      "star": 2,
+      "stem": "无风险利率6%，两个因子溢价为4%和3%，分散组合暴露为1.2和0.8。求期望收益。",
+      "answer": "两个风险补偿分别为4.8和2.4个百分点。加无风险收益得到6%+4.8%+2.4%=13.2%。因子输入已是溢价，不能再扣一次无风险利率。",
+      "school": "MIT 15.433 Quiz 5 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/3f23dec58b291f1cc282638408dc6350_quizmarch_11.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2"
+      }
+    },
+    {
+      "id": "iv-2003-2440",
+      "year": 2003,
+      "no": "3",
+      "type": "exam3",
+      "tags": [
+        "cm02",
+        "ivbase3",
+        "cm04",
+        "ivneutral"
+      ],
+      "star": 4,
+      "stem": "证券甲的贝塔和期望收益为1、12%，乙为0.75、11%，无风险利率6%。构造贝塔中性的价差策略并说明套利条件。",
+      "answer": "用75%甲和25%无风险资产复制乙的贝塔，预期收益10.5%。做多一单位乙，卖空0.75单位甲并借入0.25，净投入和净贝塔均为零，预期收益0.5%。若两只个股仍有特质风险，这只是预期价差，不能保证每一状态盈利。",
+      "school": "MIT 15.433 Quiz 5 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/3f23dec58b291f1cc282638408dc6350_quizmarch_11.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "3"
+      }
+    },
+    {
+      "id": "iv-2003-2441",
+      "year": 2003,
+      "no": "欧式看涨",
+      "type": "exam6",
+      "tags": [
+        "ivdepth6",
+        "dr05",
+        "ivdiv1"
+      ],
+      "star": 5,
+      "stem": "现价与执行价均为50，期限半年，年化波动20%，年利率8.329%。第2和第5个月各派0.5。按课程的现金股息调整法计算欧式看涨价格与 Delta。",
+      "answer": "按原解将年利率转为连续复利约8%。两笔股息现值约0.9770，调整后现价49.0230。代入半年期限，得d₁≈0.2140，d₂≈0.0726。\n看涨价为49.0230Φ(d₁)−50exp(−0.04)Φ(d₂)≈3.26，Delta≈0.5847。股息按固定额处理，不能把它当连续股息率。",
+      "school": "MIT 15.433 Quiz 6 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/baac721e3420718909155750806a990b_quizMarch_13.pdf",
+        "author": "Reto Gallati",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "欧式看涨"
+      }
     }
   ],
   "sourceNote": "高校公开考试选题。国内 431 按初试原卷标注，MIT OpenCourseWare 课程题为中文节译，保留原卷许可。各题解析独立撰写。"

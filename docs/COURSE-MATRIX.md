@@ -57,6 +57,8 @@
 
 ## 公司金融 · corp
 
+资本预算与资本结构交叉考核参考纽约大学 Stern [测验二](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr23.pdf)与[测验三](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr23.pdf)。
+
 主要参照 [OpenStax Principles of Finance](https://assets.openstax.org/oscms-prodcms/media/documents/PrinciplesofFinance-WEB.pdf) 和 [Damodaran 估值讲义](https://pages.stern.nyu.edu/adamodar/pdfiles/eqnotes/dcfall2pg.pdf)。资本预算、融资与现金管理详见 [16.4](https://openstax.org/books/principles-finance/pages/16-4-alternative-methods)、[18.3](https://openstax.org/books/principles-finance/pages/18-3-pro-forma-financials)、[第 19 章](https://openstax.org/books/principles-finance/pages/19-summary)。
 
 控制权与融资专题参照[并购估值](https://pages.stern.nyu.edu/~adamodar/pdfiles/AcqValn.pdf)与[调整现值](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/apv.htm)。
@@ -65,14 +67,16 @@
 |---|---|---|---|
 | tv | 第 7–8 章·时间价值 | cfbase1 cfbase2 cfbase3 cfbase4 tv02 tv03 tv04 cfx037 corpb3x01 corpb3x09 | 非整期折现 |
 | sec | 第 10–11 章·债券与股票 | cfbase11 sec01 sec04 cfx038 cfx045 cf5a cf5b corpb3x02 corpb3x10 | 信用期权联合估值 |
-| cb | 第 16、18 章·项目评价与预测 | cb01 cfx029 cfx030 cfx031 cfx032 cfx039 cfx046 corpv709 corpb3x11 | 多期放弃权 |
+| cb | 第 16、18 章·项目评价与预测 | cftiming cb01 cfx029 cfx030 cfx031 cfx032 cfx039 cfx046 corpv709 corpb3x11 | 多期放弃权 |
 | rr | 第 15 章·风险和收益 | cfbase6 cfbase7 rr02 rr05 cfx040 corpb3x12 | 同业风险调整 |
-| cs | 第 17 章·融资结构 | cfbase8 cfbase9 cs05 ap01 cfx036 cfx041 corpb3x05 corpb3x13 | 破产清偿顺序 |
-| div | 股权估值延伸·股利与回购 | cfbase12 div01 div03 cfx042 corpb3x06 corpb3x14 | 多次配股衔接 |
-| wc | 第 19 章·营运资本 | cfbase5 wc01 cfx033 cfx034 cfx035 cfx043 corpv712 corpb3x15 | 循环授信费用 |
+| cs | 第 17 章·融资结构 | cfdebt1 cfdur1 cfdistress cfbase8 cfbase9 cs05 ap01 cfx036 cfx041 corpb3x05 corpb3x13 | 破产清偿顺序 |
+| div | 股权估值延伸·股利与回购 | cfplan2 cfbase12 div01 div03 cfx042 corpb3x06 corpb3x14 | 多次配股衔接 |
+| wc | 第 19 章·营运资本 | cfplan1 cfbase5 wc01 cfx033 cfx034 cfx035 cfx043 corpv712 corpb3x15 | 循环授信费用 |
 | ma | 治理与并购估值延伸 | cfbase10 ma01 ma03 cfx024 cfx044 corpb3x08 | 或有对价 |
 
 ## 投资学 · inv
+
+组合选择、因子暴露与期权参考 [MIT 15.433 试卷及参考解](https://ocw.mit.edu/courses/15-433-investments-spring-2003/pages/exams/)。
 
 复制与扩散定价分别参照 MIT [单期市场模型](https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/mit18_642_f24_lec02_2.pdf)和[随机微积分与期权定价](https://www.ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/0d1260b891a96241316d883d4f5bfaec_MIT15_450F10_lec02.pdf)。
 
@@ -83,16 +87,18 @@
 | 章节 | 教材或大纲单元 | 核查卡 | 待补与深查 |
 |---|---|---|---|
 | mk | 第 1–4 章·市场与工具 | ivbase1 ivbase9 mk06 ivx034 ivx035 ivx042 invb3x01 invb3x08 | 指数换样冲击 |
-| pt | 第 5–7、25 章·组合与分散 | ivbase2 ivbase3 ivbase4 ivbase10 pt01 pt02 pt08 ivx043 ivx050 invb3x02 invb3x09 | 动态汇率套保 |
-| cm | 第 8–10、13、17 章·定价与实证 | ivbase7 ivdepth1 ivdepth2 invb5x01 invb5x03 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
+| pt | 第 5–7、25 章·组合与分散 | ivcal1 ivbase2 ivbase3 ivbase4 ivbase10 pt01 pt02 pt08 ivx043 ivx050 invb3x02 invb3x09 | 动态汇率套保 |
+| cm | 第 8–10、13、17 章·定价与实证 | ivfactor ivneutral ivbase7 ivdepth1 ivdepth2 invb5x01 invb5x03 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
 | em | 第 11–12、18 章·效率与估值 | em01 em03 ivx017 ivx045 invb3x04 | 事件窗稳健性 |
 | fi | 第 14–16 章·固定收益 | ivbase5 fi02 fi04 ivx033 ivx046 ivx049 invb3x05 invb3x11 | 非平行曲线变动 |
-| dr | 第 20–23 章·期权和期货 | ivbase6 ivdepth3 ivdepth4 ivdepth5 ivdepth6 dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
-| pe | 第 24、26–28 章·绩效与政策 | ivbase8 pe02 ivx036 ivx037 ivx038 ivx048 ivx051 iv5a iv5b invb3x07 invb3x13 | 约束风险平价 |
+| dr | 第 20–23 章·期权和期货 | ivdiv1 ivbase6 ivdepth3 ivdepth4 ivdepth5 ivdepth6 dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
+| pe | 第 24、26–28 章·绩效与政策 | ivfee ivbase8 pe02 ivx036 ivx037 ivx038 ivx048 ivx051 iv5a iv5b invb3x07 invb3x13 | 约束风险平价 |
 
 教材第 19 章财报分析与财报科有交叉，需核对跨科先修，暂不按投资学独立覆盖计入。
 
 ## 计量经济学 · metrics
+
+有限样本推断参考 [MIT 14.382 期中卷](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf)。
 
 工具变量的解释边界参照 [Imbens 与 Angrist](https://www.nber.org/papers/t0118)，加权与检验参照 [MIT 广义矩讲义](https://www.ocw.mit.edu/courses/14-385-nonlinear-econometric-analysis-fall-2007/2d9ba545c27ee6942947ed6911e333ee_notes_gmm.pdf)。
 
@@ -101,7 +107,7 @@
 | 章节 | 能力单元 | 卡片锚点 | 后续深化 |
 |---|---|---|---|
 | unit1 | 因果问题与识别 | mtbase1 mtbase2 metrics01 metrics02 metrics03 metrics04 metricsb3x01 | 敏感性界限 |
-| unit2 | 回归与误差结构 | mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
+| unit2 | 回归与误差结构 | mtblue mtasym mttest mtmin mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
 | unit3 | 面板与政策评估 | mtbase7 metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
 | unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 mtdepth1 mtdepth2 mtdepth3 | 弱识别下的多工具推断 |
 | unit5 | 断点与局部比较 | mtbase9 metrics17 metrics18 metrics19 metrics20 metricsb3x05 | 离散门槛偏误界 |
@@ -161,6 +167,8 @@
 
 ## 货币金融学 · mon
 
+资本监管三支柱参照[巴塞尔委员会框架](https://www.bis.org/publications/200101-consultation-basel-ii-new-basel-capital-accord)。
+
 期限转换与挤兑参照 [Diamond 诺奖讲座](https://www.nobelprize.org/uploads/2025/03/diamond-lecture.pdf)。
 
 [OpenStax 宏观经济学第 3 版](https://openstax.org/books/principles-macroeconomics-3e/pages/15-introduction-to-monetary-policy-and-bank-regulation)、[BIS 稳定融资](https://www.bis.org/committees/bcbs/basel-framework/standard/nsf/20/inforce/2019-12-15/published/2019-12-15)。单元按主题对照，延伸专题不代表指定考试范围。
@@ -168,15 +176,17 @@
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
 | money | 第14章·货币与货币制度 | mobase1 mo04 monb3x01 | 货币统计重分类 |
-| rate | 第15章·利率 | mobase4 ra06 monb3x02 | 通胀互换基差 |
-| bank | 第14章·银行与货币创造 | mobase2 mobase3 ba02 monb3x03 | 日内头寸压力 |
-| cb | 第15章·中央银行与货币政策 | cb03 monb3x04 | 利率走廊分层 |
+| rate | 第15章·利率 | moyield mobase4 ra06 monb3x02 | 通胀互换基差 |
+| bank | 第14章·银行与货币创造 | modeposit mobase2 mobase3 ba02 monb3x03 | 日内头寸压力 |
+| cb | 第15章·中央银行与货币政策 | mofx2 cb03 monb3x04 | 利率走廊分层 |
 | islm | 第12章·IS-LM 与总需求 | mobase6 mobase7 is02 monb3x05 | 非线性挤出 |
 | infl | 第9章·通货膨胀 | mobase5 in02 monb3x06 | 工资指数化 |
-| fx | 第16章·汇率与国际金融 | mobase9 fx01 monb3x07 | 多币种敞口 |
-| reg | 巴塞尔流动性标准·金融监管与危机 | mobase8 modepth1 re02 monb3x08 | 压力下存款迁移 |
+| fx | 第16章·汇率与国际金融 | mofx1 mobase9 fx01 monb3x07 | 多币种敞口 |
+| reg | 巴塞尔流动性标准·金融监管与危机 | mopillar mobase8 modepth1 re02 monb3x08 | 压力下存款迁移 |
 
 ## 宏观经济学 · macro
+
+跨期与增长考核采用 [MIT 14.05 的两份 2024 年期中卷](https://www.ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/lists/exams/)，年份按卷面记录。
 
 [OpenStax 宏观经济学第 3 版](https://openstax.org/details/books/principles-macroeconomics-3e) 与 [MIT 14.02](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/)。单元按主题对照，延伸专题不代表指定考试范围。
 
@@ -185,10 +195,10 @@
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
 | unit1 | 第6章·国民账户与价格 | macrof01 macrof02 macro01 macrof03 macro02 macrob3x01 | 链式指数 |
-| unit2 | 第12章·消费、投资与总需求 | macro06 macrof09 macro07 macrof36 macrof38 macrob3x02 | 多期消费中的异质边际消费倾向 |
+| unit2 | 第12章·消费、投资与总需求 | maclife macro06 macrof09 macro07 macrof36 macrof38 macrob3x02 | 多期消费中的异质边际消费倾向 |
 | unit3 | 第15章·货币、信用与总供求 | macrof33 macrof34 macrof35 macrof37 macro12 macrob3x03 | 非常规政策退出 |
 | unit4 | 第8至9章·劳动市场与通胀 | macrof16 macro16 macro17 macro18 macrob3x04 | 失业流量核算 |
-| unit5 | 第7章·长期增长与生产率 | macrof19 macro21 macro22 macrof39 macrof40 macrob3x05 | 增长路径分解 |
+| unit5 | 第7章·长期增长与生产率 | macfactor macreturn macrof19 macro21 macro22 macrof39 macrof40 macrob3x05 | 增长路径分解 |
 | unit6 | 第17至18章·财政与公共债务 | macro26 macrof22 macro27 macrob3x06 | 随机债务压力 |
 | unit7 | 第16章·开放经济与政策约束 | macrof23 macro32 macro34 macrof42 macrob3x07 | 贸易条件冲击 |
 | unit8 | 跨期扩展·跨期决策与政策评估 | macrof26 macro36 macro37 macrof27 macrof28 macro39 macrob3x08 | 消费约束异质性 |
@@ -226,7 +236,7 @@
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
 | describe | 第2章·描述统计 | stbase1 de01 statsb3x01 | 厚尾位置估计 |
-| prob_basic | 第3章·随机事件与概率 | stbase2 pb07 statsb3x02 | 多信号依赖 |
+| prob_basic | 第3章·随机事件与概率 | stmove stbase2 pb07 statsb3x02 | 多信号依赖 |
 | dist | 第4至6章·随机变量及分布 | rv01 statsb3x03 | 混合分布 |
 | multidim | 联合分布·多维随机变量 | mv01 statsb3x04 | 尾部依赖 |
 | numchar | 期望与方差·数字特征 | stbase3 nc01 statsb3x05 | 重尾矩条件 |

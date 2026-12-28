@@ -168,7 +168,9 @@
     const ids = queueIds(st, currentSubjectId, all);
     activeIdsForUI = ids;
     // 同步器只插「现在真该学」的成员：已学未到期的卡入队是身份变化，不该插进今天的会话
-    const syncIds = activeStudyIds();
+    // 刷新后重点签名可能为空。重点只提前本批新卡，不能再次引入批外新卡。
+    const admitted = new Set(deck);
+    const syncIds = activeStudyIds().filter(id => admitted.has(id) || card(id).state !== 'new');
     const out = syncActiveIntoDeck(deck, pos, frontier, syncIds, activeQueueSeen);
     activeQueueSeen = out.sig;
     if (!out.changed) return false;
@@ -534,12 +536,11 @@
   // ===== END TESTABLE prereq helpers =====
 
   function buildSession(pendingBoost, skipPending) {
+    extraBatch = !!skipPending && pendingBoost > 0;
     const now = Date.now();
     const all = DATA.map(function (f) { return f.id; });
     const st = introState();
-    // 新卡摄入：按「每日新卡上限」软限制今日引入量（设置可调，0 = 暂停引入新卡）；
-    // 已引入但未学完的卡不受限（进了管线就要学完），到期复习永不上限（FSRS 的工作量承诺）。
-    // 今日已引入数记在 DB.log.counts[today].intro——同步合并按字段取大，多端安全。
+    // 每次首评占用当天名额，未评分的卡按剩余额度入队。到期复习不占名额。
     if (!DB.log) DB.log = {};
     if (!DB.log.counts) DB.log.counts = {};
     const t = todayStr();
@@ -564,14 +565,14 @@
     // 前置关系（REL 里 tag === '前置'）：新卡「先推前置」的排序依据，引入与排队共用
     const prereqRel = function (id) { return REL[id] || []; };
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
-    // 引入「未引入的新卡」（数量受 room 限制；skipPending=true 供「再来一批」直通——自行带量，不再自动引入）
-    // 引入前先按前置分层取「层前缀」：每日上限截断出的这一批天然前置封闭，
-    // 不会出现「前置还没引入、后继先被推上来」的情况（无 前置 tag 的学科原样返回，行为不变）。
-    const pending = skipPending ? [] : prereqOrder(importanceFirst(all.filter(function (id) {
-      const c = card(id);
-      if (!c || c.state !== 'new' || st.ids.indexOf(id) !== -1) return false;
-      return true;
-    })), prereqRel, prereqLearned).slice(0, room);
+    // 已研读、已引入的新卡优先续学。统一分层后截断，只有实际入队的卡才记为引入。
+    const admitted = new Set(st.ids);
+    const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
+    candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
+    const newPool = resumeBatch(candidates, readIntroductions(), candidates.length);
+    const limit = room + (skipPending ? (pendingBoost || 0) : 0);
+    const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, limit);
+    const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
       DB.log.counts[t].intro = introducedToday + pending.length;
@@ -589,13 +590,7 @@
     // 按会话分两组：learning 属新学会话、relearning 属复习会话（见上方 queue order helpers）。
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
-    // 已引入但仍未学的新卡：受每日上限约束（再来一批的 pendingBoost 额外放量），先乱序再辨析交错；判空防御同上
-    // 推送顺序：REL 里的「前置」卡先推出。候选池先分层取前 room + boost 张（前缀天然「前置封闭」），
-    // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
-    const exposures = readIntroductions();
-    const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
-    const newOrdered = resumeBatch(prereqOrder(newPool, prereqRel, prereqLearned), exposures,
-      room + (skipPending ? (pendingBoost || 0) : 0));
+    // 辨析交错可能改变顺序，最后恢复前置关系。
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
@@ -623,29 +618,17 @@
   }
 
   // 「再来一批」：每日上限达到后，用户手动越过上限再引入一批新卡（批量 = 每日上限设置值）。
-  // 手动引入同样计入今日 intro 计数（后续自动引入保持关闭），队列重建后新卡续上。
   function introMore() {
-    const cap = (function () { const v = prefGet('dailyNew'); return (typeof v === 'number' && v >= 0) ? v : 10; })();
-    const st = introState();
-    if (!DB.log) DB.log = {};
-    if (!DB.log.counts) DB.log.counts = {};
-    const t = todayStr();
-    if (!DB.log.counts[t]) DB.log.counts[t] = {};
-    const rest = prereqOrder(shuffle(DATA.filter(function (f) {
-      if (card(f.id).state !== 'new' || st.ids.indexOf(f.id) !== -1) return false;
-      return true;
-    }).map(function (f) { return f.id; })), REL, id=>card(id)?.state!=='new').slice(0, cap);
-    if (!rest.length) { toast('新卡已全部引入'); return; }
-    st.ids = st.ids.concat(rest);
-    DB.log.counts[t].intro = (DB.log.counts[t].intro || 0) + rest.length;
-    saveDB();
-    buildSession(rest.length, true); // 直通模式：这批卡跳过 room 限制直接进队列
+    const cap = prefGet('dailyNew');
+    if (!cap) return;
+    const count = Math.min(cap, DATA.filter(f => card(f.id)?.state === 'new').length);
+    if (!count) { toast('暂无新卡'); return; }
+    buildSession(count, true);
     currentView = 'learn';
     renderApp();
-    toast('已引入 ' + rest.length + ' 张新卡，继续');
+    toast('已追加 ' + count + ' 张新卡，继续');
   }
 
-  // 重排队列：设置变更（每日上限等）或用户主动重排时调用——
   // 重建会话（已引入记录 st.ids 保留，正在学习管线中的卡与到期复习会重新入队）
   function rebuildQueue() {
     buildSession();
@@ -822,12 +805,12 @@
         wrap.appendChild(illus('learn-done'));
         const waiting = DATA.filter(function (f) {
           const c = card(f.id);
-          return c.state === 'new' && introState().ids.indexOf(f.id) === -1;
+          return c.state === 'new';
         }).length;
         wrap.appendChild(el('p', 'muted', waiting > 0
           ? '今日的队列已清空——另有 ' + waiting + ' 张新卡将按「每日新卡上限」在之后的日期逐步引入；到期复习卡会按排期自动进入队列。'
           : '全部知识点已纳入学习计划，暂无更多内容——按排期到期的卡片会自动进入复习队列。'));
-        if (waiting > 0) {
+        if (waiting > 0 && prefGet('dailyNew') > 0) {
           const more = el('button', 'btn primary');
           more.appendChild(icon('plus'));
           more.appendChild(document.createTextNode(' 再来一批（' + Math.min(waiting, (function () { const v = prefGet('dailyNew'); return (typeof v === 'number' && v >= 0) ? v : 10; })()) + ' 张）'));

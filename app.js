@@ -3100,6 +3100,10 @@ function constructEnsure(sid, seedIds, t) {
     };
   }
 
+  function dailyNewLimit(value) {
+    return Number.isFinite(value) ? Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.round(value))) : 10;
+  }
+
   function prefDefaults() {
     return {
       goalTitle: GOAL_DEFAULT,
@@ -3131,7 +3135,7 @@ function constructEnsure(sid, seedIds, t) {
     return {
       goalTitle: (typeof r.goalTitle === 'string' && r.goalTitle.trim()) ? r.goalTitle.trim().slice(0, 10) : d.goalTitle,
       examDate: (typeof r.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.examDate)) ? r.examDate : '',
-      dailyNew: (typeof r.dailyNew === 'number' && isFinite(r.dailyNew)) ? Math.max(0, Math.min(99, Math.round(r.dailyNew))) : d.dailyNew,
+      dailyNew: dailyNewLimit(r.dailyNew),
       queueOrder: r.queueOrder === 'new' ? 'new' : d.queueOrder,
       importanceThreshold: ['0', '3', '4', '5'].indexOf(r.importanceThreshold) >= 0 ? r.importanceThreshold : d.importanceThreshold,
       fdr: (typeof r.fdr === 'number' && r.fdr >= 0.8 && r.fdr <= 0.98) ? r.fdr : d.fdr,
@@ -3301,7 +3305,8 @@ function constructEnsure(sid, seedIds, t) {
   function prefGet(key) {
     const g = loadGlobalPrefs();
     const s = DB && DB.settings ? DB.settings[key] : null;
-    return prefResolveValue(key, s, g[key], DB && DB.settings && DB.settings.prefScope);
+    const scope = key === 'dailyNew' ? { dailyNew: prefScope(key) } : DB && DB.settings && DB.settings.prefScope;
+    return prefResolveValue(key, s, g[key], scope);
   }
 
   // scope: 'global' | 'subject'；写入对应位置并更新本课作用域标记
@@ -3340,7 +3345,7 @@ function constructEnsure(sid, seedIds, t) {
     if (DB.schemaVersion == null) DB.schemaVersion = 1;
     if (!DB.cards) DB.cards = {};
     if (!DB.settings) DB.settings = {};
-    if (DB.settings.dailyNew == null) DB.settings.dailyNew = 10;
+    DB.settings.dailyNew = dailyNewLimit(DB.settings.dailyNew);
     // 学习队列顺序（v2.2.0 起）：review = 先复习（历史行为，老库默认落这里）/ new = 先新学。
     //   非白名单值一律回退默认，保证 browse.mjs 的队列编排只看到两种合法值。
     if (DB.settings.queueOrder !== 'new' && DB.settings.queueOrder !== 'review') DB.settings.queueOrder = 'review';
@@ -3651,7 +3656,7 @@ function constructEnsure(sid, seedIds, t) {
     const fresh = { schemaVersion: 1, cards: {}, settings: {}, log: {}, wrongs: {}, custom: {}, cardOverrides: {}, customRel: {}, bankNotes: {} };
     DATA.forEach(function (f) { fresh.cards[f.id] = sanitizeCard(payload.cards[f.id]); });
     if (payload.settings && typeof payload.settings.dailyNew === 'number') {
-      fresh.settings.dailyNew = Math.max(1, Math.min(99, Math.round(payload.settings.dailyNew)));
+      fresh.settings.dailyNew = dailyNewLimit(payload.settings.dailyNew);
     }
     if (payload.settings && typeof payload.settings.targetS === 'number') {
       fresh.settings.targetS = Math.max(7, Math.min(730, Math.round(payload.settings.targetS)));
@@ -4542,8 +4547,9 @@ function renderDeviceBackupStatus(container) {
   }
 
   // ---------------- 会话持久化（跨模块/刷新保持学习卡片） ----------------
+  let extraBatch = false;
   function saveSession() {
-    try { localStorage.setItem(sessionKey(), JSON.stringify({ deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
+    try { localStorage.setItem(sessionKey(), JSON.stringify({ day: todayStr(), cap: prefGet('dailyNew'), extraBatch, deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
   }
   function loadSession() {
     try {
@@ -4553,6 +4559,12 @@ function renderDeviceBackupStatus(container) {
         if (s && Array.isArray(s.deck) && s.deck.length > 0) {
           deck = s.deck.filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
           if (!deck.length) return false;
+          const cap = prefGet('dailyNew');
+          const day = todayStr();
+          if ((s.day && s.day !== day) || (s.cap != null && s.cap !== cap)) return false;
+          extraBatch = s.extraBatch === true && s.day === day && s.cap === cap && cap > 0;
+          const room = Math.max(0, cap - (DB.log?.counts?.[day]?.n || 0));
+          if (!extraBatch && deck.slice(Math.max(0,s.frontier|0)).filter(id=>card(id)?.state==='new').length > room) return false;
           pos = Math.max(0, Math.min(s.pos | 0, deck.length));
           frontier = Math.max(0, Math.min(s.frontier | 0, deck.length));
           // 已学完（pos 与 frontier 都越过队尾）的会话不恢复——返回 false 让 buildSession 重建，
@@ -5525,7 +5537,9 @@ function renderDeviceBackupStatus(container) {
     const ids = queueIds(st, currentSubjectId, all);
     activeIdsForUI = ids;
     // 同步器只插「现在真该学」的成员：已学未到期的卡入队是身份变化，不该插进今天的会话
-    const syncIds = activeStudyIds();
+    // 刷新后重点签名可能为空。重点只提前本批新卡，不能再次引入批外新卡。
+    const admitted = new Set(deck);
+    const syncIds = activeStudyIds().filter(id => admitted.has(id) || card(id).state !== 'new');
     const out = syncActiveIntoDeck(deck, pos, frontier, syncIds, activeQueueSeen);
     activeQueueSeen = out.sig;
     if (!out.changed) return false;
@@ -5891,12 +5905,11 @@ function renderDeviceBackupStatus(container) {
   // ===== END TESTABLE prereq helpers =====
 
   function buildSession(pendingBoost, skipPending) {
+    extraBatch = !!skipPending && pendingBoost > 0;
     const now = Date.now();
     const all = DATA.map(function (f) { return f.id; });
     const st = introState();
-    // 新卡摄入：按「每日新卡上限」软限制今日引入量（设置可调，0 = 暂停引入新卡）；
-    // 已引入但未学完的卡不受限（进了管线就要学完），到期复习永不上限（FSRS 的工作量承诺）。
-    // 今日已引入数记在 DB.log.counts[today].intro——同步合并按字段取大，多端安全。
+    // 每次首评占用当天名额，未评分的卡按剩余额度入队。到期复习不占名额。
     if (!DB.log) DB.log = {};
     if (!DB.log.counts) DB.log.counts = {};
     const t = todayStr();
@@ -5921,14 +5934,14 @@ function renderDeviceBackupStatus(container) {
     // 前置关系（REL 里 tag === '前置'）：新卡「先推前置」的排序依据，引入与排队共用
     const prereqRel = function (id) { return REL[id] || []; };
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
-    // 引入「未引入的新卡」（数量受 room 限制；skipPending=true 供「再来一批」直通——自行带量，不再自动引入）
-    // 引入前先按前置分层取「层前缀」：每日上限截断出的这一批天然前置封闭，
-    // 不会出现「前置还没引入、后继先被推上来」的情况（无 前置 tag 的学科原样返回，行为不变）。
-    const pending = skipPending ? [] : prereqOrder(importanceFirst(all.filter(function (id) {
-      const c = card(id);
-      if (!c || c.state !== 'new' || st.ids.indexOf(id) !== -1) return false;
-      return true;
-    })), prereqRel, prereqLearned).slice(0, room);
+    // 已研读、已引入的新卡优先续学。统一分层后截断，只有实际入队的卡才记为引入。
+    const admitted = new Set(st.ids);
+    const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
+    candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
+    const newPool = resumeBatch(candidates, readIntroductions(), candidates.length);
+    const limit = room + (skipPending ? (pendingBoost || 0) : 0);
+    const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, limit);
+    const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
       DB.log.counts[t].intro = introducedToday + pending.length;
@@ -5946,13 +5959,7 @@ function renderDeviceBackupStatus(container) {
     // 按会话分两组：learning 属新学会话、relearning 属复习会话（见上方 queue order helpers）。
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
-    // 已引入但仍未学的新卡：受每日上限约束（再来一批的 pendingBoost 额外放量），先乱序再辨析交错；判空防御同上
-    // 推送顺序：REL 里的「前置」卡先推出。候选池先分层取前 room + boost 张（前缀天然「前置封闭」），
-    // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
-    const exposures = readIntroductions();
-    const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
-    const newOrdered = resumeBatch(prereqOrder(newPool, prereqRel, prereqLearned), exposures,
-      room + (skipPending ? (pendingBoost || 0) : 0));
+    // 辨析交错可能改变顺序，最后恢复前置关系。
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
@@ -5980,29 +5987,17 @@ function renderDeviceBackupStatus(container) {
   }
 
   // 「再来一批」：每日上限达到后，用户手动越过上限再引入一批新卡（批量 = 每日上限设置值）。
-  // 手动引入同样计入今日 intro 计数（后续自动引入保持关闭），队列重建后新卡续上。
   function introMore() {
-    const cap = (function () { const v = prefGet('dailyNew'); return (typeof v === 'number' && v >= 0) ? v : 10; })();
-    const st = introState();
-    if (!DB.log) DB.log = {};
-    if (!DB.log.counts) DB.log.counts = {};
-    const t = todayStr();
-    if (!DB.log.counts[t]) DB.log.counts[t] = {};
-    const rest = prereqOrder(shuffle(DATA.filter(function (f) {
-      if (card(f.id).state !== 'new' || st.ids.indexOf(f.id) !== -1) return false;
-      return true;
-    }).map(function (f) { return f.id; })), REL, id=>card(id)?.state!=='new').slice(0, cap);
-    if (!rest.length) { toast('新卡已全部引入'); return; }
-    st.ids = st.ids.concat(rest);
-    DB.log.counts[t].intro = (DB.log.counts[t].intro || 0) + rest.length;
-    saveDB();
-    buildSession(rest.length, true); // 直通模式：这批卡跳过 room 限制直接进队列
+    const cap = prefGet('dailyNew');
+    if (!cap) return;
+    const count = Math.min(cap, DATA.filter(f => card(f.id)?.state === 'new').length);
+    if (!count) { toast('暂无新卡'); return; }
+    buildSession(count, true);
     currentView = 'learn';
     renderApp();
-    toast('已引入 ' + rest.length + ' 张新卡，继续');
+    toast('已追加 ' + count + ' 张新卡，继续');
   }
 
-  // 重排队列：设置变更（每日上限等）或用户主动重排时调用——
   // 重建会话（已引入记录 st.ids 保留，正在学习管线中的卡与到期复习会重新入队）
   function rebuildQueue() {
     buildSession();
@@ -6179,12 +6174,12 @@ function renderDeviceBackupStatus(container) {
         wrap.appendChild(illus('learn-done'));
         const waiting = DATA.filter(function (f) {
           const c = card(f.id);
-          return c.state === 'new' && introState().ids.indexOf(f.id) === -1;
+          return c.state === 'new';
         }).length;
         wrap.appendChild(el('p', 'muted', waiting > 0
           ? '今日的队列已清空——另有 ' + waiting + ' 张新卡将按「每日新卡上限」在之后的日期逐步引入；到期复习卡会按排期自动进入队列。'
           : '全部知识点已纳入学习计划，暂无更多内容——按排期到期的卡片会自动进入复习队列。'));
-        if (waiting > 0) {
+        if (waiting > 0 && prefGet('dailyNew') > 0) {
           const more = el('button', 'btn primary');
           more.appendChild(icon('plus'));
           more.appendChild(document.createTextNode(' 再来一批（' + Math.min(waiting, (function () { const v = prefGet('dailyNew'); return (typeof v === 'number' && v >= 0) ? v : 10; })()) + ' 张）'));
@@ -11565,6 +11560,7 @@ function bankDetailNode(q) {
         b.addEventListener('click', function () {
           const v = prefGet(key);
           prefSet(key, v, t[0]);
+          if (key === "dailyNew") buildSession();
           saveDB();
           toast(t[0] === 'global'
             ? '已改为全局生效（所有选「全局」的科目共用此值）'
@@ -11592,9 +11588,9 @@ function bankDetailNode(q) {
     // —— 可重叠项：按当前作用域分入本课 / 全局模块 ——
     const overlapItems = [
       {
-        key: 'dailyNew', label: '每日新卡上限', type: 'number', min: 0, max: 99, step: 1, width: '72px',
+        key: 'dailyNew', label: '每日新卡上限', type: 'number', min: 0, step: 1, width: '100px',
         title: '每天最多引入多少张新卡（0 = 暂停）',
-        note: '每天最多把多少张新卡引入学习队列（已引入未学完的卡不受限）。到量后可在完成画面点「再来一批」。',
+        note: '按当天首次评分的卡片数计算，未评分的新卡也占队列名额。到期复习不占名额。到量后可在完成画面点「再来一批」。',
         commit: function (v) {
           rebuildQueue();
           toast(v === 0 ? '已暂停引入新卡，队列已重排' : '每日新卡上限已设为 ' + v + ' 张，队列已重排');
@@ -11702,6 +11698,10 @@ function bankDetailNode(q) {
       } else {
         const input = el('input', 'num');
         input.type = item.type === 'date' ? 'date' : (item.type === 'text' ? 'text' : 'number');
+        if (item.key === 'dailyNew') {
+          input.inputMode = 'numeric';
+          input.setAttribute('aria-label', item.label);
+        }
         if (item.min != null) input.min = String(item.min);
         if (item.max != null) input.max = String(item.max);
         if (item.step != null) input.step = String(item.step);
@@ -11716,6 +11716,11 @@ function bankDetailNode(q) {
           } else if (item.type === 'date') {
             v = input.value || '';
           } else {
+            if (item.key === 'dailyNew' && (!Number.isSafeInteger(input.valueAsNumber) || input.valueAsNumber < 0)) {
+              input.value = String(prefGet(item.key));
+              toast('请输入非负整数，0 表示暂停新卡');
+              return;
+            }
             v = parseFloat(input.value);
             if (isNaN(v)) v = prefDefaults()[item.key];
             if (item.min != null) v = Math.max(item.min, v);

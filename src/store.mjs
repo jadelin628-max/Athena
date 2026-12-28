@@ -295,6 +295,10 @@
     };
   }
 
+  function dailyNewLimit(value) {
+    return Number.isFinite(value) ? Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.round(value))) : 10;
+  }
+
   function prefDefaults() {
     return {
       goalTitle: GOAL_DEFAULT,
@@ -326,7 +330,7 @@
     return {
       goalTitle: (typeof r.goalTitle === 'string' && r.goalTitle.trim()) ? r.goalTitle.trim().slice(0, 10) : d.goalTitle,
       examDate: (typeof r.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.examDate)) ? r.examDate : '',
-      dailyNew: (typeof r.dailyNew === 'number' && isFinite(r.dailyNew)) ? Math.max(0, Math.min(99, Math.round(r.dailyNew))) : d.dailyNew,
+      dailyNew: dailyNewLimit(r.dailyNew),
       queueOrder: r.queueOrder === 'new' ? 'new' : d.queueOrder,
       importanceThreshold: ['0', '3', '4', '5'].indexOf(r.importanceThreshold) >= 0 ? r.importanceThreshold : d.importanceThreshold,
       fdr: (typeof r.fdr === 'number' && r.fdr >= 0.8 && r.fdr <= 0.98) ? r.fdr : d.fdr,
@@ -496,7 +500,8 @@
   function prefGet(key) {
     const g = loadGlobalPrefs();
     const s = DB && DB.settings ? DB.settings[key] : null;
-    return prefResolveValue(key, s, g[key], DB && DB.settings && DB.settings.prefScope);
+    const scope = key === 'dailyNew' ? { dailyNew: prefScope(key) } : DB && DB.settings && DB.settings.prefScope;
+    return prefResolveValue(key, s, g[key], scope);
   }
 
   // scope: 'global' | 'subject'；写入对应位置并更新本课作用域标记
@@ -535,7 +540,7 @@
     if (DB.schemaVersion == null) DB.schemaVersion = 1;
     if (!DB.cards) DB.cards = {};
     if (!DB.settings) DB.settings = {};
-    if (DB.settings.dailyNew == null) DB.settings.dailyNew = 10;
+    DB.settings.dailyNew = dailyNewLimit(DB.settings.dailyNew);
     // 学习队列顺序（v2.2.0 起）：review = 先复习（历史行为，老库默认落这里）/ new = 先新学。
     //   非白名单值一律回退默认，保证 browse.mjs 的队列编排只看到两种合法值。
     if (DB.settings.queueOrder !== 'new' && DB.settings.queueOrder !== 'review') DB.settings.queueOrder = 'review';
@@ -846,7 +851,7 @@
     const fresh = { schemaVersion: 1, cards: {}, settings: {}, log: {}, wrongs: {}, custom: {}, cardOverrides: {}, customRel: {}, bankNotes: {} };
     DATA.forEach(function (f) { fresh.cards[f.id] = sanitizeCard(payload.cards[f.id]); });
     if (payload.settings && typeof payload.settings.dailyNew === 'number') {
-      fresh.settings.dailyNew = Math.max(1, Math.min(99, Math.round(payload.settings.dailyNew)));
+      fresh.settings.dailyNew = dailyNewLimit(payload.settings.dailyNew);
     }
     if (payload.settings && typeof payload.settings.targetS === 'number') {
       fresh.settings.targetS = Math.max(7, Math.min(730, Math.round(payload.settings.targetS)));

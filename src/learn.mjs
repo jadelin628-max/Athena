@@ -9,8 +9,9 @@
   }
 
   // ---------------- 会话持久化（跨模块/刷新保持学习卡片） ----------------
+  let extraBatch = false;
   function saveSession() {
-    try { localStorage.setItem(sessionKey(), JSON.stringify({ deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
+    try { localStorage.setItem(sessionKey(), JSON.stringify({ day: todayStr(), cap: prefGet('dailyNew'), extraBatch, deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
   }
   function loadSession() {
     try {
@@ -20,6 +21,12 @@
         if (s && Array.isArray(s.deck) && s.deck.length > 0) {
           deck = s.deck.filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
           if (!deck.length) return false;
+          const cap = prefGet('dailyNew');
+          const day = todayStr();
+          if ((s.day && s.day !== day) || (s.cap != null && s.cap !== cap)) return false;
+          extraBatch = s.extraBatch === true && s.day === day && s.cap === cap && cap > 0;
+          const room = Math.max(0, cap - (DB.log?.counts?.[day]?.n || 0));
+          if (!extraBatch && deck.slice(Math.max(0,s.frontier|0)).filter(id=>card(id)?.state==='new').length > room) return false;
           pos = Math.max(0, Math.min(s.pos | 0, deck.length));
           frontier = Math.max(0, Math.min(s.frontier | 0, deck.length));
           // 已学完（pos 与 frontier 都越过队尾）的会话不恢复——返回 false 让 buildSession 重建，

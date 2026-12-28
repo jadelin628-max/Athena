@@ -323,17 +323,13 @@ test('接线：buildSession 用 prereqOrder 排序，且块内不留 export（br
   assert.match(body, /const prereqRel = function \(id\) \{ return REL\[id\] \|\| \[\]; \};/, '关系表取自 REL');
   assert.match(
     body,
-    /resumeBatch\(prereqOrder\(newPool, prereqRel, prereqLearned\), exposures,\s*room \+ \(skipPending \? \(pendingBoost \|\| 0\) : 0\)\)/,
+    /const limit = room \+ \(skipPending \? \(pendingBoost \|\| 0\) : 0\);/,
     '每日上限 / 再来一批的数量语义必须保持原样'
   );
   assert.match(body, /queueOrderOf\(prefGet\('queueOrder'\)\) === 'new' \? segNew\.concat\(segReview\) : segReview\.concat\(segNew\);/,
     'queueOrder 两段拼接不得被改动');
   assert.match(body, /segNew = learningDue\.concat\(newToStudy\)/, '新学会话仍 = 步进卡 + 新卡');
-  // 每日上限截断的「引入」那一批也必须先过分层：否则随机引入会绕过前置序（首日前置还没进来、后继先被推上来）
-  assert.match(body, /prereqOrder\((?:shuffle|importanceFirst)\(all\.filter/, '引入（每日上限截断）那一批要先过前置分层');
-  assert.match(body, /prereqLearned\)\.slice\(0, room\)/, '层前缀截断之后才决定今日引入哪些新卡');
-  assert.ok(
-    body.indexOf('const prereqRel =') < body.indexOf('prereqOrder(importanceFirst(all.filter'),
-    'prereqRel / prereqLearned 必须在引入之前定义'
-  );
+  assert.match(body, /resumeBatch\(candidates, readIntroductions\(\), candidates.length\)/, '研读恢复不能提前截断候选池');
+  assert.match(body, /newOrdered = prereqOrder\(newPool, prereqRel, prereqLearned\)\.slice\(0, limit\)/, '前置分层后截断');
+  assert.match(body, /const pending = newOrdered\.filter\(id => !admitted\.has\(id\)\)/, '只登记本批首次入队的新卡');
 });

@@ -87,3 +87,22 @@ test('首页与学科待复习统计排除归档卡，保留仍可学习的卡',
   assert.equal(state.rows()[0].mastery, 50);
   assert.equal(state.due('sample', 100), 1);
 });
+
+test('恢复会话遵守当天剩余新卡额度，只有同日同额度的显式加练可以超出',()=>{
+  const code=fs.readFileSync(new URL('../src/learn.mjs',import.meta.url),'utf8').split('  // 旧版本')[0];
+  const cards={a:{state:'new'},b:{state:'new'},c:{state:'review'},d:{state:'learning'}};
+  function restore(cap,session,n=0){
+    const ctx={sessionKey:()=>'session',todayStr:()=>'today',prefGet:()=>cap,
+      DATA:Object.keys(cards).map(id=>({id})),DB:{cards,log:{counts:{today:{n}}}},
+      localStorage:{getItem:()=>JSON.stringify({deck:['a','b','c','d'],...session})}};
+    return vm.runInNewContext(code+'\nloadSession()',ctx);
+  }
+  assert.equal(restore(2,{}),true);
+  assert.equal(restore(2,{},1),false);
+  assert.equal(restore(0,{deck:['c','d']}),true);
+  const extra={day:'today',extraBatch:true,cap:1};
+  assert.equal(restore(1,extra,1),true);
+  assert.equal(restore(1,{...extra,day:'yesterday'}),false);
+  assert.equal(restore(3,extra),false);
+  assert.equal(restore(0,{...extra,cap:0}),false);
+});

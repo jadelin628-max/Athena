@@ -151,6 +151,47 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--daily-only')) {
+  const course=JSON.parse(fs.readFileSync(path.join(ROOT,'content/subjects/macro.json'),'utf8'));
+  const size=course.DATA.filter(c=>!c.archived).length;
+  const selector='[data-home-subject="macro"][data-home-task="learn"]';
+  await cdp.send('Page.navigate',{url});
+  await poll("!!document.querySelector('.home-wrap')");
+  await cdp.evalExpr("localStorage.setItem('formula_app_subject','macro')");
+  const home=async label=>{
+    await cdp.send('Page.navigate',{url:url+'?'+label});
+    await poll("location.search==='?"+label+"' && !!document.querySelector("+JSON.stringify(selector)+")");
+  };
+  let peak=0;
+  for(const cap of [99,105,10000,1,0]){
+    await home('set'+cap);
+    await click('#menuToggle');await sleep(320);
+    await click('[data-action=nav][data-arg=settings]');
+    await click('[data-settings-tab=study]');
+    const field='input[aria-label=每日新卡上限]';
+    await poll("!!document.querySelector('"+field+"')");
+    ok(await cdp.evalExpr("(()=>{const x=document.querySelector('"+field+"');if(x.max)return false;x.value="+cap+";x.dispatchEvent(new Event('change',{bubbles:true}));return true})()"),'设置 '+cap);
+    await sleep(750);
+    await home('reload'+cap);
+    await click(selector);
+    await sleep(450);
+    const s=await cdp.evalExpr("JSON.parse(localStorage.macro_formula_session_v2)");
+    assert.equal(s.cap,cap);
+    const intro=await cdp.evalExpr("JSON.parse(localStorage.macro_formula_srs_v1).log.newIntro.ids");
+    peak=Math.max(peak,cap);
+    assert.equal(intro.length,Math.min(size,peak));
+    assert.ok(s.deck.every(id=>intro.includes(id)));
+    assert.equal(s.deck.length,Math.min(cap,size));
+    const seen=new Set();
+    for(const id of s.deck){
+      for(const e of course.REL[id]||[])if(e.tag==='前置')assert.ok(seen.has(e.to),id+' 先于 '+e.to);
+      seen.add(id);
+    }
+    assert.equal(seen.size,s.deck.length);
+    ok(await cdp.evalExpr("!window.__experienceErrors.length && !document.querySelector('.learn-wrap')?.innerText.includes('再来一批（0 张）')"),'重载后上限和前置正确 '+cap);
+  }
+  return;
+ }
  if (process.argv.includes('--upgrade-only')) {
   assert.ok(process.env.ATHENA_PREVIOUS,'请指定上一版静态产物目录 ATHENA_PREVIOUS');
   server.previous=path.resolve(process.env.ATHENA_PREVIOUS);

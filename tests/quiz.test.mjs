@@ -173,7 +173,7 @@ test('加载学习库：保留自测次日结算，仍修复普通学习卡的�
     refreshData() {}, saveDB() {}, storeQuizCfg: r => r || {}, storeQuizRecords: r => r || [] };
   const store = fs.readFileSync(path.join(root, 'src/store.mjs'), 'utf8');
   const retain = store.slice(store.indexOf('  function retainKnownCardRecords('), store.indexOf('  // 卡片只有'));
-  vm.runInNewContext(retain + store.slice(store.indexOf('  function normalizeDB('), store.indexOf('  function dbReadyForCurrent(')), ctx);
+  vm.runInNewContext(retain + store.slice(store.indexOf('  function dailyNewLimit('),store.indexOf('  function prefDefaults(')) + store.slice(store.indexOf('  function normalizeDB('), store.indexOf('  function dbReadyForCurrent(')), ctx);
   ctx.normalizeDB({ cards: {
     quiz: { state: 'relearning', lastR: now, due: deferred },
     broken: { state: 'learning', lastR: now, due: now + 2 * 86400000 }

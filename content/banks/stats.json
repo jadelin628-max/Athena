@@ -273,16 +273,9 @@
       "star": 4,
       "school": "北京大学光华-431 金融学统计 2017 年",
       "tags": [
-        "jj17",
-        "reg04",
-        "reg08",
-        "nc19",
-        "nc06",
-        "ts06",
-        "ys05",
         "reg16",
-        "jj17-q2",
-        "reg16-q2"
+        "jj17",
+        "jj17-q2"
       ],
       "stem": "为准备研究生入学政治考试，很多学生花了不一样的时间在考试辅导班复习，当然还花了不一样的时间自己在家复习。请你设计一个回归模型，检验「在家复习的时间」与「在考试辅导班复习的时间」对最后考试成绩的影响是否一样。假设你可以得到随机抽取的 $n$ 个考生在家复习的时间 $x_i$、在考试辅导班复习的时间 $z_i$，和她最后的考试成绩 $y_i$。你还可以做其它你认为需要的合理的假设。请给出具体的模型和检验方法。",
       "answer": "模型：$y_i=\\beta_0+\\beta_1x_i+\\beta_2z_i+\\varepsilon_i$，$\\varepsilon_i\\sim N(0,\\sigma^2)$ 独立。待检验 $H_0:\\beta_1=\\beta_2$（两种复习方式每单位时间的边际效果相同）$\\leftrightarrow H_1:\\beta_1\\ne\\beta_2$。\n检验可用两种等价形式：① 对受约束模型（令 $\\beta_1=\\beta_2=\\beta$，即 $y_i=\\beta_0+\\beta(x_i+z_i)+\\varepsilon_i$）与无约束模型作 F 检验：$F=\\dfrac{(\\mathrm{SSE}_R-\\mathrm{SSE}_U)/1}{\\mathrm{SSE}_U/(n-3)}\\sim F(1,n-3)$；② 直接构造线性组合 $\\beta_1-\\beta_2$ 的 t 检验（用系数协方差矩阵）。",
@@ -4755,13 +4748,7 @@
       "tags": [
         "mv02",
         "mv10",
-        "mv03",
-        "mv16",
-        "rv01",
-        "ts08",
-        "ts10",
-        "nc25",
-        "nc26"
+        "mv16"
       ],
       "stem": "设二维随机变量 $(X,Y)$ 的联合密度为\n$$f(x,y)=\\frac{1}{x},\\qquad 0<y<x<1 .$$\n(1) 验证 $f$ 是密度函数；\n(2) 求 $X$ 与 $Y$ 的边际密度；\n(3) 求两个条件分布函数 $F_{X\\mid Y}(x\\mid y)$ 与 $F_{Y\\mid X}(y\\mid x)$。",
       "answer": "(1) 非负性显然，且在 $0<y<x<1$ 上\n$$\\int_0^1\\!\\!\\int_0^x\\frac{1}{x}\\,dy\\,dx=\\int_0^1\\frac{1}{x}\\cdot x\\,dx=\\int_0^1 1\\,dx=1,$$\n故 $f$ 是密度函数。\n(2) $f_X(x)=\\int_0^x\\dfrac{1}{x}\\,dy=1\\ (0<x<1)$，即 $X\\sim U(0,1)$；$f_Y(y)=\\int_y^1\\dfrac{1}{x}\\,dx=-\\ln y\\ (0<y<1)$。\n(3) 条件密度\n$$f_{X\\mid Y}(x\\mid y)=\\frac{f(x,y)}{f_Y(y)}=-\\frac{1}{x\\ln y},\\quad y<x<1;\\qquad f_{Y\\mid X}(y\\mid x)=\\frac{f(x,y)}{f_X(x)}=\\frac{1}{x},\\quad 0<y<x .$$\n积分得\n$$F_{X\\mid Y}(x\\mid y)=\\begin{cases}0,&x\\le y,\\\\ 1-\\dfrac{\\ln x}{\\ln y},&y<x<1,\\\\ 1,&x\\ge 1;\\end{cases}\\qquad F_{Y\\mid X}(y\\mid x)=\\begin{cases}0,&y\\le 0,\\\\ \\dfrac{y}{x},&0<y<x,\\\\ 1,&y\\ge x .\\end{cases}$$\n直观上：给定 $X=x$ 时 $Y\\sim U(0,x)$，故 $F_{Y\\mid X}(y\\mid x)=y/x$；给定 $Y=y$ 时 $X$ 的条件密度在 $(y,1)$ 上按 $-1/(x\\ln y)$ 分布。",

@@ -65,12 +65,16 @@ test('全科审查覆盖体系科目并输出可定位的起步章依赖', () =>
 
 test('全科按全部严格前置分层，回查缺失、循环、同层误排与重复节点',()=>{
   const rows=JSON.parse(execFileSync(process.execPath,[
-    fileURLToPath(new URL('tools/audit-network.mjs',root)), '--all','--layers','--json'
+    fileURLToPath(new URL('tools/audit-network.mjs',root)), '--all','--layers','--assessment','--json'
   ], {maxBuffer:32*1024*1024}));
   assert.deepEqual(rows.map(r=>r.id),JSON.parse(read('content/manifest.json')).subjects);
   for (const row of rows) {
     const seen=new Map();
     assert.deepEqual(row.blocked,[],row.id);
+    const unmapped=row.chapters.reduce((sum,c)=>sum+c.unmapped.length,0);
+    assert.equal(row.count,row.direct+row.indirect+unmapped,row.id);
+    for(const q of row.questions) assert.ok(q.direct.length && q.roots.length,q.id);
+    if(row.id==='stats') assert.ok(row.questions.some(q=>q.bank==='math3'));
     assert.deepEqual(row.missing,[],row.id);
     row.layers.forEach((level,i)=>{
       for (const card of level) {
@@ -96,6 +100,33 @@ test('全科按全部严格前置分层，回查缺失、循环、同层误排�
 
 test('财经真题从考点沿严格前置能够回溯到定义和推导依据',()=>{
   const routes = [
+    'math3 m3-2012-17 ea04 multi04 kn42 multi01 multi06',
+    'math3 m3-2017-11 ea05-q2 ea05 kn10',
+    'math3 m3-2015-17 kn11 ea05-q2 ea05',
+    'math3 m3-2025-7 la09 ln10 la14-2',
+    'stats st-2024-16 nc19 stbase3 nc06',
+    'stats st-2022-28 mv16 mv10 mv02',
+    'stats st-2017-3 jj17-q2 jj17 reg05',
+    'econ ec-1999-2 cu29 cu22 ecbase2',
+    'econ ec-2016-3 nx06 it02 it01',
+    'metrics metrics-2009-661 metrics10 mtbase7 mtbase2',
+    'metrics metrics-2016-1725 metrics14 mtbase8 mtbase5',
+    'macro mac-2023-533 macro22 macrof21',
+    'macro macro-2023-934 macro34 macrof23 macrof13',
+    'mon mon-2003-502 fx02 fx01 ra06',
+    'mon mon-2023-505 in03 in01 mobase5',
+    'acct ac-2003-510 acctb5x02 li04',
+    'acct ac-2021-2107 acctv707 eq01 acbase2',
+    'fsa fsa-2003-504 st07 cp04 st01',
+    'fsa fs-2019-513 du03 du01 ra04',
+    'corp cf-2002-2131 ap01 cs02 cfbase8 cs01',
+    'corp cf-2001-508 cs05 rr05 cfbase7 rr03',
+    'corp cf-2002-2130 cs08 cs02 rr05',
+    'inv inv-2003-515 fi02 fi01 ivbase5',
+    'inv iv-2022-834 invb5x01 ivbase5 ivbase2',
+    'inv iv-2021-833 dr04 dr03 ivbase5',
+    'inv inv-2003-503 fi08 ivbase1 fi01',
+    'inv iv-2019-537 cm02 pt03 ivbase10',
     'econ ec-2007-738 cu10 ecbase3 ecbase2 ecbase1',
     'stats st-2022-312 ll04 stbase7 stbase4 stbase3 rv01 stbase2',
     'metrics metrics-2009-659 metrics14 mtbase8 mtbase5 mtbase3',

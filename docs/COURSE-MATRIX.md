@@ -74,6 +74,8 @@
 
 ## 投资学 · inv
 
+复制与扩散定价分别参照 MIT [单期市场模型](https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/mit18_642_f24_lec02_2.pdf)和[随机微积分与期权定价](https://www.ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/0d1260b891a96241316d883d4f5bfaec_MIT15_450F10_lec02.pdf)。
+
 指数与组合专题参照[指数计算](https://www.spglobal.com/spdji/tc/documents/methodologies/methodology-index-math.pdf)、[多因子风险](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/using-multifactor-models)与[负债驱动策略](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/liability-driven-index-based-strategies)。
 
 参照 [Bodie 等 Investments 第 13 版](https://info.mheducation.com/rs/128-SJW-347/images/Bodie_Preface_Investments_13e.pdf#page=5)，专题参照 CFA Institute 的[证券指数](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/security-market-indexes)、[投资政策](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/basics-of-portfolio-planning-and-construction)、[期权复制](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/option-replication-using-put-call-parity)和[期货套保](https://www.cfainstitute.org/sites/default/files/-/media/documents/book/rf-publication/2013/rf-v2013-n3-1-pdf.pdf#page=47)。
@@ -82,15 +84,17 @@
 |---|---|---|---|
 | mk | 第 1–4 章·市场与工具 | ivbase1 ivbase9 mk06 ivx034 ivx035 ivx042 invb3x01 invb3x08 | 指数换样冲击 |
 | pt | 第 5–7、25 章·组合与分散 | ivbase2 ivbase3 ivbase4 ivbase10 pt01 pt02 pt08 ivx043 ivx050 invb3x02 invb3x09 | 动态汇率套保 |
-| cm | 第 8–10、13、17 章·定价与实证 | ivbase7 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
+| cm | 第 8–10、13、17 章·定价与实证 | ivbase7 ivdepth1 ivdepth2 invb5x01 invb5x03 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
 | em | 第 11–12、18 章·效率与估值 | em01 em03 ivx017 ivx045 invb3x04 | 事件窗稳健性 |
 | fi | 第 14–16 章·固定收益 | ivbase5 fi02 fi04 ivx033 ivx046 ivx049 invb3x05 invb3x11 | 非平行曲线变动 |
-| dr | 第 20–23 章·期权和期货 | ivbase6 dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
+| dr | 第 20–23 章·期权和期货 | ivbase6 ivdepth3 ivdepth4 ivdepth5 ivdepth6 dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
 | pe | 第 24、26–28 章·绩效与政策 | ivbase8 pe02 ivx036 ivx037 ivx038 ivx048 ivx051 iv5a iv5b invb3x07 invb3x13 | 约束风险平价 |
 
 教材第 19 章财报分析与财报科有交叉，需核对跨科先修，暂不按投资学独立覆盖计入。
 
 ## 计量经济学 · metrics
+
+工具变量的解释边界参照 [Imbens 与 Angrist](https://www.nber.org/papers/t0118)，加权与检验参照 [MIT 广义矩讲义](https://www.ocw.mit.edu/courses/14-385-nonlinear-econometric-analysis-fall-2007/2d9ba545c27ee6942947ed6911e333ee_notes_gmm.pdf)。
 
 [The Effect](https://www.theeffectbook.net/)
 
@@ -99,7 +103,7 @@
 | unit1 | 因果问题与识别 | mtbase1 mtbase2 metrics01 metrics02 metrics03 metrics04 metricsb3x01 | 敏感性界限 |
 | unit2 | 回归与误差结构 | mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
 | unit3 | 面板与政策评估 | mtbase7 metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
-| unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 | 多工具检验 |
+| unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 mtdepth1 mtdepth2 mtdepth3 | 弱识别下的多工具推断 |
 | unit5 | 断点与局部比较 | mtbase9 metrics17 metrics18 metrics19 metrics20 metricsb3x05 | 离散门槛偏误界 |
 | unit6 | 稳健性与推广 | metrics21 metrics22 metrics23 metrics24 metricsv812 | 结构估计 |
 
@@ -157,6 +161,8 @@
 
 ## 货币金融学 · mon
 
+期限转换与挤兑参照 [Diamond 诺奖讲座](https://www.nobelprize.org/uploads/2025/03/diamond-lecture.pdf)。
+
 [OpenStax 宏观经济学第 3 版](https://openstax.org/books/principles-macroeconomics-3e/pages/15-introduction-to-monetary-policy-and-bank-regulation)、[BIS 稳定融资](https://www.bis.org/committees/bcbs/basel-framework/standard/nsf/20/inforce/2019-12-15/published/2019-12-15)。单元按主题对照，延伸专题不代表指定考试范围。
 
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
@@ -168,7 +174,7 @@
 | islm | 第12章·IS-LM 与总需求 | mobase6 mobase7 is02 monb3x05 | 非线性挤出 |
 | infl | 第9章·通货膨胀 | mobase5 in02 monb3x06 | 工资指数化 |
 | fx | 第16章·汇率与国际金融 | mobase9 fx01 monb3x07 | 多币种敞口 |
-| reg | 巴塞尔流动性标准·金融监管与危机 | mobase8 re02 monb3x08 | 压力下存款迁移 |
+| reg | 巴塞尔流动性标准·金融监管与危机 | mobase8 modepth1 re02 monb3x08 | 压力下存款迁移 |
 
 ## 宏观经济学 · macro
 

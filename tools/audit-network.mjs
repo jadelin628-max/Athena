@@ -105,8 +105,61 @@ if (args.includes('--layers')) {
     const recitation = ['sishu','wujing','poem'].includes(id);
     return {id,recitation,count:rows.size,layers,missing,blocked};
   });
+  // 以题目为起点，只计直接标签和严格前置。跨科标签按目标科目归集。
+  if (args.includes('--assessment')) {
+    const byId = new Map(reports.map(r=>[r.id,r]));
+    const index = new Map();
+    for (const report of reports) {
+      report.questions = [];
+      report.direct = new Set();
+      report.support = new Set();
+      index.set(report.id,new Map(report.layers.flat().map(c=>[c.id,c])));
+    }
+    for (const bank of read('manifest').banks) {
+      for (const q of read('banks/'+bank).questions) {
+        if (!q.tags?.length || !q.src || !q.school) throw Error(bank+'/'+q.id+' 缺考点或来源');
+        const groups = new Map();
+        for (const key of q.tags) {
+          const [target,card] = key.includes(':') ? key.split(':') : [bank,key];
+          if (!ids.includes(target)) throw Error(q.id+' 未知科目 '+target);
+          if (!byId.has(target)) continue;
+          if (!groups.has(target)) groups.set(target,new Set());
+          groups.get(target).add(card);
+        }
+        for (const [target,direct] of groups) {
+          const r=byId.get(target), graph=index.get(target);
+          const closure=new Set(direct), roots=[];
+          for (const key of closure) {
+            const node=graph.get(key);
+            if (!node) throw Error(q.id+' 无法回溯 '+target+':'+key);
+            if (!node.needs.length) roots.push(key);
+            for (const pre of node.needs) closure.add(pre);
+            r.support.add(key);
+          }
+          for (const key of direct) r.direct.add(key);
+          r.questions.push({bank,id:q.id,direct:[...direct],roots});
+        }
+      }
+    }
+    for (const r of reports) {
+      const chapters=new Map();
+      for (const row of r.layers.flat()) {
+        if (!chapters.has(row.chapter)) chapters.set(row.chapter,{chapter:row.chapter,direct:0,indirect:0,unmapped:[]});
+        const group=chapters.get(row.chapter);
+        if (r.direct.has(row.id)) group.direct++;
+        else if (r.support.has(row.id)) group.indirect++;
+        else group.unmapped.push(row.id);
+      }
+      r.chapters=[...chapters.values()];
+      r.indirect=r.support.size-r.direct.size;
+      r.direct=r.direct.size;
+      delete r.support;
+      if (!asJson) console.log(r.id,'关联题',r.questions.length,'直接考点',r.direct,'仅作前置',r.indirect,
+        '未挂题',r.count-r.direct-r.indirect,'无直接考点章',r.chapters.filter(c=>!c.direct).length);
+    }
+  }
   if (asJson) console.log(JSON.stringify(reports,null,2));
-  else for (const {id,count,layers,missing,blocked,recitation} of reports) {
+  else if (!args.includes('--assessment')) for (const {id,count,layers,missing,blocked,recitation} of reports) {
     console.log(id, count, recitation?'背诵，按篇章核对':'各层候审数 '+layers.map(l=>l.length).join('/'),
       '失效前置',missing.length,'被阻塞',blocked.length);
     if (!args.includes('--all')) {

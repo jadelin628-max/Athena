@@ -4,6 +4,18 @@
 
 运行 npm run audit:courses -- --html 生成可离线检索的 backup/course-matrix.html，内含当前卡名和关联。运行 npm run audit:courses 可查看各章活动卡、关联覆盖、具有严格前置和可辨析对象的卡数。运行 node tools/audit-courses.mjs --json 可取得逐卡标题、关系、来源章节和待补项。维护时先更新对应科目 JSON，再同步本表锚点。词汇等独立内容不强制配对。
 
+## 金融综合应用的跨科核对
+
+本表只记录课程间的推导衔接。不同科目保持独立学习状态，跨科阅读不构成调度门槛。
+
+| 主线 | 从基础到应用 | 独立核对与边界 |
+|---|---|---|
+| 数理 | 数三 lagrams、laproj → 统计 stquad、stinterval、reg05 | [山东大学 2017 统计学](https://www.yz.sdu.edu.cn/__local/D/51/B8/00F899FF87F84217D3428385332_EAFB8B16_6D7BC.pdf) 三（1）至（3）。方差比与均值差的假设不同。 |
+| 计量 | 数三 laproj → 计量 mtproj、metricsb4x01、mtdepth2、mtasset | [MIT 广义矩讲义](https://ocw.mit.edu/courses/14-384-time-series-analysis-fall-2013/50b9c41b28a2447a4442069b4b976537_MIT14_384F13_lec6.pdf)。残差化能消掉线性控制项，不能据此证明工具有效。 |
+| 资产定价 | 统计 stquad、nc26 → 投资 invb5x03、ivconsume、ivpricegap → 计量 mtasset | [MIT 状态定价](https://live.ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/5400591d3f74831b80abc10a288282f6_MIT15_450F10_rec01.pdf)。分别核对可复制性、最优持仓条件和可检验矩限制。 |
+| 公司金融 | 投资 ivdepth1 → 公司金融 cfoption。现金流分配经 cs01、cs02 到 cftaxcase | [南京理工大学 2023 金融学综合](https://gs.njust.edu.cn/_upload/article/files/e3/86/bd4e5ac34400905a1d9324e71695/844a04de-c0da-44f7-acf6-bb7b7de87074.pdf) 四（3）与[纽约大学资本结构讲义](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfovhds/cfpacket2spr21.pdf)。分开当期分配和均衡估值。 |
+| 宏观与货币 | 宏观 macfiscal、macrob3x02 → 货币 monb7x05、mopolmix | 南京理工大学经济学原理 [2021 卷](https://gs.njust.edu.cn/_upload/article/files/5f/c5/7548303f436597689a6e7ed77163/34e07458-063c-4b6c-a45d-8c6338cd3115.pdf) 二（8）、[2023 卷](https://gs.njust.edu.cn/_upload/article/files/e3/86/bd4e5ac34400905a1d9324e71695/dfae8558-2705-4dbb-96e1-2b1108d72753.pdf) 二（2）及 [MIT 联立均衡讲义](https://ocw.mit.edu/courses/15-012-applied-macro-and-international-economics-spring-2011/34a6d1f233ff0174f9796a0c17f08390_MIT15_012S11_lec03.pdf)。区分利率固定、货币量固定与政策组合。 |
+
 ## 行测 · xingce
 
 [国考公共科目大纲](https://jy.slu.edu.cn/2026/1014/c557a58735/page.htm)按六部分划分，通用题型另参照[《行测》上下册](https://detail.youzan.com/show/goods?alias=1yhioltnz4l0sze&from_source=gbox_seo)。省考以当地当期大纲为准。政治、法律与经济专题参照[政府工作报告](https://www.miit.gov.cn/xwfb/szyw/art/2025/art_80750bd0f4e54e31b3ceb8d3db3a7672.html)、[立法法第104条](https://www.spp.gov.cn/spp/fl/202303/t20230314_608394.shtml)、[行政处罚法第20、21、37条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html)、[国家统计局价格口径](https://www.stats.gov.cn/zs/tjws/tjzb/202301/t20230101_1903788.html)。
@@ -67,9 +79,9 @@
 |---|---|---|---|
 | tv | 第 7–8 章·时间价值 | cfbase1 cfbase2 cfbase3 cfbase4 tv02 tv03 tv04 cfx037 corpb3x01 corpb3x09 | 非整期折现 |
 | sec | 第 10–11 章·债券与股票 | cfbase11 sec01 sec04 cfx038 cfx045 cf5a cf5b corpb3x02 corpb3x10 | 信用期权联合估值 |
-| cb | 第 16、18 章·项目评价与预测 | cftiming cb01 cfx029 cfx030 cfx031 cfx032 cfx039 cfx046 corpv709 corpb3x11 | 多期放弃权 |
+| cb | 第 16、18 章·项目评价与预测 | cfoption cftiming cb01 cfx029 cfx030 cfx031 cfx032 cfx039 cfx046 corpv709 corpb3x11 | 多期放弃权 |
 | rr | 第 15 章·风险和收益 | cfbase6 cfbase7 rr02 rr05 cfx040 corpb3x12 | 同业风险调整 |
-| cs | 第 17 章·融资结构 | cfdebt1 cfdur1 cfdistress cfbase8 cfbase9 cs05 ap01 cfx036 cfx041 corpb3x05 corpb3x13 | 破产清偿顺序 |
+| cs | 第 17 章·融资结构 | cftaxcase cfdebt1 cfdur1 cfdistress cfbase8 cfbase9 cs05 ap01 cfx036 cfx041 corpb3x05 corpb3x13 | 破产清偿顺序 |
 | div | 股权估值延伸·股利与回购 | cfplan2 cfbase12 div01 div03 cfx042 corpb3x06 corpb3x14 | 多次配股衔接 |
 | wc | 第 19 章·营运资本 | cfplan1 cfbase5 wc01 cfx033 cfx034 cfx035 cfx043 corpv712 corpb3x15 | 循环授信费用 |
 | ma | 治理与并购估值延伸 | cfbase10 ma01 ma03 cfx024 cfx044 corpb3x08 | 或有对价 |
@@ -88,7 +100,7 @@
 |---|---|---|---|
 | mk | 第 1–4 章·市场与工具 | ivbase1 ivbase9 mk06 ivx034 ivx035 ivx042 invb3x01 invb3x08 | 指数换样冲击 |
 | pt | 第 5–7、25 章·组合与分散 | ivcal1 ivbase2 ivbase3 ivbase4 ivbase10 pt01 pt02 pt08 ivx043 ivx050 invb3x02 invb3x09 | 动态汇率套保 |
-| cm | 第 8–10、13、17 章·定价与实证 | ivfactor ivneutral ivbase7 ivdepth1 ivdepth2 invb5x01 invb5x03 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
+| cm | 第 8–10、13、17 章·定价与实证 | ivconsume ivpricegap ivfactor ivneutral ivbase7 ivdepth1 ivdepth2 invb5x01 invb5x03 cm01 cm02 ivx015 ivx044 invb3x03 invb3x10 | 因子轮动 |
 | em | 第 11–12、18 章·效率与估值 | em01 em03 ivx017 ivx045 invb3x04 | 事件窗稳健性 |
 | fi | 第 14–16 章·固定收益 | ivbase5 fi02 fi04 ivx033 ivx046 ivx049 invb3x05 invb3x11 | 非平行曲线变动 |
 | dr | 第 20–23 章·期权和期货 | ivdiv1 ivbase6 ivdepth3 ivdepth4 ivdepth5 ivdepth6 dr04 ivx039 ivx040 ivx041 ivx047 invb3x06 invb3x12 | 障碍期权损益 |
@@ -107,9 +119,9 @@
 | 章节 | 能力单元 | 卡片锚点 | 后续深化 |
 |---|---|---|---|
 | unit1 | 因果问题与识别 | mtbase1 mtbase2 metrics01 metrics02 metrics03 metrics04 metricsb3x01 | 敏感性界限 |
-| unit2 | 回归与误差结构 | mtblue mtasym mttest mtmin mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
+| unit2 | 回归与误差结构 | mtproj mtblue mtasym mttest mtmin mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
 | unit3 | 面板与政策评估 | mtbase7 metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
-| unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 mtdepth1 mtdepth2 mtdepth3 | 弱识别下的多工具推断 |
+| unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 mtdepth1 mtasset mtdepth2 mtdepth3 | 弱识别下的多工具推断 |
 | unit5 | 断点与局部比较 | mtbase9 metrics17 metrics18 metrics19 metrics20 metricsb3x05 | 离散门槛偏误界 |
 | unit6 | 稳健性与推广 | metrics21 metrics22 metrics23 metrics24 metricsv812 | 结构估计 |
 
@@ -179,7 +191,7 @@
 | rate | 第15章·利率 | moyield mobase4 ra06 monb3x02 | 通胀互换基差 |
 | bank | 第14章·银行与货币创造 | modeposit mobase2 mobase3 ba02 monb3x03 | 日内头寸压力 |
 | cb | 第15章·中央银行与货币政策 | mofx2 cb03 monb3x04 | 利率走廊分层 |
-| islm | 第12章·IS-LM 与总需求 | mobase6 mobase7 is02 monb3x05 | 非线性挤出 |
+| islm | 第12章·IS-LM 与总需求 | mobase6 mobase7 mopolmix is02 monb3x05 | 非线性挤出 |
 | infl | 第9章·通货膨胀 | mobase5 in02 monb3x06 | 工资指数化 |
 | fx | 第16章·汇率与国际金融 | mofx1 mobase9 fx01 monb3x07 | 多币种敞口 |
 | reg | 巴塞尔流动性标准·金融监管与危机 | mopillar mobase8 modepth1 re02 monb3x08 | 压力下存款迁移 |
@@ -195,7 +207,7 @@
 | 章节 | 教材或专题 | 核查卡 | 待深化 |
 |---|---|---|---|
 | unit1 | 第6章·国民账户与价格 | macrof01 macrof02 macro01 macrof03 macro02 macrob3x01 | 链式指数 |
-| unit2 | 第12章·消费、投资与总需求 | maclife macro06 macrof09 macro07 macrof36 macrof38 macrob3x02 | 多期消费中的异质边际消费倾向 |
+| unit2 | 第12章·消费、投资与总需求 | macfiscal maclife macro06 macrof09 macro07 macrof36 macrof38 macrob3x02 | 多期消费中的异质边际消费倾向 |
 | unit3 | 第15章·货币、信用与总供求 | macrof33 macrof34 macrof35 macrof37 macro12 macrob3x03 | 非常规政策退出 |
 | unit4 | 第8至9章·劳动市场与通胀 | macrof16 macro16 macro17 macro18 macrob3x04 | 失业流量核算 |
 | unit5 | 第7章·长期增长与生产率 | macfactor macreturn macrof19 macro21 macro22 macrof39 macrof40 macrob3x05 | 增长路径分解 |
@@ -239,9 +251,9 @@
 | prob_basic | 第3章·随机事件与概率 | stmove stbase2 pb07 statsb3x02 | 多信号依赖 |
 | dist | 第4至6章·随机变量及分布 | rv01 statsb3x03 | 混合分布 |
 | multidim | 联合分布·多维随机变量 | mv01 statsb3x04 | 尾部依赖 |
-| numchar | 期望与方差·数字特征 | stbase3 nc01 statsb3x05 | 重尾矩条件 |
+| numchar | 期望与方差·数字特征 | stquad stbase3 nc01 statsb3x05 | 重尾矩条件 |
 | limit | 第7章·大数定律与中心极限定理 | stbase7 ll01 statsb3x06 | 非同分布极限 |
-| sampling | 第7章·抽样分布 | stbase4 sm02 statsb3x07 | 有限总体校正 |
+| sampling | 第7章·抽样分布 | stinterval stbase4 sm02 statsb3x07 | 有限总体校正 |
 | estimation | 第8章·参数估计 | stbase5 est07 statsb3x08 | 轮廓似然 |
 | testing | 第9至11章·假设检验 | stbase6 test01 statsb3x09 | 序贯检验 |
 | regress | 第12至13章·方差分析与回归 | reg02 statsb3x10 | 异方差检验 |

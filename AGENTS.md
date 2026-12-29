@@ -16,7 +16,7 @@
 | 任务 | 入口 |
 |---|---|
 | 提问、建构、调度、知识关联 | [提问](docs/QUESTION.md) · [队列](docs/QUEUES.md) · [关系](docs/RELATIONS.md) |
-| 写卡与课程 | [卡片](docs/CARD-STANDARD.md) · [来源与范围](docs/CONTENT-PLAN.md) · [教材矩阵](docs/COURSE-MATRIX.md) · [验收](docs/ASSESSMENT.md) |
+| 写卡与课程 | [卡片](docs/CARD-STANDARD.md) · [来源与范围](docs/CONTENT-PLAN.md) · [教材矩阵](docs/COURSE-MATRIX.md) · [体系化学科六项验收](docs/ASSESSMENT.md) |
 | 数据、同步、架构 | [结构](docs/DATA_SCHEMA.md) · [架构](docs/ARCHITECTURE.md) |
 | 错题、统计、外观、行动 | [功能](docs/MODULES.md) · [行动](docs/ACT.md) |
 | 用户说明、版本与检查 | [使用](README.md) · [构建](docs/BUILD.md) · [更新](CHANGELOG.md) |

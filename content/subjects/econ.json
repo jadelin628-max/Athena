@@ -2509,7 +2509,7 @@
       "cat": "demand",
       "title": "从量税的税负分担",
       "front": "从量税下消费者与生产者各承担多少？",
-      "back": "设需求弹性 $\\varepsilon_d<0$、供给弹性 $\\varepsilon_s>0$，从量税 $t$：\n$$t_c=\\frac{\\varepsilon_s}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_p=\\frac{|\\varepsilon_d|}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_c+t_p=t.$$\n消费者支付的价格上升 $t_c$，生产者得到的价格下降 $t_p$。\n设买价 $P_b$、卖价 $P_s=P_b-t$。对 $D(P_b)=S(P_s)$ 微分，得 $D^\\prime dP_b=S^\\prime(dP_b-dt)$。因此 $dP_b/dt=S^\\prime/(S^\\prime-D^\\prime)$，卖方负担份额为其余部分。弹性公式在同一无税价格附近适用，非线性大幅加税需要重新求交点。"
+      "back": "设需求弹性 $\\varepsilon_d<0$、供给弹性 $\\varepsilon_s>0$，从量税 $t$：\n$$t_c=\\frac{\\varepsilon_s}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_p=\\frac{|\\varepsilon_d|}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_c+t_p=t.$$\n消费者支付的价格上升 $t_c$，生产者得到的价格下降 $t_p$。\n设买价 $P_b$、卖价 $P_s=P_b-t$。对 $D(P_b)=S(P_s)$ 微分，得 $D^\\prime dP_b=S^\\prime(dP_b-dt)$。因此 $dP_b/dt=S^\\prime/(S^\\prime-D^\\prime)$，卖方负担份额为其余部分。弹性公式在同一无税价格附近适用，非线性大幅加税需要重新求交点。\n在线性需求和供给下，税楔使成交量减少。若无外部性且税收按转移计，净损失是税额乘减少数量的一半。原成交量乘税率既不是税收收入，也不是净损失。"
     },
     {
       "id": "we17",

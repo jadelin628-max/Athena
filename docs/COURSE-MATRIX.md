@@ -69,6 +69,8 @@
 
 ## 公司金融 · corp
 
+投资学与公司金融共用[原卷及公开数据复算](FINANCE-LAB.md)，区分市场数据、课程练习与校方考试。
+
 资本预算与资本结构交叉考核参考纽约大学 Stern [测验二](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr23.pdf)与[测验三](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr23.pdf)。
 
 主要参照 [OpenStax Principles of Finance](https://assets.openstax.org/oscms-prodcms/media/documents/PrinciplesofFinance-WEB.pdf) 和 [Damodaran 估值讲义](https://pages.stern.nyu.edu/adamodar/pdfiles/eqnotes/dcfall2pg.pdf)。资本预算、融资与现金管理详见 [16.4](https://openstax.org/books/principles-finance/pages/16-4-alternative-methods)、[18.3](https://openstax.org/books/principles-finance/pages/18-3-pro-forma-financials)、[第 19 章](https://openstax.org/books/principles-finance/pages/19-summary)。

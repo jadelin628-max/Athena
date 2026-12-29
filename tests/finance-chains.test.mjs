@@ -336,3 +336,82 @@ test('从量税与先动权按原始参数重算，间接法核对筹资利息�
   assert.doesNotMatch(cf,/− 财务费用/);
   assert.match(cf,/筹资现金流.*应加回/);
 });
+
+// 原卷题号独立登记，避免用新题自身的元数据做唯一依据。
+test('金融综合新增原卷逐题定位，区分校方题目与自写解析',()=>{
+  const q=new Map();
+  for(const sid of ['corp','inv','mon']){
+    const deck=load('subjects',sid);
+    const live=new Set(deck.DATA.filter(c=>!c.archived).map(c=>c.id));
+    for(const x of load('banks',sid).questions){
+      const serial=Number(x.id.split('-').at(-1));
+      if(!(serial>=2747 && serial<=2781)) continue;
+      assert.ok(!q.has(serial));
+      assert.ok(x.tags.length>0 && x.tags.every(t=>live.has(t)),x.id);
+      assert.match(x.src.note,/非校方参考答案/);
+      q.set(serial,x);
+    }
+  }
+  let n=2747;
+  for(const [file,year,numbers] of [
+    ['CFQuiz1Spr25',2025,'1a 1b 1c 1d 2 3 4'],
+    ['CFQuiz2Spr25',2025,'1 2 3 4'],
+    ['8e8e2ed0-d4f1-41e8-acab-b2fe3721e42d',2021,'二(8) 二(9) 二(11) 二(12) 二(13) 五(3)'],
+    ['0f611228-bb60-4922-9883-5e8ab4bfe57a',2019,'三(1) 四(2)'],
+    ['110d29fb-b6eb-447a-8079-0c2e544567df',2021,'三(1) 三(2)'],
+    ['e22f076f-e461-479f-8252-d200de4ac775',2022,'三(1) 四(2)'],
+    ['f2838e86-18d5-4f9e-8ed2-8e88fb4c0193',2016,'六(1) 四(2) 三(3) 三(4) 二(10) 二(2) 二(6)'],
+    ['908d21dd-bb64-4573-8b38-9ffffb2a137a',2018,'三(2) 二(16) 二(9) 二(14) 二(17)']
+  ]) for(const no of numbers.split(' ')){
+    const item=q.get(n++);
+    assert.ok(item.src.file.endsWith('/'+file+'.pdf'),item.id);
+    assert.equal(item.year,year);
+    assert.equal(item.no,no);
+    assert.equal(item.src.no,no);
+  }
+  assert.equal(q.size,35);
+  const has=(id,z,k)=>assert.ok(q.get(id).answer.includes(z.toFixed(k)),String(id));
+  const premium=4+(750*4*1.25+250*6*1.4)/1000;
+  has(2751,11-4+.8*premium,2);
+  has(2752,(900*.6+150*1.2)/1500*(1+.75*500/1000),2);
+  has(2753,(300*1.2+1200*.6)/1500*(1+.75*1000/500),2);
+  has(2754,(4.5+1.2*(1+.75*.2)*5+.2*7*.75)/1.2,3);
+  has(2755,(5100-3600)*.75+.25*5000/5,0);
+  const annuity=(r,t)=>Array.from({length:t},(_,k)=>(1+r)**(-k-1)).reduce((a,b)=>a+b);
+  has(2756,(120-120/1.09**3)/(.6*annuity(.09,5)),3);
+  has(2757,(500+9000/3-2000)*annuity(.12,3)-3000,2);
+  has(2770,20*.5+6*.4,1);
+  has(2770,500*.07/2,1);
+});
+
+test('现金流、免疫、宏观与银行传导链保留推导依赖',()=>{
+  for(const [sid,pairs] of [
+    ['inv','ivx033:ivx032 invb7x04:invv706 ivx049:invb7x01 invb5x04:invb5x03 ivx008:pt06'],
+    ['corp','corpb5x03:corpb3x08 corpb6x03:corpb2x02 fe01:corpb6x01 corp6x:corpb3x01 cfx043:cfx033'],
+    ['macro','macrob7x03:macro12 macrob7x08:macro18 macro35:macro34'],
+    ['mon','monb01:bn03 bn03:mobase2 monb3x04:ce03']
+  ]){
+    const s=load('subjects',sid);
+    for(const pair of pairs.split(' ')){
+      const [node,need]=pair.split(':');
+      assert.ok(s.REL[node].some(x=>x.tag==='前置'&&x.to===need),pair);
+    }
+  }
+});
+
+test('养老金平移与扭转压力、两种权益估值及周转口径独立核算',()=>{
+  const pv=[10.60,11.24,11.91,12.62].map((x,i)=>x/1.06**(i+1));
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const L=sum(pv);
+  const long=sum(pv.map((x,i)=>x*i))/9;
+  const net=(short,end)=>(L-long)*1.06/(1.06+short)+long*(1.06/(1.06+end))**10-
+    sum(pv.map((x,i)=>x*(1.06/(1.06+short))**(i+1)));
+  assert.ok(Math.abs(net(0,0))<1e-10);
+  assert.ok(Math.abs(net(.001,.001))<.0002);
+  assert.ok(Math.abs(net(-.001,.001)+.125593)<1e-6);
+  const ri=100+sum([0,1,2].map(i=>5*1.105**i/1.1**(i+1)));
+  const div=sum([0,1,2].map(i=>4.5*1.105**i/1.1**(i+1)))+100*(1.105/1.1)**3;
+  assert.ok(Math.abs(ri-div)<1e-10);
+  const days=182*((33410+29508)/391035+(7286+6331-68960-62611)/210352);
+  assert.equal(days.toFixed(3),'-72.772');
+});

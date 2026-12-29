@@ -1978,6 +1978,10 @@
    "kind": "fill",
    "anchor": "\\hat{\\theta}=\\frac{S}{k}",
    "src": "W3-k 亲读录入（2026年考研数学三真题及答案解析.pdf，题面 p1–p3、解析 p4–p15）；锚点取解答结论，独立重推核对"
-  }
+  },
+  "m3-2010-2601": {"kind": "fill", "anchor": "迹为1", "src": "MIT OCW 18.06 Spring 2010 Quiz 2 #1，按投影、行列式及谱分解独立手工核对"},
+  "m3-2010-2602": {"kind": "fill", "anchor": "QQᵀb", "src": "MIT OCW 18.06 Spring 2010 Quiz 2 #2，按投影、行列式及谱分解独立手工核对"},
+  "m3-2010-2603": {"kind": "fill", "anchor": "四阶得2/3", "src": "MIT OCW 18.06 Spring 2010 Quiz 2 #3，按投影、行列式及谱分解独立手工核对"},
+  "m3-2010-2604": {"kind": "fill", "anchor": "70、0、0", "src": "MIT OCW 18.06 Spring 2010 Final #6，按投影、行列式及谱分解独立手工核对"}
  }
 }

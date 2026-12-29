@@ -1195,7 +1195,8 @@
         "pt02",
         "pt03",
         "ivbase3",
-        "ivcal1"
+        "ivcal1",
+        "ivx005"
       ],
       "star": 5,
       "stem": "股票与债券预期收益20%、12%，波动30%、15%，目标24%。先只用股债、允许卖空，再允许按8%借款。比较最低波动。原题未列协方差，数值部分采用课程解答中的0.0045。",
@@ -1786,6 +1787,111 @@
         "no": "三(2)",
         "author": "南京理工大学",
         "note": "学校公开硕士入学试卷。题意重述，部分选择题转为简答，计算题保留必要数据。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2001-2629",
+      "year": 2001,
+      "no": "1(a)",
+      "type": "exam5",
+      "tags": [
+        "ivx023",
+        "fi02"
+      ],
+      "star": 4,
+      "stem": "一只十年期美国国债拆出的零息证券到期确定兑付。这是否消除了全部投资风险？",
+      "answer": "持有到期的名义现金流确定，期间若需出售，价格仍随收益率变化，零息券的麦考利久期就是十年。通胀也会改变实际购买力。",
+      "school": "MIT 15.414 Midterm 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/f050fdcb428032bba58e64813e7441f0_midterm2001.pdf",
+        "no": "1(a)",
+        "author": "Jonathan Lewellen",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2001-2630",
+      "year": 2001,
+      "no": "1(b)",
+      "type": "exam6",
+      "tags": [
+        "ivx026",
+        "dr03"
+      ],
+      "star": 4,
+      "stem": "持有1000份执行价20美元的看涨期权，股票现价26.10美元，判断到期可能跌至10至15美元。提前行权是否必然是锁定价值的最好办法？",
+      "answer": "先看是否允许提前行权。每单位立即行权值6.10美元。若可交易的美式期权仍含正时间价值，出售期权比立即行权再卖股保留更多价值。若只行权并持股，仍面临下跌。",
+      "school": "MIT 15.414 Midterm 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/f050fdcb428032bba58e64813e7441f0_midterm2001.pdf",
+        "no": "1(b)",
+        "author": "Jonathan Lewellen",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2001-2631",
+      "year": 2001,
+      "no": "1(d)",
+      "type": "exam5",
+      "tags": [
+        "fi02"
+      ],
+      "star": 4,
+      "stem": "两债券剩余期限一样，麦考利久期是否必相同？",
+      "answer": "不一定。零息债的现金流都在到期日；正常正息债有部分权重落在到期前。在正折现因子下，后者久期严格更短。",
+      "school": "MIT 15.414 Midterm 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/f050fdcb428032bba58e64813e7441f0_midterm2001.pdf",
+        "no": "1(d)",
+        "author": "Jonathan Lewellen",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2001-2632",
+      "year": 2001,
+      "no": "3(a–b)",
+      "type": "exam6",
+      "tags": [
+        "dr02",
+        "ivx041"
+      ],
+      "star": 4,
+      "stem": "航空公司收入150亿美元，总成本140亿，其中油费25亿，年用油1亿桶。其余不变，写出油价为20、30美元时的利润，再以22美元期货套保并描述利润曲线。",
+      "answer": "以亿美元计，非油成本115，未套保利润为35−S，两个情景分别15与5。买入覆盖一亿桶的期货，若完全收敛且忽略盯市融资成本，盈利 S−22，合计恒为13，直线斜率由−1变为0。",
+      "school": "MIT 15.414 Midterm 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/f050fdcb428032bba58e64813e7441f0_midterm2001.pdf",
+        "no": "3(a–b)",
+        "author": "Jonathan Lewellen",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2001-2633",
+      "year": 2001,
+      "no": "3(c–d)",
+      "type": "exam6",
+      "tags": [
+        "ivx041",
+        "dr03",
+        "dr07"
+      ],
+      "star": 4,
+      "stem": "年采购一亿桶油，未套保利润为35减去每桶美元油价，单位亿美元。怎样用期权设成本上限？说明利润曲线、执行价取舍与估价方法。",
+      "answer": "买入同量看涨，设每桶保费终值为 h。利润为35−min(S,K)−h，低于执行价时随油价下降而上升，高于执行价时固定为35−K−h。提高执行价通常降低保费也减少保护。若现货与同到期期货收敛，可对期货建树，按波动率和期限确定上下节点，用使期货期望不变的概率加权两态正部支付，再按无风险利率折现。若有提前行权逐层比较。",
+      "school": "MIT 15.414 Midterm 2001",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-414-financial-management-summer-2003/f050fdcb428032bba58e64813e7441f0_midterm2001.pdf",
+        "no": "3(c–d)",
+        "author": "Jonathan Lewellen",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
       }
     }
   ],

@@ -911,7 +911,8 @@
         "nc11",
         "rv13",
         "nc01",
-        "ts02"
+        "ts02",
+        "ss07"
       ],
       "stem": "设 $X\\sim N(0,1)$，求 $E[X^3\\mid X\\ge 0]$．",
       "answer": "结论：$E[X^3\\mid X\\ge0]=\\dfrac{4}{\\sqrt{2\\pi}}=2\\sqrt{\\dfrac{2}{\\pi}}\\approx1.596$．\n由条件期望定义及标准正态对称性 $P(X\\ge0)=\\tfrac12$，\n$$E[X^3\\mid X\\ge0]=\\frac{E\\bigl[X^3\\mathbf{1}_{\\{X\\ge0\\}}\\bigr]}{P(X\\ge0)}=2\\int_0^{\\infty}x^3\\frac{1}{\\sqrt{2\\pi}}e^{-x^2/2}\\,\\mathrm dx .$$\n作换元 $u=x^2/2$（$x^2=2u$，$x\\,\\mathrm dx=\\mathrm du$）：\n$$\\int_0^{\\infty}x^3e^{-x^2/2}\\mathrm dx=\\int_0^{\\infty}2u\\,e^{-u}\\mathrm du=2\\Gamma(2)=2 .$$\n故 $E[X^3\\mid X\\ge0]=2\\cdot\\dfrac{1}{\\sqrt{2\\pi}}\\cdot2=\\dfrac{4}{\\sqrt{2\\pi}}$．\n校验：$\\Gamma(2)=1!=1$，故 $\\int_0^\\infty u e^{-u}\\mathrm du=1$；又 $E[X^3\\mathbf{1}_{\\{X\\ge0\\}}]=\\dfrac{2}{\\sqrt{2\\pi}}=\\sqrt{\\dfrac{2}{\\pi}}$，在 $P(X\\ge0)=0.5$ 下取条件期望即乘 2，得 $2\\sqrt{2/\\pi}=4/\\sqrt{2\\pi}$，与结论一致．",
@@ -2927,7 +2928,9 @@
         "nc11",
         "ss01",
         "mv09",
-        "ts02"
+        "ts02",
+        "nc27-q2",
+        "nc28"
       ],
       "stem": "证明以下命题：\n(1) 设 $X,Y$ 为连续随机变量，证明全期望公式 $E\\bigl[E[X\\mid Y]\\bigr]=E[X]$；\n(2) 证明条件方差分解公式 $\\mathrm{Var}(X)=E\\bigl[\\mathrm{Var}(X\\mid Y)\\bigr]+\\mathrm{Var}\\bigl(E[X\\mid Y]\\bigr)$．",
       "answer": "(1) 设 $(X,Y)$ 有联合密度 $f(x,y)$：\n$$E[X]=\\iint x f(x,y)\\,dxdy=\\int\\Bigl(\\int x\\,\\frac{f(x,y)}{f_Y(y)}dx\\Bigr)f_Y(y)dy=\\int E[X\\mid Y=y]f_Y(y)dy=E\\bigl[E[X\\mid Y]\\bigr].$$\n（离散情形把积分换成求和，证法相同；核心是 $f(x,y)=f_{X\\mid Y}(x\\mid y)f_Y(y)$。）\n(2) 记 $m(Y)=E[X\\mid Y]$，先把 $X-E[X]$ 拆成两项：\n$$X-E[X]=\\underbrace{\\bigl(X-m(Y)\\bigr)}_{a}+\\underbrace{\\bigl(m(Y)-E[X]\\bigr)}_{b},\\qquad E[X]=E[m(Y)] .$$\n(a) 交叉项为零：$E[ab]=E\\Bigl[b\\,E\\bigl[X-m(Y)\\mid Y\\bigr]\\Bigr]=E\\bigl[b\\cdot0\\bigr]=0$（因为 $E[X-m(Y)\\mid Y]=0$）．\n(b) 第一项：$E[a^2]=E\\bigl[E[(X-m(Y))^2\\mid Y]\\bigr]=E\\bigl[\\mathrm{Var}(X\\mid Y)\\bigr]$．\n(c) 第二项：$E[b^2]=E\\bigl[(m(Y)-E[m(Y)])^2\\bigr]=\\mathrm{Var}\\bigl(E[X\\mid Y]\\bigr)$．\n三部分相加即得 $\\mathrm{Var}(X)=E[\\mathrm{Var}(X\\mid Y)]+\\mathrm{Var}(E[X\\mid Y])$．",
@@ -3794,10 +3797,11 @@
         "ts05",
         "ys03",
         "ts12",
-        "est02-q2"
+        "est02-q2",
+        "est36"
       ],
       "stem": "总体 $X\\sim B(1,p)$，$x_1,\\cdots,x_n$ 为简单随机样本，\n（1）（5 分）求 $p^m$ 的一致最小方差无偏估计（$0<m\\le n$）；\n（2）（5 分）求 $P\\left(\\sum_{j=1}^{n-1}x_j>x_n\\right)$ 的一致最小方差无偏估计；\n（3）（5 分）给出一种求 $p$ 的区间估计的方法。",
-      "answer": "记 $T=\\sum_{i=1}^n x_i\\sim B(n,p)$，$T$ 是 $p$ 的充分完备统计量；由 Lehmann–Scheffé 定理，任一可估函数的 UMVUE 都是某个统计量在 $T$ 上的条件期望。\n（1）取\n$$\\widehat{p^m}=\\frac{T(T-1)\\cdots(T-m+1)}{n(n-1)\\cdots(n-m+1)}=\\frac{\\binom Tm}{\\binom nm}.$$\n无偏性：由 $\\binom km\\binom nk=\\binom nm\\binom{n-m}{k-m}$ 与二项式定理，\n$$E\\binom Tm=\\sum_{k=m}^n\\binom km\\binom nk p^k(1-p)^{n-k}=\\binom nm p^m\\sum_{j=0}^{n-m}\\binom{n-m}{j}p^j(1-p)^{n-m-j}=\\binom nm p^m,$$\n故 $E\\widehat{p^m}=p^m$。\n（2）令 $\\psi=I\\left\\{\\sum_{j=1}^{n-1}x_j>x_n\\right\\}$，则 $P\\left(\\sum_{j=1}^{n-1}x_j>x_n\\right)=E\\psi$，其 UMVUE 为 $E[\\psi\\mid T]$。给定 $T=t$，$n$ 个位置中哪 $t$ 个取 $1$ 等可能，故 $P\\{x_n=1\\mid T=t\\}=\\frac tn$。条件 $\\sum_{j<n}x_j>x_n$ 等价于 $x_n<\\frac t2$，而 $x_n\\in\\{0,1\\}$：\n• $t=0$：$0>0$ 不成立，$V(0)=0$；\n• $t=1$：需 $x_n=0$，$V(1)=1-\\frac1n=\\frac{n-1}{n}$；\n• $t=2$：需 $x_n<1$ 即 $x_n=0$，$V(2)=1-\\frac2n=\\frac{n-2}{n}$；\n• $t\\ge3$：$x_n\\in\\{0,1\\}$ 都满足 $x_n<\\frac t2$，$V(t)=1$。\n故\n$$V(T)=\\begin{cases}0,&T=0,\\\\ \\dfrac{n-1}{n},&T=1,\\\\ \\dfrac{n-2}{n},&T=2,\\\\ 1,&T\\ge3.\\end{cases}$$\n（3）$p$ 的区间估计（大样本正态近似）：$\\bar x$ 是 $p$ 的相合估计，由中心极限定理与 Slutsky 定理\n$$\\frac{\\sqrt n(\\bar x-p)}{\\sqrt{\\bar x(1-\\bar x)}}\\xrightarrow{\\ d\\ }N(0,1),$$\n故水平 $1-\\alpha$ 的近似置信区间为\n$$\\left[\\bar x-u_{1-\\alpha/2}\\sqrt{\\frac{\\bar x(1-\\bar x)}{n}},\\ \\bar x+u_{1-\\alpha/2}\\sqrt{\\frac{\\bar x(1-\\bar x)}{n}}\\right].$$\n也可用 Clopper–Pearson（Beta）精确区间：记观测值 $T=t$，则\n$$\\left[\\mathrm{Beta}_{\\alpha/2}(t,\\,n-t+1),\\ \\mathrm{Beta}_{1-\\alpha/2}(t+1,\\,n-t)\\right].$$",
+      "answer": "记 $T=\\sum_{i=1}^n x_i\\sim B(n,p)$，$T$ 是 $p$ 的充分完备统计量；由 Lehmann–Scheffé 定理，任一可估函数的 UMVUE 都是某个统计量在 $T$ 上的条件期望。\n（1）取\n$$\\widehat{p^m}=\\frac{T(T-1)\\cdots(T-m+1)}{n(n-1)\\cdots(n-m+1)}=\\frac{\\binom Tm}{\\binom nm}.$$\n无偏性：由 $\\binom km\\binom nk=\\binom nm\\binom{n-m}{k-m}$ 与二项式定理，\n$$E\\binom Tm=\\sum_{k=m}^n\\binom km\\binom nk p^k(1-p)^{n-k}=\\binom nm p^m\\sum_{j=0}^{n-m}\\binom{n-m}{j}p^j(1-p)^{n-m-j}=\\binom nm p^m,$$\n故 $E\\widehat{p^m}=p^m$。\n（2）令 $\\psi=I\\left\\{\\sum_{j=1}^{n-1}x_j>x_n\\right\\}$，则 $P\\left(\\sum_{j=1}^{n-1}x_j>x_n\\right)=E\\psi$，其 UMVUE 为 $E[\\psi\\mid T]$。给定 $T=t$，$n$ 个位置中哪 $t$ 个取 $1$ 等可能，故 $P\\{x_n=1\\mid T=t\\}=\\frac tn$。条件 $\\sum_{j<n}x_j>x_n$ 等价于 $x_n<\\frac t2$，而 $x_n\\in\\{0,1\\}$：\n• $t=0$：$0>0$ 不成立，$V(0)=0$；\n• $t=1$：需 $x_n=0$，$V(1)=1-\\frac1n=\\frac{n-1}{n}$；\n• $t=2$：需 $x_n<1$ 即 $x_n=0$，$V(2)=1-\\frac2n=\\frac{n-2}{n}$；\n• $t\\ge3$：$x_n\\in\\{0,1\\}$ 都满足 $x_n<\\frac t2$，$V(t)=1$。\n故\n$$V(T)=\\begin{cases}0,&T=0,\\\\ \\dfrac{n-1}{n},&T=1,\\\\ \\dfrac{n-2}{n},&T=2,\\\\ 1,&T\\ge3.\\end{cases}$$\n（3）$p$ 的区间估计（大样本正态近似）：$\\bar x$ 是 $p$ 的相合估计，由中心极限定理与 Slutsky 定理\n$$\\frac{\\sqrt n(\\bar x-p)}{\\sqrt{\\bar x(1-\\bar x)}}\\xrightarrow{\\ d\\ }N(0,1),$$\n故水平 $1-\\alpha$ 的近似置信区间为\n$$\\left[\\bar x-u_{1-\\alpha/2}\\sqrt{\\frac{\\bar x(1-\\bar x)}{n}},\\ \\bar x+u_{1-\\alpha/2}\\sqrt{\\frac{\\bar x(1-\\bar x)}{n}}\\right].$$\n也可用 Clopper–Pearson（Beta）精确区间：记观测值 $T=t$，则\n$$\\left[\\mathrm{Beta}_{\\alpha/2}(t,\\,n-t+1),\\ \\mathrm{Beta}_{1-\\alpha/2}(t+1,\\,n-t)\\right].$$ 注意精确区间的边界，零次成功时下端直接取零，全部成功时上端直接取一。",
       "traps": "（1）把 $p^m$ 的 UMVUE 写成 $\\bar x^m$（有偏）或写 $\\binom Tm$ 却忘了除 $\\binom nm$；可令 $m=1$ 退化为 $\\bar x$ 作校验。（2）最容易错在 $T\\ge3$：$x_n$ 只取 $0/1$，$t\\ge3$ 时 $x_n<\\frac t2$ 恒成立，故 $V=1$；$T=2$ 时 $V=\\frac{n-2}{n}$ 而不是 $\\frac{n-1}{n}$；忘记 $V$ 必须是 $T$ 的函数（UMVUE 要求基于充分统计量）。（3）根号下仍用 $p$ 而不换成 $\\bar x$（$p$ 未知，要用相合估计替代并引用 Slutsky 定理）；区间中心写成 $\\frac tn$ 之外的量。",
       "hint": "（1）$E\\binom Tm=\\binom nm p^m$ 直接凑；（2）UMVUE＝示性函数对充分统计量 $T$ 的条件期望，按 $T=0,1,2,\\ge3$ 分段算；（3）$\\bar x$ 代入根号＋Slutsky，或用 Beta 精确区间。",
       "src": {
@@ -4676,7 +4680,8 @@
         "reg01",
         "est11",
         "ts06",
-        "ys05"
+        "ys05",
+        "statsb6x02"
       ],
       "stem": "（10 分）已知 $y_{ij}=\\mu+a_i+\\varepsilon_{ij}$，其中 $i=1,\\cdots,r$，$j=1,\\cdots,s$，$\\sum_{i=1}^{r}a_i=0$，残差 $\\varepsilon_{ij}$ 独立同服从 $N\\left(0,\\sigma^{2}\\right)$，令\n$$\\bar y_{i\\cdot}=\\frac1s\\sum_{j=1}^{s}y_{ij},\\quad i=1,\\cdots,r,\\qquad \\bar y=\\frac1r\\sum_{i=1}^{r}\\bar y_{i\\cdot},$$\n(1) 试证明：\n$$\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y\\right)^{2}=\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)^{2}+r\\sum_{i=1}^{r}\\left(\\bar y_{i\\cdot}-\\bar y\\right)^{2};$$\n(2) 证明 $\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)^{2}$ 与 $\\sum_{i=1}^{r}\\left(\\bar y_{i\\cdot}-\\bar y\\right)^{2}$ 相互独立。",
       "answer": "**先说明一处勘误。** 题面 (1) 右端组间项的系数印为 $r$，实际应为 $s$：第 $i$ 组有 $s$ 个观测，$\\left(y_{ij}-\\bar y\\right)=\\left(\\bar y_{i\\cdot}-\\bar y\\right)+\\left(y_{ij}-\\bar y_{i\\cdot}\\right)$ 平方后对 $j$ 求和，组间项每个 $i$ 贡献 $s$ 次。即正确的分解是\n$$\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y\\right)^{2}=\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)^{2}+s\\sum_{i=1}^{r}\\left(\\bar y_{i\\cdot}-\\bar y\\right)^{2}.$$\n下面按正确形式证明（$r\\ne s$ 时题面原式的系数 $r$ 不成立；$r=s$ 时两种写法数值相同，命题恰成立）。\n\n**(1) 平方和分解。** 对每个 $i,j$ 作两段分解\n$$y_{ij}-\\bar y=\\left(y_{ij}-\\bar y_{i\\cdot}\\right)+\\left(\\bar y_{i\\cdot}-\\bar y\\right).$$\n平方并对 $j$ 求和（$i$ 固定）：\n$$\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y\\right)^{2}=\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)^{2}+s\\left(\\bar y_{i\\cdot}-\\bar y\\right)^{2}+2\\left(\\bar y_{i\\cdot}-\\bar y\\right)\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right).$$\n交叉项为零，因为\n$$\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)=\\sum_{j=1}^{s}y_{ij}-s\\bar y_{i\\cdot}=0 .$$\n再对 $i$ 求和：\n$$\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y\\right)^{2}=\\sum_{i=1}^{r}\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)^{2}+s\\sum_{i=1}^{r}\\left(\\bar y_{i\\cdot}-\\bar y\\right)^{2}. \\qquad\\blacksquare$$\n（记 $SST=SSE+SSA$：$SST$ 总平方和、$SSE$ 组内（误差）平方和、$SSA$ 组间平方和。）\n\n**(2) 独立性。** 关键在于 $\\varepsilon_{ij}$ 独立同 $N\\left(0,\\sigma^{2}\\right)$，即 $y_{ij}$ 相互独立、$y_{ij}\\sim N\\left(\\mu+a_i,\\sigma^{2}\\right)$。\n\n**第一步：每一组内部的独立。** 固定 $i$，$y_{i1},\\cdots,y_{is}$ 是相互独立的正态样本。对每个 $i$，由正态样本的 Fisher 引理，\n$$Q_i=\\sum_{j=1}^{s}\\left(y_{ij}-\\bar y_{i\\cdot}\\right)^{2}\\ \\ \\text{与}\\ \\ \\bar y_{i\\cdot}\\ \\ \\text{相互独立},\\qquad \\frac{Q_i}{\\sigma^{2}}\\sim\\chi^{2}(s-1).$$\n\n**第二步：跨组独立。** 各 $i$ 涉及的变量集合 $\\{y_{i1},\\cdots,y_{is}\\}$ 两两不相交且总体独立，故\n$$\\left(Q_1,\\bar y_{1\\cdot}\\right),\\ \\left(Q_2,\\bar y_{2\\cdot}\\right),\\ \\cdots,\\ \\left(Q_r,\\bar y_{r\\cdot}\\right)\\ \\ \\text{相互独立}.$$\n\n**第三步：两个平方和分别是互不相交分组的函数。** 记\n$$SSE=\\sum_{i=1}^{r}Q_i=G\\left(Q_1,\\cdots,Q_r\\right),\\qquad SSA=s\\sum_{i=1}^{r}\\left(\\bar y_{i\\cdot}-\\bar y\\right)^{2}=H\\left(\\bar y_{1\\cdot},\\cdots,\\bar y_{r\\cdot}\\right).$$\n即 $SSE$ 只依赖 $\\left(Q_1,\\cdots,Q_r\\right)$，$SSA$ 只依赖 $\\left(\\bar y_{1\\cdot},\\cdots,\\bar y_{r\\cdot}\\right)$（注意 $\\bar y=\\frac1r\\sum_i\\bar y_{i\\cdot}$ 也由这组均值决定）。由随机变量组独立时\"分组函数仍独立\"的引理，\n$$SSE\\ \\ \\text{与}\\ \\ SSA\\ \\ \\text{相互独立}. \\qquad\\blacksquare$$\n\n**附：由此得到 $F$ 检验。** 在 $H_0:a_1=\\cdots=a_r=0$ 下 $y_{ij}$ 独立同 $N\\left(\\mu,\\sigma^{2}\\right)$，由 Cochran 定理与上面的独立性，\n$$F=\\frac{SSA/(r-1)}{SSE/(rs-r)}\\sim F\\left(r-1,\\ rs-r\\right),$$\n这正是单因素方差分析的 $F$ 统计量——本题就是方差分析中\"总平方和分解 + 组内/组间独立\"这一步的理论证明。",
@@ -5243,10 +5248,11 @@
         "pb18-2",
         "ss01",
         "ss01-q2",
-        "ts02"
+        "ts02",
+        "statsb5x03"
       ],
       "stem": "设 $Y=X_1+\\cdots+X_N$，各个 $X_i$ 之间独立同分布，且 $X_i$ 和 $N$ 也独立，$N$ 的取值为非负整数。若 $X_1$ 和 $N$ 的二阶矩存在，试用 $X_1$ 和 $N$ 的期望与方差来表示出 $Y$ 的期望和方差。",
-      "answer": "记 $E(X_1)=\\mu_x$，$\\mathrm{Var}(X_1)=\\sigma_x^{2}$，$E(N)=\\mu_N$，$\\mathrm{Var}(N)=\\sigma_N^{2}$，并约定 $N=0$ 时 $Y=0$。\n\n**期望（重期望公式）。** 给定 $N=k$ 时 $Y=\\sum_{i=1}^{k}X_i$，由 $X_i$ 与 $N$ 独立得\n$$E(Y\\mid N=k)=k\\mu_x\\quad\\Longrightarrow\\quad E(Y\\mid N)=N\\mu_x,$$\n于是\n$$E(Y)=E\\bigl[E(Y\\mid N)\\bigr]=E(N\\mu_x)=\\mu_x\\mu_N .$$\n\n**方差（条件方差公式 / 全方差公式）。** 给定 $N=k$ 时 $X_1,\\cdots,X_k$ 相互独立，$\\mathrm{Var}(Y\\mid N=k)=k\\sigma_x^{2}$，即 $\\mathrm{Var}(Y\\mid N)=N\\sigma_x^{2}$。代入\n$$\\mathrm{Var}(Y)=E\\bigl[\\mathrm{Var}(Y\\mid N)\\bigr]+\\mathrm{Var}\\bigl[E(Y\\mid N)\\bigr]=E(N\\sigma_x^{2})+\\mathrm{Var}(N\\mu_x),$$\n即\n$$\\mathrm{Var}(Y)=\\mu_N\\sigma_x^{2}+\\mu_x^{2}\\sigma_N^{2}.$$\n\n结论：$E(Y)=\\mu_x\\mu_N$，$\\mathrm{Var}(Y)=\\mu_N\\sigma_x^{2}+\\mu_x^{2}\\sigma_N^{2}$。两项来源不同：$\\mu_N\\sigma_x^{2}$ 是「给定项数后各项自身的波动」的平均，$\\mu_x^{2}\\sigma_N^{2}$ 是「项数 $N$ 本身随机」引起的均值波动。",
+      "answer": "记 $E(X_1)=\\mu_x$，$\\mathrm{Var}(X_1)=\\sigma_x^{2}$，$E(N)=\\mu_N$，$\\mathrm{Var}(N)=\\sigma_N^{2}$，并约定 $N=0$ 时 $Y=0$。\n\n**期望（重期望公式）。** 给定 $N=k$ 时 $Y=\\sum_{i=1}^{k}X_i$，由 $X_i$ 与 $N$ 独立得\n$$E(Y\\mid N=k)=k\\mu_x\\quad\\Longrightarrow\\quad E(Y\\mid N)=N\\mu_x,$$\n于是\n$$E(Y)=E\\bigl[E(Y\\mid N)\\bigr]=E(N\\mu_x)=\\mu_x\\mu_N .$$\n\n**方差（条件方差公式 / 全方差公式）。** 给定 $N=k$ 时 $X_1,\\cdots,X_k$ 相互独立，$\\mathrm{Var}(Y\\mid N=k)=k\\sigma_x^{2}$，即 $\\mathrm{Var}(Y\\mid N)=N\\sigma_x^{2}$。代入\n$$\\mathrm{Var}(Y)=E\\bigl[\\mathrm{Var}(Y\\mid N)\\bigr]+\\mathrm{Var}\\bigl[E(Y\\mid N)\\bigr]=E(N\\sigma_x^{2})+\\mathrm{Var}(N\\mu_x),$$\n即\n$$\\mathrm{Var}(Y)=\\mu_N\\sigma_x^{2}+\\mu_x^{2}\\sigma_N^{2}.$$\n\n结论：$E(Y)=\\mu_x\\mu_N$，$\\mathrm{Var}(Y)=\\mu_N\\sigma_x^{2}+\\mu_x^{2}\\sigma_N^{2}$。两项来源不同：$\\mu_N\\sigma_x^{2}$ 是「给定项数后各项自身的波动」的平均，$\\mu_x^{2}\\sigma_N^{2}$ 是「项数 $N$ 本身随机」引起的均值波动。 这里按项数与整个序列独立理解，逐项边缘独立一般不能保证给定项数后各项仍独立。",
       "traps": "方差写成 $\\mu_N\\sigma_x^{2}+\\mu_x\\sigma_N^{2}$（第二项的 $\\mu_x$ 漏平方，量纲都不对）；漏掉条件方差公式的第二项 $\\mathrm{Var}[E(Y\\mid N)]$，只留 $E[\\mathrm{Var}(Y\\mid N)]$；把 $E(Y\\mid N)=N\\mu_x$ 当成「$Y$ 与 $N$ 独立」的推论（实际用的是 $X_i$ 与 $N$ 独立 + 线性性）；用 $E(Y^{2})$ 硬算时在 $E\\bigl[(\\sum_{i=1}^{N}X_i)^{2}\\bigr]$ 里漏掉交叉项或误把 $N^{2}$ 与 $N$ 混同。",
       "hint": "随机个随机变量之和：期望走重期望 $E[E(Y\\mid N)]$，方差走全方差公式 $E[\\mathrm{Var}(Y\\mid N)]+\\mathrm{Var}[E(Y\\mid N)]$。",
       "src": {
@@ -6406,6 +6412,361 @@
         "no": "三(3)",
         "author": "山东大学",
         "note": "学校公开硕士入学试卷。题意重述，部分选择题转为简答，计算题保留必要数据。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2605",
+      "year": 2018,
+      "no": "一(7)",
+      "type": "sampdist",
+      "tags": [
+        "sm07",
+        "sm05"
+      ],
+      "star": 3,
+      "stem": "X 为均值 μ、方差 σ² 的正态变量，Y 为自由度 n 的卡方变量。判断 √n(X−μ)/(σ√Y) 的分布，并核查需要的独立条件。",
+      "answer": "分子标准化得标准正态，分母改写为 √(Y/n)。若 X、Y 独立，即为自由度 n 的 t 分布。原卷没有写出独立性，仅给边缘分布不能唯一确定。反例取 n=1 且 Y 为该标准正态的平方，比值只能取正负一。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(7)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2606",
+      "year": 2018,
+      "no": "一(8)",
+      "type": "sampdist",
+      "tags": [
+        "stbase4",
+        "sm04"
+      ],
+      "star": 3,
+      "stem": "年龄右偏，均值23岁、标准差3岁，随机抽100名。独立抽样近似下，均值的期望和标准误是多少，能否主张精确正态？",
+      "answer": "期望23岁，标准误3/√100=0.3岁。样本均值按中心极限定理近似正态，不能由样本量较大推出精确正态。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(8)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2607",
+      "year": 2018,
+      "no": "一(9)",
+      "type": "estimate",
+      "tags": [
+        "sm03",
+        "stinterval"
+      ],
+      "star": 3,
+      "stem": "正态样本各项与样本均值的离差平方和除以 n，用于估计总体方差时有何偏差？",
+      "answer": "离差约束损失一个方向，分子期望为(n−1)σ²，除以 n 后偏差为−σ²/n。正态性并非这个期望结论的必要条件。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(9)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2608",
+      "year": 2018,
+      "no": "一(11)",
+      "type": "estimate",
+      "tags": [
+        "sy02"
+      ],
+      "star": 3,
+      "stem": "独立抽样500次，观察成功比例0.20。用通常正态近似求95%双侧区间。",
+      "answer": "估计标准误为√(0.2×0.8/500)≈0.01789。半宽约1.96×0.01789=0.0351，区间约为[0.1649,0.2351]。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(11)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2609",
+      "year": 2018,
+      "no": "一(13)",
+      "type": "estimate",
+      "tags": [
+        "sy02"
+      ],
+      "star": 3,
+      "stem": "规划比例33%，置信水平95%。允许误差从10%依次收紧至5%、2%、1%，独立抽样的样本量怎样变化？",
+      "answer": "未取整前所需样本量为1.96²×0.33×0.67除以允许误差的平方。因此四档比例为1∶4∶25∶100，实际向上取整。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(13)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2610",
+      "year": 2018,
+      "no": "一(16)",
+      "type": "testing",
+      "tags": [
+        "test21"
+      ],
+      "star": 3,
+      "stem": "两个独立组各500人，女性给高评价的比例为58%，男性为43%。在1%水平单侧检验女性总体比例是否更高。",
+      "answer": "原假设为女性比例不高于男性。在等号边界合并比例为0.505，标准误为√(0.505×0.495×0.004)。差0.15除以标准误得4.744，超过上侧临界值2.326，拒绝原假设。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(16)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2611",
+      "year": 2018,
+      "no": "一(17)",
+      "type": "corr",
+      "tags": [
+        "nc07",
+        "nc12"
+      ],
+      "star": 3,
+      "stem": "线性相关系数的正负由什么量决定？",
+      "answer": "两变量方差均正且有限时，标准差乘积为正，所以相关系数与协方差同号。对其中一个变量乘负数会反转方向，若标准差为零则系数无定义。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(17)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2612",
+      "year": 2018,
+      "no": "一(18)",
+      "type": "regress",
+      "tags": [
+        "reg06",
+        "reg02"
+      ],
+      "star": 3,
+      "stem": "12期含截距广告回归，回归平方和1602708.6，残差平方和40158.07。求判定系数。",
+      "answer": "总平方和为1642866.67。回归平方和除以总平方和得0.975556，取四位小数为0.9756。该值反映样本拟合，不能证明广告投入引起增长。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(18)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2613",
+      "year": 2018,
+      "no": "一(19)",
+      "type": "regress",
+      "tags": [
+        "reg05-b-q2",
+        "reg05"
+      ],
+      "star": 3,
+      "stem": "以 X 为横轴、Y 为纵轴拟合 Y 对 X 的最小二乘直线。具体最小化哪一种距离的什么函数？",
+      "answer": "同一 X 处实际值与预测值的纵向差的平方和。残差向量在样本空间中与设计矩阵各列正交，不代表散点与直线间按几何最短距离拟合。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(19)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2614",
+      "year": 2018,
+      "no": "一(20)",
+      "type": "regress",
+      "tags": [
+        "reg16"
+      ],
+      "star": 3,
+      "stem": "多元线性模型中，怎样解释某个斜率系数？",
+      "answer": "固定其余解释变量，该变量增加一个单位，结果的条件均值改变相应系数个单位。单次结果还含随机扰动，不能保证每次观测都改变同样多。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(20)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2615",
+      "year": 2018,
+      "no": "一(21)",
+      "type": "regress",
+      "tags": [
+        "reg07"
+      ],
+      "star": 3,
+      "stem": "30个地区的三变量回归，价格、收入、广告系数的双侧 p 值为0.00103、0.00001、0.00049。逐个按5%检验，哪些显著？",
+      "answer": "每个 p 值均小于0.05，三项分别拒绝系数为零。各自的检验以控制其他项为前提，未调整多重比较。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(21)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2616",
+      "year": 2018,
+      "no": "一(23)",
+      "type": "testing",
+      "tags": [
+        "reg03"
+      ],
+      "star": 3,
+      "stem": "单因素四组各五个观测，组间和组内平方和分别为636、742。确定两部分自由度。",
+      "answer": "四组均值相对总均值有一条约束，组间自由度3。每组损失一个自由度，组内为4×4=16，两者合计19。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(23)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2617",
+      "year": 2018,
+      "no": "一(28)",
+      "type": "dist",
+      "tags": [
+        "rv18"
+      ],
+      "star": 3,
+      "stem": "每次射击独立，命中率 p 固定。第四次射击恰好获得第二次命中的概率是多少？",
+      "answer": "前三次恰中一次有三种位置，概率3p(1−p)²，末次还须命中，合计3p²(1−p)²。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "一(28)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2618",
+      "year": 2018,
+      "no": "二(1)",
+      "type": "numchar",
+      "tags": [
+        "de01",
+        "de01-q2"
+      ],
+      "star": 3,
+      "stem": "比较众数、中位数和均值的特点与适用场合。",
+      "answer": "众数对应最高频类别，可用于名义变量，可能多峰。中位数依赖次序，偏态收入资料中不易受极端值拉动。均值利用数值大小，适于可加的数量指标，却对极端值敏感。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "二(1)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2619",
+      "year": 2018,
+      "no": "二(2)",
+      "type": "testing",
+      "tags": [
+        "reg01",
+        "reg03"
+      ],
+      "star": 3,
+      "stem": "单因素方差分析考查什么？经典 F 分布推断有哪些基本前提？",
+      "answer": "考查各组总体均值是否全相同。独立、组内正态、共同方差下，原假设使组间与组内均方估计同一方差，其比值服从 F 分布。拒绝只能推出至少一对均值不同。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "二(2)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2620",
+      "year": 2018,
+      "no": "三(1)",
+      "type": "testing",
+      "tags": [
+        "test08",
+        "sm06",
+        "stinterval"
+      ],
+      "star": 5,
+      "stem": "独立正态样本为68、43、70、65、55、56、60、72。按5%检验方差为64。先取已知均值60做双侧检验，再取均值未知做右侧检验。给定双侧界2.180和17.535，单侧界14.07。",
+      "answer": "已知中心时平方和663，除以64得10.359375，自由度8，落在双侧界内。未知中心时均值61.125，平方和减去8×1.125²得652.875。除以64得10.20117，自由度7，低于14.07。两次均不拒绝，各自使用不同的参考分布和尾部。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "三(1)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2621",
+      "year": 2018,
+      "no": "三(2)",
+      "type": "regress",
+      "tags": [
+        "reg05",
+        "reg09",
+        "reg18"
+      ],
+      "star": 4,
+      "stem": "温度从0到80每隔10测一次，溶解度为14、17.5、21.2、26.1、29.2、33.3、40、48、54.8。描述散点，拟合含截距直线并在关系显著的条件下预测100处数值。",
+      "answer": "散点整体上升，高温段增幅偏大。横坐标均值40，纵坐标和284.1。中心化交叉和14359−40×284.1=2995，中心化平方和20400−9×40²=6000。斜率2995/6000，截距284.1/9−40×2995/6000=11.6。温度0、40、80时的残差分别约为2.4、−2.367、3.267。两端为正、中间为负，提示应检查曲率。预测约61.5167，属于外推，显著不保证区间外仍线性。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "三(2)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "st-2018-2622",
+      "year": 2018,
+      "no": "三(3)",
+      "type": "numchar",
+      "tags": [
+        "rv06",
+        "nc01"
+      ],
+      "star": 4,
+      "stem": "五个工作日中每天发生故障的概率均为0.2。按故障天数为0、1、2、至少3天，周利润分别为10、5、0、−2万元。求期望，并说明依赖的条件。",
+      "answer": "补充各天独立假设，则次数为二项变量。四档概率分别为0.32768、0.4096、0.2048、0.05792，加权期望为5.20896万元。仅有每日边缘概率不足，例如各天完全同步时只可能零天或五天，期望变为7.6万元。",
+      "school": "山东大学 432 统计学 2018",
+      "src": {
+        "file": "https://www.yz.sdu.edu.cn/__local/9/07/F3/3E049A608309AC57B876AB33DD2_2656D7D8_B43063.pdf",
+        "no": "三(3)",
+        "author": "山东大学",
+        "note": "山东大学公开原卷。题意重述，部分选择题改为简答。解析独立推导，非校方参考答案。"
       }
     }
   ]

@@ -1082,7 +1082,8 @@
       "tags": [
         "macro26",
         "macro29",
-        "macro31"
+        "macro31",
+        "macrob7x01"
       ],
       "star": 4,
       "stem": "原卷给定，危机前爱沙尼亚财政平衡但经常账户赤字较大，汇率固定。财政部长以本国相当于产出9%的财政整顿为例，建议欧洲各国照做。如何回应？",
@@ -1104,11 +1105,12 @@
       "tags": [
         "macro27",
         "macro30",
-        "macrob5x01"
+        "macrob5x01",
+        "macrob3x06"
       ],
       "star": 4,
       "stem": "题设中希腊和冰岛债务率都很高、境外债权人较多。以2010年前后的危机为背景，比较两国调整空间，说明何时应讨论主权债务重组。",
-      "answer": "先区分政府与银行负债、债权人居住地与债务币种。欧元区成员不能单独贬值本国货币，冰岛可调整本币但外币净负债可能因贬值恶化。再比较融资期限、银行救助负担、可实现的基本盈余与利息增长差。若短期资金断裂但现值可偿付，可考虑展期和流动性支持。若合理情景下仍无法稳定债务，才进一步权衡重组与金融系统损失。",
+      "answer": "先区分政府与银行负债、债权人居住地与债务币种。欧元区成员不能单独贬值本国货币，冰岛可调整本币但外币净负债可能因贬值恶化。再比较融资期限、银行救助负担、可实现的基本盈余与利息增长差。若短期资金断裂但现值可偿付，可考虑展期和流动性支持。若合理情景下仍无法稳定债务，才进一步权衡重组与金融系统损失。 若无存量调整，以名义利率减名义增速，再除以一加名义增速，乘上期债务率，得到稳定所需的基本盈余率。",
       "school": "MIT 15.015 Exam 2010",
       "src": {
         "file": "https://ocw.mit.edu/courses/15-015-macro-and-international-economics-fall-2011/19d3bcd912b41e5ac850a535cc19171f_MIT15_015F11_examf10.pdf",
@@ -1592,6 +1594,110 @@
         "no": "二(8)",
         "author": "南京理工大学",
         "note": "学校公开硕士入学试卷。题意重述，部分选择题转为简答，计算题保留必要数据。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "macro-2024-2638",
+      "year": 2024,
+      "no": "3(a–b)",
+      "type": "exam3",
+      "tags": [
+        "macrob7x03",
+        "macro37"
+      ],
+      "star": 5,
+      "stem": "静态模型中 −γy=i−π，π=κ(y−a)，i=φπ，γ、κ为正，φ大于1。正供给冲击下求产出、通胀、名义利率并描述供需图与价格趋于灵活时的极限。",
+      "answer": "需求线斜率−γ/(φ−1)，供给线斜率κ，冲击使供给线右移。设 D=γ+κ(φ−1)，则 y=κ(φ−1)a/D，π=−γκa/D，i=φπ。产出升、通胀与利率降。κ趋于无穷时供给线趋于竖直，产出趋于 a，与弹性价格下实际供给决定产出的方向一致。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "no": "3(a–b)",
+        "author": "MIT OpenCourseWare",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "macro-2024-2639",
+      "year": 2024,
+      "no": "3(c–d)",
+      "type": "exam3",
+      "tags": [
+        "macrob3x03",
+        "macro37"
+      ],
+      "star": 5,
+      "stem": "静态需求 −γy=i−π 与供给 π=κ(y−a) 不变，衰退期间名义利率固定为零。正供给冲击在 κ 接近零与 0<κ<γ 时分别产生什么作用？",
+      "answer": "需求变为向上倾斜的 π=γy，供给线向下平移。联立得 y=−κa/(γ−κ)，π=γy。完全刚性极限两者变化趋零。若供给斜率为正且较小，通缩提高实际利率并使产出进一步下降。这是利率下限持续且题设使用当期通胀时的局部结果。",
+      "school": "MIT 14.05 Midterm 2 2024",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-05-intermediate-macroeconomics-fall-2025/mit14_05_f25_midterm2fall2024.pdf",
+        "no": "3(c–d)",
+        "author": "MIT OpenCourseWare",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "macro-2023-2640",
+      "year": 2023,
+      "no": "3.4",
+      "type": "exam5",
+      "tags": [
+        "macro22",
+        "macro24"
+      ],
+      "star": 5,
+      "stem": "无技术进步的索洛经济，人均产出为资本的 α 次方，原稳态储蓄率低于 α。第2期永久提高至 α，说明人均资本和消费的过渡。",
+      "answer": "当期资本预定，消费因留存份额增加而跳降。随后投资超过维持资本所需，人均资本逐步升至更高稳态。消费随产出回升，因新储蓄率恰到黄金律，长期超过原水平。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "3.4",
+        "author": "MIT OpenCourseWare",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "macro-2023-2641",
+      "year": 2023,
+      "no": "3.5",
+      "type": "exam5",
+      "tags": [
+        "macro22"
+      ],
+      "star": 5,
+      "stem": "离散索洛经济中 Y=K^α(AN)^(1−α)，资本折旧率 δ，储蓄率 s，技术与劳动每期分别增长 g 和 n。求稳态有效人均资本与人均产出路径。",
+      "answer": "把资本递推式除以下期有效劳动，稳态有 sk^α=[(1+n)(1+g)−1+δ]k。正稳态为 [s/(δ+n+g+ng)]^(1/(1−α))。人均产出为 A₀(1+g)^t 乘该稳态资本的 α 次方。忽略二阶交叉项时得到常用近似。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "3.5",
+        "author": "MIT OpenCourseWare",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "macro-2023-2642",
+      "year": 2023,
+      "no": "3.6",
+      "type": "exam5",
+      "tags": [
+        "macro22",
+        "macro24"
+      ],
+      "star": 5,
+      "stem": "技术正增长的索洛稳态中，储蓄率低于资本份额且在第2期永久下降。描述有效人均产出、有效人均消费、总产出和人均消费的路径。",
+      "answer": "有效人均产出当期不跳，随后向较低水平收敛。有效人均消费先跳高再下降，因远离黄金律，最终低于原稳态。总产出乘回技术与劳动，人均消费只乘回技术。两者最终均低于原趋势线，长期恢复各自趋势增速，过渡期不必绝对下降。",
+      "school": "MIT 14.02 Quiz 2 2023",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/mit14_02_s23_quiz2.pdf",
+        "no": "3.6",
+        "author": "MIT OpenCourseWare",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
       }
     }
   ],

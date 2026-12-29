@@ -10053,6 +10053,98 @@
         "no": "二(16)",
         "note": "题面：真题册（合并册）PDF p3 裁片逐字亲读（2022_p3_full110.png sha256 9f5098ba5287…，命令见 backup/scratch/bank-m3/crops.json）；单源：题面仅真题册裁片（解析册文字层碎裂/不可用，只用于交叉核对答案与结论，不作为题面来源）；答案：docs/refs/math3.json 逐字（解析册 PDF p18 文字层/裁片）。"
       }
+    },
+    {
+      "id": "m3-2010-2601",
+      "year": 2010,
+      "no": "1",
+      "type": "eigen",
+      "tags": [
+        "laproj",
+        "la22",
+        "la23"
+      ],
+      "star": 4,
+      "stem": "把三维向量正交投影到方向 a=(2,1,3)。求矩阵、像与核的基、全部特征方向及迹。",
+      "answer": "由最小化距离得 P=aaᵀ/14，分子三行是(4,2,6)、(2,1,3)、(6,3,9)。像为直线，基为 a，非零向量特征值为1。核是与 a 正交的平面，基可取(1,−2,0)、(0,−3,1)，非零向量的特征值为0。幂等性排除其他特征值，迹为1。",
+      "school": "MIT 18.06 Quiz 2 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/892238e7e16a658abd5813bea8399170_MIT18_06S10_exam2_s10.pdf",
+        "no": "1",
+        "author": "Gilbert Strang",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      "origin": "year"
+    },
+    {
+      "id": "m3-2010-2602",
+      "year": 2010,
+      "no": "2",
+      "type": "linalg",
+      "tags": [
+        "laproj",
+        "lagrams",
+        "la15"
+      ],
+      "star": 4,
+      "stem": "列满秩的 A 用 Ax 逼近 b。给出确定系数的方程、残差的正交补和列相关的后果。再用薄 QR 分解表示系数与拟合值，并推广到五维空间的两个标准正交方向。",
+      "answer": "令 e=b−Ax，最优时 AᵀAx=Aᵀb。与 e 正交的全体为满足 eᵀv=0 的向量，包含列空间，e 为零时是全空间。列相关使系数不唯一，拟合值仍唯一。代入 A=QR 得 Rx=Qᵀb，投影为 QQᵀb。两个标准正交向量时即 q₁(q₁ᵀb)+q₂(q₂ᵀb)。",
+      "school": "MIT 18.06 Quiz 2 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/892238e7e16a658abd5813bea8399170_MIT18_06S10_exam2_s10.pdf",
+        "no": "2",
+        "author": "Gilbert Strang",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      "origin": "year"
+    },
+    {
+      "id": "m3-2010-2603",
+      "year": 2010,
+      "no": "3",
+      "type": "eigen",
+      "tags": [
+        "la24",
+        "la02",
+        "la22"
+      ],
+      "star": 4,
+      "stem": "n 阶矩阵主对角为零，其余均为负一。求行列式、逆矩阵首项的余子式表达和四阶时该项的值，再求三阶时相互正交的特征基。",
+      "answer": "矩阵为 I−uuᵀ，u 是全一向量。秩一行列式引理得 1−n。可逆矩阵逆的首项是首个代数余子式除以原行列式，这里为(2−n)/(1−n)，四阶得2/3。一阶奇异。三阶时(1,−1,0)、(1,1,−2)与 u 垂直且互相垂直，对应特征值1，u 对应−2。",
+      "school": "MIT 18.06 Quiz 2 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/892238e7e16a658abd5813bea8399170_MIT18_06S10_exam2_s10.pdf",
+        "no": "3",
+        "author": "Gilbert Strang",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      "origin": "year"
+    },
+    {
+      "id": "m3-2010-2604",
+      "year": 2010,
+      "no": "6",
+      "type": "eigen",
+      "tags": [
+        "lagrams",
+        "la22",
+        "la15"
+      ],
+      "star": 5,
+      "stem": "矩阵 A 的两列分别是 u=(1,2,3) 与 2u。求两个格拉姆矩阵的谱与标准正交特征基，并解释列正交化结果。一般高矩阵的两个乘积何时正定？",
+      "answer": "写 A=uvᵀ，v=(1,2)。AᵀA=14vvᵀ，沿 v 和(−2,1)的特征值为70、0，均除以√5。AAᵀ=5uuᵀ，沿 u、(2,−1,0)、(3,6,−5)的特征值为70、0、0，分别除以√14、√5、√70。施密特第二步剩零，不能单位化。行多于列时 Aᵀ 有非零核，AAᵀ 不正定。由平方范数恒等式 AᵀA 正定当且仅当列满秩。",
+      "school": "MIT 18.06 Final 2010",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/b799045edd80df18879088bcf872b214_MIT18_06S10_Final_Exam.pdf",
+        "no": "6",
+        "author": "Gilbert Strang",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      "origin": "year"
     }
   ]
 }

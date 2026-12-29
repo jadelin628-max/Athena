@@ -1070,7 +1070,7 @@ test('T148 来源串：真题题不渲染库内文件名，三科逐题给「院
   }
   // W3-i：econ 8 簇同题小问合并 −15 条 year 题 ⇒ 771 → 756；派生题 −14 精确同题 −34 subOf ⇒ 531 → 483；W3-j −5 ⇒ 478
   // W3-k：math3 补 2026 卷 22 条 year 题 ⇒ 756 → 778
-  assert.equal(yearRows, 877, '原三科及海外经济学和概率统计试题');
+  assert.equal(yearRows, 899, '原三科及海外经济学和概率统计试题');
   assert.equal(cardRows, 0, 'T201：卡片派生题路径已删除，题库只保留真题');
 });
 
@@ -2124,6 +2124,8 @@ test('缺省字段渲染契约（t32）：traps/hint 缺失时整段跳过、alt
 // 用户口径（2026-11-06）：数学三 2010–2020 每年 23 题（8 选择 + 6 填空 + 9 解答），
 // 2021 起每年 22 题（10 选择 + 6 填空 + 6 解答）。这套「一次标准」是判定重复/缺失的唯一依据：
 // 每年真题条数必须正好等于标准值，且题号必须恰好是 1..N 的一个排列（重复号 = 录重，缺号 = 漏录）。
+// 考纲题量按全国卷计算，同一年度的独立高校卷单独核验。
+const nationalMath = q => q.origin !== 'card' && q.school.includes('考试-数学三');
 const M3_STD = (y) => (y >= 2010 && y <= 2020 ? 23 : (y >= 2021 && y <= 2026 ? 22 : null));
 const m3NoOrder = (q) => {
   const m = String(q.no || '').match(/\((\d+)\)/);
@@ -2131,12 +2133,12 @@ const m3NoOrder = (q) => {
 };
 
 test('数学三逐年真题题量等于考纲标准（2010–2020 每年 23、2021 起每年 22），且题号恰为 1..N 排列', () => {
-  const years = [...new Set(BANK.math3.questions.filter((q) => q.origin !== 'card').map((q) => Number(q.year)))].sort((a, b) => a - b);
-  assert.ok(years.length > 0, '数学三应至少有一年真题');
+  const years = [...new Set(BANK.math3.questions.filter(nationalMath).map((q) => Number(q.year)))].sort((a, b) => a - b);
+  assert.deepEqual(Array.from(years),Array.from({length:17},(_,i)=>2010+i));
   for (const y of years) {
     const std = M3_STD(y);
     assert.ok(std != null, '数学三真题出现了标准之外的年份 ' + y + '（标准只覆盖 2010–2026）');
-    const rows = BANK.math3.questions.filter((q) => q.origin !== 'card' && Number(q.year) === y);
+    const rows = BANK.math3.questions.filter((q) => nationalMath(q) && Number(q.year) === y);
     assert.equal(rows.length, std, y + ' 年数学三真题应为 ' + std + ' 条（8 选择 + 6 填空 + ' + (std === 23 ? 9 : 6) + ' 解答），实际 ' + rows.length + ' 条');
     const nums = rows.map(m3NoOrder);
     assert.ok(nums.every((n) => Number.isInteger(n)), y + ' 年存在取不出序号（形如「一(9)」）的题号：' + JSON.stringify(rows.filter((q) => !Number.isInteger(m3NoOrder(q))).map((q) => q.no)));
@@ -2145,7 +2147,7 @@ test('数学三逐年真题题量等于考纲标准（2010–2020 每年 23、20
   }
   // W3-k：2026 卷已按 参考文件/真题/数学/2026年考研数学三真题及答案解析.pdf 全年补录（22 题），
   // 上面逐年循环已覆盖 2026；此处再单独锚一次，防止 2026 被整卷误删后循环「静默跳过」而不报红。
-  const y2026 = BANK.math3.questions.filter((q) => q.origin !== 'card' && Number(q.year) === 2026);
+  const y2026 = BANK.math3.questions.filter((q) => nationalMath(q) && Number(q.year) === 2026);
   assert.equal(y2026.length, 22, 'math3 2026 真题应为 22 条（W3-k 补录）；若整卷移除，请同步改本断言并说明材料是否撤下');
   assert.deepEqual([...y2026.map(m3NoOrder)].sort((a, b) => a - b), Array.from({ length: 22 }, (_, i) => i + 1),
     'math3 2026 题号应恰为 1..22 的排列（10 选择 + 6 填空 + 6 解答）');
@@ -2156,7 +2158,7 @@ test('题库列表按题号数值排序：同年内「二(9)」排在「二(10)�
   assert.ok(String('二(10)').localeCompare(String('二(9)')) < 0, '反证：字符串比较确实把 10 排在 9 前');
   // ② 逐年：筛选某年后列表题号必须严格递增
   for (const y of ['2010', '2019', '2021', '2025', '2026']) {
-    setBankFilter("currentSubjectId = 'math3'; bankYear = " + JSON.stringify(y) + ";");
+    setBankFilter("currentSubjectId = 'math3'; bankYear = " + JSON.stringify(y+'|'+BANK.math3.questions.find(q=>nationalMath(q) && String(q.year)===y).school) + ";");
     const ids = B.bankFilteredQuestions();
     assert.equal(ids.length, M3_STD(Number(y)), y + ' 年筛选后的列表条数应等于标准题量');
     const nums = Array.from(ids, m3NoOrder);
@@ -2169,16 +2171,19 @@ test('题库列表按题号数值排序：同年内「二(9)」排在「二(10)�
   if (firstCard >= 0) {
     assert.ok(all.slice(firstCard).every((q) => q.origin === 'card'), '卡片例题应全部排在真题之后');
   }
+  let previousYear = Infinity;
+  const order = q => nationalMath(q) ? m3NoOrder(q) : Number(q.no);
   const seen = new Map();
   for (const q of all) {
     if (q.origin === 'card') continue;
-    const key = Number(q.year);
+    assert.ok(Number(q.year) <= previousYear, '年份应降序');
+    previousYear = Number(q.year);
+    const key = q.year + '|' + q.school;
     const prev = seen.get(key);
     if (prev) {
-      assert.ok(prev.year >= key, '年份应降序');
-      if (prev.year === key) assert.ok(prev.num < m3NoOrder(q), key + ' 年同年内题号应严格递增（' + prev.num + ' → ' + m3NoOrder(q) + '）');
+      assert.ok(prev.num < order(q), key + ' 年同年内题号应严格递增（' + prev.num + ' → ' + order(q) + '）');
     }
-    seen.set(key, { year: key, num: m3NoOrder(q) });
+    seen.set(key, { num: order(q) });
   }
   resetBankFilter();
 });

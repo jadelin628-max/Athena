@@ -18,7 +18,7 @@
 
 ## 行测 · xingce
 
-[国考公共科目大纲](https://jy.slu.edu.cn/2026/1014/c557a58735/page.htm)按六部分划分，通用题型另参照[《行测》上下册](https://detail.youzan.com/show/goods?alias=1yhioltnz4l0sze&from_source=gbox_seo)。省考以当地当期大纲为准。政治、法律与经济专题参照[政府工作报告](https://www.miit.gov.cn/xwfb/szyw/art/2025/art_80750bd0f4e54e31b3ceb8d3db3a7672.html)、[立法法第104条](https://www.spp.gov.cn/spp/fl/202303/t20230314_608394.shtml)、[行政处罚法第20、21、37条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html)、[国家统计局价格口径](https://www.stats.gov.cn/zs/tjws/tjzb/202301/t20230101_1903788.html)。
+[国考公共科目大纲](https://jy.slu.edu.cn/2026/1014/c557a58735/page.htm)按六部分划分，增长贡献和拉动口径见[国家统计局](https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912957.html)，通用题型另参照[《行测》上下册](https://detail.youzan.com/show/goods?alias=1yhioltnz4l0sze&from_source=gbox_seo)。省考以当地当期大纲为准。政治、法律与经济专题参照[政府工作报告](https://www.miit.gov.cn/xwfb/szyw/art/2025/art_80750bd0f4e54e31b3ceb8d3db3a7672.html)、[立法法第104条](https://www.spp.gov.cn/spp/fl/202303/t20230314_608394.shtml)、[行政处罚法第20、21、37条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html)、[国家统计局价格口径](https://www.stats.gov.cn/zs/tjws/tjzb/202301/t20230101_1903788.html)。
 
 | 章节 | 教材或大纲单元 | 核查卡 | 待补与深查 |
 |---|---|---|---|
@@ -32,7 +32,7 @@
 | yy | 片段阅读和语句表达 | yy16 yy24 xcx026 xcx027 xcx041 | 多人引语的省略 |
 | sl | 行程与工程 | sl11 sl12 xcx030 xcx031 xcx042 | 往返途中折返 |
 | pd | 逻辑判断 | pd19 pd27 xcx028 xcx029 xcx043 xc5a | 多重条件的充分性 |
-| zl | 资料分析 | zl05 zl18 xcx032 xcx033 xcx044 xcx047 xc5b | 跨期区间比较 |
+| zl | 资料分析 | xcbasecmp xcroundbound zl05 zl18 xcx032 xcx033 xcx044 xcx047 xc5b | 跨期区间比较 |
 | ys | 大纲·注意事项与时间管理 | ys01 xcx022 xcx045 | 地区卷模块差异 |
 
 ## 申论 · shenlun
@@ -41,10 +41,10 @@
 
 | 章节 | 教材或大纲单元 | 核查卡 | 待补与深查 |
 |---|---|---|---|
-| yd | 阅读理解·任务拆分 | yd09 slx031 slx039 sl5a | 不同来源可信度判断 |
+| yd | 阅读理解·任务拆分 | slproof yd09 slx031 slx039 sl5a | 不同来源可信度判断 |
 | gk | 归纳概括·变化与特征 | gk07 gk08 slx032 slx040 | 变化中的群体差异 |
 | fx | 综合分析·比较与启示 | fx04 fx05 slx033 slx034 slx041 slx048 | 多因一果 |
-| dc | 解决问题·权限与执行 | dc12 slx035 slx042 slx049 sl5b | 跨部门执行评估 |
+| dc | 解决问题·权限与执行 | slactcheck dc12 slx035 slx042 slx049 sl5b | 跨部门执行评估 |
 | gc | 贯彻执行·面向公众行文 | gc01 slx016 slx036 slx043 | 图示转文字 |
 | wz | 文章写作·论证 | wz28 slx037 slx044 | 反驳中的替代方案 |
 | bd | 文字表达·压缩 | bd13 slx038 slx045 | 限字多任务分配 |
@@ -110,6 +110,8 @@
 
 ## 计量经济学 · metrics
 
+测量误差、控制变量与面板比较对照 [MIT 14.382 2004 年期末卷](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf) 第 2、3 题。
+
 有限样本推断参考 [MIT 14.382 期中卷](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf)。
 
 工具变量的解释边界参照 [Imbens 与 Angrist](https://www.nber.org/papers/t0118)，加权与检验参照 [MIT 广义矩讲义](https://www.ocw.mit.edu/courses/14-385-nonlinear-econometric-analysis-fall-2007/2d9ba545c27ee6942947ed6911e333ee_notes_gmm.pdf)。
@@ -119,8 +121,8 @@
 | 章节 | 能力单元 | 卡片锚点 | 后续深化 |
 |---|---|---|---|
 | unit1 | 因果问题与识别 | mtbase1 mtbase2 metrics01 metrics02 metrics03 metrics04 metricsb3x01 | 敏感性界限 |
-| unit2 | 回归与误差结构 | mtproj mtblue mtasym mttest mtmin mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
-| unit3 | 面板与政策评估 | mtbase7 metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
+| unit2 | 回归与误差结构 | mepartial meiv mtproj mtblue mtasym mttest mtmin mtbase3 mtbase4 mtbase5 mtbase6 metrics05 metrics06 metrics07 metrics08 metricsb3x02 | 测量误差 |
+| unit3 | 面板与政策评估 | mefe mtbase7 metrics09 metrics10 metrics11 metrics12 metricsb3x03 | 动态面板 |
 | unit4 | 工具变量 | mtbase8 metrics13 metrics14 metrics15 metrics16 mtdepth1 mtasset mtdepth2 mtdepth3 | 弱识别下的多工具推断 |
 | unit5 | 断点与局部比较 | mtbase9 metrics17 metrics18 metrics19 metrics20 metricsb3x05 | 离散门槛偏误界 |
 | unit6 | 稳健性与推广 | metrics21 metrics22 metrics23 metrics24 metricsv812 | 结构估计 |

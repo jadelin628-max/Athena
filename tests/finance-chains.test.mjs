@@ -164,3 +164,103 @@ test('五条知识链保留推导所需的直接前置',()=>{
     }
   }
 });
+
+const exams = [
+  ['math3',2010,'18.06','1 2 3 6'],
+  ['stats',2018,'山东大学 432','一(7) 一(8) 一(9) 一(11) 一(13) 一(16) 一(17) 一(18) 一(19) 一(20) 一(21) 一(23) 一(28) 二(1) 二(2) 三(1) 三(2) 三(3)'],
+  ['metrics',2004,'14.382','2(i) 2(ii) 2(iii–iv) 3(i) 3(ii) 3(iii–iv)'],
+  ['inv',2001,'15.414','1(a) 1(b) 1(d) 3(a–b) 3(c–d)'],
+  ['corp',2001,'15.414','1(c) 2(a–b) 4(a–b) 4(c)'],
+  ['macro',2024,'14.05','3(a–b) 3(c–d)'],
+  ['macro',2023,'14.02','3.4 3.5 3.6']
+];
+const paperRows = new Map();
+for(const [sid] of exams){
+  for(const q of load('banks',sid).questions){
+    const number=Number(q.id.split('-').at(-1));
+    if(number>=2601 && number<=2642)paperRows.set(number,q);
+  }
+}
+test('逐卷核对题号、课程、考试年份与可用知识卡',()=>{
+  let serial=2600;
+  for(const [subject,year,label,numbers] of exams){
+    const questions=load('banks',subject).questions;
+    const cards=new Set(load('subjects',subject).DATA.filter(c=>!c.archived).map(c=>c.id));
+    for(const no of numbers.split(' ')){
+      serial++;
+      const q=questions.find(x=>x.id.endsWith('-'+serial));
+      assert.equal(q.year,year);
+      assert.ok(q.school.includes(label));
+      assert.equal(q.no,no);
+      assert.equal(q.src.no,no);
+      assert.equal(new URL(q.src.file).hostname,subject==='stats'?'www.yz.sdu.edu.cn':'ocw.mit.edu');
+      assert.equal(questions.filter(x=>x.src.file===q.src.file && x.no===no).length,1);
+      assert.ok(q.tags.length && q.tags.every(key=>cards.has(key)));
+      assert.equal(paperRows.get(serial).id,q.id);
+    }
+  }
+  assert.equal(paperRows.size,42);
+});
+function contains(id,...keys){
+  const row=paperRows.get(id);
+  for(const value of keys)assert.ok(row.answer.includes(String(value)),id+' 缺 '+value);
+}
+test('山东大学 432 从原始观测复算方差、外推值和分档利润',()=>{
+  const x=[68,43,70,65,55,56,60,72];
+  const sum=values=>values.reduce((a,b)=>a+b,0);
+  const mean=sum(x)/x.length;
+  const ss=m=>sum(x.map(v=>(v-m)**2));
+  contains(2620,ss(60)/64,ss(mean), (ss(mean)/64).toFixed(5));
+  const y=[14,17.5,21.2,26.1,29.2,33.3,40,48,54.8];
+  const slope=sum(y.map((v,i)=>v*(i-4)*10))/sum(y.map((_,i)=>((i-4)*10)**2));
+  contains(2621,(sum(y)/9+60*slope).toFixed(4),'外推');
+  let expected=0;
+  for(let mask=0;mask<32;mask++){
+    const days=mask.toString(2).split('1').length-1;
+    expected+=([10,5,0,-2,-2,-2][days])*.2**days*.8**(5-days);
+  }
+  contains(2622,expected.toFixed(5),'独立','7.6');
+  contains(2605,'独立','正负一');
+  contains(2610,(.15/Math.sqrt(.505*.495*2/500)).toFixed(3));
+});
+test('真实信号经控制后方差下降，测量误差偏差传给第二斜率',()=>{
+  // x*=2z+r, y=3x*+4z，各独立成分 z,r,v 方差均为一。
+  const xz=2,xx=6,xy=23,zy=10;
+  const beta=(xy-xz*zy)/(xx-xz*xz);
+  assert.equal(beta,1.5);
+  assert.equal(zy-xz*beta,7);
+  assert.ok(beta<3*5/6);
+  contains(2625,'πβW','遗漏偏差');
+  contains(2628,'复测','正交');
+  const {REL}=load('subjects','metrics');
+  for(const key of ['mepartial','meiv','mefe']){
+    assert.ok(REL[key].some(e=>e.to==='metricsb5x03' && e.tag==='前置'));
+  }
+});
+test('MIT 制造与外购按年折现，选择权与研发费分开',()=>{
+  const disc=t=>1.1**(-t);
+  let make=(400*.6+300+20)*disc(1)-20*disc(4),buy=0;
+  for(let t=2;t<=4;t++){
+    const units=10*1.1**t;
+    make+=(130*units*.6-100*.4)*disc(t);
+    buy+=150*units*.6*disc(t);
+  }
+  contains(2636,Math.round(buy),make.toFixed(2),(make-buy).toFixed(2));
+  contains(2637,'尚未承诺','研发');
+  const fcf=[13.5,14.2,14.6];
+  const pv=fcf.reduce((s,v,i)=>s+v*disc(i+1),0)+14.6*1.037/.063*disc(3);
+  contains(2635,pv.toFixed(3),(100*(1-205/pv)).toFixed(2));
+  contains(2632,'35−S','13');
+});
+test('静态政策规则和利率下限分别代回供需两式',()=>{
+  const gamma=2,k=.5,phi=1.5,a=3;
+  for(const rule of [phi,0]){
+    const y=k*(rule-1)*a/(gamma+k*(rule-1));
+    const pi=k*(y-a);
+    assert.ok(Math.abs(-gamma*y-(rule*pi-pi))<1e-10);
+    assert.equal(y>0,rule===phi);
+  }
+  contains(2638,'γ+κ(φ−1)');
+  contains(2639,'−κa/(γ−κ)');
+  contains(2641,'δ+n+g+ng');
+});

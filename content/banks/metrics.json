@@ -808,6 +808,132 @@
         "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
         "no": "10"
       }
+    },
+    {
+      "id": "metrics-2004-2623",
+      "year": 2004,
+      "no": "2(i)",
+      "type": "exam2",
+      "tags": [
+        "metricsb5x03"
+      ],
+      "star": 5,
+      "stem": "真实模型为 y=βx*+u，观测 x=x*+v。按经典测量误差条件推导最小二乘概率极限，说明衰减方向。",
+      "answer": "按原卷测量误差意图解释真实模型。中心化并假定样本矩收敛，记真值与噪声方差为 V、W。交叉矩趋于 βV，平方矩趋于 V+W，因此极限为 βV/(V+W)。偏差为−βW/(V+W)，当 β 为负时数值变大、绝对值变小。若字面上结果由观测值产生且扰动外生，则无此衰减。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "2(i)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2624",
+      "year": 2004,
+      "no": "2(ii)",
+      "type": "exam4",
+      "tags": [
+        "meiv",
+        "mtdepth1"
+      ],
+      "star": 5,
+      "stem": "在真实解释量受独立加性噪声污染的单变量回归中，提出外部工具的有效条件并证明工具估计一致。",
+      "answer": "写 y=βx+u−βv。要求工具与 x 协方差非零，与 u−βv 不相关，样本交叉矩收敛。单工具、单内生变量时，交叉矩满秩恰要求这个协方差非零。工具估计为工具和结果的样本协方差除以工具和 x 的样本协方差，减去 β 后分子趋零、分母趋于非零常数。仅与真值相关还不够。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "2(ii)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2625",
+      "year": 2004,
+      "no": "2(iii–iv)",
+      "type": "exam2",
+      "tags": [
+        "mepartial",
+        "mtproj",
+        "metricsb5x03"
+      ],
+      "star": 5,
+      "stem": "真实回归 y=βx*+γz+u，观测 x=x*+v。准确控制 z 与真值相关，噪声与各项正交，结构误差外生。求两个斜率的大样本偏差，比较控制前后衰减。",
+      "answer": "中心化后令 π=Cov(z,x*)/Var(z)，r=x*−πz。部分回归用 r+v 解释 βr+u。记 W 为噪声方差，第一斜率偏差为−βW/(Var(r)+W)。控制项偏差为 πβW/(Var(r)+W)。因 Var(r) 小于真值方差，信号损失使第一斜率向零衰减更强。若对照组直接遗漏有作用的 z，另有遗漏偏差。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "2(iii–iv)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2626",
+      "year": 2004,
+      "no": "3(i)",
+      "type": "exam3",
+      "tags": [
+        "mefe",
+        "metrics09"
+      ],
+      "star": 5,
+      "stem": "短面板含随时间变化和时间不变的解释量。如何检验个体效应给定解释变量后条件均值为零？",
+      "answer": "经典随机效应有效且固定效应一致时，用豪斯曼检验比较共同可估斜率。斜率差按两者协方差矩阵之差做逆矩阵加权，按独立限制数查卡方上尾。时间不变变量被组内变换消掉，这一比较无法检出仅与此类变量的相关，不能完整证明条件均值限制。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "3(i)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2627",
+      "year": 2004,
+      "no": "3(ii)",
+      "type": "exam3",
+      "tags": [
+        "mefe",
+        "metrics09"
+      ],
+      "star": 5,
+      "stem": "短面板用固定效应估计，怎样检验个体截距项联合为零，拒绝后怎样解释随时间变化和不变变量的估计？",
+      "answer": "先明确归一化。含公共截距时用无个体虚拟变量模型作受限模型，个体虚拟变量作非受限模型。用两者残差平方和差除以新增独立列数，再除以非受限残差均方。无其他时间不变控制时新增 N−1 列，有此类控制按秩差计算。经典正态球形误差下用 F 检验。拒绝说明截距异质，未证明相关。严格外生下组内斜率仍一致，不变项与个体效应混同。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "3(ii)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2628",
+      "year": 2004,
+      "no": "3(iii–iv)",
+      "type": "exam3",
+      "tags": [
+        "mefe",
+        "meiv"
+      ],
+      "star": 5,
+      "stem": "短面板解释变量含逐期独立的经典测量噪声，讨论其对组内估计及固定与随机效应比较的影响。如何另行诊断并纠正？",
+      "answer": "组内变换后的噪声方差为原来的1−1/T 倍。真值越持久，去均值后剩余信号可能越少，组内斜率因而衰减更强。两估计之差可能源于噪声。可用具有独立误差的复测值作工具，比较组内与工具估计并计入联合协方差。也可对差分式用两期前的水平作工具，前提是相关且与差分扰动和两期噪声正交。没有这些限制时不能单凭拒绝诊断测量误差。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "3(iii–iv)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
     }
   ],
   "sourceNote": "MIT 计量与发展经济学试卷、美国西北大学计量经济学资格试卷。逐题标注来源，中文解析独立撰写。"

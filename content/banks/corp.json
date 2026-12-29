@@ -2003,6 +2003,346 @@
         "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
         "license": "CC BY-NC-SA 4.0"
       }
+    },
+    {
+      "id": "cf-2024-2717",
+      "year": 2024,
+      "no": "1a",
+      "type": "exam8",
+      "tags": [
+        "cfbase1"
+      ],
+      "star": 4,
+      "stem": "在理想公司金融框架中，以股东利益为决策目标最直接的索取权理由是什么？",
+      "answer": "合同约定的优先索取先行满足，股东取得剩余现金流。在契约可执行且没有对外转嫁成本等理想条件下，增加剩余可与增加企业价值一致。现实中仍需约束外部性和风险转移。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "1a",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2718",
+      "year": 2024,
+      "no": "1b",
+      "type": "exam8",
+      "tags": [
+        "ma03"
+      ],
+      "star": 4,
+      "stem": "股东大会代理投票中，未返还的委托书应如何处理才能避免人为偏向管理层或反对方？",
+      "answer": "未返还不表达投票意愿，不能归入支持或反对。应按有效表决计票，并把参会法定人数与支持率口径分开。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "1b",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2719",
+      "year": 2024,
+      "no": "1c",
+      "type": "exam8",
+      "tags": [
+        "ma03",
+        "cfx026"
+      ],
+      "star": 4,
+      "stem": "评价高管股权薪酬方案时，为什么授予前董事会能否取得公允价值评估，比事后金额大小更直接关系治理质量？",
+      "answer": "授予时独立估值是董事会知情权衡成本与激励的基础。事后股价、稀释或薪酬绝对值不能单独证明当初定价合理与否，还要核查独立性和利益冲突程序。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "1c",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2721",
+      "year": 2024,
+      "no": "2",
+      "type": "exam4",
+      "tags": [
+        "cfx014",
+        "cb02"
+      ],
+      "star": 5,
+      "stem": "美国主题公园美元股权成本9.4%，美债4%，美国股权溢价4.5%。巴西同期限美元与本币国债收益率为6.5%与11%，股债相对波动率1.2。估算同类巴西项目的本币股权成本。",
+      "answer": "业务贝塔=(9.4−4)/4.5=1.2，巴西主权利差2.5个百分点，国家风险溢价3个百分点。若按业务贝塔统一加载，美元成本4%+1.2×7.5%=13%。假定两种主权债违约风险一致，转换为1.13×1.11/1.065−1≈17.77%。若国家风险按单位敞口另加，美元成本为12.4%，口径须先声明。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "2",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2722",
+      "year": 2024,
+      "no": "3",
+      "type": "exam4",
+      "tags": [
+        "cs08",
+        "cfx040"
+      ],
+      "star": 4,
+      "stem": "酒店可比公司平均权益贝塔1.10，债股比50%。目标公司权益市值20亿、债务5亿，税率均25%。估算目标权益贝塔。",
+      "answer": "债务贝塔近零且适用传统税盾假设时，业务贝塔1.10/(1+0.75×0.5)=0.8。目标债股比0.25，重新加载得0.8×1.1875=0.95。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "3",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2723",
+      "year": 2024,
+      "no": "4",
+      "type": "exam4",
+      "tags": [
+        "corpb7x02",
+        "cs08"
+      ],
+      "star": 5,
+      "stem": "权益15亿、债务5亿的软件公司权益贝塔1.375。再借5亿购买资产贝塔1.4的业务，税率25%。求并购后权益贝塔。",
+      "answer": "按债务贝塔为零、无额外协同且原股权市值不变，软件业务去杠杆贝塔为1.375/1.25=1.1。按经营价值加权为(20×1.1+5×1.4)/25=1.16。新债股比10/15，权益贝塔1.16×1.5=1.74。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "4",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2724",
+      "year": 2024,
+      "no": "1",
+      "type": "exam5",
+      "tags": [
+        "cs08",
+        "cs05",
+        "cfx017"
+      ],
+      "star": 4,
+      "stem": "债和股账面各250，市值分别为200、1000。违约利差2%，无风险4%，资产贝塔0.8，股权溢价4.5%，税率25%。估算资本成本。",
+      "answer": "债股比0.2，按标准去杠杆近似，权益贝塔0.8×1.15=0.92。股权成本8.14%，税后债务成本4.5%。市值加权为8.14%×5/6+4.5%/6≈7.533%。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 2 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr24.pdf",
+        "no": "1",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2725",
+      "year": 2024,
+      "no": "2",
+      "type": "exam3",
+      "tags": [
+        "cb01",
+        "cb03",
+        "tv03"
+      ],
+      "star": 4,
+      "stem": "增加服务后年收入从135增至175，付现费用由60增至75，单位千美元。投入45，三年直线折至零，税率30%，资本成本10%。求净现值。",
+      "answer": "增量税前付现盈余25，每年折旧15，税后经营现金流(25−15)×0.7+15=22。三年年金折现再扣45，净现值9.711千美元。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 2 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr24.pdf",
+        "no": "2",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2726",
+      "year": 2024,
+      "no": "3",
+      "type": "exam3",
+      "tags": [
+        "corpv709",
+        "tv03",
+        "cfx014"
+      ],
+      "star": 5,
+      "stem": "无风险合同前三年每年收300万、后两年每年收400万美元。另可投入500万美元创业，三年每年预计收600万。无风险利率4%，创业资本成本9%，两者均可原条件重复。用年金法比较，并说明排序依赖。",
+      "answer": "单位百万美元。记 A 为年金现值因子。合同现值为4A(4%,5)−A(4%,3)，折成年金3.377。创业现值为6A(9%,3)−5，年金4.025。按等额年金选创业。若目标为无限重复的风险调整现值，在各自利率可持续时分别约为84.42与44.72，排序反转。不同风险的年金不能直接当作同风险现金。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 2 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr24.pdf",
+        "no": "3",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2727",
+      "year": 2024,
+      "no": "4",
+      "type": "exam3",
+      "tags": [
+        "cb03",
+        "tv03"
+      ],
+      "star": 4,
+      "stem": "支出2000万美元被当期一次抵税，本应四年年末等额折旧。税率25%，资本成本8%。对净现值有何影响？",
+      "answer": "立即抵税得500万美元，分期税盾现值为125×[1−1.08^(−4)]/0.08≈414.02万美元。若可充分抵扣，原算法高估85.98万美元。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 2 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr24.pdf",
+        "no": "4",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2728",
+      "year": 2024,
+      "no": "1",
+      "type": "exam5",
+      "tags": [
+        "cs05",
+        "cs08"
+      ],
+      "star": 4,
+      "stem": "全权益企业资本成本7.5%，改为债务占总资本20%，借款利率5.4%，无风险4.5%，股权溢价4%，税率30%。重算资本成本。",
+      "answer": "资产贝塔0.75。债股比0.25，忽略债务贝塔时权益贝塔0.88125，股权成本8.025%。加权资本成本0.8×8.025%+0.2×5.4%×0.7=7.176%。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr24.pdf",
+        "no": "1",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2729",
+      "year": 2024,
+      "no": "2",
+      "type": "exam5",
+      "tags": [
+        "ap01",
+        "cs07"
+      ],
+      "star": 4,
+      "stem": "公司股权4亿、债务1亿美元，再借1亿回购股票，破产概率从5%升到15%，税率25%。损失率多高时额外债务不改变总价值？",
+      "answer": "按固定永久债务算新增税盾0.25亿美元。以现有价值5亿为共同基准，新增期望损失为0.10×5亿×损失率。令两者相等，损失率为50%。这里按题意把损失当作现值。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr24.pdf",
+        "no": "2",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2730",
+      "year": 2024,
+      "no": "3",
+      "type": "exam6",
+      "tags": [
+        "cfplan2",
+        "corpb3x06"
+      ],
+      "star": 4,
+      "stem": "公司有1亿股，每股14美元，债务1亿。拟把债务增至原来的四倍，以每股15美元回购。资本成本永久从8.25%降到7.5%，无增长。求剩余股每股价值。",
+      "answer": "交易前企业价值15亿美元，对应年现金流1.2375亿。新价值16.5亿，扣4亿债务剩权益12.5亿。用新增3亿买回0.2亿股，余0.8亿股，每股15.625美元。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr24.pdf",
+        "no": "3",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2024-2731",
+      "year": 2024,
+      "no": "4",
+      "type": "exam5",
+      "tags": [
+        "cfdur1"
+      ],
+      "star": 4,
+      "stem": "零售资产400、久期4，服装资产600、久期8。既有债务300、久期3，拟另借200回购。若目标是债务平均久期等于资产平均久期，求新债久期。",
+      "answer": "资产久期6.4。令(300×3+200D)/500=6.4，得11.5年。检验的是平均久期匹配，资产与债务规模不同，不意味权益的利率敏感度为零。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr24.pdf",
+        "no": "4",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2018-2741",
+      "year": 2018,
+      "no": "二(3)",
+      "type": "exam5",
+      "tags": [
+        "cs07",
+        "op01",
+        "op02"
+      ],
+      "star": 4,
+      "stem": "企业调整资本结构，能否直接降低经营风险？解释与财务风险的区别。",
+      "answer": "若产品、需求和营业成本结构不变，单纯改变债股比例不直接减少息税前利润的波动。利息等固定融资负担改变股东承担的波动，属于财务风险。",
+      "school": "南京理工大学 431 金融学综合 2018",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/d9/e2/9918b2a7477490e47e792883c166/908d21dd-bb64-4573-8b38-9ffffb2a137a.pdf",
+        "no": "二(3)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2018-2743",
+      "year": 2018,
+      "no": "五(4)",
+      "type": "exam8",
+      "tags": [
+        "ma03",
+        "cfx026"
+      ],
+      "star": 4,
+      "stem": "在高杠杆收购的信息披露争议中，投资者如何提高识别能力？",
+      "answer": "把交易价格与收购主体自有资金核对，检查资金来源是否已承诺、融资期限与担保安排能否支持付款。区分意向、附条件协议和已落实资金，并比较前后公告与独立证据，不把股价波动当作成交证明。",
+      "school": "南京理工大学 431 金融学综合 2018",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/d9/e2/9918b2a7477490e47e792883c166/908d21dd-bb64-4573-8b38-9ffffb2a137a.pdf",
+        "no": "五(4)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "cf-2021-2745",
+      "year": 2021,
+      "no": "二(2)",
+      "type": "exam8",
+      "tags": [
+        "op15"
+      ],
+      "star": 4,
+      "stem": "概括风险资本从寻找项目到退出的主要步骤。",
+      "answer": "先筛选项目并进行商业与财务尽调，估值和谈判后约定权益、控制与分阶段拨款条件。投资后参与治理，按里程碑复核是否继续投入，最终经上市、转让或清算退出。",
+      "school": "南京审计大学 431 金融学综合 A 卷 2021",
+      "src": {
+        "file": "https://gs.nau.edu.cn/_upload/article/files/7e/11/16688a3f40afbaf7dd638ad5ba95/110d29fb-b6eb-447a-8079-0c2e544567df.pdf",
+        "no": "二(2)",
+        "author": "南京审计大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
     }
   ],
   "sourceNote": "国内 431、纽约大学 Stern 测验及 MIT 金融课程选题。逐题标明原卷，补充假设与解析由 Athena 编写。"

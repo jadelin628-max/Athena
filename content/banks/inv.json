@@ -1893,6 +1893,495 @@
         "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
         "license": "CC BY-NC-SA 4.0"
       }
+    },
+    {
+      "id": "iv-2003-2701",
+      "year": 2003,
+      "no": "1",
+      "type": "exam1",
+      "tags": [
+        "mk05",
+        "ivx024"
+      ],
+      "star": 3,
+      "stem": "股价60美元，自有资金3000美元，初始保证金率50%。用尽可融资额度能买多少股？",
+      "answer": "最大头寸市值为3000/0.5=6000美元，除以60得100股。自有资金和借款各3000美元。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "1",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2702",
+      "year": 2003,
+      "no": "2",
+      "type": "exam1",
+      "tags": [
+        "mk05",
+        "ivx024"
+      ],
+      "star": 4,
+      "stem": "以每股55美元卖空300股，恰好满足60%初始保证金，维持比例35%。求追保临界价，区分按当前与初始卖空市值计算。",
+      "answer": "忽略利息、分红和借券费，账户金额26400美元。按当前市值计算，(26400−300P)/(300P)=0.35，临界价约65.19美元。原卷给出的约69美元对应按初始市值的35%固定要求，解得68.75美元。两种分母不可混用。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "2",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2703",
+      "year": 2003,
+      "no": "5",
+      "type": "exam1",
+      "tags": [
+        "mk04",
+        "ivx003"
+      ],
+      "star": 3,
+      "stem": "开放式基金资产2.79亿美元，负债4300万美元，每份净值42.13美元。估算流通份额。",
+      "answer": "先扣除负债得净资产23600万美元。除以每份净值约为5601709份。公布净值可能经过舍入。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "5",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2704",
+      "year": 2003,
+      "no": "6",
+      "type": "exam2",
+      "tags": [
+        "pt01"
+      ],
+      "star": 4,
+      "stem": "四个头寸的预期收益率与标准差按百分点计分别为(12,30)、(15,30)、(21,16)、(24,21)。效用为收益减0.005倍风险厌恶系数乘方差，系数为4，只能选一个，应选哪项？",
+      "answer": "按百分点输入，惩罚系数0.02，四个效用依次为−6、−3、15.88、15.18。第三项最高。若改用小数收益和波动，方差前系数要改为2。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "6",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2705",
+      "year": 2003,
+      "no": "7",
+      "type": "exam3",
+      "tags": [
+        "pt08",
+        "ivx010",
+        "cm02"
+      ],
+      "star": 4,
+      "stem": "把单一国内市场的 CAPM 直接推广到国际股票，投资者消费、计价货币和市场准入差异带来什么问题？",
+      "answer": "消费篮子不同使同一名义回报对应不同实际风险。币种不同使本币总回报还要乘汇率总变动因子。税负、交易成本和资本壁垒又使全球组合未必对所有人可行，共同市场组合与单一风险价格需要额外假设。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "7",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2706",
+      "year": 2003,
+      "no": "8",
+      "type": "exam3",
+      "tags": [
+        "cm04"
+      ],
+      "star": 4,
+      "stem": "两因子无套利模型，无风险收益7%，因子溢价为1%和7%，组合暴露为0.75和1.25。求要求收益。",
+      "answer": "两项风险补偿为0.75和8.75个百分点，合计9.5个百分点，再加一次无风险收益，得到16.5%。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "8",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2707",
+      "year": 2003,
+      "no": "10",
+      "type": "exam3",
+      "tags": [
+        "cm04"
+      ],
+      "star": 4,
+      "stem": "两因子模型的溢价是5%和3%，无风险收益10%。股票预期收益19%，第一暴露0.8，反推第二暴露。",
+      "answer": "先扣无风险收益得9个百分点，再扣第一因子补偿4个百分点。第二暴露为5/3，约1.667。若第二溢价为零，无法这样反推。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "10",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2708",
+      "year": 2003,
+      "no": "11",
+      "type": "exam6",
+      "tags": [
+        "dr03"
+      ],
+      "star": 3,
+      "stem": "未持有标的而出售看涨期权，潜在亏损有无上界？",
+      "answer": "空头每单位到期利润为权利金减 max(S−K,0)。若股价无上界，亏损也无上界。最大净收入仅为权利金，忽略资金时间价值。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "11",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2709",
+      "year": 2003,
+      "no": "12",
+      "type": "exam6",
+      "tags": [
+        "dr04",
+        "ivbase5"
+      ],
+      "star": 4,
+      "stem": "不分红股票的欧式看跌如何用同执行价、同到期看涨和现货复制？",
+      "answer": "买看涨、持有到期支付执行价的债券并卖空股票。股价高于执行价时组合净支付为零，否则为执行价减股价。现价为看涨价格加执行价现值减现货价。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "12",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2710",
+      "year": 2003,
+      "no": "13",
+      "type": "exam6",
+      "tags": [
+        "dr06",
+        "dr03"
+      ],
+      "star": 4,
+      "stem": "同到期买入执行价100的看涨支付5，卖出执行价105的看涨收2。每份合约100股，忽略融资，最大利润是多少？",
+      "answer": "净投入每股3。股价不超过100时每股亏3，100至105之间每股利润为股价减103，105以上每股赚2。最大合约利润200美元。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "13",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2711",
+      "year": 2003,
+      "no": "14",
+      "type": "exam6",
+      "tags": [
+        "dr06"
+      ],
+      "star": 3,
+      "stem": "同月买入执行价100的看涨并卖出执行价105的看涨，怎样根据持仓方向及合约差异识别策略？",
+      "answer": "同期限、不同执行价，是垂直价差。低执行价买入、高执行价卖出，属于看涨牛市价差。收益随价格在两档之间上升，超过高档后封顶。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "14",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2712",
+      "year": 2003,
+      "no": "15",
+      "type": "exam2",
+      "tags": [
+        "pt04",
+        "ivx005"
+      ],
+      "star": 4,
+      "stem": "资金1000美元，无风险收益5%。风险组合按60%与40%投资于均值14%、10%，方差0.01、0.0081且完全正相关的两资产。为得到11%的期望收益如何配置？",
+      "answer": "风险组合均值12.4%，风险权重为(11−5)/(12.4−5)=0.81081，无风险权重约18.92%。约投资810.81与189.19美元。完全正相关使风险组合标准差为0.6×0.10+0.4×0.09=9.6%，不改变收益权重。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "15",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2713",
+      "year": 2003,
+      "no": "European Call",
+      "type": "exam6",
+      "tags": [
+        "ivdepth6",
+        "ivdiv1"
+      ],
+      "star": 5,
+      "stem": "期中卷欧式看涨大题。股价40、执行价45，剩半年，年波动28%，第2和第5个月各按除息前股价分红0.5%。按原卷把年利率5.13%转成连续利率，求价格与 Delta。",
+      "answer": "按年有效口径 r=ln(1.0513)，两次分红保留比例 F=0.995²。用调整现价40F，d₁=[ln(40F/45)+(r+0.28²/2)×0.5]/(0.28√0.5)≈−0.42020，d₂≈−0.61818。价格40FΦ(d₁)−45exp(−r/2)Φ(d₂)≈1.58030。对原现价求导，Delta=FΦ(d₁)≈0.33381。按卷中线性近似 F=0.99，价格约1.57996。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "European Call",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2714",
+      "year": 2003,
+      "no": "Binomial Tree",
+      "type": "exam6",
+      "tags": [
+        "dr07",
+        "invb3x06"
+      ],
+      "star": 5,
+      "stem": "期中卷二叉树大题。股票10美元，每季上涨或下跌10%，年有效无风险利率6.184%，执行价10，半年后到期。列两期股价树与看涨价值，复算初始价格。",
+      "answer": "股价首期11、9，末期12.1、9.9、8.1，支付2.1、0、0。季度总回报 R=1.06184^(1/4)，风险中性上行概率( R−0.9 )/0.2≈0.575569。首期价值为1.19070和0，现值2.1×0.575569²/R²≈0.67513。原卷解答末行的0.6793不能由列出的回退式复现。",
+      "school": "MIT 15.433 Midterm 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/d60c8e973d5cc46c01244cc20af1967f_15433spring03_mid_term_solution.pdf",
+        "no": "Binomial Tree",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2715",
+      "year": 2003,
+      "no": "6",
+      "type": "exam5",
+      "tags": [
+        "fi07",
+        "ivx019"
+      ],
+      "star": 4,
+      "stem": "三年期零息年收益率7.2%，第一、二年的利率分别为6.1%、6.9%。按一年与两年即期利率解释，第三年的一年远期利率是多少？辨析原卷的逐年口径。",
+      "answer": "按期限即期利率，第三年总回报为1.072³/1.069²，故远期约7.803%，不另用一年期利率。若前两个数表示前两段一年利率，改除以1.061×1.069，得到8.615%，对应原卷选项。",
+      "school": "MIT 15.433 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/7b1cddb397d3dab08f0cae7b865d1c64_15433_spring03_final_solution.pdf",
+        "no": "6",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2003-2716",
+      "year": 2003,
+      "no": "10",
+      "type": "exam5",
+      "tags": [
+        "fi02"
+      ],
+      "star": 4,
+      "stem": "比较20年票息8%和12%、15年零息、10年票息15%、12年票息12%的债券，久期最长者能否仅由期限与票息确定？",
+      "answer": "原卷选15年零息，其久期为15年。其余短期限债肯定不超过12年，但20年债需补充折现条件。以年付息、零收益率为反例，20年8%债的久期为(8×210+100×20)/260≈14.15年；若允许负收益率且趋近−100%，最后现金流权重趋于一，久期趋于20年。通常共同非负收益率下，久期随收益率上升不增，故原选项成立。",
+      "school": "MIT 15.433 Final 2003",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/15-433-investments-spring-2003/7b1cddb397d3dab08f0cae7b865d1c64_15433_spring03_final_solution.pdf",
+        "no": "10",
+        "author": "Reto Gallati",
+        "note": "MIT OpenCourseWare · 中文节译，学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "iv-2024-2720",
+      "year": 2024,
+      "no": "1d",
+      "type": "exam7",
+      "tags": [
+        "pe01",
+        "cm02"
+      ],
+      "star": 4,
+      "stem": "用詹森指标评价某股票时，应如何构造同一期间的预期收益基准？",
+      "answer": "用当期无风险利率加股票贝塔乘当期市场超额收益。实际收益减去这个风险调整基准得到该期异常收益。多期估计通常以超额收益回归截距度量。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 1 2024",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz1Spr24.pdf",
+        "no": "1d",
+        "author": "Aswath Damodaran",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2732",
+      "year": 2016,
+      "no": "一(5)",
+      "type": "exam5",
+      "tags": [
+        "fi02",
+        "ivx020"
+      ],
+      "star": 4,
+      "stem": "解释普通固定利率债券对收益率变化的价格反应。其他条件相同时期限拉长有什么影响？",
+      "answer": "固定正现金流折现价随收益率上升而下降。一阶相对变化为负修正久期乘收益率变动。相同收益率与票息结构下，通常期限越长久期越大，价格更敏感；含权债和深度折价长债不能机械套用。",
+      "school": "南京理工大学 431 金融学综合 2016",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/aa/9c/78f3b3c34bdf918955bd33bfbc28/f2838e86-18d5-4f9e-8ed2-8e88fb4c0193.pdf",
+        "no": "一(5)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2733",
+      "year": 2016,
+      "no": "一(11)",
+      "type": "exam1",
+      "tags": [
+        "mk03",
+        "mk02"
+      ],
+      "star": 4,
+      "stem": "普通股、优先股、企业债与国库券中，按通常偿付顺位哪类承担较高剩余风险？",
+      "answer": "通常为普通股。企业先对债权人履约，再按优先安排分配，普通股只取得剩余。跨发行人比较还要考虑不同信用与期限风险。",
+      "school": "南京理工大学 431 金融学综合 2016",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/aa/9c/78f3b3c34bdf918955bd33bfbc28/f2838e86-18d5-4f9e-8ed2-8e88fb4c0193.pdf",
+        "no": "一(11)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2734",
+      "year": 2016,
+      "no": "一(13)",
+      "type": "exam1",
+      "tags": [
+        "mk03"
+      ],
+      "star": 4,
+      "stem": "规模大、经营记录良好且盈利较稳定的大公司股票通常怎样称呼？",
+      "answer": "通常称蓝筹股。它描述市场对公司经营和规模的分类，不表示有优先清偿权，也不保证买入价格合理。",
+      "school": "南京理工大学 431 金融学综合 2016",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/aa/9c/78f3b3c34bdf918955bd33bfbc28/f2838e86-18d5-4f9e-8ed2-8e88fb4c0193.pdf",
+        "no": "一(13)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2735",
+      "year": 2016,
+      "no": "一(15)",
+      "type": "exam3",
+      "tags": [
+        "eq05",
+        "cm02"
+      ],
+      "star": 4,
+      "stem": "用股利折现估算普通股价值时，为何不能无条件把国债利率当作折现率？",
+      "answer": "股东现金流承担权益风险，应要求风险匹配的回报。用 CAPM 时是在无风险利率上加贝塔乘市场风险溢价，仅用国债利率等于假定无需风险补偿。",
+      "school": "南京理工大学 431 金融学综合 2016",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/aa/9c/78f3b3c34bdf918955bd33bfbc28/f2838e86-18d5-4f9e-8ed2-8e88fb4c0193.pdf",
+        "no": "一(15)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2016-2736",
+      "year": 2016,
+      "no": "二(9)",
+      "type": "exam5",
+      "tags": [
+        "fi01",
+        "fi07"
+      ],
+      "star": 4,
+      "stem": "普通固定利率债券的当期市场到期收益率超过票面利率，是否意味着溢价成交？",
+      "answer": "不意味着。按付息日、面值偿还的常规口径，票息低于市场所需利息。用市场收益率折现，价格低于面值，即折价。",
+      "school": "南京理工大学 431 金融学综合 2016",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/aa/9c/78f3b3c34bdf918955bd33bfbc28/f2838e86-18d5-4f9e-8ed2-8e88fb4c0193.pdf",
+        "no": "二(9)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2018-2740",
+      "year": 2018,
+      "no": "一(5)",
+      "type": "exam1",
+      "tags": [
+        "mk03"
+      ],
+      "star": 4,
+      "stem": "解释 IPO 的发行对象和市场环节。",
+      "answer": "首次公开发行股票是企业首次向公众发行股份。新股募集资金进入发行人，既有股东转让老股所得归出售者。发行定价与上市后投资者之间的二级交易须分开。",
+      "school": "南京理工大学 431 金融学综合 2018",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/d9/e2/9918b2a7477490e47e792883c166/908d21dd-bb64-4573-8b38-9ffffb2a137a.pdf",
+        "no": "一(5)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
+    },
+    {
+      "id": "iv-2018-2742",
+      "year": 2018,
+      "no": "五(2)",
+      "type": "exam1",
+      "tags": [
+        "ivx024",
+        "mk05"
+      ],
+      "star": 4,
+      "stem": "杠杆收购的融资安排有什么特点，可能怎样影响市场？",
+      "answer": "收购方以少量权益配合大量借款取得控制权，常以目标资产作担保、以经营现金流还本付息。债权优先受偿，资产价值变动集中在较少的权益上。融资宽松时竞价能力提高，可能抬高收购溢价并促进控制权转移。若现金流不足或续贷受阻，被迫出售抵押资产又可能放大价格下跌。",
+      "school": "南京理工大学 431 金融学综合 2018",
+      "src": {
+        "file": "https://gs.njust.edu.cn/_upload/article/files/d9/e2/9918b2a7477490e47e792883c166/908d21dd-bb64-4573-8b38-9ffffb2a137a.pdf",
+        "no": "五(2)",
+        "author": "南京理工大学",
+        "note": "学校公开考试。依原题重述，部分选择题改为简答。解析由 Athena 独立推导，非校方参考答案。"
+      }
     }
   ],
   "sourceNote": "高校公开考试选题。国内 431 按初试原卷标注，MIT OpenCourseWare 课程题为中文节译，保留原卷许可。各题解析独立撰写。"

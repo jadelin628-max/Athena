@@ -110,6 +110,8 @@
 
 ## 计量经济学 · metrics
 
+[独立数据任务与六项复算](METRICS-LAB.md)单独记录实证能力，原卷覆盖仍按题库统计。
+
 测量误差、控制变量与面板比较对照 [MIT 14.382 2004 年期末卷](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf) 第 2、3 题。
 
 有限样本推断参考 [MIT 14.382 期中卷](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf)。

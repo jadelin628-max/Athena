@@ -457,7 +457,7 @@
       "cat": "consumer",
       "title": "消费者剩余的定义与计算",
       "front": "消费者剩余如何定义与计算？",
-      "back": "**定义**：消费者愿意支付的最高总额与实际支付额之差，即需求曲线下方、价格上方的面积。\n**计算**：$$CS=\\int_{p}^{p^{\\max}}D(p)\\,dp;$$ 离散商品为逐单位保留价格减价格后的加总。\n线性需求 $D(p)=a-bp$ 时 $CS=\\frac12(a-bp_0)(p^{\\max}-p_0)$。"
+      "back": "**定义**：消费者愿意支付的最高总额与实际支付额之差，即需求曲线下方、价格上方的面积。\n**计算**：$$CS=\\int_{p}^{p^{\\max}}D(p)\\,dp;$$ 离散商品为逐单位保留价格减价格后的加总。\n线性需求 $D(p)=a-bp$ 时 $CS=\\frac12(a-bp_0)(p^{\\max}-p_0)$。\n价格从 $p_0$ 升到 $p_1$，消费者剩余减少 $\\int_{p_0}^{p_1}D(p)\\,dp$，可拆为继续购买部分多付的金额与退出部分放弃的净收益。若收入效应明显，普通需求曲线下面积不一定等于精确的货币福利变化。"
     },
     {
       "id": "cu13",
@@ -2509,7 +2509,7 @@
       "cat": "demand",
       "title": "从量税的税负分担",
       "front": "从量税下消费者与生产者各承担多少？",
-      "back": "设需求弹性 $\\varepsilon_d<0$、供给弹性 $\\varepsilon_s>0$，从量税 $t$：\n$$t_c=\\frac{\\varepsilon_s}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_p=\\frac{|\\varepsilon_d|}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_c+t_p=t.$$\n消费者支付的价格上升 $t_c$，生产者得到的价格下降 $t_p$。"
+      "back": "设需求弹性 $\\varepsilon_d<0$、供给弹性 $\\varepsilon_s>0$，从量税 $t$：\n$$t_c=\\frac{\\varepsilon_s}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_p=\\frac{|\\varepsilon_d|}{\\varepsilon_s+|\\varepsilon_d|}t,\\qquad t_c+t_p=t.$$\n消费者支付的价格上升 $t_c$，生产者得到的价格下降 $t_p$。\n设买价 $P_b$、卖价 $P_s=P_b-t$。对 $D(P_b)=S(P_s)$ 微分，得 $D^\\prime dP_b=S^\\prime(dP_b-dt)$。因此 $dP_b/dt=S^\\prime/(S^\\prime-D^\\prime)$，卖方负担份额为其余部分。弹性公式在同一无税价格附近适用，非线性大幅加税需要重新求交点。"
     },
     {
       "id": "we17",

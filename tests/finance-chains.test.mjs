@@ -264,3 +264,75 @@ test('静态政策规则和利率下限分别代回供需两式',()=>{
   contains(2639,'−κa/(γ−κ)');
   contains(2641,'δ+n+g+ng');
 });
+
+test('计量实证复算表逐项对应知识节点与六项验收',()=>{
+  const expected='metricsv801 metricsv812 metricsv802 metricsv803 metricsv702 metricsb3x02 metricsv807 metrics15 metrics16 metricsb5x02 metricsv808 metricsv703 metricsb01 metricsv805 metrics11 metricsb5x01 metricsv804 metrics12 metricsb3x03 metricsv806 metrics20 metricsv705 metricsb6x01 metricsv809 metricsv810 metrics21 metricsv706 metrics18 metricsb6x02 metrics23 metricsv811 mtasset mtdepth2 mtdepth3'.split(' ');
+  const table=readFileSync(new URL('../docs/METRICS-LAB.md',import.meta.url),'utf8');
+  const cards=new Set(load('subjects','metrics').DATA.map(c=>c.id));
+  const rows=table.split(/\r?\n/).filter(s=>s.startsWith('|m')).map(s=>s.split('|').slice(1,-1));
+  assert.equal(rows.length,34);
+  assert.deepEqual(rows.map(r=>r[0].split(' ')[0]).sort(),expected.sort());
+  for(const row of rows){
+    assert.equal(row.length,6);
+    assert.ok(cards.has(row[0].split(' ')[0]) && row.every(x=>x.trim()));
+  }
+});
+
+test('投资学、公司金融与货币金融原卷定位和支撑卡',()=>{
+  const records=new Map(), locators=new Set();
+  for(const sid of ['inv','corp','mon']){
+    const ids=new Set(load('subjects',sid).DATA.map(c=>c.id));
+    for(const q of load('banks',sid).questions){
+      const n=Number(q.id.split('-').at(-1));
+      if(!(n>=2701 && n<=2746)) continue;
+      assert.ok(q.tags.length && q.tags.every(t=>ids.has(t)),q.id);
+      const host=n<=2716?'ocw.mit.edu':n<=2731?'pages.stern.nyu.edu':n<=2743?'gs.njust.edu.cn':'gs.nau.edu.cn';
+      assert.equal(new URL(q.src.file).hostname,host);
+      assert.ok(q.src.no && q.src.author && q.answer);
+      locators.add(q.src.file+'#'+q.src.no);
+      records.set(n,q.answer);
+    }
+  }
+  assert.equal(records.size,46);
+  assert.equal(locators.size,46);
+  const check=(id,value,digits)=>assert.ok(records.get(id).includes(value.toFixed(digits)),id+' '+value);
+  const af=(r,n)=>(1-(1+r)**(-n))/r;
+  check(2702,55*1.6/1.35,2);
+  check(2702,55*(1.6-.35),2);
+  check(2703,236e6/42.13,0);
+  check(2704,21-.02*16**2,2);
+  check(2712,(11-5)/(12.4-5),5);
+  const R=1.06184**.25, p=(R-.9)/.2;
+  check(2714,2.1*(p/R)**2,5);
+  check(2715,100*(1.072**3/1.069**2-1),3);
+  check(2715,100*(1.072**3/1.069/1.061-1),3);
+  check(2716,(8*210+2000)/260,2);
+  check(2721,100*(1.13*1.11/1.065-1),2);
+  check(2723,1.16*(1+.75*10/15),2);
+  check(2724,(8.14*5+4.5)/6,3);
+  check(2725,22*af(.10,3)-45,3);
+  check(2726,4-af(.04,3)/af(.04,5),3);
+  check(2726,6-5/af(.09,3),3);
+  check(2727,500-125*af(.08,4),2);
+  check(2728,8.025*.8+5.4*.7*.2,3);
+  check(2729,100*.25/(.10*5),0);
+  check(2730,12.5/.8,3);
+  check(2731,(500*6.4-300*3)/200,1);
+  check(2744,1200/480.8,5);
+});
+
+test('从量税与先动权按原始参数重算，间接法核对筹资利息方向',()=>{
+  const ans=(sid,id)=>load('banks',sid).questions.find(q=>q.id===id).answer;
+  const taxed=ans('econ','ec-2023-2565');
+  const price=(4000+500*(1+.9))/(500+400);
+  for(const n of [price,price-.9,4000-400*price]) assert.ok(taxed.includes(String(n)));
+  const profit=(i,j)=>i*(70-i-j-10);
+  const follow=i=>Math.max(0,(60-i)/2);
+  const lead=Math.max(...Array.from({length:61},(_,i)=>profit(i,follow(i))));
+  assert.equal(lead,450);
+  assert.equal(follow(20),20);
+  assert.ok(ans('games','gm-2007-207').includes(String(lead-profit(20,20))));
+  const cf=load('subjects','acct').DATA.find(c=>c.id==='rp03').back;
+  assert.doesNotMatch(cf,/− 财务费用/);
+  assert.match(cf,/筹资现金流.*应加回/);
+});

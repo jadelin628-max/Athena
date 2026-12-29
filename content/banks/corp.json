@@ -2616,6 +2616,126 @@
         "author": "南京理工大学",
         "note": "原卷中文重述，选择题改为简答，部分材料题聚焦核心推理。解答为独立推导，非校方参考答案。补充假设见正文。"
       }
+    },
+    {
+      "id": "cf-2017-2788",
+      "year": 2017,
+      "no": "1",
+      "type": "exam5",
+      "tags": [
+        "corpb6x02",
+        "cs05"
+      ],
+      "star": 4,
+      "stem": "Zeina 无债时资本成本9%，目标债务占20%，税率40%，无风险3%，市场溢价5%。若目标资本成本8.64%，反求税前借款利率。",
+      "answer": "按债务贝塔近似为零、税盾与债同风险的课堂口径，资产贝塔为(9−3)/5=1.2，权益贝塔为1.2×(1+0.6×0.25)=1.38，权益成本9.9%。解 8.64%=0.8×9.9%+0.2×0.6×借款利率，得6%。不能把全部信用利差当成系统风险报酬。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2017",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/prqz3.pdf",
+        "author": "Aswath Damodaran",
+        "note": "纽约大学斯特恩商学院公开测验。按考点与必要数据重述，自行推导，非校方参考答案。",
+        "no": "1"
+      }
+    },
+    {
+      "id": "cf-2017-2789",
+      "year": 2017,
+      "no": "2",
+      "type": "exam5",
+      "tags": [
+        "ap01",
+        "cs07"
+      ],
+      "star": 4,
+      "stem": "Systech 股权市值900、债务100，税率40%，破产概率10%，破产损失为当前总价值30%。按调整现值法求无债价值，单位百万美元。",
+      "answer": "以现有总价值1000为损失基数，预期损失现值按题设简化为30。永久固定债且税盾可用时税盾现值40。由1000=无债价值+40−30得到990。去杠杆同时去掉税盾和预期破产损失。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2017",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/prqz3.pdf",
+        "author": "Aswath Damodaran",
+        "note": "纽约大学斯特恩商学院公开测验。按考点与必要数据重述，自行推导，非校方参考答案。",
+        "no": "2"
+      }
+    },
+    {
+      "id": "cf-2017-2790",
+      "year": 2017,
+      "no": "3",
+      "type": "exam5",
+      "tags": [
+        "cfdur1",
+        "op11"
+      ],
+      "star": 4,
+      "stem": "Gelo 技术与零售各值500，久期6、15，旧债250久期6。全靠借债使技术业务翻倍。为使债务与资产平均久期相同，新增债久期应为多少？",
+      "answer": "按同口径久期和市值加权。扩张后资产久期为(1000×6+500×15)/1500=9。新债500，解250×6+500×新增久期=750×9，得10.5年。这里配平的是平均久期，资产和负债金额不同。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2017",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/prqz3.pdf",
+        "author": "Aswath Damodaran",
+        "note": "纽约大学斯特恩商学院公开测验。按考点与必要数据重述，自行推导，非校方参考答案。",
+        "no": "3"
+      }
+    },
+    {
+      "id": "cf-2019-2791",
+      "year": 2019,
+      "no": "1",
+      "type": "exam5",
+      "tags": [
+        "corpb6x02",
+        "cs05"
+      ],
+      "star": 4,
+      "stem": "Corinthian 债务比重由80%降至40%，借款成本由8%降至6%，原权益成本24.1%。税率25%，无风险2.5%，市场溢价6%。求重组后资本成本。",
+      "answer": "按债务贝塔近似为零的税盾模型，原权益贝塔3.6，去杠杆得3.6/(1+0.75×4)=0.9。新债股比为2/3，权益贝塔1.35，权益成本10.6%。市值加权得0.6×10.6%+0.4×6%×0.75=8.16%。原借款利率不进入新权重。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2019",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/prqz3.pdf",
+        "author": "Aswath Damodaran",
+        "note": "纽约大学斯特恩商学院公开测验。按考点与必要数据重述，自行推导，非校方参考答案。",
+        "no": "1"
+      }
+    },
+    {
+      "id": "cf-2019-2792",
+      "year": 2019,
+      "no": "2",
+      "type": "exam6",
+      "tags": [
+        "cfplan2",
+        "corpb3x06"
+      ],
+      "star": 4,
+      "stem": "Nestor 有7500万股每股10美元，债务2.5亿美元。借款以11美元回购2500万股，资本成本由8%降到7.5%，永续增长2.5%。求剩余股份价值。",
+      "answer": "按百万美元计，原总价值1000，倒推次期经营自由现金流55。经营不变，新总价值55/(7.5%−2.5%)=1100。债务增至250+275=525，剩余5000万股，每股(1100−525)/50=11.50美元。退出者拿275，加剩余权益575，恰为原权益750加增值100。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2019",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/prqz3.pdf",
+        "author": "Aswath Damodaran",
+        "note": "纽约大学斯特恩商学院公开测验。按考点与必要数据重述，自行推导，非校方参考答案。",
+        "no": "2"
+      }
+    },
+    {
+      "id": "cf-2019-2793",
+      "year": 2019,
+      "no": "3",
+      "type": "exam5",
+      "tags": [
+        "cfdur1",
+        "op11"
+      ],
+      "star": 4,
+      "stem": "Lenox 酒店价值800、久期11，科技400、久期2。旧债200久期4，新增800全投科技。用三年和八年零息债使债务平均久期等于新资产久期，八年债需发多少市值？",
+      "answer": "按麦考利久期，新资产均值(800×11+1200×2)/2000=5.6年。八年债市值为 x，解200×4+8x+3(800−x)=1000×5.6，得480，三年债320。两者均非负，且均按市值而非面值加权。",
+      "school": "纽约大学 Stern Corporate Finance Quiz 3 2019",
+      "src": {
+        "file": "https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/prqz3.pdf",
+        "author": "Aswath Damodaran",
+        "note": "纽约大学斯特恩商学院公开测验。按考点与必要数据重述，自行推导，非校方参考答案。",
+        "no": "3"
+      }
     }
   ],
   "sourceNote": "国内 431、纽约大学 Stern 测验及 MIT 金融课程选题。逐题标明原卷，补充假设与解析由 Athena 编写。"

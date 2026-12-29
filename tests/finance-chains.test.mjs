@@ -415,3 +415,65 @@ test('养老金平移与扭转压力、两种权益估值及周转口径独立�
   const days=182*((33410+29508)/391035+(7286+6331-68960-62611)/210352);
   assert.equal(days.toFixed(3),'-72.772');
 });
+
+test('跨科同号节点保持独立，新增题的来源与逐题结果对应',()=>{
+  const course=s=>load('subjects',s).DATA.find(c=>c.id==='rv10');
+  assert.match(course('stats').title,/指数分布/);
+  assert.match(course('econ').title,/生产者剩余/);
+  const ids=new Set();
+  for(const s of ['mon','inv','corp']){
+    const nodes=new Set(load('subjects',s).DATA.map(c=>c.id));
+    for(const q of load('banks',s).questions){
+      if(!/^(mon-2016-278[257]|iv-2016-278[346]|cf-201[79]-(278[89]|279[0-3]))$/.test(q.id)) continue;
+      assert.ok(!ids.has(q.id)&&q.tags.every(k=>nodes.has(k)));
+      ids.add(q.id);
+      assert.equal(q.src.no,q.no);
+      if(s==='corp'){
+        assert.ok(q.src.file.endsWith('/prqz3.pdf'));
+        const answers={2017:['6%','990','10.5'],2019:['8.16%','11.50','480']};
+        assert.ok(q.answer.includes(answers[q.year][Number(q.no)-1]));
+      }else assert.ok(q.src.file.startsWith('https://gs.njust.edu.cn/'));
+    }
+  }
+  assert.equal(ids.size,12);
+});
+
+test('跨行逐笔头寸与日终净额不同，去杠杆出售后恢复原杠杆',()=>{
+  function peak(outflows){
+    let net=0;
+    return Math.max(0,...outflows.map(v=>net+=v));
+  }
+  assert.equal(peak([4,-4]),4);
+  assert.equal(peak([-4,4]),0);
+  for(const L of [1,3,10]){
+    const equity=100,loss=7,sale=(L-1)*loss;
+    assert.equal((L*equity-loss-sale)/(equity-loss),L);
+  }
+});
+
+test('财政部续发首段按单利折现，恢复公告净价和应计',()=>{
+  const rate=.04166/2, elapsed=29/182;
+  let value=1020;
+  for(let i=1;i<20;i++) value=20+value/(1+rate);
+  const dirty=value/(1+rate*(1-elapsed));
+  assert.equal((20*elapsed).toFixed(5),'3.18681');
+  assert.equal(((dirty-20*elapsed)/10).toFixed(6),'98.656761');
+  const node=load('subjects','corp').DATA.find(c=>c.id==='corpv702');
+  assert.match(node.back,/单利/);
+});
+
+test('金融综合应用证据按节点唯一归档，保留未核范围',()=>{
+  const text=readFileSync(new URL('../docs/FINANCE-CASES.md',import.meta.url),'utf8');
+  const nodes=new Set(['corp','inv'].flatMap(s=>load('subjects',s).DATA.map(c=>c.id)));
+  const seen=new Set();
+  for(const line of text.split('\n')){
+    const [,ids,status,detail]=line.split('|');
+    if(!['复算','部分','待核'].includes(status)) continue;
+    assert.ok(detail?.trim());
+    for(const id of ids.split(' ')){
+      assert.ok(nodes.has(id)&&!seen.has(id),id);
+      seen.add(id);
+    }
+  }
+  assert.ok(seen.size>=74);
+});

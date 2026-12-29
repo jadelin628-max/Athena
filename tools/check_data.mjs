@@ -60,7 +60,7 @@ const JYSG_SCHOOL_GROUPS = [
 // 关键词取自来源册的题块标题（如 JYSG 真题册的「北京大学光华-431 金融学统计 20XX 年」、
 // 数学三解析册的「全国硕士研究生…考试 数学三」），不允许猜测/泛指。
 const SRC_SCHOOL_RULES = [
-  { fileMatch: /^https:\/\/pages\.stern\.nyu\.edu\/~adamodar\/pdfiles\/cfexams\/CFQuiz[1-3]Spr2[345]\.pdf$/, need:['纽约大学','Stern','Corporate Finance'],label:'纽约大学公司金融测验' },
+  { fileMatch: /^https:\/\/pages\.stern\.nyu\.edu\/~adamodar\/pdfiles\/cfexams\/(?:CFQuiz[1-3]Spr2[345]|prqz3)\.pdf$/, need:['纽约大学','Stern','Corporate Finance'],label:'纽约大学公司金融测验' },
   { fileMatch: /^https:\/\/www\.yz\.sdu\.edu\.cn\/__local\/[A-Za-z0-9_/-]+\/(?:00F899FF87F84217D3428385332_EAFB8B16_6D7BC|3E049A608309AC57B876AB33DD2_2656D7D8_B43063)\.pdf$/, need: ['山东大学','432'], label:'山东大学 432' },
   { fileMatch: /^https:\/\/www\.yz\.sdu\.edu\.cn\/__local\/[A-Za-z0-9_/-]+\/(?:9053D14CB73B0E8AA6E643A7B8D_F5515DDB_1D025)\.pdf$/, need: ['山东大学','431'], label:'山东大学 431' },
   { fileMatch: /^https:\/\/economics\.northwestern\.edu\/graduate\//, need: ['美国西北大学','Econometrics'], label:'美国西北大学计量考试' },

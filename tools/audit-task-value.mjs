@@ -2,7 +2,7 @@
 // 只读课程和题库，不写入正式星级、队列或学习记录。
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { matchTopic } from './stats-pilot-topics.mjs';
+import { identifyTopics } from './stats-representation.mjs';
 
 const stars = {
   未知: [1, 2, 3, 4, 5],
@@ -77,6 +77,7 @@ export function auditStats(banks = ['stats', 'math3']) {
       if (tag === '应用') index.get(to).uses.add(id);
     }
   }
+  const topics = identifyTopics(cards, index, CATS);
   for (const bank of banks) {
     if (!['math3', 'stats'].includes(bank)) throw new Error('不支持的试点来源 ' + bank);
     for (const q of load('banks/' + bank).questions) {
@@ -97,7 +98,7 @@ export function auditStats(banks = ['stats', 'math3']) {
     const foundation = children.size >= 4 || (near.size >= 8 && chapters(near) >= 2)
       ? '高' : children.size ? '中' : '低';
     const transfer = uses.size >= 3 && chapters(uses) >= 2 ? '高' : uses.size ? '中' : '未知';
-    const {topic, representation} = matchTopic(card);
+    const {topic, representation, ...evidenceTopic} = topics.get(id);
     const base = baseStars([foundation, transfer, representation]);
     const evidence = taskEvidence(questions.values());
     const exam = examStars(base, evidence.task);
@@ -109,7 +110,7 @@ export function auditStats(banks = ['stats', 'math3']) {
       groups.get(key).push({id, same});
     }
     return {id, title, chapter: CATS[cat], topic, foundation, transfer, representation,
-      n: questions.size, ...evidence, base, pending: base === 1, exam, same};
+      evidenceTopic, n: questions.size, ...evidence, base, pending: base === 1, exam, same};
   });
   for (const group of groups.values())
     for (const row of group) row.same.push(...group.filter(x => x !== row).map(x => x.id));
@@ -123,6 +124,8 @@ export function auditStats(banks = ['stats', 'math3']) {
     summary[mode] = {byStarsFromOne: stars.未知.map(n => rows.filter(x => x[mode] === n).length),
       direct, withPrerequisites: main.size};
   }
+  summary.representation = Object.fromEntries(['高','中','低'].map(level =>
+    [level, rows.filter(x => x.representation === level).length]));
   summary.task = Object.fromEntries(Object.keys(stars).map(k => [k, rows.filter(x => x.task === k).length]));
   return {summary, rows};
 }
@@ -130,10 +133,11 @@ export function auditStats(banks = ['stats', 'math3']) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = auditStats();
   if (process.argv.includes('--csv')) {
-    const fields = 'id title chapter topic foundation transfer representation n papers years task base pending exam basePath examPath same'.split(' ');
-    console.log('编号,知识,章节,主题,基础,迁移,代表,题数,卷数,年份数,任务,系统下限,内在待核,应试,系统主干,应试主干,挂接集合相同的卡');
+    const fields = 'id title chapter topic foundation transfer representation n papers years task base pending exam basePath examPath same reasons'.split(' ');
+    console.log('编号,知识,章节,主题,基础,迁移,代表,题数,卷数,年份数,任务,系统下限,内在待核,应试,系统主干,应试主干,挂接集合相同的卡,核心候选依据');
     for (const row of result.rows) console.log(fields.map(k => {
-      const value = k === 'pending' ? (row.pending ? '待核' : '') : String(row[k]);
+      const value = k === 'reasons' ? row.evidenceTopic.reasons.join('、')
+        : k === 'pending' ? (row.pending ? '待核' : '') : String(row[k]);
       return '"' + value.replaceAll('"', '""') + '"';
     }).join(','));
   } else console.log(JSON.stringify(process.argv.includes('--json') ? result : result.summary, null, 2));

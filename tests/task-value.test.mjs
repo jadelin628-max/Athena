@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {identifyTopics} from '../tools/stats-representation.mjs';
 import assert from 'node:assert/strict';
 import { auditStats, examStars, orderTied, taskEvidence } from '../tools/audit-task-value.mjs';
 
@@ -41,8 +43,8 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   const byId = Object.fromEntries(rows.map(x => [x.id,x]));
   assert.equal(Object.keys(byId).length,391);
   assert.deepEqual(summary.task, {高:107, 中:79, 低:68, 未知:137});
-  assert.deepEqual(summary.base, {byStarsFromOne:[106,33,150,63,39],direct:102,withPrerequisites:116});
-  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,141,93,39],direct:132,withPrerequisites:144});
+  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,143,66,44],direct:110,withPrerequisites:123});
+  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,137,92,44],direct:136,withPrerequisites:148});
   assert.equal(byId.pb05.examPath,'前置');
   assert.equal(byId.ts03.exam,3);
   assert.equal(byId.ts03.pending,true);
@@ -56,4 +58,36 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
     assert.equal(x.base,stats[j].base);
     assert.equal(x.exam === 5, x.base === 5);
   }
+});
+
+test('先独立识别，后读取历史样本。只记录差异，不要求复刻旧判断', t => {
+  const {rows} = auditStats([]);
+  const titles = JSON.parse(readFileSync(new URL('./fixtures/stats-core-73e11c5.json',import.meta.url),'utf8'));
+  assert.equal(new Set(titles).size,45);
+  for (const title of titles) assert.equal(rows.filter(x=>x.title===title).length,1,title);
+  const high = rows.filter(x=>x.representation==='高');
+  for (const x of rows) assert.equal(x.evidenceTopic.reasons.length>0,x.representation==='高');
+  const missing = titles.filter(title=>!high.some(x=>x.title===title));
+  const added = high.filter(x=>!titles.includes(x.title));
+  t.diagnostic(JSON.stringify({重合:titles.length-missing.length,遗漏:missing,新增:added.map(x=>x.title)}));
+  const noBank = rows.map(x=>x.representation);
+  assert.deepEqual(auditStats().rows.map(x=>x.representation),noBank);
+});
+
+test('同一标题改变网络支撑时允许降级，综合方法还需正文提供判断依据', () => {
+  const {DATA,CATS,REL} = JSON.parse(readFileSync(new URL('../content/subjects/stats.json',import.meta.url),'utf8'));
+  const cards = DATA.filter(c=>!c.archived);
+  const index = new Map(cards.map(c=>[c.id,{parents:new Set(),children:new Set()}]));
+  for (const {id} of cards) for (const {tag,to} of REL[id]||[]) {
+    if (tag!=='前置') continue;
+    index.get(to).children.add(id);
+    index.get(id).parents.add(to);
+  }
+  const initial = identifyTopics(cards,index,CATS);
+  assert.equal(initial.get('pb07').representation,'高');
+  assert.equal(initial.get('ts05').representation,'高');
+  index.get('pb07').children.clear();
+  const changed = identifyTopics(cards.map(c=>c.id==='ts05'?{...c,back:''}:c),index,CATS);
+  assert.notEqual(changed.get('pb07').representation,'高');
+  assert.notEqual(changed.get('ts05').representation,'高');
 });

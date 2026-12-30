@@ -412,6 +412,7 @@
             nonNew += 1;
             if ((c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= t) due += 1;
           });
+          due += repairExtraCount(sid, db, active, t);
           if (nonNew > 0) snap.learn.subjectsStarted += 1;
           if (total > 0 && due === 0) {
             snap.learn.anyCleared = true;

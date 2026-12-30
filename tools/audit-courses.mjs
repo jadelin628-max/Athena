@@ -9,7 +9,7 @@ const matrix = read('docs/COURSE-MATRIX.md');
 const rows = [];
 for (const sid of ['xingce','shenlun','kr','corp','inv','metrics','dsa','research','games','cognition','mon','macro','econ','stats','acct','fsa']) {
   const subject = JSON.parse(read('content/subjects/' + sid + '.json'));
-  const block = matrix.split(/^## /m).find(s => s.split('\n')[0].endsWith(' · ' + sid));
+  const block = matrix.split(/^## /m).find(s => s.split('\n')[0].trimEnd().endsWith(' · ' + sid));
   assert.ok(block, sid + ' 未列入课程矩阵');
   const sources = Array.from(block.matchAll(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g),
     ([,label,url])=>({label,url}));

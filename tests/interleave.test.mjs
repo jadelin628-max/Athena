@@ -236,8 +236,8 @@ test('T187 错题页接线：二元判定、两阶段重做、关联卡自选、
   assert.ok(wrong.includes("'wrong-pick-stage'") && wrong.includes("'wpicknext'"),
     'T190 第 7 条：自选知识点是独立一步，有专属容器与确认动作');
   assert.ok(wrong.includes('wrong-link-search'), '自选环节要能搜索本科任意知识点，不只有建议清单');
-  assert.ok(/r === 2 \? \[\]/.test(wrong), '算错不得关联知识点');
-  assert.ok(wrong.includes("from: 'wrong:' + wid"), '入队要能回溯到题目');
+  assert.ok(read('src/queues.mjs').includes('rating !== 0 && rating !== 1'), '算错不得补卡');
+  assert.ok(wrong.includes('repairAdd(picks, wid, r)'), '入队要能回溯到题目');
   assert.ok(wrong.includes('wrongDeck.push(wid)'), '不会/思路错本轮稍后再出现一次');
   assert.ok(browse.includes('wrongCauseFor(id)') && browse.includes('wrongCauseClear(id)'), '错因必须接到提问视图且用过即清');
   for (const label of ["'不会'", "'思路错'", "'算错'"]) {
@@ -514,8 +514,8 @@ test('T189 入队同步：签名未变时不重排，已评过的卡不被拖回
 test('T189 源码级反证：错题评分写队列后，学习页会重读并同步到待学区', () => {
   const browse = read('src/browse.mjs');
   const wrong = read('src/wrong.mjs');
-  assert.ok(wrong.includes('activeQueueSave(st)') && wrong.includes("source: 'wrong'"),
-    '错题评分必须把勾选的卡以错题来源写入本地重点队列');
+  assert.ok(!wrong.includes('activeQueueSave(') && browse.includes('syncRepairQueue(resume);'),
+    '错题临时补卡独立接入待学区，不能写入长期重点');
   assert.ok(browse.includes('syncActiveQueueForUI();'),
     '进入学习页必须调用同步器，否则从错题页切回来只看得到旧队列');
   assert.ok(/function renderLearn\(\)[\s\S]{0,400}syncActiveQueueForUI\(\);[\s\S]{0,200}surfaceDue\(\);/.test(browse),

@@ -168,7 +168,9 @@
     const ids = queueIds(st, currentSubjectId, all);
     activeIdsForUI = ids;
     // 同步器只插「现在真该学」的成员：已学未到期的卡入队是身份变化，不该插进今天的会话
-    const syncIds = activeStudyIds();
+    // 刷新后重点签名可能为空。重点只提前本批新卡，不能再次引入批外新卡。
+    const admitted = new Set(deck);
+    const syncIds = activeStudyIds().filter(id => admitted.has(id) || card(id).state !== 'new');
     const out = syncActiveIntoDeck(deck, pos, frontier, syncIds, activeQueueSeen);
     activeQueueSeen = out.sig;
     if (!out.changed) return false;
@@ -245,7 +247,7 @@
   // 单一路径：所有卡统一经 buildQuestion()，差异只在正文本身。
   function currentTask(id, f) {
     if (!sessionTask || sessionTask.id !== id) {
-      sessionTask = { id: id, view: selectView(f, viewStateRead(), wrongCauseFor(id), Date.now()) };
+      sessionTask = { id: id, view: selectView(f, viewStateRead(), repairRead().find(row=>row.id===id)?.cause || wrongCauseFor(id), Date.now()) };
     }
     return buildQuestion(Object.assign({ catLabel: CATS[f.cat] }, f), sessionTask.view, {});
   }
@@ -533,13 +535,19 @@
   }
   // ===== END TESTABLE prereq helpers =====
 
+  function explicitStudyFocus() {
+    if (!courseStarts[currentSubjectId]) return [];
+    return queueSubject(activeQueueRead(),currentSubjectId).items
+      .filter(item => !['importance','foundation'].includes(item.source)).map(item=>item.id);
+  }
+
   function buildSession(pendingBoost, skipPending) {
+    presentedId = null;
+    extraBatch = !!skipPending && pendingBoost > 0;
     const now = Date.now();
     const all = DATA.map(function (f) { return f.id; });
     const st = introState();
-    // 新卡摄入：按「每日新卡上限」软限制今日引入量（设置可调，0 = 暂停引入新卡）；
-    // 已引入但未学完的卡不受限（进了管线就要学完），到期复习永不上限（FSRS 的工作量承诺）。
-    // 今日已引入数记在 DB.log.counts[today].intro——同步合并按字段取大，多端安全。
+    // 每次首评占用当天名额，未评分的卡按剩余额度入队。到期复习不占名额。
     if (!DB.log) DB.log = {};
     if (!DB.log.counts) DB.log.counts = {};
     const t = todayStr();
@@ -564,14 +572,17 @@
     // 前置关系（REL 里 tag === '前置'）：新卡「先推前置」的排序依据，引入与排队共用
     const prereqRel = function (id) { return REL[id] || []; };
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
-    // 引入「未引入的新卡」（数量受 room 限制；skipPending=true 供「再来一批」直通——自行带量，不再自动引入）
-    // 引入前先按前置分层取「层前缀」：每日上限截断出的这一批天然前置封闭，
-    // 不会出现「前置还没引入、后继先被推上来」的情况（无 前置 tag 的学科原样返回，行为不变）。
-    const pending = skipPending ? [] : prereqOrder(importanceFirst(all.filter(function (id) {
-      const c = card(id);
-      if (!c || c.state !== 'new' || st.ids.indexOf(id) !== -1) return false;
-      return true;
-    })), prereqRel, prereqLearned).slice(0, room);
+    // 已研读、已引入的新卡优先续学。统一分层后截断，只有实际入队的卡才记为引入。
+    const admitted = new Set(st.ids);
+    const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
+    candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
+    const read = readIntroductions();
+    const newPool = resumeBatch(candidates, read, candidates.length);
+    const limit = room + (skipPending ? (pendingBoost || 0) : 0);
+    const ranked = prereqOrder(newPool, prereqRel, prereqLearned);
+    const newOrdered = courseOrder(ranked, prereqRel, currentSubjectId,
+      newPool.filter(id => read[id]), explicitStudyFocus()).slice(0, limit);
+    const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
       DB.log.counts[t].intro = introducedToday + pending.length;
@@ -589,13 +600,7 @@
     // 按会话分两组：learning 属新学会话、relearning 属复习会话（见上方 queue order helpers）。
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
-    // 已引入但仍未学的新卡：受每日上限约束（再来一批的 pendingBoost 额外放量），先乱序再辨析交错；判空防御同上
-    // 推送顺序：REL 里的「前置」卡先推出。候选池先分层取前 room + boost 张（前缀天然「前置封闭」），
-    // 但交错内部会二次洗牌，所以交错后再排一次恢复保证；无 前置 tag 的学科两次都原样返回。
-    const exposures = readIntroductions();
-    const newPool = importanceFirst(st.ids.filter(function (id) { const c = card(id); return c && c.state === 'new'; }));
-    const newOrdered = resumeBatch(prereqOrder(newPool, prereqRel, prereqLearned), exposures,
-      room + (skipPending ? (pendingBoost || 0) : 0));
+    // 辨析交错可能改变顺序，最后恢复前置关系。
     const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
@@ -623,29 +628,17 @@
   }
 
   // 「再来一批」：每日上限达到后，用户手动越过上限再引入一批新卡（批量 = 每日上限设置值）。
-  // 手动引入同样计入今日 intro 计数（后续自动引入保持关闭），队列重建后新卡续上。
   function introMore() {
-    const cap = (function () { const v = prefGet('dailyNew'); return (typeof v === 'number' && v >= 0) ? v : 10; })();
-    const st = introState();
-    if (!DB.log) DB.log = {};
-    if (!DB.log.counts) DB.log.counts = {};
-    const t = todayStr();
-    if (!DB.log.counts[t]) DB.log.counts[t] = {};
-    const rest = prereqOrder(shuffle(DATA.filter(function (f) {
-      if (card(f.id).state !== 'new' || st.ids.indexOf(f.id) !== -1) return false;
-      return true;
-    }).map(function (f) { return f.id; })), REL, id=>card(id)?.state!=='new').slice(0, cap);
-    if (!rest.length) { toast('新卡已全部引入'); return; }
-    st.ids = st.ids.concat(rest);
-    DB.log.counts[t].intro = (DB.log.counts[t].intro || 0) + rest.length;
-    saveDB();
-    buildSession(rest.length, true); // 直通模式：这批卡跳过 room 限制直接进队列
+    const cap = prefGet('dailyNew');
+    if (!cap) return;
+    const count = Math.min(cap, DATA.filter(f => card(f.id)?.state === 'new').length);
+    if (!count) { toast('暂无新卡'); return; }
+    buildSession(count, true);
     currentView = 'learn';
     renderApp();
-    toast('已引入 ' + rest.length + ' 张新卡，继续');
+    toast('已追加 ' + count + ' 张新卡，继续');
   }
 
-  // 重排队列：设置变更（每日上限等）或用户主动重排时调用——
   // 重建会话（已引入记录 st.ids 保留，正在学习管线中的卡与到期复习会重新入队）
   function rebuildQueue() {
     buildSession();
@@ -656,6 +649,7 @@
   // 切换「先复习 / 先新学」：只重排未学队列，不重建会话——
   // 已学部分（head）与当前 pos 原地保留，避免像 rebuildQueue 那样把今日进度归零。
   function reorderQueue() {
+    presentedId = null;
     const order = queueOrderOf(prefGet('queueOrder'));
     const stateOfCard = function (id) { const c = card(id); return c ? c.state : 'new'; };
     const curId = (pos >= 0 && pos < deck.length) ? deck[pos] : null;
@@ -742,8 +736,7 @@
     // T190 第 5 条：重排结果要落盘。此前 surfaceDue 只改内存，本地会话里存的
     // 仍是旧顺序，跨页 / 刷新后重点队列的优先级会「看得到但存不住」。
     if (deck.join('|') !== deckBefore) saveSession();
-    // 步进卡到点自动归位：挂在当前卡片上等「下一次评分」太晚（用户可能正停在复习卡上），
-    // 所以按最近一张未到点步进卡的 due 设一个一次性定时器，到点重渲染让 surfaceDue 把它拉回队首。
+    // 有题面时等下一次操作再吸收，只有空队列需要定时唤醒。
     scheduleStepRefresh(now);
   }
 
@@ -751,6 +744,7 @@
   let stepTimer = null;
   function scheduleStepRefresh(now) {
     if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+    if (pos < deck.length) return;
     let next = 0;
     DATA.forEach(function (f) {
       const c = card(f.id);
@@ -765,15 +759,67 @@
       stepTimer = null;
       // 录入弹窗/其它浮层打开时不要抢渲染（弹窗挂在 body 上，虽然不会被冲掉，但打断输入很讨厌）；
       // 关掉弹窗后的下一次渲染会重新排队列并重设定时器。
-      if (currentView === 'learn' && !document.querySelector('.map-modal,.knowledge-card-view.rating-open')) renderApp();
+      if (currentView === 'learn' && pos >= deck.length && !document.querySelector('.map-modal')) renderApp();
     }, wait);
   }
+  // 临时补卡只改变待答区。已学卡不修改 due，短步卡等到期，新卡使用原有名额。
+  function syncRepairQueue(resume) {
+    const pending = deck.slice(frontier);
+    const now = Date.now();
+    const valid = new Set(DATA.map(f=>f.id));
+    const rows = repairRead().filter(row => valid.has(row.id));
+    const early = rows.filter(row => card(row.id).state === 'review').map(row=>row.id);
+    const fresh = rows.filter(row => card(row.id).state === 'new').map(row=>row.id);
+    // 重新加载时，别的入口或设备可能已经完成了这次补卡。
+    const tail = pending.filter(id => card(id).state !== 'review' || card(id).due <= now || early.includes(id));
+    const path = [];
+    const slots = tail.filter(id => card(id).state === 'new');
+    if (fresh.length && slots.length) {
+      const read = readIntroductions();
+      const needed = new Set();
+      const stack = fresh.slice().reverse();
+      while (stack.length) {
+        const id = stack.pop();
+        if (needed.has(id) || !valid.has(id) || card(id)?.state !== 'new') continue;
+        needed.add(id);
+        if (!read[id]) for (const p of prereqOf(id,REL)) stack.push(p);
+      }
+      // 先保留正在答和已研读的卡，再让前置路径替换同等数量的未读候选。
+      const keep = slots.filter(id => id === resume || read[id]);
+      const pool = [...new Set([...needed,...slots])];
+      const ranked = prereqOrder(pool,REL,id=>!!read[id] || card(id)?.state !== 'new');
+      const ordered = new Set([...keep,...ranked.filter(id=>needed.has(id)),...ranked]);
+      const selected = new Set([...ordered].slice(0,slots.length));
+      const admitted = [...selected];
+      let i = 0;
+      for (let j=0;j<tail.length;j++) if (card(tail[j]).state === 'new') tail[j]=admitted[i++];
+      for (const id of ranked) if (needed.has(id) && selected.has(id)) path.push(id);
+      const intro = introState();
+      const added = admitted.filter(id => !intro.ids.includes(id));
+      if (added.length) {
+        intro.ids.push(...added);
+        const counts = DB.log.counts ||= {};
+        const today = counts[todayStr()] ||= {};
+        today.intro = (today.intro || 0) + added.length;
+        saveDB();
+      }
+    }
+    const next = mergeQueues(early,tail);
+    if (next.length !== pending.length || next.some((id,i)=>id!==pending[i])) {
+      deck = deck.slice(0,frontier).concat(next);
+      saveSession();
+    }
+    return path;
+  }
+
   function renderLearn() {
     // T189 第 6 条：进入提取会话前重读本地重点队列。错题页 / 浏览页也可能写入队列，
     // 这些写入不会走 buildSession()，必须在这里把新卡补进待学区、并刷新剩余张数徽标。
+    const resume = pos === frontier && deck[pos] === presentedId ? presentedId : null;
     syncActiveQueueForUI();
     const app = document.getElementById('app');
     surfaceDue();
+    const repairPath = syncRepairQueue(resume);
     const tb = el('div', 'learn-top');
     const add = el('button', 'btn small');
     add.appendChild(icon('plus'));
@@ -812,22 +858,17 @@
         back.setAttribute('data-action', 'nav');
         back.setAttribute('data-arg', 'home');
         wrap.appendChild(back);
-        // 到点自动重渲：surfaceDue 把到期卡吸回队首，队列无缝续上（上限 15 分钟兜底）
-        clearTimeout(renderLearn._stepTimer);
-        renderLearn._stepTimer = setTimeout(function () {
-          if (currentView === 'learn' && currentModule === 'cards') renderApp();
-        }, Math.min(waitMs + 250, 15 * 60 * 1000));
       } else {
         wrap.appendChild(el('h2', null, '本轮已完成'));
         wrap.appendChild(illus('learn-done'));
         const waiting = DATA.filter(function (f) {
           const c = card(f.id);
-          return c.state === 'new' && introState().ids.indexOf(f.id) === -1;
+          return c.state === 'new';
         }).length;
         wrap.appendChild(el('p', 'muted', waiting > 0
           ? '今日的队列已清空——另有 ' + waiting + ' 张新卡将按「每日新卡上限」在之后的日期逐步引入；到期复习卡会按排期自动进入队列。'
           : '全部知识点已纳入学习计划，暂无更多内容——按排期到期的卡片会自动进入复习队列。'));
-        if (waiting > 0) {
+        if (waiting > 0 && prefGet('dailyNew') > 0) {
           const more = el('button', 'btn primary');
           more.appendChild(icon('plus'));
           more.appendChild(document.createTextNode(' 再来一批（' + Math.min(waiting, (function () { const v = prefGet('dailyNew'); return (typeof v === 'number' && v >= 0) ? v : 10; })()) + ' 张）'));
@@ -840,11 +881,18 @@
     }
     if (pos === frontier) {
       const now=Date.now();
-      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, recallSpacing(readIntroductions(),DB.log,now), prefGet('queueOrder'), now,activeIdsForUI);
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, recallSpacing(readIntroductions(),DB.log,now), prefGet('queueOrder'), now,repairPath.concat(activeIdsForUI),currentSubjectId,repairPath.concat(explicitStudyFocus()));
+      // 同日恢复已展示的问题。评分、完成研读或手动重排后重新按正常优先级选题。
+      const index = resume ? tail.indexOf(resume) : -1;
+      if (index > 0) tail.unshift(tail.splice(index,1)[0]);
       if (tail[0] !== deck[pos]) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
       }
+    }
+    if (pos === frontier && presentedId !== deck[pos]) {
+      presentedId = deck[pos];
+      saveSession();
     }
     renderLearnCard(deck[pos]);
   }
@@ -1233,8 +1281,11 @@
       badges.appendChild(catBadge);
     }
     // R4 / T189 第 6 条：只要重点队列里还有卡就显示，不再绑死在「当前卡属于队列」上。
-    // 错题页勾选的卡会被排到下一张，若徽标只看当前卡，切回学习页就像「入队没生效」。
+    // 临时补卡单独标识，不计入长期重点。
     // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
+    if (badgeOn('queue') && repairRead().some(row=>row.id===id)) {
+      badges.appendChild(el('span', 'badge repair-badge', '临时补卡'));
+    }
     if (badgeOn('queue') && activeIdsForUI.length) {
       // 只报「重点队列」+ 两个张数，不再区分「最高优先 / 已排到前面」这类位置话术
       badges.appendChild(el('span', 'badge active-queue-badge',
@@ -1501,6 +1552,7 @@
       dailyBefore: (DB.log && DB.log.daily && DB.log.daily[todayStr()]) || 0,
       detailBefore: (DB.log && DB.log.detail && DB.log.detail[todayStr()] && DB.log.detail[todayStr()][id]) || 0
     };
+    lastRatingUndo.repair = repairTake(id);
     applyRating(id, r);
     lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
     if (wasNew) saveFirstOutcome(lastRatingUndo.revlog);
@@ -1524,6 +1576,7 @@
       lastRatingUndo.appliedAt = c.stateUpdatedAt;
       c.ivlR = c.ivl || 0;
     }
+    presentedId = null;
     frontier++;
     pendingAdvance = true;
     saveDB();
@@ -1536,6 +1589,12 @@
     const u = lastRatingUndo;
     lastRatingUndo = null;
     const id = u.id;
+    // 评分后仍可编辑或清空笔记，撤销只回退学习记录。
+    const current = DB.cards[id];
+    if (current) {
+      u.card.notes = current.notes;
+      u.card.noteUpd = current.noteUpd;
+    }
     DB.cards[id] = u.card;
     // 保留原评分前的 lastR，同时记录撤销发生的时间供跨设备合并使用。
     DB.cards[id].stateUpdatedAt = Math.max(Date.now(), (Number(u.appliedAt) || 0) + 1);
@@ -1560,7 +1619,10 @@
     if (DB.log && DB.log.detail && DB.log.detail[t] && typeof DB.log.detail[t][id] === 'number') {
       DB.log.detail[t][id] = Math.max(0, DB.log.detail[t][id] - 1);
     }
+    repairRestore(u.repair);
     if (frontier > 0) frontier--;
+    pos = frontier;
+    presentedId = id;
     pendingAdvance = false;
     saveDB();
     saveSession();

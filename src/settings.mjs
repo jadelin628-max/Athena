@@ -273,6 +273,7 @@
         b.addEventListener('click', function () {
           const v = prefGet(key);
           prefSet(key, v, t[0]);
+          if (key === "dailyNew") buildSession();
           saveDB();
           toast(t[0] === 'global'
             ? '已改为全局生效（所有选「全局」的科目共用此值）'
@@ -300,9 +301,9 @@
     // —— 可重叠项：按当前作用域分入本课 / 全局模块 ——
     const overlapItems = [
       {
-        key: 'dailyNew', label: '每日新卡上限', type: 'number', min: 0, max: 99, step: 1, width: '72px',
+        key: 'dailyNew', label: '每日新卡上限', type: 'number', min: 0, step: 1, width: '100px',
         title: '每天最多引入多少张新卡（0 = 暂停）',
-        note: '每天最多把多少张新卡引入学习队列（已引入未学完的卡不受限）。到量后可在完成画面点「再来一批」。',
+        note: '按当天首次评分的卡片数计算，未评分的新卡也占队列名额。到期复习不占名额。到量后可在完成画面点「再来一批」。',
         commit: function (v) {
           rebuildQueue();
           toast(v === 0 ? '已暂停引入新卡，队列已重排' : '每日新卡上限已设为 ' + v + ' 张，队列已重排');
@@ -410,6 +411,10 @@
       } else {
         const input = el('input', 'num');
         input.type = item.type === 'date' ? 'date' : (item.type === 'text' ? 'text' : 'number');
+        if (item.key === 'dailyNew') {
+          input.inputMode = 'numeric';
+          input.setAttribute('aria-label', item.label);
+        }
         if (item.min != null) input.min = String(item.min);
         if (item.max != null) input.max = String(item.max);
         if (item.step != null) input.step = String(item.step);
@@ -424,6 +429,11 @@
           } else if (item.type === 'date') {
             v = input.value || '';
           } else {
+            if (item.key === 'dailyNew' && (!Number.isSafeInteger(input.valueAsNumber) || input.valueAsNumber < 0)) {
+              input.value = String(prefGet(item.key));
+              toast('请输入非负整数，0 表示暂停新卡');
+              return;
+            }
             v = parseFloat(input.value);
             if (isNaN(v)) v = prefDefaults()[item.key];
             if (item.min != null) v = Math.max(item.min, v);

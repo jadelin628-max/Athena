@@ -790,7 +790,7 @@
       const c = db.cards[id];
       if (c && c.state === 'review' && typeof c.due === 'number' && c.due <= t) due++;
     });
-    return due;
+    return due + repairExtraCount(sid, db, active, t);
   }
   // 刷新学科下拉各科待复习角标（0 不显示）；复用 .nav-badge
   // 数据源：各科 localStorage 快照（与主页同源）。不在此 flushSave——setSubject 会先改

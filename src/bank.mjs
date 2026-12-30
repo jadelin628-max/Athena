@@ -1327,7 +1327,8 @@ function bankDetailNode(q) {
   body.appendChild(texEl('div', 'bank-answer', q.answer));
   const file = typeof q.src?.file === 'string' ? q.src.file : '';
   const ocw = q.src?.license && file.startsWith('https://ocw.mit.edu/courses/');
-  const original = /^https:\/\/ocw\.mit\.edu\/courses\/15-402-finance-theory-ii-spring-2003\/[a-z0-9_]+\.pdf$/i.test(file) || /^https:\/\/(?:(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files|www\.yz\.sdu\.edu\.cn\/__local|economics\.northwestern\.edu\/graduate|filestore\.aqa\.org\.uk\/sample-papers-and-mark-schemes)\/[a-z0-9_/-]+\.pdf$/i.test(file);
+  const stern = /^https:\/\/pages\.stern\.nyu\.edu\/~adamodar\/pdfiles\/cfexams\/(?:CFQuiz[1-3]Spr2[345]|prqz3)\.pdf$/.test(file);
+  const original = stern || /^https:\/\/ocw\.mit\.edu\/courses\/15-402-finance-theory-ii-spring-2003\/[a-z0-9_]+\.pdf$/i.test(file) || /^https:\/\/(?:(?:yz\.jnu|gs\.njust|gs\.nau)\.edu\.cn\/_upload\/article\/files|www\.yz\.sdu\.edu\.cn\/__local|economics\.northwestern\.edu\/graduate|filestore\.aqa\.org\.uk\/sample-papers-and-mark-schemes)\/[a-z0-9_/-]+\.pdf$/i.test(file);
   if (original || ocw) {
     const cite = el('details','bank-attribution');
     cite.appendChild(el('summary','',original ? '原卷与解析说明 · '+q.src.author : '原卷与许可 · MIT OpenCourseWare'));

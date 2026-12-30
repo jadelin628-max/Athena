@@ -140,10 +140,7 @@
   function defaultCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, notes: '', hist: [], lastR: 0, ivlR: 0 }; }
 
   // 错题卡（独立于知识卡，复用 FSRS 调度状态 + 题目字段）
-  // linkedMastery：关联知识点联动开关（1 开 / 0 关）。
-  //   仅「手动录入 + 自行关联知识点」的知识卡错题开启；「例题标入错题」一律为 0——
-  //   例题评分只影响错题卡自身，不再改动关联知识点卡的记忆状态（v2.1.0 依据用户决定下线该联动）。
-  //   旧数据无此字段 → sanitizeWrongCard 补 1，保持历史行为不被静默改写。
+  // linkedMastery 仅保留兼容值，错题评分不读取。
   function defaultWrongCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, kind: '错题', q: '', a: '', a2: '', src: '', linked: [], errType: '', lastSolveMs: 0, hist: [], lastR: 0, ivlR: 0, linkedMastery: 1, notes: '' }; }
   function sanitizeWrongCard(w) {
     const out = defaultWrongCard();
@@ -156,7 +153,6 @@
       if (typeof w.a2 === 'string') out.a2 = w.a2;
       if (typeof w.src === 'string') out.src = w.src;
       if (Array.isArray(w.linked)) out.linked = w.linked.filter(function (x) { return typeof x === 'string'; });
-      // 联动开关：仅显式 0（例题来源）关闭；缺失/非法（旧数据、NaN）一律补 1 —— 历史行为不被静默改写
       out.linkedMastery = (w.linkedMastery === 0) ? 0 : 1;
       if (typeof w.errType === 'string') out.errType = w.errType;
       if (typeof w.notes === 'string') out.notes = w.notes;
@@ -295,6 +291,10 @@
     };
   }
 
+  function dailyNewLimit(value) {
+    return Number.isFinite(value) ? Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, Math.round(value))) : 10;
+  }
+
   function prefDefaults() {
     return {
       goalTitle: GOAL_DEFAULT,
@@ -326,7 +326,7 @@
     return {
       goalTitle: (typeof r.goalTitle === 'string' && r.goalTitle.trim()) ? r.goalTitle.trim().slice(0, 10) : d.goalTitle,
       examDate: (typeof r.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.examDate)) ? r.examDate : '',
-      dailyNew: (typeof r.dailyNew === 'number' && isFinite(r.dailyNew)) ? Math.max(0, Math.min(99, Math.round(r.dailyNew))) : d.dailyNew,
+      dailyNew: dailyNewLimit(r.dailyNew),
       queueOrder: r.queueOrder === 'new' ? 'new' : d.queueOrder,
       importanceThreshold: ['0', '3', '4', '5'].indexOf(r.importanceThreshold) >= 0 ? r.importanceThreshold : d.importanceThreshold,
       fdr: (typeof r.fdr === 'number' && r.fdr >= 0.8 && r.fdr <= 0.98) ? r.fdr : d.fdr,
@@ -496,7 +496,8 @@
   function prefGet(key) {
     const g = loadGlobalPrefs();
     const s = DB && DB.settings ? DB.settings[key] : null;
-    return prefResolveValue(key, s, g[key], DB && DB.settings && DB.settings.prefScope);
+    const scope = key === 'dailyNew' ? { dailyNew: prefScope(key) } : DB && DB.settings && DB.settings.prefScope;
+    return prefResolveValue(key, s, g[key], scope);
   }
 
   // scope: 'global' | 'subject'；写入对应位置并更新本课作用域标记
@@ -535,7 +536,7 @@
     if (DB.schemaVersion == null) DB.schemaVersion = 1;
     if (!DB.cards) DB.cards = {};
     if (!DB.settings) DB.settings = {};
-    if (DB.settings.dailyNew == null) DB.settings.dailyNew = 10;
+    DB.settings.dailyNew = dailyNewLimit(DB.settings.dailyNew);
     // 学习队列顺序（v2.2.0 起）：review = 先复习（历史行为，老库默认落这里）/ new = 先新学。
     //   非白名单值一律回退默认，保证 browse.mjs 的队列编排只看到两种合法值。
     if (DB.settings.queueOrder !== 'new' && DB.settings.queueOrder !== 'review') DB.settings.queueOrder = 'review';
@@ -846,7 +847,7 @@
     const fresh = { schemaVersion: 1, cards: {}, settings: {}, log: {}, wrongs: {}, custom: {}, cardOverrides: {}, customRel: {}, bankNotes: {} };
     DATA.forEach(function (f) { fresh.cards[f.id] = sanitizeCard(payload.cards[f.id]); });
     if (payload.settings && typeof payload.settings.dailyNew === 'number') {
-      fresh.settings.dailyNew = Math.max(1, Math.min(99, Math.round(payload.settings.dailyNew)));
+      fresh.settings.dailyNew = dailyNewLimit(payload.settings.dailyNew);
     }
     if (payload.settings && typeof payload.settings.targetS === 'number') {
       fresh.settings.targetS = Math.max(7, Math.min(730, Math.round(payload.settings.targetS)));

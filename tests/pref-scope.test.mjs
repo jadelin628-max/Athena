@@ -142,7 +142,8 @@ test('prefResolveValue：global 取全局；subject 取本课，缺失回退全�
 
 test('prefSanitizeGlobal：夹取与非法回退', () => {
   assert.equal(prefSanitizeGlobal(null).dailyNew, 10);
-  assert.equal(prefSanitizeGlobal({ dailyNew: 999 }).dailyNew, 99);
+  assert.equal(prefSanitizeGlobal({ dailyNew: 999 }).dailyNew, 999);
+  assert.equal(prefSanitizeGlobal({ dailyNew: 0 }).dailyNew, 0);
   assert.equal(prefSanitizeGlobal({ dailyNew: -1 }).dailyNew, 0);
   assert.equal(prefSanitizeGlobal({ fdr: 0.5 }).fdr, 0.9);
   assert.equal(prefSanitizeGlobal({ fdr: 0.95 }).fdr, 0.95);

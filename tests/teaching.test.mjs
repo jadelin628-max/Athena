@@ -75,3 +75,17 @@ test('全章具备完整推演、迁移与独立考核材料，抽背排除示�
     }
   }
 });
+
+test('首次研读不预告迁移末步，改写的核对句也隐藏，重复推演只显示一次',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const source=readFileSync(new URL('../src/unified.mjs',import.meta.url),'utf8');
+  const steps=runInNewContext(source.slice(source.indexOf('function readingSteps'),source.indexOf('function introduceCard'))+';readingSteps');
+  const guide={steps:[['情境','原有材料。'],['依据','先看单位'],['重复','先看单位。'],['迁移核对','两成变成三成，相差十个百分点。']],
+    transfer:['从 20% 到 30% 怎么说？','增加 10 个百分点。']};
+  assert.deepEqual(steps(guide,'原有材料'),[['依据','先看单位']]);
+  assert.equal(steps({steps:guide.steps},'原有材料').length,2);
+  assert.equal(guide.steps.length,4);
+  const real=load('subjects/xingce').GUIDED.xingcev711;
+  assert.equal(steps(real,'').at(-1)[1],'数量增长但比重未变');
+  assert.deepEqual(steps({steps:[['核对','变化量？零。']],transfer:['变化量？','零。']},''),[]);
+});

@@ -9,8 +9,10 @@
   }
 
   // ---------------- 会话持久化（跨模块/刷新保持学习卡片） ----------------
+  let presentedId = null;
+  let extraBatch = false;
   function saveSession() {
-    try { localStorage.setItem(sessionKey(), JSON.stringify({ deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
+    try { localStorage.setItem(sessionKey(), JSON.stringify({ day: todayStr(), cap: prefGet('dailyNew'), extraBatch, presentedId, deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
   }
   function loadSession() {
     try {
@@ -20,6 +22,12 @@
         if (s && Array.isArray(s.deck) && s.deck.length > 0) {
           deck = s.deck.filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
           if (!deck.length) return false;
+          const cap = prefGet('dailyNew');
+          const day = todayStr();
+          if ((s.day && s.day !== day) || (s.cap != null && s.cap !== cap)) return false;
+          extraBatch = s.extraBatch === true && s.day === day && s.cap === cap && cap > 0;
+          const room = Math.max(0, cap - (DB.log?.counts?.[day]?.n || 0));
+          if (!extraBatch && deck.slice(Math.max(0,s.frontier|0)).filter(id=>card(id)?.state==='new').length > room) return false;
           pos = Math.max(0, Math.min(s.pos | 0, deck.length));
           frontier = Math.max(0, Math.min(s.frontier | 0, deck.length));
           // 已学完（pos 与 frontier 都越过队尾）的会话不恢复——返回 false 让 buildSession 重建，
@@ -31,6 +39,7 @@
           // 防御：pos 越过队尾但 frontier 未学完（不应发生），回退到队尾
           if (pos >= deck.length) pos = deck.length - 1;
           pendingAdvance = !!s.pendingAdvance;
+          presentedId = s.day === day && pos === frontier && s.presentedId === deck[pos] ? deck[pos] : null;
           seenAgain = s.seenAgain || {};
           return true;
         }
@@ -349,6 +358,7 @@
   }
   function stats() {
     const now = Date.now();
+    const repairs = new Set(repairRead().map(row=>row.id));
     let due = 0, learn = 0, review = 0, fresh = 0, mature = 0, pctSum = 0, wSum = 0;
     DATA.forEach(function (f) {
       const c = card(f.id);
@@ -357,7 +367,7 @@
       wSum += w;
       if (c.state === 'new') fresh++;
       else if ((c.state === 'learning' || c.state === 'relearning')) { learn++; }
-      else { if (c.due <= now) due++; else { review++; if (isGraduated(c)) mature++; } }
+      else { if (c.due <= now || repairs.has(f.id)) due++; else { review++; if (isGraduated(c)) mature++; } }
     });
     return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: Math.round(pctSum / Math.max(1, wSum)) };
   }
@@ -563,6 +573,7 @@
   // ⚠️ 新增会话级可变量时必须在这里同步补上——此前 switchSubject 与 importDB 各自维护
   // 手工清单且互有遗漏（导入换科后错题队列/导图状态残留），统一到这里避免再漏。
   function resetSessionState() {
+    presentedId = null;
     deck = []; pos = 0; frontier = 0; pendingAdvance = false;
     lastMasteryDelta = null; lastRatingUndo = null; seenAgain = {}; quiz = null;
     mapCat = null; mapSel = null; mapScale = 1; mapTx = 0; mapTy = 0; mapDragMoved = false; heatSel = null;

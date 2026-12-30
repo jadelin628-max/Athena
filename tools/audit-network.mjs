@@ -2,20 +2,21 @@
 /*
  * tools/audit-network.mjs —— 知识网络覆盖审查
  *
- * 用途：从「前置」关系出发，检查一个学科能否由少数基础卡推导出全科，
+ * 用途：从「前置」关系出发，区分必要依赖与普通关联，
  *       并定位断点（孤立卡、断裂章、无主干章）。
  *
  * 用法：
  *   node tools/audit-network.mjs --all --json
+ *   node tools/audit-network.mjs macro --layers [--json]（审查内容源，前置须全部满足）
  *   node tools/audit-network.mjs math3
  *   node tools/audit-network.mjs math3 --json
  *   node tools/audit-network.mjs stats --samples 8
  *
  * 口径：
- *   · 只统计活动卡；自环、悬空、跨到归档卡的边忽略。
+ *   · 只统计活动卡；--layers 保留失效前置和环作为阻塞项，其他视图忽略失效边。
  *   · 前置边方向为「依赖方 → 前置」，因此「根 = 没有前置的卡」，
  *     从根向下推导要走反向边（前置 → 依赖它的卡）。
- *   · 不修改任何数据，只输出报告；退出码恒为 0（找不到学科时为 1）。
+ *   · 不修改任何数据，只输出报告；找不到学科或 --layers 发现阻塞时返回 1。
  */
 import fs from 'node:fs';
 import { isPrereqTag, isDiscrimTag } from '../src/relations.mjs';
@@ -68,6 +69,110 @@ function reviewSubject(id) {
     withPrereq:active.filter(c => prereqs.get(c.id).length).length,
     outsideEdges:outside.length, maxDegree:hubs[0]?.degree || 0,
     samples:{isolated:isolated.slice(0,SAMPLES).map(c => c.id), outside:outside.slice(0,SAMPLES), hubs:hubs.slice(0,SAMPLES)}};
+}
+
+// 审查未构建的内容源。无前置只是候选起点，不代表已通过内容审核。
+if (args.includes('--layers')) {
+  const read = name => JSON.parse(fs.readFileSync(path.join(ROOT, 'content', name+'.json'), 'utf8'));
+  const ids = read('manifest').subjects;
+  if (!args.includes('--all') && !ids.includes(sid)) throw Error('未知学科 '+sid);
+  const reports = (args.includes('--all') ? ids : [sid]).map(id => {
+    const subject = read('subjects/'+id);
+    const rows = new Map(subject.DATA.filter(c=>!c.archived).map(c=>[c.id,{
+      id:c.id, title:c.title, chapter:subject.CATS[c.cat], needs:[], next:[]
+    }]));
+    const pending = new Map(), missing = [];
+    for (const row of rows.values()) {
+      row.needs = [...new Set((subject.REL[row.id]||[]).filter(e=>isPrereqTag(e.tag)).map(e=>e.to))];
+      pending.set(row.id,row.needs.length);
+      for (const p of row.needs) {
+        if (rows.has(p)) rows.get(p).next.push(row.id);
+        else missing.push({from:row.id,to:p});
+      }
+    }
+    const layers = [];
+    let ready = [...rows.values()].filter(c=>!c.needs.length);
+    while (ready.length) {
+      layers.push(ready);
+      const queue = [];
+      for (const row of ready) for (const child of row.next) {
+        pending.set(child,pending.get(child)-1);
+        if (!pending.get(child)) queue.push(rows.get(child));
+      }
+      ready = queue;
+    }
+    const blocked = [...rows.values()].filter(c=>pending.get(c.id));
+    const recitation = ['sishu','wujing','poem'].includes(id);
+    return {id,recitation,count:rows.size,layers,missing,blocked};
+  });
+  // 以题目为起点，只计直接标签和严格前置。跨科标签按目标科目归集。
+  if (args.includes('--assessment')) {
+    const byId = new Map(reports.map(r=>[r.id,r]));
+    const index = new Map();
+    for (const report of reports) {
+      report.questions = [];
+      report.direct = new Set();
+      report.support = new Set();
+      index.set(report.id,new Map(report.layers.flat().map(c=>[c.id,c])));
+    }
+    for (const bank of read('manifest').banks) {
+      for (const q of read('banks/'+bank).questions) {
+        if (!q.tags?.length || !q.src || !q.school) throw Error(bank+'/'+q.id+' 缺考点或来源');
+        const groups = new Map();
+        for (const key of q.tags) {
+          const [target,card] = key.includes(':') ? key.split(':') : [bank,key];
+          if (!ids.includes(target)) throw Error(q.id+' 未知科目 '+target);
+          if (!byId.has(target)) continue;
+          if (!groups.has(target)) groups.set(target,new Set());
+          groups.get(target).add(card);
+        }
+        for (const [target,direct] of groups) {
+          const r=byId.get(target), graph=index.get(target);
+          const closure=new Set(direct), roots=[];
+          for (const key of closure) {
+            const node=graph.get(key);
+            if (!node) throw Error(q.id+' 无法回溯 '+target+':'+key);
+            if (!node.needs.length) roots.push(key);
+            for (const pre of node.needs) closure.add(pre);
+            r.support.add(key);
+          }
+          for (const key of direct) r.direct.add(key);
+          r.questions.push({bank,id:q.id,direct:[...direct],roots});
+        }
+      }
+    }
+    for (const r of reports) {
+      const chapters=new Map();
+      for (const row of r.layers.flat()) {
+        if (!chapters.has(row.chapter)) chapters.set(row.chapter,{chapter:row.chapter,direct:0,indirect:0,unmapped:[]});
+        const group=chapters.get(row.chapter);
+        if (r.direct.has(row.id)) group.direct++;
+        else if (r.support.has(row.id)) group.indirect++;
+        else group.unmapped.push(row.id);
+      }
+      r.chapters=[...chapters.values()];
+      r.indirect=r.support.size-r.direct.size;
+      r.direct=r.direct.size;
+      delete r.support;
+      if (!asJson) console.log(r.id,'关联题',r.questions.length,'直接考点',r.direct,'仅作前置',r.indirect,
+        '未挂题',r.count-r.direct-r.indirect,'无直接考点章',r.chapters.filter(c=>!c.direct).length);
+    }
+  }
+  if (asJson) console.log(JSON.stringify(reports,null,2));
+  else if (!args.includes('--assessment')) for (const {id,count,layers,missing,blocked,recitation} of reports) {
+    console.log(id, count, recitation?'背诵，按篇章核对':'各层候审数 '+layers.map(l=>l.length).join('/'),
+      '失效前置',missing.length,'被阻塞',blocked.length);
+    if (!args.includes('--all')) {
+      layers.forEach((layer,i)=>{
+        console.log(i===0?'候选起点':'第 '+i+' 层');
+        for (const c of layer) console.log(c.id,c.chapter,c.title,'需',c.needs.join(','),'支撑',c.next.join(','));
+      });
+      if (blocked.length) console.log('检查缺失或循环依赖及其后继',blocked.map(c=>c.id));
+    }
+  }
+  process.exitCode = reports.some(r=>r.blocked.length) ? 1 : 0;
+  await new Promise(resolve => process.stdout.write('', resolve));
+  process.exit(process.exitCode);
 }
 
 if (args.includes('--all')) {
@@ -266,9 +371,7 @@ const chapterComps = [];
 }
 
 const globalPct = derivReach.size / Math.max(1, cards.length);
-const verdict = globalPct >= 0.8 && chainPct >= 0.6
-  ? '可支撑：从核心根沿推导关系可覆盖大部分内容，剩余为独立专题/工具卡'
-  : (globalPct >= 0.5 ? '部分可支撑：主干成立，但仍有明显断点' : '不足：当前前置关系只能覆盖局部，无法从少数根推导全科');
+const verdict = '混合关系可达率仅供浏览，不能据此判定先修完备。请用 --layers 从候选起点逐层核查正文。';
 
 const report = {
   subject: sid, name: M.name || sid,
@@ -296,9 +399,9 @@ const pct = (x) => (x * 100).toFixed(1) + '%';
 console.log('=== ' + report.name + ' · 知识网络覆盖审查 ===\n');
 console.log('卡片 ' + report.cards + ' | 前置边 ' + report.edges + '（跨章 ' + report.crossChapter + '）| 弱连通分量 ' + report.components + '（最大 ' + report.largest + '，' + pct(report.largestPct) + '）');
 console.log('根（无前置）' + report.roots + ' | 叶（无后继）' + report.leaves + ' | 双向链卡 ' + report.both + ' | 无前置边 ' + report.none);
-console.log('核心根 ' + coreRoots.length + ' 个；沿推导关系可达 ' + derivReach.size + '/' + cards.length + '（' + pct(derivReach.size / Math.max(1, cards.length)) + '），推导分量 ' + derivComps.length);
+console.log('核心根 ' + coreRoots.length + ' 个；沿混合关系可达 ' + derivReach.size + '/' + cards.length + '（' + pct(derivReach.size / Math.max(1, cards.length)) + '），推导分量 ' + derivComps.length);
 console.log('若把同类/对比等辨析边也算连通：最大分量 ' + report.allLargest + '/' + cards.length + '（' + pct(report.allLargest / Math.max(1, cards.length)) + '），但这不是推导');
-console.log('全局推导覆盖 ' + derivReach.size + '/' + cards.length + '（' + pct(globalPct) + '）；链覆盖 ' + report.chain + '/' + report.cards + '（' + pct(report.chainPct) + '）；前置深度 ' + Object.entries(depthHist).map(([k, v]) => k + ':' + v).join(' '));
+console.log('全局混合可达率 ' + derivReach.size + '/' + cards.length + '（' + pct(globalPct) + '）；链覆盖 ' + report.chain + '/' + report.cards + '（' + pct(report.chainPct) + '）；前置深度 ' + Object.entries(depthHist).map(([k, v]) => k + ':' + v).join(' '));
 console.log('\n章级簇 ' + chapterComps.length + '：' + chapterComps.map((c) => c.map((k) => CATS[k] || k).join('+')).join('  |  '));
 console.log('\n' + '章节'.padEnd(16) + '卡'.padStart(4) + '前置'.padStart(5) + '根'.padStart(4) + '分量'.padStart(5) + '入口可达'.padStart(9) + '章内覆盖'.padStart(9) + '全局可达'.padStart(9));
 for (const r of chapterRows) {

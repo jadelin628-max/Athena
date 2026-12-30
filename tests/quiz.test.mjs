@@ -173,7 +173,7 @@ test('加载学习库：保留自测次日结算，仍修复普通学习卡的�
     refreshData() {}, saveDB() {}, storeQuizCfg: r => r || {}, storeQuizRecords: r => r || [] };
   const store = fs.readFileSync(path.join(root, 'src/store.mjs'), 'utf8');
   const retain = store.slice(store.indexOf('  function retainKnownCardRecords('), store.indexOf('  // 卡片只有'));
-  vm.runInNewContext(retain + store.slice(store.indexOf('  function normalizeDB('), store.indexOf('  function dbReadyForCurrent(')), ctx);
+  vm.runInNewContext(retain + store.slice(store.indexOf('  function dailyNewLimit('),store.indexOf('  function prefDefaults(')) + store.slice(store.indexOf('  function normalizeDB('), store.indexOf('  function dbReadyForCurrent(')), ctx);
   ctx.normalizeDB({ cards: {
     quiz: { state: 'relearning', lastR: now, due: deferred },
     broken: { state: 'learning', lastR: now, due: now + 2 * 86400000 }
@@ -217,6 +217,12 @@ test('错题最后一次回炉：评分后仍可选择补卡，点击结束后�
   rt.ctx.renderQuizWrongCardQuestion = () => {};
   rt.ctx.renderQuiz();
   assert.equal(rt.ctx.quiz.report, null);
+  rt.ctx.repairAdd = (ids,wid,rating) => {
+    assert.equal(wid,'a');
+    assert.equal(rating,0);
+    return {queued: [...ids], already: []};
+  };
+  rt.ctx.quizActiveAdd = () => assert.fail('错题自测不写长期重点');
   rt.ctx.doQuizWrongPick('b');
   assert.equal(rt.ctx.quiz.qs[1].picks.b, true);
   rt.ctx.endQuiz();

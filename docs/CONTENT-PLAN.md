@@ -185,3 +185,7 @@
 - 地区金融调查与沟通采用[分支机构公开职责](https://huhehaote.pbc.gov.cn/huhehaote/129797/129848/4541094/5482943/5827620/2025090415074812369.pdf)及[统计口径](https://www.stats.gov.cn/zs/tjws/tjbk/202301/t20230101_1912960.html)。盟市案例和口试任务为原创训练，不计真题。考试范围以当年公告为准。
 
 - 衍生品按 [MIT 15.401](https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/c40ecc0cc0dce0fbf2d229bc4027c43b_MIT15_401F08_lec10.pdf) 核对复制条件，融资按 [MIT 15.402](https://live.ocw.mit.edu/courses/15-402-finance-theory-ii-spring-2003/e6663e5bfc2815a6f16fdfdeb7f48c48_lec10awrapupfinancing.pdf) 区分经营与融资现金流。市场操作参考[货币网产品指南](https://www.chinamoney.com.cn/dqs/cm-s-notice-query/fileDownLoad.do?contentId=3092650&mode=save&priority=0#page=86)。
+
+- 行测核对[统计公报初步核算值](https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html)，区分现价金额和可比价增速。申论使用[国务院政务服务指导意见第四项](https://app.www.gov.cn/govdata/gov/202401/16/511211/article.html)，区分文件要求、实施动作与已证实的成效。
+- Python 依据[对象与复制](https://docs.python.org/3/library/copy.html)、[真值测试](https://docs.python.org/3/library/stdtypes.html#truth-value-testing)和[函数默认参数](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values)。算法的存储、搜索树、图及动态规划参考 [MIT 6.006 课程讲义](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/)。
+- 韩语助词与接续按[国立国语院韩国语基础词典](https://krdict.korean.go.kr/)对应词条复核。研究方法区分[预注册与探索性分析](https://www.cos.io/blog/answering-your-preregistration-questions)，注意[等效性检验的边界](https://doi.org/10.1177/1948550617697177)。

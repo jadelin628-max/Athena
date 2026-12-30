@@ -21,7 +21,7 @@ Object.assign(globalThis, {
 globalThis.DB = { cards: {}, wrongs: {}, log: { revlogs: [] } };
 globalThis.card = (id) => globalThis.DB.cards[id] || null;
 globalThis.saveDB = () => {};
-const { initWrongAsLapsed, applyRatingToWrongCard, demoteLinked, wrongPhaseView, wrongCauseOf } = await import('../src/wrong.mjs');
+const { initWrongAsLapsed, applyRatingToWrongCard, wrongPhaseView, wrongCauseOf } = await import('../src/wrong.mjs');
 // 来源标记（linkedMastery）由 store.mjs 的错题卡工厂/净化器承载，直接加载同一份源码验证保真性
 //（store.mjs 顶层只有声明与常量，导入无副作用）
 const { defaultWrongCard, sanitizeWrongCard } = await import('../src/store.mjs');
@@ -101,18 +101,6 @@ test('连做间隔大幅延长、永不消失：间隔到期后再做对，间�
   assert.ok(c.stab >= 0.001); // 卡片仍在（无退出机制）
 });
 
-// —— T49 下线「例题纳入错题 → 知识点掌握度联动」（只删联动，保留例题入错题） ——
-// 两类来源的区分口径（与 src/store.mjs 的 defaultWrongCard / sanitizeWrongCard 一致）：
-//   linkedMastery === 0 → 例题标入错题：评分只走错题卡自身调度，绝不改动关联知识点卡；
-//   linkedMastery === 1（或缺失＝旧数据）→ 手动录入的知识卡错题：保留既有降级联动。
-
-// 复刻 src/wrong.mjs 的真实调用序列（doWrongRate）：先评错题卡自身，再按开关做联动降级。
-// 注入固定 now，使同一份知识卡在两个并行场景里沉浸在同一时刻——任何字段写入都会破坏快照。
-function rateWrongLikeDoWrongRate(w, rating, now) {
-  applyRatingToWrongCard(w, rating);
-  if (rating <= 1) demoteLinked(w, rating);
-}
-
 function exampleWrong() { return Object.assign(newWrong(), { q: '真题题干', a: '解析', linked: ['k1'], linkedMastery: 0 }); }
 function manualWrong() { return Object.assign(newWrong(), { q: '手动录入题目', a: '解析', linked: ['k1'], linkedMastery: 1 }); }
 // 一份「正在复习、已到期」的知识卡：任何时候被降级都会留下 diff/stab/lapses/state/due/lastR 的变化
@@ -140,7 +128,7 @@ test('例题标入错题后评分四档：关联知识点卡记忆字段逐字�
     globalThis.DB.wrongs.w1 = w;
     initWrongAsLapsed(w);
     const before = JSON.stringify(c); // 评分前快照
-    rateWrongLikeDoWrongRate(w, rating, now);
+    applyRatingToWrongCard(w, rating);
     assert.equal(w.state, 'review'); // 错题卡自身照常调度
     assert.equal(JSON.stringify(c), before, `rating=${rating} 时关联知识点卡被改动`);
     assert.equal(c.diff, 5.5);
@@ -152,116 +140,19 @@ test('例题标入错题后评分四档：关联知识点卡记忆字段逐字�
   }
 });
 
-test('知识卡错题回归：linkedMastery=1 时「不会/思路错」的降级联动与既往一致', () => {
-  for (const rating of [0, 1]) {
-    const now = Date.now();
-    const c = linkedKnowledgeCard(now);
-    globalThis.DB.cards = { k1: c };
-    const w = manualWrong();
-    initWrongAsLapsed(w);
-    const expectedDiff = fsrsDifficulty(5.5, 1);
-    const R = fsrsRetention(Math.max(0, (now - c.lastR) / DAY), 12); // 降级前的 R 按旧状态算
-    rateWrongLikeDoWrongRate(w, rating, now);
-    assert.equal(c.state, 'relearning', `rating=${rating} 应降级为重学`);
-    assert.equal(c.diff, expectedDiff);
-    assert.equal(c.lapses, 1);
-    assert.equal(c.step, 0);
-    assert.equal(c.grad, 0);
-    assert.equal(c.reps, 0);
-    assert.equal(c.ivl, 0);
-    assertTomorrow(c.due);
-    approx(c.stab, fsrsLapseStability(expectedDiff, 12, R), '降级后稳定度');
-    assert.ok(c.lastR >= now, '降级必须刷新 lastR（跨端合并按 lastR 选边）');
-  }
-});
-
-test('知识卡错题回归：算错/会做对不触发降级（与既往一致）', () => {
-  for (const rating of [2, 3]) {
-    const now = Date.now();
-    const c = linkedKnowledgeCard(now);
-    globalThis.DB.cards = { k1: c };
-    const before = JSON.stringify(c);
-    const w = manualWrong();
-    initWrongAsLapsed(w);
-    rateWrongLikeDoWrongRate(w, rating, now);
-    assert.equal(JSON.stringify(c), before, `rating=${rating} 不应改动关联知识点卡`);
-  }
-});
-
-test('旧数据兼容：错题卡缺 linkedMastery 时按 1 处理（历史行为不被静默改写、历史影响不回滚）', () => {
-  const now = Date.now();
-  const legacy = Object.assign(newWrong(), { q: '旧数据错题', a: '解析', linked: ['k1'] }); // v2.1.0 之前无 linkedMastery
-  assert.equal(legacy.linkedMastery, undefined);
-  const c = linkedKnowledgeCard(now);
-  globalThis.DB.cards = { k1: c };
-  rateWrongLikeDoWrongRate(legacy, 0, now);
-  assert.equal(legacy.linkedMastery, undefined, '只删联动：不写回历史卡的来源标记');
-  assert.equal(c.state, 'relearning', '旧卡按历史口径仍降级');
-  assert.equal(c.lapses, 1);
-});
-
 test('来源标记保真：净化/导入回灌后 linkedMastery 不丢（同步与备份导入不会重新打开例题联动）', () => {
-  assert.equal(defaultWrongCard().linkedMastery, 1); // 默认（手动录入）＝开启联动
+  assert.equal(defaultWrongCard().linkedMastery, 1); // 默认（手动录入）＝保留标记
   assert.equal(sanitizeWrongCard({ linked: ['k1'], linkedMastery: 0 }).linkedMastery, 0);
   assert.equal(sanitizeWrongCard({ linked: ['k1'], linkedMastery: 1 }).linkedMastery, 1);
   assert.equal(sanitizeWrongCard({ linked: ['k1'] }).linkedMastery, 1); // 旧数据缺字段 → 按历史行为补 1
   assert.equal(sanitizeWrongCard({ linkedMastery: null }).linkedMastery, 1);
   assert.equal(sanitizeWrongCard(null).linkedMastery, 1);
   assert.equal(sanitizeWrongCard({ linkedMastery: '0' }).linkedMastery, 1); // 非数值不当作关闭
-  // 端到端：净化后的例题错题评分仍未改动关联知识点卡
-  const now = Date.now();
-  const c = linkedKnowledgeCard(now);
-  globalThis.DB.cards = { k1: c };
-  const before = JSON.stringify(c);
-  const roundTripped = sanitizeWrongCard(exampleWrong());
-  assert.equal(roundTripped.linkedMastery, 0);
-  initWrongAsLapsed(roundTripped);
-  rateWrongLikeDoWrongRate(roundTripped, 0, now);
-  assert.equal(JSON.stringify(c), before, '净化回灌后的例题错题仍不得改动关联知识点卡');
-  // 同一净化路径下的手动录入错题仍照常降级（对照）
-  const c2 = linkedKnowledgeCard(now);
-  globalThis.DB.cards = { k1: c2 };
-  const manual = sanitizeWrongCard(manualWrong());
-  initWrongAsLapsed(manual);
-  rateWrongLikeDoWrongRate(manual, 0, now);
-  assert.equal(c2.state, 'relearning');
+  assert.equal(sanitizeWrongCard(exampleWrong()).linkedMastery, 0);
 });
 
-test('联动开关边界：无关联/无此卡/未到期/非降级档时不改动任何知识卡', () => {
-  const now = Date.now();
-  const c = linkedKnowledgeCard(now);
-  globalThis.DB.cards = { k1: c };
-  const before = JSON.stringify(c);
-  demoteLinked(undefined, 0);
-  demoteLinked(null, 0);
-  demoteLinked({ linked: [], linkedMastery: 1 }, 0);
-  demoteLinked({ linked: ['k1'], linkedMastery: 1 }, 2); // 算错：非降级档
-  demoteLinked({ linked: ['ghost'], linkedMastery: 1 }, 0); // 关联 id 已不存在
-  demoteLinked({ linked: ['k1'], linkedMastery: 0 }, 0); // 例题来源：联动已下线
-  demoteLinked({ linked: ['k1'], linkedMastery: 0 }, 1); // 例题来源 + 思路错
-  assert.equal(JSON.stringify(c), before, '不该被改动的知识卡被改动了');
-  const fresh = Object.assign(newWrong(), { linked: ['k1'], linkedMastery: 1 });
-  globalThis.DB.cards.k1 = newWrong(); // state === 'new'：无记忆状态可降级
-  const freshBefore = JSON.stringify(globalThis.DB.cards.k1);
-  demoteLinked(fresh, 0);
-  assert.equal(JSON.stringify(globalThis.DB.cards.k1), freshBefore, 'new 卡不应被降级');
-  // 旧签名兼容：未传 rating 时按「降级档」处理（与 T51 之前的 linkedIds 单参调用同口径）
-  demoteLinked({ linked: ['k1'], linkedMastery: 1 });
-  assert.equal(globalThis.DB.cards.k1.state, 'new', 'new 卡仍不降级');
-});
-
-test('接线契约：doWrongRate 仍按来源调用联动（demoteLinked(w, r)），markAsWrong 仍置 linkedMastery=0', () => {
-  const src = readFileSync(new URL('../src/wrong.mjs', import.meta.url), 'utf8');
-  const lines = src.split('\n');
-  const rateLine = lines.findIndex((l) => /function doWrongRate\(/.test(l));
-  const callLine = lines.findIndex((l) => /demoteLinked\(w, r\)/.test(l));
-  const markLine = lines.findIndex((l) => /function markAsWrong\(/.test(l));
-  assert.ok(rateLine >= 0, '未找到 doWrongRate');
-  assert.ok(callLine >= 0, 'doWrongRate 内未找到 demoteLinked(w, r) 调用');
-  assert.ok(markLine >= 0, '未找到 markAsWrong');
-  assert.ok(callLine > rateLine && callLine < rateLine + 30, 'demoteLinked 调用不在 doWrongRate 体内（联动接线被改动）');
-  const markBody = lines.slice(markLine, markLine + 40).join('\n'); // markAsWrong 体内
-  assert.match(markBody, /linkedMastery\s*=\s*0/, 'markAsWrong 未关闭例题的联动开关');
+test('题库转入保留兼容标记', () => {
+  assert.match(sliceFunction(SRC_WRONG, 'function markAsWrong('), /linkedMastery\s*=\s*0/);
 });
 
 // ---------------- t18：错题自测作为二级导航项（错题模块） ----------------
@@ -542,4 +433,110 @@ test('T195 错因档位映射稳定，逐步揭示已删除', () => {
   assert.ok(!src.includes('splitWrongSteps') && !src.includes('whint')
     && !src.includes('wrong-step-row'), '错题页不再有逐步揭示');
   assert.ok(!('steps' in wrongPhaseView(0, false)), '阶段视图不再返回 steps 字段');
+});
+
+test('重做评分的写入范围：两张关联卡、重点队列、保存与双向合并', async () => {
+  const { mergeDb } = await import('../src/sync.mjs');
+  const queues = readFileSync(new URL('../src/queues.mjs', import.meta.url), 'utf8').split('export {')[0];
+  for (const [source, rating, pick] of [
+    ['manual', 0, false], ['manual', 1, false],
+    ['manual', 1, true], ['manual', 2, true],
+    ['bank', 0, true], ['legacy', 1, false],
+    ['manual', 3, false]
+  ]) {
+    const now = Date.now();
+    const w = source === 'bank' ? exampleWrong() : manualWrong();
+    if (source === 'legacy') delete w.linkedMastery;
+    w.linked = ['k1', 'k2', 'fresh'];
+    initWrongAsLapsed(w);
+    w.lastR = now - DAY;
+    const db = { cards: { k1: linkedKnowledgeCard(now), k2: linkedKnowledgeCard(now), fresh: newWrong() },
+      wrongs: { w }, log: {}, settings: {} };
+    const before = structuredClone(db);
+    const storage = new Map();
+    let saved;
+    const logs = [];
+    const noop = () => {};
+    const ctx = vm.createContext({
+      DB: db, DATA: w.linked.map(id => ({ id })), card: id => db.cards[id],
+      localStorage: { getItem: k => storage.get(k), setItem: (k,v) => storage.set(k,v) },
+      currentSubjectId: 'econ', wrongDeck: ['w'], wrongFrontier: 0, wrongPos: 0,
+      wrongPicked: pick ? { k1: true } : {}, wrongRequeued: {}, wrongShownAt: now,
+      pilotSignal: noop, pilotSignalSave: noop, pushRevlog: (...args) => logs.push(args),
+      wrongMastery: () => ({ pct: 5 }), bumpCount: noop, toast: noop, renderApp: noop,
+      saveDB: () => { saved = JSON.stringify(db); }, applyRatingToWrongCard, wrongCauseOf,
+      DAY, dayStart, todayStr: () => 'today', fsrsRetention, fsrsDifficulty, fsrsLapseStability
+    });
+    vm.runInContext(queues + '\n' + sliceFunction(SRC_WRONG, 'function doWrongRate(') + '\ndoWrongRate(' + rating + ')', ctx);
+    const reload = JSON.parse(saved);
+    assert.deepEqual(logs.map(a => [a[0], a[1], a[4]]), [['w', rating, 'w']]);
+    assert.equal(reload.wrongs.w.hist.length, 1);
+    assert.ok(reload.wrongs.w.lastR >= now && reload.wrongs.w.due > now);
+    assert.equal(ctx.wrongDeck.length, rating <= 1 ? 2 : 1);
+    assert.deepEqual([...vm.runInContext("queueIds(activeQueueRead(), 'econ')", ctx)], []);
+    const ids = vm.runInContext("repairRead().map(row => row.id)", ctx);
+    assert.deepEqual([...ids], pick && rating !== 2 ? ['k1'] : []);
+    assert.deepEqual(reload.cards, before.cards);
+    assert.equal(reload.wrongs.w.linkedMastery, before.wrongs.w.linkedMastery);
+    for (const merged of [mergeDb(before, reload), mergeDb(reload, before)]) {
+      assert.equal(merged.wrongs.w.lastR, w.lastR);
+      for (const id of w.linked) for (const field of ['state','due','stab','lapses','lastR'])
+        assert.equal(merged.cards[id][field], reload.cards[id][field]);
+    }
+  }
+});
+
+function repairFixture() {
+  const now = Date.now(), storage = new Map();
+  const cards = { early: {...linkedKnowledgeCard(now),due:now+7*DAY}, due:linkedKnowledgeCard(now),
+    today:{...linkedKnowledgeCard(now),lastR:now,due:now+DAY}, logged:linkedKnowledgeCard(now),
+    wait:{...linkedKnowledgeCard(now),state:'relearning',due:now+60000},
+    base:newWrong(), target:newWrong(), other:newWrong(), spare:newWrong() };
+  const ctx = vm.createContext({
+    DATA:Object.keys(cards).map(id=>({id})), DB:{cards,log:{detail:{today:{logged:1}}}},
+    currentSubjectId:'econ', card:id=>cards[id], dayStart, todayStr:()=> 'today', wrongCauseOf,
+    deck:['due','other','spare'], frontier:0, REL:{target:[{tag:'前置',to:'base'}]},
+    readIntroductions:()=>({}), saveSession:()=>{}, saveDB:()=>{},
+    localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}
+  });
+  const browse = readFileSync(new URL('../src/browse.mjs',import.meta.url),'utf8');
+  const queues = readFileSync(new URL('../src/queues.mjs',import.meta.url),'utf8').split('export {')[0];
+  vm.runInContext([queues,sliceFunction(browse,'function introState('),
+    browse.slice(browse.indexOf('// ===== BEGIN TESTABLE prereq'),browse.indexOf('// ===== END TESTABLE prereq')),
+    sliceFunction(browse,'function syncRepairQueue(')].join('\n'),ctx);
+  return ctx;
+}
+
+test('临时补卡不改到期时间，今天已评分不再安排，短步不提前，重复勾选与重载只计一次',()=>{
+  const ctx = repairFixture(), before = structuredClone(ctx.DB.cards);
+  const picks = ['early','today','logged','wait','due','early','missing'];
+  assert.deepEqual([...ctx.repairAdd(picks,'w',2).queued],[]);
+  const result = ctx.repairAdd(picks,'w',0);
+  assert.deepEqual([...result.reviewed],['today','logged']);
+  assert.deepEqual([...result.queued],['early','wait','due']);
+  assert.deepEqual([...ctx.repairAdd(picks,'w',1).already],['early','wait','due']);
+  ctx.syncRepairQueue(null);
+  ctx.syncRepairQueue(null);
+  assert.deepEqual([...ctx.deck],['early','due','other','spare']);
+  assert.equal(ctx.repairExtraCount('econ',ctx.DB,null,Date.now()),1);
+  assert.equal(ctx.repairRead('math3',ctx.DB).length,0);
+  assert.deepEqual(ctx.DB.cards,before);
+  ctx.DB.cards.early.lastR=Date.now();
+  ctx.syncRepairQueue(null);
+  assert.deepEqual([...ctx.deck],['due','other','spare']);
+  assert.equal(ctx.repairExtraCount('econ',ctx.DB,null,Date.now()),0);
+});
+
+test('临时补学按前置占用原有新卡名额，保留当前卡，零名额时不挤入',()=>{
+  const ctx=repairFixture();
+  ctx.repairAdd(['target'],'w',1);
+  ctx.syncRepairQueue('other');
+  assert.deepEqual([...ctx.deck],['due','other','base']);
+  ctx.syncRepairQueue(null);
+  assert.deepEqual([...ctx.deck],['due','base','target']);
+  ctx.deck=['due'];
+  ctx.syncRepairQueue(null);
+  assert.deepEqual([...ctx.deck],['due']);
+  assert.equal(ctx.DB.cards.target.state,'new');
+  assert.equal(ctx.repairRead().length,1);
 });

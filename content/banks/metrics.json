@@ -47,7 +47,8 @@
       "type": "exam4",
       "tags": [
         "metricsb4x01",
-        "metrics05"
+        "metrics05",
+        "mtproj"
       ],
       "star": 5,
       "stem": "线性工具变量模型中，结果由内生变量 D、外生控制 W 和误差决定，D 的第一阶段使用排除工具 Z 及 W。解释怎样通过残差化简化分析。",
@@ -132,11 +133,14 @@
       "tags": [
         "metrics13",
         "metrics14",
-        "metrics10"
+        "metrics10",
+        "mtbase8",
+        "metricsv807",
+        "metrics16"
       ],
       "star": 4,
       "stem": "印尼建校较多地区的年轻一代相对年长一代，受教育年限和工资都增长得更多。利用建校强度与年龄组的交互作为教育的工具变量，需要什么识别条件？",
-      "answer": "年限差异支持相关性，却不能证明外生性。控制地区与出生组别效应后，建校强度不能与本来就会出现的差异工资趋势相关，且不能通过教育以外的渠道改变工资。若同期道路投资直接改善当地就业，排除限制便受到威胁。解释为局部效应还需相应单调性。",
+      "answer": "年限差异支持相关性，却不能证明外生性。控制地区与出生组别效应后，建校强度不能与本来就会出现的差异工资趋势相关，且不能通过教育以外的渠道改变工资。若同期道路投资直接改善当地就业，排除限制便受到威胁。解释为局部效应还需相应单调性。 工资的差中差是简约式，教育年数的差中差是第一阶段。后者接近零时两者之比不稳定。",
       "school": "MIT 14.73 Final 2009",
       "src": {
         "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
@@ -175,11 +179,12 @@
       "type": "exam3",
       "tags": [
         "metrics10",
-        "metrics01"
+        "metrics01",
+        "metricsv805"
       ],
       "star": 4,
       "stem": "以分地区建校为例，为什么使用双重差分可能优于只比较前后或只比较地区？",
-      "answer": "先求建校多地区的前后变化，再减去建校少地区的同期变化。第一次差分去除固定地区差异，第二次去除共同时间变化。若没有干预时两组变化趋势不同，或同期发生只影响一组的其他政策，双重差分仍可能有偏。",
+      "answer": "先求建校多地区的前后变化，再减去建校少地区的同期变化。第一次差分去除固定地区差异，第二次去除共同时间变化。若没有干预时两组变化趋势不同，或同期发生只影响一组的其他政策，双重差分仍可能有偏。 未处理趋势应在选定的年数或其他结果尺度上成立。相同绝对变化未必对应相同百分比变化。",
       "school": "MIT 14.73 Final 2009",
       "src": {
         "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
@@ -197,11 +202,13 @@
       "tags": [
         "metrics01",
         "metricsv701",
-        "metrics24"
+        "metrics24",
+        "metricsv802",
+        "metricsv801"
       ],
       "star": 4,
       "stem": "一家小额信贷机构先选出104个可进入地区，再随机进入52个。进入地区观察到的企业平均利润高4810卢比。能否断言进入使一家平均企业的利润增加了这个数额？",
-      "answer": "随机分配支持估计入选地区的进入政策效应，但进入还可能改变企业开业、退出及样本构成。仅比较事后仍存在的企业不能自动识别同一批企业的平均处理效应。应明确以地区、基期企业还是家庭为单位，检查失访、外溢和抽样误差，并区分服务可用与实际借款。",
+      "answer": "随机分配支持估计入选地区的进入政策效应，但进入还可能改变企业开业、退出及样本构成。仅比较事后仍存在的企业不能自动识别同一批企业的平均处理效应。应明确以地区、基期企业还是家庭为单位，检查失访、外溢和抽样误差，并区分服务可用与实际借款。 如果进入和经营能力都影响存续，只看存续企业会打开选择路径。实际借款者的平均处理效应也不能由地区分配直接得到。",
       "school": "MIT 14.73 Final 2009",
       "src": {
         "file": "https://ocw.mit.edu/courses/14-73-the-challenge-of-world-poverty-spring-2011/41fef411cf1e0293b0bd2e9e924f47ef_MIT14_73S11_1473Final.pdf",
@@ -321,7 +328,8 @@
       "type": "exam4",
       "tags": [
         "metrics14",
-        "metrics13"
+        "metrics13",
+        "mtbase8"
       ],
       "star": 4,
       "stem": "含截距的单解释变量模型采用一个二元工具变量，两组都有样本且解释变量组均值不同。证明工具变量斜率等于结果组均值差除以解释变量组均值差。",
@@ -581,7 +589,8 @@
       "type": "exam2",
       "tags": [
         "metrics06",
-        "metrics13"
+        "mtbase4",
+        "mtbase5"
       ],
       "star": 5,
       "stem": "在零均值无截距回归中，仅有解释变量和结果的样本，能否检验结构误差与解释变量正交？",
@@ -592,6 +601,343 @@
         "no": "II.7",
         "author": "美国西北大学",
         "note": "原卷题意中文重述。解析独立撰写，非校方参考答案。"
+      }
+    },
+    {
+      "id": "metrics-2006-2457",
+      "year": 2006,
+      "no": "1",
+      "type": "exam2",
+      "tags": [
+        "mtbase5",
+        "mtbase6"
+      ],
+      "star": 3,
+      "stem": "线性模型各行独立同分布，设计与误差独立，误差为 $u_i=\\sigma(e_i-1)$，其中 $\\sigma>0$ 未知，$e_i$ 为相互独立的标准指数变量。高斯–马尔可夫条件是否满足？",
+      "answer": "标准指数变量均值和方差均为1，居中并缩放后，条件均值为零、方差为σ²，跨行协方差为零。若设计矩阵列满秩，条件满足。独立性本身不保证满秩，偏态也不违反上述二阶矩要求。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "1"
+      }
+    },
+    {
+      "id": "metrics-2006-2458",
+      "year": 2006,
+      "no": "2",
+      "type": "exam2",
+      "tags": [
+        "mtbase4",
+        "mtbase6",
+        "mtblue"
+      ],
+      "star": 4,
+      "stem": "满列秩线性回归中误差独立于设计，各项为独立的居中指数变量乘σ。求最小二乘估计量的条件均值、协方差及有限样本分布特征。",
+      "answer": "令 $A=(X^\\top X)^{-1}X^\\top$，估计误差为 $Au$。故条件均值为真实系数，条件协方差为 $\\sigma^2AA^\\top=\\sigma^2(X^\\top X)^{-1}$。非退化的指数误差线性组合一般不是正态，不能把正态近似当成精确分布。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "2"
+      }
+    },
+    {
+      "id": "metrics-2006-2459",
+      "year": 2006,
+      "no": "3",
+      "type": "exam2",
+      "tags": [
+        "mtblue",
+        "mtbase6"
+      ],
+      "star": 4,
+      "stem": "独立同方差但偏态的居中指数误差下，怎样解释并证明最小二乘的 BLUE 性质？",
+      "answer": "给定满列秩设计，BLUE 指在对结果向量线性且无偏的估计量中协方差最小。其他线性无偏权重写成 A+D，A 为最小二乘权重且 DX=0。交叉项消失，协方差差为σ²DDᵀ，半正定。证明不要求正态。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "3"
+      }
+    },
+    {
+      "id": "metrics-2006-2460",
+      "year": 2006,
+      "no": "4",
+      "type": "exam2",
+      "tags": [
+        "mtblue",
+        "mtbase3"
+      ],
+      "star": 4,
+      "stem": "线性条件均值模型中比较两组给定特征的期望结果，例如只改变受教育年限比较预测工资。用特征差乘最小二乘估计是否仍为最优线性无偏估计？",
+      "answer": "记特征差为列向量c，目标为cᵀβ。任何线性无偏行权重都可写作cᵀA+dᵀ，其中dᵀX=0。与最小二乘对比之差的方差增量为σ²dᵀd，不小于零。该预测对比的因果含义仍取决于识别条件。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "4"
+      }
+    },
+    {
+      "id": "metrics-2006-2461",
+      "year": 2006,
+      "no": "5",
+      "type": "exam2",
+      "tags": [
+        "mtblue",
+        "mtmin"
+      ],
+      "star": 4,
+      "stem": "居中指数误差回归中，最小二乘的最优性是否覆盖所有无偏估计量？",
+      "answer": "不保证。仅有截距且尺度已知时，误差有下界。样本最小值加σ(1−1/n)是无偏的，方差为σ²/n²；样本均值方差为σ²/n。样本量大于一时前者更小，说明非线性估计可以打破线性类的界。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "5"
+      }
+    },
+    {
+      "id": "metrics-2006-2462",
+      "year": 2006,
+      "no": "6",
+      "type": "exam2",
+      "tags": [
+        "mtasym",
+        "mtbase6"
+      ],
+      "star": 5,
+      "stem": "独立同分布线性回归，误差为独立于解释变量的居中标准指数乘σ。给出原始矩条件并推出最小二乘的大样本分布。",
+      "answer": "设维度固定，解释向量二阶矩有限且 $Q=E[xx^\\top]$ 正定。根号样本量乘估计误差可写成样本二阶矩逆乘 $n^{-1/2}\\sum x_i u_i$。前者依概率趋于 $Q^{-1}$，后者由中心极限定理趋于协方差为 $\\sigma^2Q$ 的零均值正态。合并得极限协方差 $\\sigma^2Q^{-1}$。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "6"
+      }
+    },
+    {
+      "id": "metrics-2006-2463",
+      "year": 2006,
+      "no": "7",
+      "type": "exam2",
+      "tags": [
+        "mtasym",
+        "mtbase6"
+      ],
+      "star": 5,
+      "stem": "在设计与居中指数误差独立、解释向量二阶矩正定有限时，如何一致估计最小二乘的根号样本量极限协方差？",
+      "answer": "用残差平方和除以 n−k 得尺度平方估计，再乘 $(X^\\top X/n)^{-1}$。由正规方程，残差均方等于误差均方减去系数估计误差在样本二阶矩下的二次型。第一项趋于σ²，第二项趋零，固定k时自由度校正趋一。估计系数本身的协方差还要再除以n。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "7"
+      }
+    },
+    {
+      "id": "metrics-2006-2464",
+      "year": 2006,
+      "no": "8",
+      "type": "exam2",
+      "tags": [
+        "mtasym",
+        "mttest"
+      ],
+      "star": 4,
+      "stem": "在同方差、独立居中指数误差的回归里，如何按5%水平检验某个系数为零对小于零？",
+      "answer": "用该系数估计除以 $\\sqrt{\\hat\\sigma^2[(X^\\top X)^{-1}]_{jj}}$。原假设下，渐近正态性与标准误的一致性给出标准正态极限。备择在左侧，统计量低于约−1.645时拒绝。小样本不保证精确的 t 分布。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "8"
+      }
+    },
+    {
+      "id": "metrics-2006-2465",
+      "year": 2006,
+      "no": "9",
+      "type": "exam2",
+      "tags": [
+        "mttest",
+        "mtbase4"
+      ],
+      "star": 5,
+      "stem": "只有六个观测，误差为 $u_i=\\sigma(e_i-1)$，其中 $\\sigma>0$ 未知，$e_i$ 为相互独立的标准指数变量，且独立于设计。如何为系数为零的左尾检验构造有效小样本 p 值？",
+      "answer": "固定满秩设计且有剩余自由度。零假设下，分子中的其他系数被投影消去，未知正尺度在分子和残差标准误中约掉。反复生成六个独立标准指数减一，用原设计重算同一个统计量。\n把模拟值小于等于观测值的次数加一，除以模拟次数加一。交换性给出有效的秩检验，精度受模拟次数限制。普通大样本临界值在六个观测时可能很差。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "9"
+      }
+    },
+    {
+      "id": "metrics-2006-2466",
+      "year": 2006,
+      "no": "10",
+      "type": "exam2",
+      "tags": [
+        "mtmin",
+        "mtblue"
+      ],
+      "star": 5,
+      "stem": "仅有截距时，观察值等于未知位置加上独立居中指数误差，尺度也未知。怎样利用分布边界改善样本均值？",
+      "answer": "最小值期望为位置减σ(1−1/n)。用最小值与均值之差得到尺度信息，但直接无偏修正会回到样本均值。可改按均方误差比较。\n令估计量为$\\bar Y+a(Y_{(1)}-\\bar Y)$，其中 $Y_{(1)}$ 为样本最小值。均值与该差的协方差为 −σ²(n−1)/n²，差的二阶矩为 σ²(n−1)/n。故 a=1/n 时均方误差严格下降（n>1），代价是引入偏差。",
+      "school": "MIT 14.382 Midterm 2006",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/cdc4509ac2df5df8f6f0a018607f92f6_MIT_14_382S17_midterm06.pdf",
+        "author": "Victor Chernozhukov / MIT OpenCourseWare",
+        "license": "CC BY-NC-SA 4.0",
+        "note": "MIT OpenCourseWare · 中文节译，部分选择题改为简答。推导及假设说明由 Athena 编写。",
+        "no": "10"
+      }
+    },
+    {
+      "id": "metrics-2004-2623",
+      "year": 2004,
+      "no": "2(i)",
+      "type": "exam2",
+      "tags": [
+        "metricsb5x03"
+      ],
+      "star": 5,
+      "stem": "真实模型为 y=βx*+u，观测 x=x*+v。按经典测量误差条件推导最小二乘概率极限，说明衰减方向。",
+      "answer": "按原卷测量误差意图解释真实模型。中心化并假定样本矩收敛，记真值与噪声方差为 V、W。交叉矩趋于 βV，平方矩趋于 V+W，因此极限为 βV/(V+W)。偏差为−βW/(V+W)，当 β 为负时数值变大、绝对值变小。若字面上结果由观测值产生且扰动外生，则无此衰减。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "2(i)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2624",
+      "year": 2004,
+      "no": "2(ii)",
+      "type": "exam4",
+      "tags": [
+        "meiv",
+        "mtdepth1"
+      ],
+      "star": 5,
+      "stem": "在真实解释量受独立加性噪声污染的单变量回归中，提出外部工具的有效条件并证明工具估计一致。",
+      "answer": "写 y=βx+u−βv。要求工具与 x 协方差非零，与 u−βv 不相关，样本交叉矩收敛。单工具、单内生变量时，交叉矩满秩恰要求这个协方差非零。工具估计为工具和结果的样本协方差除以工具和 x 的样本协方差，减去 β 后分子趋零、分母趋于非零常数。仅与真值相关还不够。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "2(ii)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2625",
+      "year": 2004,
+      "no": "2(iii–iv)",
+      "type": "exam2",
+      "tags": [
+        "mepartial",
+        "mtproj",
+        "metricsb5x03"
+      ],
+      "star": 5,
+      "stem": "真实回归 y=βx*+γz+u，观测 x=x*+v。准确控制 z 与真值相关，噪声与各项正交，结构误差外生。求两个斜率的大样本偏差，比较控制前后衰减。",
+      "answer": "中心化后令 π=Cov(z,x*)/Var(z)，r=x*−πz。部分回归用 r+v 解释 βr+u。记 W 为噪声方差，第一斜率偏差为−βW/(Var(r)+W)。控制项偏差为 πβW/(Var(r)+W)。因 Var(r) 小于真值方差，信号损失使第一斜率向零衰减更强。若对照组直接遗漏有作用的 z，另有遗漏偏差。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "2(iii–iv)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2626",
+      "year": 2004,
+      "no": "3(i)",
+      "type": "exam3",
+      "tags": [
+        "mefe",
+        "metrics09"
+      ],
+      "star": 5,
+      "stem": "短面板含随时间变化和时间不变的解释量。如何检验个体效应给定解释变量后条件均值为零？",
+      "answer": "经典随机效应有效且固定效应一致时，用豪斯曼检验比较共同可估斜率。斜率差按两者协方差矩阵之差做逆矩阵加权，按独立限制数查卡方上尾。时间不变变量被组内变换消掉，这一比较无法检出仅与此类变量的相关，不能完整证明条件均值限制。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "3(i)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2627",
+      "year": 2004,
+      "no": "3(ii)",
+      "type": "exam3",
+      "tags": [
+        "mefe",
+        "metrics09"
+      ],
+      "star": 5,
+      "stem": "短面板用固定效应估计，怎样检验个体截距项联合为零，拒绝后怎样解释随时间变化和不变变量的估计？",
+      "answer": "先明确归一化。含公共截距时用无个体虚拟变量模型作受限模型，个体虚拟变量作非受限模型。用两者残差平方和差除以新增独立列数，再除以非受限残差均方。无其他时间不变控制时新增 N−1 列，有此类控制按秩差计算。经典正态球形误差下用 F 检验。拒绝说明截距异质，未证明相关。严格外生下组内斜率仍一致，不变项与个体效应混同。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "3(ii)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
+      }
+    },
+    {
+      "id": "metrics-2004-2628",
+      "year": 2004,
+      "no": "3(iii–iv)",
+      "type": "exam3",
+      "tags": [
+        "mefe",
+        "meiv"
+      ],
+      "star": 5,
+      "stem": "短面板解释变量含逐期独立的经典测量噪声，讨论其对组内估计及固定与随机效应比较的影响。如何另行诊断并纠正？",
+      "answer": "组内变换后的噪声方差为原来的1−1/T 倍。真值越持久，去均值后剩余信号可能越少，组内斜率因而衰减更强。两估计之差可能源于噪声。可用具有独立误差的复测值作工具，比较组内与工具估计并计入联合协方差。也可对差分式用两期前的水平作工具，前提是相关且与差分扰动和两期噪声正交。没有这些限制时不能单凭拒绝诊断测量误差。",
+      "school": "MIT 14.382 Final 2004",
+      "src": {
+        "file": "https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf",
+        "no": "3(iii–iv)",
+        "author": "Jerry Hausman",
+        "note": "MIT OpenCourseWare · 原题中文节译，部分题目合并小问或改述图形要求。解析独立推导，非校方参考答案。",
+        "license": "CC BY-NC-SA 4.0"
       }
     }
   ],

@@ -170,32 +170,6 @@
     return Math.max(0, clone.due - Date.now());
   }
 
-  // 错题失败（不会/思路错）→ 关联知识卡降级，提前重现补漏。
-  // 降级是一次真实的调度事件：必须更新 lastR——否则跨端合并（按 lastR 选边）时，
-  // 另一端仍持较旧但 lastR 相同的复习态副本，降级会被静默丢弃、行为在两端间反复。
-  // v2.1.0：联动仅对「知识卡错题」（手动录入 + 自行关联知识点）生效；
-  //   例题标入错题（linkedMastery === 0，见 markAsWrong）只走自身重做调度，绝不改动关联知识点卡。
-  //   旧数据缺 linkedMastery → 视为 1，保留历史得降级行为（历史影响不回滚，新评分按新规则）。
-  function demoteLinked(w, rating) {
-    if (!w || w.linkedMastery === 0) return; // 「例题入错题→知识点掌握度」联动已下线
-    const linkedIds = w.linked;
-    if (!linkedIds || !linkedIds.length) return;
-    if (rating != null && rating > 1) return; // 仅「不会/思路错」触发降级（与评分调用点同口径）
-    const now = Date.now();
-    linkedIds.forEach(function (id) {
-      const c = card(id);
-      if (!c || c.state === 'new') return;
-      const R = fsrsRetention(Math.max(0, (now - (c.lastR || c.due)) / DAY), c.stab);
-      c.diff = fsrsDifficulty(c.diff, 1);
-      c.stab = fsrsLapseStability(c.diff, c.stab, R);
-      c.lapses = (c.lapses || 0) + 1;
-      c.step = 0;
-      if (c.state === 'review') { c.state = 'relearning'; c.grad = 0; c.reps = 0; c.ivl = 0; }
-      c.due = dayStart(now) + DAY;
-      c.lastR = now; // 让降级在合并时胜出（与一次真实评分同权重）
-    });
-  }
-
   // —— 错题视图状态 ——
   // wrongFrontier：已重做数量 / 当前待做题游标；wrongPos：浏览位置（< frontier 时回看已重做题）
   let wrongDeck = [];
@@ -574,7 +548,7 @@
             row.appendChild(texEl('span', 'chip picked', f ? f.title : id));
           });
           sb.appendChild(row);
-          sb.appendChild(el('div', 'retry-tip muted', '评分后这些卡会进入重点队列；评为「算错」时不加入。'));
+          sb.appendChild(el('div', 'retry-tip muted', '评为「不会」或「思路错」后安排临时补卡，今日已复习的跳过。'));
         } else {
           sb.appendChild(el('div', 'retry-tip muted', '这一步没有选卡，评分后只记录错因。'));
         }
@@ -586,12 +560,16 @@
         const lb = el('div', 'wrong-link-picks');
         lb.setAttribute('id', 'wrong-pick-stage');
         lb.appendChild(el('h3', null, '这道题暴露了哪些知识点缺口？'));
-        lb.appendChild(el('div', 'mini-label', '勾选后加入重点队列（可撤销）；不选也可以直接继续。'));
+        lb.appendChild(el('div', 'mini-label', '按需勾选临时补卡，也可以直接继续。'));
         const chipsBox = el('div', 'chips wrong-link-chips');
         const mkChip = function (f) {
           const b = texEl('button', 'chip wrong-link-chip' + (wrongPicked[f.id] ? ' picked' : ''), f.title);
           b.type = 'button';
           b.setAttribute('aria-pressed', wrongPicked[f.id] ? 'true' : 'false');
+          if (repairReviewed(f.id, Date.now())) {
+            b.disabled = true;
+            b.appendChild(document.createTextNode(' · 今日已复习'));
+          }
           b.addEventListener('click', function () { wrongPick(f.id, b); });
           return b;
         };
@@ -645,7 +623,6 @@
     pilotSignalSave(pilotSignal(wid, r, Date.now() - (wrongShownAt || Date.now()), Date.now()));
     applyRatingToWrongCard(w, r);
     pushRevlog(wid, r, stateBefore, w.ivl, 'w'); // 评分日志：错题重做同样计入（FSRS 训练数据地基）
-    if (r <= 1) demoteLinked(w, r); // 不会/思路错 → 关联知识卡降级（仅 linkedMastery !== 0 的知识卡错题；例题错题为 0 时内部直接返回）
     w.lastSolveMs = Date.now();
     if (!Array.isArray(w.hist)) w.hist = [];
     w.hist.push({ t: Date.now(), m: wrongMastery(wid).pct });
@@ -654,22 +631,8 @@
     w.ivlR = w.ivl || 0;
     bumpCount('w');
 
-    // T187：错因分流。算错不关联知识点；其余档位只把用户勾选过的卡加入重点队列。
-    const cause = wrongCauseOf(r);
-    const picks = (r === 2 ? [] : (pickedIds || Object.keys(wrongPicked).filter(function (k) { return wrongPicked[k]; })))
-      .filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
-    if (picks.length) {
-      let st = activeQueueRead();
-      picks.forEach(function (id) {
-        st = queueAdd(st, currentSubjectId, {
-          id: id, source: 'wrong', weight: SOURCE_WEIGHT.wrong,
-          addedAt: Date.now(), from: 'wrong:' + wid
-        });
-      });
-      activeQueueSave(st);
-      // 错因写本地，供重点队列入队参考（不进 DB / 云同步 / FSRS）
-      wrongCauseSave(picks.map(function (id) { return { id: id, cause: cause, wid: wid }; }));
-    }
+    const picks = pickedIds || Object.keys(wrongPicked).filter(id => wrongPicked[id]);
+    const repair = repairAdd(picks, wid, r);
     // 错题调度外层修正：不会 / 思路错在本轮稍后再出现一次（反馈后间隔再提取）；
     // 算错不重复（知识点已会，只是计算）；同一题每会话最多回炉一次防死循环。
     if (r <= 1 && !wrongRequeued[wid]) {
@@ -682,8 +645,10 @@
     wrongPhase = 0;
     wrongPhaseWid = null;
     wrongPicked = {};
-    const follow = picks.length
-      ? '已把 ' + picks.length + ' 张知识点卡加入重点队列，切回「学习」时会排在最前，可在卡面「移出重点」撤销。'
+    const follow = repair.failed ? '临时补卡保存失败。'
+      : repair.queued.length || repair.already.length
+      ? '已安排 ' + (repair.queued.length + repair.already.length) + ' 张临时补卡，评分后自动移出。'
+      : repair.reviewed.length ? '所选卡片今日已复习，无需再补。'
       : (r === 2 ? '算错：思路对，下次限时把计算过程独立写完。'
         : (r <= 1 ? '不会或思路错：这道题会在本轮稍后再出现一次。' : '完整做对。'));
     toast(follow);
@@ -692,8 +657,6 @@
   }
 
   // 把一道真题/例题标记为错题（linked 为关联知识点 id）
-  // v2.1.0：例题 = 只入错题本、只按错题卡自身调度复习；linkedMastery = 0 关闭「改关联知识点掌握度」的联动
-  //（知识点标签仍保留展示与跳转，只是不再随例题评分变化）。
   function markAsWrong(ex, linkedId) {
     if (!ex || !ex.q) return;
     // 查重：已有相同题目的错题则跳转，不重复添加
@@ -713,7 +676,7 @@
     w.kind = '错题';
     w.q = ex.q; w.a = ex.a; w.a2 = ex.a2 || ''; w.src = ex.src || '';
     if (linkedId) w.linked = [linkedId];
-    w.linkedMastery = 0; // 例题来源：关联知识点不随本错题评分变化（只删联动，例题仍照常入错题本）
+    w.linkedMastery = 0; // 保留题库来源标记，供旧版本识别。
     initWrongAsLapsed(w); // 视为当天已忘记，次日进入重做队列
     DB.wrongs[id] = w;
     saveDB();
@@ -1047,7 +1010,6 @@
     w.kind = '错题';
     w.q = q.trim(); w.a = a.trim(); w.a2 = a2.trim(); w.src = src.trim();
     w.linked = wrongInput.linked.slice();
-    // 手动录入的知识卡错题：linkedMastery 保持 defaultWrongCard 的 1 —— 关联知识点联动行为与既往一致
     initWrongAsLapsed(w); // 视为当天已忘记，次日进入重做队列
     DB.wrongs[id] = w;
     saveDB();
@@ -1064,9 +1026,8 @@
   }
 
   // ===== BEGIN TESTABLE wrong linkage helpers =====
-  // 单测（tests/wrong.test.mjs）直接调用：联动开关语义与例题/知识卡两类来源的区分在此封闭可验。
   export {
-    initWrongAsLapsed, applyRatingToWrongCard, demoteLinked,
+    initWrongAsLapsed, applyRatingToWrongCard,
     wrongPhaseView, wrongCauseOf
   };
   // ===== END TESTABLE wrong linkage helpers =====

@@ -37,7 +37,10 @@ test('韩语基础读音采用官方示例，并记录规则来源', () => {
   const subject = read('content/subjects/kr.json');
   const source = read('content/korean-sources.json');
   const card = id => subject.DATA.find(c => c.id === id);
+  assert.match(card('ys02').back,/ㅜ 与 ㅠ 各相差一短竖/);
+  assert.match(card('ys05').back,/双写收音.*ㅆ.*复合收音.*ㄺ.*ㄵ/);
   const liaison = card('ys07').back;
+  assert.ok(liaison.includes('옷 单独读 [옫]') && liaison.includes('옷이 读 [오시]'));
   for (const example of ['먹어요 → [머거요]', '있어요 → [이써요]', '밥을 → [바블]']) {
     assert.ok(liaison.includes(example), example);
   }
@@ -46,7 +49,7 @@ test('韩语基础读音采用官方示例，并记录规则来源', () => {
   assert.ok(card('ys08').back.includes('같이 [가치]') && card('ys08').back.includes('국물 [궁물]'));
   assert.ok(card('ys09').back.includes('신라 [실라]') && card('ys09').back.includes('설날 [설랄]'));
   assert.ok(card('ys10').back.includes('ga、kka、ka'));
-  for (const id of ['ys04','ys06','ys07','ys08','ys09','ys10']) {
+  for (const id of ['ys02','ys04','ys05','ys06','ys07','ys08','ys09','ys10']) {
     const entry = source.pronunciationCorrections.find(r => r.card === id);
     assert.ok(entry?.url?.startsWith('https://'), id + ' 缺少可复核的来源');
   }

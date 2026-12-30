@@ -137,17 +137,14 @@ GitHub 请求使用 `no-store`，读请求限时 30 秒，写请求 60 秒，包
 - **状态机** `sched.mjs`：Anki 式学习步进（分钟级 steps）+ 复习阶段 FSRS 更新。四档：0 Again / 1 Hard / 2 Good / 3 Easy → G=1..4。
 - **毕业/掌握度**：稳定度 S 对目标 `targetS` 的对数压缩（自创展示指标，标 ⚠️）。
 - **提前复习接口** `sched.mjs` 的 `markCardDueNow(c, now)`：只把到期时间移到「现在」、**不动记忆历史**（export 供对拍；错题自测入队与浏览页「立即重学」都走它；知识卡自测的 Again 走重点队列，不碰到期时间）。
-- **错题卡** `wrong.mjs`：v1.16.0 起纯复习态 FSRS（添加即视为当日遗忘）；失败可降级关联知识卡（受 `linkedMastery` 开关约束，见下）。
-- **学习队列顺序**（`browse.mjs` · 偏好键 `queueOrder`，2.2.0 起）：设置项「学习顺序」二选一——`review` 先复习（默认、历史行为）/ `new` 先新学。队列按两个会话切段：**复习会话** = 到期复习（`state=review`）+ 重学步进（`relearning`）；**新学会话** = 未学新卡（`new`）+ 学习步进（`learning`）。唯一的例外是分钟级步进卡：`learning`/`relearning` 受短时记忆步进窗口约束，两种顺序下都立刻回队首（`queueSurfacesNow` 的步进卡短路）。因此两种顺序只差「尚未开始的会话里的到期复习卡是否插队」：判据 `queueCardRank(order, state) ≤ queueSessionRankOf(order, 活动会话)`，默认顺序下活动会话恒为复习会话（rank 0），判据恒真 = 与历史行为逐字一致（回归锁见 `tests/queue-order.test.mjs`）。`buildSession` 拼 `segNew`/`segReview`；`surfaceDue` 把「晚于活动会话」的到期卡**先移出 head** 再经 `queueMergeDeferred` 插回待学区同会话组最前（必须移出再插回，否则它停在 `max(pos,frontier)` 之前永远轮不到、活动会话也被钉死在前一会话）；切换设置调 `reorderQueue()` **只重排未学队列**（head 与 `pos` 原地保留，区别于 `rebuildQueue()` 的重建归零）。队首区（`front`）由 `queueSortFront` 排序：**步进卡整组排在到期复习卡之前**（组内各自按 due 升序）——只按 due 混排会让刚点过「忘记」的学习卡排到逾期数天的复习卡之后，+2/+10 分钟窗口白等，用户进了复习会话就再也等不到它；`surfaceDue` 末尾 `scheduleStepRefresh(now)` 再按最近一张未到点步进卡设一次性定时器（≤15 分钟，单例、每次渲染重设），到点自动重渲染把卡拉回队首，不依赖用户下一次评分。纯函数在 `src/browse.mjs` 的 `BEGIN/END TESTABLE queue order helpers` 标记块（测试用 vm 抽取，不新增模块 → 不动拼接表），偏好净化在 `store.mjs` 的 `PREF_OVERLAP_KEYS` / `prefSanitizeGlobal` / `normalizeDB`（非法值一律回退 `review`）。
+- **错题卡** `wrong.mjs` 采用纯复习态 FSRS，添加即视为当日遗忘。
+- **学习队列顺序**（`browse.mjs` · 偏好键 `queueOrder`，2.2.0 起）：设置项「学习顺序」二选一——`review` 先复习（默认、历史行为）/ `new` 先新学。队列按两个会话切段：**复习会话** = 到期复习（`state=review`）+ 重学步进（`relearning`）；**新学会话** = 未学新卡（`new`）+ 学习步进（`learning`）。唯一的例外是分钟级步进卡：`learning`/`relearning` 受短时记忆步进窗口约束，两种顺序下都在下一次选题时优先（`queueSurfacesNow` 的步进卡短路）。因此两种顺序只差「尚未开始的会话里的到期复习卡是否插队」：判据 `queueCardRank(order, state) ≤ queueSessionRankOf(order, 活动会话)`，默认顺序下活动会话恒为复习会话（rank 0），判据恒真 = 与历史行为逐字一致（回归锁见 `tests/queue-order.test.mjs`）。`buildSession` 拼 `segNew`/`segReview`；`surfaceDue` 把「晚于活动会话」的到期卡**先移出 head** 再经 `queueMergeDeferred` 插回待学区同会话组最前（必须移出再插回，否则它停在 `max(pos,frontier)` 之前永远轮不到、活动会话也被钉死在前一会话）；切换设置调 `reorderQueue()` **只重排未学队列**（head 与 `pos` 原地保留，区别于 `rebuildQueue()` 的重建归零）。队首区（`front`）由 `queueSortFront` 排序：**步进卡整组排在到期复习卡之前**（组内各自按 due 升序）——只按 due 混排会让刚点过「忘记」的学习卡排到逾期数天的复习卡之后，+2/+10 分钟窗口白等，用户进了复习会话就再也等不到它；`surfaceDue` 末尾 `scheduleStepRefresh(now)` 再按最近一张未到点步进卡设一次性定时器（≤15 分钟，单例、每次渲染重设），仅空队列到点自动刷新，答题期间等下一次选题再接入。纯函数在 `src/browse.mjs` 的 `BEGIN/END TESTABLE queue order helpers` 标记块（测试用 vm 抽取，不新增模块 → 不动拼接表），偏好净化在 `store.mjs` 的 `PREF_OVERLAP_KEYS` / `prefSanitizeGlobal` / `normalizeDB`（非法值一律回退 `review`）。
 
 - **新卡前置优先**（`browse.mjs` · 2.2.0 · T155）：推送新学卡时按 `REL` 里 `tag === '前置'` 的关系做**稳定拓扑分层**——只保留「本批内 + 未学」的前置边，迭代 Tarjan 收缩强连通分量（互标前置收成同一层，环内边是唯一允许违反的边），层号 = 1 + max(跨分量前置层号)，输出按 `(层, 输入序)` 排（同层保持 `shuffle`/`interleave` 的输入顺序）。`buildSession` 接两次：截断前（`shuffle` 之后）先排，使入选集合成为「层前缀」＝天然前置封闭，不改变 `dailyNew` 数量语义；`interleaveByIds` 之后（`interleave.mjs` 的 `shuffleArr` 会在交错内部二次洗牌）再排一次定最终顺序。无前置边时原样返回（语言/技能等 5 科逐字不变）。纯函数在 `BEGIN/END TESTABLE prereq helpers` 块（`prereqRelOf` / `prereqOf` / `prereqOrder`），测试 `tests/queue-prereq.test.mjs`；真实数据（全池、全新库）环外违规 0、每卡恰一次。已知边界：数据侧互标前置成环时（econ 12 组 / math3 4 组 / stats 15 组）环内顺序由当日洗牌决定，任何拓扑序无解，需改数据标注；`surfaceDue` / `reorderQueue` 不接前置（只改「推送新卡」这一出口）。
 
-### 错题卡 ↔ 知识点联动（`linkedMastery`）
+### 错题与知识卡隔离
 
-- 字段：错题卡 `linkedMastery`（`store.mjs` `defaultWrongCard()` 默认 **1**；`sanitizeWrongCard` 只在显式 `=== 0` 时保留 0，其余一律收敛为 1）。语义：`1` = 错题评分影响关联知识卡掌握度；`0` = 只按错题卡自身调度，**不**改关联知识点。
-- 例题来源自动为 `0`：`wrong.mjs` 的 `markAsWrong(ex, linkedId)` 写 `w.linkedMastery = 0`（例题只看自己）；手动录入的错题（`saveWrongInput`）保持 `1`，行为与既往一致。
-- 降级发生在 `demoteLinked(w, rating)`，由 `doWrongRate` 在 `r <= 1`（Again/Hard）时调用；三道早退：`linkedMastery === 0`、无 `linked` 关联、`rating > 1`。
-- **旧数据缺字段按 1 处理**（历史得降级行为不回滚）；整卡透传，云同步/导入导出不做字段级改写。
+错题评分只更新错题自身。不会或思路错时，勾选的知识卡和错因只进入本地临时补卡队列，今日已评分的跳过。知识卡由独立提取后的评分更新。兼容字段 `linkedMastery` 不参与评分。题库转入写 0，手动录入默认 1，净化时仅数值 0 保留为 0，缺字段按 1 处理。
 
 ## 自测（`quiz.mjs` · 知识卡自测 / 错题自测）
 
@@ -156,7 +153,7 @@ GitHub 请求使用 `no-store`，读请求限时 30 秒，写请求 60 秒，包
 - **难度口径（t19 起）**：`diff` 取知识卡星标——`quizStarNorm` 与 `learn.mjs` 的 `starText` 同规则；知识卡走 `quizCardCandidates` 的 `starOf`，错题取关联卡 `wrongs[].linked[0]` 的星标、未关联按 `QUIZ_DEFAULT_DIFF` 兜底（`quizWrongCardCandidates`）。FSRS 记忆难度 D **既不参与筛选、也不在卡面展示**；配置页难度行写作「难度范围（★）」+ 提示「知识卡难度标签（★1–★5，取自卡片星标）」，报告筛选范围行同口径。
 - **知识卡自测**：与学习页共用 `buildQuestion()`。首答遗忘先记录日志，卷尾最多回炉两次；回炉结束通过 `settleQuizCard()` 结算一次。连续三次遗忘或提前结束尚未完成的回炉，按遗忘结算；未作答卡不评分。到期推过评分日结束时，存储层保留这一合法排期。
 - **首答报告**：总数、四档分布、章节表现及自评回忆率只取首答；回炉结果单列。日志形状见 `DATA_SCHEMA.md`，流程见 `MODULES.md` §2。
-- **错题自测**：不会 / 思路错回炉一次并在收尾时提前到期，可选关联知识点入重点队列；不改记忆参数、不写评分日志。
+- **错题自测**：不会 / 思路错回炉一次并在收尾时提前到期，可选关联知识点进入临时补卡队列；不改记忆参数、不写评分日志。
 - **本地恢复**：`athena_quiz_session_v1:<科目>:<来源>` 保存会话。刷新后进入自测即可恢复；来源和科目隔离。评分库先落盘、会话快照后落盘；恢复旧快照时，已更新过的卡不重放排期。报告以会话固定时间戳去重。
 - **未到期卡的「立即重学」入口在 `browse.mjs`（不在 `quiz.mjs`）**：`browseRelearnEligible(c)` 判 `review`/`learning`/`relearning` 且 `due` 在未来；`decorateBrowseRelearn(list)` 给每张合格卡补一行 `⏰ 立即重学`（原定时间提示 + 提前复习不重置记忆历史），并包装 `buildBrowseList` 使初级视图与局部重绘都走同一路径；装饰抛错时只丢入口，绝不让浏览列表整体崩掉。
 

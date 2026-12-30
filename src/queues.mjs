@@ -476,6 +476,65 @@ function activeQueueReseed(sid, t) {
 
 // ---------------- R5：错因的本地记录（供下次提问方式定向） ----------------
 // 只记「哪张卡、因哪道题、什么错因」，不进 DB / 云同步 / FSRS 输入。
+// 错题补卡仅在本机排一次。以真实评分时间判断完成，换日后未做的仍保留。
+function repairKey(sid = currentSubjectId) { return 'athena_repair_v1_' + sid; }
+function repairReviewed(id, now, db = DB) {
+  const c = db.cards[id];
+  return !!c && (c.lastR >= dayStart(now) || db.log?.detail?.[todayStr()]?.[id] > 0);
+}
+function repairRead(sid = currentSubjectId, db = DB) {
+  try {
+    const rows = JSON.parse(localStorage.getItem(repairKey(sid)) || '[]');
+    if (!Array.isArray(rows)) return [];
+    const now = Date.now();
+    return rows.filter(row => row && typeof row.id === 'string' && Number.isFinite(row.at)
+      && db.cards[row.id] && !repairReviewed(row.id, now, db) && !(db.cards[row.id].lastR >= row.at));
+  } catch { return []; }
+}
+// 只补计原本未到期的复习卡。已到期和短步卡继续走各自的统计口径。
+function repairExtraCount(sid, db, active, now) {
+  return repairRead(sid,db).filter(({id}) => (!active || active[id])
+    && db.cards[id].state === 'review' && db.cards[id].due > now).length;
+}
+function repairWrite(rows) {
+  try {
+    localStorage.setItem(repairKey(), JSON.stringify(rows));
+    return true;
+  } catch {
+    warnStorageFailure();
+    return false;
+  }
+}
+function repairAdd(ids, wid, rating) {
+  const result = { queued: [], already: [], reviewed: [] };
+  if (rating !== 0 && rating !== 1) return result;
+  const now = Date.now();
+  const rows = new Map(repairRead().map(row => [row.id,row]));
+  const valid = new Set(DATA.map(f=>f.id));
+  for (const id of new Set(ids)) {
+    if (!valid.has(id) || !card(id)) continue;
+    if (repairReviewed(id,now)) { result.reviewed.push(id); continue; }
+    (rows.has(id) ? result.already : result.queued).push(id);
+    rows.set(id,{id, wid, at:now, cause:wrongCauseOf(rating)});
+  }
+  if ((result.queued.length || result.already.length) && !repairWrite([...rows.values()])) {
+    result.queued = [];
+    result.failed = true;
+  }
+  return result;
+}
+function repairTake(id) {
+  const rows = repairRead();
+  const row = rows.find(item => item.id === id);
+  if (row) repairWrite(rows.filter(item => item.id !== id));
+  return row;
+}
+function repairRestore(row) {
+  if (!row) return;
+  const rows = repairRead();
+  if (!rows.some(item=>item.id===row.id)) repairWrite([row,...rows]);
+}
+
 function wrongCauseRead() {
   try {
     const o = JSON.parse(localStorage.getItem(CAUSE_KEY) || 'null');

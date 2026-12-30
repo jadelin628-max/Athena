@@ -116,8 +116,8 @@
       "id": "research14",
       "title": "精度规划",
       "cat": "unit4",
-      "front": "估计型研究怎样规划样本量？",
-      "back": "定义有实际意义的区间半宽和置信水平，估计变异程度。\n结合抽样结构、聚类和失访模拟区间宽度，再选可接受的样本规模。"
+      "front": "精度规划时要先决定哪些量？",
+      "back": "先用研究问题确定可接受的区间半宽，再说明置信水平、结局变异、设计和失访。独立同分布且方差有限时，均值标准误随样本量平方根的倒数下降，在其他条件近似不变时半宽减半约需四倍样本。整群分配和重复测量须考虑相关性。检验功效还要给出备择效应与判定规则。"
     },
     {
       "id": "research15",
@@ -321,6 +321,41 @@
       "front": "为什么看过结果再选模型会影响常规推断？",
       "back": "模型选择已使用随机波动，固定模型下的误差计算通常没有计入这一步。\n报告探索范围，把选定的指标、方向和模型冻结，在未参与选择的数据上验证。",
       "cat": "unit5"
+    },
+    {
+      "id": "resunit",
+      "cat": "unit1",
+      "title": "观察单位、分配单位与推断对象",
+      "front": "一行数据、一次干预和最终结论分别对应谁？",
+      "back": "观察单位说明每条记录来自谁或哪个时点，分配单位说明处理条件在哪一级决定，推断对象说明想把结论用于谁。一个人可以贡献多次测量，多个个体也可能共同接受一次分配。记录数增加不等于独立分配次数增加，必须保留能恢复分组与重复测量的标识。"
+    },
+    {
+      "id": "respath",
+      "cat": "unit1",
+      "title": "机制与可区分的预测",
+      "front": "如何把机制解释改写成有机会被证据否定的判断？",
+      "back": "先写出起点通过哪个可观察环节影响结果，再提出一个也能解释结果的竞争机制。固定其他条件，找出两种机制在方向、出现时间或受影响对象上预测不同的地方。若只记录双方都预期的结果，数据就无法区分它们。"
+    },
+    {
+      "id": "resvalid",
+      "cat": "unit3",
+      "title": "测量的稳定性与效度",
+      "front": "为什么一种重复测量结果很稳定的工具仍可能测错？",
+      "back": "把观察值中的随机波动和系统偏离分开。重复测量能揭示不稳定性，却可能每次都稳定地漏掉目标构念的一部分。先把题项映射回构念定义，再检查不同群体对同一题项的理解是否一致。若构念本身随时间变化，前后差异也不能全部记作误差。"
+    },
+    {
+      "id": "resinterval",
+      "cat": "unit4",
+      "title": "点估计与不确定性",
+      "front": "如何区分效应方向、估计精度和实际意义？",
+      "back": "点估计说明样本给出的方向和大小。按设计与抽样单位构造区间，宽度反映不确定性。把区间同时与零和预先说明的实质阈值比较。包含零且跨出重要效应范围时，数据仍容许重要变化。未检出差异不能单独支持两组等效。"
+    },
+    {
+      "id": "resaudit",
+      "cat": "unit6",
+      "title": "从结论回查分析输入",
+      "front": "怎样判断一个已发表数字是否具备复算条件？",
+      "back": "从结果表定位估计对象、样本筛选和变量构造，再回到原始数据版本、代码、参数及执行环境。每一步保留输入输出和排除原因。重跑时先核样本量与分组，再核估计值和容差。即使数值重现，也不能由此证明测量有效或因果假设成立。"
     }
   ],
   "META": {
@@ -495,6 +530,26 @@
     "researchb2x01": [
       3,
       "分析选择与独立验证"
+    ],
+    "resunit": [
+      4,
+      "观察单位、分配单位与推断对象"
+    ],
+    "respath": [
+      4,
+      "机制与可区分的预测"
+    ],
+    "resvalid": [
+      4,
+      "测量的稳定性与效度"
+    ],
+    "resinterval": [
+      4,
+      "点估计与不确定性"
+    ],
+    "resaudit": [
+      4,
+      "从结论回查分析输入"
     ]
   },
   "REL": {
@@ -503,53 +558,77 @@
         "to": "researchv701",
         "tag": "延伸",
         "src": "manual:延伸·estimand 与估计方法"
+      },
+      {
+        "to": "resunit",
+        "tag": "前置",
+        "src": "manual:前置·观察单位、分配单位与推断对象"
       }
     ],
     "research02": [
       {
         "to": "research01",
-        "tag": "延伸"
+        "tag": "前置",
+        "src": "manual:前置·可检验命题"
       }
     ],
     "research03": [
       {
         "to": "research01",
-        "tag": "延伸"
+        "tag": "前置",
+        "src": "manual:前置·可检验命题"
       }
     ],
     "research04": [
       {
         "to": "research03",
         "tag": "方法"
+      },
+      {
+        "to": "research03",
+        "tag": "前置",
+        "src": "manual:前置·竞争性解释"
       }
     ],
     "research05": [
       {
-        "to": "research01",
-        "tag": "延伸"
-      },
-      {
         "to": "researchv702",
         "tag": "延伸",
         "src": "manual:延伸·检索更新的可追踪性"
+      },
+      {
+        "to": "research01",
+        "tag": "前置",
+        "src": "manual:前置·可检验命题"
       }
     ],
     "research06": [
       {
         "to": "research05",
         "tag": "延伸"
+      },
+      {
+        "to": "research01",
+        "tag": "前置",
+        "src": "manual:前置·可检验命题"
       }
     ],
     "research07": [
       {
         "to": "research06",
         "tag": "方法"
+      },
+      {
+        "to": "research06",
+        "tag": "前置",
+        "src": "manual:前置·纳排标准"
       }
     ],
     "research08": [
       {
         "to": "research07",
-        "tag": "延伸"
+        "tag": "前置",
+        "src": "manual:前置·证据矩阵"
       }
     ],
     "research09": [
@@ -565,6 +644,11 @@
         "to": "researchv703",
         "tag": "延伸",
         "src": "manual:延伸·无应答加权的局限"
+      },
+      {
+        "to": "resunit",
+        "tag": "前置",
+        "src": "manual:前置·观察单位、分配单位与推断对象"
       }
     ],
     "research10": [
@@ -592,6 +676,11 @@
         "to": "researchv806",
         "tag": "延伸",
         "src": "manual:延伸·测量重测"
+      },
+      {
+        "to": "resvalid",
+        "tag": "前置",
+        "src": "manual:前置·测量的稳定性与效度"
       }
     ],
     "research13": [
@@ -603,24 +692,49 @@
         "to": "researchv704",
         "tag": "延伸",
         "src": "manual:延伸·预注册的决策树"
+      },
+      {
+        "to": "researchv701",
+        "tag": "前置",
+        "src": "manual:前置·estimand 与估计方法"
       }
     ],
     "research14": [
       {
         "to": "research09",
         "tag": "延伸"
+      },
+      {
+        "to": "resinterval",
+        "tag": "前置",
+        "src": "manual:前置·点估计与不确定性"
+      },
+      {
+        "to": "resunit",
+        "tag": "前置",
+        "src": "manual:前置·观察单位、分配单位与推断对象"
       }
     ],
     "research15": [
       {
         "to": "research09",
         "tag": "延伸"
+      },
+      {
+        "to": "resunit",
+        "tag": "前置",
+        "src": "manual:前置·观察单位、分配单位与推断对象"
       }
     ],
     "research16": [
       {
         "to": "research13",
         "tag": "应用"
+      },
+      {
+        "to": "research13",
+        "tag": "前置",
+        "src": "manual:前置·预注册"
       }
     ],
     "research17": [
@@ -632,6 +746,11 @@
         "to": "researchv705",
         "tag": "延伸",
         "src": "manual:延伸·因果动词的校准"
+      },
+      {
+        "to": "research07",
+        "tag": "前置",
+        "src": "manual:前置·证据矩阵"
       }
     ],
     "research18": [
@@ -647,13 +766,19 @@
     "research19": [
       {
         "to": "research17",
-        "tag": "延伸"
+        "tag": "前置",
+        "src": "manual:前置·段落论证"
       }
     ],
     "research20": [
       {
         "to": "research19",
         "tag": "应用"
+      },
+      {
+        "to": "research19",
+        "tag": "前置",
+        "src": "manual:前置·结果与讨论"
       }
     ],
     "research21": [
@@ -695,6 +820,11 @@
       {
         "to": "research19",
         "tag": "延伸"
+      },
+      {
+        "to": "researchv701",
+        "tag": "前置",
+        "src": "manual:前置·estimand 与估计方法"
       }
     ],
     "researchv801": [
@@ -702,6 +832,11 @@
         "to": "research01",
         "tag": "应用",
         "src": "manual:应用·可检验命题"
+      },
+      {
+        "to": "researchv701",
+        "tag": "前置",
+        "src": "manual:前置·estimand 与估计方法"
       }
     ],
     "researchv802": [
@@ -709,6 +844,11 @@
         "to": "research02",
         "tag": "应用",
         "src": "manual:应用·构念操作化"
+      },
+      {
+        "to": "research02",
+        "tag": "前置",
+        "src": "manual:前置·构念操作化"
       }
     ],
     "researchv803": [
@@ -716,6 +856,11 @@
         "to": "research05",
         "tag": "方法",
         "src": "manual:方法·检索策略"
+      },
+      {
+        "to": "research05",
+        "tag": "前置",
+        "src": "manual:前置·检索策略"
       }
     ],
     "researchv804": [
@@ -723,6 +868,11 @@
         "to": "research06",
         "tag": "方法",
         "src": "manual:方法·纳排标准"
+      },
+      {
+        "to": "research06",
+        "tag": "前置",
+        "src": "manual:前置·纳排标准"
       }
     ],
     "researchv805": [
@@ -730,6 +880,16 @@
         "to": "research10",
         "tag": "应用",
         "src": "manual:应用·随机分配与抽样"
+      },
+      {
+        "to": "research10",
+        "tag": "前置",
+        "src": "manual:前置·随机分配与抽样"
+      },
+      {
+        "to": "resunit",
+        "tag": "前置",
+        "src": "manual:前置·观察单位、分配单位与推断对象"
       }
     ],
     "researchv807": [
@@ -737,6 +897,16 @@
         "to": "research14",
         "tag": "方法",
         "src": "manual:方法·精度规划"
+      },
+      {
+        "to": "resinterval",
+        "tag": "前置",
+        "src": "manual:前置·点估计与不确定性"
+      },
+      {
+        "to": "researchv801",
+        "tag": "前置",
+        "src": "manual:前置·最小有意义效应"
       }
     ],
     "researchv808": [
@@ -744,6 +914,16 @@
         "to": "research15",
         "tag": "应用",
         "src": "manual:应用·缺失机制"
+      },
+      {
+        "to": "research15",
+        "tag": "前置",
+        "src": "manual:前置·缺失机制"
+      },
+      {
+        "to": "research24",
+        "tag": "前置",
+        "src": "manual:前置·偏差敏感性"
       }
     ],
     "researchv809": [
@@ -751,6 +931,11 @@
         "to": "research17",
         "tag": "方法",
         "src": "manual:方法·段落论证"
+      },
+      {
+        "to": "research17",
+        "tag": "前置",
+        "src": "manual:前置·段落论证"
       }
     ],
     "researchv810": [
@@ -758,6 +943,11 @@
         "to": "research19",
         "tag": "应用",
         "src": "manual:应用·结果与讨论"
+      },
+      {
+        "to": "research13",
+        "tag": "前置",
+        "src": "manual:前置·预注册"
       }
     ],
     "researchv811": [
@@ -765,6 +955,11 @@
         "to": "research21",
         "tag": "方法",
         "src": "manual:方法·分析流水线"
+      },
+      {
+        "to": "research21",
+        "tag": "前置",
+        "src": "manual:前置·分析流水线"
       }
     ],
     "researchv812": [
@@ -772,6 +967,11 @@
         "to": "research22",
         "tag": "应用",
         "src": "manual:应用·数据最小化"
+      },
+      {
+        "to": "research02",
+        "tag": "前置",
+        "src": "manual:前置·构念操作化"
       }
     ],
     "researchb2x01": [
@@ -779,6 +979,98 @@
         "to": "researchv810",
         "tag": "应用",
         "src": "manual:应用·探索性结果"
+      },
+      {
+        "to": "researchv810",
+        "tag": "前置",
+        "src": "manual:前置·探索性结果"
+      }
+    ],
+    "respath": [
+      {
+        "to": "research03",
+        "tag": "前置",
+        "src": "manual:前置·竞争性解释"
+      },
+      {
+        "to": "research02",
+        "tag": "前置",
+        "src": "manual:前置·构念操作化"
+      }
+    ],
+    "researchv701": [
+      {
+        "to": "research01",
+        "tag": "前置",
+        "src": "manual:前置·可检验命题"
+      }
+    ],
+    "researchv702": [
+      {
+        "to": "research05",
+        "tag": "前置",
+        "src": "manual:前置·检索策略"
+      }
+    ],
+    "resvalid": [
+      {
+        "to": "research02",
+        "tag": "前置",
+        "src": "manual:前置·构念操作化"
+      }
+    ],
+    "researchv703": [
+      {
+        "to": "research09",
+        "tag": "前置",
+        "src": "manual:前置·抽样框误差"
+      }
+    ],
+    "researchv806": [
+      {
+        "to": "resvalid",
+        "tag": "前置",
+        "src": "manual:前置·测量的稳定性与效度"
+      }
+    ],
+    "resinterval": [
+      {
+        "to": "researchv701",
+        "tag": "前置",
+        "src": "manual:前置·estimand 与估计方法"
+      }
+    ],
+    "researchv704": [
+      {
+        "to": "research13",
+        "tag": "前置",
+        "src": "manual:前置·预注册"
+      }
+    ],
+    "researchv705": [
+      {
+        "to": "research03",
+        "tag": "前置",
+        "src": "manual:前置·竞争性解释"
+      }
+    ],
+    "resaudit": [
+      {
+        "to": "research21",
+        "tag": "前置",
+        "src": "manual:前置·分析流水线"
+      },
+      {
+        "to": "researchv812",
+        "tag": "前置",
+        "src": "manual:前置·共享数据字典"
+      }
+    ],
+    "researchv706": [
+      {
+        "to": "resaudit",
+        "tag": "前置",
+        "src": "manual:前置·从结论回查分析输入"
       }
     ]
   },
@@ -1077,6 +1369,58 @@
       "assessment": [
         "两地表中的0分别表示无业务和未报，汇总前怎么做？",
         "保留来源和原编码，分开真实零与缺失值，并报告缺失率。"
+      ]
+    },
+    "resinterval": {
+      "ask": "如何区分效应方向、估计精度和实际意义？",
+      "steps": [
+        [
+          "定位",
+          "把点估计和区间端点放在同一量纲上。"
+        ],
+        [
+          "推导",
+          "先对照零，再对照事前确定的重要性边界。"
+        ],
+        [
+          "检验",
+          "若区间还覆盖重要变化，就没有足够精度排除它。"
+        ]
+      ],
+      "check": "先对照零，再对照事前确定的重要性边界。",
+      "transfer": [
+        "区间包含零就足以说明没有有意义的差异吗？",
+        "若区间还覆盖重要变化，就没有足够精度排除它。"
+      ],
+      "assessment": [
+        "区间全在零的一侧，是否说明效应已大到值得采用？",
+        "未必。要比较区间与预先确定的实质意义阈值。"
+      ]
+    },
+    "resaudit": {
+      "ask": "怎样判断一个已发表数字是否具备复算条件？",
+      "steps": [
+        [
+          "定位",
+          "从要复核的那一个数字逆向追踪。"
+        ],
+        [
+          "推导",
+          "把样本与变量变换逐步对应到可执行输入。"
+        ],
+        [
+          "检验",
+          "只检验了计算能否重现，独立重复还需新的观察证据。"
+        ]
+      ],
+      "check": "把样本与变量变换逐步对应到可执行输入。",
+      "transfer": [
+        "同一份数据重跑成功是否构成独立重复？",
+        "只检验了计算能否重现，独立重复还需新的观察证据。"
+      ],
+      "assessment": [
+        "复算后发现样本量不同，应该先检查哪一环？",
+        "先查数据版本、连接键、筛选及排除规则，之后再查模型与计算精度。"
       ]
     }
   },

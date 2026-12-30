@@ -185,6 +185,7 @@ async function main() {
     };
     const wrong2 = Object.assign({}, wrong, { q: '试点二：判断 $\\lim_{x\\to\\infty}\\frac{\\sin x}{x}$', linked: ['lim01'] });
     const db = { settings: { importanceThreshold: '0' }, cards: {}, wrongs: { 'pilot-w1': wrong, 'pilot-w2': wrong2 }, log: { daily: {}, detail: {}, revlogs: [] } };
+    db.cards.lim01 = { state:'review', reps:2, due:Date.now()+86400000, lastR:Date.now()-86400000, ivl:2, stab:2, diff:5, fsrsInit:1 };
     // 固定队首为 lim08：验证题面就是正面问句、翻面后答案正文一次完整呈现。
     // 重点队列会真的压到待学区最前，因此把自动预置队列显式清空，
     // 让这段探针测的是 lim08 本身，而不是预置的基础性卡。
@@ -301,7 +302,7 @@ async function main() {
       'T190 第 7 条：确认后评错因只剩三档，不再有「做对了」（' + s.rateBtns + ' 档）');
     ok(/本轮要补的知识点卡（1 张）/.test(s.pickSummary), '评分前把已勾选的卡回显出来');
 
-    // 选「思路错」：勾选的卡应进重点队列，错因应写本地，本轮该题稍后再出现一次
+    // 思路错只写本机临时补卡。
     await cdp.evalExpr(click('.rating [data-action="wrate"][data-arg="1"]'));
     await sleep(450);
     const sig2 = await cdp.evalExpr(SIGNALS);
@@ -309,10 +310,11 @@ async function main() {
       '第二次判断写入独立本地信号：' + JSON.stringify(sig2));
     const aq = await cdp.evalExpr("(function(){try{return JSON.parse(localStorage.getItem('athena_active_queue_v1')||'{}');}catch(e){return {};}})()");
     const items = (aq.bySubject && aq.bySubject.math3 && aq.bySubject.math3.items) || [];
-    ok(items.some((x) => x.source === 'wrong' && String(x.from).indexOf('wrong:') === 0),
-      '勾选的卡以错题来源加入重点队列且可回溯到题目');
-    const cause = await cdp.evalExpr("(function(){try{return JSON.parse(localStorage.getItem('athena_wrong_cause_v1')||'{}');}catch(e){return {};}})()");
-    ok(Object.values(cause.causes || {}).some((x) => x.cause === 'condition_miss'), '错因写到本地供下次提问定向');
+    ok(!items.some(x=>x.source==='wrong'), '临时补卡不进入长期重点');
+    const repairs = "JSON.parse(localStorage.getItem('athena_repair_v1_math3') || '[]')";
+    const rows = await cdp.evalExpr(repairs);
+    ok(rows.length===1 && rows[0].wid==='pilot-w1' && rows[0].id==='lim01', '临时补卡可回溯到错题');
+    ok(rows[0]?.cause==='condition_miss','临时错因随补卡保存在本地');
 
     // 第二道题：看完答案直接判「做对了」，不应出现重做与四档评分
     s = await cdp.evalExpr(SNAP);
@@ -327,17 +329,13 @@ async function main() {
     ok(sig3.length === 3 && sig3[2].r === 3, '做对直接按正确档结束，不重做：' + JSON.stringify(sig3[2]));
 
     // ---------------- ②b T189 第 6 条：错题自选卡入队后，切回学习页立刻可见 ----------------
-    const ACTIVE = `(function(){try{return JSON.parse(localStorage.getItem('athena_active_queue_v1')||'{}');}catch(e){return {};}})()`;
     const SESSION = `(function(){try{return JSON.parse(localStorage.getItem('math3_formula_session_v2')||'{}');}catch(e){return {};}})()`;
-    const active = await cdp.evalExpr(ACTIVE);
-    const wrongItems = ((active.bySubject && active.bySubject.math3 && active.bySubject.math3.items) || [])
-      .filter(function (x) { return x.source === 'wrong'; });
-    ok(wrongItems.length > 0, '错题评分确实把勾选的卡写进重点队列');
-    const pickedId = wrongItems[0].id;
+    const pickedId = 'lim01';
+    ok((await cdp.evalExpr(repairs)).length===1,'第二道题答对不改变临时补卡');
     await cdp.evalExpr(click('.nav-btn.module-tab[data-arg="cards"]'));
     await sleep(500);
     s = await cdp.evalExpr(SNAP);
-    ok(/重点队列/.test(s.activeBadge), 'T189 第 6 条：切回学习页立刻看到重点队列徽标：' + s.activeBadge);
+    ok(!s.activeBadge,'未加入长期重点时不显示重点徽标');
     const sess = await cdp.evalExpr(SESSION);
     ok(Array.isArray(sess.deck) && sess.deck.indexOf(pickedId) >= 0,
       'T189 第 6 条：错题勾选的卡已补进当前待学队列：' + pickedId);
@@ -347,6 +345,7 @@ async function main() {
     await sleep(300);
 
     // ---------------- ③ T195：错因与历史状态都不改变提问方式，恒为 recall ----------------
+    await cdp.evalExpr("localStorage.removeItem('athena_repair_v1_math3')");
     const seenOnce = { v: 1, cards: { lim08: { recall: { lastAt: 1000, lastResult: 2, streak: 1 } } }, lastView: { lim08: 'recall' } };
     const scenarios = [
       { label: '首次见面', state: { v: 1, cards: {}, lastView: {} }, cause: null },

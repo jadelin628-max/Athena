@@ -536,11 +536,12 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-rc.3';
+  const VERSION = '2.9.0';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
-    { v: '2.9.0-rc.3', date: '2026-12', items: [
+    { v: '2.9.0', date: '2026-12', items: [
+      '撤销评分保留后来编辑的笔记。研读时保留独立推演的结论。区分带符号增长率与正数表示的降幅。',
       '数三从函数与极限起步，韩语从拼读进入句法，区分双写收音和复合收音。首次研读时迁移答案单独展开。修正公共品供给中两种预算条件的比较。',
       '短步复习到期时可以先答完当前题，空队列仍会自动刷新。',
       '错题本和错题自测勾选的知识卡单独安排一次临时补卡，今日已复习的跳过。实际评分才更新记忆，长期重点不变。'
@@ -7028,6 +7029,12 @@ function renderDeviceBackupStatus(container) {
     const u = lastRatingUndo;
     lastRatingUndo = null;
     const id = u.id;
+    // 评分后仍可编辑或清空笔记，撤销只回退学习记录。
+    const current = DB.cards[id];
+    if (current) {
+      u.card.notes = current.notes;
+      u.card.noteUpd = current.noteUpd;
+    }
     DB.cards[id] = u.card;
     // 保留原评分前的 lastR，同时记录撤销发生的时间供跨设备合并使用。
     DB.cards[id].stateUpdatedAt = Math.max(Date.now(), (Number(u.appliedAt) || 0) + 1);
@@ -13585,15 +13592,17 @@ function bankDetailNode(q) {
   }
   function readingSteps(guide,back) {
     const steps = guide.steps || [];
-    // 迁移题的末步常将题目和答案改写为一句话，不能靠原文匹配来遮答。
-    const visible = guide.transfer ? steps.slice(0,-1) : steps;
+    // 改写过的迁移核对由作者标明，普通推演的末步仍须显示。
     const compact = text => text.replace(/[\s。，、！？,.!?]/g,'');
+    const transfer = (guide.transfer || []).map(compact);
     const seen = new Set();
-    return visible.filter(([,body]) => {
+    return steps.filter(([title,body]) => {
+      if (guide.transfer && title === '迁移核对') return false;
       const key = compact(body);
       if (!key || seen.has(key) || compact(back).includes(key)) return false;
       seen.add(key);
-      return !guide.transfer?.some(text => compact(text).length > 2 && key.includes(compact(text)));
+      if (transfer.length && key.includes(transfer.join(''))) return false;
+      return !transfer.some(text => key === text || (text.length > 2 && key.includes(text)));
     });
   }
   function introduceCard(id,wrap) {

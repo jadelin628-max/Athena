@@ -112,15 +112,17 @@
   }
   function readingSteps(guide,back) {
     const steps = guide.steps || [];
-    // 迁移题的末步常将题目和答案改写为一句话，不能靠原文匹配来遮答。
-    const visible = guide.transfer ? steps.slice(0,-1) : steps;
+    // 改写过的迁移核对由作者标明，普通推演的末步仍须显示。
     const compact = text => text.replace(/[\s。，、！？,.!?]/g,'');
+    const transfer = (guide.transfer || []).map(compact);
     const seen = new Set();
-    return visible.filter(([,body]) => {
+    return steps.filter(([title,body]) => {
+      if (guide.transfer && title === '迁移核对') return false;
       const key = compact(body);
       if (!key || seen.has(key) || compact(back).includes(key)) return false;
       seen.add(key);
-      return !guide.transfer?.some(text => compact(text).length > 2 && key.includes(compact(text)));
+      if (transfer.length && key.includes(transfer.join(''))) return false;
+      return !transfer.some(text => key === text || (text.length > 2 && key.includes(text)));
     });
   }
   function introduceCard(id,wrap) {

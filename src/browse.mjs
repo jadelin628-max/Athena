@@ -1589,6 +1589,12 @@
     const u = lastRatingUndo;
     lastRatingUndo = null;
     const id = u.id;
+    // 评分后仍可编辑或清空笔记，撤销只回退学习记录。
+    const current = DB.cards[id];
+    if (current) {
+      u.card.notes = current.notes;
+      u.card.noteUpd = current.noteUpd;
+    }
     DB.cards[id] = u.card;
     // 保留原评分前的 lastR，同时记录撤销发生的时间供跨设备合并使用。
     DB.cards[id].stateUpdatedAt = Math.max(Date.now(), (Number(u.appliedAt) || 0) + 1);

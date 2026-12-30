@@ -578,11 +578,18 @@ async function main(){
   await sleep(400);
   const revoked=await cdp.evalExpr("(()=>{const d=JSON.parse(localStorage.getItem('math3_formula_srs_v1'));return d.log.revlogs[d.log.revlogs.length-1]})()");
   ok(!!revoked,'评分后写入日志');
+  await click('.learn-support > summary');
+  await fill('.knowledge-card-view .card-notes','评分后新增的笔记');
+  const readNote = "(()=>{const c=JSON.parse(localStorage.math3_formula_srs_v1).cards["+JSON.stringify(revoked.cid)+"];return [c.notes,c.noteUpd]})()";
+  await poll(readNote+"[0]==='评分后新增的笔记'");
+  const savedNote=await cdp.evalExpr(readNote);
+  assert.ok(savedNote[1]);
   await click('[data-action="undo"]');await sleep(400);
   ok(await cdp.evalExpr("(()=>{const d=JSON.parse(localStorage.getItem('math3_formula_srs_v1')),e="+JSON.stringify(revoked)+",k=[e.t,e.cid,e.r].join('|');return !d.log.revlogs.some(x=>x.t===e.t&&x.cid===e.cid&&x.r===e.r)&&!!d.log.revlogUndos[k]})()"),'撤销评分移除日志并保存跨设备撤销标记');
   await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
   await sleep(500);await cdp.send('Page.reload');await poll("!!document.querySelector('.home-wrap')");
   await click('[data-home-subject="math3"][data-home-task="learn"]');await poll("!!document.querySelector('[data-action=gofront]')");
+  assert.deepEqual(await cdp.evalExpr(readNote),savedNote,'撤销、重评和重载保留笔记及其时间戳');
   ok(await cdp.evalExpr("document.querySelector('.learn-wrap .hint').textContent.includes('已记录')&&document.querySelector('[data-action=gofront]').textContent.includes('下一张')&&!document.querySelector('[data-action=undo]')"),'刷新后恢复已评分状态且不显示失效的撤销');
   await poll("!!document.querySelector('[data-action=gofront]')");await click('[data-action="gofront"]');
   await poll("!!document.querySelector('[data-action=goback]')&&document.querySelectorAll('.stats-track .stat').length>4");

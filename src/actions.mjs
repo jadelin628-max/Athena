@@ -489,6 +489,13 @@
   document.addEventListener('click', function (e) {
     const t = e.target.closest('[data-action]');
     if (!t) return;
+    if (t.getAttribute('data-action') === 'trace') {
+      const bank = t.getAttribute('data-trace-source') === 'bank';
+      const input = (currentView==='wrong' || t.closest('.bank-tag-row-detail'))
+        ? document.querySelector('#app .notes-box .card-notes') : null;
+      openTrace(t.getAttribute('data-arg'),{kind:bank?'bank':'wrong',id:t.getAttribute('data-trace-owner'),trigger:t,input});
+      return;
+    }
     handleAction(t.getAttribute('data-action'), t.getAttribute('data-arg'));
   });
 

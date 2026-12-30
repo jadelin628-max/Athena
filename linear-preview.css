@@ -1175,3 +1175,46 @@ html[data-ui="linear"] .stats-view { gap:0; }
   .budget-course { grid-template-columns:minmax(78px,1fr) minmax(0,2fr); }
   .course-budget :is(input,select) { min-height:44px; font-size:16px; }
 }
+
+/* 知识联系与临时查阅。面板在原页上方，独立滚动。 */
+html:has(.trace-panel[open]) { overflow:hidden; }
+.trace-links { margin-block:16px 6px; text-align:left; }
+.trace-tabs { display:flex; flex-wrap:wrap; gap:4px 12px; border-block:1px solid var(--linear-line); }
+.trace-links button, .trace-panel button:not(.btn) {
+  min-height:44px; border:0; background:none; font:inherit; color:var(--text-muted); cursor:pointer;
+}
+.trace-links .trace-tab { font-size:14px; padding:6px 3px; font-weight:550; }
+.trace-links .trace-tab[aria-expanded=true] { color:var(--accent); box-shadow:inset 0 -2px var(--accent); }
+.trace-links .trace-link { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 4px; text-align:left; border-bottom:1px solid var(--linear-line); }
+.trace-name { min-width:0; overflow-wrap:anywhere; color:var(--text); font-size:15px; }
+.trace-name small { color:var(--text-muted); font-size:13px; }
+.trace-reason { display:block; margin-top:4px; line-height:1.6; }
+.trace-chevron { color:var(--accent); font-size:20px; }
+.trace-link:hover, .trace-tab:hover { background:var(--bg-sunken); }
+dialog.trace-panel {
+  position:fixed; inset:0 0 0 auto; margin:0; padding:0; width:min(520px,100vw); max-width:100%;
+  height:100dvh; max-height:100%; border:0; background:var(--bg-elevated); color:var(--text);
+  box-shadow:-8px 0 40px rgba(12,20,45,.13); overflow:hidden; box-sizing:border-box;
+}
+.trace-panel[open] { display:flex; flex-direction:column; }
+.trace-panel::backdrop { background:rgba(14,19,33,.38); }
+.trace-head,.trace-foot { flex:none; display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 18px; padding-inline:max(16px,var(--safe-inset-left)) max(16px,var(--safe-inset-right)); }
+.trace-head { border-bottom:1px solid var(--linear-line); padding-top:max(6px,var(--safe-inset-top)); }
+.trace-head button, .trace-foot button { flex:none; white-space:nowrap; min-height:44px; }
+.trace-path { flex:1; font-size:13px; white-space:nowrap; overflow:auto; color:var(--text-muted); scrollbar-width:none; }
+.trace-body { flex:1; overflow:auto; overscroll-behavior:contain; padding:20px max(20px,var(--safe-inset-right)) 30px max(20px,var(--safe-inset-left)); line-height:1.75; overflow-wrap:anywhere; }
+.trace-page h2 { font-size:21px; margin:4px 0 14px; }
+.trace-subject { color:var(--accent); font-size:13px; }
+.trace-prompt { color:var(--text-muted); margin-bottom:12px; }
+.trace-page .katex-display { overflow-x:auto; overflow-y:hidden; padding-block:5px; }
+.trace-notes summary { cursor:pointer; min-height:44px; line-height:44px; font-weight:550; }
+.trace-notes :is(select,textarea) { display:block; width:100%; font:inherit; padding:8px; margin:6px 0; border:1px solid var(--linear-line); color:var(--text); background:var(--bg-sunken); border-radius:8px; }
+.trace-notes textarea { min-height:7em; }
+.trace-foot { border-top:1px solid var(--linear-line); padding-bottom:max(8px,var(--safe-inset-bottom)); }
+.trace-foot .trace-repair:not(:disabled) { color:var(--accent); }
+.trace-foot .trace-repair:disabled { cursor:default; }
+@media (max-width:640px) {
+  dialog.trace-panel { inset:auto 0 0; width:100%; height:94dvh; border-radius:18px 18px 0 0; }
+  .trace-head { padding-top:6px; }
+  .trace-foot button { padding-inline:6px; font-size:14px; }
+}

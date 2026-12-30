@@ -447,7 +447,8 @@
         const f = DATA.find(function (x) { return x.id === id; });
         if (!f) return;
         const chip = texEl('button', 'chip rel-chip', f.title);
-        chip.setAttribute('data-action', 'jump');
+        chip.setAttribute('data-action', 'trace');
+        chip.setAttribute('data-trace-owner', wid);
         chip.setAttribute('data-arg', id);
         rb.appendChild(chip);
       });
@@ -789,7 +790,8 @@
             const f = DATA.find(function (x) { return x.id === id; });
             if (!f) return;
             const chip = texEl('button', 'chip rel-chip', f.title);
-            chip.setAttribute('data-action', 'jump');
+            chip.setAttribute('data-action', 'trace');
+            chip.setAttribute('data-trace-owner', wid);
             chip.setAttribute('data-arg', id);
             rb.appendChild(chip);
           });

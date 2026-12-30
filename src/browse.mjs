@@ -1135,65 +1135,46 @@
     return texEl('div', 'answer-body' + (hiddenClass || ''), String(c.reveal || c.back || ''));
   }
 
-  // 相关题目（题库按标签索引）+ 相关知识点：答案区附加内容。
+  // 题库异步就绪时只替换题目区，保留翻面、研读、笔记和查阅位置。
   // 例题正文不再渲染：题面与解析只留在题库，卡片只给可跳转的索引。
   function buildExtras(id, hiddenClass) {
-    const rels = relationNeighbors(REL, id);
     const sid = (typeof currentSubjectId !== 'undefined') ? currentSubjectId : '';
     const hasBank = !!(sid && typeof BANK_SUBJECT_META !== 'undefined' && BANK_SUBJECT_META[sid]);
-    let bankLoaded = false;
-    let related = null;
-    if (hasBank) {
-      bankLoaded = !!bankData(sid);
-      if (!bankLoaded) {
-        if (typeof bankEnsureSubject === 'function') {
-          bankEnsureSubject(sid, function () { renderApp(); });
-        }
-      } else {
-        related = bankQuestionsForCard(id, sid) || [];
-      }
-    }
-    if (!hasBank && rels.length === 0) return null;
+    if (!hasBank) return null;
     const box = el('div', 'extras' + hiddenClass);
-    if (hasBank) {
-      const qb = el('div', 'bank-links');
-      qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
-      if (!bankLoaded) {
-        qb.appendChild(el('div', 'muted', '题库加载中…'));
-      } else if (!related.length) {
-        qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
-      } else {
-        const list = el('div', 'bank-link-list');
-        related.slice(0, 6).forEach(function (q) {
-          const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
-          const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
-          const chip = el('button', 'chip bank-link-chip', label);
-          chip.setAttribute('data-action', 'bankJump');
-          chip.setAttribute('data-arg', q.id);
-          list.appendChild(chip);
-        });
-        qb.appendChild(list);
-        if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
-        const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
-        all.setAttribute('data-action', 'bankTagJump');
-        all.setAttribute('data-arg', id);
-        qb.appendChild(all);
-      }
-      box.appendChild(qb);
-    }
-    if (rels.length) {
-      const rb = el('div', 'rel-box');
-      rb.appendChild(el('div', 'mini-label', '相关知识点'));
-      rels.forEach(function (r) {
-        const tf = DATA.find(function (x) { return x.id === r.to; });
-        if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', '[' + r.label + '] ' + tf.title);
-        chip.setAttribute('data-action', 'jump');
-        chip.setAttribute('data-arg', tf.id);
-        rb.appendChild(chip);
+    const bankLoaded = !!bankData(sid);
+    const related = bankLoaded ? bankQuestionsForCard(id,sid) || [] : [];
+    if (!bankLoaded) {
+      bankEnsureSubject(sid, function () {
+        if (sid===currentSubjectId && box.isConnected && bankData(sid)) {
+          box.replaceWith(buildExtras(id,box.classList.contains('hidden') ? ' hidden' : ''));
+        }
       });
-      box.appendChild(rb);
     }
+    const qb = el('div', 'bank-links');
+    qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
+    if (!bankLoaded) {
+      qb.appendChild(el('div', 'muted', '题库加载中…'));
+    } else if (!related.length) {
+      qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
+    } else {
+      const list = el('div', 'bank-link-list');
+      related.slice(0, 6).forEach(function (q) {
+        const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
+        const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
+        const chip = el('button', 'chip bank-link-chip', label);
+        chip.setAttribute('data-action', 'bankJump');
+        chip.setAttribute('data-arg', q.id);
+        list.appendChild(chip);
+      });
+      qb.appendChild(list);
+      if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
+      const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
+      all.setAttribute('data-action', 'bankTagJump');
+      all.setAttribute('data-arg', id);
+      qb.appendChild(all);
+    }
+    box.appendChild(qb);
     return box;
   }
 
@@ -1431,11 +1412,16 @@
       notesTimer = setTimeout(saveDB, 400);
     });
     notesBox.appendChild(notes);
+    const links = traceLinks(traceHere(),id,(target,trigger)=>openTrace(target,{kind:'card',id,input:notes,trigger}));
+    if (links) {
+      if (!reviewed) links.classList.add('hidden');
+      cardEl.append(links);
+    }
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
     const memory = memoryBox(id, reviewed ? '' : ' hidden');
     {
       const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
-      support.appendChild(el('summary', null, '笔记与关联资料'));
+      support.appendChild(el('summary', null, '笔记、真题与记忆记录'));
       support.appendChild(notesBox);
       if (extras) support.appendChild(extras);
       support.appendChild(memory);
@@ -1512,6 +1498,7 @@
       const cb = app.querySelector('.cat-badge');
       if (cb) cb.classList.remove('hidden');
     }
+    app.querySelector('.trace-links')?.classList.remove('hidden');
     const ex = app.querySelector('.extras');
     if (ex) ex.classList.remove('hidden');
     // 提示已按要求从卡片正面删除，未复习卡片不再有 .hint 元素；

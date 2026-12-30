@@ -496,14 +496,28 @@ function repairExtraCount(sid, db, active, now) {
   return repairRead(sid,db).filter(({id}) => (!active || active[id])
     && db.cards[id].state === 'review' && db.cards[id].due > now).length;
 }
-function repairWrite(rows) {
+function repairWrite(rows, sid = currentSubjectId) {
   try {
-    localStorage.setItem(repairKey(), JSON.stringify(rows));
+    localStorage.setItem(repairKey(sid), JSON.stringify(rows));
     return true;
   } catch {
     warnStorageFailure();
     return false;
   }
+}
+// 主动查阅没有错题和评分。首次跨科查看时，目标学科可能尚未初始化新卡。
+function repairFromTrace(sid, db, id, preview = false) {
+  const now = Date.now();
+  if (repairReviewed(id, now, db)) return '今日已复习';
+  const view = db.cards[id] ? db : {cards:{[id]:{}},log:db.log};
+  if (repairRead(sid,view).some(row=>row.id===id)) return '已加入临时补卡';
+  if (preview) return '';
+  const rows = JSON.parse(localStorage.getItem(repairKey(sid)) || '[]');
+  if (!Array.isArray(rows)) throw Error('临时补卡格式无效');
+  const next = rows.filter(row=>row.id!==id);
+  next.push({id,at:now,cause:'trace'});
+  if (!repairWrite(next,sid)) throw Error('临时补卡保存失败');
+  return '已加入临时补卡';
 }
 function repairAdd(ids, wid, rating) {
   const result = { queued: [], already: [], reviewed: [] };

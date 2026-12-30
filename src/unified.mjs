@@ -129,6 +129,8 @@
     const sid=currentSubjectId;
     revealCurrent();
     wrap.classList.add('reading-now');
+    const pre = wrap.querySelector('.trace-tab[data-group="前置"]');
+    if (pre && pre.getAttribute('aria-expanded') !== 'true' && (REL[id] || []).filter(e=>isPrereqTag(e.tag)).length <= 2) pre.click();
     const guide=BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
     const original=BASE_SUBJ?.DATA?.find(f=>f.id===id);
     const current=DATA.find(f=>f.id===id);

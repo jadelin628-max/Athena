@@ -30,6 +30,7 @@ export const ORDER = [
   'store.mjs',
   'backup.mjs',
   'render.mjs',
+  'trace.mjs',
   'learn.mjs',
   'browse.mjs',
   'wrong.mjs',

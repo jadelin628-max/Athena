@@ -48,7 +48,7 @@ function activeRelations(raw, ids) {
 // 仅供详情查看。按当前关系表缓存反向索引，换科或重载覆盖时自动失效。
 // 同一对象只显示一次，反向标签不回写 REL，也不作为排队依据。
 const relationViews = new WeakMap();
-function relationNeighbors(rel, id) {
+function relationIndex(rel, id) {
   if (!relationViews.has(rel)) {
     const index = new Map();
     function link(from, to, label) {
@@ -66,7 +66,11 @@ function relationNeighbors(rel, id) {
     }
     relationViews.set(rel, index);
   }
-  return Array.from(relationViews.get(rel).get(id) || [], ([to, labels]) =>
+  return relationViews.get(rel).get(id) || new Map();
+}
+
+function relationNeighbors(rel, id) {
+  return Array.from(relationIndex(rel,id), ([to, labels]) =>
     ({to, label:Array.from(labels).join('、')}));
 }
 
@@ -2186,14 +2190,28 @@ function repairExtraCount(sid, db, active, now) {
   return repairRead(sid,db).filter(({id}) => (!active || active[id])
     && db.cards[id].state === 'review' && db.cards[id].due > now).length;
 }
-function repairWrite(rows) {
+function repairWrite(rows, sid = currentSubjectId) {
   try {
-    localStorage.setItem(repairKey(), JSON.stringify(rows));
+    localStorage.setItem(repairKey(sid), JSON.stringify(rows));
     return true;
   } catch {
     warnStorageFailure();
     return false;
   }
+}
+// 主动查阅没有错题和评分。首次跨科查看时，目标学科可能尚未初始化新卡。
+function repairFromTrace(sid, db, id, preview = false) {
+  const now = Date.now();
+  if (repairReviewed(id, now, db)) return '今日已复习';
+  const view = db.cards[id] ? db : {cards:{[id]:{}},log:db.log};
+  if (repairRead(sid,view).some(row=>row.id===id)) return '已加入临时补卡';
+  if (preview) return '';
+  const rows = JSON.parse(localStorage.getItem(repairKey(sid)) || '[]');
+  if (!Array.isArray(rows)) throw Error('临时补卡格式无效');
+  const next = rows.filter(row=>row.id!==id);
+  next.push({id,at:now,cause:'trace'});
+  if (!repairWrite(next,sid)) throw Error('临时补卡保存失败');
+  return '已加入临时补卡';
 }
 function repairAdd(ids, wid, rating) {
   const result = { queued: [], already: [], reviewed: [] };
@@ -3869,7 +3887,7 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (key.startsWith('athena_repair_v1_')) {
     if (!Array.isArray(value) || value.some(row => typeof row?.id !== 'string' || !row.id ||
-        !Number.isFinite(row.at) || !['no_recognition','condition_miss'].includes(row.cause)) ||
+        !Number.isFinite(row.at) || !['no_recognition','condition_miss','trace'].includes(row.cause)) ||
         new Set(value.map(row=>row.id)).size !== value.length) throw new Error('临时补卡格式不正确');
     return JSON.stringify(value);
   }
@@ -4563,6 +4581,226 @@ function renderDeviceBackupStatus(container) {
   }
 
   // ---------------- 数据持久化 ----------------
+
+// 追溯只持有本次查阅的路径。原任务不切科、不切视图、不重排队列。
+function traceGroups(rel, id) {
+  const groups = new Map();
+  for (const name of ['前置','辨析','应用','后继']) groups.set(name, []);
+  for (const [to,labels] of relationIndex(rel,id)) {
+    for (const label of labels) {
+      const group = label === '使用' || label === '用于' ? '应用' : label;
+      const note = (rel[id] || []).find(e=>e.to===to && e.tag===group)?.note;
+      groups.get(group).push({to,label,note});
+    }
+  }
+  return [...groups].filter(([,rows])=>rows.length);
+}
+
+function traceButton(cls, label, run) {
+  const b = el('button',cls,label);
+  b.type = 'button';
+  b.onclick = run;
+  return b;
+}
+
+function traceLinks(ctx, id, visit, inside) {
+  const groups = traceGroups(ctx.rel,id);
+  if (!groups.length) return null;
+  const box = el('div','trace-links');
+  const bar = el('div','trace-tabs');
+  const list = el('div','trace-list');
+  box.append(bar,list);
+  for (const [name,rows] of groups) {
+    const tab = traceButton('trace-tab',name+' '+rows.length,()=>{
+      const expand = tab.getAttribute('aria-expanded') !== 'true';
+      for (const other of bar.children) other.setAttribute('aria-expanded','false');
+      list.replaceChildren();
+      if (!expand) return;
+      tab.setAttribute('aria-expanded','true');
+      for (const {to,label,note} of rows) {
+        const card = ctx.cards.get(to);
+        if (!card) continue;
+        const link = traceButton('trace-link',null,()=>visit(to,link));
+        link.dataset.traceId = to;
+        const text = el('span','trace-name');
+        if (name === '应用') text.append(el('small','',label+' '));
+        text.append(texEl('span','',card.title));
+        if (note) text.append(texEl('small','trace-reason',note));
+        link.append(text,el('span','trace-chevron','›'));
+        list.append(link);
+      }
+    });
+    tab.dataset.group = name;
+    tab.setAttribute('aria-expanded','false');
+    bar.append(tab);
+  }
+  if (inside && groups[0][0] === '前置') bar.firstChild.click();
+  return box;
+}
+
+function traceHere() {
+  return {sid:currentSubjectId, cards:new Map(DATA.map(c=>[c.id,c])),rel:REL,db:DB};
+}
+
+// 跨科只读目标库快照。写笔记时再读取最新本地副本，只合入这一张卡的笔记。
+async function traceContext(sid) {
+  if (sid === currentSubjectId) return traceHere();
+  const sub = subjectList()[sid];
+  if (!sub) throw Error('找不到目标科目');
+  const key = sid+'_formula_srs_v1';
+  const local = localStorage.getItem(key);
+  const db = local === null ? (await idbGet(key) || {schemaVersion:1,cards:{},settings:{},log:{}}) : JSON.parse(local);
+  if (!backupObject(db?.cards) || db.schemaVersion > 1) throw Error('无法读取目标科目的学习记录');
+  const cards = new Map();
+  for (const c of sub.DATA) {
+    const ov = db.cardOverrides?.[c.id];
+    if (!c.archived && !ov?.hidden) cards.set(c.id,{...c,...ov,id:c.id});
+  }
+  for (const c of Object.values(db.custom || {})) if (c?.id) cards.set(c.id,c);
+  return {sid,db,key,cards,rel:activeRelations({...sub.REL,...db.customRel},cards.keys())};
+}
+
+function traceSaveNote(ctx,id,value) {
+  if (deviceBackupWriting) throw Error('正在恢复数据');
+  const raw = ctx.key && localStorage.getItem(ctx.key);
+  const db = raw ? JSON.parse(raw) : ctx.db;
+  if (!backupObject(db.cards) || db.schemaVersion > 1 || (!ctx.key && DB !== db)) throw Error('目标库不可写');
+  const state = db.cards[id] || defaultCard();
+  state.notes = value;
+  state.noteUpd = Math.max(Date.now(),(Number(state.noteUpd)||0)+1);
+  db.cards[id] = state;
+  if (!ctx.key) { saveDB(); return; }
+  db.updatedAt = Math.max(Date.now(),(Number(db.updatedAt)||0)+1);
+  localStorage.setItem(ctx.key,JSON.stringify(db));
+  ctx.db = db;
+  idbSet(ctx.key,db);
+  scheduleSyncPush();
+}
+
+async function openTrace(target, origin) {
+  if (document.querySelector('.trace-panel') || !dbReadyForCurrent()) return;
+  const source = traceHere();
+  const {subject:sid,id:first} = bankTagParts(source.sid,target);
+  const trigger = origin.trigger || document.activeElement;
+  const rootId = origin.kind === 'card' && source.sid === sid ? origin.id : null;
+  let ctx;
+  try { ctx = await traceContext(sid); }
+  catch { toast('读取知识点失败，请检查本地数据'); return; }
+  if (source.db !== DB || !trigger?.isConnected || document.querySelector('.trace-panel')) return;
+  if (!ctx.cards.has(first)) { toast('知识点已隐藏或不可用'); return; }
+  const dialog = el('dialog','trace-panel');
+  dialog.setAttribute('aria-label','查阅知识点');
+  const head = el('div','trace-head');
+  const stack = [];
+  const body = el('div','trace-body');
+  const foot = el('div','trace-foot');
+  const back = traceButton('trace-back','‹ 返回',()=>pop(stack.length-2));
+  const close = traceButton('trace-close','关闭',finish);
+  const path = el('div','trace-path');
+  head.append(back,path,close);
+  dialog.append(head,body,foot);
+  document.body.append(dialog);
+  const scroll = window.scrollY;
+  const originTitle = rootId ? source.cards.get(rootId).title : origin.kind==='bank' ? '原题' : '原错题';
+  function finish() {
+    dialog.close();
+    dialog.remove();
+    trigger.focus({preventScroll:true});
+    window.scrollTo({top:scroll,behavior:'instant'});
+  }
+  function pop(index) {
+    if (index<0) { finish(); return; }
+    stack.length = index+1;
+    paint();
+  }
+  function paint() {
+    const layer = stack.at(-1);
+    path.replaceChildren(texEl('span','',originTitle));
+    for (const entry of stack.slice(0,-1)) path.append(' › ',texEl('span','',ctx.cards.get(entry.id).title));
+    path.scrollLeft = path.scrollWidth;
+    body.replaceChildren(layer.page);
+    layer.refresh();
+    const repair = traceButton('trace-repair','＋ 临时补卡',()=>{
+      try {
+        if (deviceBackupWriting || DB!==source.db) throw Error('学习库已变化');
+        repair.textContent=repairFromTrace(ctx.sid,ctx.db,layer.id);
+        repair.disabled=true;
+      }
+      catch { repair.textContent='未保存，点此重试'; }
+    });
+    const status = repairFromTrace(ctx.sid,ctx.db,layer.id,true);
+    if (status) { repair.disabled=true; repair.textContent=status; }
+    foot.replaceChildren(repair,traceButton('btn primary trace-return',stack.length===1?'回到原任务':'返回上一层',back.onclick));
+    (layer.focus || back).focus({preventScroll:true});
+    body.scrollTop = layer.y;
+  }
+  function visit(id,button) {
+    if (id===rootId) { finish(); return; }
+    const prev = stack.at(-1);
+    if (prev) { prev.y=body.scrollTop; prev.focus=button; }
+    const old = stack.findIndex(entry=>entry.id===id);
+    if (old>=0) { pop(old); return; }
+    const f = ctx.cards.get(id);
+    const page = el('article','trace-page');
+    page.dataset.cardId=id;
+    const q = buildQuestion(f);
+    page.append(el('small','trace-subject',subjectList()[sid].name),texEl('h2','',f.title));
+    if (q.prompt!==f.title) page.append(texEl('div','trace-prompt',q.prompt));
+    page.append(structModulesView(q,''));
+    const links = traceLinks(ctx,id,visit,true);
+    if (links) page.append(links);
+    const notes = el('details','trace-notes');
+    const select = el('select','trace-target');
+    select.setAttribute('aria-label','笔记写入位置');
+    const input = el('textarea','card-notes');
+    input.setAttribute('aria-label','查阅笔记');
+    input.placeholder='记录你的理解…';
+    const warning = el('div','trace-warning');
+    warning.setAttribute('role','alert');
+    const current = el('option','','当前卡 · '+f.title);
+    current.value='current';
+    select.append(current);
+    if (origin.input || origin.id) {
+      const root = el('option','','原任务 · '+originTitle);
+      root.value='origin';
+      select.append(root);
+    }
+    function refresh() {
+      const root = select.value==='origin';
+      const text = !root ? ctx.db.cards[id]?.notes : origin.input?.value ??
+        (origin.kind==='bank' ? bankNoteGet(origin.id) : source.db.wrongs[origin.id]?.notes);
+      if (input.value!==(text || '')) input.value=text || '';
+    }
+    select.onchange=refresh;
+    input.oninput=()=>{
+      try {
+        if (DB!==source.db || deviceBackupWriting) throw Error('学习库已变化');
+        if (select.value==='current') traceSaveNote(ctx,id,input.value);
+        else if (origin.input) {
+          origin.input.value=input.value;
+          origin.input.dispatchEvent(new Event('input',{bubbles:true}));
+        } else if (origin.kind==='bank') bankNoteSet(origin.id,input.value);
+        else {
+          const w = DB.wrongs[origin.id];
+          w.notes=input.value;
+          w.noteUpd=Math.max(Date.now(),(Number(w.noteUpd)||0)+1);
+          saveDB();
+        }
+        warning.textContent='';
+      } catch { warning.textContent='未能保存，请先复制笔记。'; }
+    };
+    notes.append(el('summary','','我的笔记'),select,input,warning);
+    page.append(notes);
+    stack.push({id,page,refresh,y:0});
+    paint();
+  }
+  dialog.addEventListener('cancel',e=>{e.preventDefault();back.click();});
+  for (const type of ['keydown','touchstart','touchmove','touchend','click']) {
+    dialog.addEventListener(type,e=>e.stopPropagation());
+  }
+  dialog.showModal();
+  visit(first);
+}
 
   function card(id) { return DB.cards[id]; }
   function shuffle(arr) {
@@ -6536,65 +6774,46 @@ function renderDeviceBackupStatus(container) {
     return texEl('div', 'answer-body' + (hiddenClass || ''), String(c.reveal || c.back || ''));
   }
 
-  // 相关题目（题库按标签索引）+ 相关知识点：答案区附加内容。
+  // 题库异步就绪时只替换题目区，保留翻面、研读、笔记和查阅位置。
   // 例题正文不再渲染：题面与解析只留在题库，卡片只给可跳转的索引。
   function buildExtras(id, hiddenClass) {
-    const rels = relationNeighbors(REL, id);
     const sid = (typeof currentSubjectId !== 'undefined') ? currentSubjectId : '';
     const hasBank = !!(sid && typeof BANK_SUBJECT_META !== 'undefined' && BANK_SUBJECT_META[sid]);
-    let bankLoaded = false;
-    let related = null;
-    if (hasBank) {
-      bankLoaded = !!bankData(sid);
-      if (!bankLoaded) {
-        if (typeof bankEnsureSubject === 'function') {
-          bankEnsureSubject(sid, function () { renderApp(); });
-        }
-      } else {
-        related = bankQuestionsForCard(id, sid) || [];
-      }
-    }
-    if (!hasBank && rels.length === 0) return null;
+    if (!hasBank) return null;
     const box = el('div', 'extras' + hiddenClass);
-    if (hasBank) {
-      const qb = el('div', 'bank-links');
-      qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
-      if (!bankLoaded) {
-        qb.appendChild(el('div', 'muted', '题库加载中…'));
-      } else if (!related.length) {
-        qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
-      } else {
-        const list = el('div', 'bank-link-list');
-        related.slice(0, 6).forEach(function (q) {
-          const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
-          const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
-          const chip = el('button', 'chip bank-link-chip', label);
-          chip.setAttribute('data-action', 'bankJump');
-          chip.setAttribute('data-arg', q.id);
-          list.appendChild(chip);
-        });
-        qb.appendChild(list);
-        if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
-        const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
-        all.setAttribute('data-action', 'bankTagJump');
-        all.setAttribute('data-arg', id);
-        qb.appendChild(all);
-      }
-      box.appendChild(qb);
-    }
-    if (rels.length) {
-      const rb = el('div', 'rel-box');
-      rb.appendChild(el('div', 'mini-label', '相关知识点'));
-      rels.forEach(function (r) {
-        const tf = DATA.find(function (x) { return x.id === r.to; });
-        if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', '[' + r.label + '] ' + tf.title);
-        chip.setAttribute('data-action', 'jump');
-        chip.setAttribute('data-arg', tf.id);
-        rb.appendChild(chip);
+    const bankLoaded = !!bankData(sid);
+    const related = bankLoaded ? bankQuestionsForCard(id,sid) || [] : [];
+    if (!bankLoaded) {
+      bankEnsureSubject(sid, function () {
+        if (sid===currentSubjectId && box.isConnected && bankData(sid)) {
+          box.replaceWith(buildExtras(id,box.classList.contains('hidden') ? ' hidden' : ''));
+        }
       });
-      box.appendChild(rb);
     }
+    const qb = el('div', 'bank-links');
+    qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
+    if (!bankLoaded) {
+      qb.appendChild(el('div', 'muted', '题库加载中…'));
+    } else if (!related.length) {
+      qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
+    } else {
+      const list = el('div', 'bank-link-list');
+      related.slice(0, 6).forEach(function (q) {
+        const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
+        const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
+        const chip = el('button', 'chip bank-link-chip', label);
+        chip.setAttribute('data-action', 'bankJump');
+        chip.setAttribute('data-arg', q.id);
+        list.appendChild(chip);
+      });
+      qb.appendChild(list);
+      if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
+      const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
+      all.setAttribute('data-action', 'bankTagJump');
+      all.setAttribute('data-arg', id);
+      qb.appendChild(all);
+    }
+    box.appendChild(qb);
     return box;
   }
 
@@ -6832,11 +7051,16 @@ function renderDeviceBackupStatus(container) {
       notesTimer = setTimeout(saveDB, 400);
     });
     notesBox.appendChild(notes);
+    const links = traceLinks(traceHere(),id,(target,trigger)=>openTrace(target,{kind:'card',id,input:notes,trigger}));
+    if (links) {
+      if (!reviewed) links.classList.add('hidden');
+      cardEl.append(links);
+    }
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
     const memory = memoryBox(id, reviewed ? '' : ' hidden');
     {
       const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
-      support.appendChild(el('summary', null, '笔记与关联资料'));
+      support.appendChild(el('summary', null, '笔记、真题与记忆记录'));
       support.appendChild(notesBox);
       if (extras) support.appendChild(extras);
       support.appendChild(memory);
@@ -6913,6 +7137,7 @@ function renderDeviceBackupStatus(container) {
       const cb = app.querySelector('.cat-badge');
       if (cb) cb.classList.remove('hidden');
     }
+    app.querySelector('.trace-links')?.classList.remove('hidden');
     const ex = app.querySelector('.extras');
     if (ex) ex.classList.remove('hidden');
     // 提示已按要求从卡片正面删除，未复习卡片不再有 .hint 元素；
@@ -7572,7 +7797,8 @@ function renderDeviceBackupStatus(container) {
         const f = DATA.find(function (x) { return x.id === id; });
         if (!f) return;
         const chip = texEl('button', 'chip rel-chip', f.title);
-        chip.setAttribute('data-action', 'jump');
+        chip.setAttribute('data-action', 'trace');
+        chip.setAttribute('data-trace-owner', wid);
         chip.setAttribute('data-arg', id);
         rb.appendChild(chip);
       });
@@ -7914,7 +8140,8 @@ function renderDeviceBackupStatus(container) {
             const f = DATA.find(function (x) { return x.id === id; });
             if (!f) return;
             const chip = texEl('button', 'chip rel-chip', f.title);
-            chip.setAttribute('data-action', 'jump');
+            chip.setAttribute('data-action', 'trace');
+            chip.setAttribute('data-trace-owner', wid);
             chip.setAttribute('data-arg', id);
             rb.appendChild(chip);
           });
@@ -11202,8 +11429,10 @@ function bankItemNode(q) {
   for (var i = 0; i < Math.min(4, list.length); i++) {
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, list[i]) || list[i]);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 打开学习卡');
-    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 查阅知识点');
+    tag.setAttribute('data-action', 'trace');
+    tag.setAttribute('data-trace-source', 'bank');
+    tag.setAttribute('data-trace-owner', q.id);
     tag.setAttribute('data-arg', list[i]);
     tags.appendChild(tag);
   }
@@ -11322,8 +11551,10 @@ function bankDetailNode(q) {
     var tagParts = bankTagParts(q.subject, tags[j]);
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, tags[j]) || tagParts.id);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 打开学习卡');
-    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 查阅知识点');
+    tag.setAttribute('data-action', 'trace');
+    tag.setAttribute('data-trace-source', 'bank');
+    tag.setAttribute('data-trace-owner', q.id);
     tag.setAttribute('data-arg', tags[j]);
     tagBox.appendChild(tag);
   }
@@ -13564,6 +13795,8 @@ function bankDetailNode(q) {
     const sid=currentSubjectId;
     revealCurrent();
     wrap.classList.add('reading-now');
+    const pre = wrap.querySelector('.trace-tab[data-group="前置"]');
+    if (pre && pre.getAttribute('aria-expanded') !== 'true' && (REL[id] || []).filter(e=>isPrereqTag(e.tag)).length <= 2) pre.click();
     const guide=BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
     const original=BASE_SUBJ?.DATA?.find(f=>f.id===id);
     const current=DATA.find(f=>f.id===id);
@@ -26814,6 +27047,13 @@ function bankDetailNode(q) {
   document.addEventListener('click', function (e) {
     const t = e.target.closest('[data-action]');
     if (!t) return;
+    if (t.getAttribute('data-action') === 'trace') {
+      const bank = t.getAttribute('data-trace-source') === 'bank';
+      const input = (currentView==='wrong' || t.closest('.bank-tag-row-detail'))
+        ? document.querySelector('#app .notes-box .card-notes') : null;
+      openTrace(t.getAttribute('data-arg'),{kind:bank?'bank':'wrong',id:t.getAttribute('data-trace-owner'),trigger:t,input});
+      return;
+    }
     handleAction(t.getAttribute('data-action'), t.getAttribute('data-arg'));
   });
 

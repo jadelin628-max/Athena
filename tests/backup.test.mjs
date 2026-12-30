@@ -211,3 +211,13 @@ test('跨科计划和未评分研读记录可随设备备份往返',()=>{
   storage.athena_read_v1_math3='{"lim01":null}';
   assert.throws(()=>planDeviceBackup(data,ids,'math3'),/研读记录/);
 });
+
+test('主动追溯加入的临时补卡在备份中保留，不产生错题归因',()=>{
+  const key='athena_repair_v1_math3';
+  const f=sample();
+  const rows=[{id:'c',at:500,cause:'trace'}];
+  f.storage.setItem(key,json(rows));
+  const backup=captureDeviceBackup(f.storage,ids,600,'2.9.0');
+  const plan=planDeviceBackup(backup,ids,'math3');
+  assert.deepEqual(JSON.parse(plan.entries[key]),rows);
+});

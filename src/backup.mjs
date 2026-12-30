@@ -41,7 +41,7 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (key.startsWith('athena_repair_v1_')) {
     if (!Array.isArray(value) || value.some(row => typeof row?.id !== 'string' || !row.id ||
-        !Number.isFinite(row.at) || !['no_recognition','condition_miss'].includes(row.cause)) ||
+        !Number.isFinite(row.at) || !['no_recognition','condition_miss','trace'].includes(row.cause)) ||
         new Set(value.map(row=>row.id)).size !== value.length) throw new Error('临时补卡格式不正确');
     return JSON.stringify(value);
   }

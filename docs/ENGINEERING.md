@@ -29,6 +29,7 @@
 |---|---|
 | 课程、前置和题卡引用 | `npm run audit:courses`、`npm run audit:network -- --all --layers --assessment` |
 | 学习主流程、题面或建构 | `npm run check-pilot-ui`、`npm run check:construct`、`npm run check:experience` |
+| 追溯与跨科查阅 | `node tools/check_experience_ui.mjs --trace-only` |
 | 题库、错题与自测 | `npm run check:wrong-flow`、`npm run check:quiz` |
 | 首页、编辑器、备份 | 分别运行 `npm run check:home`、`npm run check:editor`、`npm run check:backup` |
 | 离线或版本升级 | `node tools/check_experience_ui.mjs --offline-only`，将 `ATHENA_PREVIOUS` 指向上版已构建目录后另跑 `node tools/check_experience_ui.mjs --upgrade-only` |

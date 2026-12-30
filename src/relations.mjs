@@ -32,7 +32,7 @@ function activeRelations(raw, ids) {
 // 仅供详情查看。按当前关系表缓存反向索引，换科或重载覆盖时自动失效。
 // 同一对象只显示一次，反向标签不回写 REL，也不作为排队依据。
 const relationViews = new WeakMap();
-function relationNeighbors(rel, id) {
+function relationIndex(rel, id) {
   if (!relationViews.has(rel)) {
     const index = new Map();
     function link(from, to, label) {
@@ -50,7 +50,11 @@ function relationNeighbors(rel, id) {
     }
     relationViews.set(rel, index);
   }
-  return Array.from(relationViews.get(rel).get(id) || [], ([to, labels]) =>
+  return relationViews.get(rel).get(id) || new Map();
+}
+
+function relationNeighbors(rel, id) {
+  return Array.from(relationIndex(rel,id), ([to, labels]) =>
     ({to, label:Array.from(labels).join('、')}));
 }
 

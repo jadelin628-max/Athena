@@ -217,6 +217,12 @@ test('错题最后一次回炉：评分后仍可选择补卡，点击结束后�
   rt.ctx.renderQuizWrongCardQuestion = () => {};
   rt.ctx.renderQuiz();
   assert.equal(rt.ctx.quiz.report, null);
+  rt.ctx.repairAdd = (ids,wid,rating) => {
+    assert.equal(wid,'a');
+    assert.equal(rating,0);
+    return {queued: [...ids], already: []};
+  };
+  rt.ctx.quizActiveAdd = () => assert.fail('错题自测不写长期重点');
   rt.ctx.doQuizWrongPick('b');
   assert.equal(rt.ctx.quiz.qs[1].picks.b, true);
   rt.ctx.endQuiz();

@@ -140,10 +140,7 @@
   function defaultCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, notes: '', hist: [], lastR: 0, ivlR: 0 }; }
 
   // 错题卡（独立于知识卡，复用 FSRS 调度状态 + 题目字段）
-  // linkedMastery：关联知识点联动开关（1 开 / 0 关）。
-  //   仅「手动录入 + 自行关联知识点」的知识卡错题开启；「例题标入错题」一律为 0——
-  //   例题评分只影响错题卡自身，不再改动关联知识点卡的记忆状态（v2.1.0 依据用户决定下线该联动）。
-  //   旧数据无此字段 → sanitizeWrongCard 补 1，保持历史行为不被静默改写。
+  // linkedMastery 仅保留兼容值，错题评分不读取。
   function defaultWrongCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, kind: '错题', q: '', a: '', a2: '', src: '', linked: [], errType: '', lastSolveMs: 0, hist: [], lastR: 0, ivlR: 0, linkedMastery: 1, notes: '' }; }
   function sanitizeWrongCard(w) {
     const out = defaultWrongCard();
@@ -156,7 +153,6 @@
       if (typeof w.a2 === 'string') out.a2 = w.a2;
       if (typeof w.src === 'string') out.src = w.src;
       if (Array.isArray(w.linked)) out.linked = w.linked.filter(function (x) { return typeof x === 'string'; });
-      // 联动开关：仅显式 0（例题来源）关闭；缺失/非法（旧数据、NaN）一律补 1 —— 历史行为不被静默改写
       out.linkedMastery = (w.linkedMastery === 0) ? 0 : 1;
       if (typeof w.errType === 'string') out.errType = w.errType;
       if (typeof w.notes === 'string') out.notes = w.notes;

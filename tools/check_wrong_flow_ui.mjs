@@ -38,7 +38,20 @@ const MIME = {
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf'
 };
 function startServer() {
-  const probe = `window.__quizCheck = { info() { return {quiz, wrongs:DB.wrongs, rows:homeSubjectRows(), allclear:mileCollectSnapshot(Date.now()).learn.allClearToday}; }, oldClear(){mileSave({hits:[{id:'fixture',defId:'mile_learn_allclear',at:Date.now()}]});renderApp();} };`;
+  const probe = `window.__quizCheck = {
+    seedRepair() {
+      const c=card('ext06');
+      Object.assign(c,{state:'review',due:Date.now()+7*DAY,lastR:Date.now()-3*DAY,stab:5,diff:5,fsrsInit:1,reps:3,ivl:10});
+      activateCard('ext06');
+      saveDB(); flushSave();
+      return JSON.stringify(c);
+    },
+    repairState() {
+      return {current:deck[pos], copies:deck.slice(frontier).filter(id=>id==='ext06').length,
+        pending:repairRead().map(row=>row.id), focus:queueIds(activeQueueRead(),currentSubjectId),
+        record:JSON.stringify(card('ext06')), reviewed:repairReviewed('ext06',Date.now())};
+    },
+    info() { return {quiz, wrongs:DB.wrongs, rows:homeSubjectRows(), allclear:mileCollectSnapshot(Date.now()).learn.allClearToday}; }, oldClear(){mileSave({hits:[{id:'fixture',defId:'mile_learn_allclear',at:Date.now()}]});renderApp();} };`;
   const product = buildProduct().replace(/\}\)\(\);\s*$/, probe + '\n})();');
   assert.ok(product.includes('window.__quizCheck'), '测试钩子必须仅注入探针服务的产物');
   return new Promise((resolve) => {
@@ -120,8 +133,12 @@ async function main(){
   ok(await cdp.evalExpr("!document.querySelector('.quiz-wrap .wrong-options .is-answer')"),'题面含四项且不提前标出答案');
   await click('[data-action="qreveal"]');ok(await cdp.evalExpr("document.querySelectorAll('.quiz-wrap .wrong-options .is-answer').length===1"),'翻面后才标出正确选项');
   await click('[data-action="qwrate"][data-arg="0"]');ok(await cdp.evalExpr("!!document.querySelector('[data-action=qwpick][data-arg=ext06]')"),'自测可选源题相关知识点');
+  const repairState=()=>cdp.evalExpr("window.__quizCheck.repairState()");
+  const original=await cdp.evalExpr("window.__quizCheck.seedRepair()");
   await click('[data-action="qwpick"][data-arg="ext06"]');await click('[data-action="qnext"]');await click('[data-action="qreveal"]');await click('[data-action="qwrate"][data-arg="3"]');await click('[data-action="qnext"]');
   ok(await cdp.evalExpr("document.querySelector('.quiz-wrap').textContent.includes('已提前到期 1 道')&&!document.querySelector('.quiz-wrap').textContent.includes('wp_')"),'报告显示数量且不泄漏内部编号');
+  const picked=await repairState();
+  ok(picked.record===original && picked.pending.includes('ext06') && picked.focus.includes('ext06'),'错题自测补卡不改未到期卡的记忆，长期重点仍保留');
   await click('[data-action="qstart"]');await click('[data-action="qreveal"]');await click('[data-action="qwrate"][data-arg="0"]');
   await click('[data-action="qnext"]');await click('[data-action="qreveal"]');await click('[data-action="qwrate"][data-arg="3"]');await click('[data-action="qnext"]');
   ok(await cdp.evalExpr("document.querySelector('.quiz-wrap').textContent.includes('已提前到期 0 道 · 已到期或新题 1 道')"),'已到期错题按数量显示且不重复提前');
@@ -139,6 +156,18 @@ async function main(){
   await click('[data-shell="cards"]');
   await click('[data-action="nav"][data-arg="learn"]');
   ok(await cdp.evalExpr("!!document.querySelector('.knowledge-card-view .front[data-tex]')"),'统一学习题面通过公式渲染器输出');
+  if(await cdp.evalExpr("!!document.querySelector('[data-action=gofront]')")) await click('[data-action=gofront]');
+  const beforeRating=await repairState();
+  assert.deepEqual(JSON.parse(beforeRating.record),JSON.parse(original));
+  assert.equal(beforeRating.copies,1);
+  assert.equal(beforeRating.current,'ext06');
+  ok(beforeRating.current==='ext06' && beforeRating.copies===1 && beforeRating.record===original,'提前补卡只出现一次且答前不改记录');
+  await click('[data-action="reveal"]');await click('[data-action="rate"][data-arg="2"]');
+  const rated=await repairState();
+  ok(rated.reviewed && rated.record!==original && !rated.pending.length && rated.focus.includes('ext06'),'独立评分只移出临时补卡');
+  await click('[data-action="undo"]');
+  const undone=await repairState();
+  ok(!undone.reviewed && undone.pending.includes('ext06') && undone.current==='ext06' && undone.copies===1,'撤销恢复临时补卡一次');
   await click('[data-shell="principle"]');
   ok(await cdp.evalExpr("![...document.querySelectorAll('.kb-item')].some(b=>b.textContent==='学习会话：三条队列怎么合成一条')"),'原理页不再混入应用使用说明');
   await click('[data-shell="appHelp"]');

@@ -57,8 +57,33 @@
     return out;
   }
 
+  // 入门路线只决定同样可学时的偏好。逐个提取目标的批内前置闭包，沿用原拓扑序。
+  const courseStarts = {
+    math3: ['lim23','lim23-q2','lim18','lim19','ext03','lim16','lim20','lim20-q2','lim21','lim21-q2','lim01','lim02','lim05','ext01','dr04'],
+    kr: ['ys02','ys04','ys05','ys06','ys07','ys11','krrole','ys15','ys16','ys17','ys12','ys13','ys14','ys18','ys19','ys20']
+  };
+  function courseOrder(ranked, rel, sid, resume = [], focus = []) {
+    if (!courseStarts[sid]) return ranked;
+    const remaining = new Set(ranked), result = [];
+    for (const target of [...resume,...focus,...courseStarts[sid]]) {
+      if (!remaining.has(target)) continue;
+      const path = new Set(), todo = [target];
+      while (todo.length) {
+        const id = todo.pop();
+        if (!remaining.has(id) || path.has(id)) continue;
+        path.add(id);
+        for (const p of prereqOf(id,rel)) todo.push(p);
+      }
+      for (const id of ranked) if (path.has(id)) {
+        remaining.delete(id);
+        result.push(id);
+      }
+    }
+    return result.concat([...remaining]);
+  }
+
   // Work only with the remaining session. A read counts as exposure, never as a rating.
-  function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
+  function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = [], sid = null, focus = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];
     for (const id of ids) {
       const phase=state(id);
@@ -80,10 +105,23 @@
     // 闭包包含所有批内未读前置。先分层再稳定分组，避免其他根节点拆散重点路径。
     const ranked=prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new');
     const learn=ready.sort(byTime);
-    for (const id of ranked) if(required.has(id)) learn.push(id);
-    for (const id of ranked) if(!required.has(id)) learn.push(id);
+    const ordered = ranked.filter(id=>required.has(id)).concat(ranked.filter(id=>!required.has(id)));
+    for (const id of courseOrder(ordered,rel,sid,[],focus)) learn.push(id);
     // 优先使用其他可学卡穿插。没有替代卡时仍可立即回忆。
     return steps.concat(order==='new'?learn.concat(review):review.concat(learn),waiting.sort(byTime));
+  }
+  function readingSteps(guide,back) {
+    const steps = guide.steps || [];
+    // 迁移题的末步常将题目和答案改写为一句话，不能靠原文匹配来遮答。
+    const visible = guide.transfer ? steps.slice(0,-1) : steps;
+    const compact = text => text.replace(/[\s。，、！？,.!?]/g,'');
+    const seen = new Set();
+    return visible.filter(([,body]) => {
+      const key = compact(body);
+      if (!key || seen.has(key) || compact(back).includes(key)) return false;
+      seen.add(key);
+      return !guide.transfer?.some(text => compact(text).length > 2 && key.includes(compact(text)));
+    });
   }
   function introduceCard(id,wrap) {
     const sid=currentSubjectId;
@@ -95,15 +133,15 @@
     if (guide && original && original.front===current.front && original.back===current.back) {
       const details=el('details','study-guide');
       details.append(el('summary','','推演与迁移'));
-      for (const [title,body] of guide.steps||[]) {
-        if (!current.back.includes(body) && (!guide.transfer || !body.includes(guide.transfer[0]))) details.append(texEl('p','',title+' · '+body));
+      for (const [title,body] of readingSteps(guide,current.back)) {
+        details.append(texEl('p','',title+' · '+body));
       }
       if (guide.transfer) {
         const task=el('details');
         task.append(texEl('summary','',guide.transfer[0]),texEl('p','',guide.transfer[1]));
         details.append(task);
       }
-      wrap.querySelector('.back').append(details);
+      if (details.childElementCount > 1) wrap.querySelector('.back').append(details);
     }
     const rating=wrap.querySelector('.rating');
     const done=el('button','btn primary finish-reading','已研读 · 继续');
@@ -116,6 +154,7 @@
       }
       read[id]={at:Date.now(),gap:0};
       if (!storeStudy('athena_read_v1_'+sid,read)) return;
+      presentedId = null;
       renderApp(); window.scrollTo(0,0);
     };
     rating.replaceChildren(done);

@@ -536,10 +536,15 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0-rc.2';
+  const VERSION = '2.9.0-rc.3';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.9.0-rc.3', date: '2026-12', items: [
+      '数三从函数与极限起步，韩语从拼读进入句法，区分双写收音和复合收音。首次研读时迁移答案单独展开。修正公共品供给中两种预算条件的比较。',
+      '短步复习到期时可以先答完当前题，空队列仍会自动刷新。',
+      '错题本和错题自测勾选的知识卡单独安排一次临时补卡，今日已复习的跳过。实际评分才更新记忆，长期重点不变。'
+    ] },
     { v: '2.9.0-rc.2', date: '2026-12', items: [
       '同步时重新核对本机缺失或恢复旧备份的科目。云端目录超时或服务异常时停止逐科重试。'
     ] },
@@ -2197,6 +2202,65 @@ function activeQueueReseed(sid, t) {
 
 // ---------------- R5：错因的本地记录（供下次提问方式定向） ----------------
 // 只记「哪张卡、因哪道题、什么错因」，不进 DB / 云同步 / FSRS 输入。
+// 错题补卡仅在本机排一次。以真实评分时间判断完成，换日后未做的仍保留。
+function repairKey(sid = currentSubjectId) { return 'athena_repair_v1_' + sid; }
+function repairReviewed(id, now, db = DB) {
+  const c = db.cards[id];
+  return !!c && (c.lastR >= dayStart(now) || db.log?.detail?.[todayStr()]?.[id] > 0);
+}
+function repairRead(sid = currentSubjectId, db = DB) {
+  try {
+    const rows = JSON.parse(localStorage.getItem(repairKey(sid)) || '[]');
+    if (!Array.isArray(rows)) return [];
+    const now = Date.now();
+    return rows.filter(row => row && typeof row.id === 'string' && Number.isFinite(row.at)
+      && db.cards[row.id] && !repairReviewed(row.id, now, db) && !(db.cards[row.id].lastR >= row.at));
+  } catch { return []; }
+}
+// 只补计原本未到期的复习卡。已到期和短步卡继续走各自的统计口径。
+function repairExtraCount(sid, db, active, now) {
+  return repairRead(sid,db).filter(({id}) => (!active || active[id])
+    && db.cards[id].state === 'review' && db.cards[id].due > now).length;
+}
+function repairWrite(rows) {
+  try {
+    localStorage.setItem(repairKey(), JSON.stringify(rows));
+    return true;
+  } catch {
+    warnStorageFailure();
+    return false;
+  }
+}
+function repairAdd(ids, wid, rating) {
+  const result = { queued: [], already: [], reviewed: [] };
+  if (rating !== 0 && rating !== 1) return result;
+  const now = Date.now();
+  const rows = new Map(repairRead().map(row => [row.id,row]));
+  const valid = new Set(DATA.map(f=>f.id));
+  for (const id of new Set(ids)) {
+    if (!valid.has(id) || !card(id)) continue;
+    if (repairReviewed(id,now)) { result.reviewed.push(id); continue; }
+    (rows.has(id) ? result.already : result.queued).push(id);
+    rows.set(id,{id, wid, at:now, cause:wrongCauseOf(rating)});
+  }
+  if ((result.queued.length || result.already.length) && !repairWrite([...rows.values()])) {
+    result.queued = [];
+    result.failed = true;
+  }
+  return result;
+}
+function repairTake(id) {
+  const rows = repairRead();
+  const row = rows.find(item => item.id === id);
+  if (row) repairWrite(rows.filter(item => item.id !== id));
+  return row;
+}
+function repairRestore(row) {
+  if (!row) return;
+  const rows = repairRead();
+  if (!rows.some(item=>item.id===row.id)) repairWrite([row,...rows]);
+}
+
 function wrongCauseRead() {
   try {
     const o = JSON.parse(localStorage.getItem(CAUSE_KEY) || 'null');
@@ -2945,10 +3009,7 @@ function constructEnsure(sid, seedIds, t) {
   function defaultCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, notes: '', hist: [], lastR: 0, ivlR: 0 }; }
 
   // 错题卡（独立于知识卡，复用 FSRS 调度状态 + 题目字段）
-  // linkedMastery：关联知识点联动开关（1 开 / 0 关）。
-  //   仅「手动录入 + 自行关联知识点」的知识卡错题开启；「例题标入错题」一律为 0——
-  //   例题评分只影响错题卡自身，不再改动关联知识点卡的记忆状态（v2.1.0 依据用户决定下线该联动）。
-  //   旧数据无此字段 → sanitizeWrongCard 补 1，保持历史行为不被静默改写。
+  // linkedMastery 仅保留兼容值，错题评分不读取。
   function defaultWrongCard() { return { reps: 0, ivl: 0, due: 0, lapses: 0, state: 'new', grad: 0, step: 0, diff: 5, stab: 0, fsrsInit: 0, kind: '错题', q: '', a: '', a2: '', src: '', linked: [], errType: '', lastSolveMs: 0, hist: [], lastR: 0, ivlR: 0, linkedMastery: 1, notes: '' }; }
   function sanitizeWrongCard(w) {
     const out = defaultWrongCard();
@@ -2961,7 +3022,6 @@ function constructEnsure(sid, seedIds, t) {
       if (typeof w.a2 === 'string') out.a2 = w.a2;
       if (typeof w.src === 'string') out.src = w.src;
       if (Array.isArray(w.linked)) out.linked = w.linked.filter(function (x) { return typeof x === 'string'; });
-      // 联动开关：仅显式 0（例题来源）关闭；缺失/非法（旧数据、NaN）一律补 1 —— 历史行为不被静默改写
       out.linkedMastery = (w.linkedMastery === 0) ? 0 : 1;
       if (typeof w.errType === 'string') out.errType = w.errType;
       if (typeof w.notes === 'string') out.notes = w.notes;
@@ -3819,7 +3879,7 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
 
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
-  return ['athena_outcomes_v1_' + sid, 'athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
+  return ['athena_repair_v1_' + sid, 'athena_outcomes_v1_' + sid, 'athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
     'athena_quiz_session_v1:' + sid + ':cards', 'athena_quiz_session_v1:' + sid + ':wrong'];
 }
 function deviceBackupKeys(subjectIds) {
@@ -3845,6 +3905,12 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_rotate_v1' && typeof value==='boolean') return JSON.stringify(value);
   if (key==='athena_courses_v1' && Array.isArray(value) && value.every(id=>subjectIds.includes(id))) return JSON.stringify(value);
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
+  if (key.startsWith('athena_repair_v1_')) {
+    if (!Array.isArray(value) || value.some(row => typeof row?.id !== 'string' || !row.id ||
+        !Number.isFinite(row.at) || !['no_recognition','condition_miss'].includes(row.cause)) ||
+        new Set(value.map(row=>row.id)).size !== value.length) throw new Error('临时补卡格式不正确');
+    return JSON.stringify(value);
+  }
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
   if (key==='athena_budget_v1' && (!Number.isInteger(value.minutes)||value.minutes<1||value.minutes>1440||!backupObject(value.courses)||Object.values(value.courses).some(c=>![1,2,3].includes(c?.weight)||typeof c.date!=='string'))) throw new Error('计划预算格式不正确');
   if (key.startsWith('athena_outcomes_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.t)||![1,2,3,4].includes(v.r)||typeof v.read!=='boolean'||!(v.seconds===null||Number.isFinite(v.seconds)))) throw new Error('回忆分组格式不正确');
@@ -4547,9 +4613,10 @@ function renderDeviceBackupStatus(container) {
   }
 
   // ---------------- 会话持久化（跨模块/刷新保持学习卡片） ----------------
+  let presentedId = null;
   let extraBatch = false;
   function saveSession() {
-    try { localStorage.setItem(sessionKey(), JSON.stringify({ day: todayStr(), cap: prefGet('dailyNew'), extraBatch, deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
+    try { localStorage.setItem(sessionKey(), JSON.stringify({ day: todayStr(), cap: prefGet('dailyNew'), extraBatch, presentedId, deck: deck, pos: pos, frontier: frontier, pendingAdvance: pendingAdvance, seenAgain: seenAgain })); } catch (e) { warnStorageFailure(); }
   }
   function loadSession() {
     try {
@@ -4576,6 +4643,7 @@ function renderDeviceBackupStatus(container) {
           // 防御：pos 越过队尾但 frontier 未学完（不应发生），回退到队尾
           if (pos >= deck.length) pos = deck.length - 1;
           pendingAdvance = !!s.pendingAdvance;
+          presentedId = s.day === day && pos === frontier && s.presentedId === deck[pos] ? deck[pos] : null;
           seenAgain = s.seenAgain || {};
           return true;
         }
@@ -4894,6 +4962,7 @@ function renderDeviceBackupStatus(container) {
   }
   function stats() {
     const now = Date.now();
+    const repairs = new Set(repairRead().map(row=>row.id));
     let due = 0, learn = 0, review = 0, fresh = 0, mature = 0, pctSum = 0, wSum = 0;
     DATA.forEach(function (f) {
       const c = card(f.id);
@@ -4902,7 +4971,7 @@ function renderDeviceBackupStatus(container) {
       wSum += w;
       if (c.state === 'new') fresh++;
       else if ((c.state === 'learning' || c.state === 'relearning')) { learn++; }
-      else { if (c.due <= now) due++; else { review++; if (isGraduated(c)) mature++; } }
+      else { if (c.due <= now || repairs.has(f.id)) due++; else { review++; if (isGraduated(c)) mature++; } }
     });
     return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: Math.round(pctSum / Math.max(1, wSum)) };
   }
@@ -5108,6 +5177,7 @@ function renderDeviceBackupStatus(container) {
   // ⚠️ 新增会话级可变量时必须在这里同步补上——此前 switchSubject 与 importDB 各自维护
   // 手工清单且互有遗漏（导入换科后错题队列/导图状态残留），统一到这里避免再漏。
   function resetSessionState() {
+    presentedId = null;
     deck = []; pos = 0; frontier = 0; pendingAdvance = false;
     lastMasteryDelta = null; lastRatingUndo = null; seenAgain = {}; quiz = null;
     mapCat = null; mapSel = null; mapScale = 1; mapTx = 0; mapTy = 0; mapDragMoved = false; heatSel = null;
@@ -5616,7 +5686,7 @@ function renderDeviceBackupStatus(container) {
   // 单一路径：所有卡统一经 buildQuestion()，差异只在正文本身。
   function currentTask(id, f) {
     if (!sessionTask || sessionTask.id !== id) {
-      sessionTask = { id: id, view: selectView(f, viewStateRead(), wrongCauseFor(id), Date.now()) };
+      sessionTask = { id: id, view: selectView(f, viewStateRead(), repairRead().find(row=>row.id===id)?.cause || wrongCauseFor(id), Date.now()) };
     }
     return buildQuestion(Object.assign({ catLabel: CATS[f.cat] }, f), sessionTask.view, {});
   }
@@ -5904,7 +5974,14 @@ function renderDeviceBackupStatus(container) {
   }
   // ===== END TESTABLE prereq helpers =====
 
+  function explicitStudyFocus() {
+    if (!courseStarts[currentSubjectId]) return [];
+    return queueSubject(activeQueueRead(),currentSubjectId).items
+      .filter(item => !['importance','foundation'].includes(item.source)).map(item=>item.id);
+  }
+
   function buildSession(pendingBoost, skipPending) {
+    presentedId = null;
     extraBatch = !!skipPending && pendingBoost > 0;
     const now = Date.now();
     const all = DATA.map(function (f) { return f.id; });
@@ -5938,9 +6015,12 @@ function renderDeviceBackupStatus(container) {
     const admitted = new Set(st.ids);
     const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
     candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
-    const newPool = resumeBatch(candidates, readIntroductions(), candidates.length);
+    const read = readIntroductions();
+    const newPool = resumeBatch(candidates, read, candidates.length);
     const limit = room + (skipPending ? (pendingBoost || 0) : 0);
-    const newOrdered = prereqOrder(newPool, prereqRel, prereqLearned).slice(0, limit);
+    const ranked = prereqOrder(newPool, prereqRel, prereqLearned);
+    const newOrdered = courseOrder(ranked, prereqRel, currentSubjectId,
+      newPool.filter(id => read[id]), explicitStudyFocus()).slice(0, limit);
     const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
@@ -6008,6 +6088,7 @@ function renderDeviceBackupStatus(container) {
   // 切换「先复习 / 先新学」：只重排未学队列，不重建会话——
   // 已学部分（head）与当前 pos 原地保留，避免像 rebuildQueue 那样把今日进度归零。
   function reorderQueue() {
+    presentedId = null;
     const order = queueOrderOf(prefGet('queueOrder'));
     const stateOfCard = function (id) { const c = card(id); return c ? c.state : 'new'; };
     const curId = (pos >= 0 && pos < deck.length) ? deck[pos] : null;
@@ -6094,8 +6175,7 @@ function renderDeviceBackupStatus(container) {
     // T190 第 5 条：重排结果要落盘。此前 surfaceDue 只改内存，本地会话里存的
     // 仍是旧顺序，跨页 / 刷新后重点队列的优先级会「看得到但存不住」。
     if (deck.join('|') !== deckBefore) saveSession();
-    // 步进卡到点自动归位：挂在当前卡片上等「下一次评分」太晚（用户可能正停在复习卡上），
-    // 所以按最近一张未到点步进卡的 due 设一个一次性定时器，到点重渲染让 surfaceDue 把它拉回队首。
+    // 有题面时等下一次操作再吸收，只有空队列需要定时唤醒。
     scheduleStepRefresh(now);
   }
 
@@ -6103,6 +6183,7 @@ function renderDeviceBackupStatus(container) {
   let stepTimer = null;
   function scheduleStepRefresh(now) {
     if (stepTimer) { clearTimeout(stepTimer); stepTimer = null; }
+    if (pos < deck.length) return;
     let next = 0;
     DATA.forEach(function (f) {
       const c = card(f.id);
@@ -6117,15 +6198,67 @@ function renderDeviceBackupStatus(container) {
       stepTimer = null;
       // 录入弹窗/其它浮层打开时不要抢渲染（弹窗挂在 body 上，虽然不会被冲掉，但打断输入很讨厌）；
       // 关掉弹窗后的下一次渲染会重新排队列并重设定时器。
-      if (currentView === 'learn' && !document.querySelector('.map-modal,.knowledge-card-view.rating-open')) renderApp();
+      if (currentView === 'learn' && pos >= deck.length && !document.querySelector('.map-modal')) renderApp();
     }, wait);
   }
+  // 临时补卡只改变待答区。已学卡不修改 due，短步卡等到期，新卡使用原有名额。
+  function syncRepairQueue(resume) {
+    const pending = deck.slice(frontier);
+    const now = Date.now();
+    const valid = new Set(DATA.map(f=>f.id));
+    const rows = repairRead().filter(row => valid.has(row.id));
+    const early = rows.filter(row => card(row.id).state === 'review').map(row=>row.id);
+    const fresh = rows.filter(row => card(row.id).state === 'new').map(row=>row.id);
+    // 重新加载时，别的入口或设备可能已经完成了这次补卡。
+    const tail = pending.filter(id => card(id).state !== 'review' || card(id).due <= now || early.includes(id));
+    const path = [];
+    const slots = tail.filter(id => card(id).state === 'new');
+    if (fresh.length && slots.length) {
+      const read = readIntroductions();
+      const needed = new Set();
+      const stack = fresh.slice().reverse();
+      while (stack.length) {
+        const id = stack.pop();
+        if (needed.has(id) || !valid.has(id) || card(id)?.state !== 'new') continue;
+        needed.add(id);
+        if (!read[id]) for (const p of prereqOf(id,REL)) stack.push(p);
+      }
+      // 先保留正在答和已研读的卡，再让前置路径替换同等数量的未读候选。
+      const keep = slots.filter(id => id === resume || read[id]);
+      const pool = [...new Set([...needed,...slots])];
+      const ranked = prereqOrder(pool,REL,id=>!!read[id] || card(id)?.state !== 'new');
+      const ordered = new Set([...keep,...ranked.filter(id=>needed.has(id)),...ranked]);
+      const selected = new Set([...ordered].slice(0,slots.length));
+      const admitted = [...selected];
+      let i = 0;
+      for (let j=0;j<tail.length;j++) if (card(tail[j]).state === 'new') tail[j]=admitted[i++];
+      for (const id of ranked) if (needed.has(id) && selected.has(id)) path.push(id);
+      const intro = introState();
+      const added = admitted.filter(id => !intro.ids.includes(id));
+      if (added.length) {
+        intro.ids.push(...added);
+        const counts = DB.log.counts ||= {};
+        const today = counts[todayStr()] ||= {};
+        today.intro = (today.intro || 0) + added.length;
+        saveDB();
+      }
+    }
+    const next = mergeQueues(early,tail);
+    if (next.length !== pending.length || next.some((id,i)=>id!==pending[i])) {
+      deck = deck.slice(0,frontier).concat(next);
+      saveSession();
+    }
+    return path;
+  }
+
   function renderLearn() {
     // T189 第 6 条：进入提取会话前重读本地重点队列。错题页 / 浏览页也可能写入队列，
     // 这些写入不会走 buildSession()，必须在这里把新卡补进待学区、并刷新剩余张数徽标。
+    const resume = pos === frontier && deck[pos] === presentedId ? presentedId : null;
     syncActiveQueueForUI();
     const app = document.getElementById('app');
     surfaceDue();
+    const repairPath = syncRepairQueue(resume);
     const tb = el('div', 'learn-top');
     const add = el('button', 'btn small');
     add.appendChild(icon('plus'));
@@ -6164,11 +6297,6 @@ function renderDeviceBackupStatus(container) {
         back.setAttribute('data-action', 'nav');
         back.setAttribute('data-arg', 'home');
         wrap.appendChild(back);
-        // 到点自动重渲：surfaceDue 把到期卡吸回队首，队列无缝续上（上限 15 分钟兜底）
-        clearTimeout(renderLearn._stepTimer);
-        renderLearn._stepTimer = setTimeout(function () {
-          if (currentView === 'learn' && currentModule === 'cards') renderApp();
-        }, Math.min(waitMs + 250, 15 * 60 * 1000));
       } else {
         wrap.appendChild(el('h2', null, '本轮已完成'));
         wrap.appendChild(illus('learn-done'));
@@ -6192,11 +6320,18 @@ function renderDeviceBackupStatus(container) {
     }
     if (pos === frontier) {
       const now=Date.now();
-      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, recallSpacing(readIntroductions(),DB.log,now), prefGet('queueOrder'), now,activeIdsForUI);
+      const tail = unifiedOrder(deck.slice(frontier), REL, id => card(id).state, recallSpacing(readIntroductions(),DB.log,now), prefGet('queueOrder'), now,repairPath.concat(activeIdsForUI),currentSubjectId,repairPath.concat(explicitStudyFocus()));
+      // 同日恢复已展示的问题。评分、完成研读或手动重排后重新按正常优先级选题。
+      const index = resume ? tail.indexOf(resume) : -1;
+      if (index > 0) tail.unshift(tail.splice(index,1)[0]);
       if (tail[0] !== deck[pos]) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
       }
+    }
+    if (pos === frontier && presentedId !== deck[pos]) {
+      presentedId = deck[pos];
+      saveSession();
     }
     renderLearnCard(deck[pos]);
   }
@@ -6585,8 +6720,11 @@ function renderDeviceBackupStatus(container) {
       badges.appendChild(catBadge);
     }
     // R4 / T189 第 6 条：只要重点队列里还有卡就显示，不再绑死在「当前卡属于队列」上。
-    // 错题页勾选的卡会被排到下一张，若徽标只看当前卡，切回学习页就像「入队没生效」。
+    // 临时补卡单独标识，不计入长期重点。
     // 队列状态与「当前卡是否已评过」无关：回看已评卡时也要能看到还有几张待优先复习。
+    if (badgeOn('queue') && repairRead().some(row=>row.id===id)) {
+      badges.appendChild(el('span', 'badge repair-badge', '临时补卡'));
+    }
     if (badgeOn('queue') && activeIdsForUI.length) {
       // 只报「重点队列」+ 两个张数，不再区分「最高优先 / 已排到前面」这类位置话术
       badges.appendChild(el('span', 'badge active-queue-badge',
@@ -6853,6 +6991,7 @@ function renderDeviceBackupStatus(container) {
       dailyBefore: (DB.log && DB.log.daily && DB.log.daily[todayStr()]) || 0,
       detailBefore: (DB.log && DB.log.detail && DB.log.detail[todayStr()] && DB.log.detail[todayStr()][id]) || 0
     };
+    lastRatingUndo.repair = repairTake(id);
     applyRating(id, r);
     lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
     if (wasNew) saveFirstOutcome(lastRatingUndo.revlog);
@@ -6876,6 +7015,7 @@ function renderDeviceBackupStatus(container) {
       lastRatingUndo.appliedAt = c.stateUpdatedAt;
       c.ivlR = c.ivl || 0;
     }
+    presentedId = null;
     frontier++;
     pendingAdvance = true;
     saveDB();
@@ -6912,7 +7052,10 @@ function renderDeviceBackupStatus(container) {
     if (DB.log && DB.log.detail && DB.log.detail[t] && typeof DB.log.detail[t][id] === 'number') {
       DB.log.detail[t][id] = Math.max(0, DB.log.detail[t][id] - 1);
     }
+    repairRestore(u.repair);
     if (frontier > 0) frontier--;
+    pos = frontier;
+    presentedId = id;
     pendingAdvance = false;
     saveDB();
     saveSession();
@@ -7182,32 +7325,6 @@ function renderDeviceBackupStatus(container) {
     applyRatingToWrongCard(clone, rating);
     if (clone.state === 'review' && clone.ivl >= 1) return clone.ivl * DAY;
     return Math.max(0, clone.due - Date.now());
-  }
-
-  // 错题失败（不会/思路错）→ 关联知识卡降级，提前重现补漏。
-  // 降级是一次真实的调度事件：必须更新 lastR——否则跨端合并（按 lastR 选边）时，
-  // 另一端仍持较旧但 lastR 相同的复习态副本，降级会被静默丢弃、行为在两端间反复。
-  // v2.1.0：联动仅对「知识卡错题」（手动录入 + 自行关联知识点）生效；
-  //   例题标入错题（linkedMastery === 0，见 markAsWrong）只走自身重做调度，绝不改动关联知识点卡。
-  //   旧数据缺 linkedMastery → 视为 1，保留历史得降级行为（历史影响不回滚，新评分按新规则）。
-  function demoteLinked(w, rating) {
-    if (!w || w.linkedMastery === 0) return; // 「例题入错题→知识点掌握度」联动已下线
-    const linkedIds = w.linked;
-    if (!linkedIds || !linkedIds.length) return;
-    if (rating != null && rating > 1) return; // 仅「不会/思路错」触发降级（与评分调用点同口径）
-    const now = Date.now();
-    linkedIds.forEach(function (id) {
-      const c = card(id);
-      if (!c || c.state === 'new') return;
-      const R = fsrsRetention(Math.max(0, (now - (c.lastR || c.due)) / DAY), c.stab);
-      c.diff = fsrsDifficulty(c.diff, 1);
-      c.stab = fsrsLapseStability(c.diff, c.stab, R);
-      c.lapses = (c.lapses || 0) + 1;
-      c.step = 0;
-      if (c.state === 'review') { c.state = 'relearning'; c.grad = 0; c.reps = 0; c.ivl = 0; }
-      c.due = dayStart(now) + DAY;
-      c.lastR = now; // 让降级在合并时胜出（与一次真实评分同权重）
-    });
   }
 
   // —— 错题视图状态 ——
@@ -7588,7 +7705,7 @@ function renderDeviceBackupStatus(container) {
             row.appendChild(texEl('span', 'chip picked', f ? f.title : id));
           });
           sb.appendChild(row);
-          sb.appendChild(el('div', 'retry-tip muted', '评分后这些卡会进入重点队列；评为「算错」时不加入。'));
+          sb.appendChild(el('div', 'retry-tip muted', '评为「不会」或「思路错」后安排临时补卡，今日已复习的跳过。'));
         } else {
           sb.appendChild(el('div', 'retry-tip muted', '这一步没有选卡，评分后只记录错因。'));
         }
@@ -7600,12 +7717,16 @@ function renderDeviceBackupStatus(container) {
         const lb = el('div', 'wrong-link-picks');
         lb.setAttribute('id', 'wrong-pick-stage');
         lb.appendChild(el('h3', null, '这道题暴露了哪些知识点缺口？'));
-        lb.appendChild(el('div', 'mini-label', '勾选后加入重点队列（可撤销）；不选也可以直接继续。'));
+        lb.appendChild(el('div', 'mini-label', '按需勾选临时补卡，也可以直接继续。'));
         const chipsBox = el('div', 'chips wrong-link-chips');
         const mkChip = function (f) {
           const b = texEl('button', 'chip wrong-link-chip' + (wrongPicked[f.id] ? ' picked' : ''), f.title);
           b.type = 'button';
           b.setAttribute('aria-pressed', wrongPicked[f.id] ? 'true' : 'false');
+          if (repairReviewed(f.id, Date.now())) {
+            b.disabled = true;
+            b.appendChild(document.createTextNode(' · 今日已复习'));
+          }
           b.addEventListener('click', function () { wrongPick(f.id, b); });
           return b;
         };
@@ -7659,7 +7780,6 @@ function renderDeviceBackupStatus(container) {
     pilotSignalSave(pilotSignal(wid, r, Date.now() - (wrongShownAt || Date.now()), Date.now()));
     applyRatingToWrongCard(w, r);
     pushRevlog(wid, r, stateBefore, w.ivl, 'w'); // 评分日志：错题重做同样计入（FSRS 训练数据地基）
-    if (r <= 1) demoteLinked(w, r); // 不会/思路错 → 关联知识卡降级（仅 linkedMastery !== 0 的知识卡错题；例题错题为 0 时内部直接返回）
     w.lastSolveMs = Date.now();
     if (!Array.isArray(w.hist)) w.hist = [];
     w.hist.push({ t: Date.now(), m: wrongMastery(wid).pct });
@@ -7668,22 +7788,8 @@ function renderDeviceBackupStatus(container) {
     w.ivlR = w.ivl || 0;
     bumpCount('w');
 
-    // T187：错因分流。算错不关联知识点；其余档位只把用户勾选过的卡加入重点队列。
-    const cause = wrongCauseOf(r);
-    const picks = (r === 2 ? [] : (pickedIds || Object.keys(wrongPicked).filter(function (k) { return wrongPicked[k]; })))
-      .filter(function (id) { return DATA.some(function (f) { return f.id === id; }); });
-    if (picks.length) {
-      let st = activeQueueRead();
-      picks.forEach(function (id) {
-        st = queueAdd(st, currentSubjectId, {
-          id: id, source: 'wrong', weight: SOURCE_WEIGHT.wrong,
-          addedAt: Date.now(), from: 'wrong:' + wid
-        });
-      });
-      activeQueueSave(st);
-      // 错因写本地，供重点队列入队参考（不进 DB / 云同步 / FSRS）
-      wrongCauseSave(picks.map(function (id) { return { id: id, cause: cause, wid: wid }; }));
-    }
+    const picks = pickedIds || Object.keys(wrongPicked).filter(id => wrongPicked[id]);
+    const repair = repairAdd(picks, wid, r);
     // 错题调度外层修正：不会 / 思路错在本轮稍后再出现一次（反馈后间隔再提取）；
     // 算错不重复（知识点已会，只是计算）；同一题每会话最多回炉一次防死循环。
     if (r <= 1 && !wrongRequeued[wid]) {
@@ -7696,8 +7802,10 @@ function renderDeviceBackupStatus(container) {
     wrongPhase = 0;
     wrongPhaseWid = null;
     wrongPicked = {};
-    const follow = picks.length
-      ? '已把 ' + picks.length + ' 张知识点卡加入重点队列，切回「学习」时会排在最前，可在卡面「移出重点」撤销。'
+    const follow = repair.failed ? '临时补卡保存失败。'
+      : repair.queued.length || repair.already.length
+      ? '已安排 ' + (repair.queued.length + repair.already.length) + ' 张临时补卡，评分后自动移出。'
+      : repair.reviewed.length ? '所选卡片今日已复习，无需再补。'
       : (r === 2 ? '算错：思路对，下次限时把计算过程独立写完。'
         : (r <= 1 ? '不会或思路错：这道题会在本轮稍后再出现一次。' : '完整做对。'));
     toast(follow);
@@ -7706,8 +7814,6 @@ function renderDeviceBackupStatus(container) {
   }
 
   // 把一道真题/例题标记为错题（linked 为关联知识点 id）
-  // v2.1.0：例题 = 只入错题本、只按错题卡自身调度复习；linkedMastery = 0 关闭「改关联知识点掌握度」的联动
-  //（知识点标签仍保留展示与跳转，只是不再随例题评分变化）。
   function markAsWrong(ex, linkedId) {
     if (!ex || !ex.q) return;
     // 查重：已有相同题目的错题则跳转，不重复添加
@@ -7727,7 +7833,7 @@ function renderDeviceBackupStatus(container) {
     w.kind = '错题';
     w.q = ex.q; w.a = ex.a; w.a2 = ex.a2 || ''; w.src = ex.src || '';
     if (linkedId) w.linked = [linkedId];
-    w.linkedMastery = 0; // 例题来源：关联知识点不随本错题评分变化（只删联动，例题仍照常入错题本）
+    w.linkedMastery = 0; // 保留题库来源标记，供旧版本识别。
     initWrongAsLapsed(w); // 视为当天已忘记，次日进入重做队列
     DB.wrongs[id] = w;
     saveDB();
@@ -8061,7 +8167,6 @@ function renderDeviceBackupStatus(container) {
     w.kind = '错题';
     w.q = q.trim(); w.a = a.trim(); w.a2 = a2.trim(); w.src = src.trim();
     w.linked = wrongInput.linked.slice();
-    // 手动录入的知识卡错题：linkedMastery 保持 defaultWrongCard 的 1 —— 关联知识点联动行为与既往一致
     initWrongAsLapsed(w); // 视为当天已忘记，次日进入重做队列
     DB.wrongs[id] = w;
     saveDB();
@@ -8078,7 +8183,6 @@ function renderDeviceBackupStatus(container) {
   }
 
   // ===== BEGIN TESTABLE wrong linkage helpers =====
-  // 单测（tests/wrong.test.mjs）直接调用：联动开关语义与例题/知识卡两类来源的区分在此封闭可验。
 
   // ===== END TESTABLE wrong linkage helpers =====
 
@@ -8546,7 +8650,7 @@ function renderDeviceBackupStatus(container) {
   //   只有 Again 档以 source:'wrong'（from:'quiz'）加入 athena_active_queue_v1 重点队列。
   // 错题自测（currentModule==='wrong'）：正面重做 → 翻面看解析 / 巧解 → 四档自评
   //   （不会 / 思路错 / 算错 / 会做对）；不会 / 思路错回炉一次并 markCardDueNow 提前到期，
-  //   可选 linked 知识点卡经 quizActiveAdd 入重点队列。两种来源共用抽卡与四档自评，题面来源不同。
+  //   勾选的关联知识卡进入临时补卡。两种来源共用抽卡与四档自评，题面来源不同。
 
   // ===== BEGIN TESTABLE quiz core helpers =====
   // 纯函数区（无 DOM / 无 DB 依赖）：tests/quiz.test.mjs 用标记块抽取到 vm 求值回归。
@@ -9159,7 +9263,7 @@ function renderDeviceBackupStatus(container) {
 
     const box = el('div', 'quiz-config');
     box.appendChild(el('p', 'muted', mode === 'wrong'
-      ? '按范围抽题：正面重做、翻面看解析，按不会 / 思路错 / 算错 / 会做对自评。不会 / 思路错会回炉并提前到期；可选关联知识点卡入重点队列（不改记忆历史）。'
+      ? '按范围抽题：正面重做、翻面看解析，按不会 / 思路错 / 算错 / 会做对自评。不会 / 思路错会回炉并提前到期；可选关联知识点卡临时补习（不改记忆历史）。'
       : '按范围抽卡：正面独立回忆，翻面后按四档自评。首次选「再来一次」会记录遗忘并回炉，最多回炉两次；回炉结束按最终结果结算。首答表现与回炉结果分别统计，刷新后可继续本次自测。'));
 
     box.appendChild(quizNumRow('数量', 1, QUIZ_MAX_COUNT, 1, cfg.count, function (v) {
@@ -9440,10 +9544,10 @@ function renderDeviceBackupStatus(container) {
     app.appendChild(wrap);
   }
 
-  // 错题自测的可选补卡：只列本题的 linked 知识点，勾选后点「下一题」才入重点队列。
+  // 错题自测的可选补卡：只列本题的 linked 知识点，勾选后点「下一题」才安排临时补卡。
   function renderQuizWrongLinks(container, w, q) {
     const box = el('div', 'quiz-wrong-links');
-    box.appendChild(el('div', 'mini-label', '关联知识点（可选加入重点队列）'));
+    box.appendChild(el('div', 'mini-label', '关联知识点（可选临时补卡）'));
     const chips = el('div', 'chips');
     wrongKnowledgeIds(w).forEach(function (id) {
       const f = (DATA || []).find(function (x) { return x.id === id; });
@@ -9451,13 +9555,17 @@ function renderDeviceBackupStatus(container) {
       const on = !!(q.picks && q.picks[id]);
       const b = texEl('button', 'chip' + (on ? ' active' : ''), f.title);
       b.type = 'button';
+      if (repairReviewed(id, Date.now())) {
+        b.disabled = true;
+        b.appendChild(document.createTextNode(' · 今日已复习'));
+      }
       b.setAttribute('data-action', 'qwpick');
       b.setAttribute('data-arg', id);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       chips.appendChild(b);
     });
     box.appendChild(chips);
-    box.appendChild(el('p', 'muted', '不选也能继续；选中的卡在点「下一题」时加入学习页重点队列。'));
+    box.appendChild(el('p', 'muted', '不选也能继续；点「下一题」安排补卡，已复习的卡今天不重复安排。'));
     container.appendChild(box);
   }
 
@@ -9495,7 +9603,7 @@ function renderDeviceBackupStatus(container) {
     renderApp();
   }
 
-  // 把关联知识点卡加入学习页重点队列；纯写本地队列，不动 FSRS / 到期时间。
+  // 把卡片自测的弱项加入学习页重点队列；纯写本地队列，不动 FSRS / 到期时间。
   function quizActiveAdd(ids, from) {
     const sid = currentSubjectId;
     const all = (DATA || []).map(function (f) { return f.id; });
@@ -9526,7 +9634,7 @@ function renderDeviceBackupStatus(container) {
     if (!q || !q.picks) return;
     const ids = Object.keys(q.picks).filter(function (id) { return q.picks[id]; });
     if (!ids.length) return;
-    const res = quizActiveAdd(ids, 'quiz-wrong:' + q.id);
+    const res = repairAdd(ids, q.id, q.r);
     res.queued.forEach(function (id) { if (quiz.linkedAdded.indexOf(id) < 0) quiz.linkedAdded.push(id); });
     res.already.forEach(function (id) { if (quiz.linkedAlready.indexOf(id) < 0) quiz.linkedAlready.push(id); });
     q.picks = {};
@@ -9817,7 +9925,7 @@ function renderDeviceBackupStatus(container) {
     wb.appendChild(el('p', 'muted', '「提前到期」只把错题的 due 移到现在，不动稳定性 / 难度 / 遗忘次数 / 评分日志；下一轮错题重做会按原算法继续。'));
     wrap.appendChild(wb);
 
-    wrap.appendChild(el('h3', null, '关联知识点卡 → 重点队列'));
+    wrap.appendChild(el('h3', null, '关联知识点卡 → 临时补卡'));
     const lb = el('div', 'stat-card');
     lb.appendChild(el('p', null, '新加入 ' + linked.length + ' 张' + (linkedAlready.length ? ' · 已在队列 ' + linkedAlready.length + ' 张' : '')));
     if (linked.length || linkedAlready.length) {
@@ -9829,7 +9937,7 @@ function renderDeviceBackupStatus(container) {
       });
       lb.appendChild(list);
     }
-    lb.appendChild(el('p', 'muted', '补卡只加入学习页重点队列，到期后优先安排；不会改变错题本身的到期时间。'));
+    lb.appendChild(el('p', 'muted', '已学卡可提前复习，实际评分后退出临时补卡。'));
     wrap.appendChild(lb);
 
     const acts = el('div', 'quiz-actions');
@@ -9879,7 +9987,7 @@ function renderDeviceBackupStatus(container) {
       qTimerIdx: 0,
       poolSize: built.poolSize,
       totalSize: built.totalSize,
-      // 错题自测：回炉去重表 + 本轮已加入重点队列的关联知识点卡
+      // 错题自测：回炉去重表 + 本轮临时补卡
       retryIds: {},
       linkedAdded: [],
       linkedAlready: [],
@@ -13422,8 +13530,33 @@ function bankDetailNode(q) {
     return out;
   }
 
+  // 入门路线只决定同样可学时的偏好。逐个提取目标的批内前置闭包，沿用原拓扑序。
+  const courseStarts = {
+    math3: ['lim23','lim23-q2','lim18','lim19','ext03','lim16','lim20','lim20-q2','lim21','lim21-q2','lim01','lim02','lim05','ext01','dr04'],
+    kr: ['ys02','ys04','ys05','ys06','ys07','ys11','krrole','ys15','ys16','ys17','ys12','ys13','ys14','ys18','ys19','ys20']
+  };
+  function courseOrder(ranked, rel, sid, resume = [], focus = []) {
+    if (!courseStarts[sid]) return ranked;
+    const remaining = new Set(ranked), result = [];
+    for (const target of [...resume,...focus,...courseStarts[sid]]) {
+      if (!remaining.has(target)) continue;
+      const path = new Set(), todo = [target];
+      while (todo.length) {
+        const id = todo.pop();
+        if (!remaining.has(id) || path.has(id)) continue;
+        path.add(id);
+        for (const p of prereqOf(id,rel)) todo.push(p);
+      }
+      for (const id of ranked) if (path.has(id)) {
+        remaining.delete(id);
+        result.push(id);
+      }
+    }
+    return result.concat([...remaining]);
+  }
+
   // Work only with the remaining session. A read counts as exposure, never as a rating.
-  function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = []) {
+  function unifiedOrder(ids, rel, state, read, order, now = Date.now(), priority = [], sid = null, focus = []) {
     const review=[], fresh=[], ready=[], waiting=[], steps=[];
     for (const id of ids) {
       const phase=state(id);
@@ -13445,10 +13578,23 @@ function bankDetailNode(q) {
     // 闭包包含所有批内未读前置。先分层再稳定分组，避免其他根节点拆散重点路径。
     const ranked=prereqOrder(fresh,rel,id=>!!read[id] || state(id)!=='new');
     const learn=ready.sort(byTime);
-    for (const id of ranked) if(required.has(id)) learn.push(id);
-    for (const id of ranked) if(!required.has(id)) learn.push(id);
+    const ordered = ranked.filter(id=>required.has(id)).concat(ranked.filter(id=>!required.has(id)));
+    for (const id of courseOrder(ordered,rel,sid,[],focus)) learn.push(id);
     // 优先使用其他可学卡穿插。没有替代卡时仍可立即回忆。
     return steps.concat(order==='new'?learn.concat(review):review.concat(learn),waiting.sort(byTime));
+  }
+  function readingSteps(guide,back) {
+    const steps = guide.steps || [];
+    // 迁移题的末步常将题目和答案改写为一句话，不能靠原文匹配来遮答。
+    const visible = guide.transfer ? steps.slice(0,-1) : steps;
+    const compact = text => text.replace(/[\s。，、！？,.!?]/g,'');
+    const seen = new Set();
+    return visible.filter(([,body]) => {
+      const key = compact(body);
+      if (!key || seen.has(key) || compact(back).includes(key)) return false;
+      seen.add(key);
+      return !guide.transfer?.some(text => compact(text).length > 2 && key.includes(compact(text)));
+    });
   }
   function introduceCard(id,wrap) {
     const sid=currentSubjectId;
@@ -13460,15 +13606,15 @@ function bankDetailNode(q) {
     if (guide && original && original.front===current.front && original.back===current.back) {
       const details=el('details','study-guide');
       details.append(el('summary','','推演与迁移'));
-      for (const [title,body] of guide.steps||[]) {
-        if (!current.back.includes(body) && (!guide.transfer || !body.includes(guide.transfer[0]))) details.append(texEl('p','',title+' · '+body));
+      for (const [title,body] of readingSteps(guide,current.back)) {
+        details.append(texEl('p','',title+' · '+body));
       }
       if (guide.transfer) {
         const task=el('details');
         task.append(texEl('summary','',guide.transfer[0]),texEl('p','',guide.transfer[1]));
         details.append(task);
       }
-      wrap.querySelector('.back').append(details);
+      if (details.childElementCount > 1) wrap.querySelector('.back').append(details);
     }
     const rating=wrap.querySelector('.rating');
     const done=el('button','btn primary finish-reading','已研读 · 继续');
@@ -13481,6 +13627,7 @@ function bankDetailNode(q) {
       }
       read[id]={at:Date.now(),gap:0};
       if (!storeStudy('athena_read_v1_'+sid,read)) return;
+      presentedId = null;
       renderApp(); window.scrollTo(0,0);
     };
     rating.replaceChildren(done);
@@ -13674,6 +13821,7 @@ function bankDetailNode(q) {
           if (c && (c.state !== 'new' || c.reps > 0)) started = true;
           if (c && (c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
         });
+        due += repairExtraCount(sid, db, active, now);
         // 错题到期单独统计：与学习页「待复习」（仅知识卡）口径一致，主页分开展示
         Object.keys(db.wrongs || {}).forEach(function (wid) {
           const w = db.wrongs[wid];
@@ -24146,6 +24294,7 @@ function bankDetailNode(q) {
             nonNew += 1;
             if ((c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= t) due += 1;
           });
+          due += repairExtraCount(sid, db, active, t);
           if (nonNew > 0) snap.learn.subjectsStarted += 1;
           if (total > 0 && due === 0) {
             snap.learn.anyCleared = true;
@@ -27002,7 +27151,7 @@ function bankDetailNode(q) {
       const c = db.cards[id];
       if (c && c.state === 'review' && typeof c.due === 'number' && c.due <= t) due++;
     });
-    return due;
+    return due + repairExtraCount(sid, db, active, t);
   }
   // 刷新学科下拉各科待复习角标（0 不显示）；复用 .nav-badge
   // 数据源：各科 localStorage 快照（与主页同源）。不在此 flushSave——setSubject 会先改

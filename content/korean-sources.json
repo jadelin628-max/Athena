@@ -9036,6 +9036,17 @@
   ],
   "pronunciationCorrections": [
     {
+      "card": "ys02",
+      "url": "https://www.korean.go.kr/hangeul/principle/001.html",
+      "scope": "基本元音字母、音节合写和 우유 中的初声占位。"
+    },
+    {
+      "card": "ys05",
+      "url": "https://www.korean.go.kr/hangeul/principle/001.html",
+      "supportingURL": "https://www.korean.go.kr/kornorms/regltn/regltnView.do?regltn_code=0002",
+      "scope": "初中终声的位置及标准发音法第 13、14 项中双写收音和复合收音的区分。"
+    },
+    {
       "card": "ys04",
       "url": "https://www.korean.go.kr/hangeul/principle/002.html",
       "scope": "平音、紧音与送气音的对比，以及对立的适用范围。"

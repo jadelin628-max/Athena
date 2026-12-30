@@ -18,6 +18,7 @@
           if (c && (c.state !== 'new' || c.reps > 0)) started = true;
           if (c && (c.state === 'review' || c.state === 'learning' || c.state === 'relearning') && c.due && c.due <= now) due++;
         });
+        due += repairExtraCount(sid, db, active, now);
         // 错题到期单独统计：与学习页「待复习」（仅知识卡）口径一致，主页分开展示
         Object.keys(db.wrongs || {}).forEach(function (wid) {
           const w = db.wrongs[wid];

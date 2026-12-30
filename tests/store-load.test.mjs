@@ -81,7 +81,8 @@ test('首页与学科待复习统计排除归档卡，保留仍可学习的卡',
     currentSubjectId: 'sample', todayStr: () => '2026-01-01', homeMasteryOf: () => 50
   };
   vm.createContext(state);
-  vm.runInContext(store.slice(activeStart, activeEnd) + home.slice(homeStart, homeEnd) + actions.slice(dueStart, dueEnd) +
+  const queues = fs.readFileSync(new URL('../src/queues.mjs', import.meta.url), 'utf8');
+  vm.runInContext(queues.slice(0,queues.indexOf('export {')) + store.slice(activeStart, activeEnd) + home.slice(homeStart, homeEnd) + actions.slice(dueStart, dueEnd) +
     '\nthis.rows = homeSubjectRows; this.due = subjectDueCount;', state);
   assert.equal(state.rows()[0].due, 1);
   assert.equal(state.rows()[0].mastery, 50);

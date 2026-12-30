@@ -329,7 +329,7 @@ test('接线：buildSession 用 prereqOrder 排序，且块内不留 export（br
   assert.match(body, /queueOrderOf\(prefGet\('queueOrder'\)\) === 'new' \? segNew\.concat\(segReview\) : segReview\.concat\(segNew\);/,
     'queueOrder 两段拼接不得被改动');
   assert.match(body, /segNew = learningDue\.concat\(newToStudy\)/, '新学会话仍 = 步进卡 + 新卡');
-  assert.match(body, /resumeBatch\(candidates, readIntroductions\(\), candidates.length\)/, '研读恢复不能提前截断候选池');
-  assert.match(body, /newOrdered = prereqOrder\(newPool, prereqRel, prereqLearned\)\.slice\(0, limit\)/, '前置分层后截断');
+  assert.match(body, /resumeBatch\(candidates, read, candidates.length\)/, '研读恢复不能提前截断候选池');
+  assert.match(body, /newOrdered = courseOrder\(ranked, prereqRel, currentSubjectId,[\s\S]{0,100}\)\.slice\(0, limit\)/, '前置分层后截断');
   assert.match(body, /const pending = newOrdered\.filter\(id => !admitted\.has\(id\)\)/, '只登记本批首次入队的新卡');
 });

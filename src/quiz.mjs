@@ -462,7 +462,7 @@
   //   只有 Again 档以 source:'wrong'（from:'quiz'）加入 athena_active_queue_v1 重点队列。
   // 错题自测（currentModule==='wrong'）：正面重做 → 翻面看解析 / 巧解 → 四档自评
   //   （不会 / 思路错 / 算错 / 会做对）；不会 / 思路错回炉一次并 markCardDueNow 提前到期，
-  //   可选 linked 知识点卡经 quizActiveAdd 入重点队列。两种来源共用抽卡与四档自评，题面来源不同。
+  //   勾选的关联知识卡进入临时补卡。两种来源共用抽卡与四档自评，题面来源不同。
 
   // ===== BEGIN TESTABLE quiz core helpers =====
   // 纯函数区（无 DOM / 无 DB 依赖）：tests/quiz.test.mjs 用标记块抽取到 vm 求值回归。
@@ -1075,7 +1075,7 @@
 
     const box = el('div', 'quiz-config');
     box.appendChild(el('p', 'muted', mode === 'wrong'
-      ? '按范围抽题：正面重做、翻面看解析，按不会 / 思路错 / 算错 / 会做对自评。不会 / 思路错会回炉并提前到期；可选关联知识点卡入重点队列（不改记忆历史）。'
+      ? '按范围抽题：正面重做、翻面看解析，按不会 / 思路错 / 算错 / 会做对自评。不会 / 思路错会回炉并提前到期；可选关联知识点卡临时补习（不改记忆历史）。'
       : '按范围抽卡：正面独立回忆，翻面后按四档自评。首次选「再来一次」会记录遗忘并回炉，最多回炉两次；回炉结束按最终结果结算。首答表现与回炉结果分别统计，刷新后可继续本次自测。'));
 
     box.appendChild(quizNumRow('数量', 1, QUIZ_MAX_COUNT, 1, cfg.count, function (v) {
@@ -1356,10 +1356,10 @@
     app.appendChild(wrap);
   }
 
-  // 错题自测的可选补卡：只列本题的 linked 知识点，勾选后点「下一题」才入重点队列。
+  // 错题自测的可选补卡：只列本题的 linked 知识点，勾选后点「下一题」才安排临时补卡。
   function renderQuizWrongLinks(container, w, q) {
     const box = el('div', 'quiz-wrong-links');
-    box.appendChild(el('div', 'mini-label', '关联知识点（可选加入重点队列）'));
+    box.appendChild(el('div', 'mini-label', '关联知识点（可选临时补卡）'));
     const chips = el('div', 'chips');
     wrongKnowledgeIds(w).forEach(function (id) {
       const f = (DATA || []).find(function (x) { return x.id === id; });
@@ -1367,13 +1367,17 @@
       const on = !!(q.picks && q.picks[id]);
       const b = texEl('button', 'chip' + (on ? ' active' : ''), f.title);
       b.type = 'button';
+      if (repairReviewed(id, Date.now())) {
+        b.disabled = true;
+        b.appendChild(document.createTextNode(' · 今日已复习'));
+      }
       b.setAttribute('data-action', 'qwpick');
       b.setAttribute('data-arg', id);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       chips.appendChild(b);
     });
     box.appendChild(chips);
-    box.appendChild(el('p', 'muted', '不选也能继续；选中的卡在点「下一题」时加入学习页重点队列。'));
+    box.appendChild(el('p', 'muted', '不选也能继续；点「下一题」安排补卡，已复习的卡今天不重复安排。'));
     container.appendChild(box);
   }
 
@@ -1411,7 +1415,7 @@
     renderApp();
   }
 
-  // 把关联知识点卡加入学习页重点队列；纯写本地队列，不动 FSRS / 到期时间。
+  // 把卡片自测的弱项加入学习页重点队列；纯写本地队列，不动 FSRS / 到期时间。
   function quizActiveAdd(ids, from) {
     const sid = currentSubjectId;
     const all = (DATA || []).map(function (f) { return f.id; });
@@ -1442,7 +1446,7 @@
     if (!q || !q.picks) return;
     const ids = Object.keys(q.picks).filter(function (id) { return q.picks[id]; });
     if (!ids.length) return;
-    const res = quizActiveAdd(ids, 'quiz-wrong:' + q.id);
+    const res = repairAdd(ids, q.id, q.r);
     res.queued.forEach(function (id) { if (quiz.linkedAdded.indexOf(id) < 0) quiz.linkedAdded.push(id); });
     res.already.forEach(function (id) { if (quiz.linkedAlready.indexOf(id) < 0) quiz.linkedAlready.push(id); });
     q.picks = {};
@@ -1733,7 +1737,7 @@
     wb.appendChild(el('p', 'muted', '「提前到期」只把错题的 due 移到现在，不动稳定性 / 难度 / 遗忘次数 / 评分日志；下一轮错题重做会按原算法继续。'));
     wrap.appendChild(wb);
 
-    wrap.appendChild(el('h3', null, '关联知识点卡 → 重点队列'));
+    wrap.appendChild(el('h3', null, '关联知识点卡 → 临时补卡'));
     const lb = el('div', 'stat-card');
     lb.appendChild(el('p', null, '新加入 ' + linked.length + ' 张' + (linkedAlready.length ? ' · 已在队列 ' + linkedAlready.length + ' 张' : '')));
     if (linked.length || linkedAlready.length) {
@@ -1745,7 +1749,7 @@
       });
       lb.appendChild(list);
     }
-    lb.appendChild(el('p', 'muted', '补卡只加入学习页重点队列，到期后优先安排；不会改变错题本身的到期时间。'));
+    lb.appendChild(el('p', 'muted', '已学卡可提前复习，实际评分后退出临时补卡。'));
     wrap.appendChild(lb);
 
     const acts = el('div', 'quiz-actions');
@@ -1795,7 +1799,7 @@
       qTimerIdx: 0,
       poolSize: built.poolSize,
       totalSize: built.totalSize,
-      // 错题自测：回炉去重表 + 本轮已加入重点队列的关联知识点卡
+      // 错题自测：回炉去重表 + 本轮临时补卡
       retryIds: {},
       linkedAdded: [],
       linkedAlready: [],

@@ -179,9 +179,10 @@ test('接线：三处队列编排都读 queueOrder，设置页有对应选项', 
   assert.match(settingsSrc, /key: 'queueOrder'/);
   assert.match(settingsSrc, /item\.type === 'choice'/);
   assert.match(settingsSrc, /reorderQueue\(\);/);
-  // 队首区必须按「步进卡优先」排序，且步进卡到点自动重渲染（不能等用户下次评分才回队首）
+  // 只在没有正在展示的题目时定时唤醒。
   assert.match(src, /queueSortFront\(front, stateOfCard/);
   assert.match(src, /function scheduleStepRefresh\(now\)/);
   assert.match(src, /scheduleStepRefresh\(now\);/);
-  assert.match(src, /if \(currentView === 'learn' && !document\.querySelector\('\.map-modal,\.knowledge-card-view\.rating-open'\)\) renderApp\(\);/);
+  assert.match(src, /if \(pos < deck.length\) return;/);
+  assert.match(src, /currentView === 'learn' && pos >= deck.length/);
 });

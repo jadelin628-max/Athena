@@ -2335,3 +2335,23 @@ test('影片项目现金流、融资临界值与期限升水按原卷条件复�
   assert.match(curve.stem,/流动性升水/);
   assert.match(curve.answer,/正溢价/);
 });
+
+test('2025 公共品题按总财富均分，知识卡区分人均固定与总量固定',()=>{
+  const q=JSON.parse(read('content/banks/econ.json')).questions.find(q=>q.id==='ec-2025-1');
+  const s=JSON.parse(read('content/subjects/econ.json'));
+  const answer=id=>s.DATA.find(c=>c.id===id).back;
+  assert.equal(q.src.page,63);
+  assert.match(q.stem,/总财富为\s*1.*平均分配/);
+  assert.ok(answer('fl16-2').includes('X=Nx=\\frac{Nw}{N+1}'));
+  assert.match(answer('fl16-2-q2'),/固定人均预算.*上升[\s\S]*固定总预算.*下降/);
+  assert.ok(answer('fl16-3').includes('X^*=\\frac{Nw}{2}'));
+  for(const n of [1,2,5,100]) for(const w of [1,1/n]){
+    const x=w/(n+1), total=n*x, optimum=n*w/2;
+    const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-12);
+    near(x,Math.max(0,(w-(n-1)*x)/2));
+    near((n*w-optimum)/optimum,1);
+    near(total/optimum,2/(n+1));
+    if(w===1/n) { near(total,1/(n+1));near(optimum,0.5); }
+    assert.equal(total<optimum,n>1);
+  }
+});

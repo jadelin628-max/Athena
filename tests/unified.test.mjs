@@ -159,3 +159,27 @@ test('全科混合学习重放：两次复习填补研读间隔，重开后不�
   }
   assert.equal(runs,subjects.length*5);
 });
+
+test('空白进度下，截断与统一入口沿同一入门路线，跨日保留已研读卡',()=>{
+  for (const [sid,start] of [['math3',['lim23','lim23-q2','lim18','lim19','ext03']],['kr',['ys02','ys04','ys05','ys06','ys07']]]) {
+    const {DATA,REL}=JSON.parse(read('content/subjects/'+sid+'.json'));
+    const ids=DATA.filter(f=>!f.archived).map(f=>f.id).reverse();
+    const ranked=ctx.prereqOrder(ids,REL,()=>false);
+    const ordered=[...ctx.courseOrder(ranked,REL,sid)];
+    assert.deepEqual(ordered.slice(0,5),start);
+    const at=new Map(ordered.map((id,i)=>[id,i]));
+    for(const id of ordered) for(const p of ctx.prereqOf(id,REL))
+      if(at.has(p)) assert.ok(at.get(p)<at.get(id),id+' 先于 '+p);
+    const batch=ordered.slice(0,10).reverse();
+    const run=(read,focus=[])=>[...ctx.unifiedOrder(['due',...batch],REL,id=>id==='due'?'review':'new',read,'review',86400000,batch,sid,focus)];
+    assert.deepEqual(run({}).slice(0,6),['due',...start]);
+    assert.equal(run({[start[1]]:{at:1,gap:0}})[1],start[1]);
+    assert.equal(new Set(run({})).size,11);
+  }
+});
+test('主动选择的目标先补两支前置，独立词条和批外节点不被强行加入',()=>{
+  const rel={goal:['a','b','outside'].map(to=>({tag:'前置',to})),b:[{tag:'前置',to:'root'}]};
+  const ids=['word','goal','b','a','root'];
+  const seq=[...ctx.courseOrder(ctx.prereqOrder(ids,rel,()=>false),rel,'kr',[],['goal'])];
+  assert.deepEqual(seq,['a','root','b','goal','word']);
+});

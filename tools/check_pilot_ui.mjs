@@ -632,6 +632,11 @@ async function main() {
       ]};
       localStorage.setItem('athena_active_queue_v1',JSON.stringify(st));
       var ss=JSON.parse(localStorage.getItem('math3_formula_session_v2')||'{}');
+      // 本场景需要未学前置，清除前一场景的未到期复习样本和已展示题号。
+      var db=JSON.parse(localStorage.math3_formula_srs_v1);
+      delete db.cards.lim01;
+      localStorage.math3_formula_srs_v1=JSON.stringify(db);
+      ss.presentedId=null;
       ss.deck=['lim02','lim03','lim01'];
       localStorage.removeItem('athena_read_v1_math3');
       localStorage.removeItem('athena_construct_v1');

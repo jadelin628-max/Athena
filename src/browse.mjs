@@ -253,7 +253,7 @@
   }
 
   // ---------------- 学习视图 · 交错练习 ----------------
-  // 辨析聚类：把「真有关系」的卡（REL 中 tag=同类/对比/类比）聚成簇、簇内相邻出现，
+  // 辨析聚类：把「真有关系」的卡（REL 中 tag=辨析）聚成簇、簇内相邻出现，
   // 无关联的卡不硬凑、按章节轮转。纯函数在 src/interleave.mjs。
   function catOfId(id) {
     const f = DATA.find(function (x) { return x.id === id; });
@@ -961,10 +961,10 @@
     back.placeholder = '答案正文（必填，可含公式 $..$）…';
     cardBox.appendChild(wrongField('答案（背面）', back));
 
-    // 关联知识点（自建卡 REL，带标签，用于交错聚类）
+    // 自建卡可以对同一目标分别标注前置和应用。
     const relList = [];
     const relBox = el('div', 'wrong-field');
-    relBox.appendChild(el('span', 'mini-label', '关联知识点（可选，用于交错聚类）'));
+    relBox.appendChild(el('span', 'mini-label', '关联知识点（可选）'));
     const relTag = el('select', 'wrong-input');
     // 可关联 tag 由 src/relations.mjs 的中央元数据表提供（relTagOptions 已排除
     // deprecated 的弱边「相关」），不再各自硬编码名单。node 独立加载本函数时
@@ -975,7 +975,7 @@
     tagOptions.forEach(function (t) {
       const opt = document.createElement('option');
       opt.value = t;
-      opt.textContent = t;
+      opt.textContent = t + ' · ' + tagMeta(t).desc;
       relTag.appendChild(opt);
     });
     const relSearch = el('input', 'search');
@@ -992,7 +992,7 @@
       }).slice(0, 10).forEach(function (f) {
         const chip = el('button', 'chip', f.title);
         chip.addEventListener('click', function () {
-          if (!relList.some(function (r) { return r.to === f.id; })) {
+          if (!relList.some(function (r) { return r.to === f.id && r.tag === relTag.value; })) {
             relList.push({ to: f.id, tag: relTag.value });
             relListBox.appendChild(renderRelChip(f.id, relTag.value, relList));
           }
@@ -1030,7 +1030,7 @@
     const f = DATA.find(function (x) { return x.id === id; });
     const chip = el('button', 'chip', '[' + tag + '] ' + (f ? f.title : id));
     chip.addEventListener('click', function () {
-      const idx = relList.findIndex(function (r) { return r.to === id; });
+      const idx = relList.findIndex(function (r) { return r.to === id && r.tag === tag; });
       if (idx >= 0) relList.splice(idx, 1);
       chip.remove();
     });
@@ -1138,7 +1138,7 @@
   // 相关题目（题库按标签索引）+ 相关知识点：答案区附加内容。
   // 例题正文不再渲染：题面与解析只留在题库，卡片只给可跳转的索引。
   function buildExtras(id, hiddenClass) {
-    const rels = relOf(id);
+    const rels = relationNeighbors(REL, id);
     const sid = (typeof currentSubjectId !== 'undefined') ? currentSubjectId : '';
     const hasBank = !!(sid && typeof BANK_SUBJECT_META !== 'undefined' && BANK_SUBJECT_META[sid]);
     let bankLoaded = false;
@@ -1187,7 +1187,7 @@
       rels.forEach(function (r) {
         const tf = DATA.find(function (x) { return x.id === r.to; });
         if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', (r.tag ? '[' + r.tag + '] ' : '') + tf.title);
+        const chip = texEl('button', 'chip rel-chip', '[' + r.label + '] ' + tf.title);
         chip.setAttribute('data-action', 'jump');
         chip.setAttribute('data-arg', tf.id);
         rb.appendChild(chip);

@@ -382,12 +382,9 @@ function completeStep(card, s, peers) {
 /** 辨别练习：用已关联的易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
 // 仅从可见卡中选取明确标注的辨析对象，允许跨章。
 function constructPeers(card, cards, relations, eligible) {
-  const tags = new Map();
-  for (const edge of relations[card.id] || []) {
-    if (eligible(edge.tag) && tags.get(edge.to) !== '对比') tags.set(edge.to, edge.tag);
-  }
-  const matches = cards.filter(c => c.id !== card.id && tags.has(c.id) && safeTitle(c) !== safeTitle(card));
-  const contrast = matches.filter(c => tags.get(c.id) === '对比');
+  const targets = new Set((relations[card.id] || []).filter(e=>eligible(e.tag)).map(e=>e.to));
+  const matches = cards.filter(c => c.id !== card.id && targets.has(c.id) && safeTitle(c) !== safeTitle(card));
+  const contrast = matches.filter(c => c.cat !== card.cat);
   return contrast.length ? contrast : matches;
 }
 

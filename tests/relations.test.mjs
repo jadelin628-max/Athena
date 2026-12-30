@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import {
   REL_TAG_META, REL_TAG_ALIAS, CARD_TYPES, cardTypeOf,
   isKnownTag, tagMeta, isSymmetricTag, isDiscrimTag, discrimTagMap, isPrereqTag,
-  relSuggestTags, relSuggestRegex, relTagOptions, normalizeTag,
+  relSuggestTags, relSuggestRegex, relTagOptions, normalizeTag, activeRelations, relationNeighbors,
   mirrorEdges, validateRel, relStats, relInDegree,
   relSignature, relInDegreeEvidence, foundationTypeWeight, queueCandidateScores
 } from '../src/relations.mjs';
@@ -41,7 +41,7 @@ function loadSubject(sid) {
 
 test('REL_TAG_META：每个 tag 都声明 symmetric/directed/discrim/prereq/vizColor/label', () => {
   const keys = Object.keys(REL_TAG_META);
-  assert.ok(keys.length >= 12, '关系种类过少');
+  assert.deepEqual(keys, ['前置','辨析','应用']);
   keys.forEach((t) => {
     const m = REL_TAG_META[t];
     ['symmetric', 'directed', 'discrim', 'prereq', 'vizColor', 'label'].forEach((f) => {
@@ -55,64 +55,44 @@ test('REL_TAG_META：每个 tag 都声明 symmetric/directed/discrim/prereq/vizC
   });
 });
 
-test('新增关系种类齐备：理论 / 等价变换 / 上位 / 下位 都在白名单', () => {
-  ['理论', '等价变换', '上位', '下位', '前置', '同类', '方法', '应用'].forEach((t) => {
-    assert.ok(isKnownTag(t), t + ' 应在白名单');
-  });
-  assert.ok(REL_TAG_META['理论'].directed && !REL_TAG_META['理论'].symmetric);
-  assert.ok(REL_TAG_META['前置'].prereq && REL_TAG_META['前置'].directed);
+test('三类关系只有前置参与排序，只有辨析对称并交错',()=>{
+  assert.deepEqual(discrimTagMap(),{辨析:1});
+  assert.deepEqual(relTagOptions(),['前置','辨析','应用']);
+  for(const t of relTagOptions()){
+    assert.equal(isPrereqTag(t),t==='前置');
+    assert.equal(isDiscrimTag(t),t==='辨析');
+    assert.equal(isSymmetricTag(t),t==='辨析');
+    assert.equal(tagMeta(t).directed,t!=='辨析');
+  }
 });
-
-test('discrimTagMap 恰好 {同类:1,对比:1}（类比已并入同类）', () => {
-  assert.deepEqual(discrimTagMap(), { '同类': 1, '对比': 1 });
-  assert.ok(isDiscrimTag('同类') && isDiscrimTag('对比'));
-  assert.ok(!isDiscrimTag('类比'), '类比已废弃，不再参与辨析聚类');
-  assert.ok(!isDiscrimTag('等价变换'), '等价变换是对称但非辨析');
-  assert.ok(!isDiscrimTag('逆运算'), '逆运算是对称但非辨析');
-  assert.ok(!isDiscrimTag('相关'), 'deprecated 弱边不进聚类');
-  assert.ok(!isDiscrimTag('方法'), 'directed tag 不进聚类');
+test('错题建议只接受完整的现行标签',()=>{
+  assert.deepEqual(relSuggestTags(),relTagOptions());
+  const re=relSuggestRegex();
+  for(const t of relTagOptions())assert.ok(re.test(t));
+  for(const t of ['同类','对比','方法','理论','相关','旧前置','应用题'])assert.ok(!re.test(t));
 });
-
-test('isKnownTag / tagMeta / isSymmetricTag / isPrereqTag', () => {
-  assert.ok(isKnownTag('前置') && isKnownTag('相关'));
-  assert.ok(!isKnownTag('洛必达') && !isKnownTag('不存在的tag'));
-  assert.equal(tagMeta('前置').prereq, true);
-  assert.equal(tagMeta('不存在'), null);
-  assert.ok(isSymmetricTag('同类') && isSymmetricTag('等价变换') && isSymmetricTag('逆运算'));
-  assert.ok(!isSymmetricTag('前置') && !isSymmetricTag('相关'));
-  assert.ok(isPrereqTag('前置') && !isPrereqTag('同类'));
+test('旧备份按只读方式归一，历史弱边和未知标签不生成辨析',()=>{
+  for(const [name,tag] of Object.entries(REL_TAG_ALIAS)){
+    assert.ok(isKnownTag(tag));
+    assert.deepEqual(normalizeTag(name),{tag,note:name});
+  }
+  for(const t of ['延伸','相关','组成','上位','等价变换','未知'])assert.equal(normalizeTag(t).tag,null);
+  const raw={a:['前置','应用','方法','理论','同类','对比','相关','未知'].map(tag=>({tag,to:'b'}))};
+  const saved=structuredClone(raw);
+  const r=activeRelations(raw,['a','b']);
+  assert.deepEqual(raw,saved);
+  assert.deepEqual(r.a.map(e=>e.tag),['前置','应用','辨析']);
+  assert.deepEqual(r.b.map(e=>e.tag),['辨析']);
+  assert.deepEqual(activeRelations(r,['a','b']),r);
 });
-
-test('relSuggestTags / relSuggestRegex 与错题建议清单原口径一致（子串匹配）', () => {
-  assert.deepEqual(new Set(relSuggestTags()), new Set(['同类', '对比', '前置', '应用']));
-  const re = relSuggestRegex();
-  assert.ok(re instanceof RegExp);
-  ['同类', '对比', '前置', '应用'].forEach((t) => assert.ok(re.test(t), t + ' 应命中'));
-  ['相关', '方法', '理论', '延伸', '逆运算', '等价变换'].forEach((t) => assert.ok(!re.test(t), t + ' 不应命中'));
-});
-
-test('relTagOptions 排除 deprecated 弱边（不再产出新的「相关」）', () => {
-  const opts = relTagOptions();
-  assert.ok(opts.includes('同类') && opts.includes('前置') && opts.includes('理论'));
-  assert.ok(!opts.includes('相关'), 'deprecated 的「相关」不应出现在可选 tag 里');
-  assert.ok(REL_TAG_META['相关'].deprecated);
-});
-
-test('normalizeTag：白名单原样、别名归并带 note、一次性专名兜底到同类且存 note', () => {
-  assert.deepEqual(normalizeTag('前置'), { tag: '前置', note: null });
-  assert.deepEqual(normalizeTag('工具'), { tag: '方法', note: '工具' });
-  assert.deepEqual(normalizeTag('等价'), { tag: '等价变换', note: '等价' });
-  assert.deepEqual(normalizeTag('来源'), { tag: '理论', note: '来源' });
-  const one = normalizeTag('需求分布'); // 未列入别名表的一次性专名 → 走中性兜底
-  assert.equal(one.tag, '同类');
-  assert.equal(one.note, '需求分布', '一次性专名必须逐字存进 note，不丢信息');
-  assert.equal(normalizeTag('施密特').tag, '方法', '能判定为方法名的专名应归到方法');
-  // 别名表的目标必须都在白名单内
-  Object.values(REL_TAG_ALIAS).forEach((t) => assert.ok(isKnownTag(t), '别名目标 ' + t + ' 不在白名单'));
+test('同一对节点的前置与应用共存，同标签重复报错',()=>{
+  const edges=[{to:'b',tag:'前置'},{to:'b',tag:'应用'}];
+  assert.ok(validateRel({a:edges},['a','b']).ok);
+  assert.equal(validateRel({a:[...edges,edges[0]]},['a','b']).errors[0].type,'duplicate');
 });
 
 test('relInDegree 以中央表为准，deprecated 弱边不计入', () => {
-  const rel = { a: [{ to: 'b', tag: '同类' }, { to: 'b', tag: '相关' }, { to: 'b', tag: '方法' }, { to: 'b', tag: '未知tag' }] };
+  const rel = { a: [{ to: 'b', tag: '辨析' }, { to: 'b', tag: '相关' }, { to: 'b', tag: '应用' }, { to: 'b', tag: '未知tag' }] };
   assert.deepEqual(relInDegree(rel, ['a', 'b']), { a: 0, b: 2 });
 });
 
@@ -139,31 +119,31 @@ test('T195 CARD_TYPES 六类齐备，cardTypeOf 按标题分类且显式 ctype �
 
 test('relSignature：确定性、键序与溯源字段无关、REL 一变即变、悬空引用跳过', () => {
   const ids = ['a', 'b', 'c'];
-  const rel = { a: [{ to: 'b', tag: '前置' }, { to: 'c', tag: '同类' }], b: [{ to: 'a', tag: '同类' }] };
+  const rel = { a: [{ to: 'b', tag: '前置' }, { to: 'c', tag: '辨析' }], b: [{ to: 'a', tag: '辨析' }] };
   const s1 = relSignature(rel, ids);
   assert.match(s1, /^r1:e3:n3:h[0-9a-f]{8}$/, '签名含边数 / 节点数 / 8 位哈希');
   // 键序、边内顺序不同但边集合一致 → 签名一致
-  const reordered = { b: [{ to: 'a', tag: '同类' }], a: [{ to: 'c', tag: '同类' }, { to: 'b', tag: '前置' }] };
+  const reordered = { b: [{ to: 'a', tag: '辨析' }], a: [{ to: 'c', tag: '辨析' }, { to: 'b', tag: '前置' }] };
   assert.equal(relSignature(reordered, ids), s1);
   // src / note 溯源字段不参与签名
-  const provenance = { a: [{ to: 'b', tag: '前置', src: 'x', note: 'y' }, { to: 'c', tag: '同类' }], b: [{ to: 'a', tag: '同类' }] };
+  const provenance = { a: [{ to: 'b', tag: '前置', src: 'x', note: 'y' }, { to: 'c', tag: '辨析' }], b: [{ to: 'a', tag: '辨析' }] };
   assert.equal(relSignature(provenance, ids), s1);
   // 边数 / tag 分布 / 节点数任一变化 → 签名变化
   assert.notEqual(relSignature({ a: [{ to: 'b', tag: '前置' }] }, ids), s1);
-  assert.notEqual(relSignature({ a: [{ to: 'b', tag: '同类' }, { to: 'c', tag: '同类' }], b: [{ to: 'a', tag: '同类' }] }, ids), s1);
+  assert.notEqual(relSignature({ a: [{ to: 'b', tag: '辨析' }, { to: 'c', tag: '辨析' }], b: [{ to: 'a', tag: '辨析' }] }, ids), s1);
   assert.notEqual(relSignature(rel, ['a', 'b', 'c', 'd']), s1);
   // 悬空 from / to 一律跳过
-  assert.equal(relSignature({ ghost: [{ to: 'a', tag: '同类' }], a: [{ to: 'nope', tag: '同类' }] }, ids),
+  assert.equal(relSignature({ ghost: [{ to: 'a', tag: '辨析' }], a: [{ to: 'nope', tag: '辨析' }] }, ids),
     relSignature({}, ids));
 });
 
 test('relInDegreeEvidence：关联/前置入度、弃用「相关」、白名单外、悬空与自引用跳过', () => {
   const ids = ['a', 'b', 'c'];
   const rel = {
-    a: [{ to: 'b', tag: '前置' }, { to: 'b', tag: '同类' }, { to: 'b', tag: '相关' }, { to: 'b', tag: '未知tag' }],
-    b: [{ to: 'c', tag: '前置' }, { to: 'c', tag: '方法' }],
-    c: [{ to: 'c', tag: '同类' }],
-    ghost: [{ to: 'a', tag: '同类' }]
+    a: [{ to: 'b', tag: '前置' }, { to: 'b', tag: '辨析' }, { to: 'b', tag: '相关' }, { to: 'b', tag: '未知tag' }],
+    b: [{ to: 'c', tag: '前置' }, { to: 'c', tag: '应用' }],
+    c: [{ to: 'c', tag: '辨析' }],
+    ghost: [{ to: 'a', tag: '辨析' }]
   };
   assert.deepEqual(relInDegreeEvidence(rel, ids), {
     a: { rin: 0, pin: 0 },
@@ -193,9 +173,9 @@ test('queueCandidateScores：REL 入度为主、前置权重更高、类型门�
     { id: 's3', title: '源卡三' }
   ];
   const rel = {
-    s1: [{ to: 'a', tag: '同类' }, { to: 'a', tag: '同类' }],                     // a: rin=2 pin=0
+    s1: [{ to: 'a', tag: '辨析' }, { to: 'a', tag: '辨析' }],                     // a: rin=2 pin=0
     s2: [{ to: 'b', tag: '前置' }, { to: 'b', tag: '前置' }],                     // b: rin=2 pin=2
-    s3: [{ to: 'p', tag: '前置' }, { to: 'p', tag: '同类' }, { to: 'p', tag: '同类' }, { to: 'a', tag: '相关' }]
+    s3: [{ to: 'p', tag: '前置' }, { to: 'p', tag: '辨析' }, { to: 'p', tag: '辨析' }, { to: 'a', tag: '相关' }]
   };
   const scores = queueCandidateScores(rel, cards, {}, {});
   const map = Object.fromEntries(scores);
@@ -216,7 +196,7 @@ test('queueCandidateScores：REL 入度为主、前置权重更高、类型门�
 test('T195 buildClusters 可选 typeOf：同类型才聚簇，缺省与两参版一致', async () => {
   const { buildClusters, MAX_CLUSTER } = await import('../src/interleave.mjs');
   const ids = ['a', 'b', 'c', 'd'];
-  const rel = { a: [{ to: 'b', tag: '同类' }], c: [{ to: 'd', tag: '对比' }] };
+  const rel = { a: [{ to: 'b', tag: '辨析' }], c: [{ to: 'd', tag: '辨析' }] };
   const plain = buildClusters(ids, rel);
   assert.deepEqual(buildClusters(ids, rel, undefined), plain, '缺省 typeOf 与两参版逐字一致');
   assert.deepEqual(plain.find((cl) => cl.includes('a')).slice().sort(), ['a', 'b'], '两参版 a/b 同簇');
@@ -226,18 +206,18 @@ test('T195 buildClusters 可选 typeOf：同类型才聚簇，缺省与两参版
   assert.ok(typed.every((cl) => cl.length === 1), '两端类型不同时不聚簇（只删边不加边）');
   assert.deepEqual(typed.map((cl) => cl[0]), ids, '簇退化为各自成簇，卡片不丢、顺序不变');
   assert.equal(MAX_CLUSTER, 6, 'MAX_CLUSTER 仍为 6');
-  assert.deepEqual(discrimTagMap(), { '同类': 1, '对比': 1 }, '辨析 tag 两项（类比已并入同类）');
+  assert.deepEqual(discrimTagMap(), { '辨析': 1 }, '仅辨析');
 });
 
 // ---------------- ② mirrorEdges / validateRel / relStats ----------------
 
 test('mirrorEdges：给对称 tag 补镜像、带 src、幂等、不改入参', () => {
   const rel = {
-    a: [{ to: 'b', tag: '同类' }, { to: 'c', tag: '前置' }, { to: 'd', tag: '相关' }],
+    a: [{ to: 'b', tag: '辨析' }, { to: 'c', tag: '前置' }, { to: 'd', tag: '相关' }],
     b: []
   };
   const m = mirrorEdges(rel);
-  assert.ok(m.b.some((e) => e.to === 'a' && e.tag === '同类' && e.src === 'mirror'));
+  assert.ok(m.b.some((e) => e.to === 'a' && e.tag === '辨析' && e.src === 'mirror'));
   assert.ok(!m.c, '前置是 directed，不应补镜像');
   assert.ok(!m.d, '相关是 deprecated，不应补镜像（不产出新弱边）');
   assert.equal(rel.b.length, 0, 'mirrorEdges 不得改入参');
@@ -245,7 +225,7 @@ test('mirrorEdges：给对称 tag 补镜像、带 src、幂等、不改入参', 
 });
 
 test('mirrorEdges(rel, ids)：跳过自引用/悬空，且目标无 REL key 时也补出边', () => {
-  const rel = { a: [{ to: 'a', tag: '同类' }, { to: 'b', tag: '同类' }, { to: 'ghost', tag: '同类' }] };
+  const rel = { a: [{ to: 'a', tag: '辨析' }, { to: 'b', tag: '辨析' }, { to: 'ghost', tag: '辨析' }] };
   const m = mirrorEdges(rel, ['a', 'b']);
   // mirrorEdges 只做对称化、不删原边（清自引用是 cleanRel / validateRel 的职责）；
   // 这里断言「没有为自引用新补出镜像边」。
@@ -255,13 +235,13 @@ test('mirrorEdges(rel, ids)：跳过自引用/悬空，且目标无 REL key 时�
 });
 
 test('validateRel 判红：自引用', () => {
-  const v = validateRel({ a: [{ to: 'a', tag: '同类' }] }, ['a']);
+  const v = validateRel({ a: [{ to: 'a', tag: '辨析' }] }, ['a']);
   assert.equal(v.ok, false);
   assert.ok(v.errors.some((e) => e.type === 'self-ref'));
 });
 
 test('validateRel 判红：悬空 to 与不在 DATA 的 key', () => {
-  const v = validateRel({ a: [{ to: 'ghost', tag: '同类' }], ghost: [{ to: 'a', tag: '同类' }] }, ['a']);
+  const v = validateRel({ a: [{ to: 'ghost', tag: '辨析' }], ghost: [{ to: 'a', tag: '辨析' }] }, ['a']);
   assert.equal(v.ok, false);
   assert.ok(v.errors.some((e) => e.type === 'dangling-to'));
   assert.ok(v.errors.some((e) => e.type === 'dangling-from'));
@@ -288,14 +268,14 @@ test('validateRel 判红：前置成环；checkPrereqCycle:false 可容忍存量
 });
 
 test('validateRel：干净数据 ok:true', () => {
-  const rel = { a: [{ to: 'b', tag: '同类', note: '原tag' }], b: [{ to: 'c', tag: '前置', src: 'meta-in-title:X' }] };
+  const rel = { a: [{ to: 'b', tag: '辨析', note: '原tag' }], b: [{ to: 'c', tag: '前置', src: 'meta-in-title:X' }] };
   assert.equal(validateRel(rel, ['a', 'b', 'c']).ok, true);
 });
 
 test('relStats：无出边 / 完全孤立 / 单向率', () => {
   const rel = {
-    a: [{ to: 'b', tag: '同类' }],
-    b: [{ to: 'a', tag: '同类' }, { to: 'c', tag: '前置' }]
+    a: [{ to: 'b', tag: '辨析' }],
+    b: [{ to: 'a', tag: '辨析' }, { to: 'c', tag: '前置' }]
   };
   const s = relStats(rel, ['a', 'b', 'c', 'd']);
   assert.equal(s.cards, 4);
@@ -331,19 +311,16 @@ test('12 科每科都有出边覆盖；2 个原空 REL 学科完全孤立=0', ()
     assert.equal(s.unknownTags, 0, sid + ' 仍有白名单外 tag');
     if (EMPTY_REL.includes(sid)) {
       assert.equal(s.isolated, 0, sid + ' 流程卡也应有关系');
-      assert.equal(s.noOut, 0, sid + ' 应有出边');
+      assert.ok(s.noOutIds.every(id=>Object.values(sub.REL).some(v=>v.some(e=>e.to===id))));
     }
   });
 });
 
-test('全库：未产出新的「相关」弱边（T221 删卡后 1215 基线）', () => {
-  let related = 0;
-  ACAD.forEach((sid) => {
-    const { sub } = loadSubject(sid);
-    Object.values(sub.REL || {}).forEach((arr) => arr.forEach((e) => { if (e.tag === '相关') related++; }));
-  });
-  // T226 清掉 math3/stats/econ 的存量「相关」弱边后基线降至 353；此后只许减少，不得新增。
-  assert.ok(related <= 353, '「相关」弱边只许减少（当前 ' + related + '，基线 353），不得新增');
+test('全科源数据只使用三种关系',()=>{
+  for(const sid of JSON.parse(read('content/manifest.json')).subjects){
+    const {REL,DATA}=JSON.parse(read('content/subjects/'+sid+'.json'));
+    assert.deepEqual(validateRel(REL,DATA.filter(c=>!c.archived).map(c=>c.id)).errors,[],sid);
+  }
 });
 
 test('全库：迁移边逐字存 note；2 空科新边带可溯源 src', () => {
@@ -364,16 +341,18 @@ test('全库：迁移边逐字存 note；2 空科新边带可溯源 src', () => 
   assert.ok(withNote >= 100, '被归并的历史 tag 必须以 note 保留（不丢信息）');
 });
 
-test('全库：完全孤立卡数与单向率相对基线显著下降', () => {
-  let isolated = 0, pairs = 0, oneWay = 0;
-  ACAD.forEach((sid) => {
-    const { sub, ids } = loadSubject(sid);
-    const s = relStats(sub.REL, ids);
-    isolated += s.isolated; pairs += s.directedPairs; oneWay += s.oneWay;
-  });
-  // 基线：完全孤立 563、单向率 65.6%（2129/3247）
-  assert.ok(isolated < 300, '完全孤立卡应显著低于基线 563，实际 ' + isolated);
-  assert.ok(oneWay / pairs < 0.45, '单向率应显著低于基线 65.6%，实际 ' + (100 * oneWay / pairs).toFixed(1) + '%');
+test('退役关系单独待审，原有体系科目无来源不明的孤立节点',()=>{
+  const pending=JSON.parse(read('content/relations-pending.json'));
+  const known=new Set();
+  for(const e of pending){
+    assert.notEqual(e.subject,'stats');
+    assert.ok(!isKnownTag(e.tag));
+    for(const id of [e.from,e.to]) known.add(e.subject+'/'+id);
+  }
+  for(const sid of ACAD){
+    const {sub,ids}=loadSubject(sid);
+    for(const id of relStats(sub.REL,ids).isolatedIds)assert.ok(known.has(sid+'/'+id),sid+'/'+id);
+  }
 });
 
 test('2 空科前置边：方向为后继→前置、src 可溯源、零成环', () => {
@@ -410,7 +389,7 @@ test('消费端统一接线到 relations.mjs，不再各自硬编码 tag 名单'
   assert.match(browse, /isPrereqTag/, 'browse 前置判定应走中央表');
   assert.match(browse, /relTagOptions/, 'browse 关联下拉应走中央表');
   assert.doesNotMatch(browse, /e\.tag !== '前置'/, 'browse prereqOf 不应再硬编码前置字面量');
-  assert.doesNotMatch(browse, /\['同类', '对比', '类比', '相关', '前置', '方法', '应用'\]/, 'browse UI 不应再硬编码 tag 名单');
+  assert.doesNotMatch(browse, /\['辨析', '辨析', '类比', '相关', '前置', '方法', '应用'\]/, 'browse UI 不应再硬编码 tag 名单');
   // 前置方向语义保持不变
   assert.match(browse, /表示 B 是 A 的前置/, '前置「后继→前置」方向注释/语义必须保留');
 
@@ -438,7 +417,7 @@ test('browse prereq helpers 块在隔离 vm 中自足（不依赖 relations.mjs�
   const sb = {};
   vm.createContext(sb);
   vm.runInContext(block + '\nthis.prereqOf = prereqOf;\nthis.prereqOrder = prereqOrder;', sb);
-  const rel = { a: [{ to: 'b', tag: '前置' }, { to: 'c', tag: '同类' }, { to: 'a', tag: '前置' }] };
+  const rel = { a: [{ to: 'b', tag: '前置' }, { to: 'c', tag: '辨析' }, { to: 'a', tag: '前置' }] };
   assert.deepEqual(Array.from(sb.prereqOf('a', rel)), ['b']);
   assert.deepEqual(Array.from(sb.prereqOrder(['a', 'b'], rel, () => false)), ['b', 'a']);
 });
@@ -489,6 +468,46 @@ test('体系科目均有有效知识关联，新关系不得指向已归档卡',
       }
     }
     assert.ok(relStats(sub.REL, active).edges > 0, sid);
-    if (ACAD.includes(sid)) assert.equal(relStats(sub.REL, active).isolated, 0, sid);
+    if (sid==='stats') assert.equal(relStats(sub.REL, active).isolated, 0, sid);
   }
+});
+
+test('反向详情合并标签，双向仅作展示，不生成延伸边',()=>{
+  const rel = {a:[{to:'b',tag:'前置'},{to:'b',tag:'应用'},{to:'c',tag:'辨析'}]};
+  const before = structuredClone(rel);
+  assert.deepEqual(relationNeighbors(rel,'a'),[{to:'b',label:'前置、使用'},{to:'c',label:'辨析'}]);
+  assert.deepEqual(relationNeighbors(rel,'b'),[{to:'a',label:'后继、用于'}]);
+  assert.deepEqual(relationNeighbors(rel,'c'),[{to:'a',label:'辨析'}]);
+  assert.deepEqual(relationNeighbors({},'b'),[]);
+  assert.deepEqual(rel,before);
+});
+
+test('统计学的分布、收敛、估计与检验保留正确依赖方向',()=>{
+  const {REL:r}=loadSubject('stats').sub;
+  const has=(id,to,tag='前置')=>r[id].some(e=>e.to===to && e.tag===tag);
+  assert.deepEqual(Object.keys(r).filter(i=>!r[i].some(e=>e.tag==='前置')).sort(),['stbase1','stbase2']);
+  assert.ok(has('ll04','ll08') && !has('ll08','ll04') && !has('ll04','nc15'));
+  assert.ok(has('est04','ll08') && has('statsb6x01','ll12'));
+  assert.ok(has('est16','est07') && !has('est07','est16'));
+  assert.ok(has('test10','test19') && !has('test19','test10'));
+  assert.ok(has('test11','test06') && !has('test11','test07') && has('test12','test07'));
+  assert.ok(has('test07','sm07','应用') && !has('sm07','test07','应用'));
+  assert.ok(has('statsb5x02','pb07') && has('statsb5x02','pb07','应用'));
+});
+
+test('统计学辨析成对且有具体区别，章节相邻不足以产生配对',()=>{
+  const r=loadSubject('stats').sub.REL;
+  for(const [id,edges] of Object.entries(r)){
+    for(const e of edges.filter(x=>x.tag==='辨析')){
+      assert.ok(e.note && r[e.to].some(x=>x.to===id && x.tag===e.tag && x.note===e.note));
+    }
+  }
+  assert.ok(!r.rv16.some(e=>e.to==='rv17'));
+});
+
+test('旧自建关联遇到隐藏或删除目标时跳过，恢复后按原值加载',()=>{
+  const raw={a:[{to:'b',tag:'同类',note:'两者区别'},{to:'a',tag:'应用'},null]};
+  assert.deepEqual(activeRelations(raw,['a']).a,[]);
+  assert.equal(activeRelations(raw,['a','b']).b[0].note,'两者区别');
+  assert.equal(raw.a[0].tag,'同类');
 });

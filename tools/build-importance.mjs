@@ -2,7 +2,7 @@
  *
  * 算法（可在 UI 逐项展开）：
  *   exam   = log1p(真题频次) / log1p(最大频次)      —— 真题里出现得越多越重要
- *   net    = 加权 PageRank（边权：前置/理论/方法/应用 1，同类/对比 0.6，延伸 0.3，d=0.85）
+ *   net    = 加权 PageRank（边权：前置/应用 1，辨析 0.6，d=0.85）
  *   degree = log1p(去重邻居数) / log1p(最大邻居数)      —— 相关卡片数量
  *   type   = 概念/公式/定理 1，辨析 0.9，做题程序 0.7
  *   chap   = 该章真题数 / 全科真题数（无题库语言科各章等权，其余无题章用卡数占比兜底）
@@ -33,7 +33,7 @@ const W_BY_GROUP = {
   lang: { exam: 0, net: 0.3, degree: 0.15, type: 0.15, chap: 0.4 },
   hobby: { exam: 0, net: 0.45, degree: 0.2, type: 0.15, chap: 0.2 }
 };
-const EDGE_W = { '前置': 1, '理论': 1, '方法': 1, '应用': 1, '组成': 1, '同类': 0.6, '对比': 0.6, '等价变换': 0.8, '逆运算': 0.8, '延伸': 0.3, '上位': 0.8, '下位': 0.8 };
+const EDGE_W = { '前置': 1, '应用': 1, '辨析': 0.6 };
 const TYPE_W = { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 0.7, application: 0.9 };
 // 技能 / 语言类的「程序卡」就是核心（句型、步骤、写法），不该按学业类的 0.7 打折
 const TYPE_W_BY_GROUP = {

@@ -328,14 +328,14 @@
       mb.appendChild(texEl('span', null, mn));
       panel.appendChild(mb);
     }
-    const rels = relOf(f.id);
+    const rels = relationNeighbors(REL, f.id);
     if (rels.length) {
       const rw = el('div', 'rel-list');
       rw.appendChild(el('div', 'mini-label', '相关知识点（点击跳转）'));
       rels.forEach(function (r) {
         const tf = DATA.find(function (x) { return x.id === r.to; });
         if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', (r.tag ? '[' + r.tag + '] ' : '') + tf.title);
+        const chip = texEl('button', 'chip rel-chip', '[' + r.label + '] ' + tf.title);
         chip.setAttribute('data-action', 'jump');
         chip.setAttribute('data-arg', tf.id);
         rw.appendChild(chip);

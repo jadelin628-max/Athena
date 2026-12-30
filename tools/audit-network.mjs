@@ -249,7 +249,7 @@ const comps = weakComponents(cards, out, inn);
 const largest = comps[0] || [];
 const largestPct = cards.length ? largest.length / cards.length : 0;
 
-// 推导型关系：前置反向（前置 → 依赖它的卡）+ 下位/应用/方法/理论/延伸正向
+// 推导型关系：前置和应用均反向查询，同一对只计一次
 const derivOut = {}, derivIn = {}, allAdj = {};
 cards.forEach((c) => { derivOut[c.id] = []; derivIn[c.id] = []; allAdj[c.id] = new Set(); });
 Object.entries(M.REL || {}).forEach(([from, arr]) => {
@@ -257,9 +257,9 @@ Object.entries(M.REL || {}).forEach(([from, arr]) => {
   (arr || []).forEach((e) => {
     if (!e || !ids.has(e.to) || e.to === from) return;
     allAdj[from].add(e.to); allAdj[e.to].add(from);
-    if (e.tag === '前置') { derivOut[e.to].push(from); derivIn[from].push(e.to); }
-    else if (['下位', '应用', '方法', '理论', '延伸'].includes(e.tag)) { derivOut[from].push(e.to); derivIn[e.to].push(from); }
-    else if (e.tag === '上位') { derivOut[e.to].push(from); derivIn[from].push(e.to); }
+    if ((e.tag === '前置' || e.tag === '应用') && !derivOut[e.to].includes(from)) {
+      derivOut[e.to].push(from); derivIn[from].push(e.to);
+    }
   });
 });
 const derivComps = weakComponents(cards, derivOut, derivIn);
@@ -400,7 +400,7 @@ console.log('=== ' + report.name + ' · 知识网络覆盖审查 ===\n');
 console.log('卡片 ' + report.cards + ' | 前置边 ' + report.edges + '（跨章 ' + report.crossChapter + '）| 弱连通分量 ' + report.components + '（最大 ' + report.largest + '，' + pct(report.largestPct) + '）');
 console.log('根（无前置）' + report.roots + ' | 叶（无后继）' + report.leaves + ' | 双向链卡 ' + report.both + ' | 无前置边 ' + report.none);
 console.log('核心根 ' + coreRoots.length + ' 个；沿混合关系可达 ' + derivReach.size + '/' + cards.length + '（' + pct(derivReach.size / Math.max(1, cards.length)) + '），推导分量 ' + derivComps.length);
-console.log('若把同类/对比等辨析边也算连通：最大分量 ' + report.allLargest + '/' + cards.length + '（' + pct(report.allLargest / Math.max(1, cards.length)) + '），但这不是推导');
+console.log('若把辨析边也算连通：最大分量 ' + report.allLargest + '/' + cards.length + '（' + pct(report.allLargest / Math.max(1, cards.length)) + '），但这不是推导');
 console.log('全局混合可达率 ' + derivReach.size + '/' + cards.length + '（' + pct(globalPct) + '）；链覆盖 ' + report.chain + '/' + report.cards + '（' + pct(report.chainPct) + '）；前置深度 ' + Object.entries(depthHist).map(([k, v]) => k + ':' + v).join(' '));
 console.log('\n章级簇 ' + chapterComps.length + '：' + chapterComps.map((c) => c.map((k) => CATS[k] || k).join('+')).join('  |  '));
 console.log('\n' + '章节'.padEnd(16) + '卡'.padStart(4) + '前置'.padStart(5) + '根'.padStart(4) + '分量'.padStart(5) + '入口可达'.padStart(9) + '章内覆盖'.padStart(9) + '全局可达'.padStart(9));

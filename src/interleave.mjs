@@ -10,7 +10,7 @@
 
   const DISCRIM_TAGS = (typeof discrimTagMap === 'function')
     ? discrimTagMap()
-    : { '同类': 1, '对比': 1 };
+    : { '辨析': 1 };
   const MAX_CLUSTER = 6; // 簇过大时切成小段，避免同类卡整章连排成「分块」
 
   // 并查集：把「辨析相关」的卡片聚成同一簇；簇内保持输入顺序。

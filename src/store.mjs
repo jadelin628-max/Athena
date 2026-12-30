@@ -85,7 +85,7 @@
     BASE_SUBJ = subj;
     META = subj.META;
     EXAMPLES = subj.EXAMPLE || {};
-    REL = subj.REL || {};
+    REL = activeRelations(subj.REL, subj.DATA.map(c=>c.id));
     PITFALL = subj.PITFALL || {};
     MNEM = subj.MNEM || {};
     try { localStorage.setItem(SUBJECT_KEY, subj.id); } catch (e) { warnStorageFailure(); }
@@ -668,6 +668,7 @@
         if (DB.customRel[id] && DB.customRel[id].length) REL[id] = DB.customRel[id];
       });
     }
+    REL = activeRelations(REL, DATA.map(c=>c.id));
   }
 
   function sanitizeCustomCard(c) {

@@ -555,11 +555,6 @@
   "REL": {
     "research01": [
       {
-        "to": "researchv701",
-        "tag": "延伸",
-        "src": "manual:延伸·estimand 与估计方法"
-      },
-      {
         "to": "resunit",
         "tag": "前置",
         "src": "manual:前置·观察单位、分配单位与推断对象"
@@ -582,7 +577,7 @@
     "research04": [
       {
         "to": "research03",
-        "tag": "方法"
+        "tag": "应用"
       },
       {
         "to": "research03",
@@ -592,21 +587,12 @@
     ],
     "research05": [
       {
-        "to": "researchv702",
-        "tag": "延伸",
-        "src": "manual:延伸·检索更新的可追踪性"
-      },
-      {
         "to": "research01",
         "tag": "前置",
         "src": "manual:前置·可检验命题"
       }
     ],
     "research06": [
-      {
-        "to": "research05",
-        "tag": "延伸"
-      },
       {
         "to": "research01",
         "tag": "前置",
@@ -616,7 +602,7 @@
     "research07": [
       {
         "to": "research06",
-        "tag": "方法"
+        "tag": "应用"
       },
       {
         "to": "research06",
@@ -634,16 +620,7 @@
     "research09": [
       {
         "to": "research10",
-        "tag": "对比"
-      },
-      {
-        "to": "research02",
-        "tag": "延伸"
-      },
-      {
-        "to": "researchv703",
-        "tag": "延伸",
-        "src": "manual:延伸·无应答加权的局限"
+        "tag": "辨析"
       },
       {
         "to": "resunit",
@@ -658,7 +635,7 @@
       },
       {
         "to": "research09",
-        "tag": "对比"
+        "tag": "辨析"
       }
     ],
     "research11": [
@@ -673,11 +650,6 @@
         "tag": "前置"
       },
       {
-        "to": "researchv806",
-        "tag": "延伸",
-        "src": "manual:延伸·测量重测"
-      },
-      {
         "to": "resvalid",
         "tag": "前置",
         "src": "manual:前置·测量的稳定性与效度"
@@ -689,21 +661,12 @@
         "tag": "应用"
       },
       {
-        "to": "researchv704",
-        "tag": "延伸",
-        "src": "manual:延伸·预注册的决策树"
-      },
-      {
         "to": "researchv701",
         "tag": "前置",
         "src": "manual:前置·estimand 与估计方法"
       }
     ],
     "research14": [
-      {
-        "to": "research09",
-        "tag": "延伸"
-      },
       {
         "to": "resinterval",
         "tag": "前置",
@@ -716,10 +679,6 @@
       }
     ],
     "research15": [
-      {
-        "to": "research09",
-        "tag": "延伸"
-      },
       {
         "to": "resunit",
         "tag": "前置",
@@ -740,12 +699,7 @@
     "research17": [
       {
         "to": "research07",
-        "tag": "方法"
-      },
-      {
-        "to": "researchv705",
-        "tag": "延伸",
-        "src": "manual:延伸·因果动词的校准"
+        "tag": "应用"
       },
       {
         "to": "research07",
@@ -760,7 +714,7 @@
       },
       {
         "to": "research03",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "research19": [
@@ -784,24 +738,10 @@
     "research21": [
       {
         "to": "research23",
-        "tag": "对比"
-      },
-      {
-        "to": "research13",
-        "tag": "延伸"
-      },
-      {
-        "to": "researchv706",
-        "tag": "延伸",
-        "src": "manual:延伸·复现容差的设置"
+        "tag": "辨析"
       }
     ],
-    "research22": [
-      {
-        "to": "research21",
-        "tag": "延伸"
-      }
-    ],
+    "research22": [],
     "research23": [
       {
         "to": "research21",
@@ -809,17 +749,13 @@
       },
       {
         "to": "research21",
-        "tag": "对比"
+        "tag": "辨析"
       }
     ],
     "research24": [
       {
         "to": "research15",
-        "tag": "方法"
-      },
-      {
-        "to": "research19",
-        "tag": "延伸"
+        "tag": "应用"
       },
       {
         "to": "researchv701",
@@ -854,7 +790,7 @@
     "researchv803": [
       {
         "to": "research05",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·检索策略"
       },
       {
@@ -866,7 +802,7 @@
     "researchv804": [
       {
         "to": "research06",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·纳排标准"
       },
       {
@@ -895,7 +831,7 @@
     "researchv807": [
       {
         "to": "research14",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·精度规划"
       },
       {
@@ -929,7 +865,7 @@
     "researchv809": [
       {
         "to": "research17",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·段落论证"
       },
       {
@@ -953,7 +889,7 @@
     "researchv811": [
       {
         "to": "research21",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·分析流水线"
       },
       {

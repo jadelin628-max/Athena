@@ -28,15 +28,15 @@ const codeOnly = (s) => s
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .split('\n').map((l) => l.replace(/^\s*\/\/.*$/, '')).join('\n');
 
-test('辨析标签只包含 同类/对比（类比已并入同类）', () => {
-  assert.deepEqual(DISCRIM_TAGS, { '同类': 1, '对比': 1 });
+test('辨析标签只包含 辨析', () => {
+  assert.deepEqual(DISCRIM_TAGS, { '辨析': 1 });
 });
 
 test('buildClusters 把辨析相关的卡聚成同簇，无关联的各自成簇', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
   const rel = {
-    a: [{ to: 'b', tag: '同类' }],
-    b: [{ to: 'c', tag: '对比' }],   // a-b-c 连成一片
+    a: [{ to: 'b', tag: '辨析' }],
+    b: [{ to: 'c', tag: '辨析' }],   // a-b-c 连成一片
     d: [{ to: 'e', tag: '相关' }],   // 「相关」不参与辨析聚类
     e: [{ to: 'f', tag: '前置' }]    // 「前置」也不参与
   };
@@ -55,8 +55,8 @@ test('buildClusters 把辨析相关的卡聚成同簇，无关联的各自成簇
 test('interleaveRelated 输出是输入的排列，且同簇卡片相邻出现', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
   const rel = {
-    a: [{ to: 'b', tag: '同类' }],
-    c: [{ to: 'f', tag: '对比' }]
+    a: [{ to: 'b', tag: '辨析' }],
+    c: [{ to: 'f', tag: '辨析' }]
   };
   const catOf = function (id) { return ({ a: 'X', b: 'X', c: 'Y', d: 'Y', e: 'Z', f: 'Y' })[id]; };
   const out = interleaveRelated(ids, rel, catOf);
@@ -75,7 +75,7 @@ test('interleaveRelated 空输入与无辨析关系时安全', () => {
 test('interleaveRelated 大簇切成小段（≤MAX_CLUSTER）', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
   const rel = {};
-  for (let k = 0; k < 7; k++) rel[ids[k]] = [{ to: ids[k + 1], tag: '同类' }]; // a..h 连成 8 卡大簇
+  for (let k = 0; k < 7; k++) rel[ids[k]] = [{ to: ids[k + 1], tag: '辨析' }]; // a..h 连成 8 卡大簇
   const catOf = (id) => (id === 'i' || id === 'j') ? 'Y' : 'X';
   const out = interleaveRelated(ids, rel, catOf);
   assert.deepEqual(out.slice().sort(), ids.slice().sort());
@@ -123,7 +123,7 @@ test('T196 源码级反证：线索阶梯与模块体系整体删除，自由回
 
 test('T195 interleaveRelated 五参版（typeOf）输出仍是输入的排列', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
-  const rel = { a: [{ to: 'b', tag: '同类' }], c: [{ to: 'd', tag: '对比' }] };
+  const rel = { a: [{ to: 'b', tag: '辨析' }], c: [{ to: 'd', tag: '辨析' }] };
   const catOf = () => 'X';
   const keyOf = (id) => 'X|' + (id < 'd' ? '甲' : '乙');
   const typeOf = (id) => (id === 'b' || id === 'd') ? 'formula' : 'concept';

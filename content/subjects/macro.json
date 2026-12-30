@@ -1318,10 +1318,6 @@
       {
         "to": "macrof04",
         "tag": "前置"
-      },
-      {
-        "to": "macro02",
-        "tag": "同类"
       }
     ],
     "macro01": [
@@ -1338,10 +1334,6 @@
       {
         "to": "macrof04",
         "tag": "前置"
-      },
-      {
-        "to": "macrof08",
-        "tag": "同类"
       }
     ],
     "macro03": [
@@ -1372,10 +1364,6 @@
       {
         "to": "macrof06",
         "tag": "前置"
-      },
-      {
-        "to": "macrof24",
-        "tag": "同类"
       }
     ],
     "macrob3x01": [
@@ -1409,12 +1397,7 @@
         "tag": "前置"
       }
     ],
-    "macrof10": [
-      {
-        "to": "macrof13",
-        "tag": "同类"
-      }
-    ],
+    "macrof10": [],
     "macrof11": [
       {
         "to": "macrof10",
@@ -1452,10 +1435,6 @@
       {
         "to": "macrof06",
         "tag": "前置"
-      },
-      {
-        "to": "macro09",
-        "tag": "同类"
       }
     ],
     "macro07": [
@@ -1482,10 +1461,6 @@
       {
         "to": "macrof29",
         "tag": "前置"
-      },
-      {
-        "to": "macro06",
-        "tag": "同类"
       }
     ],
     "macro10": [
@@ -1517,19 +1492,9 @@
         "to": "macro36",
         "tag": "应用",
         "src": "manual:应用·欧拉条件"
-      },
-      {
-        "to": "maclife",
-        "tag": "延伸",
-        "src": "manual:延伸·有限期消费与借款边界"
       }
     ],
-    "macrof13": [
-      {
-        "to": "macrof10",
-        "tag": "同类"
-      }
-    ],
+    "macrof13": [],
     "macrof14": [
       {
         "to": "macrof04",
@@ -1561,10 +1526,6 @@
       {
         "to": "macrof33",
         "tag": "前置"
-      },
-      {
-        "to": "macro11",
-        "tag": "同类"
       }
     ],
     "macrof35": [
@@ -1615,10 +1576,6 @@
       {
         "to": "macrof33",
         "tag": "前置"
-      },
-      {
-        "to": "macrof34",
-        "tag": "同类"
       }
     ],
     "macro12": [
@@ -1629,11 +1586,6 @@
       {
         "to": "macrof05",
         "tag": "前置"
-      },
-      {
-        "to": "macro14",
-        "tag": "延伸",
-        "src": "manual:延伸·政策反应与总需求"
       }
     ],
     "macro13": [
@@ -1811,22 +1763,12 @@
       {
         "to": "macrof04",
         "tag": "前置"
-      },
-      {
-        "to": "macfactor",
-        "tag": "延伸",
-        "src": "manual:延伸·竞争要素定价与产出耗尽"
       }
     ],
     "macrof20": [
       {
         "to": "macrof19",
         "tag": "前置"
-      },
-      {
-        "to": "macfactor",
-        "tag": "延伸",
-        "src": "manual:延伸·竞争要素定价与产出耗尽"
       }
     ],
     "macrof21": [
@@ -1843,10 +1785,6 @@
       {
         "to": "macrof12",
         "tag": "前置"
-      },
-      {
-        "to": "macro22",
-        "tag": "同类"
       }
     ],
     "macrof40": [
@@ -1869,10 +1807,6 @@
       {
         "to": "macrof21",
         "tag": "前置"
-      },
-      {
-        "to": "macrof39",
-        "tag": "同类"
       }
     ],
     "macro23": [
@@ -2027,10 +1961,6 @@
       {
         "to": "macrof03",
         "tag": "前置"
-      },
-      {
-        "to": "macro05",
-        "tag": "同类"
       }
     ],
     "macrof32": [
@@ -2193,11 +2123,6 @@
       {
         "to": "macrof26",
         "tag": "前置"
-      },
-      {
-        "to": "macreturn",
-        "tag": "延伸",
-        "src": "manual:延伸·资本净回报与最优积累"
       }
     ],
     "macro37": [
@@ -2262,11 +2187,6 @@
         "to": "macro09",
         "tag": "应用",
         "src": "manual:应用·消费平滑"
-      },
-      {
-        "to": "maclife",
-        "tag": "延伸",
-        "src": "manual:延伸·有限期消费与借款边界"
       }
     ],
     "macrob6x02": [
@@ -2309,11 +2229,6 @@
         "to": "macrof20",
         "tag": "前置",
         "src": "manual:前置·资本边际产出与递减"
-      },
-      {
-        "to": "macreturn",
-        "tag": "延伸",
-        "src": "manual:延伸·资本净回报与最优积累"
       }
     ],
     "macreturn": [

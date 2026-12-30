@@ -299,7 +299,7 @@ test('建构辨别优先跨章对比，跳过隐藏对象和前置边，无配�
   const { constructPeers } = await import('../src/construct.mjs');
   const { isDiscrimTag } = await import('../src/relations.mjs');
   const cards = ['甲','乙','丙','丁'].map((title,id) => ({id:String(id),title,cat:id===3?'b':'a'}));
-  const rel = {0:[{to:'1',tag:'前置'},{to:'2',tag:'同类'},{to:'3',tag:'对比'}]};
+  const rel = {0:[{to:'1',tag:'前置'},{to:'2',tag:'辨析'},{to:'3',tag:'辨析'}]};
   const peers = n => constructPeers(cards[0],cards.slice(0,n),rel,isDiscrimTag);
   assert.deepEqual(peers(4),[cards[3]]);
   assert.deepEqual(peers(3),[cards[2]]);
@@ -361,7 +361,7 @@ test('长题面与完整公式不截断，遮罩素材保留行内分号和强�
 
 test('建构路线只走队内未完成前置，显式调整只移动一张且保留进度',()=>{
   const pre = to => ({tag:'前置',to});
-  const rel = {a:[pre('b'),pre('c'),pre('outside'),{tag:'对比',to:'x'}],b:[pre('d')],outside:[pre('x')]};
+  const rel = {a:[pre('b'),pre('c'),pre('outside'),{tag:'辨析',to:'x'}],b:[pre('d')],outside:[pre('x')]};
   const seed = ['a','b','c','d','x'];
   let state = ensureSession(constructStateEmpty(),'s',seed,1);
   assert.equal(constructRoute(subjectState(state,'s'),'a',rel),null);

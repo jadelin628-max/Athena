@@ -1,70 +1,16 @@
-# CONTENT-PLAN.md — 内容批次计划（现行口径）
+# 学科来源与核验范围
 
-> 上位依据：[`docs/PRINCIPLES.md`](PRINCIPLES.md) §1（认知公理）、§3（卡片形状与内容归位）、§4（提问范式）、§5（基线数字不是原则）。冲突时以 PRINCIPLES.md 为准。
-> 卡片结构规范见 [`docs/CARD-STANDARD.md`](CARD-STANDARD.md)，数据形状与静态表见 [`docs/DATA_SCHEMA.md`](DATA_SCHEMA.md)。
+按科目查阅教材、考纲与事实依据。年份和适用范围以所引版本为限。课程设计与验收见[内容指南](CONTENT.md)。
 
-## 1. 现行口径
-
-- **卡片形状**：一张卡只有 `{ id, cat, title, front, back }` 五字段（可选 `ctype` / `archived`），`front` 是正面问句、`back` 是答案正文；知识卡可由人或 AI 撰写并须核验来源和质量。一张知识卡只讲一个知识点；典籍与诗词背诵卡依可追溯的许可底本收录原文。不从题库派生卡片正文。
-- **内容归位**：题目相关内容（真题题面、解法、陷阱、提示、年份题号、题型标签）完整留在 `content/banks/*.json` 与 `EXAMPLE` / `PITFALL` / `MNEM` 静态表中，供题库页 / 错题页查阅，不复制进卡片正文。确实独立的通用流程与辨析命题另立新卡，并用关系边连回原卡。
-- **自由回忆是唯一提取方式**：题面恒为 `front`、翻面答案一次给全 `back`、四档评分；不提供线索、不按卡片类型出题、不追加回忆后追问（见 [`docs/QUESTION.md`](QUESTION.md)）。
-- **卡片整体类型** `ctype` 六类（概念 / 公式 / 定理 / 辨析 / 做题程序 / 应用）是卡间属性，不是内部槽位，不生成内容（见 [`docs/DATA_SCHEMA.md`](DATA_SCHEMA.md)）。
-- **内容排序**：先处理已确认的事实或呈现错误，再结合使用需求、内容缺口、时效和核查条件安排批次；用户当前重点是行测、申论、韩语、公司金融、投资学，以及四书五经与古诗词的完整收录。
-- **内容批次可增删改卡**；每批须有前后对照、回滚点与可复跑校验。卡片数、渲染字段数、题目数都是当轮实测值，**不写进约束**（PRINCIPLES.md §5）。
-
-## 2. 优先级与核查方法
-
-1. **先处理已确认的错误**，无论属于哪个学科；标记“待核查”的问题在对照可靠来源前不得写成确定错误。
-2. **优先满足当前使用需求**：先按行测与申论、韩语、公司金融与投资学的顺序安排内容核查；四书五经补全与古诗词整篇收录作为独立内容批次并行推进。不同批次可按来源、依赖与审查条件调整先后。
-3. **其他学科**按实际使用需求、错误风险、时效与缺口安排；没有用户使用数据时不虚构需求排序。政治时政、法律法规、技术版本与考试规则须注明适用时间，适时复核。
-4. **盘点不等于逐条认证**：以章节目录和数据完整性检查覆盖所有学科，再按学科类型、章节与风险抽样，针对异常查源；覆盖率、卡片数量、关系边数量均不能代替内容质量判断。
-
-每科记录实际范围、适用对象、需核实的问题、来源、需求及后续动作。真题只采用可核验的真实题源；暂时没有题库的学科不因缺题就自动判为低质量，也不为凑数编题。
-
-## 3. 全学科维护清单
-
-表中是现有范围和优先检查方向，并非对全体卡片准确性的结论；具体章节以 `content/subjects/` 和学科向导为准。
-
-| 学科 | 现有范围与下一步 |
-|---|---|
-| [行测](../content/subjects/xingce.json) | 常识、言语、数量、判断、资料分析和策略；优先核对目标考试类别、法律政策时效与方法的适用边界。 |
-| [申论](../content/subjects/shenlun.json) | 审题、归纳、分析、对策、应用文和文章论述；优先核对题型要求、格式规则与不同岗位的适用范围。 |
-| [韩语](../content/subjects/kr.json) | 文字发音、初中高级语法、会话、主题词汇和 TOPIK II 方法；高级词汇、听写、真实阅读与写作练习仍需继续补足，并逐项复核语言用法。 |
-| [公司金融](../content/subjects/corp.json) | 估值、资本预算、风险、资本结构、股利、营运资本和并购；继续核对模型假设、税制与课程案例。 |
-| [投资学](../content/subjects/inv.json) | 市场工具、组合、因子模型、固定收益、衍生品和绩效评估；继续核对模型假设并补充课程案例。 |
-| [四书](../content/subjects/sishu.json) | 按固定底本收录《大学》《中庸》《论语》《孟子》原文并记录章目，另收朱熹《格物补传》；《孟子》十四篇按参考版本标出章次，继续核对异文、分段和原文准确性。 |
-| [五经](../content/subjects/wujing.json) | 收录《周易》《尚书》《礼记》《诗经》《春秋经》与《左传》的指定传本；完整性按来源和章节检查，部分长篇的句群分组及原文字句仍待逐篇校订。 |
-| [古诗词](../content/subjects/poem.json) | 覆盖先秦至清代的选目，以单首完整作品为单位；继续核对旧作品、同名作品和异文。 |
-| [数学三](../content/subjects/math3.json) | 高等数学、线性代数及经济应用；保留真题库，检查公式条件和渲染。概率统计知识统一归统计科。 |
-| [统计学](../content/subjects/stats.json) | 概率、推断、方差分析与回归；保留真题库，区分考纲主线和进阶内容。 |
-| [微观经济学](../content/subjects/econ.json) | 消费、生产、市场结构、博弈、福利与信息；保留真题库，合并或辨明重复问句，并核对模型假设。 |
-| [政治](../content/subjects/politics.json) | 基础理论、时政和冲刺内容；区分稳定知识、当年事实与复习建议，按考试年份核查。 |
-| [英语](../content/subjects/en.json) | 语法、搭配、写作与题型技巧；现行范围不含单词表，按实际目标核对要求和例句。 |
-| [会计学基础](../content/subjects/acct.json) | 记账、资产负债、损益和报告；核对会计准则版本与预期信用损失的适用口径。 |
-| [财务报表分析](../content/subjects/fsa.json) | 报表、比率、现金流和盈余质量；核对准则及使用权资产与租赁负债的初始计量条件。 |
-| [货币金融学](../content/subjects/mon.json) | 货币、利率、银行、政策与国际金融；区分模型假设、制度背景和经验判断。 |
-| [Python](../content/subjects/py.json) | 基础语法、容器、函数、面向对象、文件和测试；按官方文档核验版本与代码片段。 |
-| [C 语言](../content/subjects/clang.json) | 基础语法、指针、结构、输入输出及 UNIX 接口；标注标准 C 与平台接口的边界。 |
-| [C++](../content/subjects/cppl.json) | 类型、容器、类、内存、泛型与现代 C++；核对语言标准版本与示例依赖。 |
-| [Java](../content/subjects/java.json) | 语法、面向对象、集合、异常和并发；核对 JDK 版本、可达性与垃圾回收表述。 |
-| [JavaScript](../content/subjects/js.json) | 语言、函数、对象、DOM、事件、异步与模块；区分语言标准和浏览器 API。 |
-| [Rust](../content/subjects/rust.json) | 所有权、类型、集合、错误、泛型和并发；区分安全 Rust 防止数据竞争与互斥锁仍可能产生死锁。 |
-| [AI 基础](../content/subjects/ai.json) | 模型原理、提示、工具和局限；核对时效与过度概括，区分模型开放程度和实际部署是否本地。 |
-| [日语](../content/subjects/jp.json) | 文字发音、语法、词汇与文化；抽样核对例句、语用与变形。 |
-| [法语](../content/subjects/fr.json) | 语音、名词、变位、句型与词汇；核对发音规则的例外和例句语境。 |
-| [西班牙语](../content/subjects/es.json) | 语音、名词、变位、句型与词汇；核对地域差异、拼写和例句。 |
-| [乐理](../content/subjects/music.json) | 记谱、节奏、音程、调性和和弦；按实际学习目标核对谱例与适用场景。 |
-| [社交礼仪](../content/subjects/social.json) | 沟通、职场、餐桌与人情；保留情境和文化差异，避免把建议写成普遍规则。 |
-
-## 4. 典籍与诗词的完整性要求
+## 典籍与诗词的完整性要求
 
 - 四书五经按可追溯版本建立完整目录，覆盖各篇章原文；长章按自然段拆分并保留顺序，不以选段冒充完整篇章。明确版本、异文及《春秋》经传范围。
-- 古诗词一首一张、答案展示完整原文；先核对已有选段和未标注的不完整条目，再补充新作品。不把组诗的独立作品误判为残篇。
+- 古诗词通常按独立作品组织，核对时提供完整原文；先核对已有选段和未标注的不完整条目，再补充新作品。不把组诗的独立作品误判为残篇。
 - 大规模变更前核查来源、授权、篇章完整性和重复；保留已有学习数据，制定可审查、可回滚的旧卡迁移方式，不把对节选的旧评分直接宣称为对整篇的掌握。
 - 原文、目录、学习卡和题库各自定位；选用可再分发的来源，保留必要的署名和来源信息。自动对照只能筛选候选，不能单凭脚本或模型编造原文、断言校勘完成。
 - 四书古本与《诗经》采用 chinese-poetry 的固定版本；朱熹《格物补传》、其余五经和少量诗词采用中文维基文库的固定页面版本。各页、校验值、许可和处理方式见 [典籍来源](../content/classics-sources.json)与[许可说明](../content/licenses/README.md)。部分底本没有自然段，长段按句末暂分组，仍须逐篇核订；自动计数和校验值不能证明版本已经逐字校勘。[中国哲学书电子化计划的条款](https://ctext.org/faq)限制自动下载和再发布，不用于批量导入。
 
-### 已核实问题的主要依据
+## 跨学科事实核查
 
 - 韩语报时参见[韩语时间表达教材](https://mlp-resources.fltrp.com/data/User/mlp_hanyu/home/52132071/xinbiaohan1zl.pdf#page=30)。AI 部署方式参见 [Hugging Face 推理服务说明](https://huggingface.co/docs/huggingface_hub/main/guides/inference)。
 
@@ -88,26 +34,9 @@
 
 这些资料提供可追溯的课程边界和主要事实依据，不表示每张新卡都已经过独立专家逐字审核，也不以新增数量证明一门课程已完整。
 
-## 5. 内容层现行原则
-
-- **简洁、划分精确**：知识点尽量拆得够细，一张卡只讲一件事；**不设正文字数硬上限**，判断只看有没有把互不依赖的结论混装，并列且互不依赖的结论必须拆卡。重复标注、具体算例、破损公式一律清出正文。
-- **不从题目生成卡面内容**：题库题面、例题题面、题型标签都不参与卡片复习的题面；卡片题面恒为正面问句，题库只在查阅、演练与错题核对时出现。
-- **程序类知识独立成卡**：题型思路与做题程序属于程序性知识，应写成跨题目通用的动作顺序，显式标 `ctype: 'procedure'`，与概念卡一样参与调度。
-- **内容处置**：公式 / 定义 / 定理卡只留本体，`适用 / 易混 / 条件 / 含义` 等解释段迁到概念、方法卡或另立主题卡；非公式卡的结构标签只作加粗前缀，统一用 `① ② ③` 分点；`易混/易错/要点/常见陷阱` 不再作为卡片模块。卡片数量随内容更新，以数据检查结果为准。
-- **卡片整体分类**：`ctype` 用于同类易混聚类、反预热分组与知识网络节点着色，不用来生成内容、不改变提问方式。
-- **来源与质量审订**：人或 AI 可按章节撰写知识内容；须记录可靠来源、核查事实和适用条件，无法核实的内容留待核查。原典可从有许可的底本导入，并以章目、校验值和抽样核对辅助审订，不将自动检查描述成逐字人工校勘。
-
-## 6. 内容维护
-
-按本文件的质量风险与用户需求安排内容批次，不以逐题审查作为默认工作方式。关系只在有明确依据时补充；每批收口须有前后对照、回滚点，并跑 [`docs/BUILD.md`](BUILD.md) 列出的校验闸门。
-
-## 7. 考纲与参考教材（审订依据）
+## 考纲与参考教材（审订依据）
 
 技能课程的入门章序参考《Python 编程：从入门到实践》、K&R《C 程序设计语言》、《C++ Primer》、《Head First Java》、《JavaScript 高级程序设计》和 The Rust Programming Language。外语基础章参考《标准日本语》初级、《延世韩国语》1–2、《简明法语教程》和《现代西班牙语》。这些是入门锚点，高级能力另按目标考试验证。
-
-编程卡优先给可运行的小例子和失败边界。语言卡给语境、译义和搭配限制，朗读素材归 SENTENCES。调整章节时核对 CATS、ORDER、BEGINNER 与学科向导。保留已有卡号，若必须更换则先评估进度迁移并说明影响。
-
-> 教材用于确定**章节、考点与事实依据**；知识卡正文可由人或 AI 撰写，不照抄教材例题、页码或课后题。典籍背诵原文按所选底本及许可处理。
 
 ### 数学三（303）
 
@@ -134,6 +63,8 @@
 ### 考研英语（一）
 
 考试包括完形、阅读、新题型、翻译和大小作文。知识卡关注语法、常用短语、句式、模板与题型动作，不提供整篇套用的范文。
+
+### 金融与估值
 
 银行账簿利率风险对照 [BIS 的收入与价值视角](https://www.bis.org/publications/qr-202309/interest-rate-risk-management-eme-banks)，公开市场操作以[人民银行 2024 年第二季度货币政策执行报告](https://www.pbc.gov.cn/zhengcehuobisi/125207/125227/125957/5347949/2025100917195573922/2025081217013923839.pdf)为制度背景。宏观模型和计量推断分别参考 [MIT 14.02](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/) 与 [MIT 14.382](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/pages/exams/)，按原卷学期记录年份。
 
@@ -174,10 +105,6 @@
 - AI 的数据切分、验证、分类指标及评估（pr17–pr22、fr08）参照 [scikit-learn 数据泄漏](https://scikit-learn.org/stable/common_pitfalls.html)、[交叉验证](https://scikit-learn.org/stable/modules/cross_validation.html)和 [Google 分类指标](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall)。fr09 结合本科检索增强和模型评估知识拆解误差来源。
 - 乐理的分组、转位、和声终止与调性辨认（rh06–rh08、ch08–ch11、ke08）参照 Open Music Theory 的[节拍](https://openmusictheory.github.io/meter.html)、[数字低音](https://viva.pressbooks.pub/app/uploads/sites/12/2021/10/WK-Inversion-and-Figured-Bass-1.pdf)和[终止式](https://hybrid-pedagogy.github.io/openmusictheory/cadenceTypes.html)。
 
-## 学科验收
-
-见[统一学科验收规范](ASSESSMENT.md)。章节清单以内容源和覆盖工具为准。
-
 ## 金融与公共部门备考
 
 - 宏观经济学按 [MIT 14.02](https://ocw.mit.edu/courses/14-02-principles-of-macroeconomics-spring-2023/) 和 [OpenStax](https://openstax.org/details/books/principles-macroeconomics-3e) 组织。利率、信用、政策与开放经济按模型假设核对。MIT 课程卷仅作为对应知识点的课程考核。
@@ -189,3 +116,26 @@
 - 行测核对[统计公报初步核算值](https://www.stats.gov.cn/sj/zxfb/202502/t20250228_1958817.html)，区分现价金额和可比价增速。申论使用[国务院政务服务指导意见第四项](https://app.www.gov.cn/govdata/gov/202401/16/511211/article.html)，区分文件要求、实施动作与已证实的成效。
 - Python 依据[对象与复制](https://docs.python.org/3/library/copy.html)、[真值测试](https://docs.python.org/3/library/stdtypes.html#truth-value-testing)和[函数默认参数](https://docs.python.org/3/tutorial/controlflow.html#default-argument-values)。算法的存储、搜索树、图及动态规划参考 [MIT 6.006 课程讲义](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/)。
 - 韩语助词与接续按[国立国语院韩国语基础词典](https://krdict.korean.go.kr/)对应词条复核。研究方法区分[预注册与探索性分析](https://www.cos.io/blog/answering-your-preregistration-questions)，注意[等效性检验的边界](https://doi.org/10.1177/1948550617697177)。
+
+## 补充参考
+
+
+- [回归诊断](https://online.stat.psu.edu/stat501/Lesson12)
+- [外部性](https://ocw.mit.edu/courses/14-01-principles-of-microeconomics-fall-2023/mit14_01_f23_full.pdf)
+- [终值](https://pages.stern.nyu.edu/~adamodar/pdfiles/DSV2/DSV2.pdf)
+- [回测](https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/backtesting-and-simulation)
+- [货币创造](https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy)
+- [间接法](https://openstax.org/books/principles-financial-accounting/pages/16-3-prepare-the-statement-of-cash-flows-using-the-indirect-method)
+- [日语敬语](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93927001_09.pdf)
+- [法语虚拟式](https://francais.lingolia.com/fr/grammaire/les-verbes/subjonctif/declencheurs)
+- [西语连接词](https://espanol.lingolia.com/es/gramatica/estructura-de-la-oracion/conjunciones)
+- [mock](https://docs.python.org/3/library/unittest.mock.html#where-to-patch)
+- [监听器](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener)
+- [realloc](https://en.cppreference.com/c/memory/realloc)
+- [reserve](https://en.cppreference.com/cpp/container/vector/reserve)
+- [原子性](https://docs.oracle.com/javase/tutorial/essential/concurrency/atomic.html)
+- [Sync](https://doc.rust-lang.org/stable/std/marker/trait.Sync.html)
+- [忠实度](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/)
+- [CFA 一级](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-i-exam)
+- [二级](https://www.cfainstitute.org/programs/cfa-program/candidate-resources/level-ii-exam)
+- [中注协专业阶段大纲](https://www.cicpa.org.cn/xxfb/tzgg/202603/t20260304_65840.html)

@@ -1,26 +1,28 @@
 # Athena 协作入口
 
-静态 PWA，无 npm 运行时依赖。先读[设计原则](docs/PRINCIPLES.md)有关章节，再按任务只打开下表对应文件。科学证据优先，其次是工程不变量和具体任务。冲突时按原则调整方案，未决取舍交用户裁定。
+Athena 是本地优先的静态学习 PWA。先读[设计原则](docs/PRINCIPLES.md)，再按任务选一份指南。涉及学习机制时以可靠证据为先，保留工程不变量，未决取舍由用户裁定。
 
-## 1. 工作规则
-
-- 每个模型保留独立工作树，每个任务从最新主线开新分支。明确文件边界，检查和审查通过后经 PR 合并。禁止直接在 main 开发或推送。见[工作流程](docs/WORKFLOW.md)。
-- 改动前在 backup/ 留本地快照，统一用 UTF-8。维护 src/ 和 content/，禁止手改 app.js、生成的数据脚本和 CHANGELOG.md。
-- 保持单一提问路径、F 五参、FSRS-6 官方 21 权重与四档评分、状态隔离。非官方调度改动须先标明并请示。详见原则 §5。
-- 全科扩充和存量复核均须先按[学科验收](docs/ASSESSMENT.md)从基础节点逐层向后审查。先补定义、前置和推导断点，再扩后继。不得拿卡数、章节命中或图连通率代替内容验收。
-- 人工或 AI 内容均须可核查。例题只用真题，禁编造，题目不混入知识卡。数三只建高数和线代，概率统计卡统一归统计科，数三相应真题用 stats:卡号 跨科挂接。正文不漏内部编号。
-- 用自然语言报告学习目的、证据及边界、验证结果与未决问题。界面使用说明收进问号帮助。文档只写现行事实，废弃内容移除，结果与历史留在 PR。保留 docs/refs/ 原始取证资料及测试引用。
-
-## 2. 按需索引
-
-| 任务 | 入口 |
+| 你要做什么 | 从哪里开始 |
 |---|---|
-| 提问、建构、调度、知识关联 | [提问](docs/QUESTION.md) · [队列](docs/QUEUES.md) · [关系](docs/RELATIONS.md) |
-| 写卡与课程 | [卡片](docs/CARD-STANDARD.md) · [来源与范围](docs/CONTENT-PLAN.md) · [教材矩阵](docs/COURSE-MATRIX.md) · [体系化学科六项验收](docs/ASSESSMENT.md) |
-| 数据、同步、架构 | [结构](docs/DATA_SCHEMA.md) · [架构](docs/ARCHITECTURE.md) |
-| 错题、统计、外观、行动 | [功能](docs/MODULES.md) · [行动](docs/ACT.md) |
-| 用户说明、版本与检查 | [使用](README.md) · [构建](docs/BUILD.md) · [更新](CHANGELOG.md) |
+| 了解现有功能、启动项目 | [使用说明](README.md) |
+| 建课、补内容、审查卡片或知识联系 | [课程与内容](docs/CONTENT.md) |
+| 修改程序、数据、构建或发布 | [工程与验收](docs/ENGINEERING.md) |
 
-## 3. 验证
+## 开始工作
 
-改源后运行 npm run build。改版本另跑 npm run changelog。基础检查为 npm test 与 npm run check，界面改动补 npm run check:render 和对应浏览器探针，文档用 npm run verify-refs。完整发布要求见构建规范。
+1. 确认当前任务、工作树和提交。查看 `git status -sb`、`git worktree list` 和 `git log -3 --oneline`。每个模型独立工作树，同一工作树同一时间只由一个执行者写入。保护已有修改，不重置他人工作。
+2. 新任务先 `git fetch origin main`，从最新 `origin/main` 开任务分支。Codex 使用 `D:\codex-worktrees\Athena` 和 `codex/` 前缀。续做未完成任务时核对差异并沿用原分支。禁止直接在 main 开发或推送。
+3. 明确文件范围，在 `backup/` 留本地快照，包含相关未提交内容。统一使用 UTF-8。修改 `src/`、`content/` 等源文件，不手改 `app.js`、生成的数据脚本或 `CHANGELOG.md`。
+
+## 改动边界
+
+- 知识卡统一经 `buildQuestion()`，保留 `F()` 五参、FSRS-6 官方 21 权重、四档评分和状态隔离。非官方调度改动先说明影响，单独请示。
+- 内容须可核查。例题只收真题，题目与知识卡分开。数三只建高数和线代，概率统计归统计科，数三相应真题用 `stats:卡号` 跨科挂接。
+- 以准确、可学、可用审查内容。不要强行拆卡、规定正文模板，或用网络连通率替代内容审查。
+- 操作说明进入问号帮助。项目文档只保留现行事实和明确决策，保留取证资料、许可、测试引用和用户学习记录。
+
+## 交付
+
+改源后 `npm run build`，改版本另跑 `npm run changelog`。合并前运行 `npm test`、`npm run check`、`npm run verify-refs`，按[工程指南](docs/ENGINEERING.md)补专项检查。纯文档改动不升版。
+
+检查差异与回滚点，按用户授权推送任务分支、经 PR 审查后合并。合并后核对 CI 和 Pages。建标签、创建 GitHub Release 另需明确授权。用自然语言交代学习目的、证据与局限、验证结果和待裁定问题。过程记录放 PR，勿把本机交接文件当成项目规范。

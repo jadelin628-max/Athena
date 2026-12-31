@@ -68,7 +68,7 @@ test('无关系、背诵、词条与无题库科目按实测信号标记，不�
   const cog = byId.get('cognition');
   assert.equal(cog.structure.prereq.multiParentCards, 0);
   assert.equal(cog.structure.layers.max, 1);
-  assert.ok(cog.flags.includes('无多前置综合'));
+  assert.ok(cog.flags.includes('无多前置'));
   assert.equal(cog.evidence.task, '低');
 });
 
@@ -121,4 +121,48 @@ test('同一输入重复运行结果一致，摘要不泄露逐卡大数组', ()
   assert.equal(typeof row.roots, 'number');
   assert.equal(row.backward, 18);
   assert.equal(row.task, '高');
+});
+
+import {mkdtempSync, mkdirSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+test('独立目录读取，已知根不能提前解锁环，区分后继阻塞、自环和无效标签', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'athena-audit-'));
+  t.after(() => rmSync(dir, {recursive:true, force:true}));
+  for (const sub of ['data','content/subjects','content/banks']) mkdirSync(join(dir,sub), {recursive:true});
+  const save = (path,obj) => writeFileSync(join(dir,path), JSON.stringify(obj));
+  writeFileSync(join(dir,'data/importance.js'), 'window.IMPORTANCE={subjects:{}}');
+  save('content/manifest.json',{subjects:['fixture']});
+  const edge = to => ({to,tag:'前置'});
+  save('content/subjects/fixture.json',{CATS:{x:'测试'},DATA:[...'rabcs'].map(id=>({id,cat:'x'})),
+    REL:{a:[edge('r'),edge('b')],b:[edge('a')],c:[edge('b')],s:[edge('s')]}});
+  save('content/banks/fixture.json',{questions:[{tags:['a','a','fixture:a','missing:b']}]});
+  const [a] = auditCurriculum(dir).subjects;
+  assert.deepEqual(a.structure.layers.cyclic,['a','b','s']);
+  assert.deepEqual(a.structure.layers.blocked,['c']);
+  assert.deepEqual(a.structure.layers.distribution,{0:1});
+  assert.equal(a.evidence.multiTagQuestions,0);
+  assert.equal(a.evidence.unknownTagRefs,1);
+  assert.equal(a.evidence.frequencies[0].own,1);
+  assert.equal(a.importance.starByPercentile,false);
+});
+
+test('多前置与跨章综合候选分列，逆序只提示复核',()=>{
+  for (const [id,parents,mixed] of [['stats',175,101],['math3',139,36],['xingce',15,0],['games',2,2]]) {
+    const p=byId.get(id).structure.prereq;
+    assert.equal(p.multiParentCards,parents);
+    assert.equal(p.mixedParentCards,mixed);
+  }
+  assert.deepEqual(byId.get('stats').structure.layers.blocked,[]);
+});
+
+test('以题为单位统计多卡，跨科证据计入目标科并与现有频次对账',()=>{
+  const st=byId.get('stats').evidence, m=byId.get('math3').evidence;
+  assert.equal(st.multiTagQuestions,239);
+  assert.equal(m.multiTagQuestions,383);
+  assert.equal(m.crossOnlyQuestions,85);
+  assert.equal(st.frequencies.filter(x=>x.cross>0).length,63);
+  assert.deepEqual(st.frequencies.find(x=>x.id==='nc01'),{id:'nc01',own:17,cross:12,total:29,current:29});
+  for (const a of result.subjects) for (const x of a.evidence.frequencies) assert.equal(x.total,x.current,a.id+'/'+x.id);
 });

@@ -50,15 +50,44 @@ export function organizationOf({totalRelations, linkedShare, rootShare, multiPar
   return '局部关系网络';
 }
 
-export function auditSubject(sid, {importance, bank} = {}) {
-  const raw = readJson(ROOT, 'content/subjects/' + sid + '.json');
+// 每道题先按科目和活动卡去重，再把跨科证据送到归属科目。
+export function curriculumInputs(root = ROOT) {
+  const {subjects} = readJson(root, 'content/manifest.json');
+  const inputs = new Map(subjects.map(sid => {
+    const raw = readJson(root, 'content/subjects/' + sid + '.json');
+    const file = 'content/banks/' + sid + '.json';
+    const bank = fs.existsSync(path.join(root, file)) ? readJson(root, file) : null;
+    const ids = new Set(raw.DATA.filter(c => c?.id && !c.archived).map(c => c.id));
+    return [sid, {raw, bank, ids, incoming: [], refs: []}];
+  }));
+  for (const [sid, input] of inputs) {
+    for (const q of input.bank?.questions || []) {
+      const refs = new Map();
+      let invalid = 0;
+      for (const tag of new Set(q.tags || [])) {
+        const t = String(tag), sep = t.indexOf(':');
+        const target = sep < 0 ? sid : t.slice(0, sep), id = t.slice(sep + 1);
+        if (!inputs.get(target)?.ids.has(id)) { invalid++; continue; }
+        refs.set(target + ':' + id, {target, id});
+      }
+      const links = [...refs.values()];
+      input.refs.push({links, invalid});
+      for (const {target, id} of links) {
+        inputs.get(target).incoming.push({source:sid, id, question:q, count:links.length});
+      }
+    }
+  }
+  return inputs;
+}
+
+export function auditSubject(sid, {importance, input = curriculumInputs().get(sid)} = {}) {
+  const {raw, bank, incoming, refs} = input;
   const order = (raw.ORDER && raw.ORDER.length ? raw.ORDER : Object.keys(raw.CATS))
     .filter(k => Object.hasOwn(raw.CATS || {}, k));
   for (const k of Object.keys(raw.CATS || {})) if (!order.includes(k)) order.push(k);
   const chapterIndex = new Map(order.map((k, i) => [k, i]));
   const active = (raw.DATA || []).filter(c => c && c.id && !c.archived);
   const byId = new Map(active.map(c => [c.id, c]));
-  const ordinal = id => chapterIndex.get(byId.get(id).cat) ?? -1;
   const title = id => byId.get(id)?.title || id;
 
   // 关系边：只统计两端都是活动卡的合法边。
@@ -71,7 +100,7 @@ export function auditSubject(sid, {importance, bank} = {}) {
     for (const e of arr || []) {
       if (!e || typeof e.tag !== 'string' || typeof e.to !== 'string') { danglingEdges++; continue; }
       if (!byId.has(from) || !byId.has(e.to)) { danglingEdges++; continue; }
-      if (from === e.to) { selfEdges++; continue; }
+      if (from === e.to) { selfEdges++; if (e.tag === '前置') parents.get(from).add(from); continue; }
       const key = from + '|' + e.to + '|' + e.tag;
       if (seen.has(key)) { duplicateEdges++; continue; }
       seen.add(key);
@@ -92,18 +121,31 @@ export function auditSubject(sid, {importance, bank} = {}) {
     indegree.set(c.id, parents.get(c.id).size);
     for (const p of parents.get(c.id)) children.get(p).push(c.id);
   }
-  const layer = new Map();
+  const layer = new Map(), tentative = new Map();
   const queue = [];
   for (const c of active) if (indegree.get(c.id) === 0) { layer.set(c.id, 0); queue.push(c.id); }
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i];
     for (const child of children.get(id)) {
-      layer.set(child, Math.max(layer.get(child) ?? 0, layer.get(id) + 1));
+      tentative.set(child, Math.max(tentative.get(child) ?? 0, layer.get(id) + 1));
       indegree.set(child, indegree.get(child) - 1);
-      if (indegree.get(child) === 0) queue.push(child);
+      if (indegree.get(child) === 0) { layer.set(child, tentative.get(child)); queue.push(child); }
     }
   }
-  const cyclic = active.filter(c => !layer.has(c.id)).map(c => c.id);
+  // 未出队的节点也可能只是被上游环阻塞。
+  const cyclic = [], blocked = [];
+  for (const {id} of active) {
+    if (layer.has(id)) continue;
+    const todo = [...parents.get(id)], visited = new Set();
+    while (todo.length) {
+      const p = todo.pop();
+      if (layer.has(p) || visited.has(p)) continue;
+      visited.add(p);
+      if (p === id) break;
+      todo.push(...parents.get(p));
+    }
+    (visited.has(id) ? cyclic : blocked).push(id);
+  }
   const layerDistribution = {};
   for (const v of layer.values()) layerDistribution[v] = (layerDistribution[v] || 0) + 1;
   const maxLayer = layer.size ? Math.max(...layer.values()) : null;
@@ -127,6 +169,9 @@ export function auditSubject(sid, {importance, bank} = {}) {
       }
     }
   }
+  // 与 stats-route 的候选条件一致。是否延后仍取决于核心路径和本章依赖。
+  const mixedParents = multiParent.filter(c => new Set([...parents.get(c.id)].map(p => byId.get(p).cat)).size > 1);
+  const mixedLayers = mixedParents.filter(c => layer.has(c.id)).map(c => layer.get(c.id));
   const layeredMultiParent = multiParent.filter(c => layer.has(c.id));
   const firstMultiParentLayer = layeredMultiParent.length
     ? Math.min(...layeredMultiParent.map(c => layer.get(c.id)))
@@ -148,7 +193,7 @@ export function auditSubject(sid, {importance, bank} = {}) {
   const typeMix = {};
   for (const c of active) {
     const e = imp?.cards?.[c.id];
-    if (!e) { missingStar++; continue; }
+    if (!e) { missingStar++; starByPercentile = false; continue; }
     stars[e.k] = (stars[e.k] || 0) + 1;
     const denom = imp?.n || active.length;
     const pct = imp?.n ? 1 - (e.r - 1) / denom : e.p;
@@ -168,22 +213,24 @@ export function auditSubject(sid, {importance, bank} = {}) {
   const hasBank = questions.length > 0;
   const evidence = taskEvidence(questions);
   let ownTaggedQuestions = 0, crossTagQuestions = 0, unknownTagRefs = 0;
-  const freq = new Map();
-  for (const q of questions) {
-    let ownHit = false, cross = false;
-    for (const t of q.tags || []) {
-      const s = String(t);
-      const colon = s.indexOf(':');
-      const prefix = colon >= 0 ? s.slice(0, colon) : null;
-      const id = colon >= 0 ? s.slice(colon + 1) : s;
-      if (prefix && prefix !== sid) { cross = true; continue; }
-      if (!byId.has(id)) { unknownTagRefs++; continue; }
-      ownHit = true;
-      freq.set(id, (freq.get(id) || 0) + 1);
-    }
-    if (ownHit) ownTaggedQuestions++;
+  let multiTagQuestions = 0, crossOnlyQuestions = 0;
+  for (const {links, invalid} of refs) {
+    const own = links.some(x => x.target === sid), cross = links.some(x => x.target !== sid);
+    if (own) ownTaggedQuestions++;
     if (cross) crossTagQuestions++;
+    if (cross && !own) crossOnlyQuestions++;
+    if (links.length > 1) multiTagQuestions++;
+    unknownTagRefs += invalid;
   }
+  const freq = new Map(), crossFreq = new Map();
+  for (const {source, id} of incoming) {
+    const counts = source === sid ? freq : crossFreq;
+    counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  const frequencies = active.filter(c => freq.has(c.id) || crossFreq.has(c.id)).map(({id}) => {
+    const own = freq.get(id) || 0, cross = crossFreq.get(id) || 0;
+    return {id, own, cross, total: own + cross, current: imp?.cards?.[id]?.f ?? null};
+  });
   const missingOwnTag = questions.length - ownTaggedQuestions;
   const tagCounts = [...freq.values()];
   const sharedTop = [...freq.entries()]
@@ -208,7 +255,7 @@ export function auditSubject(sid, {importance, bank} = {}) {
     if (backwardEdges > 0) flags.push('逆序前置');
   }
   if (cyclic.length) flags.push('存在环');
-  if (multiParent.length === 0) flags.push('无多前置综合');
+  if (multiParent.length === 0) flags.push('无多前置');
   if (n && reciteCards / n >= 0.5) flags.push('全文背诵');
   if (n && shortBack / n >= 0.2) flags.push('词条式短卡');
   if (recentYearCards > 0) flags.push('近年份内容');
@@ -227,11 +274,11 @@ export function auditSubject(sid, {importance, bank} = {}) {
       roots: {count: roots.length, share: rootShare, ids: roots},
       prereq: {
         sameChapter: sameChapterPrereq, crossChapterEdges, backwardEdges, unknownChapterEdges,
-        multiParentCards: multiParent.length, multiParentShare,
+        multiParentCards: multiParent.length, multiParentShare, mixedParentCards: mixedParents.length,
         crossChapterCards: crossChapterCards.size, crossChapterShare,
         backward
       },
-      layers: {max: maxLayer, distribution: layerDistribution, firstMultiParentLayer, cyclic},
+      layers: {max: maxLayer, distribution: layerDistribution, firstMultiParentLayer, firstMixedLayer: mixedLayers.length ? Math.min(...mixedLayers) : null, cyclic, blocked},
       organization
     },
     importance: {
@@ -246,7 +293,8 @@ export function auditSubject(sid, {importance, bank} = {}) {
     evidence: {
       questions: questions.length,
       ...evidence,
-      ownTaggedQuestions, missingOwnTag, crossTagQuestions,
+      ownTaggedQuestions, missingOwnTag, crossTagQuestions, crossOnlyQuestions, multiTagQuestions,
+      incomingRefs: incoming.filter(x => x.source !== sid).length, frequencies,
       unknownTagRefs, taggedCards: freq.size,
       medianQuestionsPerTaggedCard: median(tagCounts),
       maxQuestionsPerCard: tagCounts.length ? Math.max(...tagCounts) : 0,
@@ -261,13 +309,8 @@ export function auditSubject(sid, {importance, bank} = {}) {
 }
 
 export function auditCurriculum(root = ROOT) {
-  const manifest = readJson(root, 'content/manifest.json');
   const importance = loadImportance(root);
-  const subjects = manifest.subjects.map(sid => {
-    const bankFile = path.join(root, 'content/banks', sid + '.json');
-    const bank = fs.existsSync(bankFile) ? JSON.parse(fs.readFileSync(bankFile, 'utf8')) : null;
-    return auditSubject(sid, {importance, bank});
-  });
+  const subjects = [...curriculumInputs(root)].map(([sid, input]) => auditSubject(sid, {importance, input}));
   return {
     generatedBy: 'tools/audit-curriculum.mjs',
     subjects
@@ -279,6 +322,8 @@ export function summaryRow(a) {
     id: a.id, group: a.group, cards: a.cards.active, archived: a.cards.archived, chapters: a.cards.chapters,
     prereq: a.structure.edges.prereq, apply: a.structure.edges.apply, discrimin: a.structure.edges.discriminate,
     linked: a.structure.linkedCards, roots: a.structure.roots.count, multiParent: a.structure.prereq.multiParentCards,
+    mixedParents: a.structure.prereq.mixedParentCards, multiTagQuestions: a.evidence.multiTagQuestions,
+    crossOnly: a.evidence.crossOnlyQuestions, incomingRefs: a.evidence.incomingRefs,
     crossChapter: a.structure.prereq.crossChapterEdges, backward: a.structure.prereq.backwardEdges,
     maxLayer: a.structure.layers.max ?? '', firstMultiLayer: a.structure.layers.firstMultiParentLayer ?? '',
     stars5: a.importance.stars[5], stars4: a.importance.stars[4],

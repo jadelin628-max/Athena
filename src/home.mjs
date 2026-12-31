@@ -492,8 +492,12 @@
     // 再挂 60 秒自刷新——停留主页期间学习步进到期/新到期复习也能及时反映
     flushSave();
     clearTimeout(renderHome._t);
-    renderHome._t = setTimeout(function () {
-      if (currentView === 'home' && !document.querySelector('.plan-box>form,.plan-box details[open]')) renderApp();
-    }, 60000);
+    function refreshHome() {
+      if (currentView !== 'home') return;
+      if (document.querySelector('.plan-box>form,.plan-box details[open]')) {
+        renderHome._t = setTimeout(refreshHome, 60000);
+      } else renderApp();
+    }
+    renderHome._t = setTimeout(refreshHome, 60000);
     renderTodayWorkspace(app);
   }

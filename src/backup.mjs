@@ -18,7 +18,7 @@ function validPlanDate(date) {
 }
 // 学习计划的科目清单和权重方式必须作为一组替换。
 function planGroups() {
-  return [['name'],['purpose'],['date'],['minutes'],['fresh'],['review'],['rotate'],['mode','subjects'],['conflict']];
+  return [['name'],['purpose'],['date'],['minutes'],['fresh'],['review'],['rotate'],['mode','subjects'],['conflict'],['studyMask'],['reserve']];
 }
 function validPlanVersions(versions) {
   if (versions===undefined) return true;
@@ -34,6 +34,8 @@ function validPlanBook(book,ids) {
   const deleted=new Set(removed);
   return Array.isArray(book?.items) && book.items.every(p=>
     !deleted.has(p?.id) && validPlanVersions(p?.versions) &&
+    (p?.studyMask===undefined || (amount(p.studyMask) && p.studyMask>=1 && p.studyMask<=127)) &&
+    (p?.reserve===undefined || amount(p.reserve)) &&
     (p?.conflict===undefined || typeof p.conflict==='boolean') &&
     typeof p?.id==='string' && p.id && typeof p.name==='string' && p.name.trim() &&
     ['系统学习','考试备考','长期保持'].includes(p.purpose) && validPlanDate(p.date) &&

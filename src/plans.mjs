@@ -92,6 +92,7 @@
       const versions={...prior?.versions};
       for (const group of planGroups()) {
         const key=group[0];
+        if (!prior && ['studyMask','reserve'].includes(key) && p[key]===undefined) continue;
         if (!prior || group.some(k=>JSON.stringify(prior[k])!==JSON.stringify(p[k]))) {
           versions[key]=(versions[key]||0)+1;
         }
@@ -252,7 +253,7 @@
       if (row.cap<row.newGoal) b.append(el('small','','本科上限 '+row.cap+' 张，低于分配目标 '+(row.newGoal-row.cap)+' 张'));
       list.append(b);
     }
-    box.append(list,planButton('继续计划学习',()=>startPlan(active),'btn primary plan-start'));
+    box.append(list,planForecast(active,subjects),planButton('继续计划学习',()=>startPlan(active),'btn primary plan-start'));
     return box;
   }
 
@@ -344,7 +345,27 @@
     if (exists) footer.append(planButton('删除计划',()=>{
       if (confirm('删除「'+source.name+'」？同步后其他设备也会删除此计划。各科学习记录和记忆会完整保留。')) commit({selected:rest[0]?.id||'',items:rest});
     }));
-    form.append(fields,tags,grid,lines,rotate,footer);
+    const calendar=el('fieldset','plan-calendar');
+    calendar.append(el('legend','','新学日（仅用于预测）'));
+    const checks=[];
+    for (const i of [1,2,3,4,5,6,0]) {
+      const label=el('label','plan-rotate'), input=el('input');
+      input.type='checkbox';
+      input.checked=!!((p.studyMask??127)&(1<<i));
+      input.value=1<<i;
+      checks.push(input);
+      input.onchange=()=>{
+        p.studyMask=checks.reduce((mask,c)=>mask|(c.checked?Number(c.value):0),0);
+        checks[0].setCustomValidity(p.studyMask?'':'至少选择一个新学日');
+      };
+      label.append(input,'周'+'日一二三四五六'[i]);
+      calendar.append(label);
+    }
+    const reserve=field('目标日预留天数（从当天倒数）','reserve','number');
+    reserve.value=p.reserve??0;
+    reserve.oninput=reserve.onchange;
+    calendar.append(reserve.parentElement);
+    form.append(fields,tags,grid,lines,rotate,calendar,footer);
     draw();
     return form;
   }

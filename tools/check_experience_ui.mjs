@@ -190,6 +190,44 @@ async function main(){
   })()`),'编辑后防抖上传仅包含配置和版本，携带云端 SHA');
   return;
  }
+ if (process.argv.includes('--forecast-only')) {
+  const open=async()=>{await cdp.send('Page.navigate',{url:url+'?forecast='+Date.now()});await poll("!!document.querySelector('.plan-box')");};
+  await open();
+  await cdp.evalExpr(`(()=>{
+    localStorage.athena_courses_v1='["stats"]';
+    localStorage.athena_plans_v1=JSON.stringify({selected:'old',items:[{id:'old',name:'旧计划',purpose:'系统学习',
+      date:'2099-01-01',mode:'等权',fresh:10,review:null,minutes:60,rotate:false,subjects:[{sid:'stats',weight:1}]}]});
+    localStorage.stats_formula_srs_v1=JSON.stringify({cards:{keep:{notes:'保留',stab:5}},settings:{dailyNew:7},log:{revlogs:[]}});
+  })()`);
+  await open();
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+  const snapshot=()=>cdp.evalExpr('[localStorage.athena_plans_v1,localStorage.stats_formula_srs_v1]');
+  const before=await snapshot();
+  await click('.plan-forecast summary');
+  await poll("document.querySelectorAll('.plan-forecast tr').length===15");
+  await cdp.evalExpr("(()=>{const s=document.querySelector('.plan-forecast select');s.value=30;s.onchange()})()");
+  ok(await cdp.evalExpr("document.querySelectorAll('.plan-forecast tr').length===31 && document.querySelector('.plan-forecast').innerText.includes('样本不足')"),'旧计划可展开和切换预测期');
+  ok(await cdp.evalExpr('document.documentElement.scrollWidth<=320'),'预测窄屏无横向溢出');
+  assert.deepEqual(await snapshot(),before);
+  await click('.plan-tools button');
+  await click('.plan-calendar input');
+  await fill('[name=reserve]',2);
+  await clickText('取消');
+  assert.deepEqual(await snapshot(),before);
+  await click('.plan-tools button');
+  ok(await cdp.evalExpr("document.querySelectorAll('.plan-calendar input:checked').length===7"),'取消后保留旧计划和全部学习日');
+  await click('.plan-calendar input');
+  await fill('[name=reserve]',2);
+  await click('.plan-editor [type=submit]');
+  await open();
+  await click('.plan-forecast summary');
+  await poll("document.querySelector('.plan-forecast').innerText.includes('预留 2 天')");
+  const [saved,study]=await snapshot(), p=JSON.parse(saved).items[0];
+  ok(study===before[1] && p.reserve===2 && p.studyMask===125 && p.versions.reserve===1 && p.versions.studyMask===1,'仅显式保存日历配置，重载后生效，学科库不变');
+  ok(await cdp.evalExpr('!window.__experienceErrors.length'),'无运行错误');
+  console.log('FORECAST COMPLETED '+checks);
+  return;
+ }
  if (process.argv.includes('--plans-only')) {
   const open=async()=>{await cdp.send('Page.navigate',{url:url+'?plan='+Date.now()});await poll("!!document.querySelector('.plan-box')");};
   await open();

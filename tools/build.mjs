@@ -42,6 +42,7 @@ export const ORDER = [
   'outcomes.mjs',
   'unified.mjs',
   'plans.mjs',
+  'forecast.mjs',
   'home.mjs',
   'sync.mjs',
   'act.mjs',
@@ -58,6 +59,7 @@ export const ORDER = [
 // 判定依据是「谁必须被剥离」，不是「谁写了 export」：
 // tests/build.test.mjs 会对 ORDER 里每个模块做扫描，含顶层 export 却不在 STRIP 里 → 测试失败。
 export const STRIP = new Set([
+  'forecast.mjs',
   'fsrs-core.mjs',
   'relations.mjs',
   'interleave.mjs',

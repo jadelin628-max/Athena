@@ -72,3 +72,71 @@ test('examOutlook：无考试日期返回 null；有日期时比例在 0-100 之
   assert.equal(examOutlook(), null);
   globalThis.countdownDays = () => 100; // 还原
 });
+
+import { forecastCalendar, forecastPace, forecastCourse, forecastMinutes } from '../src/forecast.mjs';
+import { fsrsShortTermStability, fsrsInitDifficulty } from '../src/fsrs-core.mjs';
+import { validPlanBook } from '../src/backup.mjs';
+Object.assign(globalThis,{fsrsShortTermStability,fsrsInitDifficulty,
+  fmtDate:d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
+const monday='2026-01-05', course={size:30,learned:10,newGoal:6,cap:5,fresh:2};
+const calendar=p=>forecastCalendar(p,monday);
+
+test('预测兼容旧计划，今天和目标日都可用，不重复扣除今天已学',()=>{
+  const cal=calendar({date:'2026-01-08'});
+  assert.equal(cal.future,3);
+  assert.deepEqual(forecastPace(cal,course,4),{
+    remaining:20,pace:5,room:1,finish:4,gap:4,need:6,capNeed:6
+  });
+  assert.equal(forecastPace(calendar({date:''}),course,0).gap,null);
+  assert.equal(forecastPace(calendar({date:monday}),course,4).capNeed,24);
+  assert.equal(forecastPace(calendar({date:'2025-12-31'}),course,0).gap,20);
+});
+
+test('按周跨月计算、预留覆盖整个时段及零配额均有界',()=>{
+  const cal=calendar({studyMask:1,date:'2026-02-01',reserve:1});
+  assert.equal(cal.future,3);
+  assert.equal(cal.date(cal.nth(4)),'2026-02-01');
+  assert.equal(forecastPace(cal,course,0).gap,5);
+  assert.equal(forecastPace(cal,{...course,newGoal:0},0).finish,null);
+  assert.equal(forecastPace(cal,{...course,learned:30},0).finish,0);
+  assert.equal(forecastPace(calendar({date:monday,reserve:1}),course,0).need,null);
+});
+
+test('仅投影有效卡，原排期、补卡、后续复习和新学各不重复且不写库',()=>{
+  const t=i=>+new Date(calendar({}).date(i)+'T12:00:00');
+  const review={state:'review',due:t(-1),lastR:t(-2),stab:1,diff:4};
+  const db={cards:{a:review,b:{...review,due:t(8)},c:{state:'new'},hidden:review,
+    d:{...review,state:'learning',step:1,due:t(1)},e:{state:'review',due:t(3)}}};
+  const before=structuredClone(db);
+  const days=Array.from({length:30},(_,i)=>({study:i===0,due:0,again:0,fresh:0,added:0,minutes:0}));
+  const result=forecastCourse(days,calendar({}),{...course,size:5,learned:4},db,['a','b','c','d','e'],new Set(['a','b']),0.9);
+  assert.deepEqual(db,before);
+  assert.equal(result.overdue,1);
+  assert.equal(result.unknown,1);
+  assert.equal(days[0].due,2);
+  assert.equal(days[0].fresh,1);
+  assert.equal(days.reduce((n,d)=>n+d.due,0),4);
+  assert.equal(days.findIndex(d=>d.added),fsrsInterval(fsrsShortTermStability(fsrsInitStability(3),3),0.9));
+  assert.ok(days.some(d=>d.again));
+  assert.ok(days[0].missing);
+});
+
+test('前台时长中位数排除混合日、撤销及重复评分，低样本不填默认值',()=>{
+  const cal=calendar({}), log={studyTime:{},revlogs:[],revlogUndos:{}};
+  for (let i=1;i<=3;i++) {
+    const day=cal.date(-i), t=+new Date(day+'T12:00:00');
+    log.studyTime[day]=4*i*60000;
+    for (const cid of ['a','b','c','d','d','undo']) log.revlogs.push({k:'k',t,cid,r:3});
+    log.revlogUndos[[t,'undo',3].join('|')]=1;
+  }
+  assert.equal(forecastMinutes(log,cal),2);
+  log.revlogs.push({...log.revlogs[0],k:'w'});
+  assert.equal(forecastMinutes(log,cal),null);
+});
+
+test('备份接受旧计划，拒绝空日历、越界掩码与负数预留',()=>{
+  const p={id:'p',name:'计划',date:'',mode:'等权',purpose:'系统学习',fresh:1,review:null,minutes:10,rotate:false,subjects:[{sid:'stats',weight:1}]};
+  const valid=extra=>validPlanBook({selected:'p',items:[{...p,...extra}]},['stats']);
+  assert.ok(valid({}) && valid({studyMask:127,reserve:2}));
+  for (const extra of [{studyMask:0},{studyMask:128},{reserve:-1},{reserve:0.5}]) assert.equal(valid(extra),false);
+});

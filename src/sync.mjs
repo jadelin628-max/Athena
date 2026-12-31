@@ -1409,7 +1409,7 @@ import { validPlanBook, planGroups } from './backup.mjs';
     // 只收到计划时不重建学科队列。保留尚未提交的计划表单，保存时再核对基线。
     const changed=summary.local.concat(summary.both);
     const editing=()=>typeof currentView!=='undefined' && currentView==='home' &&
-      document.querySelector('.plan-box>form,.plan-box details[open]');
+      document.querySelector('.plan-box>form,.plan-box details[open]:not(.plan-forecast)');
     if (changed.includes(currentSubjectId)) {
       settleLocalSave();
       await loadDBAsync();

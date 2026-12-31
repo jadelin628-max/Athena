@@ -1239,3 +1239,15 @@ dialog.trace-panel {
   .plan-editor .budget-course { grid-template-columns:minmax(0,1fr) minmax(90px,1fr); }
   .plan-summary strong { font-size:18px; }
 }
+
+.plan-calendar { display:flex; flex-wrap:wrap; gap:0 14px; min-width:0; border:1px solid var(--line); border-radius:12px; }
+.plan-calendar label:last-child { flex-basis:100%; font-size:14px; }
+.plan-forecast { margin:12px 0; font-size:14px; }
+.plan-forecast summary { cursor:pointer; color:var(--accent); padding:10px 0; }
+.plan-forecast select { margin-bottom:12px; }
+.plan-forecast strong { display:block; margin-top:10px; }
+.forecast-course { padding:6px 0; border-bottom:1px solid var(--line); }
+.plan-forecast table { width:100%; border-collapse:collapse; font-size:clamp(12px,3vw,14px); }
+.plan-forecast :is(th,td) { padding:6px 1px; text-align:right; border-bottom:1px solid var(--line); }
+.plan-forecast tr > :first-child { text-align:left; }
+.plan-forecast small { display:block; }

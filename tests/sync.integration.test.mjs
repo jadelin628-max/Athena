@@ -450,3 +450,13 @@ test('完全上传下载先归档计划，缺文件跳过，下载期间编辑�
   assert.equal(readBook(f).selected,'c');
   assert.equal((await f.read(f.archives('_plans').at(-1))).items[0].id,'d');
 });
+
+test('不同设备分别调整新学日和预留天数，旧配置合并不清除预测设置',()=>{
+  const a=cloudBook([plan('p',{studyMask:62,versions:{studyMask:1}})]);
+  const b=cloudBook([plan('p',{reserve:3,versions:{reserve:1}})]);
+  const merged=mergePlanPayloads(a,b);
+  assert.deepEqual(merged,mergePlanPayloads(b,a));
+  assert.equal(merged.items[0].studyMask,62);
+  assert.equal(merged.items[0].reserve,3);
+  assert.deepEqual(merged,mergePlanPayloads(merged,cloudBook([plan()])));
+});

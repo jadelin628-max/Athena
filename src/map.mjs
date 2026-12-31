@@ -140,7 +140,7 @@
       }
 
       if (e.id === 'rsip' || e.id === 'ctdp') {
-        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/ACT.md 与 docs/ACT.md 为准。'));
+        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/features/ACT.md 为准。'));
       }
 
       detail.appendChild(card);

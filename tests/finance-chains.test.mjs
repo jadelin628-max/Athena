@@ -267,7 +267,7 @@ test('静态政策规则和利率下限分别代回供需两式',()=>{
 
 test('计量实证复算表逐项对应知识节点与六项验收',()=>{
   const expected='metricsv801 metricsv812 metricsv802 metricsv803 metricsv702 metricsb3x02 metricsv807 metrics15 metrics16 metricsb5x02 metricsv808 metricsv703 metricsb01 metricsv805 metrics11 metricsb5x01 metricsv804 metrics12 metricsb3x03 metricsv806 metrics20 metricsv705 metricsb6x01 metricsv809 metricsv810 metrics21 metricsv706 metrics18 metricsb6x02 metrics23 metricsv811 mtasset mtdepth2 mtdepth3'.split(' ');
-  const table=readFileSync(new URL('../docs/METRICS-LAB.md',import.meta.url),'utf8');
+  const table=readFileSync(new URL('../docs/labs/METRICS-LAB.md',import.meta.url),'utf8');
   const cards=new Set(load('subjects','metrics').DATA.map(c=>c.id));
   const rows=table.split(/\r?\n/).filter(s=>s.startsWith('|m')).map(s=>s.split('|').slice(1,-1));
   assert.equal(rows.length,34);
@@ -463,7 +463,7 @@ test('财政部续发首段按单利折现，恢复公告净价和应计',()=>{
 });
 
 test('金融综合应用证据按节点唯一归档，保留未核范围',()=>{
-  const text=readFileSync(new URL('../docs/FINANCE-CASES.md',import.meta.url),'utf8');
+  const text=readFileSync(new URL('../docs/labs/FINANCE-CASES.md',import.meta.url),'utf8');
   const nodes=new Set(['corp','inv'].flatMap(s=>load('subjects',s).DATA.map(c=>c.id)));
   const seen=new Set();
   for(const line of text.split('\n')){

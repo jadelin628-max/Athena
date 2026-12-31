@@ -6,13 +6,13 @@
 
 | 任务 | 修改入口 | 重点检查 |
 |---|---|---|
-| 提问与研读 | [提问流程](QUESTION.md) | 翻面前不泄题，研读不评分，核对一次给全 |
-| 排队与复习 | [队列规则](QUEUES.md)、[公式内核](../src/fsrs-core.mjs) | 当前作答连续、每日上限、到期、撤销、刷新 |
-| 卡片与关联 | [内容指南](CONTENT.md)、[关系说明](RELATIONS.md) | 真实来源、必要依赖、旧 ID |
+| 提问与研读 | [提问流程](features/QUESTION.md) | 翻面前不泄题，研读不评分，核对一次给全 |
+| 排队与复习 | [队列规则](features/QUEUES.md)、[公式内核](../src/fsrs-core.mjs) | 当前作答连续、每日上限、到期、撤销、刷新 |
+| 卡片与关联 | [内容指南](CONTENT.md)、[关系说明](features/RELATIONS.md) | 真实来源、必要依赖、旧 ID |
 | 存储、备份、同步 | [数据边界](DATA_SCHEMA.md) | 旧数据净化、恢复失败、双向合并、笔记独立保存 |
 | 题库、错题、自测 | [bank](../src/bank.mjs)、[wrong](../src/wrong.mjs)、[quiz](../src/quiz.mjs) | 区分查阅、重做、自测和真实评分 |
 | 主页、导航、统计 | [home](../src/home.mjs)、[actions](../src/actions.mjs)、[stats](../src/stats.mjs) | 切科、返回、统计口径、移动端可用性 |
-| 行动 | [模块边界](ACT.md) | 独立存储、计时、结算和同步 |
+| 行动 | [模块边界](features/ACT.md) | 独立存储、计时、结算和同步 |
 
 ## 从源文件生成
 

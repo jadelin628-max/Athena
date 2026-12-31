@@ -1594,7 +1594,7 @@ function settleCardDue(c, ts) {
 /*
  * src/question.mjs —— 提问引擎（单一路径）
  *
- * 依据 docs/QUESTION.md。
+ * 依据 docs/features/QUESTION.md。
  *
  * 自由回忆是唯一提取方式，卡片只由正面问句与答案正文构成。
  * 所有卡统一经 buildQuestion()：题面恒为 front，翻面一次看全 back，
@@ -1695,7 +1695,7 @@ function linkCandidatesOf(sid) {
 /*
  * src/queues.mjs —— R4 双队列：激活队列（高优先级） + 普通队列（现有调度）
  *
- * 依据 docs/QUEUES.md：
+ * 依据 docs/features/QUEUES.md：
  *   - 激活队列**无条件高优先级**，普通队列在其清空后自然接续；不设占比上限 / 冷却 / 容量上限。
  *   - 队列内部按 weight（新近错题 > 依赖入度 > 真题频次 > 自选）降序、同级 addedAt 升序。
  *   - 普通队列排序：到期优先 → 预测保留度升序 → 同章/同模板交错打散 → **同级先易后难**（tiebreaker，非主序）。
@@ -2304,7 +2304,7 @@ function queueRelInDegree(rel, ids) {
 /*
  * src/construct.mjs —— R6 建构环（初学阶段，与提取模式并列的两套会话之一）
  *
- * 依据 docs/QUESTION.md：
+ * 依据 docs/features/QUESTION.md：
  *   - 科目级开关：bySubject[sid].mode = 'construct' | 'retrieval'，只落本地，按科目独立。
  *   - 并列两套会话：建构会话自带 seed / queue / 每卡阶段状态，不复用也不改提取会话的
  *     deck / pos / frontier；切回提取时原有队列与进度原样保留（不在现有队列上加 flag）。
@@ -2318,9 +2318,9 @@ function queueRelInDegree(rel, ids) {
  *   - 数据迁移（关键）：建构期过程状态**不可换算为 FSRS 初始 stability**，也不做
  *     「建构进度 → 掌握度%」映射；graduate() 只改本地状态，绝不触碰 DB.cards。
  *     迁移后卡片仍按 state='new' 起算，只留本地 constructedAt 标记用于统计；
- *     此后的复习一律按 docs/QUESTION.md 的自由回忆口径出题。
+ *     此后的复习一律按 docs/features/QUESTION.md 的自由回忆口径出题。
  *
- * 内容纪律（见 docs/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
+ * 内容纪律（见 docs/features/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
  * 辨别练习用关联邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
  *
  * 状态只落 localStorage 的独立键，不进 DB / 云同步载荷 / FSRS 输入 / 今日复习计数。
@@ -13362,7 +13362,7 @@ function bankDetailNode(q) {
       }
 
       if (e.id === 'rsip' || e.id === 'ctdp') {
-        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/ACT.md 与 docs/ACT.md 为准。'));
+        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/features/ACT.md 为准。'));
       }
 
       detail.appendChild(card);
@@ -15967,7 +15967,7 @@ function bankDetailNode(q) {
   }
 
   // ---------------- 行动·计划：WOOP 主干（V2 计划模块重置） ----------------
-  // 规格：docs/ACT.md §3；如果-那么 = WOOP 的 P 步，环境审计 = 障碍步的「外部提示」清单。
+  // 规格：docs/features/ACT.md §3；如果-那么 = WOOP 的 P 步，环境审计 = 障碍步的「外部提示」清单。
   // 存储 athena_act_v1，与学习库 *_formula_srs_v1 隔离。旧 ifThen / envAudit 字段加载时丢弃。
   // 禁止：物质/娱乐兑换、连击惩罚、改动 FSRS。校验仅软提示，不强制阻断。
 
@@ -16738,7 +16738,7 @@ function bankDetailNode(q) {
   }
 
   // ---------------- 行动·习惯树（RSIP · V2-B + H1 今日结算） ----------------
-  // 规格：docs/ACT.md §2.1/§10.1 + docs/ACT.md §5/§11。产品名「习惯树」。
+  // 规格：docs/features/ACT.md §2.1/§10.1 + docs/features/ACT.md §5/§11。产品名「习惯树」。
   // 数据键 athena_act_v1.habits，与学习库隔离；组 athena_habit_groups_v1；设置 athena_act_cfg_v1（H4 同 schema）。
   // H1：删除 miss 语义——未检查=未完成；全员检完才「今日结算」；零点自动结算前一日。
   // 文案红线：形成中位数 66 天（Lally 2010，18–254），不说 21 天；坏习惯替换而非消灭。
@@ -17210,7 +17210,7 @@ function bankDetailNode(q) {
    *     'descendant'     拖到自己的子孙（跨层级非法，会成环）
    *     'cycle'          habitCanSetParent 兜底拒绝（异常数据自环等）
    *     'same-parent'    目标已是当前父级：合法但无变化，UI 不落盘
-   * 层级说明：树深度无上限（docs/ACT.md §5.1 未约束深度），故「层次不合法」= 自己/子孙这两种环；
+   * 层级说明：树深度无上限（docs/features/ACT.md §5.1 未约束深度），故「层次不合法」= 自己/子孙这两种环；
    * 强化 level（HABIT_LEVEL_MAX）与树深度无关，不参与判定。规则语义与 habitCanSetParent 一致。
    */
   function habitCanDrop(nodes, dragId, targetId) {
@@ -18900,7 +18900,7 @@ function bankDetailNode(q) {
   }
 
   // ---------------- 行动·专注链（CTDP + H2/H3） ----------------
-  // 规格：docs/ACT.md §2.2 · §10.2–10.4 · docs/ACT.md §11.3。
+  // 规格：docs/features/ACT.md §2.2 · §10.2–10.4 · docs/features/ACT.md §11.3。
   // UI 文案「专注链」。⚠️ CTDP 为社区技术文方法论参考，非同行评议。
   // H2：计时结束才可完成；开始必填内容；结束记达成+完成度；侦查可转正。
   // H3：#N/●N/▲N/◆N 独立流水；状态竖列树（计划并入）；主链唯一。

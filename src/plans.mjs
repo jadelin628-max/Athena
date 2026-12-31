@@ -193,6 +193,19 @@
     homeOpenSubject(sid||chooseCourse(ids,homeSubjectRows(),null,planBudget(p),todayStr()),'learn',true);
   }
 
+  function planCourseLabel(sid) {
+    const label=el('strong','plan-course-name');
+    const url=subjectIconUrl(sid);
+    if (url) {
+      const img=el('img');
+      img.src=url;
+      img.alt='';
+      label.append(img);
+    }
+    label.append(subjectList()[sid].short);
+    return label;
+  }
+
   function studyPlanner(rows) {
     const box=el('section','today-subjects plan-box');
     const book=planBook();
@@ -222,31 +235,45 @@
     for (const p of book.items) select.add(new Option(p.name,p.id));
     select.value=active.id;
     select.onchange=()=>{if(!commit({...book,selected:select.value})) select.value=active.id;};
-    top.append(select,planButton('编辑',()=>edit(active)),planButton('新建',()=>edit(emptyPlan())),contextHelp('help-budget'));
-    box.append(top,el('p','muted',active.purpose+' · '+(active.date||'无截止日期')+(active.rotate?' · 自动轮换':'')));
+    const editButton=planButton('编辑',()=>edit(active)), create=planButton('新建',()=>edit(emptyPlan()));
+    editButton.prepend(icon('pencil'));
+    create.prepend(icon('plus'));
+    const picker=el('div','plan-switch');
+    picker.append(icon('layers'),select,icon('chevron'));
+    top.append(picker,editButton,create,contextHelp('help-budget'));
+    const meta=el('div','plan-meta');
+    meta.append(el('span','plan-purpose',active.purpose),icon('calendar'),active.date||'无截止日期');
+    if (active.rotate) meta.append(icon('refresh'),'自动轮换');
+    box.append(top,meta);
     if (active.conflict) box.append(el('p','','各科原目标不一致，请编辑并确认统一名称和日期。原设置已保留。'));
     const subjects=planRows(active,rows);
     const sum=k=>subjects.reduce((a,r)=>a+r[k],0);
     const mean=k=>planAverage(subjects,k);
     const next=chooseCourse(active.subjects.map(s=>s.sid),rows,null,planBudget(active),todayStr());
     const due=sum('due'), left=Math.max(0,active.fresh-sum('fresh'));
-    const today=el('div','plan-today');
-    today.append(el('strong','','待复习 '+due+' 张 · 剩余新学 '+left+' 张'),
-      planButton('继续计划学习 · '+subjectList()[next].short,()=>startPlan(active,next),'btn primary plan-start'));
+    const today=el('section','plan-today'), goals=el('div','plan-goals');
+    const work=el('div','plan-next');
+    const go=planButton('继续计划学习 · '+subjectList()[next].short,()=>startPlan(active,next),'btn primary plan-start');
+    go.append(icon('chevron'));
+    work.append(el('strong','','待复习 '+due+' 张 · 剩余新学 '+left+' 张'),go);
+    today.append(work,goals);
     box.append(today);
-    const goal=(label,done,target,unit)=>{
-      const line=el('div','plan-goal');
+    const goal=(label,key,done,target,unit)=>{
+      const line=el('div','plan-goal'), title=el('span','');
+      title.append(icon(key),label);
+      const count=el('span','plan-count');
+      count.append(el('strong','',done),target==null?' 张 · 全部到期':' / '+target+unit);
       const bar=el('progress');
-      bar.max=Math.max(1,target);
-      bar.value=target ? Math.min(target,done) : 0;
+      bar.max=Math.max(1,target??(done+due));
+      bar.value=target===0 ? 0 : Math.min(bar.max,done);
       bar.setAttribute('aria-label',label);
-      line.append(el('span','',label),bar,el('span','',done+' / '+target+unit));
-      box.append(line);
+      if (target==null) bar.setAttribute('aria-valuetext','已复习 '+done+' 张，待复习 '+due+' 张');
+      line.append(title,count,bar);
+      goals.append(line);
     };
-    goal('新学',sum('fresh'),active.fresh,' 张');
-    if (active.review==null) box.append(el('div','plan-goal','复习　已完成 '+sum('review')+' 张 · 目标为全部到期'));
-    else goal('复习',sum('review'),active.review,' 张');
-    goal('时间',sum('min'),active.minutes,' 分');
+    goal('新学','layers',sum('fresh'),active.fresh,' 张');
+    goal('复习','refresh',sum('review'),active.review,' 张');
+    goal('用时','clock',sum('min'),active.minutes,' 分');
     const progress=el('section','plan-progress');
     const stats=el('div','plan-summary');
     stats.append(el('strong','','计划进展'),el('span','','已学 '+recallText(mean('progress'))),
@@ -254,10 +281,14 @@
     progress.append(stats,readinessPanel(active,subjects),planForecast(active,subjects));
     box.append(progress);
     const group=el('details','plan-courses'), list=el('div','plan-list');
-    group.append(el('summary','','计划科目 · '+subjects.length+' 科'),list);
+    const heading=el('summary','');
+    heading.append(icon('layers'),'计划科目',el('span','plan-badge',subjects.length),icon('chevron'));
+    group.append(heading,list);
     for (const row of subjects) {
       const b=planButton('',()=>startPlan(active,row.sid),'plan-subject');
-      b.append(el('strong','',subjectList()[row.sid].short+' · '+recallText(100*row.weight/sum('weight'))),
+      const label=planCourseLabel(row.sid);
+      label.append(el('small','muted',recallText(100*row.weight/sum('weight'))));
+      b.append(label,
         el('span','','待复习 '+row.due+' 张 · 新学 '+row.fresh+'/'+row.newGoal),
         el('small','muted','进度 '+recallText(row.progress)+' · 掌握 '+recallText(row.memory)+' · 已用 '+row.min+'/'+row.minutes+' 分'));
       if (row.cap<row.newGoal) b.append(el('small','','科目上限 '+row.cap+' 张，低于分配目标 '+(row.newGoal-row.cap)+' 张'));

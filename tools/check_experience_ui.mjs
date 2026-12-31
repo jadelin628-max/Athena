@@ -218,6 +218,24 @@ async function main(){
   await poll("!!document.querySelector('.plan-preview .forecast-hint')");
   const checkSize=()=>cdp.evalExpr("(()=>{const s=document.querySelector('.plan-scroll'),f=document.querySelector('.plan-footer');return s.scrollWidth<=s.clientWidth+1 && f.getBoundingClientRect().bottom<=innerHeight+1 && f.scrollWidth<=f.clientWidth+1})()");
   ok(await checkSize(),'320 像素编辑器与固定操作栏不溢出');
+  ok(await cdp.evalExpr("[...document.querySelectorAll('.allocation-strip>span')].map(x=>x.style.flexGrow).join(',')==='150,150,150,100,100'"),'权重条对应每科分值');
+  const chartMatches=days=>cdp.evalExpr(`(()=>{
+    const panel=document.querySelector('.plan-preview .plan-forecast');
+    const bars=[...panel.querySelectorAll('.load-bar')];
+    const rows=[...panel.querySelectorAll('table:last-of-type tr')].filter(tr=>tr.querySelector('td'));
+    if (bars.length!==${days} || rows.length!==bars.length) return false;
+    const totals=rows.map(tr=>[...tr.cells].slice(1,5).map(x=>Number(x.textContent)));
+    const peak=Math.max(...totals.map(a=>a.reduce((s,n)=>s+n,0)));
+    return bars.every((bar,i)=>{
+      const [fresh,due,again,added]=totals[i];
+      const height=k=>parseFloat(bar.querySelector(k).style.height);
+      return Math.abs(height('.load-new')-100*fresh/(peak||1))<0.001 &&
+        Math.abs(height('.load-review')-100*(due+again+added)/(peak||1))<0.001;
+    });
+  })()`);
+  ok(await chartMatches(14),'默认两周负载与每日明细一致');
+  await set('.plan-preview .plan-forecast select','30');
+  ok(await chartMatches(30) && await checkSize(),'30 天切换重绘且不溢出');
   await set('[name=mode]','等权');
   await set('[name=mode]','自定义');
   await set('.budget-course input','7');
@@ -228,6 +246,7 @@ async function main(){
   await set('[name=fresh]',0);
   await click('.preview-jump');
   await poll("document.querySelector('.plan-preview .forecast-hint')?.textContent.includes('还差')");
+  ok(await chartMatches(14) && await cdp.evalExpr("document.querySelector('.plan-preview .load-axis').textContent.includes('峰值 0 张')"),'无新学和复习时负载归零');
   await click('.plan-preview .plan-forecast summary');
   await click('.plan-preview .plan-timing summary');
   ok(await checkSize(),'窄屏试算与计时依据不溢出');

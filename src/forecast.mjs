@@ -195,6 +195,8 @@ function readinessPanel(plan,rows) {
     return box;
   }
   const line=el('div','plan-readiness');
+  line.setAttribute('role','group');
+  line.setAttribute('aria-label',readinessSummary(rows));
   for (const [label,key] of [['自然保持','low'],['按配额','high'],['按时间预算','budgeted']]) {
     const cell=el('div'), enough=active.every(r=>r[key]!=null);
     const value=enough ? recallText(planAverage(active,key)) : '计时样本不足';
@@ -207,15 +209,40 @@ function readinessPanel(plan,rows) {
   return box;
 }
 
-function planForecast(plan,rows) {
+// 复用逐日试算结果。零负载保持空白，精确数值见展开后的表格。
+function planLoadChart(days,cal) {
+  const plot=el('span','plan-plot'), bars=el('span','load-bars'), legend=el('span','load-legend');
+  const loads=days.map(d=>d.fresh+d.due+d.again+d.added);
+  const max=Math.max(...loads);
+  legend.append(el('span','','未来 '+days.length+' 天'),el('span','load-new','新学'),el('span','load-review','复习'));
+  bars.setAttribute('role','img');
+  bars.setAttribute('aria-label','最高单日负载 '+max+' 张，展开查看每日张数');
+  days.forEach((day,i)=>{
+    const bar=el('span','load-bar');
+    const fresh=el('span','load-new'), reviews=el('span','load-review');
+    const n=loads[i]-day.fresh;
+    bar.title=cal.date(i)+' · 新学 '+day.fresh+' 张 · 复习 '+n+' 张';
+    fresh.style.height=(100*day.fresh/(max||1))+'%';
+    reviews.style.height=(100*n/(max||1))+'%';
+    bar.append(reviews,fresh);
+    bars.append(bar);
+  });
+  const axis=el('span','load-axis');
+  axis.append(el('span','','今天'),el('span','','单日峰值 '+max+' 张'),el('span','',cal.date(days.length-1).slice(5)));
+  plot.append(legend,bars,axis);
+  return plot;
+}
+
+function planForecast(plan,rows,preview=false) {
   const panel=el('details','plan-forecast'), body=el('div');
   const horizon=el('select');
   horizon.setAttribute('aria-label','预测天数');
   for (const n of [7,14,30]) horizon.add(new Option('未来 '+n+' 天（含今天）',n));
   horizon.value='14';
   const hint=el('span','forecast-hint');
-  const summary=el('summary','','计划可行性与未来负载');
-  summary.append(hint);
+  const summary=el('summary',''), heading=el('span','load-heading');
+  heading.append(icon('chart'),'计划可行性与未来负载',icon('chevron'));
+  summary.append(heading,hint);
   panel.append(summary,horizon,body);
   function draw() {
     const cal=forecastCalendar(plan,todayStr());
@@ -228,6 +255,8 @@ function planForecast(plan,rows) {
       const repairs=new Set(db.cards ? repairRead(row.sid,db).map(r=>r.id) : []);
       return {...row,...forecastCourse(days,cal,row,db,ids,repairs,row.retention)};
     });
+    const plot=planLoadChart(days,cal);
+    if (preview) summary.replaceChildren(heading,hint,plot);
     const sum=k=>courses.reduce((s,r)=>s+r[k],0);
     const remaining=sum('remaining'), gap=sum('gap');
     const finish=courses.some(r=>r.finish==null) ? null : Math.max(...courses.map(r=>r.finish));
@@ -236,6 +265,7 @@ function planForecast(plan,rows) {
       cal.target<0 ? '目标日已过' : !slots ? '已无可用新学日' :
       gap ? '预计还差 '+gap+' 张' : '按配额可完成新学';
     body.replaceChildren(el('strong','',status+' · 剩余 '+remaining+' 张'));
+    if (!preview) body.prepend(plot);
     const note=text=>body.append(el('p','muted',text));
     if (cal.target!=null && cal.target>=0) note('目标日 '+plan.date+' · 预留 '+(plan.reserve??0)+' 天 · 可新学 '+slots+' 天（含符合条件的今天）');
     if (rows.some(r=>r.planned && r.size)) {

@@ -30,14 +30,16 @@ function openPlanEditor(source,book,commit,cancel) {
   };
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   const head=el('div','plan-page-head');
-  head.append(el('h2','',exists?'编辑学习计划':'新建学习计划'));
+  head.append(icon('layers'),el('h2','',exists?'编辑学习计划':'新建学习计划'));
   const help=el('details','plan-inline-help');
   const topic=helpTopic('help-budget');
   help.append(el('summary','','计划说明'));
   for (const point of topic?.points||[]) help.append(el('p','muted',point));
-  function section(label) {
+  function section(label,symbol) {
     const box=el('section','plan-section');
-    box.append(el('h3','',label));
+    const title=el('h3','',label);
+    title.prepend(icon(symbol));
+    box.append(title);
     fields.append(box);
     return box;
   }
@@ -57,13 +59,13 @@ function openPlanEditor(source,book,commit,cancel) {
     parent.append(wrap);
     return input;
   }
-  const basic=section('基本目标'), target=el('div','plan-fields');
+  const basic=section('基本目标','pencil'), target=el('div','plan-fields');
   const name=field(basic,'计划名称','name','text');
   name.maxLength=40;
   const purpose=field(target,'学习目的','purpose',null,['系统学习','考试备考','长期保持']);
   const date=field(target,'目标日期','date','date');
   basic.append(target);
-  const subjects=section('科目与权重'), picker=el('details','plan-picker');
+  const subjects=section('科目与权重','layers'), picker=el('details','plan-picker');
   const mode=field(subjects,'分配方式','mode',null,['等权','考试分值','自定义']);
   const lines=el('div','budget-lines'), totals=el('div','plan-totals');
   const search=el('input');
@@ -73,7 +75,9 @@ function openPlanEditor(source,book,commit,cancel) {
   const tags=el('div','plan-tags'), groups=el('div'), empty=el('p','muted','没有匹配的科目');
   picker.append(el('summary','','＋ 添加或选择科目'),search,tags,groups,empty,planButton('完成选择',()=>{picker.open=false;}));
   picker.open=!selected.size;
-  subjects.append(lines,totals,picker);
+  const splitBar=el('div','allocation-strip');
+  splitBar.setAttribute('aria-hidden','true');
+  subjects.append(splitBar,lines,totals,picker);
   const buttons=new Map();
   function filter() {
     const query=search.value.trim().toLowerCase();
@@ -108,7 +112,7 @@ function openPlanEditor(source,book,commit,cancel) {
     }));
   }
   tags.append(planButton('清空选择',()=>{selected.clear();rebuild();}));
-  const daily=section('每日安排'), limits=el('div','plan-fields');
+  const daily=section('每日安排','clock'), limits=el('div','plan-fields');
   const minutes=field(limits,'每日分钟','minutes','number');
   const fresh=field(limits,'每日新学（张）','fresh','number');
   const reviewMode=field(limits,'复习安排','reviewMode',null,['全部到期','指定目标']);
@@ -118,7 +122,7 @@ function openPlanEditor(source,book,commit,cancel) {
   cb.type='checkbox'; cb.checked=p.rotate;
   rotate.append(cb,'每次评分后轮换学科');
   daily.append(limits,rotate);
-  const calendar=section('学习日与预测'), week=el('fieldset','plan-calendar');
+  const calendar=section('学习日与预测','calendar'), week=el('fieldset','plan-calendar');
   week.append(el('legend','','新学日（仅用于预测）'));
   const checks=[];
   for (const i of [1,2,3,4,5,6,0]) {
@@ -155,7 +159,7 @@ function openPlanEditor(source,book,commit,cancel) {
       weight.oninput=weight.onchange=()=>weights.get(mode.value)?.set(sid,weight.value);
       const remove=planButton('×',()=>{selected.delete(sid);rebuild();},'plan-remove');
       remove.setAttribute('aria-label','移除'+meta[sid].name);
-      line.append(el('strong','',meta[sid].short),weight,remove,info,time);
+      line.append(planCourseLabel(sid),weight,remove,info,time);
       lines.append(line);
       rows.set(sid,{weight,info,time});
     }
@@ -170,6 +174,7 @@ function openPlanEditor(source,book,commit,cancel) {
     const mask=checks.reduce((m,x)=>x.checked?m|Number(x.value):m,0);
     const reason=!selected.size?'请至少选择一门科目':!name.value.trim()?'请填写计划名称':
       !mask?'请至少选择一个新学日':!form.checkValidity()?'请检查日期、每日目标和科目权重':'';
+    splitBar.replaceChildren();
     message.textContent=reason;
     save.disabled=start.disabled=!!reason;
     if (reason) {
@@ -189,13 +194,16 @@ function openPlanEditor(source,book,commit,cancel) {
     const split=n=>dailyTargets([...selected],planBudget(p,n),todayStr());
     const times=split(p.minutes), news=split(p.fresh), reviews=split(p.review||0);
     for (const [sid,r] of rows) {
+      const segment=el('span');
+      segment.style.flexGrow=String(r.weight.valueAsNumber);
+      splitBar.append(segment);
       r.info.textContent=recallText(100*r.weight.valueAsNumber/sum)+' · 新学 '+news[sid]+' · 复习 '+(p.review==null?'到期':reviews[sid]);
       r.time.textContent=(home.find(x=>x.sid===sid)?.min||0)+' / '+times[sid]+' 分';
     }
     timer=setTimeout(()=>{
       if (!dialog.open) return;
       const courses=planRows(p,home);
-      const forecast=planForecast(p,courses);
+      const forecast=planForecast(p,courses,true);
       const prev=preview.querySelector('.plan-forecast');
       if (prev?.open) {
         forecast.open=true;
@@ -203,7 +211,10 @@ function openPlanEditor(source,book,commit,cancel) {
         span.value=prev.querySelector('select').value;
         span.onchange();
       }
-      preview.replaceChildren(el('h3','','计划试算'),el('p','muted','仅预览，保存后才会同步。'),
+      const title=el('h3','','计划试算');
+      title.prepend(icon('chart'));
+      title.append(el('span','draft-tag','草稿'));
+      preview.replaceChildren(title,el('p','muted','仅预览，保存后才会同步。'),
         readinessPanel(p,courses),forecast);
       for (const r of courses) if (r.cap<r.newGoal) {
         preview.append(el('p','plan-warning',meta[r.sid].short+'分配 '+r.newGoal+' 张，科目上限 '+r.cap+' 张，可在科目设置中调整。'));
@@ -237,7 +248,8 @@ function openPlanEditor(source,book,commit,cancel) {
   },'btn preview-jump');
   preview.tabIndex=-1;
   footer.append(message,jump,planButton('取消',discard),save,start);
-  fields.prepend(head,help);
+  head.append(help);
+  fields.prepend(head);
   layout.append(fields,preview);
   scroll.append(layout);
   form.append(scroll,footer);

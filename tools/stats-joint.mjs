@@ -80,14 +80,17 @@ export function rate({foundation, representation, goal, parents, transfer, task}
   const support = foundation === '高' && representation === '高';
   const synthesis = !!goal && representation === '高' && parents >= 2;
   const basic = synthesis ? 5 : table[foundation][representation];
-  const boost = (level, enabled) => level < 4 && enabled ? level + 1 : level;
-  const base = boost(basic, transfer === '高');
-  const exam = boost(basic, transfer === '高' || task === '高' || (task === '中' && basic === 1));
+  // 两种增强共享同一档，均从基本评价起算，四星以上不增强。
+  const enhanced = basic < 4 ? basic + 1 : basic;
+  const base = transfer === '高' ? enhanced : basic;
+  const exam = task === '高' || (task === '中' && basic === 1) ? enhanced : base;
   return {support, synthesis, basic, base, exam};
 }
 
-// 同一应用卡若已在三层基础性证据中出现，保守移除该场景再评估迁移。
-function overlaps(node, index) {
+// 去掉同时直接依赖该原理的应用场景。其余范围仅供敏感性对照。
+function overlaps(node, index, dedup) {
+  if (dedup === 'none') return [];
+  if (dedup === 'direct') return [...node.uses].filter(id => node.children.has(id));
   const seen = new Set();
   let layer = [node];
   for (let i = 0; i < 3; i++) {
@@ -101,7 +104,7 @@ function overlaps(node, index) {
   return [...node.uses].filter(id => seen.has(id));
 }
 
-export function joint({banks, noTransfer = false, dedup = 'three', missing = new Set()} = {}) {
+export function joint({banks, noTransfer = false, dedup = 'direct', missing = new Set()} = {}) {
   if (!['none','direct','three'].includes(dedup)) throw new Error('未知去重范围');
   const {cards, index} = statsGraph();
   const old = new Map(auditStats(banks).rows.map(x => [x.id, x]));
@@ -113,11 +116,10 @@ export function joint({banks, noTransfer = false, dedup = 'three', missing = new
     const {id, title} = card;
     const node = index.get(id), prior = old.get(id), info = topics.get(id);
     const {foundation} = assessFoundation(id, index, topics);
-    const shared = overlaps(node, index);
-    for (const j of shared) {
-      if (dedup === 'three' || (dedup === 'direct' && node.children.has(j))) node.uses.delete(j);
-    }
-    const {transfer} = noTransfer ? {transfer:'未知'} : assessTransfer(id, index, topics);
+    const shared = overlaps(node, index, dedup);
+    const uses = new Set(node.uses);
+    for (const source of shared) uses.delete(source);
+    const {transfer} = noTransfer ? {transfer:'未知'} : assessTransfer(id, index, topics, uses);
     const input = {...info, foundation, transfer, task:prior.task, parents:node.parents.size};
     // 无教材证据时不给出新评级。对照时另外统计受影响的上游卡。
     const result = info.role === '待核'

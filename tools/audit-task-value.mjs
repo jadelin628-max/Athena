@@ -97,8 +97,8 @@ export function assessFoundation(id, index, topics) {
 // 统计学试点。只有显式的“场景 → 原理”提供迁移证据。
 // 主题与前置组合相同的场景先保守合并；不能据此认定语义相同，保留原卡供复核。
 // 流程和选型卡作为线索单列，既不凑满高档，也不把未知当成低。
-export function assessTransfer(id, index, topics) {
-  const {uses, children} = index.get(id);
+export function assessTransfer(id, index, topics, uses = index.get(id).uses) {
+  const {children} = index.get(id);
   const groups = new Map(), methods = [], overlap = [];
   for (const source of uses) {
     const {topic, method} = topics.get(source);

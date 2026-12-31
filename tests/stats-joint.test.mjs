@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { statsGraph } from '../tools/audit-task-value.mjs';
 import { joint, rate } from '../tools/stats-joint.mjs';
 import { sections } from '../tools/stats-representation.mjs';
 
@@ -46,10 +47,34 @@ test('增强最多一次，不能独立评五星。双路径不重复加星', ()
   }
 });
 
+test('默认只排除直接前置重合的应用，保留间接应用', () => {
+  const {index} = statsGraph();
+  const three = joint({dedup:'three'}).rows;
+  let retained = false;
+  for (const [i, row] of rows.entries()) {
+    const {children, uses} = index.get(row.id);
+    assert.deepEqual(row.shared, [...uses].filter(id => children.has(id)));
+    if (three[i].shared.length > row.shared.length && three[i].transfer !== row.transfer)
+      retained = true;
+  }
+  assert.ok(retained);
+  assert.deepEqual(rows, joint({dedup:'direct'}).rows);
+});
+
+test('任务和迁移同时为高时只提升一次，中任务仅提升一星卡', () => {
+  const input = {foundation:'中', representation:'中', transfer:'高', task:'高'};
+  assert.equal(rate(input).base, 4);
+  assert.equal(rate(input).exam, 4);
+  assert.equal(rate({...input, transfer:'未知'}).exam, 4);
+  const mid = {...input, transfer:'未知', task:'中'};
+  assert.equal(rate(mid).exam, 3);
+  assert.equal(rate({...mid, foundation:'低', representation:'低'}).exam, 2);
+});
+
 test('去重范围、题库重复、缺失与撤去迁移证据的对照', t => {
   const repeated = joint({banks:['stats','math3','stats','math3']}).rows;
   assert.deepEqual(repeated, rows);
-  for (const options of [{dedup:'none'}, {dedup:'direct'}, {}, {noTransfer:true},
+  for (const options of [{dedup:'none'}, {dedup:'three'}, {}, {noTransfer:true},
     {banks:[]}, {banks:['stats']}, {banks:['math3']}]) {
     const run = joint(options).rows;
     assert.deepEqual(fives(run), fives(rows));

@@ -536,7 +536,7 @@
   // ===== END TESTABLE prereq helpers =====
 
   function explicitStudyFocus() {
-    if (!courseStarts[currentSubjectId]) return [];
+    if (!courseStarts[currentSubjectId] && !statsRoute(currentSubjectId)) return [];
     return queueSubject(activeQueueRead(),currentSubjectId).items
       .filter(item => !['importance','foundation'].includes(item.source)).map(item=>item.id);
   }
@@ -601,7 +601,9 @@
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
     // 辨析交错可能改变顺序，最后恢复前置关系。
-    const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
+    // 统计学的主干与拓展已经穿插，不能再按全科拓扑层拆散。
+    const newToStudy = statsRoute(currentSubjectId) ? newOrdered
+      : prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
     const segReview = dueOrdered.concat(relearningDue);

@@ -53,7 +53,7 @@ export function simulate(mode = 'base') {
     return '';
   }
   const priority = ['辨析','应用','直接后继'];
-  const block = [];
+  const block = [], deferred = new Set();
   let count = 0;
   function emit(x, phase, chapter, kind, target, why) {
     if (!ready(x) || !pending(x)) throw new Error('前置或重复异常 ' + x.title);
@@ -70,22 +70,28 @@ export function simulate(mode = 'base') {
   function insert(x, chapter, row) {
     block.push(x);
     if (++count % 4) return;
-    const recent = block.splice(0).reverse().filter(y => y.cat === chapter && y.topic === x.topic);
-    if (x.cat !== chapter) { row.slot = '跨章待返回'; return; }
+    const recent = block.splice(0).reverse().filter(y => y.cat === chapter);
+    if (x.cat !== chapter) { row.slot = row.why === '跨章综合' ? '跨章综合' : '跨章待返回'; return; }
     const first = !rows.slice(0,-1).some(r => r.actual === row.actual && r.topic === x.topic);
     const candidates = [];
+    const previous = rows.slice(0,-1).some(r => r.actual === row.actual && r.topic === topicOrder[chapter][x.rank-1]);
     // 同一节可能包含多种分布或模型。同题材不足以穿插，须能指出刚学过的关联。
     for (const y of cards) {
-      if (y.main || y.cat !== chapter || y.topic !== x.topic || !pending(y) || !ready(y)) continue;
+      if (y.main || y.cat !== chapter || !pending(y) || !ready(y)) continue;
+      // 当前主题优先，允许回看已经学过的上一主题，不抢跑后续专题。
+      const adjacent = y.topic !== x.topic;
+      if (adjacent && (!previous || y.rank !== x.rank-1)) continue;
       for (const [distance,anchor] of recent.entries()) {
+        if (anchor.topic !== x.topic && anchor.topic !== y.topic) continue;
         const why = reason(y,anchor);
+        if (adjacent && why !== '应用' && why !== '辨析') continue;
         if (!why || (y.role === '辅助' && why !== '辨析')) continue;
         // 主题第一张允许直接解释、辨析，暂缓还要综合其他前置的题型。
-        if (first && why !== '辨析' && y.parents.some(p => p !== x.id)) continue;
-        candidates.push({extra:y, anchor, why, distance});
+        if (!adjacent && first && why !== '辨析' && y.parents.some(p => p !== x.id)) continue;
+        candidates.push({extra:y, anchor, why, distance, adjacent});
       }
     }
-    candidates.sort((a,b) => priority.indexOf(a.why) - priority.indexOf(b.why)
+    candidates.sort((a,b) => a.adjacent-b.adjacent || priority.indexOf(a.why) - priority.indexOf(b.why)
       || a.distance-b.distance || b.extra.stars-a.extra.stars || a.extra.order-b.extra.order);
     const {extra,anchor,why} = candidates[0] ?? {};
     if (!extra) { row.slot = '无合适拓展'; return; }
@@ -120,15 +126,31 @@ export function simulate(mode = 'base') {
         || Number(!!b.next)-Number(!!a.next) || core.has(b.x.id)-core.has(a.x.id)
         || b.opens-a.opens || b.x.stars-a.x.stars || a.x.order-b.x.order);
       const {x,same,next,ready:ok} = candidates[0];
+      // 只延后不阻塞本章的跨章综合卡。核心路径仍按需补前置。
+      if (!ok && !core.has(x.id) && new Set(x.parents.map(p=>by.get(p).cat)).size > 1
+          && x.parents.every(p=>done.has(p) || ORDER.indexOf(by.get(p).cat)>ORDER.indexOf(chapter))
+          && !pool.some(y=>pending(y) && y.parents.includes(x.id))) {
+        deferred.add(x);
+        pool.splice(pool.indexOf(x),1);
+        continue;
+      }
       visit(x,phase,chapter,x,!ok ? '补齐后返回' : same ? '同主题' : next ? '直接后继' : last ? '课程主题' : '章节起点');
       last = x;
+      for (const y of deferred) {
+        if (!pending(y)) deferred.delete(y);
+        else if (ready(y)) {
+          deferred.delete(y);
+          visit(y,phase,chapter,y,'跨章综合');
+        }
+      }
     }
+    if (chapter === ORDER.at(-1) && [...deferred].some(pending)) throw new Error('有跨章综合卡未接回');
   }
   if (rows.length !== cards.length) throw new Error('未覆盖全部课程');
   const select = check => rows.filter(check).length;
   const summary = {mode, total:rows.length, main:count, inserted:select(r=>r.kind==='穿插'),
-    phaseTwo:select(r=>r.phase===2), borrowed:select(r=>r.actual!==r.chapter),
-    slots:Object.fromEntries(['穿插','跨章待返回','无合适拓展'].map(k=>[k,select(r=>r.slot===k)]))};
+    phaseTwo:select(r=>r.phase===2), borrowed:select(r=>r.actual!==r.chapter && r.why==='补前置'), bridges:select(r=>r.why==='跨章综合'),
+    slots:Object.fromEntries(['穿插','跨章待返回','跨章综合','无合适拓展'].map(k=>[k,select(r=>r.slot===k)]))};
   return {summary, rows};
 }
 

@@ -23,6 +23,8 @@ Athena 是本地优先的静态学习 PWA。先读[设计原则](docs/PRINCIPLES
 
 ## 交付
 
+阶段验收完成、即将切换独立任务且对话已较长时，提醒用户可以新开对话，并附工作树、分支、提交、验证结果和下一步，便于直接接手。
+
 改源后 `npm run build`，改版本另跑 `npm run changelog`。合并前运行 `npm test`、`npm run check`、`npm run verify-refs`，按[工程指南](docs/ENGINEERING.md)补专项检查。纯文档改动不升版。
 
 检查差异与回滚点，按用户授权推送任务分支、经 PR 审查后合并。合并后核对 CI 和 Pages。建标签、创建 GitHub Release 另需明确授权。用自然语言交代学习目的、证据与局限、验证结果和待裁定问题。过程记录放 PR，勿把本机交接文件当成项目规范。

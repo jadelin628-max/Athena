@@ -345,6 +345,48 @@ async function main(){
   console.log('PASS 到期卡唯一接续，名额与到期时间不变');
   return;
  }
+ if (process.argv.includes('--stats-route-only')) {
+  const js=expr=>cdp.evalExpr(expr);
+  const {simulate}=await import('./stats-route.mjs');
+  const {rows}=simulate();
+  const ids=rows.map(r=>r.id);
+  const boundary=rows.findIndex(r=>r.phase===2);
+  const enter=async(sid,label)=>{
+    await js("localStorage.formula_app_subject='"+sid+"'");
+    await cdp.send('Page.navigate',{url:url+'?'+label});
+    const sel='[data-home-subject='+sid+'][data-home-task=learn]';
+    await poll("location.search==='?"+label+"' && !!document.querySelector('"+sel+"')");
+    await click(sel);
+    await poll("!!document.querySelector('.learn-wrap .front')");
+    return js("JSON.parse(localStorage."+sid+"_formula_session_v2)");
+  };
+  await cdp.send('Page.navigate',{url});
+  await poll("!!document.querySelector('.home-wrap')");
+  await enter('stats','first');
+  await click('#menuToggle');await sleep(320);
+  await click('[data-action=nav][data-arg=settings]');
+  await click('[data-settings-tab=study]');
+  const field="document.querySelector('input[aria-label=每日新卡上限]')";
+  await poll("!!"+field);
+  await js("[..."+field+".closest('.setting-row').querySelectorAll('button')].find(b=>b.textContent==='全局').click()");
+  await js("(()=>{const x="+field+";x.value=150;x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await sleep(600);
+  const econ=await enter('econ','other');
+  assert.equal(econ.cap,150);
+  assert.equal(econ.deck.length,150);
+  const first=await enter('stats','reload');
+  assert.equal(first.cap,150);
+  assert.deepEqual(first.deck,ids.slice(0,150));
+  ok(boundary>0 && boundary<150,'全局上限 150 在两科生效，统计学第一批跨阶段顺序正确');
+  await enter('econ','away');
+  await js("(()=>{const d=JSON.parse(localStorage.stats_formula_srs_v1);for(const id of "+JSON.stringify(ids.slice(0,boundary))+"){Object.assign(d.cards[id],{state:'review',due:Date.now()+86400000,stab:5,reps:1,fsrsInit:1})}localStorage.stats_formula_srs_v1=JSON.stringify(d);localStorage.removeItem('stats_formula_session_v2')})()");
+  const next=await enter('stats','second');
+  assert.deepEqual(next.deck,ids.slice(boundary,boundary+150));
+  const again=await enter('stats','resume');
+  assert.deepEqual(again.deck,next.deck);
+  ok(await js("!window.__experienceErrors.length"),'第一阶段已学时接续第二阶段，刷新不重复');
+  return;
+ }
  if (process.argv.includes('--daily-only')) {
   const course=JSON.parse(fs.readFileSync(path.join(ROOT,'content/subjects/macro.json'),'utf8'));
   const size=course.DATA.filter(c=>!c.archived).length;

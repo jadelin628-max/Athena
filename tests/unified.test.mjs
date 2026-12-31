@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {simulate} from '../tools/stats-route.mjs';
 import {mergeQueues} from '../src/queues.mjs';
 import {isPrereqTag} from '../src/relations.mjs';
 
@@ -182,4 +183,27 @@ test('主动选择的目标先补两支前置，独立词条和批外节点不�
   const ids=['word','goal','b','a','root'];
   const seq=[...ctx.courseOrder(ctx.prereqOrder(ids,rel,()=>false),rel,'kr',[],['goal'])];
   assert.deepEqual(seq,['a','root','b','goal','word']);
+});
+
+test('统计学实际新卡队列跨日、跨阶段，保留续学和用户重点的依赖路径',()=>{
+  const app=vm.createContext({window:{},isPrereqTag});
+  vm.runInContext(read('data/stats.js')+browse.slice(browse.indexOf('// ===== BEGIN TESTABLE prereq'),
+    browse.indexOf('// ===== END TESTABLE prereq'))+read('src/unified.mjs'),app);
+  const {REL}=app.window.SUBJECTS.stats;
+  const expected=simulate().rows.map(r=>r.id);
+  assert.deepEqual([...app.window.ATHENA_STATS_ROUTE],expected);
+  const seen=new Set(), learned=id=>seen.has(id);
+  const newIds=()=>expected.filter(id=>!seen.has(id)).reverse();
+  while (seen.size<expected.length) {
+    const batch=app.courseOrder(app.prereqOrder(newIds(),REL,learned),REL,'stats').slice(0,11);
+    const tail=app.unifiedOrder([...batch].reverse(),REL,()=> 'new',{},'review',0,[],'stats');
+    assert.deepEqual([...tail],expected.slice(seen.size,seen.size+11));
+    for(const id of tail) seen.add(id);
+  }
+  const ordered=app.courseOrder(expected,REL,'stats',[expected[1]],['ss10']);
+  assert.equal(ordered[1],expected[1]);
+  assert.ok(ordered.indexOf('jj02')<ordered.indexOf('ss10'));
+  assert.ok(ordered.indexOf('ss10')<expected.indexOf('ss10'));
+  assert.equal(new Set(ordered).size,expected.length);
+  assert.deepEqual([...app.courseOrder(['mine','stbase1'],{},'stats')],['stbase1','mine']);
 });

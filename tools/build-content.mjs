@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 单一内容源 content/*.json → 浏览器离线数据脚本。--check 只核对，不写文件。
+import {simulate} from './stats-route.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,10 @@ for (const [kind, ids] of [['subjects', manifest.subjects], ['banks', manifest.b
     const js = kind === 'subjects'
       ? `window.SUBJECTS=window.SUBJECTS||{};\n(function(){\nconst F=(id,cat,title,front,back)=>({id,cat,title,front,back});\nconst subject=JSON.parse(${literal});\nsubject.DATA=subject.DATA.map(c=>Object.assign(F(c.id,c.cat,c.title,c.front,c.back),c));\nwindow.SUBJECTS[${JSON.stringify(id)}]=subject;\n})();\n`
       : `window.BANK=window.BANK||{};\nwindow.BANK[${JSON.stringify(id)}]=JSON.parse(${literal});\n`;
-    files.set('data/' + (kind === 'banks' ? 'bank_' : '') + id + '.js', '/* 由 content/ 生成，请勿手改。 */\n' + js);
+    // 仅在统计学数据加载时提供通用路线，不把试算星级或题库装入运行时。
+    const route = kind === 'subjects' && id === 'stats'
+      ? 'window.ATHENA_STATS_ROUTE=' + JSON.stringify(simulate().rows.map(row=>row.id)) + ';\n' : '';
+    files.set('data/' + (kind === 'banks' ? 'bank_' : '') + id + '.js', '/* 由 content/ 生成，请勿手改。 */\n' + js + route);
   }
 }
 const principles = read('principles.json');

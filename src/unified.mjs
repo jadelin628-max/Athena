@@ -62,7 +62,28 @@
     math3: ['lim23','lim23-q2','lim18','lim19','ext03','lim16','lim20','lim20-q2','lim21','lim21-q2','lim01','lim02','lim05','ext01','dr04'],
     kr: ['ys02','ys04','ys05','ys06','ys07','ys11','krrole','ys15','ys16','ys17','ys12','ys13','ys14','ys18','ys19','ys20']
   };
+  function statsRoute(sid) {
+    if (sid !== 'stats' || typeof window === 'undefined') return null;
+    const route = window.ATHENA_STATS_ROUTE;
+    return Array.isArray(route) && route.length ? route : null;
+  }
   function courseOrder(ranked, rel, sid, resume = [], focus = []) {
+    const route = statsRoute(sid);
+    if (route) {
+      // 只排列本批剩余卡。优先续学、显式重点及其前置，跳过已学/隐藏卡。
+      // 课程顺序已在构建时验证，用户自建卡及新增前置按当前关系补入。
+      const remaining = new Set(ranked), result = [];
+      function take(id) {
+        if (!remaining.delete(id)) return;
+        for (const p of prereqOf(id,rel)) take(p);
+        result.push(id);
+      }
+      for (const id of resume) take(id);
+      for (const id of focus) take(id);
+      for (const id of route) take(id);
+      for (const id of ranked) take(id);
+      return result;
+    }
     if (!courseStarts[sid]) return ranked;
     const remaining = new Set(ranked), result = [];
     for (const target of [...resume,...focus,...courseStarts[sid]]) {

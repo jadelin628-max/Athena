@@ -36,7 +36,7 @@ export function signals(incoming, split, before = Infinity) {
 
 // 未做教材映射的科目只试算结构代理。三层后继、直接后继、非重复应用、卡型，
 // 均不取现网题频、题库章节权重或现网排名。无题库科目冻结原有排序。
-function foundation(sid, input, current) {
+export function foundation(sid, input, current) {
   const {ids,raw,incoming} = input;
   const nodes = new Map([...ids].map(id=>[id,{id,parents:new Set(),children:new Set(),uses:new Set()}]));
   for (const x of nodes.values()) for (const e of raw.REL?.[x.id] || []) {

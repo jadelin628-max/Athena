@@ -73,7 +73,7 @@ test('examOutlook：无考试日期返回 null；有日期时比例在 0-100 之
   globalThis.countdownDays = () => 100; // 还原
 });
 
-import { forecastCalendar, forecastPace, forecastCourse, forecastMinutes } from '../src/forecast.mjs';
+import { forecastCalendar, forecastPace, forecastCourse, forecastMinutes, projectCourse } from '../src/forecast.mjs';
 import { fsrsShortTermStability, fsrsInitDifficulty } from '../src/fsrs-core.mjs';
 import { validPlanBook } from '../src/backup.mjs';
 Object.assign(globalThis,{fsrsShortTermStability,fsrsInitDifficulty,
@@ -139,4 +139,76 @@ test('备份接受旧计划，拒绝空日历、越界掩码与负数预留',()=
   const valid=extra=>validPlanBook({selected:'p',items:[{...p,...extra}]},['stats']);
   assert.ok(valid({}) && valid({studyMask:127,reserve:2}));
   for (const extra of [{studyMask:0},{studyMask:128},{reserve:-1},{reserve:0.5}]) assert.equal(valid(extra),false);
+});
+
+const atNoon=day=>+new Date(day+'T12:00:00');
+function timedLog() {
+  const log={revlogs:[],studyTime:{}};
+  for (let i=1;i<=3;i++) {
+    const day=calendar({}).date(-i);
+    log.studyTime[day]=4*60000;
+    for (const cid of ['a','b','c','d']) log.revlogs.push({k:'k',cid,r:3,t:atNoon(day)});
+  }
+  return log;
+}
+const dueCard={state:'review',lastR:atNoon('2025-12-25'),due:atNoon('2026-01-04'),stab:5,diff:5};
+function ready({cards={},ids=['a','b','c'],log=timedLog(),prefs={},plan={},weight=()=>1}={}) {
+  const row={size:ids.length,learned:ids.filter(id=>cards[id] && cards[id].state!=='new').length,
+    fresh:0,cap:3,newGoal:3,minutes:3,min:0,...prefs};
+  return projectCourse(calendar({date:monday,...plan}),row,{cards,log},ids,new Set(),.9,atNoon(monday),weight);
+}
+
+test('目标日准备度含未来新学，未学卡按剩余平均权重，仅推演当天可用配额',()=>{
+  const cards={a:{...dueCard,due:atNoon('2026-02-01')}};
+  const weight=id=>({a:3,b:1,c:2})[id];
+  const partial=ready({cards,weight,prefs:{fresh:2}});
+  const full=ready({cards,weight});
+  assert.equal(partial.planned.fresh,1);
+  assert.equal(full.planned.fresh,2);
+  assert.ok(Math.abs((full.high-full.low)/2-(partial.high-partial.low))<1e-8);
+  assert.equal(partial.low,full.low);
+  assert.equal(full.budgeted,full.high);
+  assert.ok(full.high<100);
+  assert.equal(ready({plan:{reserve:1}}).high,0);
+  assert.equal(ready({plan:{studyMask:1}}).high,0);
+  assert.equal(ready({prefs:{cap:0}}).high,0);
+});
+
+test('预算优先到期、顺延积压、按真实延迟计算并保留原历史',()=>{
+  const cards={a:dueCard,b:{...dueCard,notes:'保留'},c:{state:'new'}};
+  const copy=structuredClone(cards);
+  const r=ready({cards,prefs:{minutes:1}});
+  assert.equal(r.budget.reviews,1);
+  assert.equal(r.budget.pending,1);
+  assert.equal(r.budget.fresh,0);
+  assert.ok(r.low<r.budgeted && r.budgeted<r.high);
+  const later=ready({cards,prefs:{minutes:1},plan:{date:'2026-01-06'}});
+  assert.equal(later.budget.pending,0);
+  assert.equal(later.budget.reviews,2);
+  assert.equal(later.budget.delayedDays,1);
+  const exhausted=ready({cards,prefs:{todayMinutes:0}});
+  assert.equal(exhausted.budgeted,exhausted.low);
+  assert.deepEqual(cards,copy);
+});
+
+test('负载表与配额情景一致，未来新学会带来复习，预留期照常复习',()=>{
+  const cal=calendar({date:'2026-01-18',reserve:13});
+  const days=Array.from({length:14},(_,i)=>({study:i===0,due:0,again:0,added:0,fresh:0,minutes:0}));
+  const ids=['a','b','c'], cards={a:dueCard};
+  const prefs={minutes:1};
+  const r=ready({cards,prefs,plan:{date:cal.date(13),reserve:13}});
+  forecastCourse(days,cal,{size:3,learned:1,fresh:0,cap:3,newGoal:3},{cards},ids,new Set(),.9);
+  assert.equal(r.planned.fresh,2);
+  assert.equal(r.budget.fresh,0);
+  assert.ok(days.some(d=>d.added));
+  assert.equal(r.planned.reviews,days.reduce((a,d)=>a+d.due+d.again+d.added,0));
+});
+
+test('旧记录缺计时不虚构预算，缺评分只计已知部分，无截止日或远期不伪造区间',()=>{
+  assert.equal(ready({log:{}}).budgeted,null);
+  const old=ready({cards:{a:{...dueCard,lastR:0,hist:[{t:dueCard.lastR}]},b:{state:'review'}}});
+  assert.equal(old.unknown,1);
+  assert.ok(old.low>0 && old.high<67);
+  for (const date of ['','2026-01-04','9999-12-31']) assert.equal(ready({plan:{date}}).high,null);
+  assert.equal(ready({ids:[]}).high,null);
 });

@@ -13205,11 +13205,16 @@ function bankDetailNode(q) {
       ov.appendChild(kpi('研读待回忆', DATA.filter(f=>card(f.id)?.state==='new' && read[f.id]).length+' 张'));
       ov.appendChild(kpi('今日已复习', planDay(DB.log,todayStr()).review + ' 张'));
       ov.appendChild(kpi('待复习', s.due + ' 张'));
-      const date=runningPlan()?.date ?? prefGet('examDate');
-      const info=subjectIndicators(DATA.map(f=>f.id),DB.cards,currentSubjectId,Date.now(),date,desiredRetention());
+      const plan=runningPlan(), date=plan?.date ?? prefGet('examDate');
+      const info=plan ? planRows(plan,homeSubjectRows(),currentSubjectId)[0]
+        : subjectIndicators(DATA.map(f=>f.id),DB.cards,currentSubjectId,Date.now(),date,desiredRetention());
       ov.append(kpi('学习进度',recallText(info.progress)),kpi('平均掌握度',recallText(info.memory)),
         kpi('稳定度中位数',info.median==null?'—':info.median.toFixed(1)+' 天'),
         kpi('目标准备度',readinessText(info,date)));
+      if (date && date>=todayStr()) {
+        const detail=plan ? readinessSummary([info]) : '单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。';
+        if (detail) box.append(el('p','muted plan-readiness',detail));
+      }
       const bands=[0,1,7,30,90,Infinity], names=['不足 1 天','1–7 天','7–30 天','30–90 天','90 天以上'];
       if (info.stability.length) {
         const dist=el('details','stat-card');
@@ -14182,6 +14187,7 @@ function bankDetailNode(q) {
 
   function readinessText(row,date) {
     if (!date) return '未设日期';
+    if (row.distant) return '目标日过远';
     if (date<todayStr()) return '已结束';
     if (row.low==null || row.high==null) return '—';
     return recallText(row.low)+'～'+recallText(row.high);
@@ -14273,18 +14279,29 @@ function bankDetailNode(q) {
   function planBudget(p,amount=p.minutes) {
     return {minutes:amount,courses:Object.fromEntries(p.subjects.map(s=>[s.sid,s]))};
   }
-  function planRows(p,homeRows) {
+  function planRows(p,homeRows,only=null) {
     const ids=p.subjects.map(s=>s.sid), now=Date.now(), g=loadGlobalPrefs(), day=todayStr();
     const split=amount=>dailyTargets(ids,planBudget(p,amount),day);
     const times=split(p.minutes), news=split(p.fresh), reviews=split(p.review||0);
-    return p.subjects.map(({sid,weight})=>{
+    const spent=new Map(homeRows.map(r=>[r.sid,r.min]));
+    const remaining=Math.max(0,p.minutes-ids.reduce((n,id)=>n+spent.get(id),0));
+    const unused=id=>Math.max(0,times[id]-spent.get(id));
+    const available=ids.reduce((n,id)=>n+unused(id),0);
+    const cal=forecastCalendar(p,day);
+    return p.subjects.filter(x=>!only || x.sid===only).map(({sid,weight})=>{
       const db=planSubjectDB(sid), active=subjectActiveCardIds(sid,db)||{};
       const row=homeRows.find(r=>r.sid===sid);
-      const metrics=subjectIndicators(Object.keys(active),db.cards||{},sid,now,p.date,planPref(db,'fdr',g));
+      const keys=Object.keys(active), fdr=planPref(db,'fdr',g);
+      const retention=Number.isFinite(fdr) && fdr>=.8 && fdr<=.98 ? fdr : .9;
+      const metrics=subjectIndicators(keys,db.cards||{},sid,now);
       const done=planDay(db.log,day);
-      return {...metrics,...done,sid,weight,minutes:times[sid],min:row.min,due:row.due,
+      const course={...metrics,...done,sid,weight,retention,minutes:times[sid],min:row.min,due:row.due,
+        todayMinutes:available ? unused(sid)*remaining/available : 0,
         newGoal:news[sid],reviewGoal:p.review==null ? null : reviews[sid],
         cap:dailyNewLimit(planPref(db,'dailyNew',g))};
+      const repairs=new Set(db.cards ? repairRead(sid,db).map(x=>x.id) : []);
+      const outlook=projectCourse(cal,course,db,keys,repairs,retention,now,id=>masteryWeight(id,sid));
+      return {...course,...outlook};
     });
   }
 
@@ -14337,7 +14354,7 @@ function bankDetailNode(q) {
     const subjects=planRows(active,rows);
     const sum=k=>subjects.reduce((a,r)=>a+r[k],0);
     const mean=k=>planAverage(subjects,k);
-    const range=readinessText({low:mean('low'),high:mean('high')},active.date);
+    const range=readinessText({low:mean('low'),high:mean('high'),distant:subjects[0]?.distant},active.date);
     const stats=el('div','plan-summary');
     const count=subjects.filter(r=>r.memory!=null).length;
     const metric=(name,value)=>{
@@ -14348,7 +14365,10 @@ function bankDetailNode(q) {
     metric('学习进度',recallText(mean('progress')));
     metric('掌握度 · '+count+'/'+subjects.length+' 科',recallText(mean('memory')));
     metric('目标准备度',range);
-    box.append(stats,el('strong','','今日计划'));
+    box.append(stats);
+    const detail=readinessSummary(subjects);
+    if (detail) box.append(el('p','muted plan-readiness',detail));
+    box.append(el('strong','','今日计划'));
     const goal=(label,done,target,unit)=>{
       const line=el('div','plan-goal');
       const bar=el('progress');
@@ -14577,57 +14597,122 @@ function forecastMinutes(log,cal) {
   return (rates[(rates.length-1)>>1]+rates[rates.length>>1])/2;
 }
 
-// 只在局部变量上推演 Good。首个排期与推演出的后续复习分列，同日短步合并。
-function forecastCourse(days,cal,row,db,ids,repairs,retention) {
+// 负载表和准备度共用同一个按日推演。只复制评分所需数值；新卡按首评日成批计量。
+// 每天按当地中午估算，今天不早于当前时刻，目标取当天结束。
+function projectCourse(cal,row,db,ids,repairs,retention,now,weight,days=null) {
   const pace=forecastPace(cal,row,db.log?.counts?.[cal.today]?.n||0);
+  const last=days ? days.length-1 : cal.target;
+  if (last==null || last<0 || last>1095) return {low:null,high:null,budgeted:null,distant:last>1095};
   const rate=forecastMinutes(db.log,cal);
-  const visits=days.map(()=>0);
-  let overdue=0, unknown=0, left=pace.remaining;
-  function repeat(i,n,s,d,key) {
-    while (i<days.length) {
-      const interval=fsrsInterval(s,retention);
-      i+=interval;
-      if (i>=days.length) break;
-      days[i][key]+=n;
-      visits[i]+=n;
-      d=fsrsDifficulty(d,3);
-      s=fsrsSuccessStability(d,s,fsrsRetention(interval,s),3);
-    }
-  }
+  const end=+new Date(cal.date(last)+'T23:59:59.999');
+  const times=Array.from({length:last+1},(_,i)=>Math.max(now,+new Date(cal.date(i)+'T12:00:00')));
+  const initial=[];
+  let total=0, unseen=0, natural=0, fixed=0, overdue=0, unknown=0;
+  const recall=(s,t)=>fsrsRetention(Math.max(0,end-t)/DAY,s);
   for (const id of ids) {
-    const c=db.cards?.[id];
-    if (!c || c.state==='new') continue;
+    const c=db.cards?.[id], w=weight(id);
+    total+=w;
+    if (!c || c.state==='new') { unseen+=w; continue; }
+    const t=c.lastR || (Array.isArray(c.hist) ? c.hist.at(-1)?.t : null);
+    const known=Number.isFinite(t) && t>0 && t<=now && Number.isFinite(c.stab) && c.stab>0;
+    const held=known ? w*recall(c.stab,t) : 0;
+    natural+=held;
     const early=c.state==='review' && repairs.has(id);
-    const knownDue=Number.isFinite(c.due) && c.due>0 && c.due<=8640000000000000;
-    if (!knownDue && !early) { unknown++; continue; }
-    const due=knownDue ? cal.offset(fmtDate(new Date(c.due))) : 0;
-    const i=early ? 0 : Math.max(0,due);
-    if (i>=days.length) continue;
-    if (due<0) overdue++;
-    days[i].due++;
-    visits[i]++;
-    let s=c.stab, d=c.diff;
-    if (!(s>0) || !Number.isFinite(s) || !Number.isFinite(d)) { unknown++; continue; }
-    if (c.state==='review' && c.lastR>0) {
-      const elapsed=Math.max(0,i-cal.offset(fmtDate(new Date(c.lastR))));
-      d=fsrsDifficulty(d,3);
-      s=fsrsSuccessStability(d,s,fsrsRetention(elapsed,s),3);
-    } else if (c.state==='learning' || c.state==='relearning') {
-      s=fsrsShortTermStability(s,3);
-      if (c.state==='learning' && !c.step) s=fsrsShortTermStability(s,3);
-    } else { unknown++; continue; }
-    repeat(i,1,s,d,'again');
+    const due=early ? Math.min(now,c.due||now) : c.due;
+    const valid=Number.isFinite(due) && due>0 && due<=8640000000000000;
+    if (!valid || due>end) {
+      fixed+=held;
+      if (!known || !valid) unknown++;
+      continue;
+    }
+    const i=cal.offset(fmtDate(new Date(due)));
+    if (i<0) overdue++;
+    const step=c.state==='learning' ? (c.step ? 1 : 2) : c.state==='relearning' ? 1 : 0;
+    const usable=known && Number.isFinite(c.diff) && (step>0 || c.state==='review');
+    if (!usable) { unknown++; fixed+=held; }
+    initial.push({i:Math.max(0,i),due,n:1,w,s:c.stab,d:c.diff,t,step,usable,key:'due'});
   }
-  for (const [i,day] of days.entries()) {
-    const fresh=day.study ? Math.min(left,i ? pace.pace : pace.room) : 0;
-    left-=fresh;
-    day.fresh+=fresh;
-    if (fresh) repeat(i,fresh,fsrsShortTermStability(fsrsInitStability(3),3),fsrsInitDifficulty(3),'added');
-    const load=fresh+visits[i];
-    if (load && rate==null) day.missing=true;
-    else day.minutes+=load*rate;
+  initial.sort((a,b)=>a.due-b.due);
+  const percent=value=>total ? Math.min(100,100*value/total) : null;
+  function run(limited) {
+    const queue=Array.from({length:last+1},()=>[]);
+    for (const event of initial) queue[event.i].push({...event});
+    let value=fixed, left=pace.remaining, reviews=0, delayedDays=0, pending=0;
+    const waiting=[];
+    let head=0;
+    function schedule(e,i) {
+      const next=i+fsrsInterval(e.s,retention);
+      if (next>last) value+=e.n*e.w*recall(e.s,e.t);
+      else queue[next].push(e);
+    }
+    for (let i=0;i<=last;i++) {
+      const day=days?.[i];
+      const minutes=i ? row.minutes : (row.todayMinutes??Math.max(0,row.minutes-row.min));
+      let slots=limited ? Math.floor(minutes/rate) : Infinity;
+      for (const e of queue[i]) { waiting.push(e); pending+=e.n; }
+      queue[i]=null;
+      const before=reviews;
+      while (slots>0 && head<waiting.length) {
+        const e=waiting[head], n=Math.min(e.n,slots);
+        slots-=n;
+        pending-=n;
+        reviews+=n;
+        if (day) day[e.key]+=n;
+        e.n-=n;
+        if (!e.n) waiting[head++]=null;
+        if (!e.usable) continue;
+        const t=Math.max(times[i],e.due);
+        let {s,d}=e;
+        if (e.step) {
+          for (let j=0;j<e.step;j++) s=fsrsShortTermStability(s,3);
+        } else {
+          d=fsrsDifficulty(d,3);
+          s=fsrsSuccessStability(d,s,fsrsRetention(Math.max(0,t-e.t)/DAY,s),3);
+        }
+        schedule({n,w:e.w,s,d,t,due:0,usable:true,key:e.key==='added'?'added':'again'},i);
+      }
+      if (pending) delayedDays++;
+      const study=day ? day.study : cal.active(i) && i<=cal.end;
+      const fresh=study ? Math.min(left,slots,i ? pace.pace : pace.room) : 0;
+      if (fresh) {
+        left-=fresh;
+        schedule({n:fresh,w:unseen/pace.remaining,s:fsrsShortTermStability(fsrsInitStability(3),3),
+          d:fsrsInitDifficulty(3),t:times[i],due:0,usable:true,key:'added'},i);
+      }
+      if (day) {
+        day.fresh+=fresh;
+        const load=fresh+reviews-before;
+        if (load && rate==null) day.missing=true;
+        else day.minutes+=load*rate;
+      }
+    }
+    // 未赶上的卡保留最后一次实际或模拟评分后的自然衰减，不凭空补评。
+    for (;head<waiting.length;head++) {
+      const e=waiting[head];
+      if (e.usable) value+=e.n*e.w*recall(e.s,e.t);
+    }
+    return {score:percent(value),fresh:pace.remaining-left,reviews,pending,delayedDays};
   }
-  return {...pace,overdue,unknown,rate};
+  const planned=run(false);
+  const budget=days ? null : rate!=null ? run(true) : !planned.reviews && !planned.fresh ? planned : null;
+  return {...pace,rate,unknown,overdue,low:percent(natural),high:planned.score,budgeted:budget?.score??null,planned,budget};
+}
+
+function forecastCourse(days,cal,row,db,ids,repairs,retention) {
+  const now=Date.now();
+  const at=fmtDate(new Date(now))===cal.today ? now : +new Date(cal.today+'T12:00:00');
+  return projectCourse(cal,row,db,ids,repairs,retention,at,()=>1,days);
+}
+
+function readinessSummary(rows) {
+  if (rows.some(r=>r.distant)) return '目标日超过 1095 天，暂不推演准备度。';
+  const active=rows.filter(r=>r.size>0);
+  if (!active.length || active.some(r=>!r.planned)) return '';
+  const enough=active.every(r=>r.budgeted!=null);
+  const budget=enough ? recallText(planAverage(active,'budgeted')) : '计时样本不足';
+  const missing=active.reduce((sum,r)=>sum+r.unknown,0);
+  return '自然保持 '+recallText(planAverage(active,'low'))+' · 按配额 '+recallText(planAverage(active,'high'))+
+    ' · 按时间预算 '+budget+(missing?' · '+missing+' 张数据不全，仅计可估部分':'');
 }
 
 function planForecast(plan,rows) {
@@ -14638,7 +14723,7 @@ function planForecast(plan,rows) {
   horizon.value='14';
   panel.append(el('summary','','计划可行性与未来负载'),horizon,body);
   function draw() {
-    const cal=forecastCalendar(plan,todayStr()), g=loadGlobalPrefs();
+    const cal=forecastCalendar(plan,todayStr());
     const days=Array.from({length:Number(horizon.value)},(_,i)=>({
       study:cal.active(i) && (cal.end==null || i<=cal.end),
       fresh:0,due:0,again:0,added:0,minutes:0,missing:false
@@ -14646,7 +14731,7 @@ function planForecast(plan,rows) {
     const courses=rows.map(row=>{
       const db=planSubjectDB(row.sid), ids=Object.keys(subjectActiveCardIds(row.sid,db)||{});
       const repairs=new Set(db.cards ? repairRead(row.sid,db).map(r=>r.id) : []);
-      return {...row,...forecastCourse(days,cal,row,db,ids,repairs,planPref(db,'fdr',g))};
+      return {...row,...forecastCourse(days,cal,row,db,ids,repairs,row.retention)};
     });
     const sum=k=>courses.reduce((s,r)=>s+r[k],0);
     const remaining=sum('remaining'), gap=sum('gap');
@@ -14658,6 +14743,20 @@ function planForecast(plan,rows) {
     body.replaceChildren(el('strong','',status+' · 剩余 '+remaining+' 张'));
     const note=text=>body.append(el('p','muted',text));
     if (cal.target!=null && cal.target>=0) note('目标日 '+plan.date+' · 预留 '+(plan.reserve??0)+' 天 · 可新学 '+slots+' 天（含符合条件的今天）');
+    if (rows.some(r=>r.planned && r.size)) {
+      const block=el('div','forecast-readiness');
+      block.append(el('strong','','目标日准备度 · '+plan.date));
+      for (const r of rows) {
+        if (!r.planned || !r.size) continue;
+        const a=r.planned, b=r.budget;
+        block.append(el('div','forecast-course',subjectList()[r.sid].short+' · 自然保持 '+recallText(r.low)+
+          ' · 按配额 '+recallText(r.high)+'（新学 '+a.fresh+' 张，复习 '+a.reviews+' 张次）'+
+          (b?' · 按预算 '+recallText(r.budgeted)+'（新学 '+b.fresh+' 张，复习 '+b.reviews+
+          ' 张次，目标日仍待复习 '+b.pending+' 张）':' · 计时样本不足，暂不估算预算情景')));
+      }
+      body.append(block);
+      note('预算情景先复习再新学，未完成的复习顺延。下表按到期均完成估算，切换天数不改变目标日预测。');
+    }
     if (remaining) note(finish==null ? '有科目每日可学量为零，暂无法估计完成日。' :
       '按当前配额持续新学，预计 '+cal.date(finish)+' 学完。');
     for (const r of courses) {

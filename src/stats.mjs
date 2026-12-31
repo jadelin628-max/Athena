@@ -364,11 +364,16 @@
       ov.appendChild(kpi('研读待回忆', DATA.filter(f=>card(f.id)?.state==='new' && read[f.id]).length+' 张'));
       ov.appendChild(kpi('今日已复习', planDay(DB.log,todayStr()).review + ' 张'));
       ov.appendChild(kpi('待复习', s.due + ' 张'));
-      const date=runningPlan()?.date ?? prefGet('examDate');
-      const info=subjectIndicators(DATA.map(f=>f.id),DB.cards,currentSubjectId,Date.now(),date,desiredRetention());
+      const plan=runningPlan(), date=plan?.date ?? prefGet('examDate');
+      const info=plan ? planRows(plan,homeSubjectRows(),currentSubjectId)[0]
+        : subjectIndicators(DATA.map(f=>f.id),DB.cards,currentSubjectId,Date.now(),date,desiredRetention());
       ov.append(kpi('学习进度',recallText(info.progress)),kpi('平均掌握度',recallText(info.memory)),
         kpi('稳定度中位数',info.median==null?'—':info.median.toFixed(1)+' 天'),
         kpi('目标准备度',readinessText(info,date)));
+      if (date && date>=todayStr()) {
+        const detail=plan ? readinessSummary([info]) : '单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。';
+        if (detail) box.append(el('p','muted plan-readiness',detail));
+      }
       const bands=[0,1,7,30,90,Infinity], names=['不足 1 天','1–7 天','7–30 天','30–90 天','90 天以上'];
       if (info.stability.length) {
         const dist=el('details','stat-card');

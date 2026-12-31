@@ -208,7 +208,7 @@ test('统计学实际新卡队列跨日、跨阶段，保留续学和用户重�
   assert.deepEqual([...app.courseOrder(['mine','stbase1'],{},'stats')],['stbase1','mine']);
 });
 
-import {fsrsRetention,fsrsInterval,fsrsSuccessStability,fsrsDifficulty} from '../src/fsrs-core.mjs';
+import {fsrsInitStability,fsrsInitDifficulty,fsrsShortTermStability,fsrsRetention,fsrsInterval,fsrsSuccessStability,fsrsDifficulty} from '../src/fsrs-core.mjs';
 import {simulateExamRetention} from '../src/stats.mjs';
 
 function planContext(settings={}) {
@@ -218,6 +218,9 @@ function planContext(settings={}) {
   const db={settings,cards:{},log:{}};
   const state=vm.createContext({
     DB:db, currentSubjectId:'math3', DAY:86400000, fsrsRetention,simulateExamRetention,
+    Date:class extends Date { static now(){return +new Date('2026-05-01T12:00:00');} },
+    fsrsInitStability,fsrsInitDifficulty,fsrsShortTermStability,fsrsInterval,fsrsDifficulty,fsrsSuccessStability,
+    repairRead:()=>[],
     masteryWeight:(id,sid)=>id==='a'?3:1, localStorage:disk(storage),sessionStorage:disk(session),
     subjectList:()=>({math3:{},stats:{}}),loadGlobalPrefs:()=>prefs,
     prefGet:k=>settings[k]??prefs[k],prefDefaults:()=>prefs,todayStr:()=>'2026-05-01',
@@ -228,7 +231,8 @@ function planContext(settings={}) {
     store.slice(store.indexOf('  function dailyNewLimit'),store.indexOf('  function prefDefaults'))+
     store.slice(store.indexOf('  function prefResolveScope'),store.indexOf('  // ===== END TESTABLE pref scope'))+
     learn.slice(learn.indexOf('  function goalTitle'),learn.indexOf('  function countdownDays'))+
-    read('src/unified.mjs')+read('src/plans.mjs'),state);
+    learn.slice(learn.indexOf('  function fmtDate'),learn.indexOf('  function todayStr'))+
+    read('src/unified.mjs')+read('src/plans.mjs')+read('src/forecast.mjs').replace(/^export .*$/m,''),state);
   return state;
 }
 test('计划迁移只写配置，科目上限、权重、大额目标和冲突日期均保留，重复读取不再迁移',()=>{
@@ -315,4 +319,27 @@ test('本机计划编辑只递增实际变化字段，切换不推送，旧表�
   assert.equal(notifications.length,1);
   assert.equal(ctx.planBook().items.length,1);
   assert.equal(pushes,3);
+});
+
+test('跨科预算扣除超时部分，缺一科计时不重分权重，单科视图保持计划配额',()=>{
+  const c=planContext(), p={...c.emptyPlan(),date:'2026-05-01',minutes:10,
+    subjects:[{sid:'math3',weight:1},{sid:'stats',weight:1}]};
+  const rows=[{sid:'math3',min:9,due:0},{sid:'stats',min:0,due:0}];
+  const log={studyTime:{},revlogs:[]};
+  for (const d of ['2026-04-28','2026-04-29','2026-04-30']) {
+    log.studyTime[d]=240000;
+    for (let cid=0;cid<4;cid++) log.revlogs.push({cid,k:'k',r:3,t:+new Date(d+'T12:00:00')});
+  }
+  c.localStorage.setItem('stats_formula_srs_v1',JSON.stringify({cards:{},log}));
+  const all=c.planRows(p,rows);
+  assert.equal(all[0].todayMinutes,0);
+  assert.equal(all[1].todayMinutes,1);
+  assert.equal(all[1].budget.fresh,1);
+  assert.equal(all[1].budgeted,c.planRows(p,rows,'stats')[0].budgeted);
+  assert.match(c.readinessSummary(all),/计时样本不足/);
+  c.DB.log=log;
+  const measured=c.planRows(p,rows);
+  assert.equal(measured[0].budgeted,0);
+  assert.equal(c.planAverage(measured,'budgeted'),measured[1].budgeted/2);
+  assert.doesNotMatch(c.readinessSummary(measured),/不足/);
 });

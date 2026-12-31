@@ -225,6 +225,37 @@ async function main(){
   const [saved,study]=await snapshot(), p=JSON.parse(saved).items[0];
   ok(study===before[1] && p.reserve===2 && p.studyMask===125 && p.versions.reserve===1 && p.versions.studyMask===1,'仅显式保存日历配置，重载后生效，学科库不变');
   ok(await cdp.evalExpr('!window.__experienceErrors.length'),'无运行错误');
+  await cdp.evalExpr(`(()=>{
+    const date=i=>{const d=new Date();d.setDate(d.getDate()+i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+    const book=JSON.parse(localStorage.athena_plans_v1), plan=book.items[0];
+    plan.date=date(14);plan.minutes=2;
+    localStorage.athena_plans_v1=JSON.stringify(book);
+    const db=JSON.parse(localStorage.stats_formula_srs_v1);
+    db.log.studyTime={};
+    for(let i=1;i<=3;i++){
+      db.log.studyTime[date(-i)]=240000;
+      for(let k=0;k<4;k++)db.log.revlogs.push({k:'k',t:+new Date(date(-i)+'T12:00:00'),r:3,cid:'old'+k,st:2});
+    }
+    localStorage.stats_formula_srs_v1=JSON.stringify(db);
+  })()`);
+  await open();
+  await poll("document.querySelector('.plan-readiness')?.textContent.includes('按时间预算')");
+  const original=await snapshot();
+  const summary=await cdp.evalExpr("document.querySelector('.plan-readiness').textContent");
+  ok(summary.includes('自然保持 0%') && !summary.includes('不足') && !summary.includes('按配额 0%'),'未学科目按未来配额和预算预测');
+  await click('.plan-forecast summary');
+  await poll("document.querySelector('.forecast-readiness')?.textContent.includes('张次')");
+  const detail=await cdp.evalExpr("document.querySelector('.forecast-readiness').textContent");
+  await cdp.evalExpr("(()=>{const s=document.querySelector('.plan-forecast select');s.value=7;s.onchange()})()");
+  ok(detail===await cdp.evalExpr("document.querySelector('.forecast-readiness').textContent"),'切换负载期不改变目标日');
+  assert.deepEqual(await snapshot(),original);
+  ok(await cdp.evalExpr("document.documentElement.scrollWidth<=320 && !window.__experienceErrors.length"),'准备度窄屏无溢出，查看不写入');
+  await click('.plan-start');
+  await poll("!!document.querySelector('.plan-bar')");
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await click('[data-shell="stats"]');
+  await poll("!!document.querySelector('.stats-view .plan-readiness')");
+  ok(summary===await cdp.evalExpr("document.querySelector('.stats-view .plan-readiness').textContent"),'执行计划时单科统计与首页使用同一预测');
   console.log('FORECAST COMPLETED '+checks);
   return;
  }

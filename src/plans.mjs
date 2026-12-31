@@ -62,6 +62,7 @@
 
   function readinessText(row,date) {
     if (!date) return '未设日期';
+    if (row.distant) return '目标日过远';
     if (date<todayStr()) return '已结束';
     if (row.low==null || row.high==null) return '—';
     return recallText(row.low)+'～'+recallText(row.high);
@@ -153,18 +154,29 @@
   function planBudget(p,amount=p.minutes) {
     return {minutes:amount,courses:Object.fromEntries(p.subjects.map(s=>[s.sid,s]))};
   }
-  function planRows(p,homeRows) {
+  function planRows(p,homeRows,only=null) {
     const ids=p.subjects.map(s=>s.sid), now=Date.now(), g=loadGlobalPrefs(), day=todayStr();
     const split=amount=>dailyTargets(ids,planBudget(p,amount),day);
     const times=split(p.minutes), news=split(p.fresh), reviews=split(p.review||0);
-    return p.subjects.map(({sid,weight})=>{
+    const spent=new Map(homeRows.map(r=>[r.sid,r.min]));
+    const remaining=Math.max(0,p.minutes-ids.reduce((n,id)=>n+spent.get(id),0));
+    const unused=id=>Math.max(0,times[id]-spent.get(id));
+    const available=ids.reduce((n,id)=>n+unused(id),0);
+    const cal=forecastCalendar(p,day);
+    return p.subjects.filter(x=>!only || x.sid===only).map(({sid,weight})=>{
       const db=planSubjectDB(sid), active=subjectActiveCardIds(sid,db)||{};
       const row=homeRows.find(r=>r.sid===sid);
-      const metrics=subjectIndicators(Object.keys(active),db.cards||{},sid,now,p.date,planPref(db,'fdr',g));
+      const keys=Object.keys(active), fdr=planPref(db,'fdr',g);
+      const retention=Number.isFinite(fdr) && fdr>=.8 && fdr<=.98 ? fdr : .9;
+      const metrics=subjectIndicators(keys,db.cards||{},sid,now);
       const done=planDay(db.log,day);
-      return {...metrics,...done,sid,weight,minutes:times[sid],min:row.min,due:row.due,
+      const course={...metrics,...done,sid,weight,retention,minutes:times[sid],min:row.min,due:row.due,
+        todayMinutes:available ? unused(sid)*remaining/available : 0,
         newGoal:news[sid],reviewGoal:p.review==null ? null : reviews[sid],
         cap:dailyNewLimit(planPref(db,'dailyNew',g))};
+      const repairs=new Set(db.cards ? repairRead(sid,db).map(x=>x.id) : []);
+      const outlook=projectCourse(cal,course,db,keys,repairs,retention,now,id=>masteryWeight(id,sid));
+      return {...course,...outlook};
     });
   }
 
@@ -217,7 +229,7 @@
     const subjects=planRows(active,rows);
     const sum=k=>subjects.reduce((a,r)=>a+r[k],0);
     const mean=k=>planAverage(subjects,k);
-    const range=readinessText({low:mean('low'),high:mean('high')},active.date);
+    const range=readinessText({low:mean('low'),high:mean('high'),distant:subjects[0]?.distant},active.date);
     const stats=el('div','plan-summary');
     const count=subjects.filter(r=>r.memory!=null).length;
     const metric=(name,value)=>{
@@ -228,7 +240,10 @@
     metric('学习进度',recallText(mean('progress')));
     metric('掌握度 · '+count+'/'+subjects.length+' 科',recallText(mean('memory')));
     metric('目标准备度',range);
-    box.append(stats,el('strong','','今日计划'));
+    box.append(stats);
+    const detail=readinessSummary(subjects);
+    if (detail) box.append(el('p','muted plan-readiness',detail));
+    box.append(el('strong','','今日计划'));
     const goal=(label,done,target,unit)=>{
       const line=el('div','plan-goal');
       const bar=el('progress');

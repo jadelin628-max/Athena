@@ -43,12 +43,12 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   const byId = Object.fromEntries(rows.map(x => [x.id,x]));
   assert.equal(Object.keys(byId).length,391);
   assert.deepEqual(summary.task, {高:107, 中:79, 低:68, 未知:137});
-  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,148,60,45],direct:105,withPrerequisites:113});
-  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,138,90,45],direct:135,withPrerequisites:144});
-  assert.deepEqual(summary.transfer, {高:4, 中:47, 低:0, 未知:340});
-  assert.equal(rows.filter(x=>x.application.onlyMethods).length,27);
-  assert.equal(rows.reduce((n,x)=>n+x.application.count,0),123);
-  assert.equal(rows.reduce((n,x)=>n+x.application.overlap.length,0),80);
+  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,138,70,45],direct:115,withPrerequisites:123});
+  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,133,95,45],direct:140,withPrerequisites:147});
+  assert.deepEqual(summary.transfer, {高:12, 中:65, 低:0, 未知:314});
+  assert.equal(rows.filter(x=>x.application.onlyMethods).length,14);
+  assert.equal(rows.reduce((n,x)=>n+x.application.count,0),174);
+  assert.equal(rows.reduce((n,x)=>n+x.application.overlap.length,0),113);
   for (const {application:e} of rows) {
     const sources = [...e.methods, ...e.scenarios.flatMap(g=>g.sources)];
     assert.equal(sources.length,e.count);
@@ -57,8 +57,13 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   assert.equal(byId.pb06.transfer,'高');
   assert.equal(byId.mv04.application.shared,true);
   assert.equal(byId.mv04.transfer,'高');
-  assert.equal(byId.test06.transfer,'未知');
-  assert.equal(byId.test07.transfer,'未知');
+  assert.equal(byId.test06.transfer,'中');
+  assert.equal(byId.test07.transfer,'中');
+  assert.deepEqual(byId.test07.application.scenarios.flatMap(g=>g.sources),['jj03']);
+  assert.equal(byId.rv15.transfer,'未知');
+  assert.equal(byId.rv15.application.onlyMethods,true);
+  assert.equal(byId.pb04.application.shared,true);
+  assert.equal(byId.pb04.transfer,'高');
   assert.deepEqual(summary.foundation, {高:72, 中:120, 低:199});
   assert.equal(byId.pb05.examPath,'直接');
   assert.deepEqual(byId.pb05.support.cores, ['pb06','pb07']);

@@ -495,6 +495,18 @@ test('统计学的分布、收敛、估计与检验保留正确依赖方向',()=
   assert.ok(has('statsb5x02','pb07') && has('statsb5x02','pb07','应用'));
 });
 
+test('统计学应用由使用方单向登记，说明用法并与前置独立',()=>{
+  const {REL:r}=loadSubject('stats').sub;
+  for(const [source,target] of [['jj03','test07'],['rv17','pb02'],['nc23','est02'],['sy07','est08'],['reg10','reg08']]){
+    const edges=r[source].filter(e=>e.to===target && e.tag==='应用');
+    assert.equal(edges.length,1);
+    assert.ok(edges[0].note?.trim());
+    assert.ok(!r[target].some(e=>e.to===source && e.tag==='应用'));
+  }
+  assert.ok(!r.nc23.some(e=>e.to==='est02' && e.tag==='前置'));
+  assert.ok(r.rv17.some(e=>e.to==='pb02' && e.tag==='前置'));
+});
+
 test('统计学辨析成对且有具体区别，章节相邻不足以产生配对',()=>{
   const r=loadSubject('stats').sub.REL;
   for(const [id,edges] of Object.entries(r)){

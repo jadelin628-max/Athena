@@ -63,7 +63,10 @@ export function mapCard(card) {
   if (/^二维函数期望/.test(title)) topic = '3.4';
   if (/^事件域/.test(title)) topic = '1.1';
   const words = vocabulary(topic);
-  const name = canonical(title);
+  // 教材 §8.1 列作 F 检验。仅在给出平方和比及决策解释时匹配，不能把 F 分布混入。
+  const raw = canonical(title);
+  const name = topic === '8.1' && raw === 'F统计量' && /SSA/.test(card.back)
+    && /SSE/.test(card.back) && /拒绝/.test(card.back) ? 'F检验' : raw;
   const parts = name.split('与');
   const exact = words.has(name) || (parts.length > 1 && parts.every(p => words.has(p)));
   const goal = outcome(card, topic, exact);

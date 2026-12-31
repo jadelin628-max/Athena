@@ -6,11 +6,33 @@ import {joint} from './stats-joint.mjs';
 
 const {ORDER, CATS, REL} = JSON.parse(readFileSync(new URL('../content/subjects/stats.json', import.meta.url)));
 
+// 教材节号沿用 mapCard 的主主题。顺序只约束同样可学的候选，不制造前置。
+// 同一主题可在不同章承担不同作用。未配置的主题排在该章末尾。
+export const topicOrder = {
+  describe: ['5.1','描述·位置','描述·离散','2.7','5.2','8.1'],
+  prob_basic: ['1.1','1.2','1.3','1.4','1.5','专题三','专题六','+随机过程'],
+  dist: ['2.1','2.4','2.5','2.6','2.7','+随机过程'],
+  multidim: ['3.1','3.2','3.3','3.4','3.5','专题十','+随机过程'],
+  numchar: ['2.2','2.3','2.7','3.4','3.5','4.2','专题四','+模拟估计'],
+  limit: ['4.1','2.3','4.3','4.4'],
+  sampling: ['5.1','5.2','5.3','2.7','5.4'],
+  estimation: ['5.4','6.1','6.2','6.3','5.5','6.4','专题九','6.5','6.6','7.2'],
+  testing: ['7.1','7.2','7.3','7.4','7.5','7.6','专题十二'],
+  regress: ['8.1','8.2','8.3','8.4','8.5','计量·多元回归','专题十四','计量·误差',
+    '计量·内生性','计量·离散选择','计量·时间序列','计量·面板']
+};
+
+function position(cat, topic) {
+  const rank = topicOrder[cat]?.indexOf(topic) ?? -1;
+  return rank < 0 ? Number.MAX_SAFE_INTEGER : rank;
+}
+
 export function simulate(mode = 'base') {
   if (!['base','exam'].includes(mode)) throw new Error('未知试算模式');
   const {index} = statsGraph();
   const cards = joint().rows.map((x, order) => ({
-    id:x.id, title:x.title, topic:x.topic, cat:index.get(x.id).cat, order,
+    id:x.id, title:x.title, topic:x.topic, cat:index.get(x.id).cat, order, role:x.role,
+    rank:position(index.get(x.id).cat,x.topic),
     stars:x[mode], main:x[mode+'Path'] !== '未选', parents:[...index.get(x.id).parents]
   }));
   const by = new Map(cards.map(x => [x.id, x]));
@@ -28,9 +50,10 @@ export function simulate(mode = 'base') {
     if (related(x,last,'辨析') || related(last,x,'辨析')) return '辨析';
     if (related(x,last,'应用')) return '应用';
     if (x.parents.includes(last.id)) return '直接后继';
-    return x.topic === last.topic ? '同主题' : '';
+    return '';
   }
-  const priority = ['辨析','应用','直接后继','同主题'];
+  const priority = ['辨析','应用','直接后继'];
+  const block = [];
   let count = 0;
   function emit(x, phase, chapter, kind, target, why) {
     if (!ready(x) || !pending(x)) throw new Error('前置或重复异常 ' + x.title);
@@ -45,15 +68,29 @@ export function simulate(mode = 'base') {
 
   // 每四次主干首评只在当下尝试一次。借课时先回到目标，绝不为穿插补前置。
   function insert(x, chapter, row) {
+    block.push(x);
     if (++count % 4) return;
+    const recent = block.splice(0).reverse().filter(y => y.cat === chapter && y.topic === x.topic);
     if (x.cat !== chapter) { row.slot = '跨章待返回'; return; }
-    const candidates = cards.filter(y => !y.main && y.cat === chapter && pending(y) && ready(y) && reason(y,x));
-    candidates.sort((a,b) => priority.indexOf(reason(a,x)) - priority.indexOf(reason(b,x))
-      || b.stars-a.stars || a.order-b.order);
-    const extra = candidates[0];
+    const first = !rows.slice(0,-1).some(r => r.actual === row.actual && r.topic === x.topic);
+    const candidates = [];
+    // 同一节可能包含多种分布或模型。同题材不足以穿插，须能指出刚学过的关联。
+    for (const y of cards) {
+      if (y.main || y.cat !== chapter || y.topic !== x.topic || !pending(y) || !ready(y)) continue;
+      for (const [distance,anchor] of recent.entries()) {
+        const why = reason(y,anchor);
+        if (!why || (y.role === '辅助' && why !== '辨析')) continue;
+        // 主题第一张允许直接解释、辨析，暂缓还要综合其他前置的题型。
+        if (first && why !== '辨析' && y.parents.some(p => p !== x.id)) continue;
+        candidates.push({extra:y, anchor, why, distance});
+      }
+    }
+    candidates.sort((a,b) => priority.indexOf(a.why) - priority.indexOf(b.why)
+      || a.distance-b.distance || b.extra.stars-a.extra.stars || a.extra.order-b.extra.order);
+    const {extra,anchor,why} = candidates[0] ?? {};
     if (!extra) { row.slot = '无合适拓展'; return; }
     row.slot = '穿插';
-    emit(extra,1,chapter,'穿插',x.title,reason(extra,x));
+    emit(extra,1,chapter,'穿插',anchor.title,why);
   }
 
   function visit(x, phase, chapter, target, why) {
@@ -72,17 +109,18 @@ export function simulate(mode = 'base') {
     const pool = cards.filter(x => x.cat === chapter && x.main === (phase === 1));
     let last;
     while (pool.some(pending)) {
-      // 优先可学、延续同主题和直接后继，再看核心路径、可打开的主干和星级。
+      // 优先可学、续完当前主题，再按课程顺序选新主题，再看核心路径、可打开的主干和星级。
       // 当前章没有就绪项时，选择一个目标，只补它缺少的前置。
       const candidates = pool.filter(pending).map(x => ({
         x, ready:ready(x), same:last && x.topic === last.topic,
         next:last && x.parents.includes(last.id), opens:phase === 1 ? opens(x) : 0
       }));
       candidates.sort((a,b) => b.ready-a.ready || Number(!!b.same)-Number(!!a.same)
+        || a.x.rank-b.x.rank
         || Number(!!b.next)-Number(!!a.next) || core.has(b.x.id)-core.has(a.x.id)
         || b.opens-a.opens || b.x.stars-a.x.stars || a.x.order-b.x.order);
       const {x,same,next,ready:ok} = candidates[0];
-      visit(x,phase,chapter,x,!ok ? '补齐后返回' : same ? '同主题' : next ? '直接后继' : last ? '章内选取' : '章节起点');
+      visit(x,phase,chapter,x,!ok ? '补齐后返回' : same ? '同主题' : next ? '直接后继' : last ? '课程主题' : '章节起点');
       last = x;
     }
   }

@@ -287,3 +287,32 @@ test('可提取性按已学重要度汇总，日期只影响准备度，两端�
   assert.equal(ctx.planAverage([{weight:150,memory:90},{weight:100,memory:40},{weight:100,memory:null}],'memory'),70);
   assert.equal(ctx.recallAt({state:'review',stab:5},now),null);
 });
+
+test('本机计划编辑只递增实际变化字段，切换不推送，旧表单不能覆盖新版本或复活删除项',()=>{
+  const ctx=planContext(), notifications=[];
+  let pushes=0;
+  ctx.scheduleSyncPush=()=>pushes++;
+  ctx.toast=t=>notifications.push(t);
+  const first={...ctx.emptyPlan(),id:'x',subjects:[{sid:'math3',weight:1}]};
+  const second={...first,id:'y'};
+  assert.equal(ctx.savePlans({items:[first,second],selected:'x'}),true);
+  const initial=ctx.planBook();
+  assert.equal(pushes,1);
+  assert.equal(ctx.savePlans({...initial,selected:'y'},initial),true);
+  assert.equal(pushes,1);
+  const base=ctx.planBook();
+  const edit=structuredClone(base);
+  edit.items[0].minutes=120;
+  edit.items[0].subjects[0].weight=150;
+  edit.items[0].mode='考试分值';
+  assert.equal(ctx.savePlans(edit,base),true);
+  const versions=ctx.planBook().items[0].versions;
+  assert.deepEqual([versions.minutes,versions.mode,versions.fresh],[2,2,1]);
+  assert.equal(pushes,2);
+  assert.equal(ctx.savePlans({items:[second],selected:'y'},ctx.planBook()),true);
+  assert.deepEqual([...ctx.planBook().deleted],['x']);
+  assert.equal(ctx.savePlans(edit,base),false);
+  assert.equal(notifications.length,1);
+  assert.equal(ctx.planBook().items.length,1);
+  assert.equal(pushes,3);
+});

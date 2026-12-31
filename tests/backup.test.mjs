@@ -236,3 +236,23 @@ test('学习计划完整备份往返，拒绝重复科目、无效日期和缺�
     assert.throws(()=>planDeviceBackup(backup,ids,'math3'),/学习计划/);
   }
 });
+
+test('计划备份完整保留字段版本和删除标记，不包含设备身份',()=>{
+  const f=sample();
+  const book={selected:'new',items:[{id:'new',name:'长期学习',purpose:'系统学习',mode:'等权',
+    date:'',minutes:60,fresh:120,review:null,rotate:false,subjects:[{sid:'stats',weight:1}],
+    versions:{date:5,mode:8}}],deleted:['old']};
+  f.storage.setItem('athena_plans_v1',json(book));
+  f.storage.setItem('athena_sync_device_v1','private');
+  const backup=captureDeviceBackup(f.storage,ids,900,'2.9.0');
+  const restore=planDeviceBackup(backup,ids,'stats');
+  assert.equal(restore.summary.studyPlans,1);
+  assert.equal(restore.summary.removedPlans,1);
+  assert.equal(restore.entries.athena_sync_device_v1,undefined);
+  assert.deepEqual(JSON.parse(restore.entries.athena_plans_v1),book);
+  for (const bad of [{...book,deleted:['new']},{...book,deleted:['old','old']},
+    {...book,items:[{...book.items[0],versions:{minutes:-1}}]}]) {
+    backup.storage.athena_plans_v1=json(bad);
+    assert.throws(()=>planDeviceBackup(backup,ids,'stats'),/学习计划/);
+  }
+});

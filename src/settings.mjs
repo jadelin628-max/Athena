@@ -874,8 +874,8 @@
     autoCb.checked = !!scfg.enabled && !restoreSyncPaused;
     const autoLabel = el('label', 'setting-check', '');
     autoLabel.appendChild(autoCb);
-    autoLabel.appendChild(el('span', null, '自动同步（启动拉取 + 评分后防抖上传）'));
-    autoLabel.title = '开启后：打开应用自动比对云端，评分落盘约 30 秒后自动上传有变化的学科';
+    autoLabel.appendChild(el('span', null, '自动同步（启动拉取，评分或修改学习计划后自动同步）'));
+    autoLabel.title = '开启后：打开应用自动比对云端，评分或编辑计划约 30 秒后自动同步变更';
     autoCb.addEventListener('change', function () {
       const c = syncCfg();
       c.enabled = autoCb.checked;
@@ -951,7 +951,7 @@
     upBtn.title = '本机整库快照覆盖云端（不做合并）';
     upBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
+      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照、行动数据及学习计划【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。学习计划包含删除标记，未建立过计划时跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
       forceUploadAll(showSyncProgress).then(function (summary) {
@@ -971,7 +971,7 @@
     downBtn.title = '云端整库快照覆盖本机（不做合并）';
     downBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
+      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照、行动数据及学习计划【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。云端缺少计划文件时保留本地计划。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
       forceDownloadAll(showSyncProgress).then(function (summary) {

@@ -3862,9 +3862,25 @@ function validPlanDate(date) {
   return typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10)===date;
 }
+// 学习计划的科目清单和权重方式必须作为一组替换。
+function planGroups() {
+  return [['name'],['purpose'],['date'],['minutes'],['fresh'],['review'],['rotate'],['mode','subjects'],['conflict']];
+}
+function validPlanVersions(versions) {
+  if (versions===undefined) return true;
+  const keys=planGroups().map(group=>group[0]);
+  return !!versions && typeof versions==='object' && !Array.isArray(versions) &&
+    Object.entries(versions).every(([k,n])=>keys.includes(k) && Number.isSafeInteger(n) && n>0);
+}
 function validPlanBook(book,ids) {
   const amount=n=>Number.isSafeInteger(n) && n>=0;
+  const removed=book?.deleted===undefined ? [] : book.deleted;
+  if (!Array.isArray(removed) || removed.some(id=>typeof id!=='string'||!id) ||
+      new Set(removed).size!==removed.length) return false;
+  const deleted=new Set(removed);
   return Array.isArray(book?.items) && book.items.every(p=>
+    !deleted.has(p?.id) && validPlanVersions(p?.versions) &&
+    (p?.conflict===undefined || typeof p.conflict==='boolean') &&
     typeof p?.id==='string' && p.id && typeof p.name==='string' && p.name.trim() &&
     ['系统学习','考试备考','长期保持'].includes(p.purpose) && validPlanDate(p.date) &&
     ['等权','考试分值','自定义'].includes(p.mode) && typeof p.rotate==='boolean' &&
@@ -3954,7 +3970,7 @@ function captureDeviceBackup(storage, subjectIds, at, appVersion, mirrors) {
 }
 
 function deviceBackupSummary(entries) {
-  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, localItems: 0 };
+  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, studyPlans: 0, removedPlans: 0, localItems: 0 };
   for (const [key, raw] of Object.entries(entries)) {
     if (backupDbKey(key)) {
       const d = JSON.parse(raw); out.subjects++;
@@ -3964,6 +3980,11 @@ function deviceBackupSummary(entries) {
       out.quizzes += ((d.log || {}).quiz || []).length;
     } else {
       out.localItems++;
+      if (key==='athena_plans_v1') {
+        const book=JSON.parse(raw);
+        out.studyPlans=book.items?.length||0;
+        out.removedPlans=book.deleted?.length||0;
+      }
       if (key === 'athena_act_v1') { const d = JSON.parse(raw); out.woops = (d.woops || []).length; out.habits = (d.habits || []).length; }
       if (key === 'athena_focus_v1') out.focusUnits = (JSON.parse(raw).units || []).length;
       if (key === 'athena_mile_v1') out.milestones = (JSON.parse(raw).hits || []).length;
@@ -4153,7 +4174,7 @@ async function exportDeviceBackup() {
 
 const DEVICE_BACKUP_SUMMARY_LABELS = {
   subjects: '学科学习库', practicedCards: '已开始学习的知识卡', wrongs: '错题', revlogs: '评分记录', quizzes: '自测报告',
-  woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
+  studyPlans: '学习计划', removedPlans: '计划删除标记', woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
 };
 function backupSummaryTable(summary, current) {
   const table = el('table', 'backup-summary');
@@ -12462,8 +12483,8 @@ function bankDetailNode(q) {
     autoCb.checked = !!scfg.enabled && !restoreSyncPaused;
     const autoLabel = el('label', 'setting-check', '');
     autoLabel.appendChild(autoCb);
-    autoLabel.appendChild(el('span', null, '自动同步（启动拉取 + 评分后防抖上传）'));
-    autoLabel.title = '开启后：打开应用自动比对云端，评分落盘约 30 秒后自动上传有变化的学科';
+    autoLabel.appendChild(el('span', null, '自动同步（启动拉取，评分或修改学习计划后自动同步）'));
+    autoLabel.title = '开启后：打开应用自动比对云端，评分或编辑计划约 30 秒后自动同步变更';
     autoCb.addEventListener('change', function () {
       const c = syncCfg();
       c.enabled = autoCb.checked;
@@ -12539,7 +12560,7 @@ function bankDetailNode(q) {
     upBtn.title = '本机整库快照覆盖云端（不做合并）';
     upBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
+      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照、行动数据及学习计划【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。学习计划包含删除标记，未建立过计划时跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
       forceUploadAll(showSyncProgress).then(function (summary) {
@@ -12559,7 +12580,7 @@ function bankDetailNode(q) {
     downBtn.title = '云端整库快照覆盖本机（不做合并）';
     downBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
+      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照、行动数据及学习计划【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。云端缺少计划文件时保留本地计划。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
       forceDownloadAll(showSyncProgress).then(function (summary) {
@@ -13996,12 +14017,43 @@ function bankDetailNode(q) {
     return sid===currentSubjectId && DB ? DB : localStudy(sid+'_formula_srs_v1',{});
   }
   function emptyPlan() {
-    return {id:'p'+Date.now().toString(36),name:'学习计划',purpose:'系统学习',date:'',
+    const id=typeof crypto!=='undefined' && crypto.randomUUID ? crypto.randomUUID()
+      : 'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    return {id,name:'学习计划',purpose:'系统学习',date:'',
       minutes:60,fresh:10,review:null,rotate:false,mode:'等权',subjects:[]};
   }
-  function savePlans(book) {
+  // 只给实际修改过的字段递增版本。切换首页选项不产生云端改动。
+  function planChanges(before,next) {
+    const old=new Map(before.items.map(p=>[p.id,p]));
+    const deleted=new Set(before.deleted||[]);
+    const items=next.items.map(p=>{
+      const prior=old.get(p.id);
+      old.delete(p.id);
+      const versions={...prior?.versions};
+      for (const group of planGroups()) {
+        const key=group[0];
+        if (!prior || group.some(k=>JSON.stringify(prior[k])!==JSON.stringify(p[k]))) {
+          versions[key]=(versions[key]||0)+1;
+        }
+      }
+      return Object.keys(versions).length ? {...p,versions} : p;
+    });
+    for (const id of old.keys()) deleted.add(id);
+    return {selected:next.selected,items,deleted:[...deleted].sort()};
+  }
+
+  function savePlans(next,base) {
+    const current=planBook();
+    if (!current || (base && JSON.stringify(base)!==JSON.stringify(current))) {
+      toast('计划已在其他设备或标签页更新，请取消编辑后重新核对');
+      return false;
+    }
+    const book=planChanges(current,next);
     if (!validPlanBook(book,Object.keys(subjectList()))) { toast('请核对计划名称、日期、科目和目标'); return false; }
-    return storeStudy(plansKey,book) && JSON.stringify(localStudy(plansKey,null))===JSON.stringify(book);
+    const saved=storeStudy(plansKey,book) && JSON.stringify(localStudy(plansKey,null))===JSON.stringify(book);
+    if (saved && typeof scheduleSyncPush==='function' &&
+        (JSON.stringify(book.items)!==JSON.stringify(current.items) || book.deleted.length!==(current.deleted||[]).length)) scheduleSyncPush();
+    return saved;
   }
   function planBook() {
     let existing;
@@ -14028,7 +14080,8 @@ function bankDetailNode(q) {
     if (names.size>1 || dates.size>1) p.conflict=true;
     book.selected=p.id;
     book.items.push(p);
-    savePlans(book);
+    // 无版本旧设置作为版本零参与合并，不能覆盖已同步的新编辑。
+    if (!validPlanBook(book,Object.keys(subjectList())) || !storeStudy(plansKey,book)) return null;
     return book;
   }
   function runningPlan() {
@@ -14077,7 +14130,7 @@ function bankDetailNode(q) {
     const active=book.items.find(p=>p.id===book.selected);
     function redraw() { renderApp(); }
     function commit(next) {
-      if (!savePlans(next)) return false;
+      if (!savePlans(next,book)) return false;
       if (sessionStorage.getItem(runningKey)!==next.selected) sessionStorage.removeItem(runningKey);
       redraw();
       return true;
@@ -14229,7 +14282,7 @@ function bankDetailNode(q) {
     form.onsubmit=e=>{e.preventDefault();submit(false);};
     footer.append(save,planButton('保存并开始',()=>submit(true),'btn plan-start'),planButton('取消',cancel),contextHelp('help-budget'));
     if (exists) footer.append(planButton('删除计划',()=>{
-      if (confirm('删除「'+source.name+'」？各科学习记录和记忆会完整保留。')) commit({selected:rest[0]?.id||'',items:rest});
+      if (confirm('删除「'+source.name+'」？同步后其他设备也会删除此计划。各科学习记录和记忆会完整保留。')) commit({selected:rest[0]?.id||'',items:rest});
     }));
     form.append(fields,tags,grid,lines,rotate,footer);
     draw();
@@ -14758,6 +14811,7 @@ function bankDetailNode(q) {
     }, 60000);
     renderTodayWorkspace(app);
   }
+
 
   // ---------------- 云同步（GitHub 私仓后端，本地优先、尽力而为） ----------------
   // 数据布局（私有仓库内）：
@@ -15669,6 +15723,154 @@ function bankDetailNode(q) {
     return true;
   }
 
+  // 学习计划只交换配置。选中项、运行会话、科目数据和统计都留在各自的存储中。
+  const PLAN_SYNC_PATH = SYNC_DIR + '/data/_plans.json';
+  const PLAN_LOCAL_KEY = 'athena_plans_v1';
+
+  function planIdOrder(a,b) { return a.id<b.id?-1:a.id>b.id?1:0; }
+
+  function planPayload(book) {
+    const fields=planGroups().flat();
+    const items=book.items.map(p=>{
+      const row={id:p.id};
+      for (const k of fields) if (p[k]!==undefined) row[k]=p[k];
+      row.subjects=p.subjects.map(({sid,weight})=>({sid,weight}));
+      if (p.versions && Object.keys(p.versions).length) row.versions={...p.versions};
+      return row;
+    }).sort(planIdOrder);
+    return {version:1,items,deleted:[...(book.deleted||[])].sort()};
+  }
+
+  function checkedPlans(data,local) {
+    if (!local && (data?.version!==1 || !Array.isArray(data.deleted))) throw new Error('云端计划版本或删除记录无效');
+    const book=local ? data : {...data,selected:data.items?.[0]?.id||''};
+    if (!validPlanBook(book,Object.keys(subjectList()))) throw new Error('计划格式或科目无效，请检查版本和备份');
+    const payload=planPayload(book);
+    if (!local) {
+      const sorted={...data,items:[...data.items].sort(planIdOrder),deleted:[...data.deleted].sort()};
+      if (!syncEqual(sorted,payload)) throw new Error('云端计划含无法识别的字段，已停止覆盖');
+    }
+    return payload;
+  }
+
+  // 每组字段独立计数。相同版本用固定的内容顺序决胜，不依赖两台设备的时钟或合并方向。
+  function mergePlanPayloads(a,b) {
+    const deleted=new Set([...a.deleted,...b.deleted]);
+    const items=new Map();
+    for (const row of [...a.items,...b.items]) {
+      if (deleted.has(row.id)) continue;
+      const prev=items.get(row.id);
+      if (!prev) { items.set(row.id,row); continue; }
+      // 旧设备迁移的 legacy 没有共同版本历史。冲突时整份选取并归档另一份。
+      if (!prev.versions || !row.versions) {
+        if (!prev.versions && (row.versions || JSON.stringify(row)>JSON.stringify(prev))) items.set(row.id,row);
+        continue;
+      }
+      const next={id:row.id}, versions={};
+      for (const group of planGroups()) {
+        const key=group[0], x=prev.versions?.[key]||0, y=row.versions?.[key]||0;
+        const order=p=>JSON.stringify(group.map(k=>p[k]));
+        const winner=x>y || (x===y && order(prev)>=order(row)) ? prev : row;
+        for (const k of group) if (winner[k]!==undefined) next[k]=winner[k];
+        if (x||y) versions[key]=Math.max(x,y);
+      }
+      if (Object.keys(versions).length) next.versions=versions;
+      items.set(row.id,next);
+    }
+    return planPayload({items:[...items.values()],deleted:[...deleted]});
+  }
+
+  function localPlanSnapshot() {
+    // 在同步前先完成旧联学配置的本机迁移，防止首次拉取遮住旧配置。
+    if (typeof planBook==='function' && !planBook()) throw new Error('本机计划读取失败');
+    const raw=localStorage.getItem(PLAN_LOCAL_KEY);
+    const book=raw===null ? {items:[],selected:''} : JSON.parse(raw);
+    return {raw,book,data:checkedPlans(book,true)};
+  }
+
+  function installPlans(snapshot,payload) {
+    const pending=new Map(payload.items.map(p=>[p.id,p]));
+    const items=[];
+    for (const old of snapshot.book.items) {
+      if (pending.has(old.id)) items.push(pending.get(old.id));
+      pending.delete(old.id);
+    }
+    items.push(...pending.values());
+    const selected=items.some(p=>p.id===snapshot.book.selected) ? snapshot.book.selected : items[0]?.id||'';
+    const raw=JSON.stringify({selected,items,deleted:payload.deleted});
+    localStorage.setItem(PLAN_LOCAL_KEY,raw);
+    if (localStorage.getItem(PLAN_LOCAL_KEY)!==raw) throw new Error('本机计划写入核对失败');
+    if (typeof sessionStorage!=='undefined') {
+      const running=sessionStorage.getItem('athena_running_plan_v1');
+      if (running && !items.some(p=>p.id===running)) sessionStorage.removeItem('athena_running_plan_v1');
+    }
+  }
+
+  function planLoss(before,after) {
+    const byId=new Map(after.items.map(p=>[p.id,p]));
+    return before.items.some(p=>!syncEqual(p,byId.get(p.id)));
+  }
+
+  async function syncPlans(mode='merge') {
+    const initial=localPlanSnapshot();
+    if (mode==='upload' && !initial.data.items.length && !initial.data.deleted.length) return 'skip';
+    let archived=false;
+    for (let i=0;i<3;i++) {
+      const snapshot=i ? localPlanSnapshot() : initial;
+      const local=snapshot.data;
+      const remote=await ghGetJson(PLAN_SYNC_PATH);
+      if (remote && !remote.sha) throw new Error('云端计划缺少版本标识');
+      if (!remote && mode==='download') return 'skip';
+      const cloud=remote ? checkedPlans(remote.data,false) : {version:1,items:[],deleted:[]};
+      const next=mode==='upload' ? local : mode==='download' ? cloud : mergePlanPayloads(local,cloud);
+      const push=!syncEqual(cloud,next), pull=!syncEqual(local,next);
+      const changed=()=>localStorage.getItem(PLAN_LOCAL_KEY)!==snapshot.raw;
+      if (changed()) {
+        if (mode!=='merge') throw new Error('传输期间本机计划已修改，请重试');
+        continue;
+      }
+      if (pull && (mode==='download' || planLoss(local,next))) {
+        await ghPutJson(syncArchivePath('_plans'),local);
+        archived=true;
+      }
+      if (push && remote && (mode==='upload' || planLoss(cloud,next))) {
+        await ghPutJson(syncArchivePath('_plans'),cloud);
+        archived=true;
+      }
+      if (changed()) {
+        if (mode!=='merge') throw new Error('归档期间本机计划已修改，请重试');
+        continue;
+      }
+      if (push) {
+        try { await ghPutJson(PLAN_SYNC_PATH,next,remote?.sha); }
+        catch (err) {
+          if (mode==='merge' && (isShaConflict(err)||/HTTP 422/.test(err.message))) continue;
+          throw err;
+        }
+      }
+      if (changed()) {
+        if (mode!=='merge') throw new Error('传输期间本机计划已修改，请重试');
+        continue;
+      }
+      if (pull) installPlans(snapshot,next);
+      if (archived) await pruneArchives('_plans');
+      return pull ? (push?'merge':'pull') : (push?'push':'skip');
+    }
+    throw new Error('学习计划在同步期间持续变化，请重试');
+  }
+
+  async function recordPlanSync(summary,mode) {
+    try {
+      const action=await syncPlans(mode);
+      const bucket=action==='skip' ? 'skipped' : mode!=='merge' ? 'ok'
+        : action==='push' ? 'cloud' : action==='pull' ? 'local' : 'both';
+      summary[bucket].push('_plans');
+    } catch (err) {
+      summary.failed.push('学习计划：'+err.message);
+    }
+  }
+
+
   async function syncActModule() {
     const seenUp = syncLastUp('_act');
     let lastErr = null;
@@ -15971,7 +16173,7 @@ function bankDetailNode(q) {
     todo.forEach(function (sid) { todoSet[sid] = 1; });
     sids.forEach(function (sid) { if (!todoSet[sid]) summary.skipped.push(sid); });
 
-    let done = 0; const total = todo.length + 2;
+    let done = 0; const total = todo.length + 3;
     syncProgress(onProgress, '正在同步学科', done, total);
     const results = await mapLimit(todo, SYNC_CONCURRENCY, async function (sid) {
       try { return await syncSubject(sid); }
@@ -16009,6 +16211,8 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在同步学习计划', done, total);
+    await recordPlanSync(summary,'merge');
     done++; syncProgress(onProgress, '正在整理同步结果', done, total);
     const cfg = syncCfg();
     cfg.lastSyncAt = Date.now();
@@ -16016,11 +16220,16 @@ function bankDetailNode(q) {
     cfg.lastError = summary.failed.length ? summary.failed.join('；') : '';
     saveSyncCfg(cfg);
 
-    // 当前学科被更新时：重载数据、重建学习队列并刷新界面（保持串行收尾，避免并发重建队列）。
-    if (summary.local.concat(summary.both).indexOf(currentSubjectId) !== -1) {
+    // 只收到计划时不重建学科队列。保留尚未提交的计划表单，保存时再核对基线。
+    const changed=summary.local.concat(summary.both);
+    const editing=()=>typeof currentView!=='undefined' && currentView==='home' &&
+      document.querySelector('.plan-box>form,.plan-box details[open]');
+    if (changed.includes(currentSubjectId)) {
       settleLocalSave();
       await loadDBAsync();
       buildSession(0);
+      if (!editing()) renderApp();
+    } else if (changed.includes('_plans') && typeof currentView!=='undefined' && currentView==='home' && !editing()) {
       renderApp();
     }
     // 归档修剪：只对这一轮确实写了归档的学科跑，且 4 路并发（原来每科无条件 GET 一次目录）。
@@ -16106,7 +16315,7 @@ function bankDetailNode(q) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    let done = 0; const total = sids.length + 2;
+    let done = 0; const total = sids.length + 3;
     syncProgress(onProgress, '正在上传学科', done, total);
     const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
       try { return await forceUploadSubject(sid); }
@@ -16124,10 +16333,12 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在上传学习计划', done, total);
+    await recordPlanSync(summary,'upload');
     done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('upload', summary);
     // 完全上传每科都会写归档，只对成功且非 _act 的学科修剪，4 路并发
-    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
+    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act' && sid !== '_plans'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
     syncProgress(onProgress, '上传处理完成', total, total);
     return summary;
@@ -16138,7 +16349,7 @@ function bankDetailNode(q) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    let done = 0; const total = sids.length + 2;
+    let done = 0; const total = sids.length + 3;
     syncProgress(onProgress, '正在下载学科', done, total);
     const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
       try { return await forceDownloadSubject(sid); }
@@ -16156,6 +16367,8 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在下载学习计划', done, total);
+    await recordPlanSync(summary,'download');
     done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('download', summary);
     // 当前学科被云端覆盖：重载内存 DB、重建学习队列并刷新界面（与 doRunSync 一致，串行收尾）
@@ -16165,7 +16378,7 @@ function bankDetailNode(q) {
       buildSession(0);
       renderApp();
     }
-    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
+    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act' && sid !== '_plans'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
     syncProgress(onProgress, '下载处理完成', total, total);
     return summary;
@@ -16191,6 +16404,7 @@ function bankDetailNode(q) {
     if (syncPushTimer) clearTimeout(syncPushTimer);
     syncPushTimer = setTimeout(function () {
       syncPushTimer = null;
+      if (!syncReady()) return;
       if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
       runSync().catch(function () {});
     }, 30000); // 防抖 30s：连续评分合并为一次上传
@@ -16199,12 +16413,8 @@ function bankDetailNode(q) {
     if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
     const cfg = syncCfg();
     if (!cfg.enabled || !syncConfigured()) return;
-    runSync().then(function (summary) {
-      if (summary.local.concat(summary.both).indexOf(currentSubjectId) !== -1) {
-        buildSession(0); // 当前学科数据被更新：重建学习队列以纳入变化
-        renderApp();
-      }
-    }).catch(function () {});
+    // doRunSync 已按变化范围刷新，不再二次重建会话。
+    runSync().catch(function () {});
   }
 
   // ---------------- 行动·计划：WOOP 主干（V2 计划模块重置） ----------------

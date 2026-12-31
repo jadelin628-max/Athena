@@ -151,6 +151,45 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--plan-sync-only')) {
+  // 隔离配置与网络。仅缩短自动同步的防抖等待，保留真实编码、加载和表单保存路径。
+  await cdp.send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+    const original=window.fetch, timer=window.setTimeout;
+    window.setTimeout=(fn,ms,...args)=>timer(fn,ms===30000?350:ms,...args);
+    const cloud={version:1,items:[{id:'remote',name:'Remote',purpose:'系统学习',date:'',minutes:80,fresh:15,
+      review:null,rotate:false,mode:'等权',subjects:[{sid:'math3',weight:1}]}],deleted:[]};
+    const encoded=btoa(Array.from(new TextEncoder().encode(JSON.stringify(cloud)),b=>String.fromCharCode(b)).join(''));
+    window.__planWrites=[];
+    window.fetch=async(url,init={})=>{
+      if (!String(url).includes('api.github.com')) return original(url,init);
+      const path=new URL(url).pathname;
+      const plans=path.endsWith('/data/_plans.json');
+      if (init.method==='PUT') {
+        if (plans) window.__planWrites.push(JSON.parse(init.body));
+        return Response.json({content:{sha:'sent'}});
+      }
+      if (plans) return Response.json({sha:'cloud',encoding:'base64',content:encoded});
+      if (path.endsWith('/data/')) return Response.json([{name:'_plans.json',sha:'cloud'}]);
+      return Response.json({message:'empty'},{status:404});
+    };
+    localStorage.athena_sync=JSON.stringify({repo:'mock/private',token:'fixture',enabled:true});
+  })()`});
+  await cdp.send('Page.navigate',{url:url+'?plan-sync'});
+  await poll("document.querySelector('.plan-tools select')?.selectedOptions[0]?.text==='Remote'");
+  ok(await cdp.evalExpr("JSON.parse(localStorage.athena_plans_v1).items[0].minutes===80 && !window.__planWrites.length"),'启动拉取计划并刷新首页，不回传同一配置');
+  await click('.plan-tools > button');
+  await cdp.evalExpr("(()=>{const input=document.querySelector('.plan-editor [name=minutes]');input.value='110';input.dispatchEvent(new Event('change'))})()");
+  await click('.plan-editor [type=submit]');
+  await poll("window.__planWrites.length===1");
+  ok(await cdp.evalExpr(`(async()=>{
+    const write=window.__planWrites[0], bytes=Uint8Array.from(atob(write.content),c=>c.charCodeAt(0));
+    const stream=new Blob([bytes]).stream();
+    const body=await new Response(bytes[0]===31?stream.pipeThrough(new DecompressionStream('gzip')):stream).json();
+    return write.sha==='cloud' && body.items[0].minutes===110 && body.items[0].versions.minutes===1 &&
+      !('selected' in body) && !('log' in body.items[0]) && !window.__experienceErrors.length;
+  })()`),'编辑后防抖上传仅包含配置和版本，携带云端 SHA');
+  return;
+ }
  if (process.argv.includes('--plans-only')) {
   const open=async()=>{await cdp.send('Page.navigate',{url:url+'?plan='+Date.now()});await poll("!!document.querySelector('.plan-box')");};
   await open();

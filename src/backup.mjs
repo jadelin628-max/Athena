@@ -16,9 +16,25 @@ function validPlanDate(date) {
   return typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10)===date;
 }
+// 学习计划的科目清单和权重方式必须作为一组替换。
+function planGroups() {
+  return [['name'],['purpose'],['date'],['minutes'],['fresh'],['review'],['rotate'],['mode','subjects'],['conflict']];
+}
+function validPlanVersions(versions) {
+  if (versions===undefined) return true;
+  const keys=planGroups().map(group=>group[0]);
+  return !!versions && typeof versions==='object' && !Array.isArray(versions) &&
+    Object.entries(versions).every(([k,n])=>keys.includes(k) && Number.isSafeInteger(n) && n>0);
+}
 function validPlanBook(book,ids) {
   const amount=n=>Number.isSafeInteger(n) && n>=0;
+  const removed=book?.deleted===undefined ? [] : book.deleted;
+  if (!Array.isArray(removed) || removed.some(id=>typeof id!=='string'||!id) ||
+      new Set(removed).size!==removed.length) return false;
+  const deleted=new Set(removed);
   return Array.isArray(book?.items) && book.items.every(p=>
+    !deleted.has(p?.id) && validPlanVersions(p?.versions) &&
+    (p?.conflict===undefined || typeof p.conflict==='boolean') &&
     typeof p?.id==='string' && p.id && typeof p.name==='string' && p.name.trim() &&
     ['系统学习','考试备考','长期保持'].includes(p.purpose) && validPlanDate(p.date) &&
     ['等权','考试分值','自定义'].includes(p.mode) && typeof p.rotate==='boolean' &&
@@ -108,7 +124,7 @@ function captureDeviceBackup(storage, subjectIds, at, appVersion, mirrors) {
 }
 
 function deviceBackupSummary(entries) {
-  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, localItems: 0 };
+  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, studyPlans: 0, removedPlans: 0, localItems: 0 };
   for (const [key, raw] of Object.entries(entries)) {
     if (backupDbKey(key)) {
       const d = JSON.parse(raw); out.subjects++;
@@ -118,6 +134,11 @@ function deviceBackupSummary(entries) {
       out.quizzes += ((d.log || {}).quiz || []).length;
     } else {
       out.localItems++;
+      if (key==='athena_plans_v1') {
+        const book=JSON.parse(raw);
+        out.studyPlans=book.items?.length||0;
+        out.removedPlans=book.deleted?.length||0;
+      }
       if (key === 'athena_act_v1') { const d = JSON.parse(raw); out.woops = (d.woops || []).length; out.habits = (d.habits || []).length; }
       if (key === 'athena_focus_v1') out.focusUnits = (JSON.parse(raw).units || []).length;
       if (key === 'athena_mile_v1') out.milestones = (JSON.parse(raw).hits || []).length;
@@ -233,7 +254,7 @@ async function recoverDeviceBackup(storage, mirror, subjectIds) {
   return { recovered: true };
 }
 
-export { DEVICE_BACKUP_PAUSE_KEY, DEVICE_BACKUP_PROGRESS_KEY, deviceBackupKeys, captureDeviceBackup, planDeviceBackup, deviceBackupSummary, applyDeviceBackup, recoverDeviceBackup };
+export { validPlanBook, planGroups, DEVICE_BACKUP_PAUSE_KEY, DEVICE_BACKUP_PROGRESS_KEY, deviceBackupKeys, captureDeviceBackup, planDeviceBackup, deviceBackupSummary, applyDeviceBackup, recoverDeviceBackup };
 
 // 浏览器适配层。恢复期间阻止旧内存的延迟保存与后台同步写回。
 let deviceBackupLocked = false;
@@ -309,7 +330,7 @@ async function exportDeviceBackup() {
 
 const DEVICE_BACKUP_SUMMARY_LABELS = {
   subjects: '学科学习库', practicedCards: '已开始学习的知识卡', wrongs: '错题', revlogs: '评分记录', quizzes: '自测报告',
-  woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
+  studyPlans: '学习计划', removedPlans: '计划删除标记', woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
 };
 function backupSummaryTable(summary, current) {
   const table = el('table', 'backup-summary');

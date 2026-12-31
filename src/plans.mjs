@@ -77,12 +77,43 @@
     return sid===currentSubjectId && DB ? DB : localStudy(sid+'_formula_srs_v1',{});
   }
   function emptyPlan() {
-    return {id:'p'+Date.now().toString(36),name:'学习计划',purpose:'系统学习',date:'',
+    const id=typeof crypto!=='undefined' && crypto.randomUUID ? crypto.randomUUID()
+      : 'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    return {id,name:'学习计划',purpose:'系统学习',date:'',
       minutes:60,fresh:10,review:null,rotate:false,mode:'等权',subjects:[]};
   }
-  function savePlans(book) {
+  // 只给实际修改过的字段递增版本。切换首页选项不产生云端改动。
+  function planChanges(before,next) {
+    const old=new Map(before.items.map(p=>[p.id,p]));
+    const deleted=new Set(before.deleted||[]);
+    const items=next.items.map(p=>{
+      const prior=old.get(p.id);
+      old.delete(p.id);
+      const versions={...prior?.versions};
+      for (const group of planGroups()) {
+        const key=group[0];
+        if (!prior || group.some(k=>JSON.stringify(prior[k])!==JSON.stringify(p[k]))) {
+          versions[key]=(versions[key]||0)+1;
+        }
+      }
+      return Object.keys(versions).length ? {...p,versions} : p;
+    });
+    for (const id of old.keys()) deleted.add(id);
+    return {selected:next.selected,items,deleted:[...deleted].sort()};
+  }
+
+  function savePlans(next,base) {
+    const current=planBook();
+    if (!current || (base && JSON.stringify(base)!==JSON.stringify(current))) {
+      toast('计划已在其他设备或标签页更新，请取消编辑后重新核对');
+      return false;
+    }
+    const book=planChanges(current,next);
     if (!validPlanBook(book,Object.keys(subjectList()))) { toast('请核对计划名称、日期、科目和目标'); return false; }
-    return storeStudy(plansKey,book) && JSON.stringify(localStudy(plansKey,null))===JSON.stringify(book);
+    const saved=storeStudy(plansKey,book) && JSON.stringify(localStudy(plansKey,null))===JSON.stringify(book);
+    if (saved && typeof scheduleSyncPush==='function' &&
+        (JSON.stringify(book.items)!==JSON.stringify(current.items) || book.deleted.length!==(current.deleted||[]).length)) scheduleSyncPush();
+    return saved;
   }
   function planBook() {
     let existing;
@@ -109,7 +140,8 @@
     if (names.size>1 || dates.size>1) p.conflict=true;
     book.selected=p.id;
     book.items.push(p);
-    savePlans(book);
+    // 无版本旧设置作为版本零参与合并，不能覆盖已同步的新编辑。
+    if (!validPlanBook(book,Object.keys(subjectList())) || !storeStudy(plansKey,book)) return null;
     return book;
   }
   function runningPlan() {
@@ -158,7 +190,7 @@
     const active=book.items.find(p=>p.id===book.selected);
     function redraw() { renderApp(); }
     function commit(next) {
-      if (!savePlans(next)) return false;
+      if (!savePlans(next,book)) return false;
       if (sessionStorage.getItem(runningKey)!==next.selected) sessionStorage.removeItem(runningKey);
       redraw();
       return true;
@@ -310,7 +342,7 @@
     form.onsubmit=e=>{e.preventDefault();submit(false);};
     footer.append(save,planButton('保存并开始',()=>submit(true),'btn plan-start'),planButton('取消',cancel),contextHelp('help-budget'));
     if (exists) footer.append(planButton('删除计划',()=>{
-      if (confirm('删除「'+source.name+'」？各科学习记录和记忆会完整保留。')) commit({selected:rest[0]?.id||'',items:rest});
+      if (confirm('删除「'+source.name+'」？同步后其他设备也会删除此计划。各科学习记录和记忆会完整保留。')) commit({selected:rest[0]?.id||'',items:rest});
     }));
     form.append(fields,tags,grid,lines,rotate,footer);
     draw();

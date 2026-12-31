@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runSync, forceUploadAll, forceDownloadAll, b64encodeUtf8, syncDecodeContent } from '../src/sync.mjs';
+import { mergePlanPayloads, planPayload, runSync, forceUploadAll, forceDownloadAll, b64encodeUtf8, syncDecodeContent } from '../src/sync.mjs';
 
 function makeDb(cards, updatedAt = 100) {
   return {schemaVersion:1, updatedAt, cards, wrongs:{}, settings:{}, log:{}};
@@ -314,4 +314,139 @@ test('两端断网各自评分再交替同步，重复合并不复活撤回记�
     assert.equal(db.cards.B.state,'new');
     assert.equal(db.cards.A.lastR,100);
   }
+});
+
+const PLANS='athena-sync/data/_plans.json', LOCAL_PLANS='athena_plans_v1';
+const plan=(id='p',extra={})=>({id,name:'复试',purpose:'考试备考',date:'2030-01-01',mode:'考试分值',
+  fresh:500,review:null,minutes:60,rotate:false,subjects:[{sid:'math3',weight:150}],...extra});
+const book=(items,deleted=[])=>({selected:items[0]?.id||'',items,deleted});
+const cloudBook=(items,deleted)=>planPayload(book(items,deleted));
+const readBook=f=>JSON.parse(f.values.get(LOCAL_PLANS));
+
+test('学习计划跨设备合并不同字段和新增计划，保留本机选择，不传计数或会话，重复同步不重写',async()=>{
+  const f=fixture();
+  const mine=plan('p',{minutes:120,versions:{minutes:1},log:{daily:{d:24}},cards:{a:{stab:100}}});
+  const theirs=plan('p',{review:55,versions:{review:1}});
+  f.values.set(LOCAL_PLANS,JSON.stringify(book([plan('z'),mine])));
+  f.seed(PLANS,cloudBook([plan('a'),theirs]));
+  DB.log={revlogs:[{cid:'a',k:'k',st:0,t:100,r:3}],counts:{d:{n:1}},studyTime:{d:61500}};
+  DB.cards.local.notes='保留原笔记';
+  const before=structuredClone(DB);
+  let reloads=0;
+  globalThis.buildSession=()=>{reloads++;};
+  const r=await runSync();
+  assert.deepEqual(r.failed,[]);
+  assert.ok(r.both.includes('_plans'));
+  const merged=await f.read(PLANS);
+  assert.deepEqual(merged.items.map(p=>p.id),['a','p','z']);
+  assert.equal(merged.items[1].review,55);
+  assert.equal(merged.items[1].minutes,120);
+  assert.equal(readBook(f).selected,'z');
+  assert.ok(!/selected|session|daily|log|cards|studyTime|counts/.test(JSON.stringify(merged)));
+  const sha=f.files.get(PLANS).sha, archives=f.archives('_plans').length;
+  assert.ok(archives>0);
+  assert.ok((await runSync()).skipped.includes('_plans'));
+  assert.equal(f.files.get(PLANS).sha,sha);
+  assert.equal(f.archives('_plans').length,archives);
+  assert.equal(reloads,0);
+  assert.deepEqual(DB,before);
+  assert.deepEqual((await f.read(DATA)).log.revlogs,before.log.revlogs);
+});
+
+test('旧设备没有计划文件时正常上传，空设备可拉取，删除后断网编辑和旧备份不能复活',async()=>{
+  const f=fixture(), old=JSON.stringify({selected:'legacy',items:[plan('legacy')]});
+  f.values.set(LOCAL_PLANS,old);
+  assert.ok((await runSync()).cloud.includes('_plans'));
+  f.values.delete(LOCAL_PLANS);
+  assert.ok((await runSync()).local.includes('_plans'));
+  assert.equal(readBook(f).selected,'legacy');
+  f.values.set(LOCAL_PLANS,JSON.stringify(book([],['legacy'])));
+  assert.ok((await runSync()).cloud.includes('_plans'));
+  for (const stale of [JSON.stringify(book([plan('legacy',{minutes:100,versions:{minutes:20}})])),old]) {
+    f.values.set(LOCAL_PLANS,stale);
+    const res=await runSync();
+    assert.deepEqual(res.failed,[]);
+    assert.deepEqual(readBook(f),book([],['legacy']));
+    assert.deepEqual(await f.read(PLANS),cloudBook([],['legacy']));
+  }
+  assert.ok(f.archives('_plans').length>=3);
+});
+
+test('同版本冲突收敛，分值和科目作为整体，旧计划不把两份配置拼在一起',()=>{
+  const a=cloudBook([plan('p',{fresh:30,mode:'等权',subjects:[{sid:'math3',weight:1}],versions:{fresh:1,mode:2}})]);
+  const b=cloudBook([plan('p',{fresh:60,versions:{fresh:1,mode:1}})]);
+  const merged=mergePlanPayloads(a,b);
+  assert.deepEqual(merged,mergePlanPayloads(b,a));
+  assert.deepEqual(merged,mergePlanPayloads(merged,b));
+  assert.equal(merged.items[0].mode,'等权');
+  assert.equal(merged.items[0].subjects[0].weight,1);
+  const x=cloudBook([plan('legacy',{minutes:90,fresh:12})]);
+  const y=cloudBook([plan('legacy',{minutes:30,fresh:80})]);
+  const z=mergePlanPayloads(x,y);
+  assert.deepEqual(z,mergePlanPayloads(y,x));
+  assert.ok([JSON.stringify(x),JSON.stringify(y)].includes(JSON.stringify(z)));
+});
+
+test('学习计划遇到云端 SHA 冲突后重新读取合并，传输期间本地新编辑不丢',async()=>{
+  const f=fixture();
+  f.values.set(LOCAL_PLANS,JSON.stringify(book([plan('a')])));
+  const send=globalThis.fetch;
+  let writes=0;
+  globalThis.fetch=async(url,init)=>{
+    if (url.endsWith(PLANS) && init.method==='PUT') {
+      writes++;
+      if (writes===1) f.seed(PLANS,cloudBook([plan('b')]));
+      if (writes===2) f.values.set(LOCAL_PLANS,JSON.stringify(book([plan('a'),plan('c')])));
+    }
+    return send(url,init);
+  };
+  const r=await runSync();
+  assert.deepEqual(r.failed,[]);
+  assert.equal(writes,3);
+  assert.deepEqual((await f.read(PLANS)).items.map(p=>p.id),['a','b','c']);
+  assert.deepEqual(planPayload(readBook(f)),await f.read(PLANS));
+});
+
+test('云端计划格式异常、标记不合法或归档失败均保留两端，学科同步独立完成',async()=>{
+  for (const bad of [{version:2,items:[],deleted:[]}, {version:1,items:[plan()],deleted:['p']},
+    {version:1,items:[plan('p',{versions:{fresh:-1}})],deleted:[]},cloudBook([plan('p',{fresh:40,versions:{fresh:1}})])]) {
+    const f=fixture();
+    const raw=JSON.stringify(book([plan()]));
+    f.values.set(LOCAL_PLANS,raw);
+    f.seed(PLANS,bad);
+    const fetch=globalThis.fetch;
+    globalThis.fetch=(url,init)=>url.includes('/archive/_plans/')?
+      Promise.resolve(new Response('{}',{status:403})):fetch(url,init);
+    const r=await runSync();
+    assert.equal(r.failed.length,1);
+    assert.match(r.failed[0],/学习计划/);
+    assert.equal(f.values.get(LOCAL_PLANS),raw);
+    assert.deepEqual(await f.read(PLANS),bad);
+    assert.ok((await f.read(DATA)).cards.local);
+  }
+});
+
+test('完全上传下载先归档计划，缺文件跳过，下载期间编辑则停止覆盖',async()=>{
+  const f=fixture();
+  f.values.set(LOCAL_PLANS,JSON.stringify(book([plan('a')])));
+  assert.ok((await forceDownloadAll()).skipped.includes('_plans'));
+  f.seed(PLANS,cloudBook([plan('b')]));
+  assert.ok((await forceUploadAll()).ok.includes('_plans'));
+  assert.equal((await f.read(f.archives('_plans')[0])).items[0].id,'b');
+  assert.equal((await f.read(PLANS)).items[0].id,'a');
+  f.seed(PLANS,cloudBook([plan('c')]));
+  const send=globalThis.fetch;
+  let edit=true;
+  globalThis.fetch=(url,init)=>{
+    if (edit && url.includes('/archive/_plans/') && init.method==='PUT') {
+      edit=false;
+      f.values.set(LOCAL_PLANS,JSON.stringify(book([plan('d')])));
+    }
+    return send(url,init);
+  };
+  assert.ok((await forceDownloadAll()).failed.some(s=>s.includes('本机计划已修改')));
+  assert.equal(readBook(f).selected,'d');
+  assert.ok((await forceDownloadAll()).ok.includes('_plans'));
+  assert.equal(readBook(f).selected,'c');
+  assert.equal((await f.read(f.archives('_plans').at(-1))).items[0].id,'d');
 });

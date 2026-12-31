@@ -2,7 +2,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {identifyTopics} from '../tools/stats-representation.mjs';
 import assert from 'node:assert/strict';
-import { assessFoundation, auditStats, examStars, orderTied, taskEvidence } from '../tools/audit-task-value.mjs';
+import { assessTransfer, assessFoundation, auditStats, examStars, orderTied, taskEvidence } from '../tools/audit-task-value.mjs';
 
 test('任务价值按卷去重，高等级同时要求五套卷和三个年份', () => {
   const q = (school, year) => ({school, year});
@@ -43,8 +43,22 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   const byId = Object.fromEntries(rows.map(x => [x.id,x]));
   assert.equal(Object.keys(byId).length,391);
   assert.deepEqual(summary.task, {高:107, 中:79, 低:68, 未知:137});
-  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,134,74,45],direct:119,withPrerequisites:124});
-  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,132,96,45],direct:141,withPrerequisites:147});
+  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,148,60,45],direct:105,withPrerequisites:113});
+  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,138,90,45],direct:135,withPrerequisites:144});
+  assert.deepEqual(summary.transfer, {高:4, 中:47, 低:0, 未知:340});
+  assert.equal(rows.filter(x=>x.application.onlyMethods).length,27);
+  assert.equal(rows.reduce((n,x)=>n+x.application.count,0),123);
+  assert.equal(rows.reduce((n,x)=>n+x.application.overlap.length,0),80);
+  for (const {application:e} of rows) {
+    const sources = [...e.methods, ...e.scenarios.flatMap(g=>g.sources)];
+    assert.equal(sources.length,e.count);
+    assert.equal(new Set(sources).size,e.count);
+  }
+  assert.equal(byId.pb06.transfer,'高');
+  assert.equal(byId.mv04.application.shared,true);
+  assert.equal(byId.mv04.transfer,'高');
+  assert.equal(byId.test06.transfer,'未知');
+  assert.equal(byId.test07.transfer,'未知');
   assert.deepEqual(summary.foundation, {高:72, 中:120, 低:199});
   assert.equal(byId.pb05.examPath,'直接');
   assert.deepEqual(byId.pb05.support.cores, ['pb06','pb07']);
@@ -61,6 +75,8 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   assert.ok(math.some(x=>x.n>0));
   for (const [j,x] of rows.entries()) {
     assert.equal(x.n,math[j].n+stats[j].n);
+    assert.equal(x.transfer,math[j].transfer);
+    assert.equal(x.transfer,stats[j].transfer);
     assert.equal(x.base,math[j].base);
     assert.equal(x.base,stats[j].base);
     assert.equal(x.exam === 5, x.base === 5);
@@ -126,4 +142,32 @@ test('关键前置只看三层，单一入口能通过主题广度提升', () =>
   assert.equal(probe(chain,names,['c','d']).foundation,'中');
   assert.deepEqual(probe({...chain,b:['c','d']},names).support.signals,['三层主题']);
   assert.deepEqual(probe({root:['a'],a:['b','c']},names).support.signals,['两层主题']);
+});
+
+test('同主题相同前置组合只计一次，方法卡不能单独升档或凑足场景', () => {
+  const uses = new Set();
+  const index = new Map([['principle',{uses,children:new Set(['a','b'])}]]);
+  const topics = new Map();
+  const result = () => assessTransfer('principle',index,topics);
+  function add(id,topic,parents=[],method=false,title=id) {
+    index.set(id,{title,parents:new Set(parents)});
+    topics.set(id,{topic,method});
+    uses.add(id);
+  }
+  assert.equal(result().transfer,'未知');
+  add('guide','其他',[],true);
+  assert.equal(result().application.onlyMethods,true);
+  assert.equal(result().transfer,'未知');
+  add('a','甲',['principle','other']);
+  add('b','甲',['other','principle']);
+  add('c','甲',[],false,'方差');
+  add('d','甲',[],false,'方差的定义');
+  assert.deepEqual(result().application.scenarios.map(g=>g.sources),[['a','b'],['c','d']]);
+  assert.equal(result().transfer,'中');
+  add('e','甲');
+  assert.equal(result().transfer,'中');
+  add('f','乙');
+  assert.equal(result().transfer,'高');
+  assert.equal(result().application.breadth,2);
+  assert.deepEqual(result().application.overlap,['a','b']);
 });

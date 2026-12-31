@@ -94,6 +94,36 @@ export function assessFoundation(id, index, topics) {
   };
 }
 
+// 统计学试点。只有显式的“场景 → 原理”提供迁移证据。
+// 主题与前置组合相同的场景先保守合并；不能据此认定语义相同，保留原卡供复核。
+// 流程和选型卡作为线索单列，既不凑满高档，也不把未知当成低。
+export function assessTransfer(id, index, topics) {
+  const {uses, children} = index.get(id);
+  const groups = new Map(), methods = [], overlap = [];
+  for (const source of uses) {
+    const {topic, method} = topics.get(source);
+    if (children.has(source)) overlap.push(source);
+    if (method) {
+      methods.push(source);
+      continue;
+    }
+    const {parents, title} = index.get(source);
+    const basis = parents.size ? [...parents].sort() : normalize(title);
+    const key = JSON.stringify([topic, basis]);
+    if (!groups.has(key)) groups.set(key, {topic, sources: []});
+    groups.get(key).sources.push(source);
+  }
+  const scenarios = [...groups.values()];
+  const breadth = new Set(scenarios.map(s => s.topic)).size;
+  const transfer = scenarios.length >= 3 && breadth >= 2 ? '高' : scenarios.length ? '中' : '未知';
+  const application = {
+    count: uses.size, scenarios, breadth, methods, overlap,
+    onlyMethods: methods.length > 0 && !scenarios.length,
+    shared: uses.size > 0 && uses.size === overlap.length
+  };
+  return {transfer, application};
+}
+
 export function auditStats(banks = ['stats', 'math3']) {
   const {DATA, REL, CATS} = load('subjects/stats');
   const cards = DATA.filter(c => !c.archived);
@@ -121,13 +151,12 @@ export function auditStats(banks = ['stats', 'math3']) {
       }
     }
   }
-  const chapters = ids => new Set([...ids].map(i => index.get(i).cat)).size;
   const groups = new Map();
   const rows = cards.map(card => {
     const {id, title, cat} = card;
-    const {uses, questions} = index.get(id);
+    const {questions} = index.get(id);
     const {foundation, support} = assessFoundation(id, index, topics);
-    const transfer = uses.size >= 3 && chapters(uses) >= 2 ? '高' : uses.size ? '中' : '未知';
+    const {transfer, application} = assessTransfer(id, index, topics);
     const {topic, representation, ...evidenceTopic} = topics.get(id);
     const base = baseStars([foundation, transfer, representation]);
     const evidence = taskEvidence(questions.values());
@@ -140,7 +169,7 @@ export function auditStats(banks = ['stats', 'math3']) {
       groups.get(key).push({id, same});
     }
     return {id, title, chapter: CATS[cat], topic, foundation, transfer, representation,
-      support, evidenceTopic, n: questions.size, ...evidence, base, pending: base === 1, exam, same};
+      application, support, evidenceTopic, n: questions.size, ...evidence, base, pending: base === 1, exam, same};
   });
   for (const group of groups.values())
     for (const row of group) row.same.push(...group.filter(x => x !== row).map(x => x.id));
@@ -154,6 +183,8 @@ export function auditStats(banks = ['stats', 'math3']) {
     summary[mode] = {byStarsFromOne: stars.未知.map(n => rows.filter(x => x[mode] === n).length),
       direct, withPrerequisites: main.size};
   }
+  summary.transfer = Object.fromEntries(['高','中','低','未知'].map(level =>
+    [level, rows.filter(x => x.transfer === level).length]));
   summary.foundation = Object.fromEntries(['高','中','低'].map(level =>
     [level, rows.filter(x => x.foundation === level).length]));
   summary.representation = Object.fromEntries(['高','中','低'].map(level =>
@@ -165,10 +196,12 @@ export function auditStats(banks = ['stats', 'math3']) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = auditStats();
   if (process.argv.includes('--csv')) {
-    const fields = 'id title chapter topic foundation transfer representation n papers years task base pending exam basePath examPath same reasons near all cores signals'.split(' ');
-    console.log('编号,知识,章节,主题,基础,迁移,代表,题数,卷数,年份数,任务,系统下限,内在待核,应试,系统主干,应试主干,挂接集合相同的卡,核心候选依据,两层主题,三层主题,核心后继,基础性高的依据');
+    const fields = 'id title chapter topic foundation transfer representation n papers years task base pending exam basePath examPath same reasons near all cores signals scenarios methods overlap'.split(' ');
+    console.log('编号,知识,章节,主题,基础,迁移,代表,题数,卷数,年份数,任务,系统下限,内在待核,应试,系统主干,应试主干,挂接集合相同的卡,核心候选依据,两层主题,三层主题,核心后继,基础性高的依据,应用分组（组内用加号）,方法线索,前置重合');
     for (const row of result.rows) console.log(fields.map(k => {
       const value = k === 'reasons' ? row.evidenceTopic.reasons.join('、')
+        : k === 'scenarios' ? row.application.scenarios.map(g => g.sources.join('+')).join('、')
+        : k === 'methods' || k === 'overlap' ? row.application[k].join('、')
         : Object.hasOwn(row.support, k) ? row.support[k].join('、')
         : k === 'pending' ? (row.pending ? '待核' : '') : String(row[k]);
       return '"' + value.replaceAll('"', '""') + '"';

@@ -1414,6 +1414,7 @@
       notesTimer = setTimeout(saveDB, 400);
     });
     notesBox.appendChild(notes);
+    notesBox.appendChild(notePreviewElement(notes));
     const links = traceLinks(traceHere(),id,(target,trigger)=>openTrace(target,{kind:'card',id,input:notes,trigger}));
     if (links) {
       if (!reviewed) links.classList.add('hidden');

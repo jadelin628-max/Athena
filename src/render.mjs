@@ -353,6 +353,19 @@
     const trimmed = raw.trim();
     if (!trimmed) return false;
     const after = str.charAt(close + 1);
+    // 前段未闭合或为金额时，优先保留空白后开始的完整公式。
+    // 两个紧贴的行内公式（$a$$b$）仍各自配对。
+    const amountPrefix = /^\d[\d,]*(?:\.\d+)?\s*[-+*/=]$/.test(trimmed);
+    const looseEnd = /\s$/.test(raw) && !/^\s/.test(raw);
+    // 三个连续定界符可由行内公式结束与块公式开始组成。
+    if ((amountPrefix || looseEnd) && after === '$' && str[close + 2] !== '$') return false;
+    if ((amountPrefix || looseEnd) && /[a-zA-Z\\({\[]/.test(after)) {
+      let end = close + 1;
+      while (end < str.length && !/[\r\n]/.test(str[end])) {
+        if (str[end] === '$' && !notePreviewEscaped(str, end)) return false;
+        end++;
+      }
+    }
     // 收尾 $ 后紧跟数字：更像 "$5 和 $10" 这类货币金额，不当作公式。
     if (after >= '0' && after <= '9') return false;
     // 纯金额（如 $5$ / $1,200.50$）按普通文字处理。
@@ -360,7 +373,8 @@
     // 含中文且没有 TeX 命令：多为说明文字或金额单位，不当作公式。
     if (/[\u3400-\u9fff]/.test(trimmed) && !/\\[a-zA-Z]/.test(trimmed)) return false;
     const strong = /\\[a-zA-Z]+/.test(trimmed) || /[=+\-*/^_{}()\[\]<>|]/.test(trimmed);
-    if (/\s/.test(trimmed)) return strong;
+    // 空格分隔的单字母变量可表示乘积，普通英文短语仍作文本。
+    if (/\s/.test(trimmed)) return strong || /^[a-zA-Z](?:\s+[a-zA-Z])+$/.test(trimmed);
     return true;
   }
   function notePreviewSegments(value) {

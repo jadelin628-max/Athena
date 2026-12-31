@@ -54,6 +54,7 @@ jobs:
           npm run check:home
           npm run check:experience
           npm run check:construct
+          npm run check:notes
           node tools/check_experience_ui.mjs --offline-only
           node tools/check_experience_ui.mjs --courses-only
           node tools/audit-coverage.mjs

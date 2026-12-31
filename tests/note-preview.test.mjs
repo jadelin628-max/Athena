@@ -61,6 +61,8 @@ test('$...$ 行内公式与 $$...$$ 块公式识别，原文（raw）逐字往�
 test('公式内容判定：常见 TeX / 运算式可渲染，散文式与纯中文不误判', () => {
   const math = [
     '$x$',
+    '$x y$',
+    '$a b c$',
     '$2x+1$',
     '$f(x) = y$',
     '$P(A|B)$',
@@ -75,7 +77,7 @@ test('公式内容判定：常见 TeX / 运算式可渲染，散文式与纯中�
     assert.equal(raw(s), s);
   }
   const prose = [
-    '$x y$',
+    '$plain words$',
     '$5 到 $ 10',
     '$价格 x$',
     '$ 5 和 $ 10',
@@ -138,6 +140,24 @@ test('未闭合定界符按字面保留，后续成对公式仍可识别', () =>
   assert.equal(blockThen[1].text, ' 与未闭合 $$b');
 });
 
+test('金额或未闭合表达式不占用后续完整公式的起始定界符', () => {
+  for (const prefix of ['费用 $5 + ', '费用 $5+', '未闭合 $x+1 ... ', '未闭合 $x+1  ']) {
+    for (const [type, formula] of [['inline','$x$'],['block','$$x=1$$']]) {
+      const input = prefix + formula;
+      const list = segments(input);
+      assert.deepEqual(types(input), ['text', type], input);
+      assert.equal(list[0].text, prefix);
+      assert.equal(list[1].raw, formula);
+      assert.equal(raw(input), input);
+    }
+  }
+  assert.deepEqual(types('$a$$b$'), ['inline','inline']);
+  assert.deepEqual(types('$a$$$b$$'), ['inline','block']);
+  assert.deepEqual(types('$ x $之后还有 $y$'), ['inline','text','inline']);
+  assert.deepEqual(types('$x $。'), ['inline','text']);
+  assert.deepEqual(types('前 $x $，再看 $y$'), ['text','inline','text','inline']);
+});
+
 test('转义美元与混合场景：\$ 保持普通文本，$\\$5$ 仍可交给公式渲染', () => {
   const esc = '价格 \\$5 和 \\$10';
   assert.deepEqual(types(esc), ['text']);
@@ -180,7 +200,7 @@ test('安全与接线契约：笔记区用共享预览，新增区块不把笔�
   assert.match(previewCode, /throwOnError:\s*true/);
   assert.match(previewCode, /trust:\s*false/);
 
-  for (const file of ['src/browse.mjs', 'src/trace.mjs', 'src/wrong.mjs', 'src/bank.mjs']) {
+  for (const file of ['src/browse.mjs', 'src/quiz.mjs', 'src/trace.mjs', 'src/wrong.mjs', 'src/bank.mjs']) {
     assert.match(read(file), /notePreviewElement\(/, file + ' 的笔记区必须接入共享预览');
   }
   // 追溯切换写入对象/返回时同步重绘预览

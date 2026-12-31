@@ -3,7 +3,7 @@
  * 仅在临时服务返回的构建中注入测试入口，项目产物不含测试钩子。
  * 使用 Node 原生 WebSocket（Node >=22）；CHROME_PATH 可指定 Chrome/Edge。
  *
- * 覆盖：知识卡、追溯面板、手动错题、题库笔记四个入口；中文输入法；保存后重载；
+ * 覆盖：知识卡、浏览页、追溯面板、手动错题、题库笔记五个入口；中文输入法；保存后重载；
  * 窄屏长公式；异常输入（XSS / 未闭合 / 无效公式 / 货币符号）；遮答；写入对象隔离；
  * 跨科追溯笔记回归；预览开关不触发保存、评分或时间戳。
  */
@@ -425,6 +425,30 @@ async function main() {
     await openPreview('.knowledge-card-view', '第二张卡');
     pinfo = await previewInfo('.knowledge-card-view');
     check((await val('.knowledge-card-view .card-notes')) === longNote && pinfo.text.includes('长公式笔记') && !pinfo.text.includes('行内公式'), '切题隔离：第二张卡只显示自己的笔记与预览');
+
+    // 浏览页与学习页共享同一份卡片笔记。预览展开不写库，编辑沿用原保存路径。
+    const browseRoot = '.browse-item[data-card="' + learnCard + '"]';
+    const browseText = browseRoot + ' .card-notes';
+    await js(`window.__noteCheck.enterBrowse(${L(learnCard)});`);
+    await poll(`!!document.querySelector(${L(browseText)})`, '浏览页展开知识卡');
+    const browseBefore = await js(`JSON.stringify(window.__noteCheck.dbCard(${L(learnCard)}))`);
+    check((await val(browseText)) === rawNote && !(await previewInfo(browseRoot)).open, '浏览页读取学习页原文，预览默认收起');
+    await openPreview(browseRoot, '浏览页');
+    await poll(`!!document.querySelector(${L(browseRoot + ' .athena-note-preview .katex')})`, '浏览页公式已渲染');
+    check((await js(`JSON.stringify(window.__noteCheck.dbCard(${L(learnCard)}))`)) === browseBefore, '浏览页打开预览不改笔记时间戳或记忆');
+    const mixed = '费用 $5 + $x$' + '\n' + '未闭合 $x+1 ... $y^2$' + '\n' + '价格 $5 + $$x=1$$' + '\n' + '$x y$';
+    await fill(browseText, mixed, '浏览页输入金额、未闭合表达式和后续公式');
+    pinfo = await previewInfo(browseRoot);
+    check(pinfo.katex === 4 && pinfo.blocks === 1 && pinfo.text.includes('费用 $5 + ') &&
+      pinfo.text.includes('未闭合 $x+1 ... ') && pinfo.text.includes('价格 $5 + '), '浏览页保留原文前缀，正确渲染变量乘积和块公式');
+    await poll(`JSON.parse(localStorage[${L(storageKey('math3'))}]).cards[${L(learnCard)}].notes === ${L(mixed)}`, '浏览页编辑自动保存');
+    await click(browseRoot + ' .browse-item-head', '浏览页收起卡片');
+    await poll(`!document.querySelector(${L(browseText)})`, '收起后移除笔记区');
+    await click(browseRoot + ' .browse-item-head', '浏览页重新展开卡片');
+    check(await val(browseText) === mixed && !(await previewInfo(browseRoot)).open, '浏览页重开原文不变，预览重新折叠');
+    await fill(browseText, rawNote, '浏览页恢复原测试笔记');
+    await poll(`JSON.parse(localStorage[${L(storageKey('math3'))}]).cards[${L(learnCard)}].notes === ${L(rawNote)}`, '原文恢复落盘');
+    check(await js(`window.__noteCheck.dbCard(${L(learnCard)}).state==='new' && !window.__noteCheck.dbCard(${L(learnCard)}).lastR`), '浏览页编辑不产生评分');
 
     // ---------------- 2. 题库笔记（math3） ----------------
     await js('window.__noteCheck.enterBankList();');

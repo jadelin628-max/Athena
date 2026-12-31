@@ -41,6 +41,7 @@ export const ORDER = [
   'map.mjs',
   'outcomes.mjs',
   'unified.mjs',
+  'plans.mjs',
   'home.mjs',
   'sync.mjs',
   'act.mjs',

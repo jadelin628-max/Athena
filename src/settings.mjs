@@ -345,29 +345,17 @@
         commit: function (v) { toast(v ? '裸回忆已开启' : '裸回忆已关闭'); }
       },
       {
-        key: 'goalTitle', label: '目标名称', type: 'text', maxLength: 10, width: '120px',
+        key: 'goalTitle', label: '独立学习目标名称', type: 'text', maxLength: 10, width: '120px',
         title: '倒计时指向的目标名称（如考研 / 四六级 / 教资）',
-        note: '倒计时与毕业目标文案中的目标名。若多科共用一场考试，可切到「全局」统一维护。',
+        note: '独立学习时使用此名称。计划内使用统一的计划名称和日期。',
         commit: function (v) { toast('目标名称已设为「' + v + '」'); }
       },
       {
-        key: 'examDate', label: '目标日期', type: 'date', width: '158px',
+        key: 'examDate', label: '独立学习目标日期', type: 'date', width: '158px',
         title: '留空则不显示倒计时与每日弹窗',
-        note: '设置目标日期后，每次打开应用会弹出倒计时提醒。留空则全部关闭。',
+        note: '未建立计划时，独立学习日期用于启动提醒。计划内日期留空即关闭计划倒计时。',
         commit: function (v) { toast(v ? '目标日期已设为 ' + v : '已清除目标日期（倒计时关闭）'); }
       },
-      {
-        key: 'targetLinkExam', label: '毕业目标挂钩', type: 'check',
-        checkText: '毕业目标随目标倒计时自动变化（需先设置目标日期）',
-        note: '开启后：毕业目标 = 距目标日天数（要求目标日 ≥90% 记得）；关闭则用下方固定稳定度。',
-        commit: function (v) { toast(v ? '毕业目标已与目标倒计时挂钩' : '毕业目标改用固定值'); }
-      },
-      {
-        key: 'targetS', label: '毕业目标稳定度', type: 'number', min: 7, max: 730, step: 1, width: '96px',
-        title: '关闭「挂钩」时使用的固定目标稳定度（天）',
-        note: '稳定度 S 达到该值即「毕业/稳固」——停止复习后仍能 ≥90% 记得的天数。',
-        commit: function (v) { toast('固定毕业目标稳定度 ' + v + ' 天'); }
-      }
     ];
 
     function renderOverlapRow(item) {
@@ -380,7 +368,7 @@
         const cb = el('input', 'chk');
         cb.type = 'checkbox';
         cb.checked = !!val;
-        if (item.key === 'targetLinkExam') cb.disabled = (countdownDays() == null);
+
         if (cb.disabled) cb.checked = false;
         const lab = el('label', 'setting-check', '');
         lab.appendChild(cb);
@@ -451,6 +439,9 @@
       wrap.appendChild(r);
     }
 
+    const manage=el('button','btn small','管理首页学习计划');
+    manage.onclick=()=>{ currentView='home'; renderApp(); document.querySelector('.plan-box')?.scrollIntoView(); };
+    wrap.appendChild(manage);
     const subjItems = overlapItems.filter(function (it) { return prefScope(it.key) === 'subject'; });
     subjItems.forEach(renderOverlapRow);
     if (!subjItems.length) {

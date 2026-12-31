@@ -101,11 +101,11 @@
   // ---------------- 目标倒计时（原「考研倒计时」，目标名可编辑文本，便于考研后复用） ----------------
   // 经 prefGet：支持「本课 | 全局」作用域（可重叠项用户自选）
   function goalTitle() {
-    const v = prefGet('goalTitle');
+    const v = runningPlan()?.name ?? prefGet('goalTitle');
     return (typeof v === 'string' && v.trim()) ? v.trim() : GOAL_DEFAULT;
   }
   function examDateObj() {
-    const s = prefGet('examDate') || '';
+    const s = runningPlan()?.date ?? prefGet('examDate');
     if (s) {
       const d = new Date(s + 'T00:00:00');
       if (!isNaN(d.getTime())) return d;
@@ -117,11 +117,11 @@
     if (!exam) return null;
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.max(0, Math.round((exam - today) / 86400000));
+    return exam<today ? null : Math.round((exam - today) / 86400000);
   }
   // 倒计时弹窗：每次打开应用都弹（仅在设置了目标日期时）
   function maybeShowCountdownPopup() {
-    if (countdownDays() != null) showCountdownPopup();
+    if (!planBook()?.items.length && countdownDays() != null) showCountdownPopup();
   }
   function showCountdownPopup() {
     const d = countdownDays();
@@ -155,22 +155,10 @@
   // ---------------- 统计与掌握度 ----------------
   function mastery(id) {
     const c = card(id);
-    let score;
-    if (c.state === 'new') {
-      score = 0;
-    } else {
-      // 掌握度 = 稳定度 S 到目标 S_N 的比例（⚠️自设计：对数压缩，S 量纲而非半衰期 h 量纲，避免 h=90·S 放大导致虚高）
-      //   学习/重学阶段用短时稳定度（FSRS 已在维护：Again 降、Good/Easy 不降，随评分真实变化）；复习阶段用长期稳定度。
-      //   s = ln(1+S)/ln(1+S_N)，S≥S_N（毕业）即 100%；对数使「记忆强度增长先快后慢」、避免早期全 0。
-      const S = (typeof c.stab === 'number' && c.stab > 0) ? c.stab : 0;
-      const sN = targetS();
-      const s = Math.max(0, Math.min(1, Math.log(1 + S) / Math.log(1 + sN)));
-      score = Math.round(100 * s);
-    }
-    score = Math.max(0, Math.min(100, score));
+    const score=currentR(id) ?? 0;
     let label;
-    if (isGraduated(c)) label = '毕业';
-    else if (score < 10) label = '未学';
+    if (c.state==='new') label='未学';
+    else if (isGraduated(c)) label = '毕业';
     else if (score < 25) label = '初学';
     else if (score < 45) label = '生疏';
     else if (score < 65) label = '巩固中';
@@ -180,12 +168,9 @@
     return { pct: score, label: label };
   }
 
-  // 当前可提取性 R（预测回忆概率，%）：与「掌握度」解耦，用于趋势图（实际 vs 预测同量纲）与卡面双维度
   function currentR(id) {
-    const c = card(id);
-    if (c.state !== 'review' || !(c.stab > 0)) return null;
-    const days = Math.max(0, (Date.now() - (c.lastR || Date.now())) / DAY);
-    return Math.round(fsrsRetention(days, c.stab) * 100);
+    const r=recallAt(card(id),Date.now());
+    return r==null ? null : Math.round(100*r);
   }
 
   function metaOf(id) { return (META && META[id]) || [3, '综合计算与应用']; }
@@ -225,17 +210,23 @@
     return '下次复习：' + fmtDayMs(c.due) + '（间隔 ' + c.ivl + ' 天）';
   }
   // 掌握度趋势：面积+折线+网格+当前值（V2 设计 token，知识卡/错题共用）
-  function svgMasteryTrend(id) { return svgTrendCore(card(id).hist || []); }
-  function svgTrendCore(hist) {
+  function svgMasteryTrend(id) {
+    const hist=card(id).hist||[], box=el('div');
+    const old=hist.filter(p=>p.model!=='R');
+    if (old.length) box.appendChild(svgTrendCore(old,'旧掌握度 · 稳定度换算'));
+    box.appendChild(svgTrendCore(hist.filter(p=>p.model==='R'),'评分前可提取性'));
+    return box;
+  }
+  function svgTrendCore(hist,title='掌握度趋势') {
     const wrap = el('div', 'chart-wrap chart-card');
     const head = el('div', 'chart-head');
-    head.appendChild(el('span', 'chart-title', '掌握度趋势'));
+    head.appendChild(el('span', 'chart-title', title));
     if (hist.length >= 2) {
       const last = hist[hist.length - 1];
       head.appendChild(el('span', 'chart-pill', last.m + '%'));
     }
     wrap.appendChild(head);
-    head.appendChild(contextHelp('help-memory', '曲线记录每次评分后的掌握度；虚线表示目标 100%。'));
+    head.appendChild(contextHelp('help-memory', '知识卡新曲线记录复习前的预计回忆率，旧曲线保留原值。'));
     if (hist.length < 2) {
       wrap.appendChild(el('p', 'muted chart-empty', hist.length ? '已有 1 条记录，再评分一次后显示趋势。' : '暂无评分记录。'));
       return wrap;
@@ -278,7 +269,7 @@
         class: isLast ? 'chart-dot chart-dot-last' : 'chart-dot'
       });
       const tt = svgEl('title', {});
-      tt.textContent = fmtDayMs(p.t) + ' · 掌握度 ' + p.m + '%';
+      tt.textContent = fmtDayMs(p.t) + ' · ' + title + ' ' + p.m + '%';
       cEl.appendChild(tt);
       svg.appendChild(cEl);
     });
@@ -299,17 +290,15 @@
     box.appendChild(head);
     box.appendChild(el('div', 'memory-sched', nextReviewText(c)));
     const metrics = el('div', 'memory-metrics');
-    const m = mastery(id);
     const metric = function (label, value, progress) {
       const cell = el('div', 'memory-metric'); cell.appendChild(el('span', null, label)); cell.appendChild(el('strong', null, value));
       if (progress != null) { const bar = el('span', 'memory-meter'); bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',label); bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100'); bar.setAttribute('aria-valuenow',String(progress)); const fill=el('i'); fill.style.width=progress+'%'; bar.appendChild(fill); cell.appendChild(bar); }
       metrics.appendChild(cell);
     };
-    metric('掌握度', m.pct + '%', m.pct);
-    if (c.state === 'review') {
-      const r = currentR(id);
-      metric('可提取性', r == null ? '—' : r + '%', r);
-      metric('稳定性', typeof c.stab === 'number' ? c.stab.toFixed(1) + ' 天' : '—', null);
+    const r=currentR(id);
+    metric('掌握度',recallText(r),r);
+    if (c.state !== 'new') {
+      metric('稳定度', typeof c.stab === 'number' ? c.stab.toFixed(1) + ' 天' : '—', null);
       metric('难度', typeof c.diff === 'number' ? c.diff.toFixed(1) + ' / 10' : '—', null);
     }
     box.appendChild(metrics);
@@ -351,8 +340,8 @@
   // 科目平均掌握度：按重要度加权。★1 权重 1、★2 1.5、★3 2、★4 2.5、★5 3，
   // 让高重要度卡（考频高、网络中心、关联多）对「这科到底学得怎样」更有发言权；
   // 没有重要度表时所有卡同权，退回旧口径。
-  function masteryWeight(id) {
-    const e = (typeof importanceOf === 'function') ? importanceOf(id, currentSubjectId) : null;
+  function masteryWeight(id,sid=currentSubjectId) {
+    const e = (typeof importanceOf === 'function') ? importanceOf(id, sid) : null;
     const k = (e && e.k >= 1 && e.k <= 5) ? e.k : 3;
     return 0.5 + 0.5 * k;
   }
@@ -363,13 +352,13 @@
     DATA.forEach(function (f) {
       const c = card(f.id);
       const w = masteryWeight(f.id);
-      pctSum += mastery(f.id).pct * w;
-      wSum += w;
+      const r=recallAt(c,now);
+      if (r!=null) { pctSum+=100*r*w; wSum+=w; }
       if (c.state === 'new') fresh++;
       else if ((c.state === 'learning' || c.state === 'relearning')) { learn++; }
       else { if (c.due <= now || repairs.has(f.id)) due++; else { review++; if (isGraduated(c)) mature++; } }
     });
-    return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: Math.round(pctSum / Math.max(1, wSum)) };
+    return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: wSum ? Math.round(pctSum/wSum) : null };
   }
 
   // 记忆算法相关指标（供统计页可视化）
@@ -392,20 +381,11 @@
   }
   // 记忆强度相关指标（供统计页可视化）
   function cardHalflife(c) { return (c.state === 'review' && typeof c.stab === 'number') ? fsrsHalflife(c.stab) : 0; }
-  // 毕业目标稳定度 S（天）：卡片稳定度达到该值即视为「毕业/稳固」——语义为「停止复习后仍能 ≥90% 记得」的天数。
-  // 开「与目标倒计时挂钩」：目标 S = 剩余天数（下限 TARGET_MIN_DAYS），等价要求目标日可提取性 ≥ TARGET_CONFIDENCE（90%）。
-  //   因 R(S,S)=0.9，S 目标数值即「距目标天数」，直观合理（不再用半衰期 h=90·S，避免 120 天目标被显示成 1 万多天）。
-  // 关「挂钩」：回退到用户手动填的固定目标稳定度（默认 90 天）。
+  // 旧版稳固徽标只读固定参考值，与掌握度、计划及排期无关。
   function targetS() {
-    const manual = prefGet('targetS');
-    const m = (typeof manual === 'number' && isFinite(manual)) ? manual : TARGET_S_DEFAULT;
-    if (!targetLinked()) return m;
-    const days = countdownDays();
-    if (days == null) return m;
-    return Math.max(TARGET_MIN_DAYS, days);
+    const value=prefGet('targetS');
+    return Number.isFinite(value) && value>0 ? value : TARGET_S_DEFAULT;
   }
-  // 是否与目标倒计时挂钩（用于记忆框/设置页文案）
-  function targetLinked() { return prefGet('targetLinkExam') !== false && countdownDays() != null; }
   // 期望保留率（FSRS 安排间隔的目标保留率）：设置可调 0.80–0.98，默认 0.90（官方默认工作点）。
   // 只影响间隔计算（下次复习排多远），不影响毕业判据与掌握度。
   function desiredRetention() {
@@ -461,7 +441,7 @@
     studyTickLast = now;
   }
 
-  // 卡面「存储强度」文本：以稳定度 S（天）为准（毕业/掌握度均按 S 判），半衰期 h 仅作「遗忘到 50% 耗时」参考展示
+  // 卡面「存储强度」文本：以稳定度 S（天）为准（稳固标识按 S 判），半衰期 h 仅作「遗忘到 50% 耗时」参考展示
   function memoryStrengthText(c) {
     if (c.state !== 'review') return '';
     const h = cardHalflife(c);

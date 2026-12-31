@@ -55,7 +55,7 @@
       incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
       total: '总计 ' + s.total,
       active: '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount(),
-      avg: '平均掌握 ' + s.avg + '%',
+      avg: '平均掌握 ' + recallText(s.avg),
       graduated: '已稳固 ' + graduatedCount() + ' 张',
       freshNew: '未学新卡 ' + s.fresh + ' 张',
       goal: '距目标 ' + (countdownDays() == null ? '未设置' : countdownDays() + ' 天'),
@@ -1349,7 +1349,7 @@
     const st = card(id);
     const meta = el('div', 'learn-meta');
     if (badgeOn('mastery')) {
-      meta.appendChild(el('span', 'mastery-badge', m.label + ' ' + m.pct + '%'));
+      meta.appendChild(el('span', 'mastery-badge', '掌握度 ' + recallText(currentR(id))));
       const bar = el('div', 'mastery-bar');
       const fill = el('div', 'mastery-fill');
       fill.style.width = m.pct + '%';
@@ -1530,7 +1530,7 @@
     recordViewResult(id, sessionTask ? sessionTask.view : 'recall', r, Date.now());
     const wasNew = card(id).state === 'new'; // 评分前状态：新卡首学 vs 复习
     const stateBefore = card(id).state;      // 评分前状态（评分日志用）
-    const beforeM = mastery(id).pct; // 评分前掌握度（存储强度到目标比例）
+    const beforeM = currentR(id);
     // 撤销快照：卡片状态 + 今日统计计数，供评分后单步回退
     lastRatingUndo = {
       id: id,
@@ -1546,19 +1546,18 @@
     lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
     if (wasNew) saveFirstOutcome(lastRatingUndo.revlog);
     if (wasNew) card(id).firstLearn = todayStr(); // 标记「新进入复习规划」的日期——今日新学标签依据（复习中重学不会刷新此标记）
-    const afterM = mastery(id).pct;
-    lastMasteryDelta = afterM - beforeM;
+    lastMasteryDelta = null;
     markReviewed(id);
     // 重点队列的卡学完一次仍然留在队列里：它只是从「新」变成「学习中 / 复习中」，
     // 重要性没有因此改变，到期时仍应排在最前。原先「学完即出队」会让 5★ 卡学一遍就失去优先级，
     // 要移出重点只能由用户点「移出重点」（deactivateCard）。
     bumpCount(wasNew ? 'n' : 'r');
     if (r === 0) bumpCount('a'); // 遗忘率分子：评「再来一次」的次数
-    // 记录掌握度历史快照（每次评分后的掌握度，供「掌握度趋势图」）
+    // 记录掌握度历史快照（复习前的可提取性，供「掌握度趋势图」）
     {
       const c = card(id);
       if (!Array.isArray(c.hist)) c.hist = [];
-      c.hist.push({ t: Date.now(), m: afterM, ivl: c.ivl || 0 });
+      if (beforeM!=null) c.hist.push({ t: Date.now(), model:'R', m: beforeM, ivl: c.ivl || 0 });
       if (c.hist.length > 60) c.hist = c.hist.slice(-60);
       c.lastR = Date.now();
       c.stateUpdatedAt = Math.max(c.lastR, (Number(c.stateUpdatedAt) || 0) + 1);

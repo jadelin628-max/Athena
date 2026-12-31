@@ -104,7 +104,7 @@
   function updateBrand() {
     const pct = document.getElementById('subjectPct');
     if (!pct || !currentSubjectId || !DB || !DATA) return;
-    pct.textContent = stats().avg + '%';
+    pct.textContent = recallText(stats().avg);
   }
 
   function updateNavBadge() {
@@ -818,7 +818,7 @@
       if ((v = num(c.diff)) != null) out.diff = v;
       if ((v = num(c.stab)) != null) out.stab = v;
       if (c.fsrsInit) out.fsrsInit = 1;
-      if (Array.isArray(c.hist)) out.hist = c.hist.map(function (h) { return { t: num(h.t) || 0, m: num(h.m) || 0, ivl: num(h.ivl) || 0 }; });
+      if (Array.isArray(c.hist)) out.hist = c.hist.map(function (h) { return { t: num(h.t) || 0, m: num(h.m) || 0, ivl: num(h.ivl) || 0, ...(h.model==='R'?{model:'R'}:{}) }; });
       if ((v = num(c.lastR)) != null) out.lastR = v;
       if ((v = num(c.stateUpdatedAt)) != null) out.stateUpdatedAt = v;
       if ((v = num(c.noteUpd)) != null) out.noteUpd = v;
@@ -875,12 +875,12 @@
       Object.keys(payload.log.checkins).forEach(function (k) { fresh.log.checkins[k] = true; });
     }
     if (payload.log && typeof payload.log === 'object') {
-      ['daily', 'mastery', 'detail', 'counts'].forEach(function (k) {
+      ['daily', 'mastery', 'metrics', 'detail', 'counts'].forEach(function (k) {
         if (payload.log[k] && typeof payload.log[k] === 'object') {
           fresh.log[k] = {};
           Object.keys(payload.log[k]).forEach(function (dk) {
             const v = payload.log[k][dk];
-            if (k === 'detail' || k === 'counts') {
+            if (k === 'detail' || k === 'counts' || k === 'metrics') {
               fresh.log[k][dk] = (v && typeof v === 'object') ? JSON.parse(JSON.stringify(v)) : {};
             } else if (typeof v === 'number') {
               fresh.log[k][dk] = v;
@@ -895,7 +895,7 @@
             typeof e.t === 'number' && isFinite(e.t) &&
             typeof e.r === 'number' && e.r >= 1 && e.r <= 4;
         }).map(function (e) {
-          return { t: e.t, cid: e.cid, r: e.r, st: (typeof e.st === 'number') ? e.st : 2, ivl: (typeof e.ivl === 'number' && isFinite(e.ivl)) ? e.ivl : 0, k: (e.k === 'w') ? 'w' : 'k' };
+          return { t: e.t, cid: e.cid, r: e.r, st: (typeof e.st === 'number') ? e.st : 2, ivl: (typeof e.ivl === 'number' && isFinite(e.ivl)) ? e.ivl : 0, k: ['w','q'].includes(e.k) ? e.k : 'k' };
         });
       }
       // 保留撤销标记，避免导入或合并旧设备记录时复活已撤销评分。

@@ -123,7 +123,7 @@
         pos = frontier;
         pendingAdvance = false;
         saveSession();
-        if (next) homeOpenSubject(next,'learn');
+        if (next) homeOpenSubject(next,'learn',true);
         else renderApp();
         break;
       }
@@ -872,6 +872,7 @@
         item.appendChild(document.createTextNode(s.short));
         item.addEventListener('click', function () {
           closeSubjectDropdown();
+          sessionStorage.removeItem(runningKey);
           switchSubject(id);
         });
         menu.appendChild(item);

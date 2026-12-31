@@ -6,8 +6,7 @@
     const rows = [];
     Object.keys(subjectList()).forEach(function (sid) {
       const meta = subjectList()[sid];
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
+      const db=planSubjectDB(sid);
       let due = 0, learned = 0, min = 0, mastery = null, has = false, started = false, wrongDue = 0;
       if (db && db.cards) {
         has = true;
@@ -26,14 +25,8 @@
         });
         learned = Object.values((db.log && db.log.detail && db.log.detail[today]) || {}).filter(function (v) { return Number(v) > 0; }).length;
         min = Math.round(((db.log && db.log.studyTime && db.log.studyTime[today]) || 0) / 60000);
-        // 实时掌握度：遍历卡片按当前稳定度即时计算（不再依赖每日快照；隐藏卡剔除）
-        let sum = 0, cnt = 0;
-        Object.keys(db.cards).forEach(function (id) {
-          if ((active && !active[id]) || !db.cards[id]) return;
-          cnt++;
-          sum += homeMasteryOf(db.cards[id], db);
-        });
-        mastery = cnt ? Math.round(sum / cnt) : 0;
+        const metrics=subjectIndicators(Object.keys(active||db.cards),db.cards,sid,now);
+        mastery=metrics.memory==null ? null : Math.round(metrics.memory);
       }
       rows.push({ sid: sid, name: meta.name, short: meta.short, due: due, wrongDue: wrongDue, learned: learned, min: min, mastery: mastery, has: has, started: started, current: sid === currentSubjectId });
     });
@@ -44,8 +37,7 @@
   function homeStreak() {
     const dates = {};
     Object.keys(subjectList()).forEach(function (sid) {
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
+      const db=planSubjectDB(sid);
       const daily = (db && db.log && db.log.daily) || {};
       Object.keys(daily).forEach(function (d) { if (daily[d] > 0) dates[d] = true; });
     });
@@ -71,8 +63,7 @@
     // 全局目标日期（任一科选了 global 也生效；无科选 global 时全局值仍可作后备）
     consider(loadGlobalPrefs().examDate);
     Object.keys(subjectList()).forEach(function (sid) {
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
+      const db=planSubjectDB(sid);
       const st = (db && db.settings) || {};
       const scope = prefResolveScope(st.prefScope, 'examDate');
       const s = (scope === 'global') ? loadGlobalPrefs().examDate : st.examDate;
@@ -122,21 +113,6 @@
     s.setAttribute('aria-hidden', 'true');
     s.innerHTML = UI_ICONS[name] || '';
     return s;
-  }
-
-  // 跨科实时掌握度：与单科 mastery() 同公式，S_N 取该科自身设置（免切换学科）
-  function homeMasteryOf(cardObj, db) {
-    if (!cardObj || cardObj.state === 'new' || !(cardObj.stab > 0)) return 0;
-    const st = (db && db.settings) || {};
-    let sN = (typeof st.targetS === 'number' && st.targetS >= 7) ? st.targetS : TARGET_S_DEFAULT;
-    if (st.targetLinkExam !== false && st.examDate) {
-      const d = new Date(st.examDate + 'T00:00:00');
-      if (!isNaN(d.getTime())) {
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        sN = Math.max(TARGET_MIN_DAYS, Math.round((d - today) / DAY));
-      }
-    }
-    return Math.round(100 * Math.max(0, Math.min(1, Math.log(1 + cardObj.stab) / Math.log(1 + sN))));
   }
 
   // ---------------- Today 右栏：习惯/专注摘要（ACT §4） ----------------
@@ -196,7 +172,8 @@
   }
 
   // 跨科先等待学习库加载；同科直接进入对应模块。
-  function homeOpenSubject(sid, destination) {
+  function homeOpenSubject(sid, destination, planned=false) {
+    if (!planned) sessionStorage.removeItem(runningKey);
     const view = destination === 'wrong' ? 'wrong' : 'learn';
     if (sid !== currentSubjectId) { switchSubject(sid, view); return; }
     currentModule = view === 'wrong' ? 'wrong' : 'cards';
@@ -210,7 +187,7 @@
     const ring = el('div', 'study-dial');
     ring.style.setProperty('--sweep', Math.max(0, Math.min(100, value || 0)) + '%');
     const center = el('div', 'dial-core');
-    center.appendChild(el('strong', '', value + '%'));
+    center.appendChild(el('strong', '', recallText(value)));
     center.appendChild(el('span', '', label));
     ring.appendChild(center);
     return ring;
@@ -370,7 +347,10 @@
     const date = new Date();
     const dateText = (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日  ' + ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][date.getDay()];
     const dateBox = el('div', 'today-date', dateText);
-    const exam = homeExamDays();
+    const book=planBook();
+    const selected=book?.items.find(p=>p.id===book.selected);
+    const exam=selected ? (selected.date && selected.date>=todayStr()
+      ? Math.round((Date.parse(selected.date)-Date.parse(todayStr()))/DAY) : null) : homeExamDays();
     if (exam != null) dateBox.appendChild(el('span', 'today-exam', '距目标 ' + exam + ' 天'));
     heading.appendChild(dateBox);
     wrap.appendChild(heading);
@@ -405,7 +385,7 @@
     }
     if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
     const current = stats();
-    main.appendChild(subjectDashboard(current));
+    main.append(studyPlanner(rows),subjectDashboard(current));
 
     const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
       .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });
@@ -459,7 +439,7 @@
       });
       section.appendChild(cards); subjects.appendChild(section);
     });
-    filter(); main.append(studyPlanner(rows),subjects);
+    filter(); main.appendChild(subjects);
 
     const overview = el('section', 'today-overview');
     overview.appendChild(el('h3', null, '全科概览'));
@@ -513,7 +493,7 @@
     flushSave();
     clearTimeout(renderHome._t);
     renderHome._t = setTimeout(function () {
-      if (currentView === 'home') renderApp();
+      if (currentView === 'home' && !document.querySelector('.plan-box>form,.plan-box details[open]')) renderApp();
     }, 60000);
     renderTodayWorkspace(app);
   }

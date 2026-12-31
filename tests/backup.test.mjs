@@ -221,3 +221,18 @@ test('主动追溯加入的临时补卡在备份中保留，不产生错题归�
   const plan=planDeviceBackup(backup,ids,'math3');
   assert.deepEqual(JSON.parse(plan.entries[key]),rows);
 });
+
+test('学习计划完整备份往返，拒绝重复科目、无效日期和缺失的选中计划',()=>{
+  const f=sample();
+  const p={id:'a',name:'复试',purpose:'考试备考',mode:'考试分值',date:'2028-02-29',
+    minutes:180,fresh:500,review:null,rotate:true,subjects:[{sid:'stats',weight:150}]};
+  const book={selected:'a',items:[p,{...p,id:'b',date:''}]};
+  f.storage.setItem('athena_plans_v1',json(book));
+  const backup=captureDeviceBackup(f.storage,ids,600,'2.9.0');
+  assert.deepEqual(JSON.parse(planDeviceBackup(backup,ids,'math3').entries.athena_plans_v1),book);
+  for (const bad of [{...book,selected:'missing'},{...book,items:[{...p,date:'2027-02-29'}]},
+    {...book,items:[{...p,subjects:[...p.subjects,...p.subjects]}]}]) {
+    backup.storage.athena_plans_v1=json(bad);
+    assert.throws(()=>planDeviceBackup(backup,ids,'math3'),/学习计划/);
+  }
+});

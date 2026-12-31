@@ -151,6 +151,49 @@ async function main(){
   const found=await cdp.evalExpr(`(()=>{document.querySelectorAll('[data-experience-click]').forEach(e=>e.removeAttribute('data-experience-click'));const x=[...document.querySelectorAll('button')].find(e=>{const r=e.getBoundingClientRect();return e.textContent.trim()===${JSON.stringify(text)}&&r.width>0&&r.height>0&&!e.disabled});if(!x)return false;x.setAttribute('data-experience-click','1');return true})()`);
   if(!found)throw Error('找不到可见按钮 '+text);return realClick('[data-experience-click="1"]');
  };
+ if (process.argv.includes('--plans-only')) {
+  const open=async()=>{await cdp.send('Page.navigate',{url:url+'?plan='+Date.now()});await poll("!!document.querySelector('.plan-box')");};
+  await open();
+  await cdp.evalExpr(`(()=>{
+    localStorage.athena_courses_v1='["stats","math3"]';
+    localStorage.athena_budget_v1=JSON.stringify({minutes:75,courses:{stats:{weight:2,date:'2032-01-02'},math3:{weight:1,date:'2032-02-02'}}});
+    localStorage.athena_rotate_v1='true';
+    localStorage.stats_formula_srs_v1=JSON.stringify({settings:{dailyNew:500},cards:{kept:{notes:'保留',lastR:100,stab:32}},log:{mastery:{old:42}}});
+  })()`);
+  await open();
+  await poll("!!document.querySelector('.plan-summary')");
+  const book=()=>cdp.evalExpr("JSON.parse(localStorage.athena_plans_v1)");
+  const first=(await book()).items[0];
+  ok(first.conflict && !first.date && first.minutes===75 && first.rotate && first.fresh>=500,'旧设置迁移保留冲突与大额上限');
+  const original=await cdp.evalExpr('localStorage.stats_formula_srs_v1');
+  await click('.plan-tools button:nth-of-type(2)');
+  await click('.plan-grid [data-sid="stats"]');
+  await fill('.plan-editor [name=name]','统计单科');
+  await click('.plan-editor [type=submit]');
+  await poll("document.querySelectorAll('.plan-subject').length===1");
+  ok((await book()).items.length===2,'同科多计划可共存');
+  await open();
+  await poll("document.querySelectorAll('.plan-subject').length===1");
+  ok(await cdp.evalExpr("document.querySelector('.plan-tools select').selectedOptions[0].text==='统计单科'"),'刷新保留当前计划');
+  await cdp.evalExpr("(()=>{const s=document.querySelector('.plan-tools select');s.selectedIndex=0;s.dispatchEvent(new Event('change'))})()");
+  await poll("document.querySelectorAll('.plan-subject').length===2");
+  await click('.plan-tools button');
+  await cdp.evalExpr('window.confirm=()=>true');
+  await click('.plan-editor .plan-tools > button:last-child');
+  ok((await book()).items.length===1 && await cdp.evalExpr('localStorage.stats_formula_srs_v1')===original,'删除计划保留学科历史、笔记和记忆');
+  await click('.plan-start');
+  await poll("!!document.querySelector('.plan-bar')");
+  ok(await cdp.evalExpr("document.querySelector('.plan-bar').innerText.includes('统计单科') && !document.querySelector('.plan-bar').innerText.includes('下一科') && !window.__experienceErrors.length"),'单科学习不轮换');
+  await click('.controls [data-action=reveal]');
+  await click('.rating [data-arg="2"]');
+  await poll("document.querySelector('.memory-metrics')?.textContent.includes('稳定度')");
+  ok(await cdp.evalExpr("document.querySelector('.memory-metrics').textContent.includes('掌握度')"),'已评分卡详情同时展示回忆率与稳定度');
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await click('[data-shell="stats"]');
+  await poll("document.querySelector('.stats-view')?.textContent.includes('稳定度中位数')");
+  ok(await cdp.evalExpr("document.querySelector('.stats-view').textContent.includes('平均掌握度') && !window.__experienceErrors.length"),'单科统计展示掌握度与稳定度中位数');
+  return;
+ }
  if (process.argv.includes('--trace-only')) {
   const js = expr=>cdp.evalExpr(expr);
   const enter = async (sid,label)=>{
@@ -650,12 +693,13 @@ async function main(){
   await click('.today-subjects:not(.plan-box) .plan-tags button');
   await click('.today-subjects:not(.plan-box) .plan-tags button:nth-child(2)');
   ok(await cdp.evalExpr("document.querySelectorAll('[data-course]:not([hidden])').length===5"),'金融与央行交集');
-  await cdp.evalExpr(`(()=>{const b=document.querySelector('.course-budget'),m=b.querySelector('[type=number]'),d=b.querySelector('[type=date]'),w=b.querySelector('select');m.value=71;d.value='2027-02-04';w.value=3;for(const el of [m,d,w])el.dispatchEvent(new Event('change'))})()`);
+  await cdp.evalExpr(`(()=>{const b=document.querySelector('.course-budget'),m=b.querySelector('[type=number]'),d=b.querySelector('[type=date]'),w=b.querySelector('[name=mode]');m.value=71;d.value='2027-02-04';w.value='考试分值';for(const el of [m,d,w])el.dispatchEvent(new Event('change'));const score=b.querySelector('.budget-course input');score.value=150;score.dispatchEvent(new Event('change'))})()`);
   ok(await cdp.evalExpr("Array.from(document.querySelectorAll('.budget-course output')).reduce((n,e)=>n+Number(e.textContent.split('/')[1].trim().split(' ')[0]),0)===71"),'跨科学习预算守恒');
   await screen(320);
   await click('.plan-rotate input');
   await click('.plan-start');
   await poll("!!document.querySelector('.plan-bar')");
+  ok(await cdp.evalExpr("(()=>{const p=JSON.parse(localStorage.athena_plans_v1).items[0];return p.subjects[0].weight===150 && p.date==='2027-02-04' && p.minutes===71 && p.rotate})()"),'统一计划保存考试分值、目标日与轮换');
   const before=await cdp.evalExpr("document.querySelector('#subjectCurrent').innerText");
   await click('.plan-bar button');
   await poll("!!document.querySelector('.plan-bar')&&document.querySelector('#subjectCurrent').innerText!=="+JSON.stringify(before));

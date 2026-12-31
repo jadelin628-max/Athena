@@ -78,7 +78,7 @@ test('首页与学科待复习统计排除归档卡，保留仍可学习的卡',
   const subject = { name: '测试', short: '测试', DATA: [{ id: 'current' }, { id: 'old', archived: true }] };
   const state = {
     subjectList: () => ({ sample: subject }), localStorage: { getItem: () => JSON.stringify(db) },
-    currentSubjectId: 'sample', todayStr: () => '2026-01-01', homeMasteryOf: () => 50
+    currentSubjectId: 'sample', todayStr: () => '2026-01-01', planSubjectDB: () => db, subjectIndicators: ids => { assert.deepEqual([...ids], ['current']); return {memory:50}; }
   };
   vm.createContext(state);
   const queues = fs.readFileSync(new URL('../src/queues.mjs', import.meta.url), 'utf8');

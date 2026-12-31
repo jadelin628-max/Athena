@@ -138,7 +138,7 @@
 
   function isWrongGraduated(c) { return c.state === 'review' && (typeof c.stab === 'number' ? c.stab : 0) >= targetS(); }
 
-  // 错题掌握度：稳定度到目标的比例（与知识卡一致，目标随选定日期变化）
+  // 错题掌握度：稳定度到目标的比例（独立展示，沿用固定参考值）
   function wrongMastery(wid) {
     const c = wrongCard(wid);
     let score = 0;

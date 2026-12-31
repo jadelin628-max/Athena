@@ -207,3 +207,83 @@ test('统计学实际新卡队列跨日、跨阶段，保留续学和用户重�
   assert.equal(new Set(ordered).size,expected.length);
   assert.deepEqual([...app.courseOrder(['mine','stbase1'],{},'stats')],['stbase1','mine']);
 });
+
+import {fsrsRetention,fsrsInterval,fsrsSuccessStability,fsrsDifficulty} from '../src/fsrs-core.mjs';
+import {simulateExamRetention} from '../src/stats.mjs';
+
+function planContext(settings={}) {
+  const storage=new Map(), session=new Map();
+  const disk=map=>({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)});
+  const prefs={dailyNew:10,examDate:'',goalTitle:'考试',fdr:0.9,scope:{}};
+  const db={settings,cards:{},log:{}};
+  const state=vm.createContext({
+    DB:db, currentSubjectId:'math3', DAY:86400000, fsrsRetention,simulateExamRetention,
+    masteryWeight:(id,sid)=>id==='a'?3:1, localStorage:disk(storage),sessionStorage:disk(session),
+    subjectList:()=>({math3:{},stats:{}}),loadGlobalPrefs:()=>prefs,
+    prefGet:k=>settings[k]??prefs[k],prefDefaults:()=>prefs,todayStr:()=>'2026-05-01',
+    subjectActiveCardIds:()=>({a:true,b:true})
+  });
+  const backup=read('src/backup.mjs'), store=read('src/store.mjs'), learn=read('src/learn.mjs');
+  vm.runInContext(backup.slice(backup.indexOf('function validPlanDate'),backup.indexOf('function backupObject'))+
+    store.slice(store.indexOf('  function dailyNewLimit'),store.indexOf('  function prefDefaults'))+
+    store.slice(store.indexOf('  function prefResolveScope'),store.indexOf('  // ===== END TESTABLE pref scope'))+
+    learn.slice(learn.indexOf('  function goalTitle'),learn.indexOf('  function countdownDays'))+
+    read('src/unified.mjs')+read('src/plans.mjs'),state);
+  return state;
+}
+test('计划迁移只写配置，科目上限、权重、大额目标和冲突日期均保留，重复读取不再迁移',()=>{
+  const ctx=planContext({dailyNew:500,examDate:'2027-01-01'});
+  const disk=ctx.localStorage;
+  disk.setItem('athena_courses_v1','["math3","stats","math3"]');
+  disk.setItem('athena_budget_v1',JSON.stringify({minutes:71,courses:{stats:{weight:3,date:'2027-02-01'}}}));
+  disk.setItem('athena_rotate_v1','true');
+  const old=JSON.stringify({settings:{dailyNew:0},cards:{x:{stab:27,notes:'原笔记'}},log:{mastery:{yesterday:8}}});
+  disk.setItem('stats_formula_srs_v1',old);
+  const p=ctx.planBook().items[0];
+  assert.deepEqual([p.fresh,p.minutes,p.rotate,p.date,p.conflict,p.subjects.length,p.subjects[1].weight],[500,71,true,'',true,2,3]);
+  assert.equal(disk.getItem('stats_formula_srs_v1'),old);
+  assert.equal(ctx.planBook().items.length,1);
+  ctx.savePlans({selected:'',items:[]});
+  assert.equal(ctx.planBook().items.length,0);
+  disk.setItem('athena_plans_v1','{broken');
+  assert.equal(ctx.planBook(),null);
+  assert.equal(disk.getItem('athena_plans_v1'),'{broken');
+});
+test('同科多计划共享去重计数，撤销、跨日、自测、重做和同日步进不重复计入',()=>{
+  const ctx=planContext({dailyNew:10,examDate:'2028-01-01'}), t=+new Date('2026-05-01T12:00:00');
+  const entry=(cid,st,k='k',at=t)=>({cid,st,k,t:at,r:2});
+  ctx.DB.log={revlogs:[entry('a',0),entry('a',1),entry('b',2),entry('b',3),entry('c',2,'w'),
+    entry('d',2,'q'),entry('x',2),entry('y',2,'k',t-86400000)],revlogUndos:{[t+'|x|2']:1}};
+  const p={...ctx.emptyPlan(),id:'one',fresh:50,subjects:[{sid:'math3',weight:150},{sid:'stats',weight:100}]};
+  const q={...p,id:'two',date:'2029-01-01',subjects:[{sid:'math3',weight:150}]};
+  ctx.savePlans({items:[p,q],selected:p.id});
+  const rows=[{sid:'math3',min:18,due:0},{sid:'stats',min:0,due:0}];
+  const before=JSON.stringify(ctx.DB);
+  for (const plan of [p,q]) {
+    ctx.sessionStorage.setItem('athena_running_plan_v1',plan.id);
+    assert.equal(ctx.examDateObj()?.getFullYear()??null,plan===p?null:2029);
+    const r=ctx.planRows(plan,rows)[0];
+    assert.deepEqual([r.fresh,r.review,r.newGoal,r.cap,r.min],[1,1,plan===p?30:50,10,18]);
+  }
+  ctx.sessionStorage.removeItem('athena_running_plan_v1');
+  assert.equal(ctx.examDateObj().getFullYear(),2028);
+  assert.equal(JSON.stringify(ctx.DB),before);
+});
+test('可提取性按已学重要度汇总，日期只影响准备度，两端分母含未学卡，模拟不改原卡',()=>{
+  const ctx=planContext(), now=+new Date('2026-05-01T12:00:00'), day=86400000;
+  Object.assign(globalThis,{DAY:day,dayStart:t=>new Date(t).setHours(0,0,0,0),fsrsRetention,fsrsInterval,fsrsSuccessStability,fsrsDifficulty});
+  const cards={a:Object.freeze({state:'review',lastR:now-10*day,stab:10,diff:5,due:now-day}),
+    b:{state:'learning',lastR:now,stab:2},c:{state:'new'}};
+  const metrics=(date,time=now)=>ctx.subjectIndicators(['a','b','c','d'],cards,'math3',time,date,0.9);
+  const m=metrics('2026-06-01');
+  assert.equal(m.progress,50);
+  assert.equal(m.median,6);
+  assert.ok(Math.abs(m.memory-92.5)<1e-8);
+  assert.equal(m.memory,metrics('').memory);
+  assert.equal(metrics('').low,null);
+  assert.equal(metrics('2026-04-30').high,null);
+  assert.ok(metrics('',now+day).memory<m.memory);
+  assert.ok(m.low<m.high && m.high<=100*4/6);
+  assert.equal(ctx.planAverage([{weight:150,memory:90},{weight:100,memory:40},{weight:100,memory:null}],'memory'),70);
+  assert.equal(ctx.recallAt({state:'review',stab:5},now),null);
+});

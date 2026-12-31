@@ -2,7 +2,7 @@
 // 只读课程和题库，不写入正式星级、队列或学习记录。
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { identifyTopics } from './stats-representation.mjs';
+import { identifyTopics, normalize } from './stats-representation.mjs';
 
 const stars = {
   未知: [1, 2, 3, 4, 5],
@@ -61,11 +61,44 @@ function baseStars(levels) {
 
 const load = name => JSON.parse(readFileSync(new URL('../content/' + name + '.json', import.meta.url), 'utf8'));
 
+// 仅沿严格前置的反向边。按最短距离访问，汇合路径和同主题拆卡不重复贡献主题。
+// 核心依据来自独立的代表性试算，不读取最终星级。保留同节内不同的核心概念。
+export function assessFoundation(id, index, topics) {
+  const seen = new Set([id]);
+  const near = new Set(), all = new Set(), core = new Map();
+  let layer = [id];
+  for (let depth = 1; depth <= 3 && layer.length; depth++) {
+    const next = [];
+    for (const parent of layer) for (const child of index.get(parent).children) {
+      if (seen.has(child)) continue;
+      seen.add(child);
+      next.push(child);
+      const {topic, representation} = topics.get(child);
+      if (depth <= 2) near.add(topic);
+      all.add(topic);
+      if (representation === '高') {
+        const key = topic + '/' + normalize(index.get(child).title);
+        if (!core.has(key)) core.set(key, child);
+      }
+    }
+    layer = next;
+  }
+  const signals = [];
+  if (near.size >= 3) signals.push('两层主题');
+  if (all.size >= 4) signals.push('三层主题');
+  if (core.size >= 2) signals.push('关键前置');
+  return {
+    foundation: signals.length ? '高' : seen.size > 1 ? '中' : '低',
+    support: {direct: index.get(id).children.size, near: [...near], all: [...all],
+      cores: [...core.values()], signals}
+  };
+}
+
 export function auditStats(banks = ['stats', 'math3']) {
   const {DATA, REL, CATS} = load('subjects/stats');
   const cards = DATA.filter(c => !c.archived);
   const index = new Map(cards.map(c => [c.id, {
-    cat: c.cat, parents: new Set(), children: new Set(), uses: new Set(), questions: new Map()
+    cat: c.cat, title: c.title, parents: new Set(), children: new Set(), uses: new Set(), questions: new Map()
   }]));
   for (const [id, node] of index) {
     for (const {to, tag} of REL[id] || []) {
@@ -92,11 +125,8 @@ export function auditStats(banks = ['stats', 'math3']) {
   const groups = new Map();
   const rows = cards.map(card => {
     const {id, title, cat} = card;
-    const {children, uses, questions} = index.get(id);
-    const near = new Set(children);
-    for (const j of children) for (const k of index.get(j).children) near.add(k);
-    const foundation = children.size >= 4 || (near.size >= 8 && chapters(near) >= 2)
-      ? '高' : children.size ? '中' : '低';
+    const {uses, questions} = index.get(id);
+    const {foundation, support} = assessFoundation(id, index, topics);
     const transfer = uses.size >= 3 && chapters(uses) >= 2 ? '高' : uses.size ? '中' : '未知';
     const {topic, representation, ...evidenceTopic} = topics.get(id);
     const base = baseStars([foundation, transfer, representation]);
@@ -110,7 +140,7 @@ export function auditStats(banks = ['stats', 'math3']) {
       groups.get(key).push({id, same});
     }
     return {id, title, chapter: CATS[cat], topic, foundation, transfer, representation,
-      evidenceTopic, n: questions.size, ...evidence, base, pending: base === 1, exam, same};
+      support, evidenceTopic, n: questions.size, ...evidence, base, pending: base === 1, exam, same};
   });
   for (const group of groups.values())
     for (const row of group) row.same.push(...group.filter(x => x !== row).map(x => x.id));
@@ -124,6 +154,8 @@ export function auditStats(banks = ['stats', 'math3']) {
     summary[mode] = {byStarsFromOne: stars.未知.map(n => rows.filter(x => x[mode] === n).length),
       direct, withPrerequisites: main.size};
   }
+  summary.foundation = Object.fromEntries(['高','中','低'].map(level =>
+    [level, rows.filter(x => x.foundation === level).length]));
   summary.representation = Object.fromEntries(['高','中','低'].map(level =>
     [level, rows.filter(x => x.representation === level).length]));
   summary.task = Object.fromEntries(Object.keys(stars).map(k => [k, rows.filter(x => x.task === k).length]));
@@ -133,10 +165,11 @@ export function auditStats(banks = ['stats', 'math3']) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = auditStats();
   if (process.argv.includes('--csv')) {
-    const fields = 'id title chapter topic foundation transfer representation n papers years task base pending exam basePath examPath same reasons'.split(' ');
-    console.log('编号,知识,章节,主题,基础,迁移,代表,题数,卷数,年份数,任务,系统下限,内在待核,应试,系统主干,应试主干,挂接集合相同的卡,核心候选依据');
+    const fields = 'id title chapter topic foundation transfer representation n papers years task base pending exam basePath examPath same reasons near all cores signals'.split(' ');
+    console.log('编号,知识,章节,主题,基础,迁移,代表,题数,卷数,年份数,任务,系统下限,内在待核,应试,系统主干,应试主干,挂接集合相同的卡,核心候选依据,两层主题,三层主题,核心后继,基础性高的依据');
     for (const row of result.rows) console.log(fields.map(k => {
       const value = k === 'reasons' ? row.evidenceTopic.reasons.join('、')
+        : Object.hasOwn(row.support, k) ? row.support[k].join('、')
         : k === 'pending' ? (row.pending ? '待核' : '') : String(row[k]);
       return '"' + value.replaceAll('"', '""') + '"';
     }).join(','));

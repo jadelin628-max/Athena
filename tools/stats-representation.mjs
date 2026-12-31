@@ -11,7 +11,7 @@ for (const line of text.split('### 2.2 ')[0].split('\n')) {
 }
 if (sections.size !== 43) throw new Error('统计教材索引变动，请复核章节解析');
 
-function normalize(s) {
+export function normalize(s) {
   return s.replace(/[\s$]/g, '').replace(/边际/g, '边缘').replace(/极大似然/g, '最大似然')
     .replace(/分布列/g, '分布律').replace(/卡方/g, 'χ²').replace(/数学期望/g, '期望')
     .replace(/的(?:定义|概念|形式|条件与结论|求解|思想|基本思想)$/g, '')

@@ -2,7 +2,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {identifyTopics} from '../tools/stats-representation.mjs';
 import assert from 'node:assert/strict';
-import { auditStats, examStars, orderTied, taskEvidence } from '../tools/audit-task-value.mjs';
+import { assessFoundation, auditStats, examStars, orderTied, taskEvidence } from '../tools/audit-task-value.mjs';
 
 test('任务价值按卷去重，高等级同时要求五套卷和三个年份', () => {
   const q = (school, year) => ({school, year});
@@ -43,9 +43,16 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   const byId = Object.fromEntries(rows.map(x => [x.id,x]));
   assert.equal(Object.keys(byId).length,391);
   assert.deepEqual(summary.task, {高:107, 中:79, 低:68, 未知:137});
-  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,143,66,44],direct:110,withPrerequisites:123});
-  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,137,92,44],direct:136,withPrerequisites:148});
-  assert.equal(byId.pb05.examPath,'前置');
+  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,134,74,45],direct:119,withPrerequisites:124});
+  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,132,96,45],direct:141,withPrerequisites:147});
+  assert.deepEqual(summary.foundation, {高:72, 中:120, 低:199});
+  assert.equal(byId.pb05.examPath,'直接');
+  assert.deepEqual(byId.pb05.support.cores, ['pb06','pb07']);
+  assert.equal(byId.stbase2.support.direct,1);
+  assert.equal(byId.stbase2.support.all.length,8);
+  assert.equal(byId.stbase2.foundation,'高');
+  assert.equal(byId.jj08.foundation,'中');
+  assert.equal(byId.jj08.basePath,'未选');
   assert.equal(byId.ts03.exam,3);
   assert.equal(byId.ts03.pending,true);
   assert.deepEqual(byId.ts03.same,['ys02']);
@@ -90,4 +97,33 @@ test('同一标题改变网络支撑时允许降级，综合方法还需正文�
   const changed = identifyTopics(cards.map(c=>c.id==='ts05'?{...c,back:''}:c),index,CATS);
   assert.notEqual(changed.get('pb07').representation,'高');
   assert.notEqual(changed.get('ts05').representation,'高');
+});
+
+function probe(edges, topics, cores = [], titles = {}) {
+  const index = new Map(), labels = new Map();
+  for (const [id,topic] of Object.entries(topics)) {
+    index.set(id, {title:titles[id] ?? id, children:new Set(edges[id] || [])});
+    labels.set(id, {topic, representation:cores.includes(id)?'高':'中'});
+  }
+  return assessFoundation('root',index,labels);
+}
+
+test('同主题平行拆分、汇合路径和同名表征不重复推高基础性', () => {
+  const names = {root:'起点', a:'一', b:'一', c:'一', d:'一', e:'二', f:'二'};
+  const edges = {root:['a','b','c','d'], a:['e'], b:['e'], c:['f']};
+  const before = probe({root:['a'],a:['e']},names,['e']);
+  const after = probe(edges,names,['e','f'],{e:'方差',f:'方差的定义'});
+  assert.equal(before.foundation,'中');
+  assert.equal(after.foundation,before.foundation);
+  assert.deepEqual(after.support.cores,['e']);
+  assert.equal(probe(edges,names,['e','f']).foundation,'高');
+  assert.equal(probe({},names).foundation,'低');
+});
+
+test('关键前置只看三层，单一入口能通过主题广度提升', () => {
+  const names = {root:'起点',a:'一',b:'二',c:'三',d:'四'};
+  const chain = {root:['a'],a:['b'],b:['c'],c:['d']};
+  assert.equal(probe(chain,names,['c','d']).foundation,'中');
+  assert.deepEqual(probe({...chain,b:['c','d']},names).support.signals,['三层主题']);
+  assert.deepEqual(probe({root:['a'],a:['b','c']},names).support.signals,['两层主题']);
 });

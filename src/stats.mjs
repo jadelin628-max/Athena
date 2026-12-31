@@ -371,8 +371,8 @@
         kpi('稳定度中位数',info.median==null?'—':info.median.toFixed(1)+' 天'),
         kpi('目标准备度',readinessText(info,date)));
       if (date && date>=todayStr()) {
-        const detail=plan ? readinessSummary([info]) : '单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。';
-        if (detail) box.append(el('p','muted plan-readiness',detail));
+        box.append(plan ? readinessPanel(plan,[info]) :
+          el('p','muted','单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。'));
       }
       const bands=[0,1,7,30,90,Infinity], names=['不足 1 天','1–7 天','7–30 天','30–90 天','90 天以上'];
       if (info.stability.length) {

@@ -39,7 +39,8 @@ function forecastPace(cal,row,used) {
 }
 
 // 前台时间只能估计整体速度。剔除混有其他任务的日期，同科同日同卡只算一次。
-function forecastMinutes(log,cal) {
+function forecastMinutes(log,cal) { return forecastSample(log,cal).rate; }
+function forecastSample(log,cal) {
   const days=new Map(), mixed=new Set(), from=+new Date(cal.date(-28)+'T00:00:00'), end=+new Date(cal.today+'T00:00:00');
   for (const r of log?.revlogs||[]) {
     if (!Number.isFinite(r?.t) || r.t<from || r.t>=end || ![1,2,3,4].includes(r.r) ||
@@ -57,9 +58,11 @@ function forecastMinutes(log,cal) {
     rates.push(ms/60000/ids.size);
     total+=ids.size;
   }
-  if (rates.length<3 || total<10) return null;
+  const sample={days:rates.length,total,rate:null};
+  if (rates.length<3 || total<10) return sample;
   rates.sort((a,b)=>a-b);
-  return (rates[(rates.length-1)>>1]+rates[rates.length>>1])/2;
+  sample.rate=(rates[(rates.length-1)>>1]+rates[rates.length>>1])/2;
+  return sample;
 }
 
 // 负载表和准备度共用同一个按日推演。只复制评分所需数值；新卡按首评日成批计量。
@@ -68,7 +71,7 @@ function projectCourse(cal,row,db,ids,repairs,retention,now,weight,days=null) {
   const pace=forecastPace(cal,row,db.log?.counts?.[cal.today]?.n||0);
   const last=days ? days.length-1 : cal.target;
   if (last==null || last<0 || last>1095) return {low:null,high:null,budgeted:null,distant:last>1095};
-  const rate=forecastMinutes(db.log,cal);
+  const sample=forecastSample(db.log,cal), rate=sample.rate;
   const end=+new Date(cal.date(last)+'T23:59:59.999');
   const times=Array.from({length:last+1},(_,i)=>Math.max(now,+new Date(cal.date(i)+'T12:00:00')));
   const initial=[];
@@ -160,7 +163,7 @@ function projectCourse(cal,row,db,ids,repairs,retention,now,weight,days=null) {
   }
   const planned=run(false);
   const budget=days ? null : rate!=null ? run(true) : !planned.reviews && !planned.fresh ? planned : null;
-  return {...pace,rate,unknown,overdue,low:percent(natural),high:planned.score,budgeted:budget?.score??null,planned,budget};
+  return {...pace,sample,rate,unknown,overdue,low:percent(natural),high:planned.score,budgeted:budget?.score??null,planned,budget};
 }
 
 function forecastCourse(days,cal,row,db,ids,repairs,retention) {
@@ -182,13 +185,38 @@ function readinessSummary(rows) {
     ' · 按时间预算 '+budget+(missing?' · '+missing+' 张数据不全，仅计可估部分':'');
 }
 
+function readinessPanel(plan,rows) {
+  const box=el('div','plan-scenarios');
+  const active=rows.filter(r=>r.size);
+  const title=el('div','scenario-title','目标日准备度');
+  box.append(title);
+  if (!active.length || active.some(r=>!r.planned)) {
+    title.append(' · '+(active.length ? readinessText(active[0],plan.date) : '暂无有效卡'));
+    return box;
+  }
+  const line=el('div','plan-readiness');
+  for (const [label,key] of [['自然保持','low'],['按配额','high'],['按时间预算','budgeted']]) {
+    const cell=el('div'), enough=active.every(r=>r[key]!=null);
+    const value=enough ? recallText(planAverage(active,key)) : '计时样本不足';
+    cell.append(el('span','muted',label+' '),el('strong',enough?'':'sample-missing',value));
+    line.append(cell);
+  }
+  box.append(line,el('small','muted scenario-note','按配额假设有足够时间完成任务。按时间预算先复习，再用剩余时间新学。'));
+  const missing=active.reduce((n,r)=>n+r.unknown,0);
+  if (missing) box.append(el('small','muted',missing+' 张数据不全，仅计可估部分'));
+  return box;
+}
+
 function planForecast(plan,rows) {
   const panel=el('details','plan-forecast'), body=el('div');
   const horizon=el('select');
   horizon.setAttribute('aria-label','预测天数');
   for (const n of [7,14,30]) horizon.add(new Option('未来 '+n+' 天（含今天）',n));
   horizon.value='14';
-  panel.append(el('summary','','计划可行性与未来负载'),horizon,body);
+  const hint=el('span','forecast-hint');
+  const summary=el('summary','','计划可行性与未来负载');
+  summary.append(hint);
+  panel.append(summary,horizon,body);
   function draw() {
     const cal=forecastCalendar(plan,todayStr());
     const days=Array.from({length:Number(horizon.value)},(_,i)=>({
@@ -243,10 +271,27 @@ function planForecast(plan,rows) {
     const heavy=days.filter(d=>plan.review!=null && reviews(d)>plan.review).length;
     body.append(el('strong','','复习峰值 '+reviews(days[peak])+' 张'+(reviews(days[peak])?' · '+cal.date(peak):'')+
       '　逾期 '+sum('overdue')+' 张'));
+    const capped=courses.find(r=>r.cap<r.newGoal && r.remaining);
+    hint.textContent=cal.target!=null && cal.target<0 ? '目标日已过，请核对日期' :
+      gap ? status : capped ? subjectList()[capped.sid].short+'每日上限低于分配目标' :
+      over ? days.length+' 天内预计有 '+over+' 天超时' :
+      remaining && finish!=null ? '按当前配额预计 '+cal.date(finish)+' 学完新卡' :
+      remaining ? '有科目每日可学量为零' : status;
     if (over) note(over+' 天预计超过时间预算（今天剩 '+budget(0)+' 分钟），可考虑减少新学。');
     if (heavy) note(heavy+' 天待复习量高于每日复习目标，建议优先消化到期卡。');
     if (days.some(d=>d.missing)) note('部分科目计时样本不足，相关日期的总用时显示为 —。');
     if (sum('unknown')) note(sum('unknown')+' 张卡片排期或记忆数据不完整，仅列可确定的到期量。');
+    const timing=el('details','plan-timing');
+    timing.append(el('summary','','用时是怎样估算的？'),
+      el('p','','按配额假设完成全部新学配额和到期复习，不限制用时。按时间预算先做复习，只用剩余时间新学。复习多时可能学不完，时间充足时两种结果会接近。'),
+      el('p','','过去 28 个完整日，按科目用每天的前台分钟除以当天评分的不同知识卡数，取中位数。排除混有其他评分的日期。至少需要 3 天且累计 10 张次。'));
+    for (const r of courses) {
+      const {days:n,total,rate}=r.sample;
+      timing.append(el('div','forecast-course',subjectList()[r.sid].short+' · '+n+' 天 / '+total+' 张次 · '+
+        (rate==null?'样本不足':'约 '+Math.max(1,Math.round(rate*60))+' 秒/张')));
+    }
+    timing.append(el('p','muted','前台时长包含阅读和停留，新学与复习按同一均速估算。实际用时可能不同。'));
+    body.append(timing);
     const table=el('table');
     function line(tag,values) {
       const tr=el('tr');
@@ -265,6 +310,6 @@ function planForecast(plan,rows) {
     note('仅供参考。休息日和预留期仍显示复习，目标日后不再试算新学。实际用时、遗忘和积压会影响结果。');
   }
   horizon.onchange=draw;
-  panel.ontoggle=()=>{ if (panel.open) draw(); };
+  draw();
   return panel;
 }

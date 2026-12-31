@@ -179,6 +179,9 @@ async function main(){
   ok(await cdp.evalExpr("JSON.parse(localStorage.athena_plans_v1).items[0].minutes===80 && !window.__planWrites.length"),'启动拉取计划并刷新首页，不回传同一配置');
   await click('.plan-tools > button');
   await cdp.evalExpr("(()=>{const input=document.querySelector('.plan-editor [name=minutes]');input.value='110';input.dispatchEvent(new Event('change'))})()");
+  await poll("!!document.querySelector('.plan-preview .forecast-hint')");
+  await sleep(750);
+  ok(await cdp.evalExpr("JSON.parse(localStorage.athena_plans_v1).items[0].minutes===80 && !window.__planWrites.length"),'预览超过同步防抖期仍不写本机或云端');
   await click('.plan-editor [type=submit]');
   await poll("window.__planWrites.length===1");
   ok(await cdp.evalExpr(`(async()=>{
@@ -188,6 +191,62 @@ async function main(){
     return write.sha==='cloud' && body.items[0].minutes===110 && body.items[0].versions.minutes===1 &&
       !('selected' in body) && !('log' in body.items[0]) && !window.__experienceErrors.length;
   })()`),'编辑后防抖上传仅包含配置和版本，携带云端 SHA');
+  return;
+ }
+ if (process.argv.includes('--plan-ui-only')) {
+  const open=async()=>{await cdp.send('Page.navigate',{url:url+'?planui='+Date.now()});await poll("!!document.querySelector('.plan-box')");};
+  await open();
+  ok(await cdp.evalExpr("!!document.querySelector('.today-hero') && !!document.querySelector('.subject-dashboard')"),'无计划保留单科主任务及面板');
+  await cdp.evalExpr(`(()=>{
+    const date=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
+    const subjects=['stats','math3','econ','en','politics'].map((sid,i)=>({sid,weight:i<3?150:100}));
+    localStorage.athena_plans_v1=JSON.stringify({selected:'p',items:[{id:'p',name:'五科备考',purpose:'考试备考',date,
+      fresh:30,review:null,minutes:90,rotate:true,mode:'考试分值',subjects}]});
+  })()`);
+  await open();
+  await poll("!!document.querySelector('.plan-start')");
+  const stored=()=>cdp.evalExpr('localStorage.athena_plans_v1');
+  const original=await stored();
+  const size=async(width,height)=>{await cdp.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<800});await sleep(250);};
+  const set=async (selector,value)=>cdp.evalExpr(`(()=>{const x=document.querySelector(${JSON.stringify(selector)});x.value=${JSON.stringify(value)};x.dispatchEvent(new Event('input',{bubbles:true}));x.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  for(const [w,h] of [[1280,800],[390,844],[320,640]]) {
+    await size(w,h);
+    ok(await cdp.evalExpr("(()=>{const b=document.querySelector('.plan-start'),r=b.getBoundingClientRect();return r.bottom<innerHeight-60&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))&&!document.querySelector('.today-hero,.subject-dashboard')&&document.documentElement.scrollWidth<=innerWidth})()"),w+' 首屏计划入口可点且不重复单科仪表');
+  }
+  ok(await cdp.evalExpr("document.querySelectorAll('.plan-readiness strong').length===3 && document.querySelector('.plan-start').innerText.includes('统计')"),'三个情景并列并显示起始科目');
+  await click('.plan-tools button');
+  await poll("!!document.querySelector('.plan-preview .forecast-hint')");
+  const checkSize=()=>cdp.evalExpr("(()=>{const s=document.querySelector('.plan-scroll'),f=document.querySelector('.plan-footer');return s.scrollWidth<=s.clientWidth+1 && f.getBoundingClientRect().bottom<=innerHeight+1 && f.scrollWidth<=f.clientWidth+1})()");
+  ok(await checkSize(),'320 像素编辑器与固定操作栏不溢出');
+  await set('[name=mode]','等权');
+  await set('[name=mode]','自定义');
+  await set('.budget-course input','7');
+  await set('[name=mode]','考试分值');
+  ok(await cdp.evalExpr("[...document.querySelectorAll('.budget-course input')].map(x=>x.value).join(',')==='150,150,150,100,100'"),'切换分配方式保留分值');
+  await set('[name=mode]','自定义');
+  ok(await cdp.evalExpr("document.querySelector('.budget-course input').value==='7'"),'自定义草稿独立');
+  await set('[name=fresh]',0);
+  await click('.preview-jump');
+  await poll("document.querySelector('.plan-preview .forecast-hint')?.textContent.includes('还差')");
+  await click('.plan-preview .plan-forecast summary');
+  await click('.plan-preview .plan-timing summary');
+  ok(await checkSize(),'窄屏试算与计时依据不溢出');
+  await set('[name=reviewMode]','指定目标');
+  ok(await cdp.evalExpr("document.querySelector('.plan-footer [type=submit]').disabled && document.querySelector('.plan-footer .plan-start').disabled"),'指定复习目标需填写张数');
+  await set('[name=review]',0);
+  await click('.plan-picker summary');
+  await fill('.plan-picker [type=search]','统计');
+  ok(await cdp.evalExpr("document.querySelectorAll('.plan-grid button:not([hidden])').length===1"),'按名称筛选科目');
+  await click('.plan-picker .plan-tags button:last-child');
+  ok(await cdp.evalExpr("document.querySelector('.plan-footer [type=submit]').disabled && document.querySelector('.plan-footer .plan-start').disabled && document.querySelector('.plan-message').innerText.includes('至少')"),'清空时禁用两种保存并提示');
+  assert.equal(await stored(),original);
+  await clickText('取消');
+  assert.equal(await stored(),original);
+  await click('.plan-courses summary');
+  await click('.plan-subject');
+  await poll("!!document.querySelector('.plan-bar')");
+  ok(await cdp.evalExpr("sessionStorage.athena_running_plan_v1==='p' && localStorage.formula_app_subject==='stats' && !window.__experienceErrors.length"),'指定科目保留计划上下文');
+  console.log('PLAN UI COMPLETED '+checks);
   return;
  }
  if (process.argv.includes('--forecast-only')) {
@@ -287,7 +346,8 @@ async function main(){
   await poll("document.querySelectorAll('.plan-subject').length===2");
   await click('.plan-tools button');
   await cdp.evalExpr('window.confirm=()=>true');
-  await click('.plan-editor .plan-tools > button:last-child');
+  await click('.plan-more summary');
+  await click('.plan-delete');
   ok((await book()).items.length===1 && await cdp.evalExpr('localStorage.stats_formula_srs_v1')===original,'删除计划保留学科历史、笔记和记忆');
   await click('.plan-start');
   await poll("!!document.querySelector('.plan-bar')");
@@ -792,16 +852,16 @@ async function main(){
   ok(await cdp.evalExpr("document.querySelector('.retention-cell .retention-line b').textContent==='—'"),'撤回后研读首评不计入分母');
   await cdp.send('Page.navigate',{url:url+'?planner'});
   await poll("!!document.querySelector('.plan-box')");
-  await click('.plan-box summary');
-  await click('.plan-box .plan-tags button');
-  await screen(320);
-  await screen(768);
-  await screen(1440);
   await click('.today-subjects:not(.plan-box) summary');
   await click('.today-subjects:not(.plan-box) .plan-tags button');
   await click('.today-subjects:not(.plan-box) .plan-tags button:nth-child(2)');
   ok(await cdp.evalExpr("document.querySelectorAll('[data-course]:not([hidden])').length===5"),'金融与央行交集');
-  await cdp.evalExpr(`(()=>{const b=document.querySelector('.course-budget'),m=b.querySelector('[type=number]'),d=b.querySelector('[type=date]'),w=b.querySelector('[name=mode]');m.value=71;d.value='2027-02-04';w.value='考试分值';for(const el of [m,d,w])el.dispatchEvent(new Event('change'));const score=b.querySelector('.budget-course input');score.value=150;score.dispatchEvent(new Event('change'))})()`);
+  await click('.plan-create');
+  await click('.plan-picker .plan-tags button');
+  await screen(320);
+  await screen(768);
+  await screen(1440);
+  await cdp.evalExpr(`(()=>{const b=document.querySelector('.course-budget'),m=b.querySelector('[name=minutes]'),d=b.querySelector('[type=date]'),w=b.querySelector('[name=mode]');m.value=71;d.value='2027-02-04';w.value='考试分值';for(const el of [m,d,w])el.dispatchEvent(new Event('change'));const score=b.querySelector('.budget-course input');score.value=150;score.dispatchEvent(new Event('change'))})()`);
   ok(await cdp.evalExpr("Array.from(document.querySelectorAll('.budget-course output')).reduce((n,e)=>n+Number(e.textContent.split('/')[1].trim().split(' ')[0]),0)===71"),'跨科学习预算守恒');
   await screen(320);
   await click('.plan-rotate input');

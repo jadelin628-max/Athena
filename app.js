@@ -13212,8 +13212,8 @@ function bankDetailNode(q) {
         kpi('稳定度中位数',info.median==null?'—':info.median.toFixed(1)+' 天'),
         kpi('目标准备度',readinessText(info,date)));
       if (date && date>=todayStr()) {
-        const detail=plan ? readinessSummary([info]) : '单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。';
-        if (detail) box.append(el('p','muted plan-readiness',detail));
+        box.append(plan ? readinessPanel(plan,[info]) :
+          el('p','muted','单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。'));
       }
       const bands=[0,1,7,30,90,Infinity], names=['不足 1 天','1–7 天','7–30 天','30–90 天','90 天以上'];
       if (info.stability.length) {
@@ -14334,12 +14334,11 @@ function bankDetailNode(q) {
       return true;
     }
     function edit(plan) {
-      box.replaceChildren(planEditor(plan,book,commit,redraw));
+      openPlanEditor(plan,book,commit,redraw);
     }
     if (!active) {
-      const details=el('details');
-      details.append(el('summary','','创建学习计划'),planEditor(emptyPlan(),book,commit,redraw));
-      box.append(details);
+      box.append(planButton('创建学习计划',()=>edit(emptyPlan()),'btn plan-create'),
+        el('span','muted','统一安排目标日期和每日学习量'));
       return box;
     }
     const top=el('div','plan-tools');
@@ -14354,21 +14353,12 @@ function bankDetailNode(q) {
     const subjects=planRows(active,rows);
     const sum=k=>subjects.reduce((a,r)=>a+r[k],0);
     const mean=k=>planAverage(subjects,k);
-    const range=readinessText({low:mean('low'),high:mean('high'),distant:subjects[0]?.distant},active.date);
-    const stats=el('div','plan-summary');
-    const count=subjects.filter(r=>r.memory!=null).length;
-    const metric=(name,value)=>{
-      const cell=el('div');
-      cell.append(el('span','muted',name),el('strong','',value));
-      stats.append(cell);
-    };
-    metric('学习进度',recallText(mean('progress')));
-    metric('掌握度 · '+count+'/'+subjects.length+' 科',recallText(mean('memory')));
-    metric('目标准备度',range);
-    box.append(stats);
-    const detail=readinessSummary(subjects);
-    if (detail) box.append(el('p','muted plan-readiness',detail));
-    box.append(el('strong','','今日计划'));
+    const next=chooseCourse(active.subjects.map(s=>s.sid),rows,null,planBudget(active),todayStr());
+    const due=sum('due'), left=Math.max(0,active.fresh-sum('fresh'));
+    const today=el('div','plan-today');
+    today.append(el('strong','','待复习 '+due+' 张 · 剩余新学 '+left+' 张'),
+      planButton('继续计划学习 · '+subjectList()[next].short,()=>startPlan(active,next),'btn primary plan-start'));
+    box.append(today);
     const goal=(label,done,target,unit)=>{
       const line=el('div','plan-goal');
       const bar=el('progress');
@@ -14382,132 +14372,24 @@ function bankDetailNode(q) {
     if (active.review==null) box.append(el('div','plan-goal','复习　已完成 '+sum('review')+' 张 · 目标为全部到期'));
     else goal('复习',sum('review'),active.review,' 张');
     goal('时间',sum('min'),active.minutes,' 分');
-    box.append(el('p','muted','待复习 '+sum('due')+' 张'));
-    const list=el('div','plan-list');
+    const progress=el('section','plan-progress');
+    const stats=el('div','plan-summary');
+    stats.append(el('strong','','计划进展'),el('span','','已学 '+recallText(mean('progress'))),
+      el('span','','掌握度 '+recallText(mean('memory'))));
+    progress.append(stats,readinessPanel(active,subjects),planForecast(active,subjects));
+    box.append(progress);
+    const group=el('details','plan-courses'), list=el('div','plan-list');
+    group.append(el('summary','','计划科目 · '+subjects.length+' 科'),list);
     for (const row of subjects) {
       const b=planButton('',()=>startPlan(active,row.sid),'plan-subject');
-      const pct=recallText(100*row.weight/sum('weight'));
-      b.append(el('strong','',subjectList()[row.sid].short+' · '+pct),
-        el('span','','进度 '+recallText(row.progress)+'　掌握 '+recallText(row.memory)+'　准备 '+readinessText(row,active.date)),
-        el('small','muted','新学 '+row.fresh+'/'+row.newGoal+'　复习 '+row.review+'/'+(row.reviewGoal??'全部到期')+'　'+row.min+'/'+row.minutes+' 分'));
-      if (row.cap<row.newGoal) b.append(el('small','','本科上限 '+row.cap+' 张，低于分配目标 '+(row.newGoal-row.cap)+' 张'));
+      b.append(el('strong','',subjectList()[row.sid].short+' · '+recallText(100*row.weight/sum('weight'))),
+        el('span','','待复习 '+row.due+' 张 · 新学 '+row.fresh+'/'+row.newGoal),
+        el('small','muted','进度 '+recallText(row.progress)+' · 掌握 '+recallText(row.memory)+' · 已用 '+row.min+'/'+row.minutes+' 分'));
+      if (row.cap<row.newGoal) b.append(el('small','','科目上限 '+row.cap+' 张，低于分配目标 '+(row.newGoal-row.cap)+' 张'));
       list.append(b);
     }
-    box.append(list,planForecast(active,subjects),planButton('继续计划学习',()=>startPlan(active),'btn primary plan-start'));
+    box.append(group);
     return box;
-  }
-
-  function planEditor(source,book,commit,cancel) {
-    const p=JSON.parse(JSON.stringify(source)), ids=new Map(p.subjects.map(s=>[s.sid,s.weight]));
-    const form=el('form','plan-editor course-budget');
-    const fields=el('div','plan-fields'), grid=el('div','plan-grid'), tags=el('div','plan-tags');
-    const lines=el('div','budget-lines'), footer=el('div','plan-tools');
-    function field(label,key,type,options) {
-      const wrap=el('label','',label);
-      const input=el(options?'select':'input');
-      if (options) for (const value of options) input.add(new Option(value,value));
-      else input.type=type;
-      input.name=key;
-      input.value=p[key]??'';
-      if (type==='number') {
-        input.min=key==='minutes'?1:0;
-        input.max=key==='minutes'?1440:Number.MAX_SAFE_INTEGER;
-        input.step=1;
-      }
-      input.required=!['date','review'].includes(key);
-      input.onchange=()=>{
-        p[key]=type==='number' ? (input.value===''?null:input.valueAsNumber) : input.value.trim();
-        if (key==='mode' && p.mode==='等权') for (const sid of ids.keys()) ids.set(sid,1);
-        if (['mode','minutes','fresh','review'].includes(key) && input.validity.valid) draw();
-      };
-      wrap.append(input); fields.append(wrap);
-      return input;
-    }
-    const name=field('计划名称','name','text'); name.maxLength=40;
-    const purpose=field('学习目的','purpose',null,['系统学习','考试备考','长期保持']);
-    field('统一目标日期','date','date');
-    field('每日分钟','minutes','number');
-    field('每日新学目标','fresh','number');
-    field('每日复习目标','review','number').placeholder='全部到期';
-    field('权重方式','mode',null,['等权','考试分值','自定义']);
-    const rotate=el('label','plan-rotate'), cb=el('input'); cb.type='checkbox'; cb.checked=p.rotate;
-    rotate.append(cb,document.createTextNode('每次评分后轮换学科'));
-    const save=el('button','btn primary','保存'); save.type='submit';
-    function draw() {
-      lines.replaceChildren();
-      save.disabled=!ids.size;
-      for (const b of grid.children) b.setAttribute('aria-pressed',String(ids.has(b.dataset.sid)));
-      p.subjects=Array.from(ids,([sid,weight])=>({sid,weight}));
-      const allocation=k=>dailyTargets([...ids.keys()],planBudget(p,p[k]||0),todayStr());
-      const minutes=allocation('minutes'), fresh=allocation('fresh'), review=allocation('review');
-      for (const [sid,weight] of ids) {
-        const sub=subjectList()[sid];
-        const row=el('div','budget-course'), w=el('input');
-        w.type='number'; w.value=weight; w.min=1; w.max=Number.MAX_SAFE_INTEGER; w.required=true;
-        w.disabled=p.mode==='等权';
-        w.setAttribute('aria-label',sub.name+(p.mode==='考试分值'?'分值':'权重'));
-        w.onchange=()=>{ if (w.validity.valid) { ids.set(sid,w.valueAsNumber); draw(); } };
-        const used=homeSubjectRowsCache.find(r=>r.sid===sid)?.min||0;
-        row.append(el('strong','',sub.short),w,el('span','','新学 '+fresh[sid]+' · 复习 '+(p.review==null?'到期':review[sid])),
-          el('output','',used+' / '+minutes[sid]+' 分'));
-        lines.append(row);
-      }
-    }
-    const homeSubjectRowsCache=homeSubjectRows();
-    for (const [label,list] of Object.entries({...studyGoals,清空:[]})) {
-      tags.append(planButton(list.length?'＋ '+label:label,()=>{
-        if (!list.length) ids.clear();
-        if (!ids.size && list.length && p.name==='学习计划') {
-          name.value=p.name=label;
-          if (!['经典背诵','编程实践'].includes(label)) purpose.value=p.purpose='考试备考';
-        }
-        for (const sid of list) if (subjectList()[sid] && !ids.has(sid)) ids.set(sid,1);
-        draw();
-      }));
-    }
-    for (const sid of Object.values(studyDomains).flat()) if (subjectList()[sid]) {
-      const b=planButton(subjectList()[sid].short,()=>{ if (ids.has(sid)) ids.delete(sid); else ids.set(sid,1); draw(); });
-      b.dataset.sid=sid;
-      grid.append(b);
-    }
-    const exists=book.items.some(item=>item.id===p.id);
-    const rest=book.items.filter(item=>item.id!==p.id);
-    function submit(run) {
-      if (!form.reportValidity() || !ids.size) return;
-      p.name=name.value.trim();
-      p.rotate=cb.checked;
-      delete p.conflict;
-      const items=exists?book.items.map(item=>item.id===p.id?p:item):[...rest,p];
-      if (commit({selected:p.id,items}) && run) startPlan(p);
-    }
-    form.onsubmit=e=>{e.preventDefault();submit(false);};
-    footer.append(save,planButton('保存并开始',()=>submit(true),'btn plan-start'),planButton('取消',cancel),contextHelp('help-budget'));
-    if (exists) footer.append(planButton('删除计划',()=>{
-      if (confirm('删除「'+source.name+'」？同步后其他设备也会删除此计划。各科学习记录和记忆会完整保留。')) commit({selected:rest[0]?.id||'',items:rest});
-    }));
-    const calendar=el('fieldset','plan-calendar');
-    calendar.append(el('legend','','新学日（仅用于预测）'));
-    const checks=[];
-    for (const i of [1,2,3,4,5,6,0]) {
-      const label=el('label','plan-rotate'), input=el('input');
-      input.type='checkbox';
-      input.checked=!!((p.studyMask??127)&(1<<i));
-      input.value=1<<i;
-      checks.push(input);
-      input.onchange=()=>{
-        p.studyMask=checks.reduce((mask,c)=>mask|(c.checked?Number(c.value):0),0);
-        checks[0].setCustomValidity(p.studyMask?'':'至少选择一个新学日');
-      };
-      label.append(input,'周'+'日一二三四五六'[i]);
-      calendar.append(label);
-    }
-    const reserve=field('目标日预留天数（从当天倒数）','reserve','number');
-    reserve.value=p.reserve??0;
-    reserve.oninput=reserve.onchange;
-    calendar.append(reserve.parentElement);
-    form.append(fields,tags,grid,lines,rotate,calendar,footer);
-    draw();
-    return form;
   }
 
   function plannedNext() {
@@ -14532,6 +14414,257 @@ function bankDetailNode(q) {
     bar.append(planButton('退出计划',()=>{ sessionStorage.removeItem(runningKey);renderApp(); }));
     app.append(bar);
   }
+
+// 独立编辑页随关闭销毁。只有显式提交可以进入 savePlans。
+function openPlanEditor(source,book,commit,cancel) {
+  const p=JSON.parse(JSON.stringify(source));
+  const exists=book.items.some(item=>item.id===p.id);
+  const rest=book.items.filter(item=>item.id!==p.id);
+  const selected=new Set(p.subjects.map(x=>x.sid));
+  const weights=new Map(['考试分值','自定义'].map(mode=>[mode,new Map(
+    p.subjects.map(x=>[x.sid,p.mode==='等权'?1:x.weight]))]));
+  const meta=subjectList(), home=homeSubjectRows();
+  const dialog=el('dialog','plan-page plan-box');
+  dialog.setAttribute('aria-label',exists?'编辑学习计划':'新建学习计划');
+  const form=el('form','plan-editor course-budget'), scroll=el('div','plan-scroll');
+  const layout=el('div','plan-layout'), fields=el('div','plan-edit-fields');
+  const preview=el('aside','plan-preview'), footer=el('div','plan-footer');
+  const message=el('div','plan-message');
+  message.setAttribute('role','status');
+  const save=el('button','btn primary','保存');
+  save.type='submit';
+  const start=planButton('保存并开始',()=>submit(true),'btn plan-start');
+  let timer,dirty=false;
+  function close() {
+    clearTimeout(timer);
+    dialog.close();
+    dialog.remove();
+  }
+  function discard() { close(); cancel(); }
+  dialog.oncancel=e=>{
+    e.preventDefault();
+    if (!dirty || confirm('放弃未保存的计划修改？')) discard();
+  };
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  const head=el('div','plan-page-head');
+  head.append(el('h2','',exists?'编辑学习计划':'新建学习计划'));
+  const help=el('details','plan-inline-help');
+  const topic=helpTopic('help-budget');
+  help.append(el('summary','','计划说明'));
+  for (const point of topic?.points||[]) help.append(el('p','muted',point));
+  function section(label) {
+    const box=el('section','plan-section');
+    box.append(el('h3','',label));
+    fields.append(box);
+    return box;
+  }
+  function field(parent,label,key,type,options) {
+    const wrap=el('label','plan-field',label), input=el(options?'select':'input');
+    if (options) for (const value of options) input.add(new Option(value,value));
+    else input.type=type;
+    input.name=key;
+    input.required=key!=='date';
+    if (type==='number') {
+      input.min=key==='minutes'?1:0;
+      input.max=key==='minutes'?1440:Number.MAX_SAFE_INTEGER;
+      input.step=1;
+    }
+    input.value=p[key]??'';
+    wrap.append(input);
+    parent.append(wrap);
+    return input;
+  }
+  const basic=section('基本目标'), target=el('div','plan-fields');
+  const name=field(basic,'计划名称','name','text');
+  name.maxLength=40;
+  const purpose=field(target,'学习目的','purpose',null,['系统学习','考试备考','长期保持']);
+  const date=field(target,'目标日期','date','date');
+  basic.append(target);
+  const subjects=section('科目与权重'), picker=el('details','plan-picker');
+  const mode=field(subjects,'分配方式','mode',null,['等权','考试分值','自定义']);
+  const lines=el('div','budget-lines'), totals=el('div','plan-totals');
+  const search=el('input');
+  search.type='search';
+  search.placeholder='搜索科目';
+  search.setAttribute('aria-label',search.placeholder);
+  const tags=el('div','plan-tags'), groups=el('div'), empty=el('p','muted','没有匹配的科目');
+  picker.append(el('summary','','＋ 添加或选择科目'),search,tags,groups,empty,planButton('完成选择',()=>{picker.open=false;}));
+  picker.open=!selected.size;
+  subjects.append(lines,totals,picker);
+  const buttons=new Map();
+  function filter() {
+    const query=search.value.trim().toLowerCase();
+    for (const [sid,b] of buttons) b.hidden=!(meta[sid].name+' '+meta[sid].short+' '+sid).toLowerCase().includes(query);
+    for (const group of groups.children) group.hidden=!group.querySelector('button:not([hidden])');
+    empty.hidden=!!groups.querySelector('button:not([hidden])');
+  }
+  search.oninput=filter;
+  search.onkeydown=e=>{if (e.key==='Enter') e.preventDefault();};
+  for (const [domain,list] of Object.entries(studyDomains)) {
+    const group=el('section'), grid=el('div','plan-grid');
+    group.append(el('strong','',domain),grid);
+    groups.append(group);
+    for (const sid of list) if (meta[sid]) {
+      const b=planButton(meta[sid].short,()=>{
+        if (selected.has(sid)) selected.delete(sid); else selected.add(sid);
+        rebuild();
+      });
+      b.dataset.sid=sid;
+      buttons.set(sid,b);
+      grid.append(b);
+    }
+  }
+  for (const [label,list] of Object.entries(studyGoals)) {
+    tags.append(planButton('＋ '+label,()=>{
+      if (!selected.size && name.value==='学习计划') {
+        name.value=label;
+        if (!exists && !purposeTouched && !['经典背诵','编程实践'].includes(label)) purpose.value='考试备考';
+      }
+      for (const sid of list) if (meta[sid]) selected.add(sid);
+      rebuild();
+    }));
+  }
+  tags.append(planButton('清空选择',()=>{selected.clear();rebuild();}));
+  const daily=section('每日安排'), limits=el('div','plan-fields');
+  const minutes=field(limits,'每日分钟','minutes','number');
+  const fresh=field(limits,'每日新学（张）','fresh','number');
+  const reviewMode=field(limits,'复习安排','reviewMode',null,['全部到期','指定目标']);
+  reviewMode.selectedIndex=p.review==null?0:1;
+  const review=field(limits,'每日复习（张）','review','number');
+  const rotate=el('label','plan-rotate'), cb=el('input');
+  cb.type='checkbox'; cb.checked=p.rotate;
+  rotate.append(cb,'每次评分后轮换学科');
+  daily.append(limits,rotate);
+  const calendar=section('学习日与预测'), week=el('fieldset','plan-calendar');
+  week.append(el('legend','','新学日（仅用于预测）'));
+  const checks=[];
+  for (const i of [1,2,3,4,5,6,0]) {
+    const label=el('label','plan-rotate'), input=el('input');
+    input.type='checkbox'; input.checked=!!((p.studyMask??127)&(1<<i)); input.value=1<<i;
+    label.append(input,'周'+'日一二三四五六'[i]);
+    checks.push(input); week.append(label);
+  }
+  calendar.append(week);
+  const reserve=field(calendar,'预留天数（从目标日倒数）','reserve','number');
+  reserve.value=p.reserve??0;
+  calendar.append(el('p','muted','预留期只安排复习。设为 1 天时，目标日不安排新学。'));
+  if (exists) {
+    const more=el('details','plan-more');
+    more.append(el('summary','','更多操作'),planButton('删除计划',()=>{
+      if (!confirm('删除「'+source.name+'」？同步后其他设备也会删除此计划。各科学习记录和记忆会完整保留。')) return;
+      if (commit({selected:rest[0]?.id||'',items:rest})) close();
+      else message.textContent='删除失败，请核对其他设备上的修改。';
+    },'btn plan-delete'));
+    fields.append(more);
+  }
+  const rows=new Map();
+  let lastMode=mode.value,purposeTouched=false;
+  function rebuild() {
+    rows.clear();
+    lines.replaceChildren();
+    for (const [sid,b] of buttons) b.setAttribute('aria-pressed',String(selected.has(sid)));
+    for (const sid of selected) {
+      const line=el('div','budget-course'), weight=el('input'), info=el('span'), time=el('output');
+      weight.type='number'; weight.min=1; weight.max=Number.MAX_SAFE_INTEGER; weight.required=true;
+      weight.disabled=mode.value==='等权';
+      weight.value=weights.get(mode.value)?.get(sid)??1;
+      weight.setAttribute('aria-label',meta[sid].name+(mode.value==='考试分值'?'分值':'权重'));
+      weight.oninput=weight.onchange=()=>weights.get(mode.value)?.set(sid,weight.value);
+      const remove=planButton('×',()=>{selected.delete(sid);rebuild();},'plan-remove');
+      remove.setAttribute('aria-label','移除'+meta[sid].name);
+      line.append(el('strong','',meta[sid].short),weight,remove,info,time);
+      lines.append(line);
+      rows.set(sid,{weight,info,time});
+    }
+    lastMode=mode.value;
+    dirty=true;
+    update();
+  }
+  function update() {
+    clearTimeout(timer);
+    review.disabled=!reviewMode.selectedIndex;
+    review.parentElement.hidden=review.disabled;
+    const mask=checks.reduce((m,x)=>x.checked?m|Number(x.value):m,0);
+    const reason=!selected.size?'请至少选择一门科目':!name.value.trim()?'请填写计划名称':
+      !mask?'请至少选择一个新学日':!form.checkValidity()?'请检查日期、每日目标和科目权重':'';
+    message.textContent=reason;
+    save.disabled=start.disabled=!!reason;
+    if (reason) {
+      preview.replaceChildren(el('h3','','计划试算'),el('p','muted',reason));
+      totals.textContent='';
+      for (const r of rows.values()) r.info.textContent=r.time.textContent='';
+      return false;
+    }
+    Object.assign(p,{name:name.value.trim(),purpose:purpose.value,date:date.value,mode:mode.value,
+      minutes:minutes.valueAsNumber,fresh:fresh.valueAsNumber,rotate:cb.checked,
+      review:review.disabled?null:review.valueAsNumber,
+      subjects:[...rows].map(([sid,r])=>({sid,weight:r.weight.valueAsNumber}))});
+    if (source.studyMask!==undefined || mask!==127) p.studyMask=mask; else delete p.studyMask;
+    if (source.reserve!==undefined || reserve.valueAsNumber) p.reserve=reserve.valueAsNumber; else delete p.reserve;
+    const sum=p.subjects.reduce((n,x)=>n+x.weight,0);
+    totals.textContent=p.subjects.length+' 门科目'+(p.mode==='等权'?'':' · '+(p.mode==='考试分值'?'总分值 ':'总权重 ')+sum);
+    const split=n=>dailyTargets([...selected],planBudget(p,n),todayStr());
+    const times=split(p.minutes), news=split(p.fresh), reviews=split(p.review||0);
+    for (const [sid,r] of rows) {
+      r.info.textContent=recallText(100*r.weight.valueAsNumber/sum)+' · 新学 '+news[sid]+' · 复习 '+(p.review==null?'到期':reviews[sid]);
+      r.time.textContent=(home.find(x=>x.sid===sid)?.min||0)+' / '+times[sid]+' 分';
+    }
+    timer=setTimeout(()=>{
+      if (!dialog.open) return;
+      const courses=planRows(p,home);
+      const forecast=planForecast(p,courses);
+      const prev=preview.querySelector('.plan-forecast');
+      if (prev?.open) {
+        forecast.open=true;
+        const span=forecast.querySelector('select');
+        span.value=prev.querySelector('select').value;
+        span.onchange();
+      }
+      preview.replaceChildren(el('h3','','计划试算'),el('p','muted','仅预览，保存后才会同步。'),
+        readinessPanel(p,courses),forecast);
+      for (const r of courses) if (r.cap<r.newGoal) {
+        preview.append(el('p','plan-warning',meta[r.sid].short+'分配 '+r.newGoal+' 张，科目上限 '+r.cap+' 张，可在科目设置中调整。'));
+      }
+    },220);
+    return true;
+  }
+  function change(e) {
+    if (e.target===search || preview.contains(e.target)) return;
+    dirty=true;
+    if (e.target===purpose) purposeTouched=true;
+    if (mode.value!==lastMode) rebuild(); else update();
+  }
+  form.oninput=change;
+  form.addEventListener('change',change,true);
+  function submit(run) {
+    if (!update()) return;
+    delete p.conflict;
+    const items=exists?book.items.map(x=>x.id===p.id?p:x):[...rest,p];
+    if (!commit({selected:p.id,items})) {
+      message.textContent='保存失败，请检查存储或核对其他设备上的修改。';
+      return;
+    }
+    close();
+    if (run) startPlan(p);
+  }
+  form.onsubmit=e=>{e.preventDefault();submit(false);};
+  const jump=planButton('看试算',()=>{
+    preview.scrollIntoView({block:'start'});
+    preview.focus({preventScroll:true});
+  },'btn preview-jump');
+  preview.tabIndex=-1;
+  footer.append(message,jump,planButton('取消',discard),save,start);
+  fields.prepend(head,help);
+  layout.append(fields,preview);
+  scroll.append(layout);
+  form.append(scroll,footer);
+  dialog.append(form);
+  document.body.append(dialog);
+  dialog.showModal();
+  filter();
+  rebuild();
+  dirty=false;
+}
 
 // 以本地日期标签计算日差，避免夏令时造成跨日偏移。第 0 天为今天。
 function forecastCalendar(plan,today) {
@@ -14574,7 +14707,8 @@ function forecastPace(cal,row,used) {
 }
 
 // 前台时间只能估计整体速度。剔除混有其他任务的日期，同科同日同卡只算一次。
-function forecastMinutes(log,cal) {
+function forecastMinutes(log,cal) { return forecastSample(log,cal).rate; }
+function forecastSample(log,cal) {
   const days=new Map(), mixed=new Set(), from=+new Date(cal.date(-28)+'T00:00:00'), end=+new Date(cal.today+'T00:00:00');
   for (const r of log?.revlogs||[]) {
     if (!Number.isFinite(r?.t) || r.t<from || r.t>=end || ![1,2,3,4].includes(r.r) ||
@@ -14592,9 +14726,11 @@ function forecastMinutes(log,cal) {
     rates.push(ms/60000/ids.size);
     total+=ids.size;
   }
-  if (rates.length<3 || total<10) return null;
+  const sample={days:rates.length,total,rate:null};
+  if (rates.length<3 || total<10) return sample;
   rates.sort((a,b)=>a-b);
-  return (rates[(rates.length-1)>>1]+rates[rates.length>>1])/2;
+  sample.rate=(rates[(rates.length-1)>>1]+rates[rates.length>>1])/2;
+  return sample;
 }
 
 // 负载表和准备度共用同一个按日推演。只复制评分所需数值；新卡按首评日成批计量。
@@ -14603,7 +14739,7 @@ function projectCourse(cal,row,db,ids,repairs,retention,now,weight,days=null) {
   const pace=forecastPace(cal,row,db.log?.counts?.[cal.today]?.n||0);
   const last=days ? days.length-1 : cal.target;
   if (last==null || last<0 || last>1095) return {low:null,high:null,budgeted:null,distant:last>1095};
-  const rate=forecastMinutes(db.log,cal);
+  const sample=forecastSample(db.log,cal), rate=sample.rate;
   const end=+new Date(cal.date(last)+'T23:59:59.999');
   const times=Array.from({length:last+1},(_,i)=>Math.max(now,+new Date(cal.date(i)+'T12:00:00')));
   const initial=[];
@@ -14695,7 +14831,7 @@ function projectCourse(cal,row,db,ids,repairs,retention,now,weight,days=null) {
   }
   const planned=run(false);
   const budget=days ? null : rate!=null ? run(true) : !planned.reviews && !planned.fresh ? planned : null;
-  return {...pace,rate,unknown,overdue,low:percent(natural),high:planned.score,budgeted:budget?.score??null,planned,budget};
+  return {...pace,sample,rate,unknown,overdue,low:percent(natural),high:planned.score,budgeted:budget?.score??null,planned,budget};
 }
 
 function forecastCourse(days,cal,row,db,ids,repairs,retention) {
@@ -14715,13 +14851,38 @@ function readinessSummary(rows) {
     ' · 按时间预算 '+budget+(missing?' · '+missing+' 张数据不全，仅计可估部分':'');
 }
 
+function readinessPanel(plan,rows) {
+  const box=el('div','plan-scenarios');
+  const active=rows.filter(r=>r.size);
+  const title=el('div','scenario-title','目标日准备度');
+  box.append(title);
+  if (!active.length || active.some(r=>!r.planned)) {
+    title.append(' · '+(active.length ? readinessText(active[0],plan.date) : '暂无有效卡'));
+    return box;
+  }
+  const line=el('div','plan-readiness');
+  for (const [label,key] of [['自然保持','low'],['按配额','high'],['按时间预算','budgeted']]) {
+    const cell=el('div'), enough=active.every(r=>r[key]!=null);
+    const value=enough ? recallText(planAverage(active,key)) : '计时样本不足';
+    cell.append(el('span','muted',label+' '),el('strong',enough?'':'sample-missing',value));
+    line.append(cell);
+  }
+  box.append(line,el('small','muted scenario-note','按配额假设有足够时间完成任务。按时间预算先复习，再用剩余时间新学。'));
+  const missing=active.reduce((n,r)=>n+r.unknown,0);
+  if (missing) box.append(el('small','muted',missing+' 张数据不全，仅计可估部分'));
+  return box;
+}
+
 function planForecast(plan,rows) {
   const panel=el('details','plan-forecast'), body=el('div');
   const horizon=el('select');
   horizon.setAttribute('aria-label','预测天数');
   for (const n of [7,14,30]) horizon.add(new Option('未来 '+n+' 天（含今天）',n));
   horizon.value='14';
-  panel.append(el('summary','','计划可行性与未来负载'),horizon,body);
+  const hint=el('span','forecast-hint');
+  const summary=el('summary','','计划可行性与未来负载');
+  summary.append(hint);
+  panel.append(summary,horizon,body);
   function draw() {
     const cal=forecastCalendar(plan,todayStr());
     const days=Array.from({length:Number(horizon.value)},(_,i)=>({
@@ -14776,10 +14937,27 @@ function planForecast(plan,rows) {
     const heavy=days.filter(d=>plan.review!=null && reviews(d)>plan.review).length;
     body.append(el('strong','','复习峰值 '+reviews(days[peak])+' 张'+(reviews(days[peak])?' · '+cal.date(peak):'')+
       '　逾期 '+sum('overdue')+' 张'));
+    const capped=courses.find(r=>r.cap<r.newGoal && r.remaining);
+    hint.textContent=cal.target!=null && cal.target<0 ? '目标日已过，请核对日期' :
+      gap ? status : capped ? subjectList()[capped.sid].short+'每日上限低于分配目标' :
+      over ? days.length+' 天内预计有 '+over+' 天超时' :
+      remaining && finish!=null ? '按当前配额预计 '+cal.date(finish)+' 学完新卡' :
+      remaining ? '有科目每日可学量为零' : status;
     if (over) note(over+' 天预计超过时间预算（今天剩 '+budget(0)+' 分钟），可考虑减少新学。');
     if (heavy) note(heavy+' 天待复习量高于每日复习目标，建议优先消化到期卡。');
     if (days.some(d=>d.missing)) note('部分科目计时样本不足，相关日期的总用时显示为 —。');
     if (sum('unknown')) note(sum('unknown')+' 张卡片排期或记忆数据不完整，仅列可确定的到期量。');
+    const timing=el('details','plan-timing');
+    timing.append(el('summary','','用时是怎样估算的？'),
+      el('p','','按配额假设完成全部新学配额和到期复习，不限制用时。按时间预算先做复习，只用剩余时间新学。复习多时可能学不完，时间充足时两种结果会接近。'),
+      el('p','','过去 28 个完整日，按科目用每天的前台分钟除以当天评分的不同知识卡数，取中位数。排除混有其他评分的日期。至少需要 3 天且累计 10 张次。'));
+    for (const r of courses) {
+      const {days:n,total,rate}=r.sample;
+      timing.append(el('div','forecast-course',subjectList()[r.sid].short+' · '+n+' 天 / '+total+' 张次 · '+
+        (rate==null?'样本不足':'约 '+Math.max(1,Math.round(rate*60))+' 秒/张')));
+    }
+    timing.append(el('p','muted','前台时长包含阅读和停留，新学与复习按同一均速估算。实际用时可能不同。'));
+    body.append(timing);
     const table=el('table');
     function line(tag,values) {
       const tr=el('tr');
@@ -14798,7 +14976,7 @@ function planForecast(plan,rows) {
     note('仅供参考。休息日和预留期仍显示复习，目标日后不再试算新学。实际用时、遗忘和积压会影响结果。');
   }
   horizon.onchange=draw;
-  panel.ontoggle=()=>{ if (panel.open) draw(); };
+  draw();
   return panel;
 }
 
@@ -15162,7 +15340,7 @@ function planForecast(plan,rows) {
     const grid = el('div', 'today-layout');
     const main = el('div', 'today-main');
     const aside = el('aside', 'today-aside');
-    if (cur) {
+    if (cur && !selected) {
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
@@ -15188,15 +15366,18 @@ function planForecast(plan,rows) {
       main.appendChild(hero);
     }
     if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
-    const current = stats();
-    main.append(studyPlanner(rows),subjectDashboard(current));
+    main.append(studyPlanner(rows));
+    if (!selected) main.append(subjectDashboard(stats()));
 
-    const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
+    // 计划内知识卡从计划入口继续，错题始终保持独立。
+    const included=new Set(selected?.subjects.map(s=>s.sid));
+    const dueRows = rows.map(r=>included.has(r.sid)?{...r,due:0}:r)
+      .filter(r=>(selected || !r.current) && (r.due || r.wrongDue))
       .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });
     if (dueRows.length) {
       const due = el('section', 'today-due home-due');
       const dueHeading = el('div', 'today-section-heading');
-      dueHeading.appendChild(el('h3', null, '其他学科待办'));
+      dueHeading.appendChild(el('h3', null, selected ? '错题与计划外待办' : '其他学科待办'));
       dueHeading.appendChild(el('span', 'muted', dueRows.length + ' 门学科'));
       due.appendChild(dueHeading);
       const header = el('div', 'today-due-head');
@@ -15225,7 +15406,7 @@ function planForecast(plan,rows) {
     const subjects = el('details', 'today-subjects');
     subjects.open = !!renderHome._subjectsOpen;
     subjects.addEventListener('toggle', function () { renderHome._subjectsOpen = subjects.open; });
-    subjects.appendChild(el('summary', null, '全部学科'));
+    subjects.appendChild(el('summary', null, selected ? '全部学科 · 独立学习' : '全部学科'));
     const filter = courseFilters(subjects);
     Object.entries(studyDomains).forEach(function ([domain, ids]) {
       const members = rows.filter(r => ids.includes(r.sid));
@@ -15298,7 +15479,7 @@ function planForecast(plan,rows) {
     clearTimeout(renderHome._t);
     function refreshHome() {
       if (currentView !== 'home') return;
-      if (document.querySelector('.plan-box>form,.plan-box details[open]')) {
+      if (document.querySelector('.plan-page[open],.plan-box details[open]')) {
         renderHome._t = setTimeout(refreshHome, 60000);
       } else renderApp();
     }
@@ -16717,7 +16898,7 @@ function planForecast(plan,rows) {
     // 只收到计划时不重建学科队列。保留尚未提交的计划表单，保存时再核对基线。
     const changed=summary.local.concat(summary.both);
     const editing=()=>typeof currentView!=='undefined' && currentView==='home' &&
-      document.querySelector('.plan-box>form,.plan-box details[open]:not(.plan-forecast)');
+      document.querySelector('.plan-page[open]');
     if (changed.includes(currentSubjectId)) {
       settleLocalSave();
       await loadDBAsync();

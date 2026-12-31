@@ -42,6 +42,7 @@ export const ORDER = [
   'outcomes.mjs',
   'unified.mjs',
   'plans.mjs',
+  'plan-editor.mjs',
   'forecast.mjs',
   'home.mjs',
   'sync.mjs',

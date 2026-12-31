@@ -1251,3 +1251,97 @@ dialog.trace-panel {
 .plan-forecast :is(th,td) { padding:6px 1px; text-align:right; border-bottom:1px solid var(--line); }
 .plan-forecast tr > :first-child { text-align:left; }
 .plan-forecast small { display:block; }
+
+/* 计划模式下先呈现今日执行，再呈现预测与科目。 */
+.plan-box .plan-tools { gap:6px; }
+.plan-box .plan-tools select { min-width:68px; font-weight:650; }
+.plan-box :is(button,select,summary) { min-height:44px; }
+.plan-box > p { margin:6px 0 12px; font-size:13px; }
+.plan-create { margin:12px 10px 12px 0; }
+.plan-today { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:16px; background:color-mix(in srgb,var(--accent) 7%,var(--surface-panel)); border-radius:14px; }
+.plan-today strong { font-size:18px; }
+.plan-today .plan-start { margin:0; }
+.plan-progress { border-block:1px solid var(--border); margin-top:20px; padding-top:2px; }
+.plan-progress .plan-summary { font-size:14px; gap:12px; }
+.plan-progress .plan-summary strong { font-size:16px; margin-right:auto; }
+.plan-scenarios { font-size:14px; margin:10px 0; }
+.scenario-title { font-weight:600; margin-bottom:8px; }
+.plan-scenarios .plan-readiness { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:12px 0; border-radius:12px; background:color-mix(in srgb,var(--text) 4%,var(--surface-panel)); }
+.plan-readiness > div { display:grid; align-content:start; gap:6px; text-align:center; font-size:13px; padding-inline:3px; }
+.plan-readiness > div+div { border-left:1px solid var(--border); }
+.plan-readiness strong { font-size:20px; }
+.plan-readiness .sample-missing { font-size:12px; font-weight:500; line-height:24px; }
+.plan-courses summary,.plan-page summary { cursor:pointer; padding:12px 0; font-weight:600; }
+.plan-courses .plan-subject { grid-template-columns:auto 1fr; gap:6px; cursor:pointer; }
+.plan-subject span { text-align:right; }
+.plan-subject small { grid-column:1/-1; }
+.forecast-hint { display:block; color:var(--text-muted); font-size:13px; font-weight:400; margin-top:6px; }
+.plan-box .plan-forecast { margin:6px 0; }
+.plan-box .plan-forecast table { table-layout:fixed; overflow-wrap:anywhere; }
+.plan-box .plan-forecast th { font-size:12px; }
+.plan-timing { border-block:1px solid var(--border); margin-block:10px; }
+.plan-timing p,.plan-forecast p { line-height:1.65; }
+/* 独立编辑页，滚动区与操作栏分离，窄屏按安全区域留白。 */
+html:has(.plan-page[open]) { overflow:hidden; }
+dialog.plan-page { position:fixed; inset:0; margin:0; padding:0; width:100%; max-width:none; height:100dvh; max-height:none; overflow:hidden; border:0; background:var(--linear-canvas); color:var(--text); }
+.plan-page .plan-editor { display:flex; flex-direction:column; margin:0; height:100%; min-width:0; }
+.plan-scroll { overflow:auto; overscroll-behavior:contain; flex:1; scroll-padding:18px; }
+.plan-layout { margin:auto; max-width:1040px; display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:32px; padding: max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 36px max(18px,env(safe-area-inset-left)); }
+.plan-edit-fields,.plan-section,.plan-picker,.plan-preview { min-width:0; }
+.plan-page-head h2 { font-size:24px; margin:0; }
+.plan-page h3 { font-size:17px; margin:0 0 14px; }
+.plan-section { padding:18px 0; border-top:1px solid var(--border); }
+.plan-inline-help,.plan-more { font-size:14px; line-height:1.6; }
+.plan-page summary,.plan-totals { color:var(--accent); }
+.plan-page .plan-fields { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0; }
+.plan-page .plan-field { display:grid; gap:6px; margin-bottom:12px; min-width:0; }
+.plan-page .plan-field input,.plan-page .plan-field select { width:100%; min-height:44px; }
+.plan-page [hidden] { display:none!important; }
+.plan-page .plan-calendar { margin:0 0 12px; gap:2px 10px; border:1px solid var(--border); }
+.plan-page .plan-rotate { gap:5px; }
+.plan-page .plan-rotate input { width:19px; height:19px; min-height:19px; }
+.plan-page .budget-course { grid-template-columns:minmax(0,1fr) 92px 44px; gap:3px 8px; }
+.plan-page .budget-course span { grid-column:1/2; color:var(--text-muted); font-size:13px; }
+.plan-page .budget-course output { grid-column:2/-1; font-size:13px; }
+.plan-remove { font-size:22px; border:0; background:transparent; color:var(--text-muted); cursor:pointer; }
+.plan-page .plan-totals { padding-top:12px; font-weight:600; }
+.plan-picker .plan-grid { margin:8px 0 18px; }
+.plan-picker button[aria-pressed=true] { background:color-mix(in srgb,var(--accent) 10%,transparent); color:var(--accent); border-color:currentColor; }
+.plan-picker button[aria-pressed=true]::before { content:'✓ '; }
+.plan-preview { position:sticky; top:20px; align-self:start; padding:18px; border:1px solid var(--border); border-radius:16px; }
+.plan-preview:has(.plan-forecast[open]) { position:static; }
+.plan-warning,.plan-message,.plan-page .plan-delete { color:var(--danger,#b9473b); }
+.plan-footer { display:flex; justify-content:center; gap:10px; align-items:center; padding:12px 14px max(12px,env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:var(--surface-panel); }
+.plan-footer .plan-start { margin:0; }
+.plan-footer button:disabled { opacity:.5; cursor:default; }
+.plan-message:empty { display:none; }
+@media(max-width:800px) {
+  .plan-layout { grid-template-columns:minmax(0,1fr); gap:16px; padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right)); }
+  .plan-preview { position:static; padding:12px; }
+  .plan-footer { flex-wrap:wrap; gap:6px; padding-inline:8px; }
+  .plan-message { width:100%; text-align:center; font-size:13px; }
+  .plan-footer button { padding-inline:10px; }
+  .plan-today { flex-direction:column; align-items:stretch; gap:10px; padding:12px; }
+  .plan-today strong { font-size:16px; }
+  .plan-page .plan-fields { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .plan-page .plan-field:has(input[type=date]) { grid-column:1/-1; }
+  .plan-page input,.plan-page select { font-size:16px; }
+  .plan-page .budget-course span { grid-column:1/-1; }
+  .plan-page .budget-course output { grid-column:1/-1; text-align:left; }
+  .plan-progress .plan-summary { gap:7px; font-size:13px; }
+  .plan-progress .plan-summary strong { font-size:14px; }
+  .plan-box .plan-tools button { padding-inline:7px; }
+  .plan-box .plan-tools select { flex:1 1 88px; }
+  .plan-readiness > div { font-size:12px; }
+  .plan-readiness strong { font-size:18px; }
+}
+
+.scenario-note { display:block; line-height:1.6; margin-top:7px; }
+.plan-page .preview-jump { display:none; }
+html[data-ui] .plan-box .btn,html[data-ui] .plan-page button { min-height:44px; }
+.plan-box .plan-tools .context-help-trigger { min-width:36px; }
+@media(max-width:800px) {
+  .plan-page .preview-jump { display:inline-flex; color:var(--accent); }
+  html[data-ui] .plan-page .plan-footer button { padding:6px 9px; font-size:14px; }
+  .plan-page .plan-fields:has(input[type=date]) { grid-template-columns:1fr; }
+}

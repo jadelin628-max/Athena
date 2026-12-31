@@ -358,7 +358,7 @@
     const grid = el('div', 'today-layout');
     const main = el('div', 'today-main');
     const aside = el('aside', 'today-aside');
-    if (cur) {
+    if (cur && !selected) {
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
@@ -384,15 +384,18 @@
       main.appendChild(hero);
     }
     if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
-    const current = stats();
-    main.append(studyPlanner(rows),subjectDashboard(current));
+    main.append(studyPlanner(rows));
+    if (!selected) main.append(subjectDashboard(stats()));
 
-    const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
+    // 计划内知识卡从计划入口继续，错题始终保持独立。
+    const included=new Set(selected?.subjects.map(s=>s.sid));
+    const dueRows = rows.map(r=>included.has(r.sid)?{...r,due:0}:r)
+      .filter(r=>(selected || !r.current) && (r.due || r.wrongDue))
       .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });
     if (dueRows.length) {
       const due = el('section', 'today-due home-due');
       const dueHeading = el('div', 'today-section-heading');
-      dueHeading.appendChild(el('h3', null, '其他学科待办'));
+      dueHeading.appendChild(el('h3', null, selected ? '错题与计划外待办' : '其他学科待办'));
       dueHeading.appendChild(el('span', 'muted', dueRows.length + ' 门学科'));
       due.appendChild(dueHeading);
       const header = el('div', 'today-due-head');
@@ -421,7 +424,7 @@
     const subjects = el('details', 'today-subjects');
     subjects.open = !!renderHome._subjectsOpen;
     subjects.addEventListener('toggle', function () { renderHome._subjectsOpen = subjects.open; });
-    subjects.appendChild(el('summary', null, '全部学科'));
+    subjects.appendChild(el('summary', null, selected ? '全部学科 · 独立学习' : '全部学科'));
     const filter = courseFilters(subjects);
     Object.entries(studyDomains).forEach(function ([domain, ids]) {
       const members = rows.filter(r => ids.includes(r.sid));
@@ -494,7 +497,7 @@
     clearTimeout(renderHome._t);
     function refreshHome() {
       if (currentView !== 'home') return;
-      if (document.querySelector('.plan-box>form,.plan-box details[open]')) {
+      if (document.querySelector('.plan-page[open],.plan-box details[open]')) {
         renderHome._t = setTimeout(refreshHome, 60000);
       } else renderApp();
     }

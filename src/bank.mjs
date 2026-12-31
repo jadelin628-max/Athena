@@ -1380,6 +1380,8 @@ function bankDetailNode(q) {
   note.value = bankNoteGet(q.id);
   note.addEventListener('input', function () { bankNoteSet(q.id, note.value); });
   noteBox.appendChild(note);
+  // 共享预览函数在 render.mjs（拼接进同一 IIFE）；题库单测隔离加载本模块时缺该依赖，跳过预览不影响笔记。
+  if (typeof notePreviewElement === 'function') noteBox.appendChild(notePreviewElement(note));
   body.appendChild(noteBox);
 
   var actions = el('div', 'bank-detail-actions');

@@ -181,11 +181,13 @@ async function openTrace(target, origin) {
       root.value='origin';
       select.append(root);
     }
+    const preview = notePreviewElement(input);
     function refresh() {
       const root = select.value==='origin';
       const text = !root ? ctx.db.cards[id]?.notes : origin.input?.value ??
         (origin.kind==='bank' ? bankNoteGet(origin.id) : source.db.wrongs[origin.id]?.notes);
       if (input.value!==(text || '')) input.value=text || '';
+      notePreviewRefresh(preview);
     }
     select.onchange=refresh;
     input.oninput=()=>{
@@ -205,7 +207,7 @@ async function openTrace(target, origin) {
         warning.textContent='';
       } catch { warning.textContent='未能保存，请先复制笔记。'; }
     };
-    notes.append(el('summary','','我的笔记'),select,input,warning);
+    notes.append(el('summary','','我的笔记'),select,input,warning,preview);
     page.append(notes);
     stack.push({id,page,refresh,y:0});
     paint();

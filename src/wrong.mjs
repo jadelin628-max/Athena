@@ -379,6 +379,7 @@
       saveDB();
     });
     box.appendChild(ta);
+    box.appendChild(notePreviewElement(ta));
     return box;
   }
 

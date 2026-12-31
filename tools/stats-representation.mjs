@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { matchTopic } from './stats-pilot-topics.mjs';
 
 const text = readFileSync(new URL('../docs/refs/stats-textbook.md', import.meta.url), 'utf8');
-const sections = new Map();
+export const sections = new Map();
 for (const line of text.split('### 2.2 ')[0].split('\n')) {
   const [, , , , heading, topics] = line.split('|').map(s => s.trim());
   const parts = heading?.match(/^(\d+\.\d+) (.+)$/);

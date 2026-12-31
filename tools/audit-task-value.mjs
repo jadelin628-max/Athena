@@ -124,7 +124,7 @@ export function assessTransfer(id, index, topics) {
   return {transfer, application};
 }
 
-export function auditStats(banks = ['stats', 'math3']) {
+export function statsGraph() {
   const {DATA, REL, CATS} = load('subjects/stats');
   const cards = DATA.filter(c => !c.archived);
   const index = new Map(cards.map(c => [c.id, {
@@ -140,6 +140,11 @@ export function auditStats(banks = ['stats', 'math3']) {
       if (tag === '应用') index.get(to).uses.add(id);
     }
   }
+  return {cards, index, CATS};
+}
+
+export function auditStats(banks = ['stats', 'math3']) {
+  const {cards, index, CATS} = statsGraph();
   const topics = identifyTopics(cards, index, CATS);
   for (const bank of banks) {
     if (!['math3', 'stats'].includes(bank)) throw new Error('不支持的试点来源 ' + bank);

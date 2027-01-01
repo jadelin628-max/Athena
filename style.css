@@ -621,7 +621,7 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .changelog-main { flex: 1; min-width: 0; }
 .changelog-date { display: inline-block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
 .changelog-items { margin: 0; padding-left: 18px; }
-.changelog-items li { font-size: 13px; line-height: 1.65; margin: 2px 0; }
+.changelog-items li { overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; margin: 2px 0; }
 
 /* KaTeX 适配 */
 .kx-block {

@@ -822,6 +822,14 @@ async function main(){
   }
   assert.deepEqual(await cdp.evalExpr(history),baseline);
   ok(await cdp.evalExpr("Object.keys(JSON.parse(localStorage.athena_read_v1_math3)).length===1 && !window.__experienceErrors.length"),'升级保留旧版评分与研读，其他站点缓存未删除');
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});
+  await click('#menuToggle');await sleep(320);
+  await click('[data-action=nav][data-arg=settings]');
+  await click('[data-settings-tab=about]');
+  await click('[data-action=togglog]');
+  await poll("!!document.querySelector('.changelog-item.current')?.offsetHeight");
+  assert.equal(await cdp.evalExpr("document.querySelector('.changelog-item.current .changelog-badge').textContent"),'v'+current);
+  ok(await cdp.evalExpr("document.documentElement.scrollWidth<=320 && !window.__experienceErrors.length"),'离线更新日志标明当前版本，320 像素展开无横向溢出');
   return;
  }
  if (process.argv.includes('--offline-only')) {

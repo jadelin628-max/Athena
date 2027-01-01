@@ -4232,6 +4232,10 @@ function previewDeviceBackup(text) {
       if (typeof focusReminderClear === 'function') focusReminderClear();
       deviceBackupWriting = true;
       await applyDeviceBackup(parsed, localStorage, deviceBackupMirror(), ids, currentSubjectId);
+      // 完整恢复替换了计划库。刷新会保留标签页会话，不能把旧的运行标记带入同名计划。
+      if (plan.kind==='device') {
+        try { sessionStorage.removeItem(runningKey); } catch {}
+      }
       progress.value = 3;
       message.textContent = '恢复已完成并核对，正在重新载入…';
       location.reload();
@@ -14450,9 +14454,20 @@ function bankDetailNode(q) {
     if (!p?.rotate || p.subjects.length<2) return null;
     return chooseCourse(p.subjects.map(s=>s.sid),homeSubjectRows(),currentSubjectId,planBudget(p),todayStr());
   }
-  function showPlanBar(app) {
+  // 计划可在另一设备或标签页变更。只换学习栏，保留当前题、输入框和翻面状态。
+  function refreshRunningPlan() {
+    const prior=document.querySelector('.plan-bar');
+    if (prior) showPlanBar(prior.parentElement,prior);
+  }
+  function showPlanBar(app,prior=null) {
     const p=runningPlan();
-    if (!p) return;
+    if (!p) {
+      if (prior) {
+        prior.remove();
+        sessionStorage.removeItem(runningKey);
+      }
+      return;
+    }
     const bar=el('div','plan-bar');
     const ids=p.subjects.map(s=>s.sid);
     const day=todayStr();
@@ -14464,7 +14479,8 @@ function bankDetailNode(q) {
       bar.append(planButton('下一科 · '+subjectList()[next].short+' →',()=>startPlan(p,next)));
     }
     bar.append(planButton('退出计划',()=>{ sessionStorage.removeItem(runningKey);renderApp(); }));
-    app.append(bar);
+    if (prior) prior.replaceWith(bar);
+    else app.append(bar);
   }
 
 // 独立编辑页随关闭销毁。只有显式提交可以进入 savePlans。
@@ -16573,6 +16589,7 @@ function planForecast(plan,rows,preview=false) {
       const running=sessionStorage.getItem('athena_running_plan_v1');
       if (running && !items.some(p=>p.id===running)) sessionStorage.removeItem('athena_running_plan_v1');
     }
+    if (typeof refreshRunningPlan==='function') refreshRunningPlan();
   }
 
   function planLoss(before,after) {
@@ -28379,6 +28396,9 @@ function planForecast(plan,rows,preview=false) {
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && typeof flushSave === 'function') flushSave(); });
   // 前台期间每 15 秒结算一次学习时长（内存记账，随各次 saveDB / 切后台落盘）
   setInterval(settleStudyTime, 15000);
+  window.addEventListener('storage',e=>{
+    if (e.key===plansKey && e.storageArea===localStorage) refreshRunningPlan();
+  });
   // 云同步：切回前台且距上次同步超过 5 分钟时立即同步——先吸收云端变化再学习，
   // 配合合并式同步（sync.mjs mergeDb），多端同时打开不会互相覆盖
   document.addEventListener('visibilitychange', function () {

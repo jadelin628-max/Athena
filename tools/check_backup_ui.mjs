@@ -194,8 +194,11 @@ async function main(){
     await click('#backup-cancel');ok((await info()).reps===99,'取消预览不覆盖本机数据');
     let rejected=false;try{await cdp.evalExpr(`window.__backupCheck.preview(${JSON.stringify({...payload,version:99})})`);}catch{rejected=true;}
     ok(rejected&&(await info()).reps===99,'不兼容文件被拒绝且不修改本机');
-    await cdp.evalExpr(`window.__backupCheck.preview(${JSON.stringify(payload)})`);await cdp.evalExpr('window.__backupCheck.enableSync()');await click('#backup-confirm');
+    await cdp.evalExpr(`window.__backupCheck.preview(${JSON.stringify(payload)})`);await cdp.evalExpr('window.__backupCheck.enableSync()');
+    await cdp.evalExpr("sessionStorage.athena_running_plan_v1='legacy'");
+    await click('#backup-confirm');
     await poll("!!(window.__backupCheck&&document.querySelector('.home-wrap'))");let state=await info();
+    ok(await cdp.evalExpr('!sessionStorage.athena_running_plan_v1'),'完整恢复清除旧标签页的运行计划');
     ok(state.reps===3&&state.habits===1&&state.theme==='dark'&&state.dailyNew===0,'重载后学习、行动与偏好均恢复');
     await poll("window.__backupCheck.info().then(s=>s.mirrorMatches)");state=await info();
     ok(state.hasQuiz&&state.mirrorMatches&&state.phase==='complete'&&state.verified,'会话保留，两份学习库一致并保存核对结果');

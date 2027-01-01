@@ -1132,7 +1132,7 @@ html[data-ui="linear"] .stats-view { gap:0; }
 
 /* Unified study */
 .plan-tags,.plan-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-block:12px; }
-.plan-bar strong { margin-right:auto; font-size:13px; color:var(--accent); }
+.plan-bar strong { min-width:0; overflow-wrap:anywhere; margin-right:auto; font-size:13px; color:var(--accent); }
 .plan-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr)); gap:6px; margin-bottom:14px; }
 .plan-grid button,.plan-tags button { min-height:38px; font-size:13px; white-space:normal; }
 .today-subjects button[aria-pressed=true] { color:var(--accent); border-color:currentColor; background:color-mix(in srgb,var(--accent) 9%,transparent); }

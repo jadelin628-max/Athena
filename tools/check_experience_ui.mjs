@@ -4,6 +4,7 @@
  */
 
 import http from 'node:http';
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -88,7 +89,7 @@ class CDP {
     });
   }
   async evalExpr(expr) {
-    const r = await this.send('Runtime.evaluate', { expression: expr, returnByValue: true });
+    const r = await this.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.text + ': ' + (r.exceptionDetails.exception?.description || ''));
     return r.result.value;
   }
@@ -158,7 +159,15 @@ async function main(){
     window.setTimeout=(fn,ms,...args)=>timer(fn,ms===30000?350:ms,...args);
     const cloud={version:1,items:[{id:'remote',name:'Remote',purpose:'系统学习',date:'',minutes:80,fresh:15,
       review:null,rotate:false,mode:'等权',subjects:[{sid:'math3',weight:1}]}],deleted:[]};
-    const encoded=btoa(Array.from(new TextEncoder().encode(JSON.stringify(cloud)),b=>String.fromCharCode(b)).join(''));
+    const encoded=()=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(cloud)),b=>String.fromCharCode(b)).join(''));
+    window.__remoteUpdate=remove=>{
+      const plan=JSON.parse(localStorage.athena_plans_v1).items[0];
+      cloud.items=remove?[]:[{...plan,name:'Updated',versions:{...plan.versions,name:(plan.versions.name||0)+1}}];
+      cloud.deleted=remove?[plan.id]:[];
+      const cfg=JSON.parse(localStorage.athena_sync);
+      localStorage.athena_sync=JSON.stringify({...cfg,lastSyncAt:0});
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
     window.__planWrites=[];
     window.fetch=async(url,init={})=>{
       if (!String(url).includes('api.github.com')) return original(url,init);
@@ -168,7 +177,7 @@ async function main(){
         if (plans) window.__planWrites.push(JSON.parse(init.body));
         return Response.json({content:{sha:'sent'}});
       }
-      if (plans) return Response.json({sha:'cloud',encoding:'base64',content:encoded});
+      if (plans) return Response.json({sha:'cloud',encoding:'base64',content:encoded()});
       if (path.endsWith('/data/')) return Response.json([{name:'_plans.json',sha:'cloud'}]);
       return Response.json({message:'empty'},{status:404});
     };
@@ -178,6 +187,7 @@ async function main(){
   await poll("document.querySelector('.plan-tools select')?.selectedOptions[0]?.text==='Remote'");
   ok(await cdp.evalExpr("JSON.parse(localStorage.athena_plans_v1).items[0].minutes===80 && !window.__planWrites.length"),'启动拉取计划并刷新首页，不回传同一配置');
   await click('.plan-tools > button');
+  await fill('.plan-editor [name=name]','W'.repeat(40));
   await cdp.evalExpr("(()=>{const input=document.querySelector('.plan-editor [name=minutes]');input.value='110';input.dispatchEvent(new Event('change'))})()");
   await poll("!!document.querySelector('.plan-preview .forecast-hint')");
   await sleep(750);
@@ -191,6 +201,21 @@ async function main(){
     return write.sha==='cloud' && body.items[0].minutes===110 && body.items[0].versions.minutes===1 &&
       !('selected' in body) && !('log' in body.items[0]) && !window.__experienceErrors.length;
   })()`),'编辑后防抖上传仅包含配置和版本，携带云端 SHA');
+  await cdp.send('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:true});
+  await click('.plan-start');
+  await poll("!!document.querySelector('.plan-bar') && !!document.querySelector('.learn-wrap .front')");
+  const fits=await cdp.evalExpr("document.documentElement.scrollWidth<=320 && document.querySelector('.plan-bar strong').getBoundingClientRect().right<=320");
+  const current=()=>cdp.evalExpr("JSON.parse(localStorage.math3_formula_session_v2).presentedId");
+  const id=await current();
+  await cdp.evalExpr("window.cardNode=document.querySelector('.learn-wrap');window.__remoteUpdate(false)");
+  await poll("JSON.parse(localStorage.athena_plans_v1).items[0].name==='Updated'");
+  const refreshed=await cdp.evalExpr("document.querySelector('.plan-bar')?.textContent.includes('Updated')===true");
+  await cdp.evalExpr("window.__remoteUpdate(true)");
+  await poll("!JSON.parse(localStorage.athena_plans_v1).items.length");
+  const cleared=await cdp.evalExpr("!document.querySelector('.plan-bar') && !sessionStorage.athena_running_plan_v1");
+  assert.deepEqual({fits,refreshed,cleared},{fits:true,refreshed:true,cleared:true});
+  assert.equal(await current(),id);
+  ok(await cdp.evalExpr("window.cardNode===document.querySelector('.learn-wrap') && !window.__experienceErrors.length"),'320 像素长名称不溢出，远端更新与删除只刷新计划栏，保留当前作答');
   return;
  }
  if (process.argv.includes('--plan-ui-only')) {
@@ -552,6 +577,10 @@ async function main(){
     await enter('resume');
     const restored=await session();
     assert.equal(restored.deck[restored.pos],second);
+    if (process.argv.includes('--answer')) {
+      ok(await cdp.evalExpr("!!document.querySelector('.knowledge-card-view .rating.hidden')"),'刷新恢复原题并重新遮答');
+      await tap('.controls [data-action=reveal]');
+    }
   }
   if(process.argv.includes('--reading')) await tap('.finish-reading');
   else {
@@ -566,7 +595,13 @@ async function main(){
       await tap('.rate.r2');
     }
     await tap('[data-action=gofront]');
-    assert.equal((await db()).cards[second].hist.length,1);
+    // 首评前没有可提取性，hist 不应伪造观测。真实首评以评分日志和当天计数核对。
+    const rated=await db();
+    const entries=rated.log.revlogs.filter(x=>x.cid===second && x.k==='k');
+    assert.deepEqual(entries.map(x=>[x.st,x.r]),[[0,3]]);
+    assert.equal(rated.log.counts[before.day].n,1);
+    assert.equal(rated.cards[second].hist.length,0);
+    assert.ok(rated.cards[second].lastR>0);
   }
   const end=await session();
   assert.equal(end.deck[end.pos],first);
@@ -715,10 +750,39 @@ async function main(){
   server.previous=path.resolve(process.env.ATHENA_PREVIOUS);
   const previous=fs.readFileSync(path.join(server.previous,'app.js'),'utf8').match(/const VERSION = '([^']+)'/)[1];
   const current=buildProduct().match(/const VERSION = '([^']+)'/)[1];
-  assert.notEqual(current,previous);
+  // 预发行分支可沿用正式版显示版本。始终核对实际交付脚本，发布验收仍要求升版。
+  if (!process.argv.includes('--same-version')) assert.notEqual(current,previous);
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const priorHash=digest(fs.readFileSync(path.join(server.previous,'app.js')));
+  const currentHash=digest(buildProduct());
+  assert.notEqual(priorHash,currentHash);
+  const servedHash=()=>cdp.evalExpr(`(async()=>{
+    const bytes=await (await fetch('./app.js',{cache:'no-store'})).arrayBuffer();
+    const hash=await crypto.subtle.digest('SHA-256',bytes);
+    return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+  })()`);
   await cdp.send('Page.navigate',{url});
   await poll("!!navigator.serviceWorker.controller && !!document.querySelector('.home-wrap')");
   ok(await cdp.evalExpr("document.querySelector('.app-version').innerText.includes("+JSON.stringify(previous)+")"),'旧版已接管');
+  assert.equal(await servedHash(),priorHash);
+  const legacy=await cdp.evalExpr("!!document.querySelector('details.plan-box .plan-rotate')");
+  if (legacy) {
+    await click('details.plan-box > summary');
+    await click('.plan-grid [data-sid="math3"]');
+    await click('.plan-grid [data-sid="stats"]');
+    await click('.plan-rotate input');
+    await cdp.evalExpr(`(()=>{
+      const set=(selector,value)=>{
+        const input=document.querySelector(selector);
+        input.value=value;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      set('.course-budget input[type=number]',95);
+      set('.budget-course select',3);
+      set('.budget-course input[type=date]','2032-04-03');
+    })()`);
+    await click('details.plan-box > summary');
+  }
   await click('[data-home-subject="math3"][data-home-task="learn"]');
   await click('.first-study');
   await click('.finish-reading');
@@ -738,6 +802,7 @@ async function main(){
   server.blockBank=true;
   ok(await update()==='redundant','故障注入，题库缺失时拒绝不完整升级');
   ok(await cdp.evalExpr("!!navigator.serviceWorker.controller && navigator.serviceWorker.controller.state==='activated'"),'旧版本仍可服务');
+  assert.equal(await servedHash(),priorHash);
   server.blockBank=false;
   ok(await update()==='activated','恢复网络后升级成功');
   await cdp.evalExpr("caches.keys().then(keys=>window.retained=keys.includes('unrelated-site'))");
@@ -746,6 +811,15 @@ async function main(){
   await cdp.send('Page.navigate',{url:url+'?upgraded'});
   await poll("location.search==='?upgraded' && !!document.querySelector('.app-version')");
   ok(await cdp.evalExpr("document.querySelector('.app-version').innerText.includes("+JSON.stringify(current)+")"),'离线启动新版本');
+  assert.equal(await servedHash(),currentHash);
+  if (legacy) {
+    const migrated=await cdp.evalExpr("JSON.parse(localStorage.athena_plans_v1)");
+    const [plan]=migrated.items;
+    assert.equal(migrated.items.length,1);
+    assert.deepEqual(plan.subjects,[{sid:'math3',weight:3},{sid:'stats',weight:1}]);
+    ok(migrated.selected===plan.id && plan.minutes===95 && plan.rotate && plan.date==='2032-04-03',
+      '旧版真实界面填写的跨科权重、轮换、日期和分钟数离线迁移');
+  }
   assert.deepEqual(await cdp.evalExpr(history),baseline);
   ok(await cdp.evalExpr("Object.keys(JSON.parse(localStorage.athena_read_v1_math3)).length===1 && !window.__experienceErrors.length"),'升级保留旧版评分与研读，其他站点缓存未删除');
   return;

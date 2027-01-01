@@ -304,9 +304,20 @@
     if (!p?.rotate || p.subjects.length<2) return null;
     return chooseCourse(p.subjects.map(s=>s.sid),homeSubjectRows(),currentSubjectId,planBudget(p),todayStr());
   }
-  function showPlanBar(app) {
+  // 计划可在另一设备或标签页变更。只换学习栏，保留当前题、输入框和翻面状态。
+  function refreshRunningPlan() {
+    const prior=document.querySelector('.plan-bar');
+    if (prior) showPlanBar(prior.parentElement,prior);
+  }
+  function showPlanBar(app,prior=null) {
     const p=runningPlan();
-    if (!p) return;
+    if (!p) {
+      if (prior) {
+        prior.remove();
+        sessionStorage.removeItem(runningKey);
+      }
+      return;
+    }
     const bar=el('div','plan-bar');
     const ids=p.subjects.map(s=>s.sid);
     const day=todayStr();
@@ -318,5 +329,6 @@
       bar.append(planButton('下一科 · '+subjectList()[next].short+' →',()=>startPlan(p,next)));
     }
     bar.append(planButton('退出计划',()=>{ sessionStorage.removeItem(runningKey);renderApp(); }));
-    app.append(bar);
+    if (prior) prior.replaceWith(bar);
+    else app.append(bar);
   }

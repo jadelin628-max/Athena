@@ -990,6 +990,7 @@ import { validPlanBook, planGroups } from './backup.mjs';
       const running=sessionStorage.getItem('athena_running_plan_v1');
       if (running && !items.some(p=>p.id===running)) sessionStorage.removeItem('athena_running_plan_v1');
     }
+    if (typeof refreshRunningPlan==='function') refreshRunningPlan();
   }
 
   function planLoss(before,after) {

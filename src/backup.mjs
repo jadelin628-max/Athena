@@ -388,6 +388,10 @@ function previewDeviceBackup(text) {
       if (typeof focusReminderClear === 'function') focusReminderClear();
       deviceBackupWriting = true;
       await applyDeviceBackup(parsed, localStorage, deviceBackupMirror(), ids, currentSubjectId);
+      // 完整恢复替换了计划库。刷新会保留标签页会话，不能把旧的运行标记带入同名计划。
+      if (plan.kind==='device') {
+        try { sessionStorage.removeItem(runningKey); } catch {}
+      }
       progress.value = 3;
       message.textContent = '恢复已完成并核对，正在重新载入…';
       location.reload();

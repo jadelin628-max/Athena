@@ -32,9 +32,12 @@
 | 追溯与跨科查阅 | `node tools/check_experience_ui.mjs --trace-only` |
 | 数学笔记预览 | `npm run check:notes` |
 | 题库、错题与自测 | `npm run check:wrong-flow`、`npm run check:quiz` |
+| 计划、跨设备更新和续学 | 分别运行 `node tools/check_experience_ui.mjs` 加 `--plan-ui-only`、`--plan-sync-only`、`--course-route-only` 和 `--step-only --answer --resume --undo`。计划同步探针使用隔离的模拟云端。 |
 | 首页、编辑器、备份 | 分别运行 `npm run check:home`、`npm run check:editor`、`npm run check:backup` |
 | 离线或版本升级 | `node tools/check_experience_ui.mjs --offline-only`，将 `ATHENA_PREVIOUS` 指向上版已构建目录后另跑 `node tools/check_experience_ui.mjs --upgrade-only` |
 | 全科浏览器回归 | `node tools/check_experience_ui.mjs --courses-only` |
+
+开发期尚未升版时，可用 `--upgrade-only --same-version` 核对前后两份不同的应用脚本。探针比对旧版、故障回退和离线启动时实际提供的脚本摘要。正式发布验收仍使用 `--upgrade-only` 检查版本变化。
 
 命令以 [package.json](../package.json) 和 [CI](../.github/workflows/ci.yml) 为准。发布前检查生成物、真实渲染、综合界面和升级失败回退。失败先复现和定位，不能靠放宽断言过关。浏览器模拟、真实设备和真人学习分别报告。
 

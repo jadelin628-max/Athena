@@ -343,3 +343,63 @@ test('跨科预算扣除超时部分，缺一科计时不重分权重，单科�
   assert.equal(c.planAverage(measured,'budgeted'),measured[1].budgeted/2);
   assert.doesNotMatch(c.readinessSummary(measured),/不足/);
 });
+
+test('35 科通用和备考实际队列能逐批走完，保留入门、篇目和必要前置',()=>{
+  const app=vm.createContext({window:{},isPrereqTag,runningPlan:()=>({purpose:app.purpose})});
+  vm.runInContext(browse.slice(browse.indexOf('// ===== BEGIN TESTABLE prereq'),
+    browse.indexOf('// ===== END TESTABLE prereq'))+read('src/unified.mjs'),app);
+  let changed=0;
+  for (const sid of subjects) {
+    vm.runInContext(read('data/'+sid+'.js'),app);
+    const {DATA,REL,ORDER}=app.window.SUBJECTS[sid];
+    const ids=DATA.filter(c=>!c.archived).map(c=>c.id);
+    const routes=['系统学习','考试备考'].map(purpose=>{
+      app.purpose=purpose;
+      const ranked=app.prereqOrder(ids.slice().reverse(),REL,()=>false);
+      const order=[...app.courseOrder(ranked,REL,sid)];
+      assert.equal(order.length,ids.length);
+      assert.deepEqual(new Set(order),new Set(ids));
+      const seen=new Set();
+      for (let i=0;i<order.length;i+=17) {
+        const batch=order.slice(i,i+17);
+        const tail=app.unifiedOrder([...batch].reverse(),REL,()=>'new',{},'review',0,[],sid);
+        assert.deepEqual([...tail],batch,sid+' '+purpose+' '+i);
+        for (const id of tail) {
+          for (const p of app.prereqOf(id,REL)) assert.ok(seen.has(p),sid+' '+id+' 缺少 '+p);
+          seen.add(id);
+        }
+      }
+      return order;
+    });
+    const [base,exam]=routes;
+    if (['poem','sishu','wujing'].includes(sid)) {
+      assert.deepEqual(base,[...DATA].filter(c=>!c.archived)
+        .sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)).map(c=>c.id));
+    }
+    if (sid==='kr') assert.deepEqual(base.slice(0,3),['ys02','ys04','ys05']);
+    if (sid==='math3') assert.deepEqual(base.slice(0,3),['lim23','lim23-q2','lim18']);
+    if (['dsa','games','cognition','kr','wujing'].includes(sid)) assert.deepEqual(exam,base);
+    if (exam.some((id,i)=>base[i]!==id)) changed++;
+  }
+  assert.ok(changed>0);
+});
+
+test('升级时保留已引入名额，已研读先回想，已评分不作新卡，临时重点仅提前批内路径',()=>{
+  const app=vm.createContext({window:{ATHENA_ROUTES:{demo:{base:['other','root','new','old'],exam:['root','new','other','old']}}},
+    runningPlan:()=>({purpose:app.purpose}),isPrereqTag});
+  vm.runInContext(browse.slice(browse.indexOf('// ===== BEGIN TESTABLE prereq'),
+    browse.indexOf('// ===== END TESTABLE prereq'))+read('src/unified.mjs'),app);
+  const rel={new:[{tag:'前置',to:'root'}]}, ids=['new','old','root','other'];
+  assert.deepEqual([...app.courseOrder(ids,rel,'demo',[],[],['rated','old'])],['old','other','root','new']);
+  assert.deepEqual([...app.courseOrder(ids,rel,'demo',[],['new'])],['root','new','other','old']);
+  app.purpose='考试备考';
+  assert.deepEqual([...app.courseOrder(ids,rel,'demo')],['root','new','other','old']);
+  const state=id=>id==='due'?'review':'new';
+  const exposed={old:{at:1,gap:2}};
+  const one=app.courseOrder(ids,rel,'demo',['new'],[],['new'],{new:{at:1,gap:2}}).slice(0,1);
+  assert.deepEqual([...one],['new']);
+  assert.deepEqual([...app.unifiedOrder(['due',...ids],rel,state,exposed,'review',100000,[],'demo')],['due','old','root','new','other']);
+  assert.deepEqual(exposed,{old:{at:1,gap:2}});
+  app.purpose='长期保持';
+  assert.deepEqual([...app.courseOrder(ids,rel,'demo')],['other','root','new','old']);
+});

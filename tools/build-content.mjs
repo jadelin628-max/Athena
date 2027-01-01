@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 单一内容源 content/*.json → 浏览器离线数据脚本。--check 只核对，不写文件。
-import {simulate} from './stats-route.mjs';
+import {buildRoute} from './course-routes.mjs';
+import {curriculumInputs} from './audit-curriculum.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,7 @@ const read = name => JSON.parse(fs.readFileSync(path.join(ROOT, 'content', name)
 const manifest = read('manifest.json');
 if (manifest.schemaVersion !== 1) throw new Error('不支持的内容版本');
 const files = new Map();
+const inputs = curriculumInputs();
 for (const [kind, ids] of [['subjects', manifest.subjects], ['banks', manifest.banks]]) {
   if (!Array.isArray(ids) || new Set(ids).size !== ids.length) throw new Error(kind + ' 列表无效');
   for (const id of ids) {
@@ -20,9 +22,9 @@ for (const [kind, ids] of [['subjects', manifest.subjects], ['banks', manifest.b
     const js = kind === 'subjects'
       ? `window.SUBJECTS=window.SUBJECTS||{};\n(function(){\nconst F=(id,cat,title,front,back)=>({id,cat,title,front,back});\nconst subject=JSON.parse(${literal});\nsubject.DATA=subject.DATA.map(c=>Object.assign(F(c.id,c.cat,c.title,c.front,c.back),c));\nwindow.SUBJECTS[${JSON.stringify(id)}]=subject;\n})();\n`
       : `window.BANK=window.BANK||{};\nwindow.BANK[${JSON.stringify(id)}]=JSON.parse(${literal});\n`;
-    // 仅在统计学数据加载时提供通用路线，不把试算星级或题库装入运行时。
-    const route = kind === 'subjects' && id === 'stats'
-      ? 'window.ATHENA_STATS_ROUTE=' + JSON.stringify(simulate().rows.map(row=>row.id)) + ';\n' : '';
+    const order = kind==='subjects' && buildRoute(id,inputs.get(id));
+    const route = order ? 'window.ATHENA_ROUTES=window.ATHENA_ROUTES||{};window.ATHENA_ROUTES.'+id+'='+JSON.stringify(order)+';\n'+
+      (id==='stats' ? 'window.ATHENA_STATS_ROUTE=window.ATHENA_ROUTES.stats.base;\n' : '') : '';
     files.set('data/' + (kind === 'banks' ? 'bank_' : '') + id + '.js', '/* 由 content/ 生成，请勿手改。 */\n' + js + route);
   }
 }

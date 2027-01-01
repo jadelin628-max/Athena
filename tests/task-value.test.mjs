@@ -43,8 +43,10 @@ test('统计学首轮基线与跨科挂接，保留低星前置、同题提示�
   const byId = Object.fromEntries(rows.map(x => [x.id,x]));
   assert.equal(Object.keys(byId).length,391);
   assert.deepEqual(summary.task, {高:107, 中:79, 低:68, 未知:137});
-  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,139,69,45],direct:114,withPrerequisites:122});
-  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,133,95,45],direct:140,withPrerequisites:147});
+  // pb18-2 改用示性变量与协方差后，nc27 的后继减少，仍在前置闭包内。
+  assert.equal(byId.nc27.base,3);
+  assert.deepEqual(summary.base, {byStarsFromOne:[105,33,140,68,45],direct:113,withPrerequisites:122});
+  assert.deepEqual(summary.exam, {byStarsFromOne:[81,37,134,94,45],direct:139,withPrerequisites:147});
   assert.deepEqual(summary.transfer, {高:12, 中:65, 低:0, 未知:314});
   assert.equal(rows.filter(x=>x.application.onlyMethods).length,14);
   assert.equal(rows.reduce((n,x)=>n+x.application.count,0),174);

@@ -536,7 +536,7 @@
   // ===== END TESTABLE prereq helpers =====
 
   function explicitStudyFocus() {
-    if (!courseStarts[currentSubjectId] && !statsRoute(currentSubjectId)) return [];
+    if (!courseStarts[currentSubjectId] && !courseRoute(currentSubjectId)) return [];
     return queueSubject(activeQueueRead(),currentSubjectId).items
       .filter(item => !['importance','foundation'].includes(item.source)).map(item=>item.id);
   }
@@ -574,14 +574,15 @@
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
     // 已研读、已引入的新卡优先续学。统一分层后截断，只有实际入队的卡才记为引入。
     const admitted = new Set(st.ids);
-    const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
+    const freshIds = all.filter(id => card(id)?.state === 'new');
+    const candidates = courseRoute(currentSubjectId) ? freshIds : importanceFirst(freshIds);
     candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
     const read = readIntroductions();
     const newPool = resumeBatch(candidates, read, candidates.length);
     const limit = room + (skipPending ? (pendingBoost || 0) : 0);
     const ranked = prereqOrder(newPool, prereqRel, prereqLearned);
     const newOrdered = courseOrder(ranked, prereqRel, currentSubjectId,
-      newPool.filter(id => read[id]), explicitStudyFocus()).slice(0, limit);
+      newPool.filter(id => read[id]), explicitStudyFocus(), st.ids, read).slice(0, limit);
     const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
@@ -601,8 +602,8 @@
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
     // 辨析交错可能改变顺序，最后恢复前置关系。
-    // 统计学的主干与拓展已经穿插，不能再按全科拓扑层拆散。
-    const newToStudy = statsRoute(currentSubjectId) ? newOrdered
+    // 保留课程的章节顺序和主干穿插，避免再次按全科拓扑层拆散。
+    const newToStudy = courseRoute(currentSubjectId) ? newOrdered
       : prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
@@ -887,7 +888,7 @@
       // 同日恢复已展示的问题。评分、完成研读或手动重排后重新按正常优先级选题。
       const index = resume ? tail.indexOf(resume) : -1;
       if (index > 0) tail.unshift(tail.splice(index,1)[0]);
-      if (tail[0] !== deck[pos]) {
+      if (tail.some((id,i)=>id!==deck[frontier+i])) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
       }

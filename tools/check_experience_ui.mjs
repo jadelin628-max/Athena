@@ -575,6 +575,40 @@ async function main(){
   console.log('PASS 到期卡唯一接续，名额与到期时间不变');
   return;
  }
+ if (process.argv.includes('--course-route-only')) {
+  const js=expr=>cdp.evalExpr(expr);
+  await cdp.send('Page.navigate',{url});
+  await poll("!!document.querySelector('.home-wrap')");
+  await js(`(()=>{
+    const items=['系统学习','考试备考'].map((purpose,i)=>({id:'p'+i,name:purpose,purpose,date:'',
+      fresh:10,review:null,minutes:60,rotate:false,mode:'等权',subjects:[{sid:'inv',weight:1}]}));
+    localStorage.athena_plans_v1=JSON.stringify({selected:'p0',items});
+  })()`);
+  const enter=async i=>{
+    await cdp.send('Page.navigate',{url:url+'?course='+i+Date.now()});
+    await poll("!!document.querySelector('.plan-start')");
+    await js("(()=>{const x=document.querySelector('.plan-switch select');x.value='p"+i+"';x.dispatchEvent(new Event('change',{bubbles:true}))})()");
+    await click('.plan-start');
+    await poll("!!document.querySelector('.plan-bar') && !!document.querySelector('.learn-wrap .front')");
+    await poll("!!localStorage.inv_formula_srs_v1");
+    return js("JSON.parse(localStorage.inv_formula_session_v2)");
+  };
+  const memory=()=>js("(()=>{const d=JSON.parse(localStorage.inv_formula_srs_v1);return JSON.stringify([d.cards,d.log.revlogs,d.log.counts,d.log.newIntro])})()");
+  const base=await enter(0), before=await memory();
+  const route=await js('window.ATHENA_ROUTES.inv');
+  assert.deepEqual(base.deck,route.base.slice(0,base.deck.length));
+  const exam=await enter(1);
+  assert.equal(exam.presentedId,base.presentedId);
+  assert.notDeepEqual(base.deck,exam.deck);
+  assert.deepEqual(exam.deck,route.exam.filter(id=>base.deck.includes(id)));
+  assert.equal(await memory(),before);
+  ok(true,'考试计划切换仅调同一科待学顺序，保留当前题、引入、评分和记忆');
+  const again=await enter(0);
+  assert.deepEqual(again.deck,base.deck);
+  assert.equal(await memory(),before);
+  ok(await js("!window.__experienceErrors.length"),'切回通用计划恢复原队列且不重复计数');
+  return;
+ }
  if (process.argv.includes('--stats-route-only')) {
   const js=expr=>cdp.evalExpr(expr);
   const {simulate}=await import('./stats-route.mjs');
@@ -615,6 +649,24 @@ async function main(){
   const again=await enter('stats','resume');
   assert.deepEqual(again.deck,next.deck);
   ok(await js("!window.__experienceErrors.length"),'第一阶段已学时接续第二阶段，刷新不重复');
+  await enter('econ','legacy-setup');
+  // 升级前已读过事件计数，改边后的协方差基础尚未接触。当天只剩一个名额。
+  await js(`(()=>{
+    const db=JSON.parse(localStorage.stats_formula_srs_v1);
+    db.log.counts['${again.day}'].n=149;
+    db.cards['${ids[0]}'].due=Date.now()-60000;
+    for(const id of ['pb18-2','stbase3']) db.cards[id]={state:'new',reps:0};
+    localStorage.athena_read_v1_stats=JSON.stringify({'pb18-2':{at:Date.now()-100000,gap:2}});
+    localStorage.stats_formula_srs_v1=JSON.stringify(db);
+    localStorage.removeItem('stats_formula_session_v2');
+  })()`);
+  const legacy=await enter('stats','legacy');
+  assert.deepEqual(legacy.deck,[ids[0],'pb18-2']);
+  const db=await js("JSON.parse(localStorage.stats_formula_srs_v1)");
+  assert.equal(db.log.counts[again.day].n,149);
+  assert.equal(db.cards['pb18-2'].state,'new');
+  assert.equal(db.cards[ids[0]].reps,1);
+  ok(await js("!window.__experienceErrors.length"),'升级时到期复习保留，已研读卡占最后一个名额，未虚增首评');
   return;
  }
  if (process.argv.includes('--daily-only')) {

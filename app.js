@@ -6370,7 +6370,7 @@ async function openTrace(target, origin) {
   // ===== END TESTABLE prereq helpers =====
 
   function explicitStudyFocus() {
-    if (!courseStarts[currentSubjectId] && !statsRoute(currentSubjectId)) return [];
+    if (!courseStarts[currentSubjectId] && !courseRoute(currentSubjectId)) return [];
     return queueSubject(activeQueueRead(),currentSubjectId).items
       .filter(item => !['importance','foundation'].includes(item.source)).map(item=>item.id);
   }
@@ -6408,14 +6408,15 @@ async function openTrace(target, origin) {
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
     // 已研读、已引入的新卡优先续学。统一分层后截断，只有实际入队的卡才记为引入。
     const admitted = new Set(st.ids);
-    const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
+    const freshIds = all.filter(id => card(id)?.state === 'new');
+    const candidates = courseRoute(currentSubjectId) ? freshIds : importanceFirst(freshIds);
     candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
     const read = readIntroductions();
     const newPool = resumeBatch(candidates, read, candidates.length);
     const limit = room + (skipPending ? (pendingBoost || 0) : 0);
     const ranked = prereqOrder(newPool, prereqRel, prereqLearned);
     const newOrdered = courseOrder(ranked, prereqRel, currentSubjectId,
-      newPool.filter(id => read[id]), explicitStudyFocus()).slice(0, limit);
+      newPool.filter(id => read[id]), explicitStudyFocus(), st.ids, read).slice(0, limit);
     const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
@@ -6435,8 +6436,8 @@ async function openTrace(target, origin) {
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
     // 辨析交错可能改变顺序，最后恢复前置关系。
-    // 统计学的主干与拓展已经穿插，不能再按全科拓扑层拆散。
-    const newToStudy = statsRoute(currentSubjectId) ? newOrdered
+    // 保留课程的章节顺序和主干穿插，避免再次按全科拓扑层拆散。
+    const newToStudy = courseRoute(currentSubjectId) ? newOrdered
       : prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
@@ -6721,7 +6722,7 @@ async function openTrace(target, origin) {
       // 同日恢复已展示的问题。评分、完成研读或手动重排后重新按正常优先级选题。
       const index = resume ? tail.indexOf(resume) : -1;
       if (index > 0) tail.unshift(tail.splice(index,1)[0]);
-      if (tail[0] !== deck[pos]) {
+      if (tail.some((id,i)=>id!==deck[frontier+i])) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
       }
@@ -13937,13 +13938,27 @@ function bankDetailNode(q) {
     math3: ['lim23','lim23-q2','lim18','lim19','ext03','lim16','lim20','lim20-q2','lim21','lim21-q2','lim01','lim02','lim05','ext01','dr04'],
     kr: ['ys02','ys04','ys05','ys06','ys07','ys11','krrole','ys15','ys16','ys17','ys12','ys13','ys14','ys18','ys19','ys20']
   };
-  function statsRoute(sid) {
-    if (sid !== 'stats' || typeof window === 'undefined') return null;
-    const route = window.ATHENA_STATS_ROUTE;
-    return Array.isArray(route) && route.length ? route : null;
+  // 稀疏关系课程按原章节、篇目或技能步骤走。只缓存作者顺序，不缓存计划或进度。
+  const chapterRoutes=new WeakMap();
+  function courseRoute(sid) {
+    if (!sid || typeof window==='undefined') return null;
+    const route=window.ATHENA_ROUTES?.[sid];
+    if (route?.base?.length) {
+      const exam=route.exam?.length && typeof runningPlan==='function' && runningPlan()?.purpose==='考试备考';
+      return exam ? route.exam : route.base;
+    }
+    if (sid==='stats' && window.ATHENA_STATS_ROUTE?.length) return window.ATHENA_STATS_ROUTE;
+    const subject=window.SUBJECTS?.[sid];
+    if (!subject?.DATA?.length) return null;
+    if (!chapterRoutes.has(subject)) {
+      const index=new Map((subject.ORDER||[]).map((cat,i)=>[cat,i]));
+      const rank=c=>index.get(c.cat)??index.size;
+      chapterRoutes.set(subject,subject.DATA.filter(c=>!c.archived).sort((a,b)=>rank(a)-rank(b)).map(c=>c.id));
+    }
+    return chapterRoutes.get(subject);
   }
-  function courseOrder(ranked, rel, sid, resume = [], focus = []) {
-    const route = statsRoute(sid);
+  function courseOrder(ranked, rel, sid, resume = [], focus = [], admitted = [], exposed = {}) {
+    const route = courseRoute(sid);
     if (route) {
       // 只排列本批剩余卡。优先续学、显式重点及其前置，跳过已学/隐藏卡。
       // 课程顺序已在构建时验证，用户自建卡及新增前置按当前关系补入。
@@ -13953,8 +13968,14 @@ function bankDetailNode(q) {
         for (const p of prereqOf(id,rel)) take(p);
         result.push(id);
       }
-      for (const id of resume) take(id);
+      // 升级后新增的前置不应占掉旧卡首次回想的最后一个名额。
+      for (const id of resume) {
+        if (!exposed[id]) take(id);
+        else if (remaining.delete(id)) result.push(id);
+      }
       for (const id of focus) take(id);
+      for (const id of admitted) take(id);
+      for (const id of courseStarts[sid]||[]) take(id);
       for (const id of route) take(id);
       for (const id of ranked) take(id);
       return result;

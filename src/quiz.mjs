@@ -437,7 +437,7 @@
         clearTimeout(notesTimer);
         notesTimer = setTimeout(saveDB, 400);
       });
-      notesBox.appendChild(notes);
+      notesBox.append(notes, notePreviewElement(notes));
       body.appendChild(notesBox);
       const extras = buildExtras(f.id, '');
       if (extras) body.appendChild(extras);

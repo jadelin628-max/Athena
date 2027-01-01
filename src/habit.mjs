@@ -1,5 +1,5 @@
   // ---------------- 行动·习惯树（RSIP · V2-B + H1 今日结算） ----------------
-  // 规格：docs/ACT.md §2.1/§10.1 + docs/ACT.md §5/§11。产品名「习惯树」。
+  // 规格：docs/features/ACT.md §2.1/§10.1 + docs/features/ACT.md §5/§11。产品名「习惯树」。
   // 数据键 athena_act_v1.habits，与学习库隔离；组 athena_habit_groups_v1；设置 athena_act_cfg_v1（H4 同 schema）。
   // H1：删除 miss 语义——未检查=未完成；全员检完才「今日结算」；零点自动结算前一日。
   // 文案红线：形成中位数 66 天（Lally 2010，18–254），不说 21 天；坏习惯替换而非消灭。
@@ -471,7 +471,7 @@
    *     'descendant'     拖到自己的子孙（跨层级非法，会成环）
    *     'cycle'          habitCanSetParent 兜底拒绝（异常数据自环等）
    *     'same-parent'    目标已是当前父级：合法但无变化，UI 不落盘
-   * 层级说明：树深度无上限（docs/ACT.md §5.1 未约束深度），故「层次不合法」= 自己/子孙这两种环；
+   * 层级说明：树深度无上限（docs/features/ACT.md §5.1 未约束深度），故「层次不合法」= 自己/子孙这两种环；
    * 强化 level（HABIT_LEVEL_MAX）与树深度无关，不参与判定。规则语义与 habitCanSetParent 一致。
    */
   function habitCanDrop(nodes, dragId, targetId) {

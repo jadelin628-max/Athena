@@ -1239,8 +1239,10 @@ function bankItemNode(q) {
   for (var i = 0; i < Math.min(4, list.length); i++) {
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, list[i]) || list[i]);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 打开学习卡');
-    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 查阅知识点');
+    tag.setAttribute('data-action', 'trace');
+    tag.setAttribute('data-trace-source', 'bank');
+    tag.setAttribute('data-trace-owner', q.id);
     tag.setAttribute('data-arg', list[i]);
     tags.appendChild(tag);
   }
@@ -1359,8 +1361,10 @@ function bankDetailNode(q) {
     var tagParts = bankTagParts(q.subject, tags[j]);
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, tags[j]) || tagParts.id);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 打开学习卡');
-    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 查阅知识点');
+    tag.setAttribute('data-action', 'trace');
+    tag.setAttribute('data-trace-source', 'bank');
+    tag.setAttribute('data-trace-owner', q.id);
     tag.setAttribute('data-arg', tags[j]);
     tagBox.appendChild(tag);
   }
@@ -1376,6 +1380,8 @@ function bankDetailNode(q) {
   note.value = bankNoteGet(q.id);
   note.addEventListener('input', function () { bankNoteSet(q.id, note.value); });
   noteBox.appendChild(note);
+  // 共享预览函数在 render.mjs（拼接进同一 IIFE）；题库单测隔离加载本模块时缺该依赖，跳过预览不影响笔记。
+  if (typeof notePreviewElement === 'function') noteBox.appendChild(notePreviewElement(note));
   body.appendChild(noteBox);
 
   var actions = el('div', 'bank-detail-actions');

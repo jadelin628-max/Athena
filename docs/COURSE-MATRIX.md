@@ -69,7 +69,7 @@
 
 ## 公司金融 · corp
 
-投资学与公司金融共用[原卷及公开数据复算](FINANCE-LAB.md)，区分市场数据、课程练习与校方考试。
+投资学与公司金融共用[原卷及公开数据复算](labs/FINANCE-LAB.md)，区分市场数据、课程练习与校方考试。
 
 资本预算与资本结构交叉考核参考纽约大学 Stern [测验二](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz2Spr23.pdf)与[测验三](https://pages.stern.nyu.edu/~adamodar/pdfiles/cfexams/CFQuiz3Spr23.pdf)。
 
@@ -112,7 +112,7 @@
 
 ## 计量经济学 · metrics
 
-[独立数据任务与六项复算](METRICS-LAB.md)单独记录实证能力，原卷覆盖仍按题库统计。
+[独立数据任务与六项复算](labs/METRICS-LAB.md)单独记录实证能力，原卷覆盖仍按题库统计。
 
 测量误差、控制变量与面板比较对照 [MIT 14.382 2004 年期末卷](https://ocw.mit.edu/courses/14-382-econometrics-spring-2017/fd346353bb7a2807f0c34d429ad206fc_MIT_14_382S17_Final04.pdf) 第 2、3 题。
 

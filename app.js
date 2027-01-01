@@ -14,86 +14,66 @@
     return d.getTime();
   }
 
-/*
- * src/relations.mjs —— 知识关联标签的「中央元数据表」与纯函数
- *
- * 依据 docs/RELATIONS.md：数据形状（REL = { [id]: [{ to, tag, note?, src? }] }）由
- * DATA_SCHEMA.md 定义，本模块只承载 tag 词表、别名归一与合法性校验，供数据侧标注
- * 与四个消费端（interleave / queues / wrong / browse）共用，不再各自硬编码 tag 名单。
- *
- * 三条纪律：
- *   · 交错聚类只对「symmetric && discrim」的 tag 生效（同类/对比/类比），MAX_CLUSTER 由
- *     interleave.mjs 自己管；本表只回答「这个 tag 该不该进聚类」。
- *   · `前置` 方向固定「后继 → 前置」，语义由 browse.mjs 的 prereqOf/prereqOrder 消费；
- *     新增的前置边禁止成环，存量互指环由 browse.mjs 的 Tarjan 收成同层兼容（历史语义）。
- *   · `相关` 是语义最弱的历史弱边：只在白名单里保留存量，标 deprecated，既不被补镜像、
- *     也不在任何补全路径里产出新边，避免弱边稀释重点队列与知识网络的可信度。
- *
- * 本模块零依赖、纯函数，可被 node 直接 import 单测；浏览器里以顶层 const/function
- * 拼接进 app.js 的同一 IIFE 作用域，供各消费端直接引用（构建时 export 块被 STRIP 剥离）。
- */
-
-// ---------------- 中央 tag 元数据表 ----------------
-// 字段：
-//   symmetric —— 是否对称关系（mirrorEdges 会为它补镜像边）
-//   directed  —— 是否有明确方向（viz 画箭头；前置/理论/方法/应用/延伸/上位/下位）
-//   discrim   —— 是否「易混待辨析」（与 symmetric 一起决定交错聚类）
-//   prereq    —— 是否带调度含义的严格前置（browse.mjs 拓扑分层用）
-//   suggest   —— 是否进入错题页「关联建议清单」（wrong.mjs，口径由本表生成）
-//   vizColor  —— 知识网络可视化里该关系的边色
-//   label     —— 展示名
-//   desc      —— 语义与方向约定
-//   deprecated—— 只保留存量、不再产出新边（当前仅 `相关`）
+// 只存依赖方 → 基础、应用场景 → 所用知识。辨析为对称关系。
 const REL_TAG_META = {
-  '前置':     { symmetric: false, directed: true,  discrim: false, prereq: true,  suggest: true,  vizColor: '#d1495b', label: '严格前置',       desc: '方向固定「后继 → 前置」；判据是「没学 A，B 的定义或推导会断」，教学顺序不算；新增边禁止成环' },
-  '组成':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#6b8e6b', label: '部分→整体',       desc: '整体由这些部分构成；部分 → 整体（收编旧词「包含」）' },
-  '同类':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#2f6fb0', label: '同类辨析',       desc: '辨析主 tag：同一考点下需辨别的两卡' },
-  '对比':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#4b8fd0', label: '对比辨析',       desc: '成对易混、需对照记忆' },
-  '类比':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#6aa9dc', label: '类比辨析',       desc: '结构相似、可类推（已并入同类，只保留存量）', deprecated: true },
-  '等价变换': { symmetric: true,  directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#2a9d8f', label: '等价变换',       desc: '可逆的等价改写（收编旧 tag「等价」）' },
-  '逆运算':   { symmetric: true,  directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#3aab9a', label: '互逆运算',       desc: '互为逆运算（求导↔积分等）' },
-  '理论':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#7b5ea7', label: '结论→原理',      desc: '结论 → 用于推导的原理或定理' },
-  '方法':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#e08a1e', label: '具体卡→通用解法', desc: '具体问题 → 使用的通用解法或工具' },
-  '应用':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: true,  vizColor: '#d99a2b', label: '应用→理论',      desc: '具体应用场景 → 所用理论或结论' },
-  '延伸':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#8a94a6', label: '延伸拓展',        desc: '由本卡延伸出的后续/推广内容；也是「前置/方法/理论/应用」的反向读法' },
-  '上位':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#5d78a8', label: '上位概念',        desc: '本卡 → 更一般的上位概念（新增）' },
-  '下位':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#5d78a8', label: '下位概念',        desc: '本卡 → 更具体的下位概念/特例（新增，收编「特例」）' },
-  '相关':     { symmetric: false, directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#b9bec7', label: '弱关联（存量）',   desc: '语义最弱的历史弱边；保留存量，不再产出新边', deprecated: true }
+  '前置': { symmetric:false, directed:true, discrim:false, prereq:true, suggest:true, vizColor:'#d1495b', label:'前置', desc:'理解本卡必须先理解的知识' },
+  '辨析': { symmetric:true, directed:false, discrim:true, prereq:false, suggest:true, vizColor:'#2f6fb0', label:'辨析', desc:'相似情境下需要区分的知识' },
+  '应用': { symmetric:false, directed:true, discrim:false, prereq:false, suggest:true, vizColor:'#d99a2b', label:'应用', desc:'本卡使用的原理或方法' }
 };
 
-// ---------------- 存量 tag 别名归一 ----------------
-// 全库历史上出现过 86 种 tag，其中多数是「具体定理/概念专名」或旧关系词，不该继续占 tag。
-// 这里把语义可判定的旧 tag 归并到白名单 tag；原 tag 文本由数据侧逐字存进边的 note 字段
-// （见 backup/scratch/relations/fill-rel.mjs），不丢信息。
-// 未列出的（尤其一次性专名）由 normalizeTag 兜底：归到中性的 `同类` + note 存原名。
-const REL_TAG_ALIAS = {
-  // 旧关系类型词
-  '工具': '方法', '方法母卡': '方法', '定理母卡': '理论', '类比': '同类', '类比': '同类',
-  '包含': '组成', '构成': '组成',
-  '等价': '等价变换',
-  '来源': '理论', '结论': '理论',
-  '推广': '延伸', '展开': '延伸', '后续': '延伸', '深化': '延伸',
-  '特例': '下位', '上位': '上位', '下位': '下位',
-  '同题': '同类', '基准': '同类', '注意': '同类',
-  '端点判定': '方法',
-  // 通用解法 / 定理名（能判定方向的归入方法或理论，原名仍存 note）
-  '泰勒': '方法', '洛必达': '方法', '夹逼': '方法', '拉格朗日': '理论', '施密特': '方法',
-  '罗尔': '理论', '柯西': '理论',
-  '分部积分': '方法', '换元': '方法', '华里士': '方法', '比值': '方法', '莱布尼茨': '方法',
-  '逐项求导': '方法', '裂项': '方法', '化简': '方法', '收敛半径': '方法',
-  '特征方程': '方法', '可对角化': '方法', '实对称': '方法', '一阶线性': '方法',
-  '二阶齐次': '方法', '非齐次': '方法', '可分离': '方法', '对应': '方法',
-  'Delta 法': '方法', '蒙特卡洛': '方法', 'MLE': '方法', '期望最大化': '方法',
-  '投影解释': '方法', '方差公式': '方法', '抽样分布': '理论',
-  '大数定律': '理论', '强相合': '理论', '无偏性': '理论', '不变性': '理论',
-  '两类错误': '理论', '似然比': '理论', '约束检验': '理论', '充分统计量': '理论',
-  'UMVUE': '理论', '计数过程': '理论', '条件分布': '理论', '次序统计量': '理论',
-  '多元回归': '理论', '复相关': '理论'
-};
+// 只读兼容。旧自建卡的「同类」由用户主动选择，含义沿用旧版「同类辨析」。
+// 无法推断的旧标签保留在原始备份和 DB 中，只在详情中供查阅。
+const REL_TAG_ALIAS = { '同类':'辨析', '对比':'辨析', '方法':'应用', '理论':'应用', '工具':'应用', '来源':'应用' };
+function normalizeTag(tag) {
+  if (isKnownTag(tag)) return { tag, note:null };
+  return { tag:Object.hasOwn(REL_TAG_ALIAS,tag) ? REL_TAG_ALIAS[tag] : null, note:String(tag ?? '') };
+}
 
-// ---------------- 纯函数：tag 白名单与语义查询 ----------------
+function activeRelations(raw, ids) {
+  const valid = new Set(ids);
+  const out = Object.create(null);
+  for (const [from, list] of Object.entries(raw || {})) {
+    if (!valid.has(from) || !Array.isArray(list)) continue;
+    const rows = out[from] = [];
+    for (const edge of list) {
+      if (!edge || edge.to === from || !valid.has(edge.to)) continue;
+      const {tag} = normalizeTag(edge.tag);
+      if (!tag || rows.some(e=>e.to===edge.to && e.tag===tag)) continue;
+      rows.push({...edge, tag});
+    }
+  }
+  return mirrorEdges(out,valid);
+}
 
-/** tag 是否在白名单内（含 deprecated 的存量 `相关`）。 */
+// 仅供详情查看。按当前关系表缓存反向索引，换科或重载覆盖时自动失效。
+// 同一对象只显示一次，反向标签不回写 REL，也不作为排队依据。
+const relationViews = new WeakMap();
+function relationIndex(rel, id) {
+  if (!relationViews.has(rel)) {
+    const index = new Map();
+    function link(from, to, label) {
+      if (!index.has(from)) index.set(from, new Map());
+      const rows = index.get(from);
+      if (!rows.has(to)) rows.set(to, new Set());
+      rows.get(to).add(label);
+    }
+    for (const [from, edges] of Object.entries(rel)) {
+      for (const {to, tag} of edges) {
+        if (!isKnownTag(tag)) continue;
+        link(from, to, tag === '应用' ? '使用' : tag);
+        link(to, from, tag === '前置' ? '后继' : tag === '应用' ? '用于' : tag);
+      }
+    }
+    relationViews.set(rel, index);
+  }
+  return relationViews.get(rel).get(id) || new Map();
+}
+
+function relationNeighbors(rel, id) {
+  return Array.from(relationIndex(rel,id), ([to, labels]) =>
+    ({to, label:Array.from(labels).join('、')}));
+}
+
 function isKnownTag(tag) {
   return Object.prototype.hasOwnProperty.call(REL_TAG_META, tag);
 }
@@ -103,19 +83,17 @@ function tagMeta(tag) {
   return isKnownTag(tag) ? REL_TAG_META[tag] : null;
 }
 
-/** 是否对称（且非 deprecated）：mirrorEdges 只为它补镜像。 */
 function isSymmetricTag(tag) {
   const m = REL_TAG_META[tag];
-  return !!(m && m.symmetric && !m.deprecated);
+  return !!(m && m.symmetric);
 }
 
 /** 是否参与辨析聚类：必须 symmetric && discrim，规则与 interleave.mjs 既有口径一致。 */
 function isDiscrimTag(tag) {
   const m = REL_TAG_META[tag];
-  return !!(m && m.symmetric && m.discrim && !m.deprecated);
+  return !!(m && m.symmetric && m.discrim);
 }
 
-/** 交错聚类用的 tag 集合：恰好 { 同类:1, 对比:1, 类比:1 }。 */
 function discrimTagMap() {
   const out = {};
   Object.keys(REL_TAG_META).forEach(function (t) {
@@ -127,45 +105,30 @@ function discrimTagMap() {
 /** 是否先修关系（browse.mjs 拓扑分层）。 */
 function isPrereqTag(tag) {
   const m = REL_TAG_META[tag];
-  return !!(m && m.prereq && !m.deprecated);
+  return !!(m && m.prereq);
 }
 
 /** 错题页「关联建议清单」所用 tag 集合（口径由本表 suggest 字段生成）。 */
 function relSuggestTags() {
   return Object.keys(REL_TAG_META).filter(function (t) {
     const m = REL_TAG_META[t];
-    return m.suggest && !m.deprecated;
+    return m.suggest;
   });
 }
 
-/** 由中央表生成的建议清单正则：与原硬编码 /同类|类比|对比|前置|应用/ 等价（子串匹配）。 */
 function relSuggestRegex() {
-  return new RegExp(relSuggestTags().join('|'));
+  return new RegExp('^(?:' + relSuggestTags().join('|') + ')$');
 }
 
-/** 自建卡关联下拉可选 tag（排除 deprecated 的弱边，避免再产出 `相关`）。 */
 function relTagOptions() {
-  return Object.keys(REL_TAG_META).filter(function (t) { return !REL_TAG_META[t].deprecated; });
-}
-
-/**
- * tag 归一：白名单原样返回；别名表命中则换成目标 tag 且回带原值作 note；
- * 其余（一次性专名）兜底到中性 `同类` + note 存原名，保证「不丢信息」且不越白名单。
- * 返回 { tag, note }；note 为 null 表示无需补写。
- */
-function normalizeTag(tag) {
-  if (isKnownTag(tag)) return { tag: tag, note: null };
-  if (Object.prototype.hasOwnProperty.call(REL_TAG_ALIAS, tag)) {
-    return { tag: REL_TAG_ALIAS[tag], note: tag };
-  }
-  return { tag: '同类', note: String(tag == null ? '' : tag) };
+  return Object.keys(REL_TAG_META);
 }
 
 // ---------------- 纯函数：mirrorEdges ----------------
 
 /**
  * 给所有对称 tag 的边补镜像（A→B 存在、B→A 缺失时补 B→A），不改入参、不落盘。
- * 幂等：已存在反向边则跳过；自引用、悬空目标、deprecated 弱边一律不补。
+ * 幂等：已存在反向边则跳过；自引用、悬空目标、旧弱边一律不补。
  * 补出的镜像边带 src:'mirror'，标明它是零编造的对称补全，便于审计与回滚。
  * 可选 ids（DATA 的 id 集合）：传入后只给两端都在 ids 内的边补镜像，
  * 避免把悬空引用「镜像」出新的悬空 key；不传时按纯对称化处理（单测用）。
@@ -173,7 +136,7 @@ function normalizeTag(tag) {
 function mirrorEdges(rel, ids) {
   const valid = ids ? new Set(ids) : null;
   const src = rel || {};
-  const out = {};
+  const out = Object.create(null);
   Object.keys(src).forEach(function (k) {
     const arr = Array.isArray(src[k]) ? src[k] : [];
     out[k] = arr.map(function (e) { return Object.assign({}, e); });
@@ -195,7 +158,7 @@ function mirrorEdges(rel, ids) {
       // 目标原本若无 REL key 也补：A→B 这条边本就存在，补 B→A 只是对称化，
       // 让「有入边却无出边」的卡也拿到出边，零编造、不凭空造卡。
       if (!Array.isArray(out[to])) out[to] = [];
-      out[to].push({ to: from, tag: tag, src: 'mirror' });
+      out[to].push({ ...e, to: from, src: 'mirror' });
     });
   });
   return out;
@@ -218,8 +181,12 @@ function validateRel(rel, ids, opts) {
     if (!idSet.has(from)) errors.push({ type: 'dangling-from', from: from });
     const arr = src[from];
     if (!Array.isArray(arr)) { errors.push({ type: 'not-array', from: from }); return; }
+    const seen = new Set();
     arr.forEach(function (e, i) {
       if (!e || typeof e !== 'object') { errors.push({ type: 'bad-edge', from: from, index: i }); return; }
+      const key = JSON.stringify([e.to,e.tag]);
+      if (seen.has(key)) errors.push({type:'duplicate',from,to:e.to,tag:e.tag});
+      seen.add(key);
       if (typeof e.tag !== 'string' || !isKnownTag(e.tag)) {
         errors.push({ type: 'unknown-tag', from: from, to: e.to, tag: e.tag, index: i });
       }
@@ -312,7 +279,7 @@ function relStats(rel, ids) {
 }
 
 /**
- * 重点队列可信度：以中央表为准统计关联入度，deprecated 弱边（相关）不计入，
+ * 重点队列可信度：以中央表为准统计关联入度，旧弱边（相关）不计入，
  * 白名单外 tag 也不计入。供 queues.mjs / 可视化消费端共用。
  */
 function relInDegree(rel, ids) {
@@ -323,7 +290,7 @@ function relInDegree(rel, ids) {
     ((rel || {})[from] || []).forEach(function (e) {
       if (!e || !e.to || !(e.to in out)) return;
       const m = REL_TAG_META[e.tag];
-      if (!m || m.deprecated) return;
+      if (!m) return;
       out[e.to]++;
     });
   });
@@ -405,7 +372,7 @@ function relInDegreeEvidence(rel, ids) {
     (Array.isArray(src[from]) ? src[from] : []).forEach(function (e) {
       if (!e || !e.to || e.to === from || !idSet.has(e.to)) return;
       const m = REL_TAG_META[e.tag];
-      if (!m || m.deprecated) return;
+      if (!m) return;
       out[e.to].rin++;
       if (m.prereq) out[e.to].pin++;
     });
@@ -536,10 +503,19 @@ function importanceDetail(id, sid) {
  */
 (function () {
   'use strict';
-  const VERSION = '2.9.0';
+  const VERSION = '2.10.0-rc.1';
 
   // ---------------- 更新日志（设置页「更新日志」展示） ----------------
   const CHANGELOG = [
+    { v: '2.10.0-rc.1', date: '2027-01', items: [
+      '这是 2.10 的首个发布候选版。原跨科学习设置会转成学习计划。若各科目标不一致，请在首页编辑计划并确认名称和日期。原有评分、笔记和记忆状态保留。',
+      '首页集中显示今日新学、复习和用时。一个计划共用学习目的和目标日期，按科目权重分配每日目标。同一门课加入多个计划仍共用一份学习记录。',
+      '保存前可以试算完成日期，查看未来 7、14 或 30 天的负载。目标日准备度分别估算自然保持、完成配额和按时间预算学习的结果。试算不会修改计划或触发同步。',
+      '35 门课按各自的章节、篇目或入门路线安排新卡。统计学及部分经济金融课程先学主干和必要前置，再学拓展。执行备考计划时，可靠的历年真题证据可微调同章同档顺序。原有 FSRS 复习调度不变。',
+      '学习、真题和错题支持原位追溯。可在原卡与目标卡之间切换并分别记录笔记，公式预览保留输入原文。',
+      '完整设备备份包含学习计划。启用云同步后，计划配置单独合并，删除记录随计划同步。当前选择和正在执行的计划留在本机。',
+      '修订统计学、投资学、货币金融学和微观经济学的七条前置关系。数三旋转体体积题明确了绕轴旋转的平面区域。'
+    ] },
     { v: '2.9.0', date: '2026-12', items: [
       '撤销评分保留后来编辑的笔记。研读时保留独立推演的结论。区分带符号增长率与正数表示的降幅。',
       '数三从函数与极限起步，韩语从拼读进入句法，区分双写收音和复合收音。首次研读时迁移答案单独展开。修正公共品供给中两种预算条件的比较。',
@@ -1510,7 +1486,7 @@ function settleCardDue(c, ts) {
 
   const DISCRIM_TAGS = (typeof discrimTagMap === 'function')
     ? discrimTagMap()
-    : { '同类': 1, '对比': 1 };
+    : { '辨析': 1 };
   const MAX_CLUSTER = 6; // 簇过大时切成小段，避免同类卡整章连排成「分块」
 
   // 并查集：把「辨析相关」的卡片聚成同一簇；簇内保持输入顺序。
@@ -1627,7 +1603,7 @@ function settleCardDue(c, ts) {
 /*
  * src/question.mjs —— 提问引擎（单一路径）
  *
- * 依据 docs/QUESTION.md。
+ * 依据 docs/features/QUESTION.md。
  *
  * 自由回忆是唯一提取方式，卡片只由正面问句与答案正文构成。
  * 所有卡统一经 buildQuestion()：题面恒为 front，翻面一次看全 back，
@@ -1728,7 +1704,7 @@ function linkCandidatesOf(sid) {
 /*
  * src/queues.mjs —— R4 双队列：激活队列（高优先级） + 普通队列（现有调度）
  *
- * 依据 docs/QUEUES.md：
+ * 依据 docs/features/QUEUES.md：
  *   - 激活队列**无条件高优先级**，普通队列在其清空后自然接续；不设占比上限 / 冷却 / 容量上限。
  *   - 队列内部按 weight（新近错题 > 依赖入度 > 真题频次 > 自选）降序、同级 addedAt 升序。
  *   - 普通队列排序：到期优先 → 预测保留度升序 → 同章/同模板交错打散 → **同级先易后难**（tiebreaker，非主序）。
@@ -2223,14 +2199,28 @@ function repairExtraCount(sid, db, active, now) {
   return repairRead(sid,db).filter(({id}) => (!active || active[id])
     && db.cards[id].state === 'review' && db.cards[id].due > now).length;
 }
-function repairWrite(rows) {
+function repairWrite(rows, sid = currentSubjectId) {
   try {
-    localStorage.setItem(repairKey(), JSON.stringify(rows));
+    localStorage.setItem(repairKey(sid), JSON.stringify(rows));
     return true;
   } catch {
     warnStorageFailure();
     return false;
   }
+}
+// 主动查阅没有错题和评分。首次跨科查看时，目标学科可能尚未初始化新卡。
+function repairFromTrace(sid, db, id, preview = false) {
+  const now = Date.now();
+  if (repairReviewed(id, now, db)) return '今日已复习';
+  const view = db.cards[id] ? db : {cards:{[id]:{}},log:db.log};
+  if (repairRead(sid,view).some(row=>row.id===id)) return '已加入临时补卡';
+  if (preview) return '';
+  const rows = JSON.parse(localStorage.getItem(repairKey(sid)) || '[]');
+  if (!Array.isArray(rows)) throw Error('临时补卡格式无效');
+  const next = rows.filter(row=>row.id!==id);
+  next.push({id,at:now,cause:'trace'});
+  if (!repairWrite(next,sid)) throw Error('临时补卡保存失败');
+  return '已加入临时补卡';
 }
 function repairAdd(ids, wid, rating) {
   const result = { queued: [], already: [], reviewed: [] };
@@ -2323,7 +2313,7 @@ function queueRelInDegree(rel, ids) {
 /*
  * src/construct.mjs —— R6 建构环（初学阶段，与提取模式并列的两套会话之一）
  *
- * 依据 docs/QUESTION.md：
+ * 依据 docs/features/QUESTION.md：
  *   - 科目级开关：bySubject[sid].mode = 'construct' | 'retrieval'，只落本地，按科目独立。
  *   - 并列两套会话：建构会话自带 seed / queue / 每卡阶段状态，不复用也不改提取会话的
  *     deck / pos / frontier；切回提取时原有队列与进度原样保留（不在现有队列上加 flag）。
@@ -2337,9 +2327,9 @@ function queueRelInDegree(rel, ids) {
  *   - 数据迁移（关键）：建构期过程状态**不可换算为 FSRS 初始 stability**，也不做
  *     「建构进度 → 掌握度%」映射；graduate() 只改本地状态，绝不触碰 DB.cards。
  *     迁移后卡片仍按 state='new' 起算，只留本地 constructedAt 标记用于统计；
- *     此后的复习一律按 docs/QUESTION.md 的自由回忆口径出题。
+ *     此后的复习一律按 docs/features/QUESTION.md 的自由回忆口径出题。
  *
- * 内容纪律（见 docs/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
+ * 内容纪律（见 docs/features/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
  * 辨别练习用关联邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
  *
  * 状态只落 localStorage 的独立键，不进 DB / 云同步载荷 / FSRS 输入 / 今日复习计数。
@@ -2704,12 +2694,9 @@ function completeStep(card, s, peers) {
 /** 辨别练习：用已关联的易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
 // 仅从可见卡中选取明确标注的辨析对象，允许跨章。
 function constructPeers(card, cards, relations, eligible) {
-  const tags = new Map();
-  for (const edge of relations[card.id] || []) {
-    if (eligible(edge.tag) && tags.get(edge.to) !== '对比') tags.set(edge.to, edge.tag);
-  }
-  const matches = cards.filter(c => c.id !== card.id && tags.has(c.id) && safeTitle(c) !== safeTitle(card));
-  const contrast = matches.filter(c => tags.get(c.id) === '对比');
+  const targets = new Set((relations[card.id] || []).filter(e=>eligible(e.tag)).map(e=>e.to));
+  const matches = cards.filter(c => c.id !== card.id && targets.has(c.id) && safeTitle(c) !== safeTitle(card));
+  const contrast = matches.filter(c => c.cat !== card.cat);
   return contrast.length ? contrast : matches;
 }
 
@@ -2955,7 +2942,7 @@ function constructEnsure(sid, seedIds, t) {
     BASE_SUBJ = subj;
     META = subj.META;
     EXAMPLES = subj.EXAMPLE || {};
-    REL = subj.REL || {};
+    REL = activeRelations(subj.REL, subj.DATA.map(c=>c.id));
     PITFALL = subj.PITFALL || {};
     MNEM = subj.MNEM || {};
     try { localStorage.setItem(SUBJECT_KEY, subj.id); } catch (e) { warnStorageFailure(); }
@@ -2974,7 +2961,7 @@ function constructEnsure(sid, seedIds, t) {
   function updateBrand() {
     const pct = document.getElementById('subjectPct');
     if (!pct || !currentSubjectId || !DB || !DATA) return;
-    pct.textContent = stats().avg + '%';
+    pct.textContent = recallText(stats().avg);
   }
 
   function updateNavBadge() {
@@ -3538,6 +3525,7 @@ function constructEnsure(sid, seedIds, t) {
         if (DB.customRel[id] && DB.customRel[id].length) REL[id] = DB.customRel[id];
       });
     }
+    REL = activeRelations(REL, DATA.map(c=>c.id));
   }
 
   function sanitizeCustomCard(c) {
@@ -3687,7 +3675,7 @@ function constructEnsure(sid, seedIds, t) {
       if ((v = num(c.diff)) != null) out.diff = v;
       if ((v = num(c.stab)) != null) out.stab = v;
       if (c.fsrsInit) out.fsrsInit = 1;
-      if (Array.isArray(c.hist)) out.hist = c.hist.map(function (h) { return { t: num(h.t) || 0, m: num(h.m) || 0, ivl: num(h.ivl) || 0 }; });
+      if (Array.isArray(c.hist)) out.hist = c.hist.map(function (h) { return { t: num(h.t) || 0, m: num(h.m) || 0, ivl: num(h.ivl) || 0, ...(h.model==='R'?{model:'R'}:{}) }; });
       if ((v = num(c.lastR)) != null) out.lastR = v;
       if ((v = num(c.stateUpdatedAt)) != null) out.stateUpdatedAt = v;
       if ((v = num(c.noteUpd)) != null) out.noteUpd = v;
@@ -3744,12 +3732,12 @@ function constructEnsure(sid, seedIds, t) {
       Object.keys(payload.log.checkins).forEach(function (k) { fresh.log.checkins[k] = true; });
     }
     if (payload.log && typeof payload.log === 'object') {
-      ['daily', 'mastery', 'detail', 'counts'].forEach(function (k) {
+      ['daily', 'mastery', 'metrics', 'detail', 'counts'].forEach(function (k) {
         if (payload.log[k] && typeof payload.log[k] === 'object') {
           fresh.log[k] = {};
           Object.keys(payload.log[k]).forEach(function (dk) {
             const v = payload.log[k][dk];
-            if (k === 'detail' || k === 'counts') {
+            if (k === 'detail' || k === 'counts' || k === 'metrics') {
               fresh.log[k][dk] = (v && typeof v === 'object') ? JSON.parse(JSON.stringify(v)) : {};
             } else if (typeof v === 'number') {
               fresh.log[k][dk] = v;
@@ -3764,7 +3752,7 @@ function constructEnsure(sid, seedIds, t) {
             typeof e.t === 'number' && isFinite(e.t) &&
             typeof e.r === 'number' && e.r >= 1 && e.r <= 4;
         }).map(function (e) {
-          return { t: e.t, cid: e.cid, r: e.r, st: (typeof e.st === 'number') ? e.st : 2, ivl: (typeof e.ivl === 'number' && isFinite(e.ivl)) ? e.ivl : 0, k: (e.k === 'w') ? 'w' : 'k' };
+          return { t: e.t, cid: e.cid, r: e.r, st: (typeof e.st === 'number') ? e.st : 2, ivl: (typeof e.ivl === 'number' && isFinite(e.ivl)) ? e.ivl : 0, k: ['w','q'].includes(e.k) ? e.k : 'k' };
         });
       }
       // 保留撤销标记，避免导入或合并旧设备记录时复活已撤销评分。
@@ -3874,10 +3862,45 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
   'formula_app_subject', 'ms3_formula_theme', 'athena_global_prefs_v1', 'athena_appearance_v1',
   'athena_act_v1', 'athena_habit_groups_v1', 'athena_habit_state_v1', 'athena_act_cfg_v1',
   'athena_focus_v1', 'athena_focus_reminder_ui_v1', 'athena_mile_v1',
-  'athena_budget_v1', 'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
+  'athena_plans_v1', 'athena_budget_v1', 'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
   'athena_wrong_cause_v1', 'athena_view_state_v1', 'athena_pilot_signals_v1'
 ];
 
+function validPlanDate(date) {
+  if (date==='') return true;
+  return typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10)===date;
+}
+// 学习计划的科目清单和权重方式必须作为一组替换。
+function planGroups() {
+  return [['name'],['purpose'],['date'],['minutes'],['fresh'],['review'],['rotate'],['mode','subjects'],['conflict'],['studyMask'],['reserve']];
+}
+function validPlanVersions(versions) {
+  if (versions===undefined) return true;
+  const keys=planGroups().map(group=>group[0]);
+  return !!versions && typeof versions==='object' && !Array.isArray(versions) &&
+    Object.entries(versions).every(([k,n])=>keys.includes(k) && Number.isSafeInteger(n) && n>0);
+}
+function validPlanBook(book,ids) {
+  const amount=n=>Number.isSafeInteger(n) && n>=0;
+  const removed=book?.deleted===undefined ? [] : book.deleted;
+  if (!Array.isArray(removed) || removed.some(id=>typeof id!=='string'||!id) ||
+      new Set(removed).size!==removed.length) return false;
+  const deleted=new Set(removed);
+  return Array.isArray(book?.items) && book.items.every(p=>
+    !deleted.has(p?.id) && validPlanVersions(p?.versions) &&
+    (p?.studyMask===undefined || (amount(p.studyMask) && p.studyMask>=1 && p.studyMask<=127)) &&
+    (p?.reserve===undefined || amount(p.reserve)) &&
+    (p?.conflict===undefined || typeof p.conflict==='boolean') &&
+    typeof p?.id==='string' && p.id && typeof p.name==='string' && p.name.trim() &&
+    ['系统学习','考试备考','长期保持'].includes(p.purpose) && validPlanDate(p.date) &&
+    ['等权','考试分值','自定义'].includes(p.mode) && typeof p.rotate==='boolean' &&
+    amount(p.fresh) && (p.review===null || amount(p.review)) && amount(p.minutes) && p.minutes>0 && p.minutes<=1440 &&
+    Array.isArray(p.subjects) && p.subjects.length && p.subjects.every(s=>ids.includes(s?.sid) && Number.isSafeInteger(s.weight) && s.weight>0) &&
+    new Set(p.subjects.map(s=>s.sid)).size===p.subjects.length) &&
+    new Set(book.items.map(p=>p.id)).size===book.items.length &&
+    (book.items.length ? book.items.some(p=>p.id===book.selected) : book.selected==='');
+}
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
   return ['athena_repair_v1_' + sid, 'athena_outcomes_v1_' + sid, 'athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
@@ -3908,11 +3931,12 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (key.startsWith('athena_repair_v1_')) {
     if (!Array.isArray(value) || value.some(row => typeof row?.id !== 'string' || !row.id ||
-        !Number.isFinite(row.at) || !['no_recognition','condition_miss'].includes(row.cause)) ||
+        !Number.isFinite(row.at) || !['no_recognition','condition_miss','trace'].includes(row.cause)) ||
         new Set(value.map(row=>row.id)).size !== value.length) throw new Error('临时补卡格式不正确');
     return JSON.stringify(value);
   }
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
+  if (key==='athena_plans_v1' && !validPlanBook(value,subjectIds)) throw new Error('学习计划格式不正确');
   if (key==='athena_budget_v1' && (!Number.isInteger(value.minutes)||value.minutes<1||value.minutes>1440||!backupObject(value.courses)||Object.values(value.courses).some(c=>![1,2,3].includes(c?.weight)||typeof c.date!=='string'))) throw new Error('计划预算格式不正确');
   if (key.startsWith('athena_outcomes_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.t)||![1,2,3,4].includes(v.r)||typeof v.read!=='boolean'||!(v.seconds===null||Number.isFinite(v.seconds)))) throw new Error('回忆分组格式不正确');
   if (key.startsWith('athena_read_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.at)||!Number.isInteger(v?.gap)||v.gap<0)) throw new Error('研读记录格式不正确');
@@ -3957,7 +3981,7 @@ function captureDeviceBackup(storage, subjectIds, at, appVersion, mirrors) {
 }
 
 function deviceBackupSummary(entries) {
-  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, localItems: 0 };
+  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, studyPlans: 0, removedPlans: 0, localItems: 0 };
   for (const [key, raw] of Object.entries(entries)) {
     if (backupDbKey(key)) {
       const d = JSON.parse(raw); out.subjects++;
@@ -3967,6 +3991,11 @@ function deviceBackupSummary(entries) {
       out.quizzes += ((d.log || {}).quiz || []).length;
     } else {
       out.localItems++;
+      if (key==='athena_plans_v1') {
+        const book=JSON.parse(raw);
+        out.studyPlans=book.items?.length||0;
+        out.removedPlans=book.deleted?.length||0;
+      }
       if (key === 'athena_act_v1') { const d = JSON.parse(raw); out.woops = (d.woops || []).length; out.habits = (d.habits || []).length; }
       if (key === 'athena_focus_v1') out.focusUnits = (JSON.parse(raw).units || []).length;
       if (key === 'athena_mile_v1') out.milestones = (JSON.parse(raw).hits || []).length;
@@ -4156,7 +4185,7 @@ async function exportDeviceBackup() {
 
 const DEVICE_BACKUP_SUMMARY_LABELS = {
   subjects: '学科学习库', practicedCards: '已开始学习的知识卡', wrongs: '错题', revlogs: '评分记录', quizzes: '自测报告',
-  woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
+  studyPlans: '学习计划', removedPlans: '计划删除标记', woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
 };
 function backupSummaryTable(summary, current) {
   const table = el('table', 'backup-summary');
@@ -4212,6 +4241,10 @@ function previewDeviceBackup(text) {
       if (typeof focusReminderClear === 'function') focusReminderClear();
       deviceBackupWriting = true;
       await applyDeviceBackup(parsed, localStorage, deviceBackupMirror(), ids, currentSubjectId);
+      // 完整恢复替换了计划库。刷新会保留标签页会话，不能把旧的运行标记带入同名计划。
+      if (plan.kind==='device') {
+        try { sessionStorage.removeItem(runningKey); } catch {}
+      }
       progress.value = 3;
       message.textContent = '恢复已完成并核对，正在重新载入…';
       location.reload();
@@ -4594,14 +4627,408 @@ function renderDeviceBackupStatus(container) {
     }
   }
 
+  // ---------------- 笔记公式预览（共享） ----------------
+  // 纯解析器：把笔记原文切成「文本 / 行内公式 / 块公式」片段，所有片段的 raw/text
+  // 按序拼回必须与输入完全一致（预览不改写原文）。只识别 $...$ 与 $$...$$；
+  // 普通货币符号、未闭合定界符和无效公式（KaTeX 解析失败）都按原文保留。
+  // ===== BEGIN TESTABLE note preview =====
+  function notePreviewEscaped(str, pos) {
+    let n = 0;
+    for (let j = pos - 1; j >= 0 && str[j] === '\\'; j--) n++;
+    return n % 2 === 1;
+  }
+  function notePreviewInlineOk(str, open, close) {
+    const raw = str.slice(open + 1, close);
+    const trimmed = raw.trim();
+    if (!trimmed) return false;
+    const after = str.charAt(close + 1);
+    // 前段未闭合或为金额时，优先保留空白后开始的完整公式。
+    // 两个紧贴的行内公式（$a$$b$）仍各自配对。
+    const amountPrefix = /^\d[\d,]*(?:\.\d+)?\s*[-+*/=]$/.test(trimmed);
+    const looseEnd = /\s$/.test(raw) && !/^\s/.test(raw);
+    // 三个连续定界符可由行内公式结束与块公式开始组成。
+    if ((amountPrefix || looseEnd) && after === '$' && str[close + 2] !== '$') return false;
+    if ((amountPrefix || looseEnd) && /[a-zA-Z\\({\[]/.test(after)) {
+      let end = close + 1;
+      while (end < str.length && !/[\r\n]/.test(str[end])) {
+        if (str[end] === '$' && !notePreviewEscaped(str, end)) return false;
+        end++;
+      }
+    }
+    // 收尾 $ 后紧跟数字：更像 "$5 和 $10" 这类货币金额，不当作公式。
+    if (after >= '0' && after <= '9') return false;
+    // 纯金额（如 $5$ / $1,200.50$）按普通文字处理。
+    if (/^\d[\d,]*(?:\.\d+)?$/.test(trimmed)) return false;
+    // 含中文且没有 TeX 命令：多为说明文字或金额单位，不当作公式。
+    if (/[\u3400-\u9fff]/.test(trimmed) && !/\\[a-zA-Z]/.test(trimmed)) return false;
+    const strong = /\\[a-zA-Z]+/.test(trimmed) || /[=+\-*/^_{}()\[\]<>|]/.test(trimmed);
+    // 空格分隔的单字母变量可表示乘积，普通英文短语仍作文本。
+    if (/\s/.test(trimmed)) return strong || /^[a-zA-Z](?:\s+[a-zA-Z])+$/.test(trimmed);
+    return true;
+  }
+  function notePreviewSegments(value) {
+    const str = String(value == null ? '' : value);
+    const out = [];
+    let buf = '';
+    function flush() {
+      if (buf) { out.push({ type: 'text', text: buf }); buf = ''; }
+    }
+    let i = 0;
+    while (i < str.length) {
+      if (str[i] !== '$' || notePreviewEscaped(str, i)) {
+        buf += str[i];
+        i++;
+        continue;
+      }
+      if (str[i + 1] === '$') {
+        let end = -1;
+        for (let j = i + 2; j < str.length - 1; j++) {
+          if (str[j] === '$' && str[j + 1] === '$' && !notePreviewEscaped(str, j)) { end = j; break; }
+        }
+        if (end > i + 2 && str.slice(i + 2, end).trim()) {
+          flush();
+          out.push({ type: 'block', tex: str.slice(i + 2, end), raw: str.slice(i, end + 2) });
+          i = end + 2;
+          continue;
+        }
+        buf += '$$';
+        i += 2;
+        continue;
+      }
+      let j = i + 1;
+      while (j < str.length) {
+        const c = str[j];
+        if (c === '\n' || c === '\r') { j = -1; break; }
+        if (c === '$' && !notePreviewEscaped(str, j)) break;
+        j++;
+      }
+      if (j > i && j < str.length && str[j] === '$' && notePreviewInlineOk(str, i, j)) {
+        flush();
+        out.push({ type: 'inline', tex: str.slice(i + 1, j), raw: str.slice(i, j + 1) });
+        i = j + 1;
+        continue;
+      }
+      buf += '$';
+      i++;
+    }
+    flush();
+    return out;
+  }
+  // ===== END TESTABLE note preview =====
+
+  function notePreviewMath(box, seg, display) {
+    const katex = (typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function')
+      ? window.katex : null;
+    if (!katex) {
+      // KaTeX 尚未就绪或不可用：保留原文，可读可改；就绪后 upgradeAllMath 会原地重绘。
+      box.textContent = seg.raw;
+      box.classList.add('athena-note-preview-raw');
+      return;
+    }
+    try {
+      // 只把公式源码交给本地 KaTeX，用 throwOnError 捕获无效公式；不把笔记拼进 HTML。
+      katex.render(seg.tex, box, { displayMode: display, throwOnError: true, strict: 'ignore', trust: false });
+      box.classList.add('athena-note-preview-math');
+    } catch (e) {
+      box.replaceChildren();
+      box.textContent = seg.raw;
+      box.classList.add('athena-note-preview-raw');
+    }
+  }
+  function renderNotePreviewBody(host, value) {
+    if (!host) return;
+    host.replaceChildren();
+    const segs = notePreviewSegments(value);
+    for (let idx = 0; idx < segs.length; idx++) {
+      const seg = segs[idx];
+      if (seg.type === 'text') {
+        let text = seg.text;
+        // 块公式本身已独占一行：去掉紧邻的一条换行，避免预览里多出空行（不改原文）。
+        const prev = segs[idx - 1], next = segs[idx + 1];
+        if (prev && prev.type === 'block') {
+          if (text.slice(0, 2) === '\r\n') text = text.slice(2);
+          else if (text.charAt(0) === '\n') text = text.slice(1);
+        }
+        if (next && next.type === 'block') {
+          if (text.slice(-2) === '\r\n') text = text.slice(0, -2);
+          else if (text.charAt(text.length - 1) === '\n') text = text.slice(0, -1);
+        }
+        if (text) host.appendChild(document.createTextNode(text));
+        continue;
+      }
+      if (seg.type === 'block') {
+        const block = document.createElement('div');
+        block.className = 'athena-note-preview-block';
+        notePreviewMath(block, seg, true);
+        host.appendChild(block);
+      } else {
+        const inline = document.createElement('span');
+        inline.className = 'athena-note-preview-inline';
+        notePreviewMath(inline, seg, false);
+        host.appendChild(inline);
+      }
+    }
+  }
+  // 可收起的只读预览：保留原 textarea、光标与既有自动保存；自身不派发 input、不写存储。
+  function notePreviewElement(input) {
+    const details = document.createElement('details');
+    details.className = 'athena-note-preview';
+    const summary = document.createElement('summary');
+    summary.className = 'athena-note-preview-toggle';
+    summary.textContent = '预览笔记（支持 $…$ 与 $$…$$ 公式）';
+    const body = document.createElement('div');
+    body.className = 'athena-note-preview-body';
+    details.appendChild(summary);
+    details.appendChild(body);
+    const render = function () {
+      renderNotePreviewBody(body, input ? input.value : '');
+    };
+    details._notePreviewRender = render;
+    details.addEventListener('toggle', function () { if (details.open) render(); });
+    if (input) {
+      input.addEventListener('input', function () { if (details.open) render(); });
+    }
+    return details;
+  }
+  function notePreviewRefresh(details) {
+    if (details && details.open && typeof details._notePreviewRender === 'function') {
+      details._notePreviewRender();
+    }
+  }
+
   // KaTeX 加载完成后，原地把已渲染的纯文本升级为公式（不打断当前学习状态）
   function upgradeAllMath() {
     document.querySelectorAll('[data-tex]').forEach(function (n) {
       renderTex(n, n.getAttribute('data-tex'));
     });
+    document.querySelectorAll('.athena-note-preview').forEach(function (n) {
+      if (n.open && typeof n._notePreviewRender === 'function') n._notePreviewRender();
+    });
   }
 
   // ---------------- 数据持久化 ----------------
+
+// 追溯只持有本次查阅的路径。原任务不切科、不切视图、不重排队列。
+function traceGroups(rel, id) {
+  const groups = new Map();
+  for (const name of ['前置','辨析','应用','后继']) groups.set(name, []);
+  for (const [to,labels] of relationIndex(rel,id)) {
+    for (const label of labels) {
+      const group = label === '使用' || label === '用于' ? '应用' : label;
+      const note = (rel[id] || []).find(e=>e.to===to && e.tag===group)?.note;
+      groups.get(group).push({to,label,note});
+    }
+  }
+  return [...groups].filter(([,rows])=>rows.length);
+}
+
+function traceButton(cls, label, run) {
+  const b = el('button',cls,label);
+  b.type = 'button';
+  b.onclick = run;
+  return b;
+}
+
+function traceLinks(ctx, id, visit, inside) {
+  const groups = traceGroups(ctx.rel,id);
+  if (!groups.length) return null;
+  const box = el('div','trace-links');
+  const bar = el('div','trace-tabs');
+  const list = el('div','trace-list');
+  box.append(bar,list);
+  for (const [name,rows] of groups) {
+    const tab = traceButton('trace-tab',name+' '+rows.length,()=>{
+      const expand = tab.getAttribute('aria-expanded') !== 'true';
+      for (const other of bar.children) other.setAttribute('aria-expanded','false');
+      list.replaceChildren();
+      if (!expand) return;
+      tab.setAttribute('aria-expanded','true');
+      for (const {to,label,note} of rows) {
+        const card = ctx.cards.get(to);
+        if (!card) continue;
+        const link = traceButton('trace-link',null,()=>visit(to,link));
+        link.dataset.traceId = to;
+        const text = el('span','trace-name');
+        if (name === '应用') text.append(el('small','',label+' '));
+        text.append(texEl('span','',card.title));
+        if (note) text.append(texEl('small','trace-reason',note));
+        link.append(text,el('span','trace-chevron','›'));
+        list.append(link);
+      }
+    });
+    tab.dataset.group = name;
+    tab.setAttribute('aria-expanded','false');
+    bar.append(tab);
+  }
+  if (inside && groups[0][0] === '前置') bar.firstChild.click();
+  return box;
+}
+
+function traceHere() {
+  return {sid:currentSubjectId, cards:new Map(DATA.map(c=>[c.id,c])),rel:REL,db:DB};
+}
+
+// 跨科只读目标库快照。写笔记时再读取最新本地副本，只合入这一张卡的笔记。
+async function traceContext(sid) {
+  if (sid === currentSubjectId) return traceHere();
+  const sub = subjectList()[sid];
+  if (!sub) throw Error('找不到目标科目');
+  const key = sid+'_formula_srs_v1';
+  const local = localStorage.getItem(key);
+  const db = local === null ? (await idbGet(key) || {schemaVersion:1,cards:{},settings:{},log:{}}) : JSON.parse(local);
+  if (!backupObject(db?.cards) || db.schemaVersion > 1) throw Error('无法读取目标科目的学习记录');
+  const cards = new Map();
+  for (const c of sub.DATA) {
+    const ov = db.cardOverrides?.[c.id];
+    if (!c.archived && !ov?.hidden) cards.set(c.id,{...c,...ov,id:c.id});
+  }
+  for (const c of Object.values(db.custom || {})) if (c?.id) cards.set(c.id,c);
+  return {sid,db,key,cards,rel:activeRelations({...sub.REL,...db.customRel},cards.keys())};
+}
+
+function traceSaveNote(ctx,id,value) {
+  if (deviceBackupWriting) throw Error('正在恢复数据');
+  const raw = ctx.key && localStorage.getItem(ctx.key);
+  const db = raw ? JSON.parse(raw) : ctx.db;
+  if (!backupObject(db.cards) || db.schemaVersion > 1 || (!ctx.key && DB !== db)) throw Error('目标库不可写');
+  const state = db.cards[id] || defaultCard();
+  state.notes = value;
+  state.noteUpd = Math.max(Date.now(),(Number(state.noteUpd)||0)+1);
+  db.cards[id] = state;
+  if (!ctx.key) { saveDB(); return; }
+  db.updatedAt = Math.max(Date.now(),(Number(db.updatedAt)||0)+1);
+  localStorage.setItem(ctx.key,JSON.stringify(db));
+  ctx.db = db;
+  idbSet(ctx.key,db);
+  scheduleSyncPush();
+}
+
+async function openTrace(target, origin) {
+  if (document.querySelector('.trace-panel') || !dbReadyForCurrent()) return;
+  const source = traceHere();
+  const {subject:sid,id:first} = bankTagParts(source.sid,target);
+  const trigger = origin.trigger || document.activeElement;
+  const rootId = origin.kind === 'card' && source.sid === sid ? origin.id : null;
+  let ctx;
+  try { ctx = await traceContext(sid); }
+  catch { toast('读取知识点失败，请检查本地数据'); return; }
+  if (source.db !== DB || !trigger?.isConnected || document.querySelector('.trace-panel')) return;
+  if (!ctx.cards.has(first)) { toast('知识点已隐藏或不可用'); return; }
+  const dialog = el('dialog','trace-panel');
+  dialog.setAttribute('aria-label','查阅知识点');
+  const head = el('div','trace-head');
+  const stack = [];
+  const body = el('div','trace-body');
+  const foot = el('div','trace-foot');
+  const back = traceButton('trace-back','‹ 返回',()=>pop(stack.length-2));
+  const close = traceButton('trace-close','关闭',finish);
+  const path = el('div','trace-path');
+  head.append(back,path,close);
+  dialog.append(head,body,foot);
+  document.body.append(dialog);
+  const scroll = window.scrollY;
+  const originTitle = rootId ? source.cards.get(rootId).title : origin.kind==='bank' ? '原题' : '原错题';
+  function finish() {
+    dialog.close();
+    dialog.remove();
+    trigger.focus({preventScroll:true});
+    window.scrollTo({top:scroll,behavior:'instant'});
+  }
+  function pop(index) {
+    if (index<0) { finish(); return; }
+    stack.length = index+1;
+    paint();
+  }
+  function paint() {
+    const layer = stack.at(-1);
+    path.replaceChildren(texEl('span','',originTitle));
+    for (const entry of stack.slice(0,-1)) path.append(' › ',texEl('span','',ctx.cards.get(entry.id).title));
+    path.scrollLeft = path.scrollWidth;
+    body.replaceChildren(layer.page);
+    layer.refresh();
+    const repair = traceButton('trace-repair','＋ 临时补卡',()=>{
+      try {
+        if (deviceBackupWriting || DB!==source.db) throw Error('学习库已变化');
+        repair.textContent=repairFromTrace(ctx.sid,ctx.db,layer.id);
+        repair.disabled=true;
+      }
+      catch { repair.textContent='未保存，点此重试'; }
+    });
+    const status = repairFromTrace(ctx.sid,ctx.db,layer.id,true);
+    if (status) { repair.disabled=true; repair.textContent=status; }
+    foot.replaceChildren(repair,traceButton('btn primary trace-return',stack.length===1?'回到原任务':'返回上一层',back.onclick));
+    (layer.focus || back).focus({preventScroll:true});
+    body.scrollTop = layer.y;
+  }
+  function visit(id,button) {
+    if (id===rootId) { finish(); return; }
+    const prev = stack.at(-1);
+    if (prev) { prev.y=body.scrollTop; prev.focus=button; }
+    const old = stack.findIndex(entry=>entry.id===id);
+    if (old>=0) { pop(old); return; }
+    const f = ctx.cards.get(id);
+    const page = el('article','trace-page');
+    page.dataset.cardId=id;
+    const q = buildQuestion(f);
+    page.append(el('small','trace-subject',subjectList()[sid].name),texEl('h2','',f.title));
+    if (q.prompt!==f.title) page.append(texEl('div','trace-prompt',q.prompt));
+    page.append(structModulesView(q,''));
+    const links = traceLinks(ctx,id,visit,true);
+    if (links) page.append(links);
+    const notes = el('details','trace-notes');
+    const select = el('select','trace-target');
+    select.setAttribute('aria-label','笔记写入位置');
+    const input = el('textarea','card-notes');
+    input.setAttribute('aria-label','查阅笔记');
+    input.placeholder='记录你的理解…';
+    const warning = el('div','trace-warning');
+    warning.setAttribute('role','alert');
+    const current = el('option','','当前卡 · '+f.title);
+    current.value='current';
+    select.append(current);
+    if (origin.input || origin.id) {
+      const root = el('option','','原任务 · '+originTitle);
+      root.value='origin';
+      select.append(root);
+    }
+    const preview = notePreviewElement(input);
+    function refresh() {
+      const root = select.value==='origin';
+      const text = !root ? ctx.db.cards[id]?.notes : origin.input?.value ??
+        (origin.kind==='bank' ? bankNoteGet(origin.id) : source.db.wrongs[origin.id]?.notes);
+      if (input.value!==(text || '')) input.value=text || '';
+      notePreviewRefresh(preview);
+    }
+    select.onchange=refresh;
+    input.oninput=()=>{
+      try {
+        if (DB!==source.db || deviceBackupWriting) throw Error('学习库已变化');
+        if (select.value==='current') traceSaveNote(ctx,id,input.value);
+        else if (origin.input) {
+          origin.input.value=input.value;
+          origin.input.dispatchEvent(new Event('input',{bubbles:true}));
+        } else if (origin.kind==='bank') bankNoteSet(origin.id,input.value);
+        else {
+          const w = DB.wrongs[origin.id];
+          w.notes=input.value;
+          w.noteUpd=Math.max(Date.now(),(Number(w.noteUpd)||0)+1);
+          saveDB();
+        }
+        warning.textContent='';
+      } catch { warning.textContent='未能保存，请先复制笔记。'; }
+    };
+    notes.append(el('summary','','我的笔记'),select,input,warning,preview);
+    page.append(notes);
+    stack.push({id,page,refresh,y:0});
+    paint();
+  }
+  dialog.addEventListener('cancel',e=>{e.preventDefault();back.click();});
+  for (const type of ['keydown','touchstart','touchmove','touchend','click']) {
+    dialog.addEventListener(type,e=>e.stopPropagation());
+  }
+  dialog.showModal();
+  visit(first);
+}
 
   function card(id) { return DB.cards[id]; }
   function shuffle(arr) {
@@ -4706,11 +5133,11 @@ function renderDeviceBackupStatus(container) {
   // ---------------- 目标倒计时（原「考研倒计时」，目标名可编辑文本，便于考研后复用） ----------------
   // 经 prefGet：支持「本课 | 全局」作用域（可重叠项用户自选）
   function goalTitle() {
-    const v = prefGet('goalTitle');
+    const v = runningPlan()?.name ?? prefGet('goalTitle');
     return (typeof v === 'string' && v.trim()) ? v.trim() : GOAL_DEFAULT;
   }
   function examDateObj() {
-    const s = prefGet('examDate') || '';
+    const s = runningPlan()?.date ?? prefGet('examDate');
     if (s) {
       const d = new Date(s + 'T00:00:00');
       if (!isNaN(d.getTime())) return d;
@@ -4722,11 +5149,11 @@ function renderDeviceBackupStatus(container) {
     if (!exam) return null;
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return Math.max(0, Math.round((exam - today) / 86400000));
+    return exam<today ? null : Math.round((exam - today) / 86400000);
   }
   // 倒计时弹窗：每次打开应用都弹（仅在设置了目标日期时）
   function maybeShowCountdownPopup() {
-    if (countdownDays() != null) showCountdownPopup();
+    if (!planBook()?.items.length && countdownDays() != null) showCountdownPopup();
   }
   function showCountdownPopup() {
     const d = countdownDays();
@@ -4760,22 +5187,10 @@ function renderDeviceBackupStatus(container) {
   // ---------------- 统计与掌握度 ----------------
   function mastery(id) {
     const c = card(id);
-    let score;
-    if (c.state === 'new') {
-      score = 0;
-    } else {
-      // 掌握度 = 稳定度 S 到目标 S_N 的比例（⚠️自设计：对数压缩，S 量纲而非半衰期 h 量纲，避免 h=90·S 放大导致虚高）
-      //   学习/重学阶段用短时稳定度（FSRS 已在维护：Again 降、Good/Easy 不降，随评分真实变化）；复习阶段用长期稳定度。
-      //   s = ln(1+S)/ln(1+S_N)，S≥S_N（毕业）即 100%；对数使「记忆强度增长先快后慢」、避免早期全 0。
-      const S = (typeof c.stab === 'number' && c.stab > 0) ? c.stab : 0;
-      const sN = targetS();
-      const s = Math.max(0, Math.min(1, Math.log(1 + S) / Math.log(1 + sN)));
-      score = Math.round(100 * s);
-    }
-    score = Math.max(0, Math.min(100, score));
+    const score=currentR(id) ?? 0;
     let label;
-    if (isGraduated(c)) label = '毕业';
-    else if (score < 10) label = '未学';
+    if (c.state==='new') label='未学';
+    else if (isGraduated(c)) label = '毕业';
     else if (score < 25) label = '初学';
     else if (score < 45) label = '生疏';
     else if (score < 65) label = '巩固中';
@@ -4785,12 +5200,9 @@ function renderDeviceBackupStatus(container) {
     return { pct: score, label: label };
   }
 
-  // 当前可提取性 R（预测回忆概率，%）：与「掌握度」解耦，用于趋势图（实际 vs 预测同量纲）与卡面双维度
   function currentR(id) {
-    const c = card(id);
-    if (c.state !== 'review' || !(c.stab > 0)) return null;
-    const days = Math.max(0, (Date.now() - (c.lastR || Date.now())) / DAY);
-    return Math.round(fsrsRetention(days, c.stab) * 100);
+    const r=recallAt(card(id),Date.now());
+    return r==null ? null : Math.round(100*r);
   }
 
   function metaOf(id) { return (META && META[id]) || [3, '综合计算与应用']; }
@@ -4830,17 +5242,23 @@ function renderDeviceBackupStatus(container) {
     return '下次复习：' + fmtDayMs(c.due) + '（间隔 ' + c.ivl + ' 天）';
   }
   // 掌握度趋势：面积+折线+网格+当前值（V2 设计 token，知识卡/错题共用）
-  function svgMasteryTrend(id) { return svgTrendCore(card(id).hist || []); }
-  function svgTrendCore(hist) {
+  function svgMasteryTrend(id) {
+    const hist=card(id).hist||[], box=el('div');
+    const old=hist.filter(p=>p.model!=='R');
+    if (old.length) box.appendChild(svgTrendCore(old,'旧掌握度 · 稳定度换算'));
+    box.appendChild(svgTrendCore(hist.filter(p=>p.model==='R'),'评分前可提取性'));
+    return box;
+  }
+  function svgTrendCore(hist,title='掌握度趋势') {
     const wrap = el('div', 'chart-wrap chart-card');
     const head = el('div', 'chart-head');
-    head.appendChild(el('span', 'chart-title', '掌握度趋势'));
+    head.appendChild(el('span', 'chart-title', title));
     if (hist.length >= 2) {
       const last = hist[hist.length - 1];
       head.appendChild(el('span', 'chart-pill', last.m + '%'));
     }
     wrap.appendChild(head);
-    head.appendChild(contextHelp('help-memory', '曲线记录每次评分后的掌握度；虚线表示目标 100%。'));
+    head.appendChild(contextHelp('help-memory', '知识卡新曲线记录复习前的预计回忆率，旧曲线保留原值。'));
     if (hist.length < 2) {
       wrap.appendChild(el('p', 'muted chart-empty', hist.length ? '已有 1 条记录，再评分一次后显示趋势。' : '暂无评分记录。'));
       return wrap;
@@ -4883,7 +5301,7 @@ function renderDeviceBackupStatus(container) {
         class: isLast ? 'chart-dot chart-dot-last' : 'chart-dot'
       });
       const tt = svgEl('title', {});
-      tt.textContent = fmtDayMs(p.t) + ' · 掌握度 ' + p.m + '%';
+      tt.textContent = fmtDayMs(p.t) + ' · ' + title + ' ' + p.m + '%';
       cEl.appendChild(tt);
       svg.appendChild(cEl);
     });
@@ -4904,17 +5322,15 @@ function renderDeviceBackupStatus(container) {
     box.appendChild(head);
     box.appendChild(el('div', 'memory-sched', nextReviewText(c)));
     const metrics = el('div', 'memory-metrics');
-    const m = mastery(id);
     const metric = function (label, value, progress) {
       const cell = el('div', 'memory-metric'); cell.appendChild(el('span', null, label)); cell.appendChild(el('strong', null, value));
       if (progress != null) { const bar = el('span', 'memory-meter'); bar.setAttribute('role','progressbar'); bar.setAttribute('aria-label',label); bar.setAttribute('aria-valuemin','0'); bar.setAttribute('aria-valuemax','100'); bar.setAttribute('aria-valuenow',String(progress)); const fill=el('i'); fill.style.width=progress+'%'; bar.appendChild(fill); cell.appendChild(bar); }
       metrics.appendChild(cell);
     };
-    metric('掌握度', m.pct + '%', m.pct);
-    if (c.state === 'review') {
-      const r = currentR(id);
-      metric('可提取性', r == null ? '—' : r + '%', r);
-      metric('稳定性', typeof c.stab === 'number' ? c.stab.toFixed(1) + ' 天' : '—', null);
+    const r=currentR(id);
+    metric('掌握度',recallText(r),r);
+    if (c.state !== 'new') {
+      metric('稳定度', typeof c.stab === 'number' ? c.stab.toFixed(1) + ' 天' : '—', null);
       metric('难度', typeof c.diff === 'number' ? c.diff.toFixed(1) + ' / 10' : '—', null);
     }
     box.appendChild(metrics);
@@ -4956,8 +5372,8 @@ function renderDeviceBackupStatus(container) {
   // 科目平均掌握度：按重要度加权。★1 权重 1、★2 1.5、★3 2、★4 2.5、★5 3，
   // 让高重要度卡（考频高、网络中心、关联多）对「这科到底学得怎样」更有发言权；
   // 没有重要度表时所有卡同权，退回旧口径。
-  function masteryWeight(id) {
-    const e = (typeof importanceOf === 'function') ? importanceOf(id, currentSubjectId) : null;
+  function masteryWeight(id,sid=currentSubjectId) {
+    const e = (typeof importanceOf === 'function') ? importanceOf(id, sid) : null;
     const k = (e && e.k >= 1 && e.k <= 5) ? e.k : 3;
     return 0.5 + 0.5 * k;
   }
@@ -4968,13 +5384,13 @@ function renderDeviceBackupStatus(container) {
     DATA.forEach(function (f) {
       const c = card(f.id);
       const w = masteryWeight(f.id);
-      pctSum += mastery(f.id).pct * w;
-      wSum += w;
+      const r=recallAt(c,now);
+      if (r!=null) { pctSum+=100*r*w; wSum+=w; }
       if (c.state === 'new') fresh++;
       else if ((c.state === 'learning' || c.state === 'relearning')) { learn++; }
       else { if (c.due <= now || repairs.has(f.id)) due++; else { review++; if (isGraduated(c)) mature++; } }
     });
-    return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: Math.round(pctSum / Math.max(1, wSum)) };
+    return { due: due, learn: learn, review: review, fresh: fresh, mature: mature, total: DATA.length, avg: wSum ? Math.round(pctSum/wSum) : null };
   }
 
   // 记忆算法相关指标（供统计页可视化）
@@ -4997,20 +5413,11 @@ function renderDeviceBackupStatus(container) {
   }
   // 记忆强度相关指标（供统计页可视化）
   function cardHalflife(c) { return (c.state === 'review' && typeof c.stab === 'number') ? fsrsHalflife(c.stab) : 0; }
-  // 毕业目标稳定度 S（天）：卡片稳定度达到该值即视为「毕业/稳固」——语义为「停止复习后仍能 ≥90% 记得」的天数。
-  // 开「与目标倒计时挂钩」：目标 S = 剩余天数（下限 TARGET_MIN_DAYS），等价要求目标日可提取性 ≥ TARGET_CONFIDENCE（90%）。
-  //   因 R(S,S)=0.9，S 目标数值即「距目标天数」，直观合理（不再用半衰期 h=90·S，避免 120 天目标被显示成 1 万多天）。
-  // 关「挂钩」：回退到用户手动填的固定目标稳定度（默认 90 天）。
+  // 旧版稳固徽标只读固定参考值，与掌握度、计划及排期无关。
   function targetS() {
-    const manual = prefGet('targetS');
-    const m = (typeof manual === 'number' && isFinite(manual)) ? manual : TARGET_S_DEFAULT;
-    if (!targetLinked()) return m;
-    const days = countdownDays();
-    if (days == null) return m;
-    return Math.max(TARGET_MIN_DAYS, days);
+    const value=prefGet('targetS');
+    return Number.isFinite(value) && value>0 ? value : TARGET_S_DEFAULT;
   }
-  // 是否与目标倒计时挂钩（用于记忆框/设置页文案）
-  function targetLinked() { return prefGet('targetLinkExam') !== false && countdownDays() != null; }
   // 期望保留率（FSRS 安排间隔的目标保留率）：设置可调 0.80–0.98，默认 0.90（官方默认工作点）。
   // 只影响间隔计算（下次复习排多远），不影响毕业判据与掌握度。
   function desiredRetention() {
@@ -5066,7 +5473,7 @@ function renderDeviceBackupStatus(container) {
     studyTickLast = now;
   }
 
-  // 卡面「存储强度」文本：以稳定度 S（天）为准（毕业/掌握度均按 S 判），半衰期 h 仅作「遗忘到 50% 耗时」参考展示
+  // 卡面「存储强度」文本：以稳定度 S（天）为准（稳固标识按 S 判），半衰期 h 仅作「遗忘到 50% 耗时」参考展示
   function memoryStrengthText(c) {
     if (c.state !== 'review') return '';
     const h = cardHalflife(c);
@@ -5495,7 +5902,7 @@ function renderDeviceBackupStatus(container) {
       incompleteNew: '未学完新卡 ' + incompleteNewCount() + ' 张',
       total: '总计 ' + s.total,
       active: '重点队列 ' + activeIdsForUI.length + ' 张 · 剩余 ' + activeStudyCount(),
-      avg: '平均掌握 ' + s.avg + '%',
+      avg: '平均掌握 ' + recallText(s.avg),
       graduated: '已稳固 ' + graduatedCount() + ' 张',
       freshNew: '未学新卡 ' + s.fresh + ' 张',
       goal: '距目标 ' + (countdownDays() == null ? '未设置' : countdownDays() + ' 天'),
@@ -5693,7 +6100,7 @@ function renderDeviceBackupStatus(container) {
   }
 
   // ---------------- 学习视图 · 交错练习 ----------------
-  // 辨析聚类：把「真有关系」的卡（REL 中 tag=同类/对比/类比）聚成簇、簇内相邻出现，
+  // 辨析聚类：把「真有关系」的卡（REL 中 tag=辨析）聚成簇、簇内相邻出现，
   // 无关联的卡不硬凑、按章节轮转。纯函数在 src/interleave.mjs。
   function catOfId(id) {
     const f = DATA.find(function (x) { return x.id === id; });
@@ -5976,7 +6383,7 @@ function renderDeviceBackupStatus(container) {
   // ===== END TESTABLE prereq helpers =====
 
   function explicitStudyFocus() {
-    if (!courseStarts[currentSubjectId]) return [];
+    if (!courseStarts[currentSubjectId] && !courseRoute(currentSubjectId)) return [];
     return queueSubject(activeQueueRead(),currentSubjectId).items
       .filter(item => !['importance','foundation'].includes(item.source)).map(item=>item.id);
   }
@@ -6014,14 +6421,15 @@ function renderDeviceBackupStatus(container) {
     const prereqLearned = function (id) { const c = card(id); return !!(c && c.state !== 'new'); };
     // 已研读、已引入的新卡优先续学。统一分层后截断，只有实际入队的卡才记为引入。
     const admitted = new Set(st.ids);
-    const candidates = importanceFirst(all.filter(id => card(id)?.state === 'new'));
+    const freshIds = all.filter(id => card(id)?.state === 'new');
+    const candidates = courseRoute(currentSubjectId) ? freshIds : importanceFirst(freshIds);
     candidates.sort((a,b) => Number(admitted.has(b)) - Number(admitted.has(a)));
     const read = readIntroductions();
     const newPool = resumeBatch(candidates, read, candidates.length);
     const limit = room + (skipPending ? (pendingBoost || 0) : 0);
     const ranked = prereqOrder(newPool, prereqRel, prereqLearned);
     const newOrdered = courseOrder(ranked, prereqRel, currentSubjectId,
-      newPool.filter(id => read[id]), explicitStudyFocus()).slice(0, limit);
+      newPool.filter(id => read[id]), explicitStudyFocus(), st.ids, read).slice(0, limit);
     const pending = newOrdered.filter(id => !admitted.has(id));
     if (pending.length) {
       st.ids = st.ids.concat(pending);
@@ -6041,7 +6449,9 @@ function renderDeviceBackupStatus(container) {
     const learningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'learning' && card(id).due <= now; }));
     const relearningDue = interleaveByIds(all.filter(function (id) { return card(id).state === 'relearning' && card(id).due <= now; }));
     // 辨析交错可能改变顺序，最后恢复前置关系。
-    const newToStudy = prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
+    // 保留课程的章节顺序和主干穿插，避免再次按全科拓扑层拆散。
+    const newToStudy = courseRoute(currentSubjectId) ? newOrdered
+      : prereqOrder(interleaveByIds(newOrdered), prereqRel, prereqLearned);
     // 两个会话：新学 = 学习步进 + 未学新卡；复习 = 到期复习 + 重学步进
     const segNew = learningDue.concat(newToStudy);
     const segReview = dueOrdered.concat(relearningDue);
@@ -6325,7 +6735,7 @@ function renderDeviceBackupStatus(container) {
       // 同日恢复已展示的问题。评分、完成研读或手动重排后重新按正常优先级选题。
       const index = resume ? tail.indexOf(resume) : -1;
       if (index > 0) tail.unshift(tail.splice(index,1)[0]);
-      if (tail[0] !== deck[pos]) {
+      if (tail.some((id,i)=>id!==deck[frontier+i])) {
         deck = deck.slice(0,frontier).concat(tail);
         saveSession();
       }
@@ -6401,10 +6811,10 @@ function renderDeviceBackupStatus(container) {
     back.placeholder = '答案正文（必填，可含公式 $..$）…';
     cardBox.appendChild(wrongField('答案（背面）', back));
 
-    // 关联知识点（自建卡 REL，带标签，用于交错聚类）
+    // 自建卡可以对同一目标分别标注前置和应用。
     const relList = [];
     const relBox = el('div', 'wrong-field');
-    relBox.appendChild(el('span', 'mini-label', '关联知识点（可选，用于交错聚类）'));
+    relBox.appendChild(el('span', 'mini-label', '关联知识点（可选）'));
     const relTag = el('select', 'wrong-input');
     // 可关联 tag 由 src/relations.mjs 的中央元数据表提供（relTagOptions 已排除
     // deprecated 的弱边「相关」），不再各自硬编码名单。node 独立加载本函数时
@@ -6415,7 +6825,7 @@ function renderDeviceBackupStatus(container) {
     tagOptions.forEach(function (t) {
       const opt = document.createElement('option');
       opt.value = t;
-      opt.textContent = t;
+      opt.textContent = t + ' · ' + tagMeta(t).desc;
       relTag.appendChild(opt);
     });
     const relSearch = el('input', 'search');
@@ -6432,7 +6842,7 @@ function renderDeviceBackupStatus(container) {
       }).slice(0, 10).forEach(function (f) {
         const chip = el('button', 'chip', f.title);
         chip.addEventListener('click', function () {
-          if (!relList.some(function (r) { return r.to === f.id; })) {
+          if (!relList.some(function (r) { return r.to === f.id && r.tag === relTag.value; })) {
             relList.push({ to: f.id, tag: relTag.value });
             relListBox.appendChild(renderRelChip(f.id, relTag.value, relList));
           }
@@ -6470,7 +6880,7 @@ function renderDeviceBackupStatus(container) {
     const f = DATA.find(function (x) { return x.id === id; });
     const chip = el('button', 'chip', '[' + tag + '] ' + (f ? f.title : id));
     chip.addEventListener('click', function () {
-      const idx = relList.findIndex(function (r) { return r.to === id; });
+      const idx = relList.findIndex(function (r) { return r.to === id && r.tag === tag; });
       if (idx >= 0) relList.splice(idx, 1);
       chip.remove();
     });
@@ -6575,65 +6985,46 @@ function renderDeviceBackupStatus(container) {
     return texEl('div', 'answer-body' + (hiddenClass || ''), String(c.reveal || c.back || ''));
   }
 
-  // 相关题目（题库按标签索引）+ 相关知识点：答案区附加内容。
+  // 题库异步就绪时只替换题目区，保留翻面、研读、笔记和查阅位置。
   // 例题正文不再渲染：题面与解析只留在题库，卡片只给可跳转的索引。
   function buildExtras(id, hiddenClass) {
-    const rels = relOf(id);
     const sid = (typeof currentSubjectId !== 'undefined') ? currentSubjectId : '';
     const hasBank = !!(sid && typeof BANK_SUBJECT_META !== 'undefined' && BANK_SUBJECT_META[sid]);
-    let bankLoaded = false;
-    let related = null;
-    if (hasBank) {
-      bankLoaded = !!bankData(sid);
-      if (!bankLoaded) {
-        if (typeof bankEnsureSubject === 'function') {
-          bankEnsureSubject(sid, function () { renderApp(); });
-        }
-      } else {
-        related = bankQuestionsForCard(id, sid) || [];
-      }
-    }
-    if (!hasBank && rels.length === 0) return null;
+    if (!hasBank) return null;
     const box = el('div', 'extras' + hiddenClass);
-    if (hasBank) {
-      const qb = el('div', 'bank-links');
-      qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
-      if (!bankLoaded) {
-        qb.appendChild(el('div', 'muted', '题库加载中…'));
-      } else if (!related.length) {
-        qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
-      } else {
-        const list = el('div', 'bank-link-list');
-        related.slice(0, 6).forEach(function (q) {
-          const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
-          const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
-          const chip = el('button', 'chip bank-link-chip', label);
-          chip.setAttribute('data-action', 'bankJump');
-          chip.setAttribute('data-arg', q.id);
-          list.appendChild(chip);
-        });
-        qb.appendChild(list);
-        if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
-        const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
-        all.setAttribute('data-action', 'bankTagJump');
-        all.setAttribute('data-arg', id);
-        qb.appendChild(all);
-      }
-      box.appendChild(qb);
-    }
-    if (rels.length) {
-      const rb = el('div', 'rel-box');
-      rb.appendChild(el('div', 'mini-label', '相关知识点'));
-      rels.forEach(function (r) {
-        const tf = DATA.find(function (x) { return x.id === r.to; });
-        if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', (r.tag ? '[' + r.tag + '] ' : '') + tf.title);
-        chip.setAttribute('data-action', 'jump');
-        chip.setAttribute('data-arg', tf.id);
-        rb.appendChild(chip);
+    const bankLoaded = !!bankData(sid);
+    const related = bankLoaded ? bankQuestionsForCard(id,sid) || [] : [];
+    if (!bankLoaded) {
+      bankEnsureSubject(sid, function () {
+        if (sid===currentSubjectId && box.isConnected && bankData(sid)) {
+          box.replaceWith(buildExtras(id,box.classList.contains('hidden') ? ' hidden' : ''));
+        }
       });
-      box.appendChild(rb);
     }
+    const qb = el('div', 'bank-links');
+    qb.appendChild(el('div', 'mini-label', '相关题目（题库）'));
+    if (!bankLoaded) {
+      qb.appendChild(el('div', 'muted', '题库加载中…'));
+    } else if (!related.length) {
+      qb.appendChild(el('div', 'muted', '题库中暂无该知识点的题目'));
+    } else {
+      const list = el('div', 'bank-link-list');
+      related.slice(0, 6).forEach(function (q) {
+        const no = (typeof bankNoText === 'function') ? bankNoText(q) : (q.no || '');
+        const label = [q.year, no, q.typeName].filter(function (v) { return v != null && v !== ''; }).join(' · ');
+        const chip = el('button', 'chip bank-link-chip', label);
+        chip.setAttribute('data-action', 'bankJump');
+        chip.setAttribute('data-arg', q.id);
+        list.appendChild(chip);
+      });
+      qb.appendChild(list);
+      if (related.length > 6) qb.appendChild(el('div', 'muted', '另有 ' + (related.length - 6) + ' 题'));
+      const all = el('button', 'btn small bank-link-all', '在题库中查看全部 ' + related.length + ' 题');
+      all.setAttribute('data-action', 'bankTagJump');
+      all.setAttribute('data-arg', id);
+      qb.appendChild(all);
+    }
+    box.appendChild(qb);
     return box;
   }
 
@@ -6806,7 +7197,7 @@ function renderDeviceBackupStatus(container) {
     const st = card(id);
     const meta = el('div', 'learn-meta');
     if (badgeOn('mastery')) {
-      meta.appendChild(el('span', 'mastery-badge', m.label + ' ' + m.pct + '%'));
+      meta.appendChild(el('span', 'mastery-badge', '掌握度 ' + recallText(currentR(id))));
       const bar = el('div', 'mastery-bar');
       const fill = el('div', 'mastery-fill');
       fill.style.width = m.pct + '%';
@@ -6871,11 +7262,17 @@ function renderDeviceBackupStatus(container) {
       notesTimer = setTimeout(saveDB, 400);
     });
     notesBox.appendChild(notes);
+    notesBox.appendChild(notePreviewElement(notes));
+    const links = traceLinks(traceHere(),id,(target,trigger)=>openTrace(target,{kind:'card',id,input:notes,trigger}));
+    if (links) {
+      if (!reviewed) links.classList.add('hidden');
+      cardEl.append(links);
+    }
     const extras = buildExtras(id, reviewed ? '' : ' hidden');
     const memory = memoryBox(id, reviewed ? '' : ' hidden');
     {
       const support = el('details', 'learn-support' + (reviewed ? '' : ' hidden'));
-      support.appendChild(el('summary', null, '笔记与关联资料'));
+      support.appendChild(el('summary', null, '笔记、真题与记忆记录'));
       support.appendChild(notesBox);
       if (extras) support.appendChild(extras);
       support.appendChild(memory);
@@ -6952,6 +7349,7 @@ function renderDeviceBackupStatus(container) {
       const cb = app.querySelector('.cat-badge');
       if (cb) cb.classList.remove('hidden');
     }
+    app.querySelector('.trace-links')?.classList.remove('hidden');
     const ex = app.querySelector('.extras');
     if (ex) ex.classList.remove('hidden');
     // 提示已按要求从卡片正面删除，未复习卡片不再有 .hint 元素；
@@ -6981,7 +7379,7 @@ function renderDeviceBackupStatus(container) {
     recordViewResult(id, sessionTask ? sessionTask.view : 'recall', r, Date.now());
     const wasNew = card(id).state === 'new'; // 评分前状态：新卡首学 vs 复习
     const stateBefore = card(id).state;      // 评分前状态（评分日志用）
-    const beforeM = mastery(id).pct; // 评分前掌握度（存储强度到目标比例）
+    const beforeM = currentR(id);
     // 撤销快照：卡片状态 + 今日统计计数，供评分后单步回退
     lastRatingUndo = {
       id: id,
@@ -6997,19 +7395,18 @@ function renderDeviceBackupStatus(container) {
     lastRatingUndo.revlog = pushRevlog(id, r, stateBefore, card(id).ivl, 'k');
     if (wasNew) saveFirstOutcome(lastRatingUndo.revlog);
     if (wasNew) card(id).firstLearn = todayStr(); // 标记「新进入复习规划」的日期——今日新学标签依据（复习中重学不会刷新此标记）
-    const afterM = mastery(id).pct;
-    lastMasteryDelta = afterM - beforeM;
+    lastMasteryDelta = null;
     markReviewed(id);
     // 重点队列的卡学完一次仍然留在队列里：它只是从「新」变成「学习中 / 复习中」，
     // 重要性没有因此改变，到期时仍应排在最前。原先「学完即出队」会让 5★ 卡学一遍就失去优先级，
     // 要移出重点只能由用户点「移出重点」（deactivateCard）。
     bumpCount(wasNew ? 'n' : 'r');
     if (r === 0) bumpCount('a'); // 遗忘率分子：评「再来一次」的次数
-    // 记录掌握度历史快照（每次评分后的掌握度，供「掌握度趋势图」）
+    // 记录掌握度历史快照（复习前的可提取性，供「掌握度趋势图」）
     {
       const c = card(id);
       if (!Array.isArray(c.hist)) c.hist = [];
-      c.hist.push({ t: Date.now(), m: afterM, ivl: c.ivl || 0 });
+      if (beforeM!=null) c.hist.push({ t: Date.now(), model:'R', m: beforeM, ivl: c.ivl || 0 });
       if (c.hist.length > 60) c.hist = c.hist.slice(-60);
       c.lastR = Date.now();
       c.stateUpdatedAt = Math.max(c.lastR, (Number(c.stateUpdatedAt) || 0) + 1);
@@ -7302,7 +7699,7 @@ function renderDeviceBackupStatus(container) {
 
   function isWrongGraduated(c) { return c.state === 'review' && (typeof c.stab === 'number' ? c.stab : 0) >= targetS(); }
 
-  // 错题掌握度：稳定度到目标的比例（与知识卡一致，目标随选定日期变化）
+  // 错题掌握度：稳定度到目标的比例（独立展示，沿用固定参考值）
   function wrongMastery(wid) {
     const c = wrongCard(wid);
     let score = 0;
@@ -7412,17 +7809,11 @@ function renderDeviceBackupStatus(container) {
     };
     const linked = wrongKnowledgeIds(w);
     linked.forEach(push);
-    const lc = linkCandidatesOf(currentSubjectId);
+    // 候选表保存的是历史建议，不能用它恢复已撤下的关系。
+    const re = relSuggestRegex();
     linked.forEach(function (id) {
-      const arr = lc && lc.suggestions && lc.suggestions[id];
-      if (arr) arr.forEach(function (x) { push(x[0]); });
       (REL[id] || []).forEach(function (r) {
-        if (!r || !r.to) return;
-        // 建议清单口径由 src/relations.mjs 的 relSuggestRegex()（suggest 字段）生成，
-        // 不再各自硬编码 tag 名单。浏览器里中央表与本模块同处 app.js 的同一 IIFE；
-        // 本函数不在 TESTABLE 导出、node 单测不触达，中央表未拼接时退回「不补建议」。
-        const re = (typeof relSuggestRegex === 'function') ? relSuggestRegex() : null;
-        if (re && re.test(String(r.tag || ''))) push(r.to);
+        if (r && r.to && re.test(r.tag)) push(r.to);
       });
     });
     if (ids.length < 8) {
@@ -7549,6 +7940,7 @@ function renderDeviceBackupStatus(container) {
       saveDB();
     });
     box.appendChild(ta);
+    box.appendChild(notePreviewElement(ta));
     return box;
   }
 
@@ -7617,7 +8009,8 @@ function renderDeviceBackupStatus(container) {
         const f = DATA.find(function (x) { return x.id === id; });
         if (!f) return;
         const chip = texEl('button', 'chip rel-chip', f.title);
-        chip.setAttribute('data-action', 'jump');
+        chip.setAttribute('data-action', 'trace');
+        chip.setAttribute('data-trace-owner', wid);
         chip.setAttribute('data-arg', id);
         rb.appendChild(chip);
       });
@@ -7959,7 +8352,8 @@ function renderDeviceBackupStatus(container) {
             const f = DATA.find(function (x) { return x.id === id; });
             if (!f) return;
             const chip = texEl('button', 'chip rel-chip', f.title);
-            chip.setAttribute('data-action', 'jump');
+            chip.setAttribute('data-action', 'trace');
+            chip.setAttribute('data-trace-owner', wid);
             chip.setAttribute('data-arg', id);
             rb.appendChild(chip);
           });
@@ -8632,7 +9026,7 @@ function renderDeviceBackupStatus(container) {
         clearTimeout(notesTimer);
         notesTimer = setTimeout(saveDB, 400);
       });
-      notesBox.appendChild(notes);
+      notesBox.append(notes, notePreviewElement(notes));
       body.appendChild(notesBox);
       const extras = buildExtras(f.id, '');
       if (extras) body.appendChild(extras);
@@ -11247,8 +11641,10 @@ function bankItemNode(q) {
   for (var i = 0; i < Math.min(4, list.length); i++) {
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, list[i]) || list[i]);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 打开学习卡');
-    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('title', bankTagCat(q.subject, list[i]) + ' · 查阅知识点');
+    tag.setAttribute('data-action', 'trace');
+    tag.setAttribute('data-trace-source', 'bank');
+    tag.setAttribute('data-trace-owner', q.id);
     tag.setAttribute('data-arg', list[i]);
     tags.appendChild(tag);
   }
@@ -11367,8 +11763,10 @@ function bankDetailNode(q) {
     var tagParts = bankTagParts(q.subject, tags[j]);
     var tag = texEl('button', 'bank-tag bank-tag-link', bankTagTitle(q.subject, tags[j]) || tagParts.id);
     tag.setAttribute('type', 'button');
-    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 打开学习卡');
-    tag.setAttribute('data-action', 'jump');
+    tag.setAttribute('title', bankTagCat(q.subject, tags[j]) + ' · 查阅知识点');
+    tag.setAttribute('data-action', 'trace');
+    tag.setAttribute('data-trace-source', 'bank');
+    tag.setAttribute('data-trace-owner', q.id);
     tag.setAttribute('data-arg', tags[j]);
     tagBox.appendChild(tag);
   }
@@ -11384,6 +11782,8 @@ function bankDetailNode(q) {
   note.value = bankNoteGet(q.id);
   note.addEventListener('input', function () { bankNoteSet(q.id, note.value); });
   noteBox.appendChild(note);
+  // 共享预览函数在 render.mjs（拼接进同一 IIFE）；题库单测隔离加载本模块时缺该依赖，跳过预览不影响笔记。
+  if (typeof notePreviewElement === 'function') noteBox.appendChild(notePreviewElement(note));
   body.appendChild(noteBox);
 
   var actions = el('div', 'bank-detail-actions');
@@ -11748,29 +12148,17 @@ function bankDetailNode(q) {
         commit: function (v) { toast(v ? '裸回忆已开启' : '裸回忆已关闭'); }
       },
       {
-        key: 'goalTitle', label: '目标名称', type: 'text', maxLength: 10, width: '120px',
+        key: 'goalTitle', label: '独立学习目标名称', type: 'text', maxLength: 10, width: '120px',
         title: '倒计时指向的目标名称（如考研 / 四六级 / 教资）',
-        note: '倒计时与毕业目标文案中的目标名。若多科共用一场考试，可切到「全局」统一维护。',
+        note: '独立学习时使用此名称。计划内使用统一的计划名称和日期。',
         commit: function (v) { toast('目标名称已设为「' + v + '」'); }
       },
       {
-        key: 'examDate', label: '目标日期', type: 'date', width: '158px',
+        key: 'examDate', label: '独立学习目标日期', type: 'date', width: '158px',
         title: '留空则不显示倒计时与每日弹窗',
-        note: '设置目标日期后，每次打开应用会弹出倒计时提醒。留空则全部关闭。',
+        note: '未建立计划时，独立学习日期用于启动提醒。计划内日期留空即关闭计划倒计时。',
         commit: function (v) { toast(v ? '目标日期已设为 ' + v : '已清除目标日期（倒计时关闭）'); }
       },
-      {
-        key: 'targetLinkExam', label: '毕业目标挂钩', type: 'check',
-        checkText: '毕业目标随目标倒计时自动变化（需先设置目标日期）',
-        note: '开启后：毕业目标 = 距目标日天数（要求目标日 ≥90% 记得）；关闭则用下方固定稳定度。',
-        commit: function (v) { toast(v ? '毕业目标已与目标倒计时挂钩' : '毕业目标改用固定值'); }
-      },
-      {
-        key: 'targetS', label: '毕业目标稳定度', type: 'number', min: 7, max: 730, step: 1, width: '96px',
-        title: '关闭「挂钩」时使用的固定目标稳定度（天）',
-        note: '稳定度 S 达到该值即「毕业/稳固」——停止复习后仍能 ≥90% 记得的天数。',
-        commit: function (v) { toast('固定毕业目标稳定度 ' + v + ' 天'); }
-      }
     ];
 
     function renderOverlapRow(item) {
@@ -11783,7 +12171,7 @@ function bankDetailNode(q) {
         const cb = el('input', 'chk');
         cb.type = 'checkbox';
         cb.checked = !!val;
-        if (item.key === 'targetLinkExam') cb.disabled = (countdownDays() == null);
+
         if (cb.disabled) cb.checked = false;
         const lab = el('label', 'setting-check', '');
         lab.appendChild(cb);
@@ -11854,6 +12242,9 @@ function bankDetailNode(q) {
       wrap.appendChild(r);
     }
 
+    const manage=el('button','btn small','管理首页学习计划');
+    manage.onclick=()=>{ currentView='home'; renderApp(); document.querySelector('.plan-box')?.scrollIntoView(); };
+    wrap.appendChild(manage);
     const subjItems = overlapItems.filter(function (it) { return prefScope(it.key) === 'subject'; });
     subjItems.forEach(renderOverlapRow);
     if (!subjItems.length) {
@@ -12286,8 +12677,8 @@ function bankDetailNode(q) {
     autoCb.checked = !!scfg.enabled && !restoreSyncPaused;
     const autoLabel = el('label', 'setting-check', '');
     autoLabel.appendChild(autoCb);
-    autoLabel.appendChild(el('span', null, '自动同步（启动拉取 + 评分后防抖上传）'));
-    autoLabel.title = '开启后：打开应用自动比对云端，评分落盘约 30 秒后自动上传有变化的学科';
+    autoLabel.appendChild(el('span', null, '自动同步（启动拉取，评分或修改学习计划后自动同步）'));
+    autoLabel.title = '开启后：打开应用自动比对云端，评分或编辑计划约 30 秒后自动同步变更';
     autoCb.addEventListener('change', function () {
       const c = syncCfg();
       c.enabled = autoCb.checked;
@@ -12363,7 +12754,7 @@ function bankDetailNode(q) {
     upBtn.title = '本机整库快照覆盖云端（不做合并）';
     upBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
+      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照、行动数据及学习计划【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。学习计划包含删除标记，未建立过计划时跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
       forceUploadAll(showSyncProgress).then(function (summary) {
@@ -12383,7 +12774,7 @@ function bankDetailNode(q) {
     downBtn.title = '云端整库快照覆盖本机（不做合并）';
     downBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
+      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照、行动数据及学习计划【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。云端缺少计划文件时保留本地计划。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
       forceDownloadAll(showSyncProgress).then(function (summary) {
@@ -12468,10 +12859,11 @@ function bankDetailNode(q) {
     if (!DB.log.mastery) DB.log.mastery = {};
     if (DB.log.mastery[t] == null) {
       const s = stats();
+      if (s.avg==null) return;
       DB.log.mastery[t] = s.avg;
       if (!DB.log.metrics) DB.log.metrics = {};
       DB.log.metrics[t] = {
-        avg: s.avg,                 // 平均掌握度（存储强度）
+        avg: s.avg, model:'R',      // 已学知识卡当前可提取性
         avgR: avgCurrentR(),        // 平均当前可提取性 R
         due: s.due,                 // 待复习
         grad: graduatedCount(),     // 毕业卡数
@@ -12580,21 +12972,21 @@ function bankDetailNode(q) {
     }
 
     // 掌握度变化：今日 vs 窗口起点前最近一次快照（日报即「vs 昨天」，最多回看 30 天）
-    const cur = (masteryLog[todayStr()] != null) ? masteryLog[todayStr()] : stats().avg;
+    const cur = stats().avg;
     let base = null;
     const lookback = (reportPeriod === 'day') ? 1 : days - 1;
     for (let i = lookback; i <= days + 30; i++) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const k = fmtDate(d);
-      if (masteryLog[k] != null) { base = masteryLog[k]; break; }
+      if (DB.log.metrics?.[k]?.model==='R' && masteryLog[k] != null) { base = masteryLog[k]; break; }
     }
-    const deltaTxt = (base == null) ? '—' : ((cur - base >= 0 ? '+' : '') + (cur - base) + '%');
+    const deltaTxt = (base == null || cur==null) ? '—' : ((cur - base >= 0 ? '+' : '') + (cur - base) + '%');
 
     const ov = el('div', 'stat-overview');
     const kpi = function (label, val, unit) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label + (unit || ''))); ov.appendChild(c); };
     kpi('应用前台时长', fmtStudyMs(studyMs), '');
     kpi('新学', n, ' 张');
-    kpi('复习', r, ' 张');
+    kpi('复习评分', r, ' 次');
     kpi('错题重做', w, ' 道');
     kpi('遗忘率', (n + r > 0) ? Math.round(a / (n + r) * 100) + '%' : '—', '');
     kpi('学习天数', activeDays + '/' + days, '');
@@ -12623,15 +13015,14 @@ function bankDetailNode(q) {
 
   // 考试日预期：假设「每次到期都按良好复习」，模拟到考试日的 FSRS 稳定度增长，
   // 返回考试日的可提取性 R（0-1）。这是规划参考（每次复习会真实进一步提升）。
-  function simulateExamRetention(c, examDays) {
-    const examTs = dayStart(Date.now()) + examDays * DAY;
-    let stab = c.stab, diff = c.diff, due = c.due, lastR = c.lastR || c.due;
+  function simulateExamRetention(c, examDays, retention=desiredRetention(), examTs=dayStart(Date.now())+examDays*DAY, now=Date.now()) {
+    let stab = c.stab, diff = c.diff, due = Math.max(now,c.due), lastR = c.lastR || c.due;
     let guard = 0;
     while (due <= examTs && guard++ < 500) {
       const R = fsrsRetention(Math.max(0, (due - lastR) / DAY), stab);
       diff = fsrsDifficulty(diff, 3); // 良好
       stab = fsrsSuccessStability(diff, stab, R, 3);
-      const ivl = fsrsInterval(stab, desiredRetention());
+      const ivl = fsrsInterval(stab, retention);
       lastR = due;
       due = dayStart(due) + ivl * DAY;
     }
@@ -12651,7 +13042,6 @@ function bankDetailNode(q) {
       rSum += R;
     };
     DATA.forEach(function (f) { evaluate(card(f.id)); });
-    Object.keys(DB.wrongs || {}).forEach(function (wid) { evaluate(DB.wrongs[wid]); });
     if (!predictable) return null;
     return { examDays: examDays, pct: Math.round(ok / predictable * 100), avg: Math.round(rSum / predictable * 100) };
   }
@@ -12750,8 +13140,8 @@ function bankDetailNode(q) {
         g.weight++;
       } else {
         const w = masteryWeight(id);
-        g.weight += w;
-        g.sum += mastery(id).pct * w;
+        const prob=recallAt(card(id),now);
+        if (prob!=null) { g.weight+=w; g.sum+=100*prob*w; }
         const c = card(id);
         if (c.state === 'review' && c.due <= now) g.due++;
         const r = currentR(id);
@@ -12786,7 +13176,7 @@ function bankDetailNode(q) {
         fill.style.width = g.pct+'%'; bar.appendChild(fill);
         const meta = sub ? g.sum+' / '+g.n+' 张完成' :
           g.n+' 张 · 待复习 '+g.due+' · '+(g.known ? '低于目标 '+g.risk+'/'+g.known : '暂无估计');
-        b.append(el('strong','',name),el('b','',g.pct+'%'),bar,el('small','',meta),el('small','','网络 ↗'));
+        b.append(el('strong','',name),el('b','',g.weight ? g.pct+'%' : '—'),bar,el('small','',meta),el('small','','网络 ↗'));
         b.onclick = () => {
           openStudyMap(null,null,'',g.cat);
         };
@@ -12827,9 +13217,28 @@ function bankDetailNode(q) {
     {
       const read = readIntroductions();
       ov.appendChild(kpi('研读待回忆', DATA.filter(f=>card(f.id)?.state==='new' && read[f.id]).length+' 张'));
-      ov.appendChild(kpi('今日已复习', todayReviewed() + ' 张'));
+      ov.appendChild(kpi('今日已复习', planDay(DB.log,todayStr()).review + ' 张'));
       ov.appendChild(kpi('待复习', s.due + ' 张'));
-      ov.appendChild(kpi('平均掌握度', s.avg + '%'));
+      const plan=runningPlan(), date=plan?.date ?? prefGet('examDate');
+      const info=plan ? planRows(plan,homeSubjectRows(),currentSubjectId)[0]
+        : subjectIndicators(DATA.map(f=>f.id),DB.cards,currentSubjectId,Date.now(),date,desiredRetention());
+      ov.append(kpi('学习进度',recallText(info.progress)),kpi('平均掌握度',recallText(info.memory)),
+        kpi('稳定度中位数',info.median==null?'—':info.median.toFixed(1)+' 天'),
+        kpi('目标准备度',readinessText(info,date)));
+      if (date && date>=todayStr()) {
+        box.append(plan ? readinessPanel(plan,[info]) :
+          el('p','muted','单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。'));
+      }
+      const bands=[0,1,7,30,90,Infinity], names=['不足 1 天','1–7 天','7–30 天','30–90 天','90 天以上'];
+      if (info.stability.length) {
+        const dist=el('details','stat-card');
+        dist.append(el('summary','','稳定度分布 · '+info.stability.length+' 张'));
+        names.forEach((name,i)=>{
+          const count=info.stability.filter(v=>v>=bands[i] && v<bands[i+1]).length;
+          dist.append(el('p','',name+' · '+count+' 张 · '+recallText(100*count/info.stability.length)));
+        });
+        box.append(dist);
+      }
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, null), studyWeek(DB.log));
@@ -12890,7 +13299,10 @@ function bankDetailNode(q) {
     const mKeys = Object.keys(metrics).sort();
     const mSeries = function (f) { return mKeys.map(function (k) { return { label: k, value: metrics[k][f] }; }); };
     const tg = el('div', 'trend-grid');
-    tg.appendChild(sparkTrend('平均掌握度（存储强度·%）', mSeries('avg'), '#378ADD', '%', 100));
+    for (const modern of [true,false]) {
+      const series=mSeries('avg').filter(p=>(metrics[p.label].model==='R')===modern);
+      if (series.length) tg.appendChild(sparkTrend(modern?'掌握度（当前可提取性）':'旧掌握度（稳定度换算）',series,'#378ADD','%',100));
+    }
     tg.appendChild(sparkTrend('待复习数量', mSeries('due'), '#D4537E', ''));
     wrap.appendChild(tg);
 
@@ -13158,7 +13570,7 @@ function bankDetailNode(q) {
           legend.appendChild(p);
         });
         card.appendChild(legend);
-        card.appendChild(el('p', 'muted', '当前整体平均掌握度 ' + s.avg + '%（实时统计，按卡片重要度加权）。'));
+        card.appendChild(el('p', 'muted', '当前整体平均掌握度 ' + recallText(s.avg) + '（实时统计，按卡片重要度加权）。'));
       }
 
       if (e.features && e.features.length) {
@@ -13176,7 +13588,7 @@ function bankDetailNode(q) {
       }
 
       if (e.id === 'rsip' || e.id === 'ctdp') {
-        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/ACT.md 与 docs/ACT.md 为准。'));
+        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/features/ACT.md 为准。'));
       }
 
       detail.appendChild(card);
@@ -13255,10 +13667,7 @@ function bankDetailNode(q) {
   }
   function categoryAvg(cat) {
     const list = DATA.filter(function (f) { return f.cat === cat; });
-    if (!list.length) return 0;
-    let s = 0;
-    list.forEach(function (f) { s += mastery(f.id).pct; });
-    return Math.round(s / list.length);
+    return subjectIndicators(list.map(f=>f.id),DB.cards,currentSubjectId,Date.now()).memory;
   }
   function catOrder() {
     const subj = subjectList()[currentSubjectId];
@@ -13311,7 +13720,7 @@ function bankDetailNode(q) {
       const avg = categoryAvg(k);
       const fill = masteryColor(avg);
       const txt = avg >= 85 ? '#fff' : '#1c2333';
-      const p = mapPillHtml(catX, y, CATS[k], fill, txt, (k === mapCat), CATS[k] + ' · 平均掌握 ' + avg + '%', '15');
+      const p = mapPillHtml(catX, y, CATS[k], fill, txt, (k === mapCat), CATS[k] + ' · 平均掌握 ' + recallText(avg), '15');
       catMeta[k] = { x: catX, y: y, w: p.w, h: p.h };
       svg.appendChild(mapEdge(90, H / 2, root.w, root.h, catX, y, p.w, p.h, '#DCD9D0'));
       p.el.addEventListener('click', function () { mapCat = k; mapSel = null; renderApp(); });
@@ -13364,14 +13773,14 @@ function bankDetailNode(q) {
       mb.appendChild(texEl('span', null, mn));
       panel.appendChild(mb);
     }
-    const rels = relOf(f.id);
+    const rels = relationNeighbors(REL, f.id);
     if (rels.length) {
       const rw = el('div', 'rel-list');
       rw.appendChild(el('div', 'mini-label', '相关知识点（点击跳转）'));
       rels.forEach(function (r) {
         const tf = DATA.find(function (x) { return x.id === r.to; });
         if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', (r.tag ? '[' + r.tag + '] ' : '') + tf.title);
+        const chip = texEl('button', 'chip rel-chip', '[' + r.label + '] ' + tf.title);
         chip.setAttribute('data-action', 'jump');
         chip.setAttribute('data-arg', tf.id);
         rw.appendChild(chip);
@@ -13542,7 +13951,48 @@ function bankDetailNode(q) {
     math3: ['lim23','lim23-q2','lim18','lim19','ext03','lim16','lim20','lim20-q2','lim21','lim21-q2','lim01','lim02','lim05','ext01','dr04'],
     kr: ['ys02','ys04','ys05','ys06','ys07','ys11','krrole','ys15','ys16','ys17','ys12','ys13','ys14','ys18','ys19','ys20']
   };
-  function courseOrder(ranked, rel, sid, resume = [], focus = []) {
+  // 稀疏关系课程按原章节、篇目或技能步骤走。只缓存作者顺序，不缓存计划或进度。
+  const chapterRoutes=new WeakMap();
+  function courseRoute(sid) {
+    if (!sid || typeof window==='undefined') return null;
+    const route=window.ATHENA_ROUTES?.[sid];
+    if (route?.base?.length) {
+      const exam=route.exam?.length && typeof runningPlan==='function' && runningPlan()?.purpose==='考试备考';
+      return exam ? route.exam : route.base;
+    }
+    if (sid==='stats' && window.ATHENA_STATS_ROUTE?.length) return window.ATHENA_STATS_ROUTE;
+    const subject=window.SUBJECTS?.[sid];
+    if (!subject?.DATA?.length) return null;
+    if (!chapterRoutes.has(subject)) {
+      const index=new Map((subject.ORDER||[]).map((cat,i)=>[cat,i]));
+      const rank=c=>index.get(c.cat)??index.size;
+      chapterRoutes.set(subject,subject.DATA.filter(c=>!c.archived).sort((a,b)=>rank(a)-rank(b)).map(c=>c.id));
+    }
+    return chapterRoutes.get(subject);
+  }
+  function courseOrder(ranked, rel, sid, resume = [], focus = [], admitted = [], exposed = {}) {
+    const route = courseRoute(sid);
+    if (route) {
+      // 只排列本批剩余卡。优先续学、显式重点及其前置，跳过已学/隐藏卡。
+      // 课程顺序已在构建时验证，用户自建卡及新增前置按当前关系补入。
+      const remaining = new Set(ranked), result = [];
+      function take(id) {
+        if (!remaining.delete(id)) return;
+        for (const p of prereqOf(id,rel)) take(p);
+        result.push(id);
+      }
+      // 升级后新增的前置不应占掉旧卡首次回想的最后一个名额。
+      for (const id of resume) {
+        if (!exposed[id]) take(id);
+        else if (remaining.delete(id)) result.push(id);
+      }
+      for (const id of focus) take(id);
+      for (const id of admitted) take(id);
+      for (const id of courseStarts[sid]||[]) take(id);
+      for (const id of route) take(id);
+      for (const id of ranked) take(id);
+      return result;
+    }
     if (!courseStarts[sid]) return ranked;
     const remaining = new Set(ranked), result = [];
     for (const target of [...resume,...focus,...courseStarts[sid]]) {
@@ -13609,6 +14059,8 @@ function bankDetailNode(q) {
     const sid=currentSubjectId;
     revealCurrent();
     wrap.classList.add('reading-now');
+    const pre = wrap.querySelector('.trace-tab[data-group="前置"]');
+    if (pre && pre.getAttribute('aria-expanded') !== 'true' && (REL[id] || []).filter(e=>isPrereqTag(e.tag)).length <= 2) pre.click();
     const guide=BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
     const original=BASE_SUBJ?.DATA?.find(f=>f.id===id);
     const current=DATA.find(f=>f.id===id);
@@ -13683,7 +14135,7 @@ function bankDetailNode(q) {
       const c=budget.courses[id]||{};
       const days=(Date.parse(c.date)-Date.parse(day))/86400000;
       const urgency=days>=0 && days<=30 ? 1+(30-days)/30 : 1;
-      return ([1,2,3].includes(c.weight)?c.weight:1)*urgency;
+      return (Number.isSafeInteger(c.weight) && c.weight>0?c.weight:1)*urgency;
     });
     const total=weights.reduce((sum,w)=>sum+w,0);
     const exact=weights.map(w=>budget.minutes*w/total);
@@ -13692,52 +14144,6 @@ function bankDetailNode(q) {
     const extra=budget.minutes-parts.reduce((sum,p)=>sum+p,0);
     for(const i of order.slice(0,extra)) parts[i]++;
     return Object.fromEntries(ids.map((id,i)=>[id,parts[i]]));
-  }
-  function planBudgetEditor(selected,rows) {
-    const budget=courseBudget();
-    const box=el('div','course-budget');
-    const label=el('label','','每日分钟');
-    const minutes=el('input');
-    minutes.type='number';minutes.min='1';minutes.max='1440';minutes.value=budget.minutes;
-    label.append(minutes);
-    const grid=el('div','budget-lines');
-    function refresh(){
-      const targets=dailyTargets([...selected],budget,todayStr());
-      for(const output of grid.querySelectorAll('output')) {
-        const id=output.dataset.id;
-        const used=rows.find(r=>r.sid===id)?.min||0;
-        output.textContent=used+' / '+targets[id]+' 分';
-      }
-    }
-    function save(){storeStudy(budgetKey,budget);refresh();}
-    minutes.onchange=()=>{
-      if(minutes.value && minutes.validity.valid) budget.minutes=Number(minutes.value);
-      minutes.value=budget.minutes;save();
-    };
-    box.append(label,contextHelp('help-budget'),grid);
-    function draw(){
-      grid.replaceChildren();
-      for(const id of selected) {
-        const course=subjectList()[id];
-        const config=budget.courses[id]||{weight:1,date:''};
-        const row=el('div','budget-course');
-        const output=el('output');output.dataset.id=id;
-        const weight=el('select');
-        weight.setAttribute('aria-label',course.name+'优先级');
-        for(const [i,name] of ['常规','重点','优先'].entries()) weight.add(new Option(name,i+1));
-        weight.value=config.weight||1;
-        const date=el('input');date.type='date';date.value=config.date||'';
-        date.setAttribute('aria-label',course.name+'目标日');
-        date.onchange=weight.onchange=()=>{
-          budget.courses[id]={weight:Number(weight.value),date:date.value};save();
-        };
-        row.append(el('strong','',course.short),output,weight,date);
-        grid.append(row);
-      }
-      box.hidden=!selected.size;
-      refresh();
-    }
-    return {box,draw};
   }
   function chooseCourse(ids,rows,after,budget={minutes:60,courses:{}},day='') {
     const targets=dailyTargets(ids,budget,day);
@@ -13751,64 +14157,947 @@ function bankDetailNode(q) {
     return round.sort((a,b)=>score(b)-score(a))[0];
   }
 
+  // 只读投影。计划不持有卡片、评分或排期。
+  function recallAt(c, at) {
+    if (!c || c.state === 'new' || !(c.stab > 0) || !Number.isFinite(c.stab)) return null;
+    const last = c.lastR || (Array.isArray(c.hist) ? c.hist.at(-1)?.t : null);
+    return Number.isFinite(last) && last > 0 ? fsrsRetention(Math.max(0, at-last)/DAY, c.stab) : null;
+  }
+  function recallText(pct) { return pct == null ? '—' : Math.round(pct)+'%'; }
+
+  function subjectIndicators(ids, cards, sid, now, date, retention) {
+    const end = date ? new Date(date+'T23:59:59').getTime() : NaN;
+    const predict = end >= now;
+    let learned=0, total=0, known=0, sum=0, low=0, high=0;
+    const stability=[];
+    for (const id of ids) {
+      const w=masteryWeight(id,sid), c=cards[id];
+      total+=w;
+      if (!c || c.state==='new') continue;
+      learned++;
+      const r=recallAt(c,now);
+      if (r==null) continue;
+      known+=w;
+      sum+=r*w;
+      stability.push(c.stab);
+      if (!predict) continue;
+      const held=recallAt(c,end);
+      low+=held*w;
+      // 没有长期排期的步进卡仅估计自然保持，不假造毕业时间。
+      high+=w*(c.state==='review' && c.due>0 && c.lastR>0 && Number.isFinite(c.diff)
+        ? simulateExamRetention(c,0,retention,end,now) : held);
+    }
+    stability.sort((a,b)=>a-b);
+    const n=stability.length;
+    return {learned, size:ids.length, progress:100*learned/(ids.length||1),
+      memory:known ? 100*sum/known : null,
+      median:n ? (stability[(n-1)>>1]+stability[n>>1])/2 : null,
+      stability, low:predict && total ? 100*low/total : null,
+      high:predict && total ? 100*high/total : null};
+  }
+
+  function planDay(log,day) {
+    const fresh=new Set(), review=new Set();
+    const start=new Date(day+'T00:00:00'), next=new Date(start);
+    next.setDate(next.getDate()+1);
+    for (const r of log?.revlogs||[]) {
+      if (r?.k!=='k'||!(r.t>=+start && r.t<+next)||![1,2,3,4].includes(r.r)||
+          log.revlogUndos?.[[r.t,r.cid,r.r].join('|')]) continue;
+      if (r.st===0) fresh.add(r.cid);
+      else review.add(r.cid);
+    }
+    for (const id of fresh) review.delete(id);
+    return {fresh:fresh.size,review:review.size};
+  }
+
+  function planAverage(rows,key) {
+    let sum=0, weights=0;
+    for (const row of rows) if (Number.isFinite(row[key])) {
+      sum+=row[key]*row.weight;
+      weights+=row.weight;
+    }
+    return weights ? sum/weights : null;
+  }
+
+  function readinessText(row,date) {
+    if (!date) return '未设日期';
+    if (row.distant) return '目标日过远';
+    if (date<todayStr()) return '已结束';
+    if (row.low==null || row.high==null) return '—';
+    return recallText(row.low)+'～'+recallText(row.high);
+  }
+
+  const plansKey='athena_plans_v1', runningKey='athena_running_plan_v1';
+  function planPref(db,key,g) {
+    const s=db?.settings||{};
+    const scope=key==='dailyNew' && g.scope?.[key] ? g.scope : s.prefScope;
+    return prefResolveValue(key,s[key],g[key],scope);
+  }
+  function planSubjectDB(sid) {
+    return sid===currentSubjectId && DB ? DB : localStudy(sid+'_formula_srs_v1',{});
+  }
+  function emptyPlan() {
+    const id=typeof crypto!=='undefined' && crypto.randomUUID ? crypto.randomUUID()
+      : 'p'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+    return {id,name:'学习计划',purpose:'系统学习',date:'',
+      minutes:60,fresh:10,review:null,rotate:false,mode:'等权',subjects:[]};
+  }
+  // 只给实际修改过的字段递增版本。切换首页选项不产生云端改动。
+  function planChanges(before,next) {
+    const old=new Map(before.items.map(p=>[p.id,p]));
+    const deleted=new Set(before.deleted||[]);
+    const items=next.items.map(p=>{
+      const prior=old.get(p.id);
+      old.delete(p.id);
+      const versions={...prior?.versions};
+      for (const group of planGroups()) {
+        const key=group[0];
+        if (!prior && ['studyMask','reserve'].includes(key) && p[key]===undefined) continue;
+        if (!prior || group.some(k=>JSON.stringify(prior[k])!==JSON.stringify(p[k]))) {
+          versions[key]=(versions[key]||0)+1;
+        }
+      }
+      return Object.keys(versions).length ? {...p,versions} : p;
+    });
+    for (const id of old.keys()) deleted.add(id);
+    return {selected:next.selected,items,deleted:[...deleted].sort()};
+  }
+
+  function savePlans(next,base) {
+    const current=planBook();
+    if (!current || (base && JSON.stringify(base)!==JSON.stringify(current))) {
+      toast('计划已在其他设备或标签页更新，请取消编辑后重新核对');
+      return false;
+    }
+    const book=planChanges(current,next);
+    if (!validPlanBook(book,Object.keys(subjectList()))) { toast('请核对计划名称、日期、科目和目标'); return false; }
+    const saved=storeStudy(plansKey,book) && JSON.stringify(localStudy(plansKey,null))===JSON.stringify(book);
+    if (saved && typeof scheduleSyncPush==='function' &&
+        (JSON.stringify(book.items)!==JSON.stringify(current.items) || book.deleted.length!==(current.deleted||[]).length)) scheduleSyncPush();
+    return saved;
+  }
+  function planBook() {
+    let existing;
+    try { existing=JSON.parse(localStorage.getItem(plansKey)??'null'); } catch { return null; }
+    if (existing!==null) return validPlanBook(existing,Object.keys(subjectList())) ? existing : null;
+    const ids=planSubjects(), book={selected:'',items:[]};
+    if (!ids.length) return book;
+    const budget=courseBudget(), g=loadGlobalPrefs(), names=new Set(), dates=new Set();
+    const p=emptyPlan();
+    p.id='legacy';
+    p.minutes=budget.minutes;
+    p.rotate=localStudy('athena_rotate_v1',false)===true;
+    p.mode='自定义';
+    p.fresh=0;
+    for (const sid of ids) {
+      const db=planSubjectDB(sid), c=budget.courses[sid];
+      p.subjects.push({sid,weight:[1,2,3].includes(c?.weight)?c.weight:1});
+      p.fresh=Math.min(Number.MAX_SAFE_INTEGER,p.fresh+dailyNewLimit(planPref(db,'dailyNew',g)));
+      names.add(planPref(db,'goalTitle',g));
+      for (const date of [c?.date,planPref(db,'examDate',g)]) if (validPlanDate(date) && date) dates.add(date);
+    }
+    if (names.size===1) p.name=[...names][0] || p.name;
+    if (dates.size===1) p.date=[...dates][0];
+    if (names.size>1 || dates.size>1) p.conflict=true;
+    book.selected=p.id;
+    book.items.push(p);
+    // 无版本旧设置作为版本零参与合并，不能覆盖已同步的新编辑。
+    if (!validPlanBook(book,Object.keys(subjectList())) || !storeStudy(plansKey,book)) return null;
+    return book;
+  }
+  function runningPlan() {
+    const id=sessionStorage.getItem(runningKey);
+    if (!id) return null;
+    return planBook()?.items.find(p=>p.id===id && p.subjects.some(s=>s.sid===currentSubjectId))||null;
+  }
+  function planBudget(p,amount=p.minutes) {
+    return {minutes:amount,courses:Object.fromEntries(p.subjects.map(s=>[s.sid,s]))};
+  }
+  function planRows(p,homeRows,only=null) {
+    const ids=p.subjects.map(s=>s.sid), now=Date.now(), g=loadGlobalPrefs(), day=todayStr();
+    const split=amount=>dailyTargets(ids,planBudget(p,amount),day);
+    const times=split(p.minutes), news=split(p.fresh), reviews=split(p.review||0);
+    const spent=new Map(homeRows.map(r=>[r.sid,r.min]));
+    const remaining=Math.max(0,p.minutes-ids.reduce((n,id)=>n+spent.get(id),0));
+    const unused=id=>Math.max(0,times[id]-spent.get(id));
+    const available=ids.reduce((n,id)=>n+unused(id),0);
+    const cal=forecastCalendar(p,day);
+    return p.subjects.filter(x=>!only || x.sid===only).map(({sid,weight})=>{
+      const db=planSubjectDB(sid), active=subjectActiveCardIds(sid,db)||{};
+      const row=homeRows.find(r=>r.sid===sid);
+      const keys=Object.keys(active), fdr=planPref(db,'fdr',g);
+      const retention=Number.isFinite(fdr) && fdr>=.8 && fdr<=.98 ? fdr : .9;
+      const metrics=subjectIndicators(keys,db.cards||{},sid,now);
+      const done=planDay(db.log,day);
+      const course={...metrics,...done,sid,weight,retention,minutes:times[sid],min:row.min,due:row.due,
+        todayMinutes:available ? unused(sid)*remaining/available : 0,
+        newGoal:news[sid],reviewGoal:p.review==null ? null : reviews[sid],
+        cap:dailyNewLimit(planPref(db,'dailyNew',g))};
+      const repairs=new Set(db.cards ? repairRead(sid,db).map(x=>x.id) : []);
+      const outlook=projectCourse(cal,course,db,keys,repairs,retention,now,id=>masteryWeight(id,sid));
+      return {...course,...outlook};
+    });
+  }
+
+  function planButton(label,action,style='btn small') {
+    const button=el('button',style,label);
+    button.type='button';
+    button.onclick=action;
+    return button;
+  }
+
+  function startPlan(p,sid) {
+    sessionStorage.setItem(runningKey,p.id);
+    const ids=p.subjects.map(s=>s.sid);
+    homeOpenSubject(sid||chooseCourse(ids,homeSubjectRows(),null,planBudget(p),todayStr()),'learn',true);
+  }
+
+  function planCourseLabel(sid) {
+    const label=el('strong','plan-course-name');
+    const url=subjectIconUrl(sid);
+    if (url) {
+      const img=el('img');
+      img.src=url;
+      img.alt='';
+      label.append(img);
+    }
+    label.append(subjectList()[sid].short);
+    return label;
+  }
 
   function studyPlanner(rows) {
-    const box=el('details','today-subjects plan-box');
-    const summary=el('summary');
-    const selected=new Set(planSubjects());
-    const editor=planBudgetEditor(selected,rows);
-    const presets=el('div','plan-tags');
-    const grid=el('div','plan-grid');
-    const start=el('button','btn primary plan-start','开始计划');
-    const refresh=()=>{
-      editor.draw();
-      summary.textContent='跨科学习计划'+(selected.size?' · '+selected.size+' 科':'');
-      start.disabled=selected.size<2;
-      for(const b of grid.children) b.setAttribute('aria-pressed',String(selected.has(b.dataset.sid)));
-    };
-    const update=()=>{ storeStudy(planKey,[...selected]); refresh(); };
-    for (const [label,list] of Object.entries({...studyGoals,清空:[]})) {
-      const b=el('button','btn small',list.length?'＋ '+label:label);
-      b.onclick=()=>{ if(!list.length) selected.clear(); else list.forEach(id=>selected.add(id)); update(); };
-      presets.append(b);
+    const box=el('section','today-subjects plan-box');
+    const book=planBook();
+    if (!book) {
+      box.append(el('p','','计划配置无法读取，原数据已保留。请从完整设备备份恢复。'));
+      return box;
     }
-    for (const ids of Object.values(studyDomains)) for(const sid of ids) {
-      if (!subjectList()[sid]) continue;
-      const b=el('button','btn small',subjectList()[sid].short);
+    const active=book.items.find(p=>p.id===book.selected);
+    function redraw() { renderApp(); }
+    function commit(next) {
+      if (!savePlans(next,book)) return false;
+      if (sessionStorage.getItem(runningKey)!==next.selected) sessionStorage.removeItem(runningKey);
+      redraw();
+      return true;
+    }
+    function edit(plan) {
+      openPlanEditor(plan,book,commit,redraw);
+    }
+    if (!active) {
+      box.append(planButton('创建学习计划',()=>edit(emptyPlan()),'btn plan-create'),
+        el('span','muted','统一安排目标日期和每日学习量'));
+      return box;
+    }
+    const top=el('div','plan-tools');
+    const select=el('select');
+    select.setAttribute('aria-label','切换学习计划');
+    for (const p of book.items) select.add(new Option(p.name,p.id));
+    select.value=active.id;
+    select.onchange=()=>{if(!commit({...book,selected:select.value})) select.value=active.id;};
+    const editButton=planButton('编辑',()=>edit(active)), create=planButton('新建',()=>edit(emptyPlan()));
+    editButton.prepend(icon('pencil'));
+    create.prepend(icon('plus'));
+    const picker=el('div','plan-switch');
+    picker.append(icon('layers'),select,icon('chevron'));
+    top.append(picker,editButton,create,contextHelp('help-budget'));
+    const meta=el('div','plan-meta');
+    meta.append(el('span','plan-purpose',active.purpose),icon('calendar'),active.date||'无截止日期');
+    if (active.rotate) meta.append(icon('refresh'),'自动轮换');
+    box.append(top,meta);
+    if (active.conflict) box.append(el('p','','各科原目标不一致，请编辑并确认统一名称和日期。原设置已保留。'));
+    const subjects=planRows(active,rows);
+    const sum=k=>subjects.reduce((a,r)=>a+r[k],0);
+    const mean=k=>planAverage(subjects,k);
+    const next=chooseCourse(active.subjects.map(s=>s.sid),rows,null,planBudget(active),todayStr());
+    const due=sum('due'), left=Math.max(0,active.fresh-sum('fresh'));
+    const today=el('section','plan-today'), goals=el('div','plan-goals');
+    const work=el('div','plan-next');
+    const go=planButton('继续计划学习 · '+subjectList()[next].short,()=>startPlan(active,next),'btn primary plan-start');
+    go.append(icon('chevron'));
+    work.append(el('strong','','待复习 '+due+' 张 · 剩余新学 '+left+' 张'),go);
+    today.append(work,goals);
+    box.append(today);
+    const goal=(label,key,done,target,unit)=>{
+      const line=el('div','plan-goal'), title=el('span','');
+      title.append(icon(key),label);
+      const count=el('span','plan-count');
+      count.append(el('strong','',done),target==null?' 张 · 全部到期':' / '+target+unit);
+      const bar=el('progress');
+      bar.max=Math.max(1,target??(done+due));
+      bar.value=target===0 ? 0 : Math.min(bar.max,done);
+      bar.setAttribute('aria-label',label);
+      if (target==null) bar.setAttribute('aria-valuetext','已复习 '+done+' 张，待复习 '+due+' 张');
+      line.append(title,count,bar);
+      goals.append(line);
+    };
+    goal('新学','layers',sum('fresh'),active.fresh,' 张');
+    goal('复习','refresh',sum('review'),active.review,' 张');
+    goal('用时','clock',sum('min'),active.minutes,' 分');
+    const progress=el('section','plan-progress');
+    const stats=el('div','plan-summary');
+    stats.append(el('strong','','计划进展'),el('span','','已学 '+recallText(mean('progress'))),
+      el('span','','掌握度 '+recallText(mean('memory'))));
+    progress.append(stats,readinessPanel(active,subjects),planForecast(active,subjects));
+    box.append(progress);
+    const group=el('details','plan-courses'), list=el('div','plan-list');
+    const heading=el('summary','');
+    heading.append(icon('layers'),'计划科目',el('span','plan-badge',subjects.length),icon('chevron'));
+    group.append(heading,list);
+    for (const row of subjects) {
+      const b=planButton('',()=>startPlan(active,row.sid),'plan-subject');
+      const label=planCourseLabel(row.sid);
+      label.append(el('small','muted',recallText(100*row.weight/sum('weight'))));
+      b.append(label,
+        el('span','','待复习 '+row.due+' 张 · 新学 '+row.fresh+'/'+row.newGoal),
+        el('small','muted','进度 '+recallText(row.progress)+' · 掌握 '+recallText(row.memory)+' · 已用 '+row.min+'/'+row.minutes+' 分'));
+      if (row.cap<row.newGoal) b.append(el('small','','科目上限 '+row.cap+' 张，低于分配目标 '+(row.newGoal-row.cap)+' 张'));
+      list.append(b);
+    }
+    box.append(group);
+    return box;
+  }
+
+  function plannedNext() {
+    if (!pendingAdvance) return null;
+    const p=runningPlan();
+    if (!p?.rotate || p.subjects.length<2) return null;
+    return chooseCourse(p.subjects.map(s=>s.sid),homeSubjectRows(),currentSubjectId,planBudget(p),todayStr());
+  }
+  // 计划可在另一设备或标签页变更。只换学习栏，保留当前题、输入框和翻面状态。
+  function refreshRunningPlan() {
+    const prior=document.querySelector('.plan-bar');
+    if (prior) showPlanBar(prior.parentElement,prior);
+  }
+  function showPlanBar(app,prior=null) {
+    const p=runningPlan();
+    if (!p) {
+      if (prior) {
+        prior.remove();
+        sessionStorage.removeItem(runningKey);
+      }
+      return;
+    }
+    const bar=el('div','plan-bar');
+    const ids=p.subjects.map(s=>s.sid);
+    const day=todayStr();
+    const row={...planDay(DB.log,day),newGoal:dailyTargets(ids,planBudget(p,p.fresh),day)[currentSubjectId],
+      reviewGoal:p.review==null ? null : dailyTargets(ids,planBudget(p,p.review),day)[currentSubjectId]};
+    bar.append(el('strong','',p.name+' · 新学 '+row.fresh+'/'+row.newGoal+' · 复习 '+row.review+'/'+(row.reviewGoal??'到期')));
+    if (ids.length>1) {
+      const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId,planBudget(p),todayStr());
+      bar.append(planButton('下一科 · '+subjectList()[next].short+' →',()=>startPlan(p,next)));
+    }
+    bar.append(planButton('退出计划',()=>{ sessionStorage.removeItem(runningKey);renderApp(); }));
+    if (prior) prior.replaceWith(bar);
+    else app.append(bar);
+  }
+
+// 独立编辑页随关闭销毁。只有显式提交可以进入 savePlans。
+function openPlanEditor(source,book,commit,cancel) {
+  const p=JSON.parse(JSON.stringify(source));
+  const exists=book.items.some(item=>item.id===p.id);
+  const rest=book.items.filter(item=>item.id!==p.id);
+  const selected=new Set(p.subjects.map(x=>x.sid));
+  const weights=new Map(['考试分值','自定义'].map(mode=>[mode,new Map(
+    p.subjects.map(x=>[x.sid,p.mode==='等权'?1:x.weight]))]));
+  const meta=subjectList(), home=homeSubjectRows();
+  const dialog=el('dialog','plan-page plan-box');
+  dialog.setAttribute('aria-label',exists?'编辑学习计划':'新建学习计划');
+  const form=el('form','plan-editor course-budget'), scroll=el('div','plan-scroll');
+  const layout=el('div','plan-layout'), fields=el('div','plan-edit-fields');
+  const preview=el('aside','plan-preview'), footer=el('div','plan-footer');
+  const message=el('div','plan-message');
+  message.setAttribute('role','status');
+  const save=el('button','btn primary','保存');
+  save.type='submit';
+  const start=planButton('保存并开始',()=>submit(true),'btn plan-start');
+  let timer,dirty=false;
+  function close() {
+    clearTimeout(timer);
+    dialog.close();
+    dialog.remove();
+  }
+  function discard() { close(); cancel(); }
+  dialog.oncancel=e=>{
+    e.preventDefault();
+    if (!dirty || confirm('放弃未保存的计划修改？')) discard();
+  };
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  const head=el('div','plan-page-head');
+  head.append(icon('layers'),el('h2','',exists?'编辑学习计划':'新建学习计划'));
+  const help=el('details','plan-inline-help');
+  const topic=helpTopic('help-budget');
+  help.append(el('summary','','计划说明'));
+  for (const point of topic?.points||[]) help.append(el('p','muted',point));
+  function section(label,symbol) {
+    const box=el('section','plan-section');
+    const title=el('h3','',label);
+    title.prepend(icon(symbol));
+    box.append(title);
+    fields.append(box);
+    return box;
+  }
+  function field(parent,label,key,type,options) {
+    const wrap=el('label','plan-field',label), input=el(options?'select':'input');
+    if (options) for (const value of options) input.add(new Option(value,value));
+    else input.type=type;
+    input.name=key;
+    input.required=key!=='date';
+    if (type==='number') {
+      input.min=key==='minutes'?1:0;
+      input.max=key==='minutes'?1440:Number.MAX_SAFE_INTEGER;
+      input.step=1;
+    }
+    input.value=p[key]??'';
+    wrap.append(input);
+    parent.append(wrap);
+    return input;
+  }
+  const basic=section('基本目标','pencil'), target=el('div','plan-fields');
+  const name=field(basic,'计划名称','name','text');
+  name.maxLength=40;
+  const purpose=field(target,'学习目的','purpose',null,['系统学习','考试备考','长期保持']);
+  const date=field(target,'目标日期','date','date');
+  basic.append(target);
+  const subjects=section('科目与权重','layers'), picker=el('details','plan-picker');
+  const mode=field(subjects,'分配方式','mode',null,['等权','考试分值','自定义']);
+  const lines=el('div','budget-lines'), totals=el('div','plan-totals');
+  const search=el('input');
+  search.type='search';
+  search.placeholder='搜索科目';
+  search.setAttribute('aria-label',search.placeholder);
+  const tags=el('div','plan-tags'), groups=el('div'), empty=el('p','muted','没有匹配的科目');
+  picker.append(el('summary','','＋ 添加或选择科目'),search,tags,groups,empty,planButton('完成选择',()=>{picker.open=false;}));
+  picker.open=!selected.size;
+  const splitBar=el('div','allocation-strip');
+  splitBar.setAttribute('aria-hidden','true');
+  subjects.append(splitBar,lines,totals,picker);
+  const buttons=new Map();
+  function filter() {
+    const query=search.value.trim().toLowerCase();
+    for (const [sid,b] of buttons) b.hidden=!(meta[sid].name+' '+meta[sid].short+' '+sid).toLowerCase().includes(query);
+    for (const group of groups.children) group.hidden=!group.querySelector('button:not([hidden])');
+    empty.hidden=!!groups.querySelector('button:not([hidden])');
+  }
+  search.oninput=filter;
+  search.onkeydown=e=>{if (e.key==='Enter') e.preventDefault();};
+  for (const [domain,list] of Object.entries(studyDomains)) {
+    const group=el('section'), grid=el('div','plan-grid');
+    group.append(el('strong','',domain),grid);
+    groups.append(group);
+    for (const sid of list) if (meta[sid]) {
+      const b=planButton(meta[sid].short,()=>{
+        if (selected.has(sid)) selected.delete(sid); else selected.add(sid);
+        rebuild();
+      });
       b.dataset.sid=sid;
-      b.onclick=()=>{ if(selected.has(sid)) selected.delete(sid); else selected.add(sid); update(); };
+      buttons.set(sid,b);
       grid.append(b);
     }
-    start.onclick=()=>{
-      if (!storeStudy(planKey,[...selected])) return;
-      sessionStorage.setItem(planKey,'on');
-      homeOpenSubject(chooseCourse([...selected],rows,null,courseBudget(),todayStr()),'learn');
-    };
-    const option=el('label','plan-rotate');
-    const rotate=el('input');
-    rotate.type='checkbox';
-    rotate.checked=localStudy('athena_rotate_v1',false)===true;
-    rotate.onchange=()=>storeStudy('athena_rotate_v1',rotate.checked);
-    option.append(rotate,document.createTextNode('每次评分后轮换学科'));
-    refresh();box.append(summary,presets,grid,editor.box,option,start,contextHelp('help-path'));return box;
   }
-  function plannedNext() {
-    if(!pendingAdvance || !localStudy('athena_rotate_v1',false) || sessionStorage.getItem(planKey)!=='on') return null;
-    const ids=planSubjects();
-    if(ids.length<2 || !ids.includes(currentSubjectId)) return null;
-    return chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
+  for (const [label,list] of Object.entries(studyGoals)) {
+    tags.append(planButton('＋ '+label,()=>{
+      if (!selected.size && name.value==='学习计划') {
+        name.value=label;
+        if (!exists && !purposeTouched && !['经典背诵','编程实践'].includes(label)) purpose.value='考试备考';
+      }
+      for (const sid of list) if (meta[sid]) selected.add(sid);
+      rebuild();
+    }));
   }
-  function showPlanBar(app) {
-    const ids=planSubjects();
-    if(ids.length<2 || !ids.includes(currentSubjectId) || sessionStorage.getItem(planKey)!=='on') return;
-    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
-    const bar=el('div','plan-bar');
-    const jump=el('button','btn small','下一科 · '+subjectList()[next].short+' →');
-    jump.onclick=()=>homeOpenSubject(next,'learn');
-    const stop=el('button','btn small','退出计划');
-    stop.onclick=()=>{ sessionStorage.removeItem(planKey);renderApp(); };
-    bar.append(el('strong','',ids.length+' 科联学'),jump,stop); app.append(bar);
+  tags.append(planButton('清空选择',()=>{selected.clear();rebuild();}));
+  const daily=section('每日安排','clock'), limits=el('div','plan-fields');
+  const minutes=field(limits,'每日分钟','minutes','number');
+  const fresh=field(limits,'每日新学（张）','fresh','number');
+  const reviewMode=field(limits,'复习安排','reviewMode',null,['全部到期','指定目标']);
+  reviewMode.selectedIndex=p.review==null?0:1;
+  const review=field(limits,'每日复习（张）','review','number');
+  const rotate=el('label','plan-rotate'), cb=el('input');
+  cb.type='checkbox'; cb.checked=p.rotate;
+  rotate.append(cb,'每次评分后轮换学科');
+  daily.append(limits,rotate);
+  const calendar=section('学习日与预测','calendar'), week=el('fieldset','plan-calendar');
+  week.append(el('legend','','新学日（仅用于预测）'));
+  const checks=[];
+  for (const i of [1,2,3,4,5,6,0]) {
+    const label=el('label','plan-rotate'), input=el('input');
+    input.type='checkbox'; input.checked=!!((p.studyMask??127)&(1<<i)); input.value=1<<i;
+    label.append(input,'周'+'日一二三四五六'[i]);
+    checks.push(input); week.append(label);
   }
+  calendar.append(week);
+  const reserve=field(calendar,'预留天数（从目标日倒数）','reserve','number');
+  reserve.value=p.reserve??0;
+  calendar.append(el('p','muted','预留期只安排复习。设为 1 天时，目标日不安排新学。'));
+  if (exists) {
+    const more=el('details','plan-more');
+    more.append(el('summary','','更多操作'),planButton('删除计划',()=>{
+      if (!confirm('删除「'+source.name+'」？同步后其他设备也会删除此计划。各科学习记录和记忆会完整保留。')) return;
+      if (commit({selected:rest[0]?.id||'',items:rest})) close();
+      else message.textContent='删除失败，请核对其他设备上的修改。';
+    },'btn plan-delete'));
+    fields.append(more);
+  }
+  const rows=new Map();
+  let lastMode=mode.value,purposeTouched=false;
+  function rebuild() {
+    rows.clear();
+    lines.replaceChildren();
+    for (const [sid,b] of buttons) b.setAttribute('aria-pressed',String(selected.has(sid)));
+    for (const sid of selected) {
+      const line=el('div','budget-course'), weight=el('input'), info=el('span'), time=el('output');
+      weight.type='number'; weight.min=1; weight.max=Number.MAX_SAFE_INTEGER; weight.required=true;
+      weight.disabled=mode.value==='等权';
+      weight.value=weights.get(mode.value)?.get(sid)??1;
+      weight.setAttribute('aria-label',meta[sid].name+(mode.value==='考试分值'?'分值':'权重'));
+      weight.oninput=weight.onchange=()=>weights.get(mode.value)?.set(sid,weight.value);
+      const remove=planButton('×',()=>{selected.delete(sid);rebuild();},'plan-remove');
+      remove.setAttribute('aria-label','移除'+meta[sid].name);
+      line.append(planCourseLabel(sid),weight,remove,info,time);
+      lines.append(line);
+      rows.set(sid,{weight,info,time});
+    }
+    lastMode=mode.value;
+    dirty=true;
+    update();
+  }
+  function update() {
+    clearTimeout(timer);
+    review.disabled=!reviewMode.selectedIndex;
+    review.parentElement.hidden=review.disabled;
+    const mask=checks.reduce((m,x)=>x.checked?m|Number(x.value):m,0);
+    const reason=!selected.size?'请至少选择一门科目':!name.value.trim()?'请填写计划名称':
+      !mask?'请至少选择一个新学日':!form.checkValidity()?'请检查日期、每日目标和科目权重':'';
+    splitBar.replaceChildren();
+    message.textContent=reason;
+    save.disabled=start.disabled=!!reason;
+    if (reason) {
+      preview.replaceChildren(el('h3','','计划试算'),el('p','muted',reason));
+      totals.textContent='';
+      for (const r of rows.values()) r.info.textContent=r.time.textContent='';
+      return false;
+    }
+    Object.assign(p,{name:name.value.trim(),purpose:purpose.value,date:date.value,mode:mode.value,
+      minutes:minutes.valueAsNumber,fresh:fresh.valueAsNumber,rotate:cb.checked,
+      review:review.disabled?null:review.valueAsNumber,
+      subjects:[...rows].map(([sid,r])=>({sid,weight:r.weight.valueAsNumber}))});
+    if (source.studyMask!==undefined || mask!==127) p.studyMask=mask; else delete p.studyMask;
+    if (source.reserve!==undefined || reserve.valueAsNumber) p.reserve=reserve.valueAsNumber; else delete p.reserve;
+    const sum=p.subjects.reduce((n,x)=>n+x.weight,0);
+    totals.textContent=p.subjects.length+' 门科目'+(p.mode==='等权'?'':' · '+(p.mode==='考试分值'?'总分值 ':'总权重 ')+sum);
+    const split=n=>dailyTargets([...selected],planBudget(p,n),todayStr());
+    const times=split(p.minutes), news=split(p.fresh), reviews=split(p.review||0);
+    for (const [sid,r] of rows) {
+      const segment=el('span');
+      segment.style.flexGrow=String(r.weight.valueAsNumber);
+      splitBar.append(segment);
+      r.info.textContent=recallText(100*r.weight.valueAsNumber/sum)+' · 新学 '+news[sid]+' · 复习 '+(p.review==null?'到期':reviews[sid]);
+      r.time.textContent=(home.find(x=>x.sid===sid)?.min||0)+' / '+times[sid]+' 分';
+    }
+    timer=setTimeout(()=>{
+      if (!dialog.open) return;
+      const courses=planRows(p,home);
+      const forecast=planForecast(p,courses,true);
+      const prev=preview.querySelector('.plan-forecast');
+      if (prev?.open) {
+        forecast.open=true;
+        const span=forecast.querySelector('select');
+        span.value=prev.querySelector('select').value;
+        span.onchange();
+      }
+      const title=el('h3','','计划试算');
+      title.prepend(icon('chart'));
+      title.append(el('span','draft-tag','草稿'));
+      preview.replaceChildren(title,el('p','muted','仅预览，保存后才会同步。'),
+        readinessPanel(p,courses),forecast);
+      for (const r of courses) if (r.cap<r.newGoal) {
+        preview.append(el('p','plan-warning',meta[r.sid].short+'分配 '+r.newGoal+' 张，科目上限 '+r.cap+' 张，可在科目设置中调整。'));
+      }
+    },220);
+    return true;
+  }
+  function change(e) {
+    if (e.target===search || preview.contains(e.target)) return;
+    dirty=true;
+    if (e.target===purpose) purposeTouched=true;
+    if (mode.value!==lastMode) rebuild(); else update();
+  }
+  form.oninput=change;
+  form.addEventListener('change',change,true);
+  function submit(run) {
+    if (!update()) return;
+    delete p.conflict;
+    const items=exists?book.items.map(x=>x.id===p.id?p:x):[...rest,p];
+    if (!commit({selected:p.id,items})) {
+      message.textContent='保存失败，请检查存储或核对其他设备上的修改。';
+      return;
+    }
+    close();
+    if (run) startPlan(p);
+  }
+  form.onsubmit=e=>{e.preventDefault();submit(false);};
+  const jump=planButton('看试算',()=>{
+    preview.scrollIntoView({block:'start'});
+    preview.focus({preventScroll:true});
+  },'btn preview-jump');
+  preview.tabIndex=-1;
+  footer.append(message,jump,planButton('取消',discard),save,start);
+  head.append(help);
+  fields.prepend(head);
+  layout.append(fields,preview);
+  scroll.append(layout);
+  form.append(scroll,footer);
+  dialog.append(form);
+  document.body.append(dialog);
+  dialog.showModal();
+  filter();
+  rebuild();
+  dirty=false;
+}
+
+// 以本地日期标签计算日差，避免夏令时造成跨日偏移。第 0 天为今天。
+function forecastCalendar(plan,today) {
+  const start=Date.parse(today), mask=plan.studyMask??127;
+  const offset=date=>(Date.parse(date)-start)/DAY;
+  const date=i=>new Date(start+i*DAY).toISOString().slice(0,10);
+  const weekday=new Date(start).getUTCDay();
+  const active=i=>!!(mask & (1<<((weekday+i)%7)));
+  const count=n=>{
+    let days=0;
+    for (let i=1;i<=n;i++) if (active(i)) days++;
+    return days;
+  };
+  const weekly=count(7);
+  const target=plan.date ? offset(plan.date) : null;
+  const end=target==null ? null : target-(plan.reserve??0);
+  const future=end==null ? null : end<=0 ? 0 : Math.floor(end/7)*weekly+count(end%7);
+  // 从明天起第 n 个新学日。
+  function nth(n) {
+    const weeks=Math.floor((n-1)/weekly);
+    let left=n-weeks*weekly;
+    for (let i=1;i<=7;i++) if (active(i) && !--left) return weeks*7+i;
+  }
+  return {today,offset,date,active,target,end,future,nth};
+}
+
+function forecastPace(cal,row,used) {
+  const remaining=row.size-row.learned, pace=Math.min(row.cap,row.newGoal);
+  const room=cal.active(0) ? Math.max(0,Math.min(row.newGoal-row.fresh,row.cap-Math.max(used,row.fresh))) : 0;
+  const after=Math.max(0,remaining-room);
+  const finish=!after ? 0 : pace ? cal.nth(Math.ceil(after/pace)) : null;
+  const today=cal.active(0) && cal.end!=null && cal.end>=0;
+  const slots=cal.future+Number(today);
+  const minimum=done=>Math.min(Math.ceil((remaining+(today?done:0))/slots),
+    cal.future ? Math.ceil(remaining/cal.future) : Infinity);
+  const gap=cal.end==null ? null : Math.max(0,remaining-(today?room:0)-cal.future*pace);
+  const need=cal.end!=null && slots && remaining ? minimum(row.fresh) : null;
+  const capNeed=need==null ? null : minimum(Math.max(used,row.fresh));
+  return {remaining,pace,room,finish,gap,need,capNeed};
+}
+
+// 前台时间只能估计整体速度。剔除混有其他任务的日期，同科同日同卡只算一次。
+function forecastMinutes(log,cal) { return forecastSample(log,cal).rate; }
+function forecastSample(log,cal) {
+  const days=new Map(), mixed=new Set(), from=+new Date(cal.date(-28)+'T00:00:00'), end=+new Date(cal.today+'T00:00:00');
+  for (const r of log?.revlogs||[]) {
+    if (!Number.isFinite(r?.t) || r.t<from || r.t>=end || ![1,2,3,4].includes(r.r) ||
+        log.revlogUndos?.[[r.t,r.cid,r.r].join('|')]) continue;
+    const key=fmtDate(new Date(r.t));
+    if (r.k!=='k') { mixed.add(key); continue; }
+    if (!days.has(key)) days.set(key,new Set());
+    days.get(key).add(r.cid);
+  }
+  const rates=[];
+  let total=0;
+  for (const [key,ids] of days) {
+    const ms=log.studyTime?.[key];
+    if (mixed.has(key) || !Number.isFinite(ms) || ms<=0) continue;
+    rates.push(ms/60000/ids.size);
+    total+=ids.size;
+  }
+  const sample={days:rates.length,total,rate:null};
+  if (rates.length<3 || total<10) return sample;
+  rates.sort((a,b)=>a-b);
+  sample.rate=(rates[(rates.length-1)>>1]+rates[rates.length>>1])/2;
+  return sample;
+}
+
+// 负载表和准备度共用同一个按日推演。只复制评分所需数值；新卡按首评日成批计量。
+// 每天按当地中午估算，今天不早于当前时刻，目标取当天结束。
+function projectCourse(cal,row,db,ids,repairs,retention,now,weight,days=null) {
+  const pace=forecastPace(cal,row,db.log?.counts?.[cal.today]?.n||0);
+  const last=days ? days.length-1 : cal.target;
+  if (last==null || last<0 || last>1095) return {low:null,high:null,budgeted:null,distant:last>1095};
+  const sample=forecastSample(db.log,cal), rate=sample.rate;
+  const end=+new Date(cal.date(last)+'T23:59:59.999');
+  const times=Array.from({length:last+1},(_,i)=>Math.max(now,+new Date(cal.date(i)+'T12:00:00')));
+  const initial=[];
+  let total=0, unseen=0, natural=0, fixed=0, overdue=0, unknown=0;
+  const recall=(s,t)=>fsrsRetention(Math.max(0,end-t)/DAY,s);
+  for (const id of ids) {
+    const c=db.cards?.[id], w=weight(id);
+    total+=w;
+    if (!c || c.state==='new') { unseen+=w; continue; }
+    const t=c.lastR || (Array.isArray(c.hist) ? c.hist.at(-1)?.t : null);
+    const known=Number.isFinite(t) && t>0 && t<=now && Number.isFinite(c.stab) && c.stab>0;
+    const held=known ? w*recall(c.stab,t) : 0;
+    natural+=held;
+    const early=c.state==='review' && repairs.has(id);
+    const due=early ? Math.min(now,c.due||now) : c.due;
+    const valid=Number.isFinite(due) && due>0 && due<=8640000000000000;
+    if (!valid || due>end) {
+      fixed+=held;
+      if (!known || !valid) unknown++;
+      continue;
+    }
+    const i=cal.offset(fmtDate(new Date(due)));
+    if (i<0) overdue++;
+    const step=c.state==='learning' ? (c.step ? 1 : 2) : c.state==='relearning' ? 1 : 0;
+    const usable=known && Number.isFinite(c.diff) && (step>0 || c.state==='review');
+    if (!usable) { unknown++; fixed+=held; }
+    initial.push({i:Math.max(0,i),due,n:1,w,s:c.stab,d:c.diff,t,step,usable,key:'due'});
+  }
+  initial.sort((a,b)=>a.due-b.due);
+  const percent=value=>total ? Math.min(100,100*value/total) : null;
+  function run(limited) {
+    const queue=Array.from({length:last+1},()=>[]);
+    for (const event of initial) queue[event.i].push({...event});
+    let value=fixed, left=pace.remaining, reviews=0, delayedDays=0, pending=0;
+    const waiting=[];
+    let head=0;
+    function schedule(e,i) {
+      const next=i+fsrsInterval(e.s,retention);
+      if (next>last) value+=e.n*e.w*recall(e.s,e.t);
+      else queue[next].push(e);
+    }
+    for (let i=0;i<=last;i++) {
+      const day=days?.[i];
+      const minutes=i ? row.minutes : (row.todayMinutes??Math.max(0,row.minutes-row.min));
+      let slots=limited ? Math.floor(minutes/rate) : Infinity;
+      for (const e of queue[i]) { waiting.push(e); pending+=e.n; }
+      queue[i]=null;
+      const before=reviews;
+      while (slots>0 && head<waiting.length) {
+        const e=waiting[head], n=Math.min(e.n,slots);
+        slots-=n;
+        pending-=n;
+        reviews+=n;
+        if (day) day[e.key]+=n;
+        e.n-=n;
+        if (!e.n) waiting[head++]=null;
+        if (!e.usable) continue;
+        const t=Math.max(times[i],e.due);
+        let {s,d}=e;
+        if (e.step) {
+          for (let j=0;j<e.step;j++) s=fsrsShortTermStability(s,3);
+        } else {
+          d=fsrsDifficulty(d,3);
+          s=fsrsSuccessStability(d,s,fsrsRetention(Math.max(0,t-e.t)/DAY,s),3);
+        }
+        schedule({n,w:e.w,s,d,t,due:0,usable:true,key:e.key==='added'?'added':'again'},i);
+      }
+      if (pending) delayedDays++;
+      const study=day ? day.study : cal.active(i) && i<=cal.end;
+      const fresh=study ? Math.min(left,slots,i ? pace.pace : pace.room) : 0;
+      if (fresh) {
+        left-=fresh;
+        schedule({n:fresh,w:unseen/pace.remaining,s:fsrsShortTermStability(fsrsInitStability(3),3),
+          d:fsrsInitDifficulty(3),t:times[i],due:0,usable:true,key:'added'},i);
+      }
+      if (day) {
+        day.fresh+=fresh;
+        const load=fresh+reviews-before;
+        if (load && rate==null) day.missing=true;
+        else day.minutes+=load*rate;
+      }
+    }
+    // 未赶上的卡保留最后一次实际或模拟评分后的自然衰减，不凭空补评。
+    for (;head<waiting.length;head++) {
+      const e=waiting[head];
+      if (e.usable) value+=e.n*e.w*recall(e.s,e.t);
+    }
+    return {score:percent(value),fresh:pace.remaining-left,reviews,pending,delayedDays};
+  }
+  const planned=run(false);
+  const budget=days ? null : rate!=null ? run(true) : !planned.reviews && !planned.fresh ? planned : null;
+  return {...pace,sample,rate,unknown,overdue,low:percent(natural),high:planned.score,budgeted:budget?.score??null,planned,budget};
+}
+
+function forecastCourse(days,cal,row,db,ids,repairs,retention) {
+  const now=Date.now();
+  const at=fmtDate(new Date(now))===cal.today ? now : +new Date(cal.today+'T12:00:00');
+  return projectCourse(cal,row,db,ids,repairs,retention,at,()=>1,days);
+}
+
+function readinessSummary(rows) {
+  if (rows.some(r=>r.distant)) return '目标日超过 1095 天，暂不推演准备度。';
+  const active=rows.filter(r=>r.size>0);
+  if (!active.length || active.some(r=>!r.planned)) return '';
+  const enough=active.every(r=>r.budgeted!=null);
+  const budget=enough ? recallText(planAverage(active,'budgeted')) : '计时样本不足';
+  const missing=active.reduce((sum,r)=>sum+r.unknown,0);
+  return '自然保持 '+recallText(planAverage(active,'low'))+' · 按配额 '+recallText(planAverage(active,'high'))+
+    ' · 按时间预算 '+budget+(missing?' · '+missing+' 张数据不全，仅计可估部分':'');
+}
+
+function readinessPanel(plan,rows) {
+  const box=el('div','plan-scenarios');
+  const active=rows.filter(r=>r.size);
+  const title=el('div','scenario-title','目标日准备度');
+  box.append(title);
+  if (!active.length || active.some(r=>!r.planned)) {
+    title.append(' · '+(active.length ? readinessText(active[0],plan.date) : '暂无有效卡'));
+    return box;
+  }
+  const line=el('div','plan-readiness');
+  line.setAttribute('role','group');
+  line.setAttribute('aria-label',readinessSummary(rows));
+  for (const [label,key] of [['自然保持','low'],['按配额','high'],['按时间预算','budgeted']]) {
+    const cell=el('div'), enough=active.every(r=>r[key]!=null);
+    const value=enough ? recallText(planAverage(active,key)) : '计时样本不足';
+    cell.append(el('span','muted',label+' '),el('strong',enough?'':'sample-missing',value));
+    line.append(cell);
+  }
+  box.append(line,el('small','muted scenario-note','按配额假设有足够时间完成任务。按时间预算先复习，再用剩余时间新学。'));
+  const missing=active.reduce((n,r)=>n+r.unknown,0);
+  if (missing) box.append(el('small','muted',missing+' 张数据不全，仅计可估部分'));
+  return box;
+}
+
+// 复用逐日试算结果。零负载保持空白，精确数值见展开后的表格。
+function planLoadChart(days,cal) {
+  const plot=el('span','plan-plot'), bars=el('span','load-bars'), legend=el('span','load-legend');
+  const loads=days.map(d=>d.fresh+d.due+d.again+d.added);
+  const max=Math.max(...loads);
+  legend.append(el('span','','未来 '+days.length+' 天'),el('span','load-new','新学'),el('span','load-review','复习'));
+  bars.setAttribute('role','img');
+  bars.setAttribute('aria-label','最高单日负载 '+max+' 张，展开查看每日张数');
+  days.forEach((day,i)=>{
+    const bar=el('span','load-bar');
+    const fresh=el('span','load-new'), reviews=el('span','load-review');
+    const n=loads[i]-day.fresh;
+    bar.title=cal.date(i)+' · 新学 '+day.fresh+' 张 · 复习 '+n+' 张';
+    fresh.style.height=(100*day.fresh/(max||1))+'%';
+    reviews.style.height=(100*n/(max||1))+'%';
+    bar.append(reviews,fresh);
+    bars.append(bar);
+  });
+  const axis=el('span','load-axis');
+  axis.append(el('span','','今天'),el('span','','单日峰值 '+max+' 张'),el('span','',cal.date(days.length-1).slice(5)));
+  plot.append(legend,bars,axis);
+  return plot;
+}
+
+function planForecast(plan,rows,preview=false) {
+  const panel=el('details','plan-forecast'), body=el('div');
+  const horizon=el('select');
+  horizon.setAttribute('aria-label','预测天数');
+  for (const n of [7,14,30]) horizon.add(new Option('未来 '+n+' 天（含今天）',n));
+  horizon.value='14';
+  const hint=el('span','forecast-hint');
+  const summary=el('summary',''), heading=el('span','load-heading');
+  heading.append(icon('chart'),'计划可行性与未来负载',icon('chevron'));
+  summary.append(heading,hint);
+  panel.append(summary,horizon,body);
+  function draw() {
+    const cal=forecastCalendar(plan,todayStr());
+    const days=Array.from({length:Number(horizon.value)},(_,i)=>({
+      study:cal.active(i) && (cal.end==null || i<=cal.end),
+      fresh:0,due:0,again:0,added:0,minutes:0,missing:false
+    }));
+    const courses=rows.map(row=>{
+      const db=planSubjectDB(row.sid), ids=Object.keys(subjectActiveCardIds(row.sid,db)||{});
+      const repairs=new Set(db.cards ? repairRead(row.sid,db).map(r=>r.id) : []);
+      return {...row,...forecastCourse(days,cal,row,db,ids,repairs,row.retention)};
+    });
+    const plot=planLoadChart(days,cal);
+    if (preview) summary.replaceChildren(heading,hint,plot);
+    const sum=k=>courses.reduce((s,r)=>s+r[k],0);
+    const remaining=sum('remaining'), gap=sum('gap');
+    const finish=courses.some(r=>r.finish==null) ? null : Math.max(...courses.map(r=>r.finish));
+    const slots=cal.future+Number(cal.end!=null && cal.end>=0 && cal.active(0));
+    const status=!remaining ? '已完成新学' : cal.target==null ? '未设目标日' :
+      cal.target<0 ? '目标日已过' : !slots ? '已无可用新学日' :
+      gap ? '预计还差 '+gap+' 张' : '按配额可完成新学';
+    body.replaceChildren(el('strong','',status+' · 剩余 '+remaining+' 张'));
+    if (!preview) body.prepend(plot);
+    const note=text=>body.append(el('p','muted',text));
+    if (cal.target!=null && cal.target>=0) note('目标日 '+plan.date+' · 预留 '+(plan.reserve??0)+' 天 · 可新学 '+slots+' 天（含符合条件的今天）');
+    if (rows.some(r=>r.planned && r.size)) {
+      const block=el('div','forecast-readiness');
+      block.append(el('strong','','目标日准备度 · '+plan.date));
+      for (const r of rows) {
+        if (!r.planned || !r.size) continue;
+        const a=r.planned, b=r.budget;
+        block.append(el('div','forecast-course',subjectList()[r.sid].short+' · 自然保持 '+recallText(r.low)+
+          ' · 按配额 '+recallText(r.high)+'（新学 '+a.fresh+' 张，复习 '+a.reviews+' 张次）'+
+          (b?' · 按预算 '+recallText(r.budgeted)+'（新学 '+b.fresh+' 张，复习 '+b.reviews+
+          ' 张次，目标日仍待复习 '+b.pending+' 张）':' · 计时样本不足，暂不估算预算情景')));
+      }
+      body.append(block);
+      note('预算情景先复习再新学，未完成的复习顺延。下表按到期均完成估算，切换天数不改变目标日预测。');
+    }
+    if (remaining) note(finish==null ? '有科目每日可学量为零，暂无法估计完成日。' :
+      '按当前配额持续新学，预计 '+cal.date(finish)+' 学完。');
+    for (const r of courses) {
+      if (!r.remaining) continue;
+      const parts=[subjectList()[r.sid].short+' 剩 '+r.remaining+' 张','分配 '+r.newGoal,'上限 '+r.cap];
+      if (r.need!=null) parts.push('每天至少需 '+r.need);
+      if (r.gap) parts.push('缺 '+r.gap+' 张');
+      if (r.need>r.newGoal) parts.push('可调整权重或新学目标');
+      if (r.capNeed>r.cap) parts.push('科目上限至少需 '+r.capNeed);
+      body.append(el('div','forecast-course',parts.join(' · ')));
+    }
+    if (gap) note('可考虑推迟目标日、增加新学日或减少预留天数。');
+    const budget=i=>Math.max(0,plan.minutes-(i?0:sum('min')));
+    const reviews=d=>d.due+d.again+d.added;
+    const peak=days.reduce((a,d,i)=>reviews(d)>reviews(days[a])?i:a,0);
+    const over=days.filter((d,i)=>d.minutes>budget(i)).length;
+    const heavy=days.filter(d=>plan.review!=null && reviews(d)>plan.review).length;
+    body.append(el('strong','','复习峰值 '+reviews(days[peak])+' 张'+(reviews(days[peak])?' · '+cal.date(peak):'')+
+      '　逾期 '+sum('overdue')+' 张'));
+    const capped=courses.find(r=>r.cap<r.newGoal && r.remaining);
+    hint.textContent=cal.target!=null && cal.target<0 ? '目标日已过，请核对日期' :
+      gap ? status : capped ? subjectList()[capped.sid].short+'每日上限低于分配目标' :
+      over ? days.length+' 天内预计有 '+over+' 天超时' :
+      remaining && finish!=null ? '按当前配额预计 '+cal.date(finish)+' 学完新卡' :
+      remaining ? '有科目每日可学量为零' : status;
+    if (over) note(over+' 天预计超过时间预算（今天剩 '+budget(0)+' 分钟），可考虑减少新学。');
+    if (heavy) note(heavy+' 天待复习量高于每日复习目标，建议优先消化到期卡。');
+    if (days.some(d=>d.missing)) note('部分科目计时样本不足，相关日期的总用时显示为 —。');
+    if (sum('unknown')) note(sum('unknown')+' 张卡片排期或记忆数据不完整，仅列可确定的到期量。');
+    const timing=el('details','plan-timing');
+    timing.append(el('summary','','用时是怎样估算的？'),
+      el('p','','按配额假设完成全部新学配额和到期复习，不限制用时。按时间预算先做复习，只用剩余时间新学。复习多时可能学不完，时间充足时两种结果会接近。'),
+      el('p','','过去 28 个完整日，按科目用每天的前台分钟除以当天评分的不同知识卡数，取中位数。排除混有其他评分的日期。至少需要 3 天且累计 10 张次。'));
+    for (const r of courses) {
+      const {days:n,total,rate}=r.sample;
+      timing.append(el('div','forecast-course',subjectList()[r.sid].short+' · '+n+' 天 / '+total+' 张次 · '+
+        (rate==null?'样本不足':'约 '+Math.max(1,Math.round(rate*60))+' 秒/张')));
+    }
+    timing.append(el('p','muted','前台时长包含阅读和停留，新学与复习按同一均速估算。实际用时可能不同。'));
+    body.append(timing);
+    const table=el('table');
+    function line(tag,values) {
+      const tr=el('tr');
+      for (const value of values) tr.append(el(tag,'',value));
+      table.append(tr);
+      return tr;
+    }
+    line('th',['日期','新学','待复习','再复习','新学带来','分钟']);
+    days.forEach((d,i)=>{
+      const tr=line('td',[i?cal.date(i).slice(5):'今天',d.fresh,d.due,d.again,d.added,d.missing?'—':Math.ceil(d.minutes)]);
+      if (!d.study) tr.firstChild.append(el('small','muted',cal.target!=null && i>cal.target?'已过期':!cal.active(i)?'休息':'预留'));
+      if (d.minutes>budget(i)) tr.lastChild.append('↑');
+    });
+    note('待复习含已排期和补卡。再复习和新学带来的复习按每次到期都评「良好」估算，同日短步合并。↑ 表示超预算。');
+    body.append(table);
+    note('仅供参考。休息日和预留期仍显示复习，目标日后不再试算新学。实际用时、遗忘和积压会影响结果。');
+  }
+  horizon.onchange=draw;
+  draw();
+  return panel;
+}
 
   // ---------------- 仪表盘主页：多学科总控 + 功能分发 ----------------
   // 数据口径：各科快照直接读 localStorage（不切换学科）；当前学科用实时 stats()。
@@ -13818,8 +15107,7 @@ function bankDetailNode(q) {
     const rows = [];
     Object.keys(subjectList()).forEach(function (sid) {
       const meta = subjectList()[sid];
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
+      const db=planSubjectDB(sid);
       let due = 0, learned = 0, min = 0, mastery = null, has = false, started = false, wrongDue = 0;
       if (db && db.cards) {
         has = true;
@@ -13838,14 +15126,8 @@ function bankDetailNode(q) {
         });
         learned = Object.values((db.log && db.log.detail && db.log.detail[today]) || {}).filter(function (v) { return Number(v) > 0; }).length;
         min = Math.round(((db.log && db.log.studyTime && db.log.studyTime[today]) || 0) / 60000);
-        // 实时掌握度：遍历卡片按当前稳定度即时计算（不再依赖每日快照；隐藏卡剔除）
-        let sum = 0, cnt = 0;
-        Object.keys(db.cards).forEach(function (id) {
-          if ((active && !active[id]) || !db.cards[id]) return;
-          cnt++;
-          sum += homeMasteryOf(db.cards[id], db);
-        });
-        mastery = cnt ? Math.round(sum / cnt) : 0;
+        const metrics=subjectIndicators(Object.keys(active||db.cards),db.cards,sid,now);
+        mastery=metrics.memory==null ? null : Math.round(metrics.memory);
       }
       rows.push({ sid: sid, name: meta.name, short: meta.short, due: due, wrongDue: wrongDue, learned: learned, min: min, mastery: mastery, has: has, started: started, current: sid === currentSubjectId });
     });
@@ -13856,8 +15138,7 @@ function bankDetailNode(q) {
   function homeStreak() {
     const dates = {};
     Object.keys(subjectList()).forEach(function (sid) {
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
+      const db=planSubjectDB(sid);
       const daily = (db && db.log && db.log.daily) || {};
       Object.keys(daily).forEach(function (d) { if (daily[d] > 0) dates[d] = true; });
     });
@@ -13883,8 +15164,7 @@ function bankDetailNode(q) {
     // 全局目标日期（任一科选了 global 也生效；无科选 global 时全局值仍可作后备）
     consider(loadGlobalPrefs().examDate);
     Object.keys(subjectList()).forEach(function (sid) {
-      let db = null;
-      try { db = JSON.parse(localStorage.getItem(sid + '_formula_srs_v1')); } catch (e) {}
+      const db=planSubjectDB(sid);
       const st = (db && db.settings) || {};
       const scope = prefResolveScope(st.prefScope, 'examDate');
       const s = (scope === 'global') ? loadGlobalPrefs().examDate : st.examDate;
@@ -13934,21 +15214,6 @@ function bankDetailNode(q) {
     s.setAttribute('aria-hidden', 'true');
     s.innerHTML = UI_ICONS[name] || '';
     return s;
-  }
-
-  // 跨科实时掌握度：与单科 mastery() 同公式，S_N 取该科自身设置（免切换学科）
-  function homeMasteryOf(cardObj, db) {
-    if (!cardObj || cardObj.state === 'new' || !(cardObj.stab > 0)) return 0;
-    const st = (db && db.settings) || {};
-    let sN = (typeof st.targetS === 'number' && st.targetS >= 7) ? st.targetS : TARGET_S_DEFAULT;
-    if (st.targetLinkExam !== false && st.examDate) {
-      const d = new Date(st.examDate + 'T00:00:00');
-      if (!isNaN(d.getTime())) {
-        const today = new Date(); today.setHours(0, 0, 0, 0);
-        sN = Math.max(TARGET_MIN_DAYS, Math.round((d - today) / DAY));
-      }
-    }
-    return Math.round(100 * Math.max(0, Math.min(1, Math.log(1 + cardObj.stab) / Math.log(1 + sN))));
   }
 
   // ---------------- Today 右栏：习惯/专注摘要（ACT §4） ----------------
@@ -14008,7 +15273,8 @@ function bankDetailNode(q) {
   }
 
   // 跨科先等待学习库加载；同科直接进入对应模块。
-  function homeOpenSubject(sid, destination) {
+  function homeOpenSubject(sid, destination, planned=false) {
+    if (!planned) sessionStorage.removeItem(runningKey);
     const view = destination === 'wrong' ? 'wrong' : 'learn';
     if (sid !== currentSubjectId) { switchSubject(sid, view); return; }
     currentModule = view === 'wrong' ? 'wrong' : 'cards';
@@ -14022,7 +15288,7 @@ function bankDetailNode(q) {
     const ring = el('div', 'study-dial');
     ring.style.setProperty('--sweep', Math.max(0, Math.min(100, value || 0)) + '%');
     const center = el('div', 'dial-core');
-    center.appendChild(el('strong', '', value + '%'));
+    center.appendChild(el('strong', '', recallText(value)));
     center.appendChild(el('span', '', label));
     ring.appendChild(center);
     return ring;
@@ -14182,7 +15448,10 @@ function bankDetailNode(q) {
     const date = new Date();
     const dateText = (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日  ' + ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'][date.getDay()];
     const dateBox = el('div', 'today-date', dateText);
-    const exam = homeExamDays();
+    const book=planBook();
+    const selected=book?.items.find(p=>p.id===book.selected);
+    const exam=selected ? (selected.date && selected.date>=todayStr()
+      ? Math.round((Date.parse(selected.date)-Date.parse(todayStr()))/DAY) : null) : homeExamDays();
     if (exam != null) dateBox.appendChild(el('span', 'today-exam', '距目标 ' + exam + ' 天'));
     heading.appendChild(dateBox);
     wrap.appendChild(heading);
@@ -14190,7 +15459,7 @@ function bankDetailNode(q) {
     const grid = el('div', 'today-layout');
     const main = el('div', 'today-main');
     const aside = el('aside', 'today-aside');
-    if (cur) {
+    if (cur && !selected) {
       const hero = el('section', 'today-hero home-hero');
       const body = el('div', 'today-hero-body');
       body.appendChild(el('div', 'today-subject', cur.name));
@@ -14216,15 +15485,18 @@ function bankDetailNode(q) {
       main.appendChild(hero);
     }
     if (!totalDue && !totalWrong && totalLearned) main.appendChild(el('p', 'home-all-clear', '今日到期的知识卡和错题均已完成。'));
-    const current = stats();
-    main.appendChild(subjectDashboard(current));
+    main.append(studyPlanner(rows));
+    if (!selected) main.append(subjectDashboard(stats()));
 
-    const dueRows = rows.filter(function (r) { return !r.current && (r.due || r.wrongDue); })
+    // 计划内知识卡从计划入口继续，错题始终保持独立。
+    const included=new Set(selected?.subjects.map(s=>s.sid));
+    const dueRows = rows.map(r=>included.has(r.sid)?{...r,due:0}:r)
+      .filter(r=>(selected || !r.current) && (r.due || r.wrongDue))
       .sort(function (a, b) { return (b.due + b.wrongDue) - (a.due + a.wrongDue); });
     if (dueRows.length) {
       const due = el('section', 'today-due home-due');
       const dueHeading = el('div', 'today-section-heading');
-      dueHeading.appendChild(el('h3', null, '其他学科待办'));
+      dueHeading.appendChild(el('h3', null, selected ? '错题与计划外待办' : '其他学科待办'));
       dueHeading.appendChild(el('span', 'muted', dueRows.length + ' 门学科'));
       due.appendChild(dueHeading);
       const header = el('div', 'today-due-head');
@@ -14253,7 +15525,7 @@ function bankDetailNode(q) {
     const subjects = el('details', 'today-subjects');
     subjects.open = !!renderHome._subjectsOpen;
     subjects.addEventListener('toggle', function () { renderHome._subjectsOpen = subjects.open; });
-    subjects.appendChild(el('summary', null, '全部学科'));
+    subjects.appendChild(el('summary', null, selected ? '全部学科 · 独立学习' : '全部学科'));
     const filter = courseFilters(subjects);
     Object.entries(studyDomains).forEach(function ([domain, ids]) {
       const members = rows.filter(r => ids.includes(r.sid));
@@ -14271,7 +15543,7 @@ function bankDetailNode(q) {
       });
       section.appendChild(cards); subjects.appendChild(section);
     });
-    filter(); main.append(studyPlanner(rows),subjects);
+    filter(); main.appendChild(subjects);
 
     const overview = el('section', 'today-overview');
     overview.appendChild(el('h3', null, '全科概览'));
@@ -14324,11 +15596,16 @@ function bankDetailNode(q) {
     // 再挂 60 秒自刷新——停留主页期间学习步进到期/新到期复习也能及时反映
     flushSave();
     clearTimeout(renderHome._t);
-    renderHome._t = setTimeout(function () {
-      if (currentView === 'home') renderApp();
-    }, 60000);
+    function refreshHome() {
+      if (currentView !== 'home') return;
+      if (document.querySelector('.plan-page[open],.plan-box details[open]')) {
+        renderHome._t = setTimeout(refreshHome, 60000);
+      } else renderApp();
+    }
+    renderHome._t = setTimeout(refreshHome, 60000);
     renderTodayWorkspace(app);
   }
+
 
   // ---------------- 云同步（GitHub 私仓后端，本地优先、尽力而为） ----------------
   // 数据布局（私有仓库内）：
@@ -15240,6 +16517,155 @@ function bankDetailNode(q) {
     return true;
   }
 
+  // 学习计划只交换配置。选中项、运行会话、科目数据和统计都留在各自的存储中。
+  const PLAN_SYNC_PATH = SYNC_DIR + '/data/_plans.json';
+  const PLAN_LOCAL_KEY = 'athena_plans_v1';
+
+  function planIdOrder(a,b) { return a.id<b.id?-1:a.id>b.id?1:0; }
+
+  function planPayload(book) {
+    const fields=planGroups().flat();
+    const items=book.items.map(p=>{
+      const row={id:p.id};
+      for (const k of fields) if (p[k]!==undefined) row[k]=p[k];
+      row.subjects=p.subjects.map(({sid,weight})=>({sid,weight}));
+      if (p.versions && Object.keys(p.versions).length) row.versions={...p.versions};
+      return row;
+    }).sort(planIdOrder);
+    return {version:1,items,deleted:[...(book.deleted||[])].sort()};
+  }
+
+  function checkedPlans(data,local) {
+    if (!local && (data?.version!==1 || !Array.isArray(data.deleted))) throw new Error('云端计划版本或删除记录无效');
+    const book=local ? data : {...data,selected:data.items?.[0]?.id||''};
+    if (!validPlanBook(book,Object.keys(subjectList()))) throw new Error('计划格式或科目无效，请检查版本和备份');
+    const payload=planPayload(book);
+    if (!local) {
+      const sorted={...data,items:[...data.items].sort(planIdOrder),deleted:[...data.deleted].sort()};
+      if (!syncEqual(sorted,payload)) throw new Error('云端计划含无法识别的字段，已停止覆盖');
+    }
+    return payload;
+  }
+
+  // 每组字段独立计数。相同版本用固定的内容顺序决胜，不依赖两台设备的时钟或合并方向。
+  function mergePlanPayloads(a,b) {
+    const deleted=new Set([...a.deleted,...b.deleted]);
+    const items=new Map();
+    for (const row of [...a.items,...b.items]) {
+      if (deleted.has(row.id)) continue;
+      const prev=items.get(row.id);
+      if (!prev) { items.set(row.id,row); continue; }
+      // 旧设备迁移的 legacy 没有共同版本历史。冲突时整份选取并归档另一份。
+      if (!prev.versions || !row.versions) {
+        if (!prev.versions && (row.versions || JSON.stringify(row)>JSON.stringify(prev))) items.set(row.id,row);
+        continue;
+      }
+      const next={id:row.id}, versions={};
+      for (const group of planGroups()) {
+        const key=group[0], x=prev.versions?.[key]||0, y=row.versions?.[key]||0;
+        const order=p=>JSON.stringify(group.map(k=>p[k]));
+        const winner=x>y || (x===y && order(prev)>=order(row)) ? prev : row;
+        for (const k of group) if (winner[k]!==undefined) next[k]=winner[k];
+        if (x||y) versions[key]=Math.max(x,y);
+      }
+      if (Object.keys(versions).length) next.versions=versions;
+      items.set(row.id,next);
+    }
+    return planPayload({items:[...items.values()],deleted:[...deleted]});
+  }
+
+  function localPlanSnapshot() {
+    // 在同步前先完成旧联学配置的本机迁移，防止首次拉取遮住旧配置。
+    if (typeof planBook==='function' && !planBook()) throw new Error('本机计划读取失败');
+    const raw=localStorage.getItem(PLAN_LOCAL_KEY);
+    const book=raw===null ? {items:[],selected:''} : JSON.parse(raw);
+    return {raw,book,data:checkedPlans(book,true)};
+  }
+
+  function installPlans(snapshot,payload) {
+    const pending=new Map(payload.items.map(p=>[p.id,p]));
+    const items=[];
+    for (const old of snapshot.book.items) {
+      if (pending.has(old.id)) items.push(pending.get(old.id));
+      pending.delete(old.id);
+    }
+    items.push(...pending.values());
+    const selected=items.some(p=>p.id===snapshot.book.selected) ? snapshot.book.selected : items[0]?.id||'';
+    const raw=JSON.stringify({selected,items,deleted:payload.deleted});
+    localStorage.setItem(PLAN_LOCAL_KEY,raw);
+    if (localStorage.getItem(PLAN_LOCAL_KEY)!==raw) throw new Error('本机计划写入核对失败');
+    if (typeof sessionStorage!=='undefined') {
+      const running=sessionStorage.getItem('athena_running_plan_v1');
+      if (running && !items.some(p=>p.id===running)) sessionStorage.removeItem('athena_running_plan_v1');
+    }
+    if (typeof refreshRunningPlan==='function') refreshRunningPlan();
+  }
+
+  function planLoss(before,after) {
+    const byId=new Map(after.items.map(p=>[p.id,p]));
+    return before.items.some(p=>!syncEqual(p,byId.get(p.id)));
+  }
+
+  async function syncPlans(mode='merge') {
+    const initial=localPlanSnapshot();
+    if (mode==='upload' && !initial.data.items.length && !initial.data.deleted.length) return 'skip';
+    let archived=false;
+    for (let i=0;i<3;i++) {
+      const snapshot=i ? localPlanSnapshot() : initial;
+      const local=snapshot.data;
+      const remote=await ghGetJson(PLAN_SYNC_PATH);
+      if (remote && !remote.sha) throw new Error('云端计划缺少版本标识');
+      if (!remote && mode==='download') return 'skip';
+      const cloud=remote ? checkedPlans(remote.data,false) : {version:1,items:[],deleted:[]};
+      const next=mode==='upload' ? local : mode==='download' ? cloud : mergePlanPayloads(local,cloud);
+      const push=!syncEqual(cloud,next), pull=!syncEqual(local,next);
+      const changed=()=>localStorage.getItem(PLAN_LOCAL_KEY)!==snapshot.raw;
+      if (changed()) {
+        if (mode!=='merge') throw new Error('传输期间本机计划已修改，请重试');
+        continue;
+      }
+      if (pull && (mode==='download' || planLoss(local,next))) {
+        await ghPutJson(syncArchivePath('_plans'),local);
+        archived=true;
+      }
+      if (push && remote && (mode==='upload' || planLoss(cloud,next))) {
+        await ghPutJson(syncArchivePath('_plans'),cloud);
+        archived=true;
+      }
+      if (changed()) {
+        if (mode!=='merge') throw new Error('归档期间本机计划已修改，请重试');
+        continue;
+      }
+      if (push) {
+        try { await ghPutJson(PLAN_SYNC_PATH,next,remote?.sha); }
+        catch (err) {
+          if (mode==='merge' && (isShaConflict(err)||/HTTP 422/.test(err.message))) continue;
+          throw err;
+        }
+      }
+      if (changed()) {
+        if (mode!=='merge') throw new Error('传输期间本机计划已修改，请重试');
+        continue;
+      }
+      if (pull) installPlans(snapshot,next);
+      if (archived) await pruneArchives('_plans');
+      return pull ? (push?'merge':'pull') : (push?'push':'skip');
+    }
+    throw new Error('学习计划在同步期间持续变化，请重试');
+  }
+
+  async function recordPlanSync(summary,mode) {
+    try {
+      const action=await syncPlans(mode);
+      const bucket=action==='skip' ? 'skipped' : mode!=='merge' ? 'ok'
+        : action==='push' ? 'cloud' : action==='pull' ? 'local' : 'both';
+      summary[bucket].push('_plans');
+    } catch (err) {
+      summary.failed.push('学习计划：'+err.message);
+    }
+  }
+
+
   async function syncActModule() {
     const seenUp = syncLastUp('_act');
     let lastErr = null;
@@ -15542,7 +16968,7 @@ function bankDetailNode(q) {
     todo.forEach(function (sid) { todoSet[sid] = 1; });
     sids.forEach(function (sid) { if (!todoSet[sid]) summary.skipped.push(sid); });
 
-    let done = 0; const total = todo.length + 2;
+    let done = 0; const total = todo.length + 3;
     syncProgress(onProgress, '正在同步学科', done, total);
     const results = await mapLimit(todo, SYNC_CONCURRENCY, async function (sid) {
       try { return await syncSubject(sid); }
@@ -15580,6 +17006,8 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在同步学习计划', done, total);
+    await recordPlanSync(summary,'merge');
     done++; syncProgress(onProgress, '正在整理同步结果', done, total);
     const cfg = syncCfg();
     cfg.lastSyncAt = Date.now();
@@ -15587,11 +17015,16 @@ function bankDetailNode(q) {
     cfg.lastError = summary.failed.length ? summary.failed.join('；') : '';
     saveSyncCfg(cfg);
 
-    // 当前学科被更新时：重载数据、重建学习队列并刷新界面（保持串行收尾，避免并发重建队列）。
-    if (summary.local.concat(summary.both).indexOf(currentSubjectId) !== -1) {
+    // 只收到计划时不重建学科队列。保留尚未提交的计划表单，保存时再核对基线。
+    const changed=summary.local.concat(summary.both);
+    const editing=()=>typeof currentView!=='undefined' && currentView==='home' &&
+      document.querySelector('.plan-page[open]');
+    if (changed.includes(currentSubjectId)) {
       settleLocalSave();
       await loadDBAsync();
       buildSession(0);
+      if (!editing()) renderApp();
+    } else if (changed.includes('_plans') && typeof currentView!=='undefined' && currentView==='home' && !editing()) {
       renderApp();
     }
     // 归档修剪：只对这一轮确实写了归档的学科跑，且 4 路并发（原来每科无条件 GET 一次目录）。
@@ -15677,7 +17110,7 @@ function bankDetailNode(q) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    let done = 0; const total = sids.length + 2;
+    let done = 0; const total = sids.length + 3;
     syncProgress(onProgress, '正在上传学科', done, total);
     const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
       try { return await forceUploadSubject(sid); }
@@ -15695,10 +17128,12 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在上传学习计划', done, total);
+    await recordPlanSync(summary,'upload');
     done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('upload', summary);
     // 完全上传每科都会写归档，只对成功且非 _act 的学科修剪，4 路并发
-    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
+    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act' && sid !== '_plans'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
     syncProgress(onProgress, '上传处理完成', total, total);
     return summary;
@@ -15709,7 +17144,7 @@ function bankDetailNode(q) {
     settleLocalSave();
     const summary = { ok: [], skipped: [], failed: [] };
     const sids = Object.keys(subjectList());
-    let done = 0; const total = sids.length + 2;
+    let done = 0; const total = sids.length + 3;
     syncProgress(onProgress, '正在下载学科', done, total);
     const results = await mapLimit(sids, SYNC_CONCURRENCY, async function (sid) {
       try { return await forceDownloadSubject(sid); }
@@ -15727,6 +17162,8 @@ function bankDetailNode(q) {
     } catch (err) {
       summary.failed.push('行动模块：' + (err && err.message ? err.message : '未知错误'));
     }
+    done++; syncProgress(onProgress, '正在下载学习计划', done, total);
+    await recordPlanSync(summary,'download');
     done++; syncProgress(onProgress, '正在整理归档', done, total);
     recordForceSummary('download', summary);
     // 当前学科被云端覆盖：重载内存 DB、重建学习队列并刷新界面（与 doRunSync 一致，串行收尾）
@@ -15736,7 +17173,7 @@ function bankDetailNode(q) {
       buildSession(0);
       renderApp();
     }
-    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act'; });
+    const pruneIds = summary.ok.filter(function (sid) { return sid !== '_act' && sid !== '_plans'; });
     await mapLimit(pruneIds, SYNC_CONCURRENCY, function (sid) { return pruneArchives(sid); });
     syncProgress(onProgress, '下载处理完成', total, total);
     return summary;
@@ -15762,6 +17199,7 @@ function bankDetailNode(q) {
     if (syncPushTimer) clearTimeout(syncPushTimer);
     syncPushTimer = setTimeout(function () {
       syncPushTimer = null;
+      if (!syncReady()) return;
       if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
       runSync().catch(function () {});
     }, 30000); // 防抖 30s：连续评分合并为一次上传
@@ -15770,16 +17208,12 @@ function bankDetailNode(q) {
     if (typeof isDeviceBackupSyncPaused === 'function' && isDeviceBackupSyncPaused()) return;
     const cfg = syncCfg();
     if (!cfg.enabled || !syncConfigured()) return;
-    runSync().then(function (summary) {
-      if (summary.local.concat(summary.both).indexOf(currentSubjectId) !== -1) {
-        buildSession(0); // 当前学科数据被更新：重建学习队列以纳入变化
-        renderApp();
-      }
-    }).catch(function () {});
+    // doRunSync 已按变化范围刷新，不再二次重建会话。
+    runSync().catch(function () {});
   }
 
   // ---------------- 行动·计划：WOOP 主干（V2 计划模块重置） ----------------
-  // 规格：docs/ACT.md §3；如果-那么 = WOOP 的 P 步，环境审计 = 障碍步的「外部提示」清单。
+  // 规格：docs/features/ACT.md §3；如果-那么 = WOOP 的 P 步，环境审计 = 障碍步的「外部提示」清单。
   // 存储 athena_act_v1，与学习库 *_formula_srs_v1 隔离。旧 ifThen / envAudit 字段加载时丢弃。
   // 禁止：物质/娱乐兑换、连击惩罚、改动 FSRS。校验仅软提示，不强制阻断。
 
@@ -16550,7 +17984,7 @@ function bankDetailNode(q) {
   }
 
   // ---------------- 行动·习惯树（RSIP · V2-B + H1 今日结算） ----------------
-  // 规格：docs/ACT.md §2.1/§10.1 + docs/ACT.md §5/§11。产品名「习惯树」。
+  // 规格：docs/features/ACT.md §2.1/§10.1 + docs/features/ACT.md §5/§11。产品名「习惯树」。
   // 数据键 athena_act_v1.habits，与学习库隔离；组 athena_habit_groups_v1；设置 athena_act_cfg_v1（H4 同 schema）。
   // H1：删除 miss 语义——未检查=未完成；全员检完才「今日结算」；零点自动结算前一日。
   // 文案红线：形成中位数 66 天（Lally 2010，18–254），不说 21 天；坏习惯替换而非消灭。
@@ -17022,7 +18456,7 @@ function bankDetailNode(q) {
    *     'descendant'     拖到自己的子孙（跨层级非法，会成环）
    *     'cycle'          habitCanSetParent 兜底拒绝（异常数据自环等）
    *     'same-parent'    目标已是当前父级：合法但无变化，UI 不落盘
-   * 层级说明：树深度无上限（docs/ACT.md §5.1 未约束深度），故「层次不合法」= 自己/子孙这两种环；
+   * 层级说明：树深度无上限（docs/features/ACT.md §5.1 未约束深度），故「层次不合法」= 自己/子孙这两种环；
    * 强化 level（HABIT_LEVEL_MAX）与树深度无关，不参与判定。规则语义与 habitCanSetParent 一致。
    */
   function habitCanDrop(nodes, dragId, targetId) {
@@ -18712,7 +20146,7 @@ function bankDetailNode(q) {
   }
 
   // ---------------- 行动·专注链（CTDP + H2/H3） ----------------
-  // 规格：docs/ACT.md §2.2 · §10.2–10.4 · docs/ACT.md §11.3。
+  // 规格：docs/features/ACT.md §2.2 · §10.2–10.4 · docs/features/ACT.md §11.3。
   // UI 文案「专注链」。⚠️ CTDP 为社区技术文方法论参考，非同行评议。
   // H2：计时结束才可完成；开始必填内容；结束记达成+完成度；侦查可转正。
   // H3：#N/●N/▲N/◆N 独立流水；状态竖列树（计划并入）；主链唯一。
@@ -24715,7 +26149,8 @@ function bankDetailNode(q) {
       for (var j = 0; j < list.length; j++) {
         var e = list[j];
         if (!e || !e.to || e.to === from || !byId[e.to]) continue;
-        var tag = (tagMeta && tagMeta[e.tag]) ? e.tag : '同类';
+        if (!tagMeta || !Object.hasOwn(tagMeta,e.tag)) continue;
+        var tag = e.tag;
         var meta = (tagMeta && tagMeta[tag]) || {};
         var key = meta.symmetric
           ? (from < e.to ? from + '|' + e.to : e.to + '|' + from) + '#' + tag
@@ -25493,10 +26928,7 @@ function bankDetailNode(q) {
       var active = hover && (e.from === hover || e.to === hover);
       var dim = hover && !active;
       // 前置边多了以后总览容易被红箭头糊住：默认更淡，箭头只在放大/悬停时出现
-      var baseA = netMode === '3d'
-        ? (e.tag === '相关' ? 0.10 : 0.17)
-        : (e.tag === '相关' ? 0.14 : (e.tag === '前置' ? 0.22 : 0.28));
-      if (netMode === '3d' && e.tag === '相关' && !hover) continue;
+      var baseA = netMode === '3d' ? 0.17 : (e.tag === '前置' ? 0.22 : 0.28);
       var alpha = (dim ? 0.05 : baseA) * intro;
       if (active) alpha = 0.92;
       else if (netLens && !hover) alpha = .66 * intro;
@@ -25505,7 +26937,6 @@ function bankDetailNode(q) {
       ctx.strokeStyle = e.color;
       ctx.lineWidth = active ? 2.1 : (e.tag === '前置' ? 1.5 : 1);
       if (e.tag === '前置') ctx.setLineDash([]);
-      else if (e.tag === '相关') ctx.setLineDash([1, 5]);
       else if (e.directed) ctx.setLineDash([]);
       else ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -25911,8 +27342,7 @@ function bankDetailNode(q) {
     if (box) { box.classList.remove('on'); box.innerHTML = ''; }
   }
 
-  // 关联列表：同一张卡只出现一次，关系类型收在 tags 里（避免同时「前置+同类」时重复列名）
-  // 关联列表：同一张卡只出现一次，关系类型收在 tags 里（避免同时「前置+同类」时重复列名）
+  // 同一张卡只出现一次，保留与前置共存的应用标签。
   function netRelationGroups(id) {
     var r = netRelations(netEdges, id);
     var map = {}, order = [];
@@ -25920,7 +27350,8 @@ function bankDetailNode(q) {
       var other = e.from === id ? e.to : e.from;
       if (!map[other]) { map[other] = { id: other, tags: [], pre: -1 }; order.push(other); }
       var o = map[other];
-      if (o.tags.indexOf(e.tag) < 0) o.tags.push(e.tag);
+      const label = e.tag === '应用' ? (dir === 'in' ? '用于' : '使用') : e.tag;
+      if (!o.tags.includes(label)) o.tags.push(label);
       if (e.tag === '前置') o.pre = dir === 'out' ? 0 : 1;
     }
     r.outgoing.forEach(function (e) { add(e, 'out'); });
@@ -25940,7 +27371,7 @@ function bankDetailNode(q) {
     var groups = [];
     if (preOut.length) groups.push({ title: '前置（本卡依赖）', tag: '前置', rows: preOut, dir: 'out' });
     if (preIn.length) groups.push({ title: '后继（依赖本卡）', tag: '前置', rows: preIn, dir: 'in' });
-    if (rest.length) groups.push({ title: '其他关联', tag: '相关', rows: rest, dir: 'both' });
+    if (rest.length) groups.push({ title: '其他关联', rows: rest, dir: 'both' });
     return groups;
   }
 
@@ -26025,6 +27456,12 @@ function bankDetailNode(q) {
     }
 
     var groups = netRelationGroups(id);
+    const old = DB.customRel?.[id];
+    if (Array.isArray(old)) {
+      const rows = old.filter(e=>e && !normalizeTag(e.tag).tag && netNodeTitle(e.to))
+        .map(e=>({id:e.to,tags:[String(e.tag)]}));
+      if (rows.length) groups.push({title:'旧版关联（仅查阅）',rows,dir:'both'});
+    }
     var list = el('div', 'net-panel-list');
     var total = 0;
     groups.forEach(function (g) { total += g.rows.length; });
@@ -26050,11 +27487,8 @@ function bankDetailNode(q) {
         var tags = el('span', 'net-panel-tags');
         o.tags.forEach(function (t) {
           if (t === g.tag) return;
-          // 前置/后继组不再重复标「延伸」：它是反向边，不是本条关系的补充
-          // 前置/后继组不再重复标「延伸」：它是反向边，不是本条关系的补充
-          if (g.dir !== 'both' && (t === '前置' || t === '延伸')) return;
           var chip = el('span', 'net-panel-tag', netTagLabel(t));
-          chip.style.color = netTagColor(t);
+          chip.style.color = netTagColor(t === '使用' || t === '用于' ? '应用' : t);
           tags.appendChild(chip);
         });
         if (tags.childNodes.length) row.appendChild(tags);
@@ -26493,7 +27927,7 @@ function bankDetailNode(q) {
         pos = frontier;
         pendingAdvance = false;
         saveSession();
-        if (next) homeOpenSubject(next,'learn');
+        if (next) homeOpenSubject(next,'learn',true);
         else renderApp();
         break;
       }
@@ -26859,6 +28293,13 @@ function bankDetailNode(q) {
   document.addEventListener('click', function (e) {
     const t = e.target.closest('[data-action]');
     if (!t) return;
+    if (t.getAttribute('data-action') === 'trace') {
+      const bank = t.getAttribute('data-trace-source') === 'bank';
+      const input = (currentView==='wrong' || t.closest('.bank-tag-row-detail'))
+        ? document.querySelector('#app .notes-box .card-notes') : null;
+      openTrace(t.getAttribute('data-arg'),{kind:bank?'bank':'wrong',id:t.getAttribute('data-trace-owner'),trigger:t,input});
+      return;
+    }
     handleAction(t.getAttribute('data-action'), t.getAttribute('data-arg'));
   });
 
@@ -26964,6 +28405,9 @@ function bankDetailNode(q) {
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && typeof flushSave === 'function') flushSave(); });
   // 前台期间每 15 秒结算一次学习时长（内存记账，随各次 saveDB / 切后台落盘）
   setInterval(settleStudyTime, 15000);
+  window.addEventListener('storage',e=>{
+    if (e.key===plansKey && e.storageArea===localStorage) refreshRunningPlan();
+  });
   // 云同步：切回前台且距上次同步超过 5 分钟时立即同步——先吸收云端变化再学习，
   // 配合合并式同步（sync.mjs mergeDb），多端同时打开不会互相覆盖
   document.addEventListener('visibilitychange', function () {
@@ -27235,6 +28679,7 @@ function bankDetailNode(q) {
         item.appendChild(document.createTextNode(s.short));
         item.addEventListener('click', function () {
           closeSubjectDropdown();
+          sessionStorage.removeItem(runningKey);
           switchSubject(id);
         });
         menu.appendChild(item);

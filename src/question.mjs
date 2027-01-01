@@ -1,7 +1,7 @@
 /*
  * src/question.mjs —— 提问引擎（单一路径）
  *
- * 依据 docs/QUESTION.md。
+ * 依据 docs/features/QUESTION.md。
  *
  * 自由回忆是唯一提取方式，卡片只由正面问句与答案正文构成。
  * 所有卡统一经 buildQuestion()：题面恒为 front，翻面一次看全 back，

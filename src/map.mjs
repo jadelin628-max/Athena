@@ -122,7 +122,7 @@
           legend.appendChild(p);
         });
         card.appendChild(legend);
-        card.appendChild(el('p', 'muted', '当前整体平均掌握度 ' + s.avg + '%（实时统计，按卡片重要度加权）。'));
+        card.appendChild(el('p', 'muted', '当前整体平均掌握度 ' + recallText(s.avg) + '（实时统计，按卡片重要度加权）。'));
       }
 
       if (e.features && e.features.length) {
@@ -140,7 +140,7 @@
       }
 
       if (e.id === 'rsip' || e.id === 'ctdp') {
-        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/ACT.md 与 docs/ACT.md 为准。'));
+        card.appendChild(el('p', 'muted how', '社区技术文条目：引用方法论原文思想，不是同行评议研究；产品实现以 docs/features/ACT.md 为准。'));
       }
 
       detail.appendChild(card);
@@ -219,10 +219,7 @@
   }
   function categoryAvg(cat) {
     const list = DATA.filter(function (f) { return f.cat === cat; });
-    if (!list.length) return 0;
-    let s = 0;
-    list.forEach(function (f) { s += mastery(f.id).pct; });
-    return Math.round(s / list.length);
+    return subjectIndicators(list.map(f=>f.id),DB.cards,currentSubjectId,Date.now()).memory;
   }
   function catOrder() {
     const subj = subjectList()[currentSubjectId];
@@ -275,7 +272,7 @@
       const avg = categoryAvg(k);
       const fill = masteryColor(avg);
       const txt = avg >= 85 ? '#fff' : '#1c2333';
-      const p = mapPillHtml(catX, y, CATS[k], fill, txt, (k === mapCat), CATS[k] + ' · 平均掌握 ' + avg + '%', '15');
+      const p = mapPillHtml(catX, y, CATS[k], fill, txt, (k === mapCat), CATS[k] + ' · 平均掌握 ' + recallText(avg), '15');
       catMeta[k] = { x: catX, y: y, w: p.w, h: p.h };
       svg.appendChild(mapEdge(90, H / 2, root.w, root.h, catX, y, p.w, p.h, '#DCD9D0'));
       p.el.addEventListener('click', function () { mapCat = k; mapSel = null; renderApp(); });
@@ -328,14 +325,14 @@
       mb.appendChild(texEl('span', null, mn));
       panel.appendChild(mb);
     }
-    const rels = relOf(f.id);
+    const rels = relationNeighbors(REL, f.id);
     if (rels.length) {
       const rw = el('div', 'rel-list');
       rw.appendChild(el('div', 'mini-label', '相关知识点（点击跳转）'));
       rels.forEach(function (r) {
         const tf = DATA.find(function (x) { return x.id === r.to; });
         if (!tf) return;
-        const chip = texEl('button', 'chip rel-chip', (r.tag ? '[' + r.tag + '] ' : '') + tf.title);
+        const chip = texEl('button', 'chip rel-chip', '[' + r.label + '] ' + tf.title);
         chip.setAttribute('data-action', 'jump');
         chip.setAttribute('data-arg', tf.id);
         rw.appendChild(chip);

@@ -4,10 +4,11 @@
     if (!DB.log.mastery) DB.log.mastery = {};
     if (DB.log.mastery[t] == null) {
       const s = stats();
+      if (s.avg==null) return;
       DB.log.mastery[t] = s.avg;
       if (!DB.log.metrics) DB.log.metrics = {};
       DB.log.metrics[t] = {
-        avg: s.avg,                 // 平均掌握度（存储强度）
+        avg: s.avg, model:'R',      // 已学知识卡当前可提取性
         avgR: avgCurrentR(),        // 平均当前可提取性 R
         due: s.due,                 // 待复习
         grad: graduatedCount(),     // 毕业卡数
@@ -116,21 +117,21 @@
     }
 
     // 掌握度变化：今日 vs 窗口起点前最近一次快照（日报即「vs 昨天」，最多回看 30 天）
-    const cur = (masteryLog[todayStr()] != null) ? masteryLog[todayStr()] : stats().avg;
+    const cur = stats().avg;
     let base = null;
     const lookback = (reportPeriod === 'day') ? 1 : days - 1;
     for (let i = lookback; i <= days + 30; i++) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const k = fmtDate(d);
-      if (masteryLog[k] != null) { base = masteryLog[k]; break; }
+      if (DB.log.metrics?.[k]?.model==='R' && masteryLog[k] != null) { base = masteryLog[k]; break; }
     }
-    const deltaTxt = (base == null) ? '—' : ((cur - base >= 0 ? '+' : '') + (cur - base) + '%');
+    const deltaTxt = (base == null || cur==null) ? '—' : ((cur - base >= 0 ? '+' : '') + (cur - base) + '%');
 
     const ov = el('div', 'stat-overview');
     const kpi = function (label, val, unit) { const c = el('div', 'stat-kpi'); c.appendChild(el('strong', null, String(val))); c.appendChild(el('span', 'muted', label + (unit || ''))); ov.appendChild(c); };
     kpi('应用前台时长', fmtStudyMs(studyMs), '');
     kpi('新学', n, ' 张');
-    kpi('复习', r, ' 张');
+    kpi('复习评分', r, ' 次');
     kpi('错题重做', w, ' 道');
     kpi('遗忘率', (n + r > 0) ? Math.round(a / (n + r) * 100) + '%' : '—', '');
     kpi('学习天数', activeDays + '/' + days, '');
@@ -159,15 +160,14 @@
 
   // 考试日预期：假设「每次到期都按良好复习」，模拟到考试日的 FSRS 稳定度增长，
   // 返回考试日的可提取性 R（0-1）。这是规划参考（每次复习会真实进一步提升）。
-  function simulateExamRetention(c, examDays) {
-    const examTs = dayStart(Date.now()) + examDays * DAY;
-    let stab = c.stab, diff = c.diff, due = c.due, lastR = c.lastR || c.due;
+  function simulateExamRetention(c, examDays, retention=desiredRetention(), examTs=dayStart(Date.now())+examDays*DAY, now=Date.now()) {
+    let stab = c.stab, diff = c.diff, due = Math.max(now,c.due), lastR = c.lastR || c.due;
     let guard = 0;
     while (due <= examTs && guard++ < 500) {
       const R = fsrsRetention(Math.max(0, (due - lastR) / DAY), stab);
       diff = fsrsDifficulty(diff, 3); // 良好
       stab = fsrsSuccessStability(diff, stab, R, 3);
-      const ivl = fsrsInterval(stab, desiredRetention());
+      const ivl = fsrsInterval(stab, retention);
       lastR = due;
       due = dayStart(due) + ivl * DAY;
     }
@@ -187,7 +187,6 @@
       rSum += R;
     };
     DATA.forEach(function (f) { evaluate(card(f.id)); });
-    Object.keys(DB.wrongs || {}).forEach(function (wid) { evaluate(DB.wrongs[wid]); });
     if (!predictable) return null;
     return { examDays: examDays, pct: Math.round(ok / predictable * 100), avg: Math.round(rSum / predictable * 100) };
   }
@@ -286,8 +285,8 @@
         g.weight++;
       } else {
         const w = masteryWeight(id);
-        g.weight += w;
-        g.sum += mastery(id).pct * w;
+        const prob=recallAt(card(id),now);
+        if (prob!=null) { g.weight+=w; g.sum+=100*prob*w; }
         const c = card(id);
         if (c.state === 'review' && c.due <= now) g.due++;
         const r = currentR(id);
@@ -322,7 +321,7 @@
         fill.style.width = g.pct+'%'; bar.appendChild(fill);
         const meta = sub ? g.sum+' / '+g.n+' 张完成' :
           g.n+' 张 · 待复习 '+g.due+' · '+(g.known ? '低于目标 '+g.risk+'/'+g.known : '暂无估计');
-        b.append(el('strong','',name),el('b','',g.pct+'%'),bar,el('small','',meta),el('small','','网络 ↗'));
+        b.append(el('strong','',name),el('b','',g.weight ? g.pct+'%' : '—'),bar,el('small','',meta),el('small','','网络 ↗'));
         b.onclick = () => {
           openStudyMap(null,null,'',g.cat);
         };
@@ -363,9 +362,28 @@
     {
       const read = readIntroductions();
       ov.appendChild(kpi('研读待回忆', DATA.filter(f=>card(f.id)?.state==='new' && read[f.id]).length+' 张'));
-      ov.appendChild(kpi('今日已复习', todayReviewed() + ' 张'));
+      ov.appendChild(kpi('今日已复习', planDay(DB.log,todayStr()).review + ' 张'));
       ov.appendChild(kpi('待复习', s.due + ' 张'));
-      ov.appendChild(kpi('平均掌握度', s.avg + '%'));
+      const plan=runningPlan(), date=plan?.date ?? prefGet('examDate');
+      const info=plan ? planRows(plan,homeSubjectRows(),currentSubjectId)[0]
+        : subjectIndicators(DATA.map(f=>f.id),DB.cards,currentSubjectId,Date.now(),date,desiredRetention());
+      ov.append(kpi('学习进度',recallText(info.progress)),kpi('平均掌握度',recallText(info.memory)),
+        kpi('稳定度中位数',info.median==null?'—':info.median.toFixed(1)+' 天'),
+        kpi('目标准备度',readinessText(info,date)));
+      if (date && date>=todayStr()) {
+        box.append(plan ? readinessPanel(plan,[info]) :
+          el('p','muted','单科学习按已学卡自然保持和到期均评良好估算，不计未来新学。'));
+      }
+      const bands=[0,1,7,30,90,Infinity], names=['不足 1 天','1–7 天','7–30 天','30–90 天','90 天以上'];
+      if (info.stability.length) {
+        const dist=el('details','stat-card');
+        dist.append(el('summary','','稳定度分布 · '+info.stability.length+' 张'));
+        names.forEach((name,i)=>{
+          const count=info.stability.filter(v=>v>=bands[i] && v<bands[i+1]).length;
+          dist.append(el('p','',name+' · '+count+' 张 · '+recallText(100*count/info.stability.length)));
+        });
+        box.append(dist);
+      }
     }
     const dashboard = el('div','subject-dashboard');
     dashboard.append(studyDistribution(s, null), studyWeek(DB.log));
@@ -426,7 +444,10 @@
     const mKeys = Object.keys(metrics).sort();
     const mSeries = function (f) { return mKeys.map(function (k) { return { label: k, value: metrics[k][f] }; }); };
     const tg = el('div', 'trend-grid');
-    tg.appendChild(sparkTrend('平均掌握度（存储强度·%）', mSeries('avg'), '#378ADD', '%', 100));
+    for (const modern of [true,false]) {
+      const series=mSeries('avg').filter(p=>(metrics[p.label].model==='R')===modern);
+      if (series.length) tg.appendChild(sparkTrend(modern?'掌握度（当前可提取性）':'旧掌握度（稳定度换算）',series,'#378ADD','%',100));
+    }
     tg.appendChild(sparkTrend('待复习数量', mSeries('due'), '#D4537E', ''));
     wrap.appendChild(tg);
 

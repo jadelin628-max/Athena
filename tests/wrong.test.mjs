@@ -540,3 +540,28 @@ test('临时补学按前置占用原有新卡名额，保留当前卡，零名�
   assert.equal(ctx.DB.cards.target.state,'new');
   assert.equal(ctx.repairRead().length,1);
 });
+
+test('查阅补卡不覆盖已有错因，不重复添加，不改变学习记录',()=>{
+  const ctx=repairFixture();
+  const before=structuredClone(ctx.DB);
+  ctx.repairAdd(['early'],'w',1);
+  const proof=JSON.stringify(ctx.repairRead());
+  for(const id of ['today','logged'])assert.equal(ctx.repairFromTrace('econ',ctx.DB,id),'今日已复习');
+  ctx.repairFromTrace('econ',ctx.DB,'early');
+  assert.equal(JSON.stringify(ctx.repairRead()),proof);
+  assert.equal(ctx.repairFromTrace('econ',ctx.DB,'base',true),'');
+  ctx.repairFromTrace('econ',ctx.DB,'base');
+  ctx.repairFromTrace('econ',ctx.DB,'base');
+  assert.equal(ctx.repairRead().length,2);
+  assert.equal(ctx.repairTake('base').cause,'trace');
+  assert.deepEqual(ctx.DB,before);
+});
+test('未建库跨科查阅只写目标学科补卡，加载目标科目后仍可取出',()=>{
+  const ctx=repairFixture(), db={cards:{}};
+  ctx.repairFromTrace('stats',db,'pb07');
+  assert.equal(ctx.repairFromTrace('stats',db,'pb07',true),'已加入临时补卡');
+  assert.deepEqual(db,{cards:{}});
+  assert.equal(ctx.repairRead().length,0);
+  db.cards.pb07=newWrong();
+  assert.equal(ctx.repairRead('stats',db)[0].id,'pb07');
+});

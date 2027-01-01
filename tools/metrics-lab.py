@@ -1,4 +1,4 @@
-"""Reproduce teaching diagnostics with Python 3.10+ and the CSV extracts listed in docs/METRICS-LAB.md."""
+"""Reproduce teaching diagnostics with Python 3.10+ and the CSV extracts listed in docs/labs/METRICS-LAB.md."""
 import csv
 import math
 import sys

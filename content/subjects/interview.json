@@ -453,20 +453,12 @@
       {
         "to": "interview06",
         "tag": "前置"
-      },
-      {
-        "to": "interview08",
-        "tag": "同类"
       }
     ],
     "interview08": [
       {
         "to": "interview07",
         "tag": "应用"
-      },
-      {
-        "to": "interview07",
-        "tag": "同类"
       }
     ],
     "interview09": [
@@ -488,17 +480,13 @@
       },
       {
         "to": "interview20",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "interview12": [
       {
         "to": "interview11",
         "tag": "前置"
-      },
-      {
-        "to": "interview14",
-        "tag": "同类"
       }
     ],
     "interview13": [
@@ -508,17 +496,13 @@
       },
       {
         "to": "interview31",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "interview14": [
       {
         "to": "interview13",
         "tag": "应用"
-      },
-      {
-        "to": "interview12",
-        "tag": "同类"
       }
     ],
     "interview15": [
@@ -569,22 +553,14 @@
         "tag": "应用"
       },
       {
-        "to": "interview23",
-        "tag": "同类"
-      },
-      {
         "to": "interview19",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "interview23": [
       {
         "to": "interview22",
         "tag": "应用"
-      },
-      {
-        "to": "interview22",
-        "tag": "同类"
       }
     ],
     "interview24": [
@@ -611,12 +587,8 @@
         "tag": "应用"
       },
       {
-        "to": "interview29",
-        "tag": "同类"
-      },
-      {
         "to": "interview32",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "interview28": [
@@ -626,17 +598,13 @@
       },
       {
         "to": "interview25",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "interview29": [
       {
         "to": "interview27",
         "tag": "应用"
-      },
-      {
-        "to": "interview27",
-        "tag": "同类"
       }
     ],
     "interview30": [
@@ -667,20 +635,12 @@
       {
         "to": "interview33",
         "tag": "应用"
-      },
-      {
-        "to": "interview35",
-        "tag": "同类"
       }
     ],
     "interview35": [
       {
         "to": "interview34",
         "tag": "应用"
-      },
-      {
-        "to": "interview34",
-        "tag": "同类"
       }
     ],
     "interviewb2x01": [

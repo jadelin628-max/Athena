@@ -152,7 +152,7 @@ test('T197 正文表征拓展残留已清除：补充块不存在、迁出的独
       sid + '/' + card.id + ' 正面泄漏答案');
     assert.ok(!/(?:19|20)\d{2}\s*年真题|第\s*\d+\s*问|故选|本题/.test(card.back),
       sid + '/' + card.id + ' 正文含题目级痕迹');
-    assert.ok(Object.values(MODS[sid].REL).some((arr) => (arr || []).some((r) => r && r.to === card.id)),
+    assert.ok(MODS[sid].REL[card.id]?.some(r => r.tag === '应用' && r.to === ({'politics/spl01':'mg11','politics/spl02':'mt20','xingce/spl01':'cp02'})[sid+'/'+card.id]),
       sid + '/' + card.id + ' 没有连回原卡的关系边');
   }
 });

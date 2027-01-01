@@ -1,7 +1,7 @@
 /*
  * src/construct.mjs —— R6 建构环（初学阶段，与提取模式并列的两套会话之一）
  *
- * 依据 docs/QUESTION.md：
+ * 依据 docs/features/QUESTION.md：
  *   - 科目级开关：bySubject[sid].mode = 'construct' | 'retrieval'，只落本地，按科目独立。
  *   - 并列两套会话：建构会话自带 seed / queue / 每卡阶段状态，不复用也不改提取会话的
  *     deck / pos / frontier；切回提取时原有队列与进度原样保留（不在现有队列上加 flag）。
@@ -15,9 +15,9 @@
  *   - 数据迁移（关键）：建构期过程状态**不可换算为 FSRS 初始 stability**，也不做
  *     「建构进度 → 掌握度%」映射；graduate() 只改本地状态，绝不触碰 DB.cards。
  *     迁移后卡片仍按 state='new' 起算，只留本地 constructedAt 标记用于统计；
- *     此后的复习一律按 docs/QUESTION.md 的自由回忆口径出题。
+ *     此后的复习一律按 docs/features/QUESTION.md 的自由回忆口径出题。
  *
- * 内容纪律（见 docs/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
+ * 内容纪律（见 docs/features/QUESTION.md）：题面取自 front，步骤与参考解释取自 back 的句读切分，
  * 辨别练习用关联邻居的 title 做 A/B；素材不足时该步如实退化为自评，不硬凑选项、不编造知识点。
  *
  * 状态只落 localStorage 的独立键，不进 DB / 云同步载荷 / FSRS 输入 / 今日复习计数。
@@ -382,12 +382,9 @@ function completeStep(card, s, peers) {
 /** 辨别练习：用已关联的易混邻居的 title 做 A/B；没有邻居就退化为「前提 vs 边界」自评。 */
 // 仅从可见卡中选取明确标注的辨析对象，允许跨章。
 function constructPeers(card, cards, relations, eligible) {
-  const tags = new Map();
-  for (const edge of relations[card.id] || []) {
-    if (eligible(edge.tag) && tags.get(edge.to) !== '对比') tags.set(edge.to, edge.tag);
-  }
-  const matches = cards.filter(c => c.id !== card.id && tags.has(c.id) && safeTitle(c) !== safeTitle(card));
-  const contrast = matches.filter(c => tags.get(c.id) === '对比');
+  const targets = new Set((relations[card.id] || []).filter(e=>eligible(e.tag)).map(e=>e.to));
+  const matches = cards.filter(c => c.id !== card.id && targets.has(c.id) && safeTitle(c) !== safeTitle(card));
+  const contrast = matches.filter(c => c.cat !== card.cat);
   return contrast.length ? contrast : matches;
 }
 

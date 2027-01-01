@@ -1,83 +1,63 @@
-/*
- * src/relations.mjs —— 知识关联标签的「中央元数据表」与纯函数
- *
- * 依据 docs/RELATIONS.md：数据形状（REL = { [id]: [{ to, tag, note?, src? }] }）由
- * DATA_SCHEMA.md 定义，本模块只承载 tag 词表、别名归一与合法性校验，供数据侧标注
- * 与四个消费端（interleave / queues / wrong / browse）共用，不再各自硬编码 tag 名单。
- *
- * 三条纪律：
- *   · 交错聚类只对「symmetric && discrim」的 tag 生效（同类/对比/类比），MAX_CLUSTER 由
- *     interleave.mjs 自己管；本表只回答「这个 tag 该不该进聚类」。
- *   · `前置` 方向固定「后继 → 前置」，语义由 browse.mjs 的 prereqOf/prereqOrder 消费；
- *     新增的前置边禁止成环，存量互指环由 browse.mjs 的 Tarjan 收成同层兼容（历史语义）。
- *   · `相关` 是语义最弱的历史弱边：只在白名单里保留存量，标 deprecated，既不被补镜像、
- *     也不在任何补全路径里产出新边，避免弱边稀释重点队列与知识网络的可信度。
- *
- * 本模块零依赖、纯函数，可被 node 直接 import 单测；浏览器里以顶层 const/function
- * 拼接进 app.js 的同一 IIFE 作用域，供各消费端直接引用（构建时 export 块被 STRIP 剥离）。
- */
-
-// ---------------- 中央 tag 元数据表 ----------------
-// 字段：
-//   symmetric —— 是否对称关系（mirrorEdges 会为它补镜像边）
-//   directed  —— 是否有明确方向（viz 画箭头；前置/理论/方法/应用/延伸/上位/下位）
-//   discrim   —— 是否「易混待辨析」（与 symmetric 一起决定交错聚类）
-//   prereq    —— 是否带调度含义的严格前置（browse.mjs 拓扑分层用）
-//   suggest   —— 是否进入错题页「关联建议清单」（wrong.mjs，口径由本表生成）
-//   vizColor  —— 知识网络可视化里该关系的边色
-//   label     —— 展示名
-//   desc      —— 语义与方向约定
-//   deprecated—— 只保留存量、不再产出新边（当前仅 `相关`）
+// 只存依赖方 → 基础、应用场景 → 所用知识。辨析为对称关系。
 const REL_TAG_META = {
-  '前置':     { symmetric: false, directed: true,  discrim: false, prereq: true,  suggest: true,  vizColor: '#d1495b', label: '严格前置',       desc: '方向固定「后继 → 前置」；判据是「没学 A，B 的定义或推导会断」，教学顺序不算；新增边禁止成环' },
-  '组成':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#6b8e6b', label: '部分→整体',       desc: '整体由这些部分构成；部分 → 整体（收编旧词「包含」）' },
-  '同类':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#2f6fb0', label: '同类辨析',       desc: '辨析主 tag：同一考点下需辨别的两卡' },
-  '对比':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#4b8fd0', label: '对比辨析',       desc: '成对易混、需对照记忆' },
-  '类比':     { symmetric: true,  directed: false, discrim: true,  prereq: false, suggest: true,  vizColor: '#6aa9dc', label: '类比辨析',       desc: '结构相似、可类推（已并入同类，只保留存量）', deprecated: true },
-  '等价变换': { symmetric: true,  directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#2a9d8f', label: '等价变换',       desc: '可逆的等价改写（收编旧 tag「等价」）' },
-  '逆运算':   { symmetric: true,  directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#3aab9a', label: '互逆运算',       desc: '互为逆运算（求导↔积分等）' },
-  '理论':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#7b5ea7', label: '结论→原理',      desc: '结论 → 用于推导的原理或定理' },
-  '方法':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#e08a1e', label: '具体卡→通用解法', desc: '具体问题 → 使用的通用解法或工具' },
-  '应用':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: true,  vizColor: '#d99a2b', label: '应用→理论',      desc: '具体应用场景 → 所用理论或结论' },
-  '延伸':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#8a94a6', label: '延伸拓展',        desc: '由本卡延伸出的后续/推广内容；也是「前置/方法/理论/应用」的反向读法' },
-  '上位':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#5d78a8', label: '上位概念',        desc: '本卡 → 更一般的上位概念（新增）' },
-  '下位':     { symmetric: false, directed: true,  discrim: false, prereq: false, suggest: false, vizColor: '#5d78a8', label: '下位概念',        desc: '本卡 → 更具体的下位概念/特例（新增，收编「特例」）' },
-  '相关':     { symmetric: false, directed: false, discrim: false, prereq: false, suggest: false, vizColor: '#b9bec7', label: '弱关联（存量）',   desc: '语义最弱的历史弱边；保留存量，不再产出新边', deprecated: true }
+  '前置': { symmetric:false, directed:true, discrim:false, prereq:true, suggest:true, vizColor:'#d1495b', label:'前置', desc:'理解本卡必须先理解的知识' },
+  '辨析': { symmetric:true, directed:false, discrim:true, prereq:false, suggest:true, vizColor:'#2f6fb0', label:'辨析', desc:'相似情境下需要区分的知识' },
+  '应用': { symmetric:false, directed:true, discrim:false, prereq:false, suggest:true, vizColor:'#d99a2b', label:'应用', desc:'本卡使用的原理或方法' }
 };
 
-// ---------------- 存量 tag 别名归一 ----------------
-// 全库历史上出现过 86 种 tag，其中多数是「具体定理/概念专名」或旧关系词，不该继续占 tag。
-// 这里把语义可判定的旧 tag 归并到白名单 tag；原 tag 文本由数据侧逐字存进边的 note 字段
-// （见 backup/scratch/relations/fill-rel.mjs），不丢信息。
-// 未列出的（尤其一次性专名）由 normalizeTag 兜底：归到中性的 `同类` + note 存原名。
-const REL_TAG_ALIAS = {
-  // 旧关系类型词
-  '工具': '方法', '方法母卡': '方法', '定理母卡': '理论', '类比': '同类', '类比': '同类',
-  '包含': '组成', '构成': '组成',
-  '等价': '等价变换',
-  '来源': '理论', '结论': '理论',
-  '推广': '延伸', '展开': '延伸', '后续': '延伸', '深化': '延伸',
-  '特例': '下位', '上位': '上位', '下位': '下位',
-  '同题': '同类', '基准': '同类', '注意': '同类',
-  '端点判定': '方法',
-  // 通用解法 / 定理名（能判定方向的归入方法或理论，原名仍存 note）
-  '泰勒': '方法', '洛必达': '方法', '夹逼': '方法', '拉格朗日': '理论', '施密特': '方法',
-  '罗尔': '理论', '柯西': '理论',
-  '分部积分': '方法', '换元': '方法', '华里士': '方法', '比值': '方法', '莱布尼茨': '方法',
-  '逐项求导': '方法', '裂项': '方法', '化简': '方法', '收敛半径': '方法',
-  '特征方程': '方法', '可对角化': '方法', '实对称': '方法', '一阶线性': '方法',
-  '二阶齐次': '方法', '非齐次': '方法', '可分离': '方法', '对应': '方法',
-  'Delta 法': '方法', '蒙特卡洛': '方法', 'MLE': '方法', '期望最大化': '方法',
-  '投影解释': '方法', '方差公式': '方法', '抽样分布': '理论',
-  '大数定律': '理论', '强相合': '理论', '无偏性': '理论', '不变性': '理论',
-  '两类错误': '理论', '似然比': '理论', '约束检验': '理论', '充分统计量': '理论',
-  'UMVUE': '理论', '计数过程': '理论', '条件分布': '理论', '次序统计量': '理论',
-  '多元回归': '理论', '复相关': '理论'
-};
+// 只读兼容。旧自建卡的「同类」由用户主动选择，含义沿用旧版「同类辨析」。
+// 无法推断的旧标签保留在原始备份和 DB 中，只在详情中供查阅。
+const REL_TAG_ALIAS = { '同类':'辨析', '对比':'辨析', '方法':'应用', '理论':'应用', '工具':'应用', '来源':'应用' };
+function normalizeTag(tag) {
+  if (isKnownTag(tag)) return { tag, note:null };
+  return { tag:Object.hasOwn(REL_TAG_ALIAS,tag) ? REL_TAG_ALIAS[tag] : null, note:String(tag ?? '') };
+}
 
-// ---------------- 纯函数：tag 白名单与语义查询 ----------------
+function activeRelations(raw, ids) {
+  const valid = new Set(ids);
+  const out = Object.create(null);
+  for (const [from, list] of Object.entries(raw || {})) {
+    if (!valid.has(from) || !Array.isArray(list)) continue;
+    const rows = out[from] = [];
+    for (const edge of list) {
+      if (!edge || edge.to === from || !valid.has(edge.to)) continue;
+      const {tag} = normalizeTag(edge.tag);
+      if (!tag || rows.some(e=>e.to===edge.to && e.tag===tag)) continue;
+      rows.push({...edge, tag});
+    }
+  }
+  return mirrorEdges(out,valid);
+}
 
-/** tag 是否在白名单内（含 deprecated 的存量 `相关`）。 */
+// 仅供详情查看。按当前关系表缓存反向索引，换科或重载覆盖时自动失效。
+// 同一对象只显示一次，反向标签不回写 REL，也不作为排队依据。
+const relationViews = new WeakMap();
+function relationIndex(rel, id) {
+  if (!relationViews.has(rel)) {
+    const index = new Map();
+    function link(from, to, label) {
+      if (!index.has(from)) index.set(from, new Map());
+      const rows = index.get(from);
+      if (!rows.has(to)) rows.set(to, new Set());
+      rows.get(to).add(label);
+    }
+    for (const [from, edges] of Object.entries(rel)) {
+      for (const {to, tag} of edges) {
+        if (!isKnownTag(tag)) continue;
+        link(from, to, tag === '应用' ? '使用' : tag);
+        link(to, from, tag === '前置' ? '后继' : tag === '应用' ? '用于' : tag);
+      }
+    }
+    relationViews.set(rel, index);
+  }
+  return relationViews.get(rel).get(id) || new Map();
+}
+
+function relationNeighbors(rel, id) {
+  return Array.from(relationIndex(rel,id), ([to, labels]) =>
+    ({to, label:Array.from(labels).join('、')}));
+}
+
 function isKnownTag(tag) {
   return Object.prototype.hasOwnProperty.call(REL_TAG_META, tag);
 }
@@ -87,19 +67,17 @@ function tagMeta(tag) {
   return isKnownTag(tag) ? REL_TAG_META[tag] : null;
 }
 
-/** 是否对称（且非 deprecated）：mirrorEdges 只为它补镜像。 */
 function isSymmetricTag(tag) {
   const m = REL_TAG_META[tag];
-  return !!(m && m.symmetric && !m.deprecated);
+  return !!(m && m.symmetric);
 }
 
 /** 是否参与辨析聚类：必须 symmetric && discrim，规则与 interleave.mjs 既有口径一致。 */
 function isDiscrimTag(tag) {
   const m = REL_TAG_META[tag];
-  return !!(m && m.symmetric && m.discrim && !m.deprecated);
+  return !!(m && m.symmetric && m.discrim);
 }
 
-/** 交错聚类用的 tag 集合：恰好 { 同类:1, 对比:1, 类比:1 }。 */
 function discrimTagMap() {
   const out = {};
   Object.keys(REL_TAG_META).forEach(function (t) {
@@ -111,45 +89,30 @@ function discrimTagMap() {
 /** 是否先修关系（browse.mjs 拓扑分层）。 */
 function isPrereqTag(tag) {
   const m = REL_TAG_META[tag];
-  return !!(m && m.prereq && !m.deprecated);
+  return !!(m && m.prereq);
 }
 
 /** 错题页「关联建议清单」所用 tag 集合（口径由本表 suggest 字段生成）。 */
 function relSuggestTags() {
   return Object.keys(REL_TAG_META).filter(function (t) {
     const m = REL_TAG_META[t];
-    return m.suggest && !m.deprecated;
+    return m.suggest;
   });
 }
 
-/** 由中央表生成的建议清单正则：与原硬编码 /同类|类比|对比|前置|应用/ 等价（子串匹配）。 */
 function relSuggestRegex() {
-  return new RegExp(relSuggestTags().join('|'));
+  return new RegExp('^(?:' + relSuggestTags().join('|') + ')$');
 }
 
-/** 自建卡关联下拉可选 tag（排除 deprecated 的弱边，避免再产出 `相关`）。 */
 function relTagOptions() {
-  return Object.keys(REL_TAG_META).filter(function (t) { return !REL_TAG_META[t].deprecated; });
-}
-
-/**
- * tag 归一：白名单原样返回；别名表命中则换成目标 tag 且回带原值作 note；
- * 其余（一次性专名）兜底到中性 `同类` + note 存原名，保证「不丢信息」且不越白名单。
- * 返回 { tag, note }；note 为 null 表示无需补写。
- */
-function normalizeTag(tag) {
-  if (isKnownTag(tag)) return { tag: tag, note: null };
-  if (Object.prototype.hasOwnProperty.call(REL_TAG_ALIAS, tag)) {
-    return { tag: REL_TAG_ALIAS[tag], note: tag };
-  }
-  return { tag: '同类', note: String(tag == null ? '' : tag) };
+  return Object.keys(REL_TAG_META);
 }
 
 // ---------------- 纯函数：mirrorEdges ----------------
 
 /**
  * 给所有对称 tag 的边补镜像（A→B 存在、B→A 缺失时补 B→A），不改入参、不落盘。
- * 幂等：已存在反向边则跳过；自引用、悬空目标、deprecated 弱边一律不补。
+ * 幂等：已存在反向边则跳过；自引用、悬空目标、旧弱边一律不补。
  * 补出的镜像边带 src:'mirror'，标明它是零编造的对称补全，便于审计与回滚。
  * 可选 ids（DATA 的 id 集合）：传入后只给两端都在 ids 内的边补镜像，
  * 避免把悬空引用「镜像」出新的悬空 key；不传时按纯对称化处理（单测用）。
@@ -157,7 +120,7 @@ function normalizeTag(tag) {
 function mirrorEdges(rel, ids) {
   const valid = ids ? new Set(ids) : null;
   const src = rel || {};
-  const out = {};
+  const out = Object.create(null);
   Object.keys(src).forEach(function (k) {
     const arr = Array.isArray(src[k]) ? src[k] : [];
     out[k] = arr.map(function (e) { return Object.assign({}, e); });
@@ -179,7 +142,7 @@ function mirrorEdges(rel, ids) {
       // 目标原本若无 REL key 也补：A→B 这条边本就存在，补 B→A 只是对称化，
       // 让「有入边却无出边」的卡也拿到出边，零编造、不凭空造卡。
       if (!Array.isArray(out[to])) out[to] = [];
-      out[to].push({ to: from, tag: tag, src: 'mirror' });
+      out[to].push({ ...e, to: from, src: 'mirror' });
     });
   });
   return out;
@@ -202,8 +165,12 @@ function validateRel(rel, ids, opts) {
     if (!idSet.has(from)) errors.push({ type: 'dangling-from', from: from });
     const arr = src[from];
     if (!Array.isArray(arr)) { errors.push({ type: 'not-array', from: from }); return; }
+    const seen = new Set();
     arr.forEach(function (e, i) {
       if (!e || typeof e !== 'object') { errors.push({ type: 'bad-edge', from: from, index: i }); return; }
+      const key = JSON.stringify([e.to,e.tag]);
+      if (seen.has(key)) errors.push({type:'duplicate',from,to:e.to,tag:e.tag});
+      seen.add(key);
       if (typeof e.tag !== 'string' || !isKnownTag(e.tag)) {
         errors.push({ type: 'unknown-tag', from: from, to: e.to, tag: e.tag, index: i });
       }
@@ -296,7 +263,7 @@ function relStats(rel, ids) {
 }
 
 /**
- * 重点队列可信度：以中央表为准统计关联入度，deprecated 弱边（相关）不计入，
+ * 重点队列可信度：以中央表为准统计关联入度，旧弱边（相关）不计入，
  * 白名单外 tag 也不计入。供 queues.mjs / 可视化消费端共用。
  */
 function relInDegree(rel, ids) {
@@ -307,7 +274,7 @@ function relInDegree(rel, ids) {
     ((rel || {})[from] || []).forEach(function (e) {
       if (!e || !e.to || !(e.to in out)) return;
       const m = REL_TAG_META[e.tag];
-      if (!m || m.deprecated) return;
+      if (!m) return;
       out[e.to]++;
     });
   });
@@ -389,7 +356,7 @@ function relInDegreeEvidence(rel, ids) {
     (Array.isArray(src[from]) ? src[from] : []).forEach(function (e) {
       if (!e || !e.to || e.to === from || !idSet.has(e.to)) return;
       const m = REL_TAG_META[e.tag];
-      if (!m || m.deprecated) return;
+      if (!m) return;
       out[e.to].rin++;
       if (m.prereq) out[e.to].pin++;
     });
@@ -447,7 +414,7 @@ function queueCandidateScores(rel, cards, meta, examFreq) {
 export {
   REL_TAG_META, REL_TAG_ALIAS, CARD_TYPES, cardTypeOf,
   isKnownTag, tagMeta, isSymmetricTag, isDiscrimTag, discrimTagMap, isPrereqTag,
-  relSuggestTags, relSuggestRegex, relTagOptions, normalizeTag,
+  relSuggestTags, relSuggestRegex, relTagOptions, normalizeTag, activeRelations, relationNeighbors,
   mirrorEdges, validateRel, relStats, relInDegree,
   relSignature, relInDegreeEvidence, foundationTypeWeight, queueCandidateScores
 };

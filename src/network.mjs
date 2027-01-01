@@ -191,7 +191,8 @@
       for (var j = 0; j < list.length; j++) {
         var e = list[j];
         if (!e || !e.to || e.to === from || !byId[e.to]) continue;
-        var tag = (tagMeta && tagMeta[e.tag]) ? e.tag : '同类';
+        if (!tagMeta || !Object.hasOwn(tagMeta,e.tag)) continue;
+        var tag = e.tag;
         var meta = (tagMeta && tagMeta[tag]) || {};
         var key = meta.symmetric
           ? (from < e.to ? from + '|' + e.to : e.to + '|' + from) + '#' + tag
@@ -969,10 +970,7 @@
       var active = hover && (e.from === hover || e.to === hover);
       var dim = hover && !active;
       // 前置边多了以后总览容易被红箭头糊住：默认更淡，箭头只在放大/悬停时出现
-      var baseA = netMode === '3d'
-        ? (e.tag === '相关' ? 0.10 : 0.17)
-        : (e.tag === '相关' ? 0.14 : (e.tag === '前置' ? 0.22 : 0.28));
-      if (netMode === '3d' && e.tag === '相关' && !hover) continue;
+      var baseA = netMode === '3d' ? 0.17 : (e.tag === '前置' ? 0.22 : 0.28);
       var alpha = (dim ? 0.05 : baseA) * intro;
       if (active) alpha = 0.92;
       else if (netLens && !hover) alpha = .66 * intro;
@@ -981,7 +979,6 @@
       ctx.strokeStyle = e.color;
       ctx.lineWidth = active ? 2.1 : (e.tag === '前置' ? 1.5 : 1);
       if (e.tag === '前置') ctx.setLineDash([]);
-      else if (e.tag === '相关') ctx.setLineDash([1, 5]);
       else if (e.directed) ctx.setLineDash([]);
       else ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -1387,8 +1384,7 @@
     if (box) { box.classList.remove('on'); box.innerHTML = ''; }
   }
 
-  // 关联列表：同一张卡只出现一次，关系类型收在 tags 里（避免同时「前置+同类」时重复列名）
-  // 关联列表：同一张卡只出现一次，关系类型收在 tags 里（避免同时「前置+同类」时重复列名）
+  // 同一张卡只出现一次，保留与前置共存的应用标签。
   function netRelationGroups(id) {
     var r = netRelations(netEdges, id);
     var map = {}, order = [];
@@ -1396,7 +1392,8 @@
       var other = e.from === id ? e.to : e.from;
       if (!map[other]) { map[other] = { id: other, tags: [], pre: -1 }; order.push(other); }
       var o = map[other];
-      if (o.tags.indexOf(e.tag) < 0) o.tags.push(e.tag);
+      const label = e.tag === '应用' ? (dir === 'in' ? '用于' : '使用') : e.tag;
+      if (!o.tags.includes(label)) o.tags.push(label);
       if (e.tag === '前置') o.pre = dir === 'out' ? 0 : 1;
     }
     r.outgoing.forEach(function (e) { add(e, 'out'); });
@@ -1416,7 +1413,7 @@
     var groups = [];
     if (preOut.length) groups.push({ title: '前置（本卡依赖）', tag: '前置', rows: preOut, dir: 'out' });
     if (preIn.length) groups.push({ title: '后继（依赖本卡）', tag: '前置', rows: preIn, dir: 'in' });
-    if (rest.length) groups.push({ title: '其他关联', tag: '相关', rows: rest, dir: 'both' });
+    if (rest.length) groups.push({ title: '其他关联', rows: rest, dir: 'both' });
     return groups;
   }
 
@@ -1501,6 +1498,12 @@
     }
 
     var groups = netRelationGroups(id);
+    const old = DB.customRel?.[id];
+    if (Array.isArray(old)) {
+      const rows = old.filter(e=>e && !normalizeTag(e.tag).tag && netNodeTitle(e.to))
+        .map(e=>({id:e.to,tags:[String(e.tag)]}));
+      if (rows.length) groups.push({title:'旧版关联（仅查阅）',rows,dir:'both'});
+    }
     var list = el('div', 'net-panel-list');
     var total = 0;
     groups.forEach(function (g) { total += g.rows.length; });
@@ -1526,11 +1529,8 @@
         var tags = el('span', 'net-panel-tags');
         o.tags.forEach(function (t) {
           if (t === g.tag) return;
-          // 前置/后继组不再重复标「延伸」：它是反向边，不是本条关系的补充
-          // 前置/后继组不再重复标「延伸」：它是反向边，不是本条关系的补充
-          if (g.dir !== 'both' && (t === '前置' || t === '延伸')) return;
           var chip = el('span', 'net-panel-tag', netTagLabel(t));
-          chip.style.color = netTagColor(t);
+          chip.style.color = netTagColor(t === '使用' || t === '用于' ? '应用' : t);
           tags.appendChild(chip);
         });
         if (tags.childNodes.length) row.appendChild(tags);

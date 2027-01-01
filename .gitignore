@@ -19,6 +19,20 @@ desktop.ini
 *~
 backup/
 
+# 本地任务归档与 Git 快照。backup/ 已覆盖其子目录，避免误忽略课程和测试中的压缩样本。
+/archive/
+/archives/
+/archive-*/
+/docs/archive/
+/docs/archives/
+/*.zip
+/*.7z
+/*.rar
+/*.tar
+/*.tar.gz
+/*.tgz
+/*.bundle
+
 # 参考文件（真题提取文本，体量大且非运行所需）
 真题/
 
@@ -38,7 +52,7 @@ src-tauri/icons/
 开发标准.md
 PROGRESS.md
 数据审查报告.md
-# 仅忽略根目录临时 BOARD；协作信箱是 docs/BOARD.md（必须入库）
+# 根目录临时任务看板
 /BOARD.md
 
 # 注意：tools/ 为工程校验脚本，需要纳入版本控制，故不忽略。

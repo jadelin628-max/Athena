@@ -62,7 +62,48 @@
     math3: ['lim23','lim23-q2','lim18','lim19','ext03','lim16','lim20','lim20-q2','lim21','lim21-q2','lim01','lim02','lim05','ext01','dr04'],
     kr: ['ys02','ys04','ys05','ys06','ys07','ys11','krrole','ys15','ys16','ys17','ys12','ys13','ys14','ys18','ys19','ys20']
   };
-  function courseOrder(ranked, rel, sid, resume = [], focus = []) {
+  // 稀疏关系课程按原章节、篇目或技能步骤走。只缓存作者顺序，不缓存计划或进度。
+  const chapterRoutes=new WeakMap();
+  function courseRoute(sid) {
+    if (!sid || typeof window==='undefined') return null;
+    const route=window.ATHENA_ROUTES?.[sid];
+    if (route?.base?.length) {
+      const exam=route.exam?.length && typeof runningPlan==='function' && runningPlan()?.purpose==='考试备考';
+      return exam ? route.exam : route.base;
+    }
+    if (sid==='stats' && window.ATHENA_STATS_ROUTE?.length) return window.ATHENA_STATS_ROUTE;
+    const subject=window.SUBJECTS?.[sid];
+    if (!subject?.DATA?.length) return null;
+    if (!chapterRoutes.has(subject)) {
+      const index=new Map((subject.ORDER||[]).map((cat,i)=>[cat,i]));
+      const rank=c=>index.get(c.cat)??index.size;
+      chapterRoutes.set(subject,subject.DATA.filter(c=>!c.archived).sort((a,b)=>rank(a)-rank(b)).map(c=>c.id));
+    }
+    return chapterRoutes.get(subject);
+  }
+  function courseOrder(ranked, rel, sid, resume = [], focus = [], admitted = [], exposed = {}) {
+    const route = courseRoute(sid);
+    if (route) {
+      // 只排列本批剩余卡。优先续学、显式重点及其前置，跳过已学/隐藏卡。
+      // 课程顺序已在构建时验证，用户自建卡及新增前置按当前关系补入。
+      const remaining = new Set(ranked), result = [];
+      function take(id) {
+        if (!remaining.delete(id)) return;
+        for (const p of prereqOf(id,rel)) take(p);
+        result.push(id);
+      }
+      // 升级后新增的前置不应占掉旧卡首次回想的最后一个名额。
+      for (const id of resume) {
+        if (!exposed[id]) take(id);
+        else if (remaining.delete(id)) result.push(id);
+      }
+      for (const id of focus) take(id);
+      for (const id of admitted) take(id);
+      for (const id of courseStarts[sid]||[]) take(id);
+      for (const id of route) take(id);
+      for (const id of ranked) take(id);
+      return result;
+    }
     if (!courseStarts[sid]) return ranked;
     const remaining = new Set(ranked), result = [];
     for (const target of [...resume,...focus,...courseStarts[sid]]) {
@@ -129,6 +170,8 @@
     const sid=currentSubjectId;
     revealCurrent();
     wrap.classList.add('reading-now');
+    const pre = wrap.querySelector('.trace-tab[data-group="前置"]');
+    if (pre && pre.getAttribute('aria-expanded') !== 'true' && (REL[id] || []).filter(e=>isPrereqTag(e.tag)).length <= 2) pre.click();
     const guide=BASE_SUBJ?.GUIDED?.[id] || BASE_SUBJ?.PRACTICE?.[id];
     const original=BASE_SUBJ?.DATA?.find(f=>f.id===id);
     const current=DATA.find(f=>f.id===id);
@@ -203,7 +246,7 @@
       const c=budget.courses[id]||{};
       const days=(Date.parse(c.date)-Date.parse(day))/86400000;
       const urgency=days>=0 && days<=30 ? 1+(30-days)/30 : 1;
-      return ([1,2,3].includes(c.weight)?c.weight:1)*urgency;
+      return (Number.isSafeInteger(c.weight) && c.weight>0?c.weight:1)*urgency;
     });
     const total=weights.reduce((sum,w)=>sum+w,0);
     const exact=weights.map(w=>budget.minutes*w/total);
@@ -212,52 +255,6 @@
     const extra=budget.minutes-parts.reduce((sum,p)=>sum+p,0);
     for(const i of order.slice(0,extra)) parts[i]++;
     return Object.fromEntries(ids.map((id,i)=>[id,parts[i]]));
-  }
-  function planBudgetEditor(selected,rows) {
-    const budget=courseBudget();
-    const box=el('div','course-budget');
-    const label=el('label','','每日分钟');
-    const minutes=el('input');
-    minutes.type='number';minutes.min='1';minutes.max='1440';minutes.value=budget.minutes;
-    label.append(minutes);
-    const grid=el('div','budget-lines');
-    function refresh(){
-      const targets=dailyTargets([...selected],budget,todayStr());
-      for(const output of grid.querySelectorAll('output')) {
-        const id=output.dataset.id;
-        const used=rows.find(r=>r.sid===id)?.min||0;
-        output.textContent=used+' / '+targets[id]+' 分';
-      }
-    }
-    function save(){storeStudy(budgetKey,budget);refresh();}
-    minutes.onchange=()=>{
-      if(minutes.value && minutes.validity.valid) budget.minutes=Number(minutes.value);
-      minutes.value=budget.minutes;save();
-    };
-    box.append(label,contextHelp('help-budget'),grid);
-    function draw(){
-      grid.replaceChildren();
-      for(const id of selected) {
-        const course=subjectList()[id];
-        const config=budget.courses[id]||{weight:1,date:''};
-        const row=el('div','budget-course');
-        const output=el('output');output.dataset.id=id;
-        const weight=el('select');
-        weight.setAttribute('aria-label',course.name+'优先级');
-        for(const [i,name] of ['常规','重点','优先'].entries()) weight.add(new Option(name,i+1));
-        weight.value=config.weight||1;
-        const date=el('input');date.type='date';date.value=config.date||'';
-        date.setAttribute('aria-label',course.name+'目标日');
-        date.onchange=weight.onchange=()=>{
-          budget.courses[id]={weight:Number(weight.value),date:date.value};save();
-        };
-        row.append(el('strong','',course.short),output,weight,date);
-        grid.append(row);
-      }
-      box.hidden=!selected.size;
-      refresh();
-    }
-    return {box,draw};
   }
   function chooseCourse(ids,rows,after,budget={minutes:60,courses:{}},day='') {
     const targets=dailyTargets(ids,budget,day);
@@ -269,63 +266,4 @@
       return (r?.due>0?10000:0)+left+targets[id]/1000000;
     }
     return round.sort((a,b)=>score(b)-score(a))[0];
-  }
-
-
-  function studyPlanner(rows) {
-    const box=el('details','today-subjects plan-box');
-    const summary=el('summary');
-    const selected=new Set(planSubjects());
-    const editor=planBudgetEditor(selected,rows);
-    const presets=el('div','plan-tags');
-    const grid=el('div','plan-grid');
-    const start=el('button','btn primary plan-start','开始计划');
-    const refresh=()=>{
-      editor.draw();
-      summary.textContent='跨科学习计划'+(selected.size?' · '+selected.size+' 科':'');
-      start.disabled=selected.size<2;
-      for(const b of grid.children) b.setAttribute('aria-pressed',String(selected.has(b.dataset.sid)));
-    };
-    const update=()=>{ storeStudy(planKey,[...selected]); refresh(); };
-    for (const [label,list] of Object.entries({...studyGoals,清空:[]})) {
-      const b=el('button','btn small',list.length?'＋ '+label:label);
-      b.onclick=()=>{ if(!list.length) selected.clear(); else list.forEach(id=>selected.add(id)); update(); };
-      presets.append(b);
-    }
-    for (const ids of Object.values(studyDomains)) for(const sid of ids) {
-      if (!subjectList()[sid]) continue;
-      const b=el('button','btn small',subjectList()[sid].short);
-      b.dataset.sid=sid;
-      b.onclick=()=>{ if(selected.has(sid)) selected.delete(sid); else selected.add(sid); update(); };
-      grid.append(b);
-    }
-    start.onclick=()=>{
-      if (!storeStudy(planKey,[...selected])) return;
-      sessionStorage.setItem(planKey,'on');
-      homeOpenSubject(chooseCourse([...selected],rows,null,courseBudget(),todayStr()),'learn');
-    };
-    const option=el('label','plan-rotate');
-    const rotate=el('input');
-    rotate.type='checkbox';
-    rotate.checked=localStudy('athena_rotate_v1',false)===true;
-    rotate.onchange=()=>storeStudy('athena_rotate_v1',rotate.checked);
-    option.append(rotate,document.createTextNode('每次评分后轮换学科'));
-    refresh();box.append(summary,presets,grid,editor.box,option,start,contextHelp('help-path'));return box;
-  }
-  function plannedNext() {
-    if(!pendingAdvance || !localStudy('athena_rotate_v1',false) || sessionStorage.getItem(planKey)!=='on') return null;
-    const ids=planSubjects();
-    if(ids.length<2 || !ids.includes(currentSubjectId)) return null;
-    return chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
-  }
-  function showPlanBar(app) {
-    const ids=planSubjects();
-    if(ids.length<2 || !ids.includes(currentSubjectId) || sessionStorage.getItem(planKey)!=='on') return;
-    const next=chooseCourse(ids,homeSubjectRows(),currentSubjectId,courseBudget(),todayStr());
-    const bar=el('div','plan-bar');
-    const jump=el('button','btn small','下一科 · '+subjectList()[next].short+' →');
-    jump.onclick=()=>homeOpenSubject(next,'learn');
-    const stop=el('button','btn small','退出计划');
-    stop.onclick=()=>{ sessionStorage.removeItem(planKey);renderApp(); };
-    bar.append(el('strong','',ids.length+' 科联学'),jump,stop); app.append(bar);
   }

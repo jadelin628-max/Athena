@@ -30,6 +30,7 @@ export const ORDER = [
   'store.mjs',
   'backup.mjs',
   'render.mjs',
+  'trace.mjs',
   'learn.mjs',
   'browse.mjs',
   'wrong.mjs',
@@ -40,6 +41,9 @@ export const ORDER = [
   'map.mjs',
   'outcomes.mjs',
   'unified.mjs',
+  'plans.mjs',
+  'plan-editor.mjs',
+  'forecast.mjs',
   'home.mjs',
   'sync.mjs',
   'act.mjs',
@@ -56,6 +60,7 @@ export const ORDER = [
 // 判定依据是「谁必须被剥离」，不是「谁写了 export」：
 // tests/build.test.mjs 会对 ORDER 里每个模块做扫描，含顶层 export 却不在 STRIP 里 → 测试失败。
 export const STRIP = new Set([
+  'forecast.mjs',
   'fsrs-core.mjs',
   'relations.mjs',
   'interleave.mjs',
@@ -91,7 +96,9 @@ export function stripExports(text) {
   // 剥离 ESM 导出，使模块成为浏览器 IIFE 内的普通声明。
   // 兼容：单行 `export { a, b };` 与多行 `export {\n a,\n b,\n};`
   // 以及 `export function foo` / `export const foo`（转为普通声明）。
-  let out = text.replace(/^\s*export\s*\{[\s\S]*?\}\s*;?\s*$/gm, '');
+  // sync 单独导入时复用备份格式校验。浏览器 IIFE 已在前面拼入 backup。
+  let out = text.replace(/^import \{ validPlanBook, planGroups \} from '\.\/backup\.mjs';$/m, '');
+  out = out.replace(/^\s*export\s*\{[\s\S]*?\}\s*;?\s*$/gm, '');
   out = out.replace(/^\s*export\s+(function|const|let|var|class)\s+/gm, '$1 ');
   return out;
 }

@@ -338,10 +338,182 @@
     }
   }
 
+  // ---------------- 笔记公式预览（共享） ----------------
+  // 纯解析器：把笔记原文切成「文本 / 行内公式 / 块公式」片段，所有片段的 raw/text
+  // 按序拼回必须与输入完全一致（预览不改写原文）。只识别 $...$ 与 $$...$$；
+  // 普通货币符号、未闭合定界符和无效公式（KaTeX 解析失败）都按原文保留。
+  // ===== BEGIN TESTABLE note preview =====
+  function notePreviewEscaped(str, pos) {
+    let n = 0;
+    for (let j = pos - 1; j >= 0 && str[j] === '\\'; j--) n++;
+    return n % 2 === 1;
+  }
+  function notePreviewInlineOk(str, open, close) {
+    const raw = str.slice(open + 1, close);
+    const trimmed = raw.trim();
+    if (!trimmed) return false;
+    const after = str.charAt(close + 1);
+    // 前段未闭合或为金额时，优先保留空白后开始的完整公式。
+    // 两个紧贴的行内公式（$a$$b$）仍各自配对。
+    const amountPrefix = /^\d[\d,]*(?:\.\d+)?\s*[-+*/=]$/.test(trimmed);
+    const looseEnd = /\s$/.test(raw) && !/^\s/.test(raw);
+    // 三个连续定界符可由行内公式结束与块公式开始组成。
+    if ((amountPrefix || looseEnd) && after === '$' && str[close + 2] !== '$') return false;
+    if ((amountPrefix || looseEnd) && /[a-zA-Z\\({\[]/.test(after)) {
+      let end = close + 1;
+      while (end < str.length && !/[\r\n]/.test(str[end])) {
+        if (str[end] === '$' && !notePreviewEscaped(str, end)) return false;
+        end++;
+      }
+    }
+    // 收尾 $ 后紧跟数字：更像 "$5 和 $10" 这类货币金额，不当作公式。
+    if (after >= '0' && after <= '9') return false;
+    // 纯金额（如 $5$ / $1,200.50$）按普通文字处理。
+    if (/^\d[\d,]*(?:\.\d+)?$/.test(trimmed)) return false;
+    // 含中文且没有 TeX 命令：多为说明文字或金额单位，不当作公式。
+    if (/[\u3400-\u9fff]/.test(trimmed) && !/\\[a-zA-Z]/.test(trimmed)) return false;
+    const strong = /\\[a-zA-Z]+/.test(trimmed) || /[=+\-*/^_{}()\[\]<>|]/.test(trimmed);
+    // 空格分隔的单字母变量可表示乘积，普通英文短语仍作文本。
+    if (/\s/.test(trimmed)) return strong || /^[a-zA-Z](?:\s+[a-zA-Z])+$/.test(trimmed);
+    return true;
+  }
+  function notePreviewSegments(value) {
+    const str = String(value == null ? '' : value);
+    const out = [];
+    let buf = '';
+    function flush() {
+      if (buf) { out.push({ type: 'text', text: buf }); buf = ''; }
+    }
+    let i = 0;
+    while (i < str.length) {
+      if (str[i] !== '$' || notePreviewEscaped(str, i)) {
+        buf += str[i];
+        i++;
+        continue;
+      }
+      if (str[i + 1] === '$') {
+        let end = -1;
+        for (let j = i + 2; j < str.length - 1; j++) {
+          if (str[j] === '$' && str[j + 1] === '$' && !notePreviewEscaped(str, j)) { end = j; break; }
+        }
+        if (end > i + 2 && str.slice(i + 2, end).trim()) {
+          flush();
+          out.push({ type: 'block', tex: str.slice(i + 2, end), raw: str.slice(i, end + 2) });
+          i = end + 2;
+          continue;
+        }
+        buf += '$$';
+        i += 2;
+        continue;
+      }
+      let j = i + 1;
+      while (j < str.length) {
+        const c = str[j];
+        if (c === '\n' || c === '\r') { j = -1; break; }
+        if (c === '$' && !notePreviewEscaped(str, j)) break;
+        j++;
+      }
+      if (j > i && j < str.length && str[j] === '$' && notePreviewInlineOk(str, i, j)) {
+        flush();
+        out.push({ type: 'inline', tex: str.slice(i + 1, j), raw: str.slice(i, j + 1) });
+        i = j + 1;
+        continue;
+      }
+      buf += '$';
+      i++;
+    }
+    flush();
+    return out;
+  }
+  // ===== END TESTABLE note preview =====
+
+  function notePreviewMath(box, seg, display) {
+    const katex = (typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function')
+      ? window.katex : null;
+    if (!katex) {
+      // KaTeX 尚未就绪或不可用：保留原文，可读可改；就绪后 upgradeAllMath 会原地重绘。
+      box.textContent = seg.raw;
+      box.classList.add('athena-note-preview-raw');
+      return;
+    }
+    try {
+      // 只把公式源码交给本地 KaTeX，用 throwOnError 捕获无效公式；不把笔记拼进 HTML。
+      katex.render(seg.tex, box, { displayMode: display, throwOnError: true, strict: 'ignore', trust: false });
+      box.classList.add('athena-note-preview-math');
+    } catch (e) {
+      box.replaceChildren();
+      box.textContent = seg.raw;
+      box.classList.add('athena-note-preview-raw');
+    }
+  }
+  function renderNotePreviewBody(host, value) {
+    if (!host) return;
+    host.replaceChildren();
+    const segs = notePreviewSegments(value);
+    for (let idx = 0; idx < segs.length; idx++) {
+      const seg = segs[idx];
+      if (seg.type === 'text') {
+        let text = seg.text;
+        // 块公式本身已独占一行：去掉紧邻的一条换行，避免预览里多出空行（不改原文）。
+        const prev = segs[idx - 1], next = segs[idx + 1];
+        if (prev && prev.type === 'block') {
+          if (text.slice(0, 2) === '\r\n') text = text.slice(2);
+          else if (text.charAt(0) === '\n') text = text.slice(1);
+        }
+        if (next && next.type === 'block') {
+          if (text.slice(-2) === '\r\n') text = text.slice(0, -2);
+          else if (text.charAt(text.length - 1) === '\n') text = text.slice(0, -1);
+        }
+        if (text) host.appendChild(document.createTextNode(text));
+        continue;
+      }
+      if (seg.type === 'block') {
+        const block = document.createElement('div');
+        block.className = 'athena-note-preview-block';
+        notePreviewMath(block, seg, true);
+        host.appendChild(block);
+      } else {
+        const inline = document.createElement('span');
+        inline.className = 'athena-note-preview-inline';
+        notePreviewMath(inline, seg, false);
+        host.appendChild(inline);
+      }
+    }
+  }
+  // 可收起的只读预览：保留原 textarea、光标与既有自动保存；自身不派发 input、不写存储。
+  function notePreviewElement(input) {
+    const details = document.createElement('details');
+    details.className = 'athena-note-preview';
+    const summary = document.createElement('summary');
+    summary.className = 'athena-note-preview-toggle';
+    summary.textContent = '预览笔记（支持 $…$ 与 $$…$$ 公式）';
+    const body = document.createElement('div');
+    body.className = 'athena-note-preview-body';
+    details.appendChild(summary);
+    details.appendChild(body);
+    const render = function () {
+      renderNotePreviewBody(body, input ? input.value : '');
+    };
+    details._notePreviewRender = render;
+    details.addEventListener('toggle', function () { if (details.open) render(); });
+    if (input) {
+      input.addEventListener('input', function () { if (details.open) render(); });
+    }
+    return details;
+  }
+  function notePreviewRefresh(details) {
+    if (details && details.open && typeof details._notePreviewRender === 'function') {
+      details._notePreviewRender();
+    }
+  }
+
   // KaTeX 加载完成后，原地把已渲染的纯文本升级为公式（不打断当前学习状态）
   function upgradeAllMath() {
     document.querySelectorAll('[data-tex]').forEach(function (n) {
       renderTex(n, n.getAttribute('data-tex'));
+    });
+    document.querySelectorAll('.athena-note-preview').forEach(function (n) {
+      if (n.open && typeof n._notePreviewRender === 'function') n._notePreviewRender();
     });
   }
 

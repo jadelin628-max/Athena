@@ -138,7 +138,7 @@
 
   function isWrongGraduated(c) { return c.state === 'review' && (typeof c.stab === 'number' ? c.stab : 0) >= targetS(); }
 
-  // 错题掌握度：稳定度到目标的比例（与知识卡一致，目标随选定日期变化）
+  // 错题掌握度：稳定度到目标的比例（独立展示，沿用固定参考值）
   function wrongMastery(wid) {
     const c = wrongCard(wid);
     let score = 0;
@@ -248,17 +248,11 @@
     };
     const linked = wrongKnowledgeIds(w);
     linked.forEach(push);
-    const lc = linkCandidatesOf(currentSubjectId);
+    // 候选表保存的是历史建议，不能用它恢复已撤下的关系。
+    const re = relSuggestRegex();
     linked.forEach(function (id) {
-      const arr = lc && lc.suggestions && lc.suggestions[id];
-      if (arr) arr.forEach(function (x) { push(x[0]); });
       (REL[id] || []).forEach(function (r) {
-        if (!r || !r.to) return;
-        // 建议清单口径由 src/relations.mjs 的 relSuggestRegex()（suggest 字段）生成，
-        // 不再各自硬编码 tag 名单。浏览器里中央表与本模块同处 app.js 的同一 IIFE；
-        // 本函数不在 TESTABLE 导出、node 单测不触达，中央表未拼接时退回「不补建议」。
-        const re = (typeof relSuggestRegex === 'function') ? relSuggestRegex() : null;
-        if (re && re.test(String(r.tag || ''))) push(r.to);
+        if (r && r.to && re.test(r.tag)) push(r.to);
       });
     });
     if (ids.length < 8) {
@@ -385,6 +379,7 @@
       saveDB();
     });
     box.appendChild(ta);
+    box.appendChild(notePreviewElement(ta));
     return box;
   }
 
@@ -453,7 +448,8 @@
         const f = DATA.find(function (x) { return x.id === id; });
         if (!f) return;
         const chip = texEl('button', 'chip rel-chip', f.title);
-        chip.setAttribute('data-action', 'jump');
+        chip.setAttribute('data-action', 'trace');
+        chip.setAttribute('data-trace-owner', wid);
         chip.setAttribute('data-arg', id);
         rb.appendChild(chip);
       });
@@ -795,7 +791,8 @@
             const f = DATA.find(function (x) { return x.id === id; });
             if (!f) return;
             const chip = texEl('button', 'chip rel-chip', f.title);
-            chip.setAttribute('data-action', 'jump');
+            chip.setAttribute('data-action', 'trace');
+            chip.setAttribute('data-trace-owner', wid);
             chip.setAttribute('data-arg', id);
             rb.appendChild(chip);
           });

@@ -345,29 +345,17 @@
         commit: function (v) { toast(v ? '裸回忆已开启' : '裸回忆已关闭'); }
       },
       {
-        key: 'goalTitle', label: '目标名称', type: 'text', maxLength: 10, width: '120px',
+        key: 'goalTitle', label: '独立学习目标名称', type: 'text', maxLength: 10, width: '120px',
         title: '倒计时指向的目标名称（如考研 / 四六级 / 教资）',
-        note: '倒计时与毕业目标文案中的目标名。若多科共用一场考试，可切到「全局」统一维护。',
+        note: '独立学习时使用此名称。计划内使用统一的计划名称和日期。',
         commit: function (v) { toast('目标名称已设为「' + v + '」'); }
       },
       {
-        key: 'examDate', label: '目标日期', type: 'date', width: '158px',
+        key: 'examDate', label: '独立学习目标日期', type: 'date', width: '158px',
         title: '留空则不显示倒计时与每日弹窗',
-        note: '设置目标日期后，每次打开应用会弹出倒计时提醒。留空则全部关闭。',
+        note: '未建立计划时，独立学习日期用于启动提醒。计划内日期留空即关闭计划倒计时。',
         commit: function (v) { toast(v ? '目标日期已设为 ' + v : '已清除目标日期（倒计时关闭）'); }
       },
-      {
-        key: 'targetLinkExam', label: '毕业目标挂钩', type: 'check',
-        checkText: '毕业目标随目标倒计时自动变化（需先设置目标日期）',
-        note: '开启后：毕业目标 = 距目标日天数（要求目标日 ≥90% 记得）；关闭则用下方固定稳定度。',
-        commit: function (v) { toast(v ? '毕业目标已与目标倒计时挂钩' : '毕业目标改用固定值'); }
-      },
-      {
-        key: 'targetS', label: '毕业目标稳定度', type: 'number', min: 7, max: 730, step: 1, width: '96px',
-        title: '关闭「挂钩」时使用的固定目标稳定度（天）',
-        note: '稳定度 S 达到该值即「毕业/稳固」——停止复习后仍能 ≥90% 记得的天数。',
-        commit: function (v) { toast('固定毕业目标稳定度 ' + v + ' 天'); }
-      }
     ];
 
     function renderOverlapRow(item) {
@@ -380,7 +368,7 @@
         const cb = el('input', 'chk');
         cb.type = 'checkbox';
         cb.checked = !!val;
-        if (item.key === 'targetLinkExam') cb.disabled = (countdownDays() == null);
+
         if (cb.disabled) cb.checked = false;
         const lab = el('label', 'setting-check', '');
         lab.appendChild(cb);
@@ -451,6 +439,9 @@
       wrap.appendChild(r);
     }
 
+    const manage=el('button','btn small','管理首页学习计划');
+    manage.onclick=()=>{ currentView='home'; renderApp(); document.querySelector('.plan-box')?.scrollIntoView(); };
+    wrap.appendChild(manage);
     const subjItems = overlapItems.filter(function (it) { return prefScope(it.key) === 'subject'; });
     subjItems.forEach(renderOverlapRow);
     if (!subjItems.length) {
@@ -883,8 +874,8 @@
     autoCb.checked = !!scfg.enabled && !restoreSyncPaused;
     const autoLabel = el('label', 'setting-check', '');
     autoLabel.appendChild(autoCb);
-    autoLabel.appendChild(el('span', null, '自动同步（启动拉取 + 评分后防抖上传）'));
-    autoLabel.title = '开启后：打开应用自动比对云端，评分落盘约 30 秒后自动上传有变化的学科';
+    autoLabel.appendChild(el('span', null, '自动同步（启动拉取，评分或修改学习计划后自动同步）'));
+    autoLabel.title = '开启后：打开应用自动比对云端，评分或编辑计划约 30 秒后自动同步变更';
     autoCb.addEventListener('change', function () {
       const c = syncCfg();
       c.enabled = autoCb.checked;
@@ -960,7 +951,7 @@
     upBtn.title = '本机整库快照覆盖云端（不做合并）';
     upBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照及行动数据【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
+      if (!confirm('确定要「完全上传」吗？（危险操作）\n\n将把本机已有学科的整库快照、行动数据及学习计划【覆盖】到云端，跳过合并；本机没有数据的学科会跳过。学习计划包含删除标记，未建立过计划时跳过。\n云端被覆盖的版本会先归档到 athena-sync/archive/，但云端上本机没有的进度仍可能被覆盖丢失。\n\n本机数据不会被改动。')) return;
       setSyncBusy(true);
       toast('完全上传中…');
       forceUploadAll(showSyncProgress).then(function (summary) {
@@ -980,7 +971,7 @@
     downBtn.title = '云端整库快照覆盖本机（不做合并）';
     downBtn.addEventListener('click', function () {
       if (!syncConfigured()) { toast('云同步未配置完整：请先填写 Token 与仓库名并验证'); return; }
-      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照及行动数据【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
+      if (!confirm('确定要「完全下载」吗？（危险操作）\n\n将把云端已有学科的整库快照、行动数据及学习计划【覆盖】到本机，跳过合并；云端没有数据的学科会跳过。云端缺少计划文件时保留本地计划。\n本机被覆盖的版本会先归档到 athena-sync/archive/，但本机上云端没有的进度将被覆盖丢失。\n\n覆盖后当前学习会话会重建。')) return;
       setSyncBusy(true);
       toast('完全下载中…');
       forceDownloadAll(showSyncProgress).then(function (summary) {

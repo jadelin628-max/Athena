@@ -211,3 +211,48 @@ test('跨科计划和未评分研读记录可随设备备份往返',()=>{
   storage.athena_read_v1_math3='{"lim01":null}';
   assert.throws(()=>planDeviceBackup(data,ids,'math3'),/研读记录/);
 });
+
+test('主动追溯加入的临时补卡在备份中保留，不产生错题归因',()=>{
+  const key='athena_repair_v1_math3';
+  const f=sample();
+  const rows=[{id:'c',at:500,cause:'trace'}];
+  f.storage.setItem(key,json(rows));
+  const backup=captureDeviceBackup(f.storage,ids,600,'2.9.0');
+  const plan=planDeviceBackup(backup,ids,'math3');
+  assert.deepEqual(JSON.parse(plan.entries[key]),rows);
+});
+
+test('学习计划完整备份往返，拒绝重复科目、无效日期和缺失的选中计划',()=>{
+  const f=sample();
+  const p={id:'a',name:'复试',purpose:'考试备考',mode:'考试分值',date:'2028-02-29',
+    minutes:180,fresh:500,review:null,rotate:true,subjects:[{sid:'stats',weight:150}]};
+  const book={selected:'a',items:[p,{...p,id:'b',date:''}]};
+  f.storage.setItem('athena_plans_v1',json(book));
+  const backup=captureDeviceBackup(f.storage,ids,600,'2.9.0');
+  assert.deepEqual(JSON.parse(planDeviceBackup(backup,ids,'math3').entries.athena_plans_v1),book);
+  for (const bad of [{...book,selected:'missing'},{...book,items:[{...p,date:'2027-02-29'}]},
+    {...book,items:[{...p,subjects:[...p.subjects,...p.subjects]}]}]) {
+    backup.storage.athena_plans_v1=json(bad);
+    assert.throws(()=>planDeviceBackup(backup,ids,'math3'),/学习计划/);
+  }
+});
+
+test('计划备份完整保留字段版本和删除标记，不包含设备身份',()=>{
+  const f=sample();
+  const book={selected:'new',items:[{id:'new',name:'长期学习',purpose:'系统学习',mode:'等权',
+    date:'',minutes:60,fresh:120,review:null,rotate:false,subjects:[{sid:'stats',weight:1}],
+    versions:{date:5,mode:8}}],deleted:['old']};
+  f.storage.setItem('athena_plans_v1',json(book));
+  f.storage.setItem('athena_sync_device_v1','private');
+  const backup=captureDeviceBackup(f.storage,ids,900,'2.9.0');
+  const restore=planDeviceBackup(backup,ids,'stats');
+  assert.equal(restore.summary.studyPlans,1);
+  assert.equal(restore.summary.removedPlans,1);
+  assert.equal(restore.entries.athena_sync_device_v1,undefined);
+  assert.deepEqual(JSON.parse(restore.entries.athena_plans_v1),book);
+  for (const bad of [{...book,deleted:['new']},{...book,deleted:['old','old']},
+    {...book,items:[{...book.items[0],versions:{minutes:-1}}]}]) {
+    backup.storage.athena_plans_v1=json(bad);
+    assert.throws(()=>planDeviceBackup(backup,ids,'stats'),/学习计划/);
+  }
+});

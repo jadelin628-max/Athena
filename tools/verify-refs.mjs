@@ -5,7 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const docs = ['AGENTS.md', 'README.md', 'tools/README.md', ...fs.readdirSync(path.join(root, 'docs')).filter(f => f.endsWith('.md')).map(f => 'docs/' + f)];
+const docs = ['AGENTS.md', 'README.md', 'tools/README.md', 'docs/refs/INDEX.md',
+  ...['docs', 'docs/features', 'docs/labs'].flatMap(dir =>
+    fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.md')).map(f => dir + '/' + f))
+];
 let links = 0;
 const errors = [];
 for (const file of docs) {

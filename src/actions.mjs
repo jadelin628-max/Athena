@@ -123,7 +123,7 @@
         pos = frontier;
         pendingAdvance = false;
         saveSession();
-        if (next) homeOpenSubject(next,'learn');
+        if (next) homeOpenSubject(next,'learn',true);
         else renderApp();
         break;
       }
@@ -489,6 +489,13 @@
   document.addEventListener('click', function (e) {
     const t = e.target.closest('[data-action]');
     if (!t) return;
+    if (t.getAttribute('data-action') === 'trace') {
+      const bank = t.getAttribute('data-trace-source') === 'bank';
+      const input = (currentView==='wrong' || t.closest('.bank-tag-row-detail'))
+        ? document.querySelector('#app .notes-box .card-notes') : null;
+      openTrace(t.getAttribute('data-arg'),{kind:bank?'bank':'wrong',id:t.getAttribute('data-trace-owner'),trigger:t,input});
+      return;
+    }
     handleAction(t.getAttribute('data-action'), t.getAttribute('data-arg'));
   });
 
@@ -594,6 +601,9 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && typeof flushSave === 'function') flushSave(); });
   // 前台期间每 15 秒结算一次学习时长（内存记账，随各次 saveDB / 切后台落盘）
   setInterval(settleStudyTime, 15000);
+  window.addEventListener('storage',e=>{
+    if (e.key===plansKey && e.storageArea===localStorage) refreshRunningPlan();
+  });
   // 云同步：切回前台且距上次同步超过 5 分钟时立即同步——先吸收云端变化再学习，
   // 配合合并式同步（sync.mjs mergeDb），多端同时打开不会互相覆盖
   document.addEventListener('visibilitychange', function () {
@@ -865,6 +875,7 @@
         item.appendChild(document.createTextNode(s.short));
         item.addEventListener('click', function () {
           closeSubjectDropdown();
+          sessionStorage.removeItem(runningKey);
           switchSubject(id);
         });
         menu.appendChild(item);

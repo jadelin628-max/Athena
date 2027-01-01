@@ -621,7 +621,7 @@ nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .changelog-main { flex: 1; min-width: 0; }
 .changelog-date { display: inline-block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
 .changelog-items { margin: 0; padding-left: 18px; }
-.changelog-items li { font-size: 13px; line-height: 1.65; margin: 2px 0; }
+.changelog-items li { overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; margin: 2px 0; }
 
 /* KaTeX 适配 */
 .kx-block {
@@ -4003,4 +4003,85 @@ header { background: color-mix(in srgb, var(--bg-elevated) 92%, transparent); }
 [data-theme="dark"] .today-exam-gift {
   color: #eeeaff;
   background: linear-gradient(120deg, #292945, #3b293b);
+}
+
+/* 数学笔记预览：共享只读预览，仅作用于 .athena-note-preview 命名空间。 */
+.athena-note-preview {
+  max-width: 100%;
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: normal;
+}
+.athena-note-preview > summary {
+  min-height: 32px;
+  padding: 2px 0;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  user-select: none;
+}
+.athena-note-preview > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.athena-note-preview .athena-note-preview-body {
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 9px 11px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.athena-note-preview .athena-note-preview-body:empty::before {
+  content: '暂无笔记内容';
+  color: var(--muted);
+}
+.athena-note-preview .athena-note-preview-inline {
+  max-width: 100%;
+}
+.athena-note-preview .athena-note-preview-inline.athena-note-preview-math {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+.athena-note-preview .athena-note-preview-block {
+  display: block;
+  max-width: 100%;
+  margin: 8px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: normal;
+}
+.athena-note-preview .athena-note-preview-block .katex-display {
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.athena-note-preview .athena-note-preview-raw {
+  padding: 0 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--border) 42%, transparent);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.athena-note-preview .katex {
+  font-size: 1.05em;
 }

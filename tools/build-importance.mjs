@@ -2,7 +2,7 @@
  *
  * 算法（可在 UI 逐项展开）：
  *   exam   = log1p(真题频次) / log1p(最大频次)      —— 真题里出现得越多越重要
- *   net    = 加权 PageRank（边权：前置/理论/方法/应用 1，同类/对比 0.6，延伸 0.3，d=0.85）
+ *   net    = 加权 PageRank（边权：前置/应用 1，辨析 0.6，d=0.85）
  *   degree = log1p(去重邻居数) / log1p(最大邻居数)      —— 相关卡片数量
  *   type   = 概念/公式/定理 1，辨析 0.9，做题程序 0.7
  *   chap   = 该章真题数 / 全科真题数（无题库语言科各章等权，其余无题章用卡数占比兜底）
@@ -33,13 +33,8 @@ const W_BY_GROUP = {
   lang: { exam: 0, net: 0.3, degree: 0.15, type: 0.15, chap: 0.4 },
   hobby: { exam: 0, net: 0.45, degree: 0.2, type: 0.15, chap: 0.2 }
 };
-const EDGE_W = { '前置': 1, '理论': 1, '方法': 1, '应用': 1, '组成': 1, '同类': 0.6, '对比': 0.6, '等价变换': 0.8, '逆运算': 0.8, '延伸': 0.3, '上位': 0.8, '下位': 0.8 };
-const TYPE_W = { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 0.7, application: 0.9 };
-// 技能 / 语言类的「程序卡」就是核心（句型、步骤、写法），不该按学业类的 0.7 打折
-const TYPE_W_BY_GROUP = {
-  skill: { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 1, application: 0.95 },
-  lang: { concept: 1, formula: 1, theorem: 1, distinction: 0.9, procedure: 0.95, application: 0.95 }
-};
+const EDGE_W = { '前置': 1, '应用': 1, '辨析': 0.6 };
+import {inferType,typeWeight} from './card-type.mjs';
 
 /** 全部学科：扫 data/*.js（排除 bank_），以「确实注册了 SUBJECTS[sid] 且有卡片」为准。
  *  以前写死三科，其余 25 科（政治 / 行测 / 申论 / 语言 / 编程 / 兴趣）没有重要度表，
@@ -57,16 +52,6 @@ function discoverSubjects() {
     });
 }
 const SUBS = discoverSubjects();
-function inferType(card, phrase) {
-  const hay = String((card && card.title) || '') + ' ' + String(phrase || '');
-  if (/辨析|区别|易混|对比|不同|混淆|辨异/.test(hay)) return 'distinction';
-  if (/流程|步骤|方法|套路|思路|解法|程序|写法|识别|判定|框架|选型|答题|做题|顺序|策略|判别|通用/.test(hay)) return 'procedure';
-  if (/公式|恒等式|表达式|展开式/.test(hay)) return 'formula';
-  if (/定理|性质|规律|法则|原理|定律|推论|中值/.test(hay)) return 'theorem';
-  if (/应用|题型|情境|场景|实务/.test(hay)) return 'application';
-  return 'concept';
-}
-
 function load(sid) {
   const sb = { window: { SUBJECTS: {}, BANK: {} } };
   vm.createContext(sb);
@@ -136,7 +121,6 @@ for (const sid of SUBS) {
   const group = S.group || 'acad';
   const hasBank = (B.questions || []).length > 0;
   const w = hasBank ? W : (W_BY_GROUP[group] || W_BY_GROUP.acad);
-  const typeW = TYPE_W_BY_GROUP[group] || TYPE_W;
   // 归档卡保留定义和学习记录，但不能参与活动卡的重要度排名或章节权重。
   const activeCards = S.DATA.filter((c) => c && c.id && !c.archived);
   const ids = activeCards.map((c) => c.id);
@@ -174,8 +158,8 @@ for (const sid of SUBS) {
   const rows = activeCards.map((c, i) => {
     const exam = hasBank ? Math.log1p(freq[c.id]) / Math.log1p(maxFreq) : 0;
     const degree = Math.log1p(deg[i]) / Math.log1p(maxDeg);
-    const ctype = inferType(c, (S.META[c.id] || [])[1]);
-    const type = typeW[ctype] == null ? 0.8 : typeW[ctype];
+    const ctype = inferType(c,S.META?.[c.id]?.[1]);
+    const type = typeWeight(S,c,ctype);
     const qc = qByCat[c.cat] || 0;
     const chap = equalChapter || (qc ? qc / totalQ : (cByCat[c.cat] || 0) / totalC);
     const base = w.exam * exam + w.net * pr[i] + w.degree * degree + w.type * type + w.chap * chap;

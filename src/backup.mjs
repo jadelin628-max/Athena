@@ -7,10 +7,45 @@ const DEVICE_BACKUP_GLOBAL_KEYS = [
   'formula_app_subject', 'ms3_formula_theme', 'athena_global_prefs_v1', 'athena_appearance_v1',
   'athena_act_v1', 'athena_habit_groups_v1', 'athena_habit_state_v1', 'athena_act_cfg_v1',
   'athena_focus_v1', 'athena_focus_reminder_ui_v1', 'athena_mile_v1',
-  'athena_budget_v1', 'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
+  'athena_plans_v1', 'athena_budget_v1', 'athena_rotate_v1', 'athena_courses_v1', 'athena_construct_v1', 'athena_active_queue_v1', 'athena_active_optout_v1',
   'athena_wrong_cause_v1', 'athena_view_state_v1', 'athena_pilot_signals_v1'
 ];
 
+function validPlanDate(date) {
+  if (date==='') return true;
+  return typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10)===date;
+}
+// 学习计划的科目清单和权重方式必须作为一组替换。
+function planGroups() {
+  return [['name'],['purpose'],['date'],['minutes'],['fresh'],['review'],['rotate'],['mode','subjects'],['conflict'],['studyMask'],['reserve']];
+}
+function validPlanVersions(versions) {
+  if (versions===undefined) return true;
+  const keys=planGroups().map(group=>group[0]);
+  return !!versions && typeof versions==='object' && !Array.isArray(versions) &&
+    Object.entries(versions).every(([k,n])=>keys.includes(k) && Number.isSafeInteger(n) && n>0);
+}
+function validPlanBook(book,ids) {
+  const amount=n=>Number.isSafeInteger(n) && n>=0;
+  const removed=book?.deleted===undefined ? [] : book.deleted;
+  if (!Array.isArray(removed) || removed.some(id=>typeof id!=='string'||!id) ||
+      new Set(removed).size!==removed.length) return false;
+  const deleted=new Set(removed);
+  return Array.isArray(book?.items) && book.items.every(p=>
+    !deleted.has(p?.id) && validPlanVersions(p?.versions) &&
+    (p?.studyMask===undefined || (amount(p.studyMask) && p.studyMask>=1 && p.studyMask<=127)) &&
+    (p?.reserve===undefined || amount(p.reserve)) &&
+    (p?.conflict===undefined || typeof p.conflict==='boolean') &&
+    typeof p?.id==='string' && p.id && typeof p.name==='string' && p.name.trim() &&
+    ['系统学习','考试备考','长期保持'].includes(p.purpose) && validPlanDate(p.date) &&
+    ['等权','考试分值','自定义'].includes(p.mode) && typeof p.rotate==='boolean' &&
+    amount(p.fresh) && (p.review===null || amount(p.review)) && amount(p.minutes) && p.minutes>0 && p.minutes<=1440 &&
+    Array.isArray(p.subjects) && p.subjects.length && p.subjects.every(s=>ids.includes(s?.sid) && Number.isSafeInteger(s.weight) && s.weight>0) &&
+    new Set(p.subjects.map(s=>s.sid)).size===p.subjects.length) &&
+    new Set(book.items.map(p=>p.id)).size===book.items.length &&
+    (book.items.length ? book.items.some(p=>p.id===book.selected) : book.selected==='');
+}
 function backupObject(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function deviceSubjectKeys(sid) {
   return ['athena_repair_v1_' + sid, 'athena_outcomes_v1_' + sid, 'athena_read_v1_' + sid, sid + '_formula_srs_v1', sid + '_formula_session_v2',
@@ -41,11 +76,12 @@ function backupEntry(key, raw, subjectIds) {
   if (key==='athena_courses_v1' || key==='athena_rotate_v1') throw new Error('跨科计划格式不正确');
   if (key.startsWith('athena_repair_v1_')) {
     if (!Array.isArray(value) || value.some(row => typeof row?.id !== 'string' || !row.id ||
-        !Number.isFinite(row.at) || !['no_recognition','condition_miss'].includes(row.cause)) ||
+        !Number.isFinite(row.at) || !['no_recognition','condition_miss','trace'].includes(row.cause)) ||
         new Set(value.map(row=>row.id)).size !== value.length) throw new Error('临时补卡格式不正确');
     return JSON.stringify(value);
   }
   if (!backupObject(value)) throw new Error('备份中的数据容器不正确');
+  if (key==='athena_plans_v1' && !validPlanBook(value,subjectIds)) throw new Error('学习计划格式不正确');
   if (key==='athena_budget_v1' && (!Number.isInteger(value.minutes)||value.minutes<1||value.minutes>1440||!backupObject(value.courses)||Object.values(value.courses).some(c=>![1,2,3].includes(c?.weight)||typeof c.date!=='string'))) throw new Error('计划预算格式不正确');
   if (key.startsWith('athena_outcomes_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.t)||![1,2,3,4].includes(v.r)||typeof v.read!=='boolean'||!(v.seconds===null||Number.isFinite(v.seconds)))) throw new Error('回忆分组格式不正确');
   if (key.startsWith('athena_read_v1_') && Object.values(value).some(v=>!Number.isFinite(v?.at)||!Number.isInteger(v?.gap)||v.gap<0)) throw new Error('研读记录格式不正确');
@@ -90,7 +126,7 @@ function captureDeviceBackup(storage, subjectIds, at, appVersion, mirrors) {
 }
 
 function deviceBackupSummary(entries) {
-  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, localItems: 0 };
+  const out = { subjects: 0, practicedCards: 0, wrongs: 0, revlogs: 0, quizzes: 0, woops: 0, habits: 0, focusUnits: 0, milestones: 0, studyPlans: 0, removedPlans: 0, localItems: 0 };
   for (const [key, raw] of Object.entries(entries)) {
     if (backupDbKey(key)) {
       const d = JSON.parse(raw); out.subjects++;
@@ -100,6 +136,11 @@ function deviceBackupSummary(entries) {
       out.quizzes += ((d.log || {}).quiz || []).length;
     } else {
       out.localItems++;
+      if (key==='athena_plans_v1') {
+        const book=JSON.parse(raw);
+        out.studyPlans=book.items?.length||0;
+        out.removedPlans=book.deleted?.length||0;
+      }
       if (key === 'athena_act_v1') { const d = JSON.parse(raw); out.woops = (d.woops || []).length; out.habits = (d.habits || []).length; }
       if (key === 'athena_focus_v1') out.focusUnits = (JSON.parse(raw).units || []).length;
       if (key === 'athena_mile_v1') out.milestones = (JSON.parse(raw).hits || []).length;
@@ -215,7 +256,7 @@ async function recoverDeviceBackup(storage, mirror, subjectIds) {
   return { recovered: true };
 }
 
-export { DEVICE_BACKUP_PAUSE_KEY, DEVICE_BACKUP_PROGRESS_KEY, deviceBackupKeys, captureDeviceBackup, planDeviceBackup, deviceBackupSummary, applyDeviceBackup, recoverDeviceBackup };
+export { validPlanBook, planGroups, DEVICE_BACKUP_PAUSE_KEY, DEVICE_BACKUP_PROGRESS_KEY, deviceBackupKeys, captureDeviceBackup, planDeviceBackup, deviceBackupSummary, applyDeviceBackup, recoverDeviceBackup };
 
 // 浏览器适配层。恢复期间阻止旧内存的延迟保存与后台同步写回。
 let deviceBackupLocked = false;
@@ -291,7 +332,7 @@ async function exportDeviceBackup() {
 
 const DEVICE_BACKUP_SUMMARY_LABELS = {
   subjects: '学科学习库', practicedCards: '已开始学习的知识卡', wrongs: '错题', revlogs: '评分记录', quizzes: '自测报告',
-  woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
+  studyPlans: '学习计划', removedPlans: '计划删除标记', woops: 'WOOP 计划', habits: '习惯', focusUnits: '专注单元', milestones: '里程碑', localItems: '本地设置与会话'
 };
 function backupSummaryTable(summary, current) {
   const table = el('table', 'backup-summary');
@@ -347,6 +388,10 @@ function previewDeviceBackup(text) {
       if (typeof focusReminderClear === 'function') focusReminderClear();
       deviceBackupWriting = true;
       await applyDeviceBackup(parsed, localStorage, deviceBackupMirror(), ids, currentSubjectId);
+      // 完整恢复替换了计划库。刷新会保留标签页会话，不能把旧的运行标记带入同名计划。
+      if (plan.kind==='device') {
+        try { sessionStorage.removeItem(runningKey); } catch {}
+      }
       progress.value = 3;
       message.textContent = '恢复已完成并核对，正在重新载入…';
       location.reload();

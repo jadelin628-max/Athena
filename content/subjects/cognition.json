@@ -498,76 +498,45 @@
     ]
   },
   "REL": {
-    "cognition01": [
-      {
-        "to": "cognitionv701",
-        "tag": "延伸",
-        "src": "manual:延伸·反应时的长尾"
-      }
-    ],
-    "cognition02": [
-      {
-        "to": "cognition01",
-        "tag": "延伸"
-      }
-    ],
+    "cognition01": [],
+    "cognition02": [],
     "cognition03": [
       {
         "to": "cognition01",
         "tag": "前置"
       }
     ],
-    "cognition04": [
-      {
-        "to": "cognition03",
-        "tag": "延伸"
-      }
-    ],
+    "cognition04": [],
     "cognition05": [
       {
         "to": "cognition02",
-        "tag": "方法"
-      },
-      {
-        "to": "cognitionv702",
-        "tag": "延伸",
-        "src": "manual:延伸·知觉判断的先验操纵"
+        "tag": "应用"
       }
     ],
     "cognition06": [
       {
         "to": "cognition08",
-        "tag": "对比"
+        "tag": "辨析"
       },
       {
         "to": "cognition03",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "cognition07": [
       {
         "to": "cognition06",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "cognition08": [
       {
         "to": "cognition06",
-        "tag": "对比"
+        "tag": "辨析"
       }
     ],
-    "cognition09": [
-      {
-        "to": "cognition01",
-        "tag": "延伸"
-      }
-    ],
-    "cognition10": [
-      {
-        "to": "cognition04",
-        "tag": "延伸"
-      }
-    ],
+    "cognition09": [],
+    "cognition10": [],
     "cognition11": [
       {
         "to": "cognition10",
@@ -578,29 +547,10 @@
       {
         "to": "cognition09",
         "tag": "前置"
-      },
-      {
-        "to": "cognition10",
-        "tag": "延伸"
       }
     ],
-    "cognition13": [
-      {
-        "to": "cognition09",
-        "tag": "延伸"
-      },
-      {
-        "to": "cognitionv704",
-        "tag": "延伸",
-        "src": "manual:延伸·情境依赖的抵消"
-      }
-    ],
-    "cognition14": [
-      {
-        "to": "cognition13",
-        "tag": "延伸"
-      }
-    ],
+    "cognition13": [],
+    "cognition14": [],
     "cognition15": [
       {
         "to": "cognition14",
@@ -608,86 +558,48 @@
       },
       {
         "to": "cognition16",
-        "tag": "对比"
+        "tag": "辨析"
       }
     ],
     "cognition16": [
       {
         "to": "cognition15",
-        "tag": "对比"
+        "tag": "辨析"
       },
       {
         "to": "cognition12",
         "tag": "应用"
-      },
-      {
-        "to": "cognition14",
-        "tag": "延伸"
       }
     ],
-    "cognition17": [
-      {
-        "to": "cognition16",
-        "tag": "延伸"
-      },
-      {
-        "to": "cognitionv705",
-        "tag": "延伸",
-        "src": "manual:延伸·类别边界与反例"
-      }
-    ],
-    "cognition18": [
-      {
-        "to": "cognition02",
-        "tag": "延伸"
-      }
-    ],
+    "cognition17": [],
+    "cognition18": [],
     "cognition19": [
       {
         "to": "cognition13",
         "tag": "应用"
-      },
-      {
-        "to": "cognition17",
-        "tag": "延伸"
       }
     ],
-    "cognition20": [
-      {
-        "to": "cognition19",
-        "tag": "延伸"
-      }
-    ],
-    "cognition21": [
-      {
-        "to": "cognition14",
-        "tag": "延伸"
-      }
-    ],
+    "cognition20": [],
+    "cognition21": [],
     "cognition22": [
       {
         "to": "cognition21",
         "tag": "前置"
       }
     ],
-    "cognition23": [
-      {
-        "to": "cognition13",
-        "tag": "延伸"
-      }
-    ],
+    "cognition23": [],
     "cognition24": [
       {
         "to": "cognition14",
-        "tag": "方法"
+        "tag": "应用"
       },
       {
         "to": "cognition19",
-        "tag": "方法"
+        "tag": "应用"
       },
       {
         "to": "cognition21",
-        "tag": "方法"
+        "tag": "应用"
       }
     ],
     "cognitionv703": [
@@ -721,7 +633,7 @@
     "cognitionv803": [
       {
         "to": "cognition06",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·空间线索"
       }
     ],
@@ -735,7 +647,7 @@
     "cognitionv805": [
       {
         "to": "cognition10",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·双任务干扰"
       }
     ],
@@ -763,7 +675,7 @@
     "cognitionv809": [
       {
         "to": "cognition18",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·基础率忽视"
       }
     ],
@@ -784,7 +696,7 @@
     "cognitionv812": [
       {
         "to": "cognition23",
-        "tag": "方法",
+        "tag": "应用",
         "src": "manual:方法·来源监控"
       }
     ],
